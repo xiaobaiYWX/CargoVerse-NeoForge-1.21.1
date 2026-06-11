@@ -4,10 +4,10 @@ import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.trade.TradeBuybackHelper;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.entity.player.Player;
@@ -30,12 +30,17 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
     }
 
     @Override
+    protected MapCodec<? extends AbstractShipSensorBlock> codec() {
+        return simpleCodec(properties -> new ShipIdentifierBlock());
+    }
+
+    @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return ModBlockEntities.SHIP_IDENTIFIER.get().create(pos, state);
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }

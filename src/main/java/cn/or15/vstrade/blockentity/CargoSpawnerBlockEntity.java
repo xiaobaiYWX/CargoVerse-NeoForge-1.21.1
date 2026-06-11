@@ -4,6 +4,7 @@ import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.ship.ShipPresetSpawner;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -195,8 +196,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putString("SellTemplateId", this.sellTemplateId);
         tag.putString("MarketId", this.marketId);
         tag.putString("TaskIdsRaw", this.taskIdsRaw);
@@ -210,8 +211,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.sellTemplateId = tag.getString("SellTemplateId");
         this.marketId = tag.getString("MarketId");
         this.taskIdsRaw = tag.getString("TaskIdsRaw");
@@ -247,13 +248,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        load(tag);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Override

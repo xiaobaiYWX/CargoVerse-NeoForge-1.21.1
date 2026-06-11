@@ -1,12 +1,16 @@
 package cn.or15.vstrade.network;
 
+import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                                                String deliveryPointId,
@@ -17,7 +21,17 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                                                int scanOffsetY,
                                                int scanOffsetZ,
                                                int radius,
-                                               int height) {
+                                               int height) implements CustomPacketPayload {
+    public static final Type<UpdateShipIdentifierConfigPacket> TYPE =
+        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "update_ship_identifier_config"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, UpdateShipIdentifierConfigPacket> STREAM_CODEC =
+        StreamCodec.of((buf, packet) -> encode(packet, buf), UpdateShipIdentifierConfigPacket::decode);
+
+    @Override
+    public Type<UpdateShipIdentifierConfigPacket> type() {
+        return TYPE;
+    }
+
     public static void encode(UpdateShipIdentifierConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
         buf.writeUtf(packet.deliveryPointId(), 64);
@@ -46,13 +60,12 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
         );
     }
 
-    public static void handle(UpdateShipIdentifierConfigPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
+    public static void handle(UpdateShipIdentifierConfigPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.getSender() == null) {
+            if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            ServerLevel level = context.getSender().serverLevel();
+            ServerLevel level = player.serverLevel();
             if (level.getBlockEntity(packet.pos()) instanceof ShipIdentifierBlockEntity sensor) {
                 sensor.setTradeConfig(
                     level,
@@ -68,6 +81,5 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                 );
             }
         });
-        context.setPacketHandled(true);
     }
 }

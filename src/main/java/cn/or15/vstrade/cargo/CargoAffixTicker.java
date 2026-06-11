@@ -2,10 +2,8 @@ package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
-import cn.or15.vstrade.ship.ShipMetadataSavedData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import org.valkyrienskies.core.api.ships.ServerShip;
 
 public final class CargoAffixTicker {
     public static final int TICK_INTERVAL = 20;
@@ -25,7 +23,7 @@ public final class CargoAffixTicker {
 
     private static void tickLevel(ServerLevel level) {
         ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
-        ShipMetadataSavedData metadataData = ShipMetadataSavedData.get(level);
+        CargoBoxSavedData metadataData = CargoBoxSavedData.get(level);
 
         for (ShipTaskRuntimeSavedData.Entry originalEntry : runtimeData.allEntries()) {
             if (!originalEntry.isActive()) {
@@ -36,8 +34,12 @@ public final class CargoAffixTicker {
                 continue;
             }
 
-            ServerShip ship = CargoSpawnHelper.findShipById(level, originalEntry.shipId());
-            if (ship == null) {
+            if (metadataData == null) {
+                continue;
+            }
+
+            CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData.get(originalEntry.shipId());
+            if (cargoBox == null) {
                 continue;
             }
 
@@ -51,7 +53,7 @@ public final class CargoAffixTicker {
                 if (handler == null) {
                     continue;
                 }
-                handler.tick(level, ship, runtime.entry(), definition, runtime.getAffixState(definition.id().toString()), runtime);
+                handler.tick(level, cargoBox, runtime.entry(), definition, runtime.getAffixState(definition.id().toString()), runtime);
                 if (runtime.entry().isInvalid()) {
                     break;
                 }

@@ -1,0 +1,237 @@
+package cn.or15.vstrade.cargo;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class CargoBoxSavedData extends SavedData {
+    private static final String DATA_NAME = "vs_trade_cargo_boxes";
+
+    private final Map<Long, CargoBoxEntry> entries = new HashMap<>();
+    private long nextCargoBoxId = 1L;
+
+    public static CargoBoxSavedData get(Level level) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        MinecraftServer server = serverLevel.getServer();
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoBoxSavedData::new, CargoBoxSavedData::load), DATA_NAME);
+    }
+
+    public static CargoBoxSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+        return load(tag);
+    }
+
+    public static CargoBoxSavedData load(CompoundTag tag) {
+        CargoBoxSavedData data = new CargoBoxSavedData();
+        data.nextCargoBoxId = Math.max(1L, tag.getLong("NextCargoBoxId"));
+        ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
+        for (Tag entry : list) {
+            if (!(entry instanceof CompoundTag compound)) {
+                continue;
+            }
+            long cargoBoxId = compound.contains("CargoBoxId", Tag.TAG_LONG) ? compound.getLong("CargoBoxId") : compound.getLong("ShipId");
+            data.entries.put(cargoBoxId, CargoBoxEntry.fromTag(compound));
+            data.nextCargoBoxId = Math.max(data.nextCargoBoxId, cargoBoxId + 1L);
+        }
+        return data;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putLong("NextCargoBoxId", this.nextCargoBoxId);
+        ListTag list = new ListTag();
+        for (Map.Entry<Long, CargoBoxEntry> entry : this.entries.entrySet()) {
+            list.add(entry.getValue().toTag(entry.getKey()));
+        }
+        tag.put("Entries", list);
+        return tag;
+    }
+
+    public long allocateId() {
+        long id = this.nextCargoBoxId++;
+        setDirty();
+        return id;
+    }
+
+    public CargoBoxEntry get(long cargoBoxId) {
+        return this.entries.get(cargoBoxId);
+    }
+
+    public Map<String, Object> getAsMap(long cargoBoxId) {
+        CargoBoxEntry entry = get(cargoBoxId);
+        return entry == null ? null : entry.toMap(cargoBoxId);
+    }
+
+    public void put(long cargoBoxId, CargoBoxEntry entry) {
+        if (entry == null) {
+            this.entries.remove(cargoBoxId);
+        } else {
+            this.entries.put(cargoBoxId, entry);
+        }
+        setDirty();
+    }
+
+    public void clear(long cargoBoxId) {
+        if (this.entries.remove(cargoBoxId) != null) {
+            setDirty();
+        }
+    }
+
+    public List<Map.Entry<Long, CargoBoxEntry>> entriesInBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        List<Map.Entry<Long, CargoBoxEntry>> out = new ArrayList<>();
+        for (Map.Entry<Long, CargoBoxEntry> entry : this.entries.entrySet()) {
+            BlockPos center = entry.getValue().center();
+            if (center.getX() + 0.5D < minX || center.getX() + 0.5D > maxX) {
+                continue;
+            }
+            if (center.getY() + 0.5D < minY || center.getY() + 0.5D > maxY) {
+                continue;
+            }
+            if (center.getZ() + 0.5D < minZ || center.getZ() + 0.5D > maxZ) {
+                continue;
+            }
+            out.add(entry);
+        }
+        return out;
+    }
+
+    public void updateRuntimeState(long cargoBoxId, String affixIdsRaw, String status, String invalidReason) {
+        CargoBoxEntry current = this.entries.get(cargoBoxId);
+        if (current == null) {
+            return;
+        }
+        this.entries.put(
+            cargoBoxId,
+            current.withRuntimeState(
+                affixIdsRaw == null ? "" : affixIdsRaw,
+                status == null ? "" : status,
+                invalidReason == null ? "" : invalidReason
+            )
+        );
+        setDirty();
+    }
+
+    public String resolveDisplayName(long cargoBoxId, String fallback) {
+        CargoBoxEntry entry = get(cargoBoxId);
+        if (entry == null || entry.customName().isBlank()) {
+            return fallback;
+        }
+        return entry.customName();
+    }
+
+    public record CargoBoxEntry(
+        String runtimeId,
+        String ownerTeamId,
+        String presetId,
+        String customName,
+        String cargoType,
+        String missionId,
+        String affixIdsRaw,
+        String status,
+        String invalidReason,
+        String templateId,
+        BlockPos origin,
+        int sizeX,
+        int sizeY,
+        int sizeZ,
+        int blockCount,
+        long createdGameTime
+    ) {
+        public static CargoBoxEntry fromTag(CompoundTag tag) {
+            return new CargoBoxEntry(
+                tag.getString("RuntimeId"),
+                tag.getString("OwnerTeamId"),
+                tag.getString("PresetId"),
+                tag.getString("CustomName"),
+                tag.getString("CargoType"),
+                tag.getString("MissionId"),
+                tag.getString("AffixIdsRaw"),
+                tag.getString("Status"),
+                tag.getString("InvalidReason"),
+                tag.getString("TemplateId"),
+                new BlockPos(tag.getInt("OriginX"), tag.getInt("OriginY"), tag.getInt("OriginZ")),
+                tag.getInt("SizeX"),
+                tag.getInt("SizeY"),
+                tag.getInt("SizeZ"),
+                tag.getInt("BlockCount"),
+                tag.getLong("CreatedGameTime")
+            );
+        }
+
+        public CompoundTag toTag(long cargoBoxId) {
+            CompoundTag tag = new CompoundTag();
+            tag.putLong("CargoBoxId", cargoBoxId);
+            tag.putLong("ShipId", cargoBoxId);
+            tag.putString("RuntimeId", safe(this.runtimeId));
+            tag.putString("OwnerTeamId", safe(this.ownerTeamId));
+            tag.putString("PresetId", safe(this.presetId));
+            tag.putString("CustomName", safe(this.customName));
+            tag.putString("CargoType", safe(this.cargoType));
+            tag.putString("MissionId", safe(this.missionId));
+            tag.putString("AffixIdsRaw", safe(this.affixIdsRaw));
+            tag.putString("Status", safe(this.status));
+            tag.putString("InvalidReason", safe(this.invalidReason));
+            tag.putString("TemplateId", safe(this.templateId));
+            tag.putInt("OriginX", this.origin == null ? 0 : this.origin.getX());
+            tag.putInt("OriginY", this.origin == null ? 0 : this.origin.getY());
+            tag.putInt("OriginZ", this.origin == null ? 0 : this.origin.getZ());
+            tag.putInt("SizeX", this.sizeX);
+            tag.putInt("SizeY", this.sizeY);
+            tag.putInt("SizeZ", this.sizeZ);
+            tag.putInt("BlockCount", this.blockCount);
+            tag.putLong("CreatedGameTime", this.createdGameTime);
+            return tag;
+        }
+
+        public Map<String, Object> toMap(long cargoBoxId) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("cargoBoxId", cargoBoxId);
+            map.put("shipId", cargoBoxId);
+            map.put("runtimeId", this.runtimeId);
+            map.put("ownerTeamId", this.ownerTeamId);
+            map.put("presetId", this.presetId);
+            map.put("customName", this.customName);
+            map.put("cargoType", this.cargoType);
+            map.put("missionId", this.missionId);
+            map.put("affixIdsRaw", this.affixIdsRaw);
+            map.put("status", this.status);
+            map.put("invalidReason", this.invalidReason);
+            map.put("templateId", this.templateId);
+            map.put("originX", this.origin == null ? 0 : this.origin.getX());
+            map.put("originY", this.origin == null ? 0 : this.origin.getY());
+            map.put("originZ", this.origin == null ? 0 : this.origin.getZ());
+            map.put("sizeX", this.sizeX);
+            map.put("sizeY", this.sizeY);
+            map.put("sizeZ", this.sizeZ);
+            map.put("blockCount", this.blockCount);
+            map.put("createdGameTime", this.createdGameTime);
+            return map;
+        }
+
+        public BlockPos center() {
+            BlockPos safeOrigin = this.origin == null ? BlockPos.ZERO : this.origin;
+            return safeOrigin.offset(Math.max(0, this.sizeX - 1) / 2, Math.max(0, this.sizeY - 1) / 2, Math.max(0, this.sizeZ - 1) / 2);
+        }
+
+        public CargoBoxEntry withRuntimeState(String affixIdsRaw, String status, String invalidReason) {
+            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime);
+        }
+
+        private static String safe(String value) {
+            return value == null ? "" : value;
+        }
+    }
+}

@@ -1,5 +1,6 @@
 package cn.or15.vstrade.trade;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -21,7 +22,11 @@ public class MarketEconomySavedData extends SavedData {
             return null;
         }
         MinecraftServer server = serverLevel.getServer();
-        return server.overworld().getDataStorage().computeIfAbsent(MarketEconomySavedData::load, MarketEconomySavedData::new, DATA_NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(MarketEconomySavedData::new, MarketEconomySavedData::load), DATA_NAME);
+    }
+
+    public static MarketEconomySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+        return load(tag);
     }
 
     public static MarketEconomySavedData load(CompoundTag tag) {
@@ -59,7 +64,7 @@ public class MarketEconomySavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (Entry entry : this.entries.values()) {
             list.add(entry.toTag());

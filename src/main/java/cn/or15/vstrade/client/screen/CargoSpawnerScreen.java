@@ -5,7 +5,6 @@ import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.network.TriggerCargoSpawnerPurchasePacket;
 import cn.or15.vstrade.network.UpdateCargoSpawnerConfigPacket;
-import cn.or15.vstrade.network.VsBridgeNetwork;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -213,7 +213,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (this.selectedIndex < 0 || this.selectedIndex >= this.displayedTasks.size()) {
             return;
         }
-        VsBridgeNetwork.CHANNEL.sendToServer(
+        PacketDistributor.sendToServer(
             new TriggerCargoSpawnerPurchasePacket(this.menu.getBlockPos(), this.displayedTasks.get(this.selectedIndex).taskId())
         );
     }
@@ -289,7 +289,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void applySettings() {
         int displayCount = parseDisplayCount();
         this.displayCountBox.setValue(String.valueOf(displayCount));
-        VsBridgeNetwork.CHANNEL.sendToServer(new UpdateCargoSpawnerConfigPacket(
+        PacketDistributor.sendToServer(new UpdateCargoSpawnerConfigPacket(
             this.menu.getBlockPos(),
             value(this.sellTemplateIdBox),
             value(this.marketIdBox),
@@ -303,14 +303,14 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.configMode) {
             int relX = (int) mouseX - this.leftPos - EDIT_LIST_X;
             int relY = (int) mouseY - this.topPos - EDIT_LIST_Y;
             if (relX >= 0 && relX < EDIT_LIST_W && relY >= 0 && relY < EDIT_ROW_H * EDIT_ROWS_VISIBLE) {
-                if (delta > 0) {
+                if (scrollY > 0) {
                     setTaskPoolScrollOffset(this.taskPoolScrollOffset - 1);
-                } else if (delta < 0) {
+                } else if (scrollY < 0) {
                     setTaskPoolScrollOffset(this.taskPoolScrollOffset + 1);
                 }
                 return true;
@@ -320,15 +320,15 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             int relY = (int) mouseY - this.topPos - USE_LIST_Y;
             if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_ROW_H * USE_ROWS_VISIBLE) {
                 int maxOffset = Math.max(0, this.displayedTasks.size() - USE_ROWS_VISIBLE);
-                if (delta > 0) {
+                if (scrollY > 0) {
                     this.scrollOffset = Math.max(0, this.scrollOffset - 1);
-                } else if (delta < 0) {
+                } else if (scrollY < 0) {
                     this.scrollOffset = Math.min(maxOffset, this.scrollOffset + 1);
                 }
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -371,7 +371,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
     }

@@ -5,14 +5,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.RegistryObject;
 
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> TABS =
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, VsKubeBridgeMod.MOD_ID);
 
-    public static final RegistryObject<CreativeModeTab> MAIN =
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN =
         TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vs_trade.main"))
             .icon(() -> new ItemStack(ModItems.CARGO_SPAWNER.get()))
@@ -20,8 +20,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CARGO_SPAWNER.get());
                 output.accept(ModItems.SHIP_IDENTIFIER.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
-                output.accept(ModItems.SHIP_CONNECTOR.get());
-                output.accept(ModItems.CARGO_CONNECTOR.get());
             })
             .build());
 

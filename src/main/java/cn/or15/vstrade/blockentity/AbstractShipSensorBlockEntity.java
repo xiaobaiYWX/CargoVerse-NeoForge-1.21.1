@@ -1,35 +1,31 @@
 package cn.or15.vstrade.blockentity;
 
-import cn.or15.vstrade.vs.VsJsApi;
-import cn.or15.vstrade.ship.ShipMetadataSavedData;
+import cn.or15.vstrade.cargo.CargoBoxSavedData;
+import cn.or15.vstrade.menu.ShipSensorMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.valkyrienskies.core.api.ships.Ship;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import cn.or15.vstrade.menu.ShipSensorMenu;
-
 public abstract class AbstractShipSensorBlockEntity extends BlockEntity implements MenuProvider {
-    protected static final VsJsApi VS = new VsJsApi();
     private static final int DEFAULT_SCAN_RADIUS = 64;
     private static final int DEFAULT_SCAN_HEIGHT = 64;
     private static final int MIN_SCAN_RADIUS = 1;
@@ -70,27 +66,17 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         double minY = this.worldPosition.getY() + this.scanOffsetY;
         double maxY = minY + this.scanHeight;
 
-        List<Ship> rawShips = VS.getShipsInBoxBroad(
-            level,
-            centerX - horizontalRadius, minY, centerZ - horizontalRadius,
-            centerX + horizontalRadius, maxY, centerZ + horizontalRadius
-        );
-        ShipMetadataSavedData metadataStore = ShipMetadataSavedData.get(level);
-
-        Map<Long, ScannedShip> deduped = new LinkedHashMap<>();
-        for (Ship ship : rawShips) {
-            if (ship == null || ship.getTransform() == null || ship.getTransform().getPosition() == null) {
-                continue;
-            }
-
-            ShipMetadataSavedData.ShipMetadataEntry metadata = metadataStore == null ? null : metadataStore.get(ship.getId());
-            ScannedShip scanned = ScannedShip.fromShip(ship, centerX, centerY, centerZ, metadata);
-            if (scanned != null) {
-                deduped.putIfAbsent(scanned.shipId(), scanned);
+        CargoBoxSavedData metadataStore = CargoBoxSavedData.get(level);
+        List<ScannedShip> ordered = new ArrayList<>();
+        if (metadataStore != null) {
+            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadataStore.entriesInBox(
+                centerX - horizontalRadius, minY, centerZ - horizontalRadius,
+                centerX + horizontalRadius, maxY, centerZ + horizontalRadius
+            )) {
+                ordered.add(ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), centerX, centerY, centerZ));
             }
         }
 
-        List<ScannedShip> ordered = new ArrayList<>(deduped.values());
         ordered.sort(Comparator.comparingDouble(ScannedShip::distance).thenComparingLong(ScannedShip::shipId));
 
         this.shipCount = ordered.size();
@@ -145,12 +131,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
             this.sensorId = "";
             return;
         }
-
         String normalized = newSensorId.trim();
-        if (normalized.length() > 64) {
-            normalized = normalized.substring(0, 64);
-        }
-        this.sensorId = normalized;
+        this.sensorId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
     }
 
     public String getDeliveryPointId() {
@@ -170,12 +152,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
             this.buyTemplateId = "";
             return;
         }
-
         String normalized = newBuyTemplateId.trim();
-        if (normalized.length() > 128) {
-            normalized = normalized.substring(0, 128);
-        }
-        this.buyTemplateId = normalized;
+        this.buyTemplateId = normalized.length() > 128 ? normalized.substring(0, 128) : normalized;
     }
 
     public String getMarketId() {
@@ -187,12 +165,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
             this.marketId = "";
             return;
         }
-
         String normalized = newMarketId.trim();
-        if (normalized.length() > 64) {
-            normalized = normalized.substring(0, 64);
-        }
-        this.marketId = normalized;
+        this.marketId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
     }
 
     public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newBuyTemplateId, String newMarketId, int newRadius, int newHeight) {
@@ -210,8 +184,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected abstract Component getDisplayTitle();
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putString("SensorId", this.sensorId);
         tag.putString("BuyTemplateId", this.buyTemplateId);
         tag.putString("MarketId", this.marketId);
@@ -233,8 +207,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.sensorId = tag.getString("SensorId");
         this.buyTemplateId = tag.getString("BuyTemplateId");
         this.marketId = tag.getString("MarketId");
@@ -307,13 +281,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        load(tag);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Override
@@ -322,7 +291,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     protected record ScannedShip(
-        Ship ship,
         long shipId,
         String slug,
         String rawSlug,
@@ -346,67 +314,44 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         double rotZ,
         double rotW
     ) {
-        static ScannedShip fromShip(Ship ship, double centerX, double centerY, double centerZ, ShipMetadataSavedData.ShipMetadataEntry metadata) {
-            var transform = ship.getTransform();
-            if (transform == null || transform.getPosition() == null) {
-                return null;
-            }
-
-            var pos = transform.getPosition();
-            var vel = ship.getVelocity();
-            var angVel = ship.getAngularVelocity();
-            var rot = transform.getRotation();
-
-            double dx = pos.x() - centerX;
-            double dy = pos.y() - centerY;
-            double dz = pos.z() - centerZ;
+        static ScannedShip fromCargoBox(long cargoBoxId, CargoBoxSavedData.CargoBoxEntry metadata, double centerX, double centerY, double centerZ) {
+            BlockPos boxCenter = metadata.center();
+            double posX = boxCenter.getX() + 0.5D;
+            double posY = boxCenter.getY() + 0.5D;
+            double posZ = boxCenter.getZ() + 0.5D;
+            double dx = posX - centerX;
+            double dy = posY - centerY;
+            double dz = posZ - centerZ;
             double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
-            String rawSlug = ship.getSlug() == null ? "" : ship.getSlug();
-            String displayName = rawSlug;
-            String runtimeId = "";
-            String ownerTeamId = "";
-            String presetId = "";
-            String cargoType = "";
-            String missionId = "";
-            if (metadata != null) {
-                if (metadata.customName() != null && !metadata.customName().isBlank()) {
-                    displayName = metadata.customName();
-                }
-                runtimeId = metadata.runtimeId() == null ? "" : metadata.runtimeId();
-                ownerTeamId = metadata.ownerTeamId() == null ? "" : metadata.ownerTeamId();
-                presetId = metadata.presetId() == null ? "" : metadata.presetId();
-                cargoType = metadata.cargoType() == null ? "" : metadata.cargoType();
-                missionId = metadata.missionId() == null ? "" : metadata.missionId();
-            }
+            String displayName = metadata.customName() == null || metadata.customName().isBlank()
+                ? metadata.presetId()
+                : metadata.customName();
 
             return new ScannedShip(
-                ship,
-                ship.getId(),
+                cargoBoxId,
                 displayName,
-                rawSlug,
-                runtimeId,
-                ownerTeamId,
-                presetId,
-                cargoType,
-                missionId,
+                metadata.presetId(),
+                metadata.runtimeId(),
+                metadata.ownerTeamId(),
+                metadata.presetId(),
+                metadata.cargoType(),
+                metadata.missionId(),
                 distance,
-                pos.x(),
-                pos.y(),
-                pos.z(),
-                vel == null ? 0.0D : vel.x(),
-                vel == null ? 0.0D : vel.y(),
-                vel == null ? 0.0D : vel.z(),
-                angVel == null ? 0.0D : angVel.x(),
-                angVel == null ? 0.0D : angVel.y(),
-                angVel == null ? 0.0D : angVel.z(),
-                rot == null ? 0.0D : rot.x(),
-                rot == null ? 0.0D : rot.y(),
-                rot == null ? 0.0D : rot.z(),
-                rot == null ? 1.0D : rot.w()
+                posX,
+                posY,
+                posZ,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D,
+                1.0D
             );
         }
-
     }
 
     private static int clampOffset(int value) {

@@ -3,6 +3,7 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -85,14 +86,14 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putString("TaskIdsRaw", this.taskIdsRaw);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.taskIdsRaw = tag.getString("TaskIdsRaw");
     }
 

@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -311,7 +311,7 @@ public final class TradeBuybackHelper {
         if (id == null) {
             return null;
         }
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
             return null;
         }
@@ -321,7 +321,7 @@ public final class TradeBuybackHelper {
     private static void giveItems(ServerPlayer player, Item item, int count) {
         int remaining = Math.max(0, count);
         while (remaining > 0) {
-            int stackSize = Math.min(remaining, item.getMaxStackSize());
+            int stackSize = Math.min(remaining, new ItemStack(item).getMaxStackSize());
             ItemStack stack = new ItemStack(item, stackSize);
             boolean inserted = player.getInventory().add(stack);
             if (!inserted || !stack.isEmpty()) {

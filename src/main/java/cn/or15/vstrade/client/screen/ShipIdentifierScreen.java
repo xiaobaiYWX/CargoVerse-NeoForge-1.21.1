@@ -7,7 +7,6 @@ import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.network.TriggerShipIdentifierBuybackPacket;
 import cn.or15.vstrade.network.TriggerShipIdentifierScanPacket;
 import cn.or15.vstrade.network.UpdateShipIdentifierConfigPacket;
-import cn.or15.vstrade.network.VsBridgeNetwork;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -275,14 +275,14 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void scanNow() {
-        VsBridgeNetwork.CHANNEL.sendToServer(new TriggerShipIdentifierScanPacket(this.menu.getBlockPos()));
+        PacketDistributor.sendToServer(new TriggerShipIdentifierScanPacket(this.menu.getBlockPos()));
     }
 
     private void buybackSelected() {
         if (this.selectedIndex < 0 || this.selectedIndex >= this.previewEntries.size()) {
             return;
         }
-        VsBridgeNetwork.CHANNEL.sendToServer(new TriggerShipIdentifierBuybackPacket(
+        PacketDistributor.sendToServer(new TriggerShipIdentifierBuybackPacket(
             this.menu.getBlockPos(),
             this.previewEntries.get(this.selectedIndex).shipId()
         ));
@@ -313,7 +313,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.radiusBox.setValue(String.valueOf(radius));
         this.heightBox.setValue(String.valueOf(height));
 
-        VsBridgeNetwork.CHANNEL.sendToServer(new UpdateShipIdentifierConfigPacket(
+        PacketDistributor.sendToServer(new UpdateShipIdentifierConfigPacket(
             this.menu.getBlockPos(),
             deliveryPointId,
             buyTemplateId,
@@ -329,14 +329,14 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.configMode) {
             int relX = (int) mouseX - this.leftPos - EDIT_LIST_X;
             int relY = (int) mouseY - this.topPos - EDIT_LIST_Y;
             if (relX >= 0 && relX < EDIT_LIST_W && relY >= 0 && relY < EDIT_ROW_H * EDIT_ROWS_VISIBLE) {
-                if (delta > 0) {
+                if (scrollY > 0) {
                     setTaskPoolScrollOffset(this.taskPoolScrollOffset - 1);
-                } else if (delta < 0) {
+                } else if (scrollY < 0) {
                     setTaskPoolScrollOffset(this.taskPoolScrollOffset + 1);
                 }
                 return true;
@@ -346,15 +346,15 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             int relY = (int) mouseY - this.topPos - USE_LIST_Y;
             if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_ROW_H * USE_ROWS_VISIBLE) {
                 int maxOffset = Math.max(0, this.previewEntries.size() - USE_ROWS_VISIBLE);
-                if (delta > 0) {
+                if (scrollY > 0) {
                     this.scrollOffset = Math.max(0, this.scrollOffset - 1);
-                } else if (delta < 0) {
+                } else if (scrollY < 0) {
                     this.scrollOffset = Math.min(maxOffset, this.scrollOffset + 1);
                 }
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -398,7 +398,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
     }

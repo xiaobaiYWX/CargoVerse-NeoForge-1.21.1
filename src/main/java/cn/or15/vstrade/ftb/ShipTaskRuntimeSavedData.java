@@ -1,5 +1,6 @@
 package cn.or15.vstrade.ftb;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -19,7 +20,11 @@ public class ShipTaskRuntimeSavedData extends SavedData {
     private final Map<String, Entry> entries = new LinkedHashMap<>();
 
     public static ShipTaskRuntimeSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(ShipTaskRuntimeSavedData::load, ShipTaskRuntimeSavedData::new, DATA_NAME);
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(ShipTaskRuntimeSavedData::new, ShipTaskRuntimeSavedData::load), DATA_NAME);
+    }
+
+    public static ShipTaskRuntimeSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+        return load(tag);
     }
 
     public static ShipTaskRuntimeSavedData load(CompoundTag tag) {
@@ -254,7 +259,7 @@ public class ShipTaskRuntimeSavedData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (Entry entry : entries.values()) {
             list.add(entry.toTag());

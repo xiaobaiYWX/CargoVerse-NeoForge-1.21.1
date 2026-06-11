@@ -29,7 +29,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -324,7 +324,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         if (id == null) {
             return null;
         }
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = BuiltInRegistries.ITEM.get(id);
         return item == null || item == Items.AIR ? null : item;
     }
 
@@ -454,7 +454,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         if (id == null) {
             return "基础售价: " + this.paymentItemId + " x" + this.basePrice;
         }
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
             return "基础售价: " + this.paymentItemId + " x" + this.basePrice;
         }
@@ -469,7 +469,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         if (id == null) {
             return "基础收购价: " + this.buyPaymentItemId + " x" + this.buyBasePrice;
         }
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
             return "基础收购价: " + this.buyPaymentItemId + " x" + this.buyBasePrice;
         }

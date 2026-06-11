@@ -2,6 +2,7 @@ package cn.or15.vstrade.block;
 
 import cn.or15.vstrade.blockentity.AbstractShipSensorBlockEntity;
 import cn.or15.vstrade.registry.ModBlockEntities;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -17,6 +18,11 @@ public class ShipVelocityBlock extends AbstractShipSensorBlock {
 
     public ShipVelocityBlock() {
         this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false));
+    }
+
+    @Override
+    protected MapCodec<? extends AbstractShipSensorBlock> codec() {
+        return simpleCodec(properties -> new ShipVelocityBlock());
     }
 
     @Override

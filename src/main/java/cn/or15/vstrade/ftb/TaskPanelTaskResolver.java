@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -285,7 +285,7 @@ public final class TaskPanelTaskResolver {
             return "基础售价: " + paymentItemId + " x" + paymentItemCount;
         }
 
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
             return "基础售价: " + paymentItemId + " x" + paymentItemCount;
         }
@@ -329,7 +329,7 @@ public final class TaskPanelTaskResolver {
             return paymentItemId + " x" + price;
         }
 
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
             return paymentItemId + " x" + price;
         }

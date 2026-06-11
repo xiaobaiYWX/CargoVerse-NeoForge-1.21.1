@@ -6,7 +6,6 @@ import cn.or15.vstrade.blockentity.ShipVelocityBlockEntity;
 import cn.or15.vstrade.client.preview.ShipSensorRangePreview;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.network.UpdateShipSensorRadiusPacket;
-import cn.or15.vstrade.network.VsBridgeNetwork;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
 
@@ -101,7 +101,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         this.marketIdBox.setValue(marketId);
         this.radiusBox.setValue(String.valueOf(radius));
         this.heightBox.setValue(String.valueOf(height));
-        VsBridgeNetwork.CHANNEL.sendToServer(new UpdateShipSensorRadiusPacket(this.menu.getBlockPos(), sensorId, buyTemplateId, marketId, radius, height));
+        PacketDistributor.sendToServer(new UpdateShipSensorRadiusPacket(this.menu.getBlockPos(), sensorId, buyTemplateId, marketId, radius, height));
         updatePreview(radius, height);
     }
 
@@ -113,7 +113,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         if (this.sensorIdBox != null) this.sensorIdBox.render(graphics, mouseX, mouseY, partialTick);
         if (this.buyTemplateIdBox != null) this.buyTemplateIdBox.render(graphics, mouseX, mouseY, partialTick);

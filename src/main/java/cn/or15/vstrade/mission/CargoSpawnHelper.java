@@ -1,16 +1,15 @@
 package cn.or15.vstrade.mission;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.vstrade.ship.ShipMetadataSavedData;
+import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.ship.ShipPresetSpawner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import org.valkyrienskies.core.api.ships.ServerShip;
-import org.valkyrienskies.core.internal.world.VsiServerShipWorld;
-import org.valkyrienskies.mod.common.VSGameUtilsKt;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -98,38 +97,49 @@ public final class CargoSpawnHelper {
         return spawner.spawn(level, presetId, customName, cargoType, missionId, runtimeId, ownerTeamId, affixIdsRaw, BlockPos.ZERO);
     }
 
-    public static ServerShip findShipById(ServerLevel level, long shipId) {
-        if (level == null || shipId <= 0L) {
+    public static CargoBoxSavedData.CargoBoxEntry findCargoBoxById(ServerLevel level, long cargoBoxId) {
+        if (level == null || cargoBoxId <= 0L) {
             return null;
         }
-
-        VsiServerShipWorld shipWorld = VSGameUtilsKt.getShipObjectWorld(level);
-        for (ServerShip ship : shipWorld.getAllShips()) {
-            if (ship != null && ship.getId() == shipId) {
-                return ship;
-            }
-        }
-        return null;
+        CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
+        return metadata == null ? null : metadata.get(cargoBoxId);
     }
 
-    public static boolean deleteShipById(ServerLevel level, long shipId) {
-        ServerShip ship = findShipById(level, shipId);
-        if (ship == null) {
-            ShipMetadataSavedData metadata = ShipMetadataSavedData.get(level);
-            if (metadata != null) {
-                metadata.clear(shipId);
-            }
+    public static CargoBoxSavedData.CargoBoxEntry findShipById(ServerLevel level, long shipId) {
+        return findCargoBoxById(level, shipId);
+    }
+
+    public static boolean deleteCargoBoxById(ServerLevel level, long cargoBoxId) {
+        if (level == null || cargoBoxId <= 0L) {
             return false;
         }
 
-        VsiServerShipWorld shipWorld = VSGameUtilsKt.getShipObjectWorld(level);
-        shipWorld.deleteShip(ship);
-
-        ShipMetadataSavedData metadata = ShipMetadataSavedData.get(level);
-        if (metadata != null) {
-            metadata.clear(shipId);
+        CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
+        CargoBoxSavedData.CargoBoxEntry entry = metadata == null ? null : metadata.get(cargoBoxId);
+        if (entry == null) {
+            return false;
         }
+
+        BlockPos origin = entry.origin() == null ? BlockPos.ZERO : entry.origin();
+        int sizeX = Math.max(0, entry.sizeX());
+        int sizeY = Math.max(0, entry.sizeY());
+        int sizeZ = Math.max(0, entry.sizeZ());
+        for (int x = 0; x < sizeX; x++) {
+            for (int y = 0; y < sizeY; y++) {
+                for (int z = 0; z < sizeZ; z++) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    if (!level.getBlockState(pos).isAir()) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+            }
+        }
+        metadata.clear(cargoBoxId);
         return true;
+    }
+
+    public static boolean deleteShipById(ServerLevel level, long shipId) {
+        return deleteCargoBoxById(level, shipId);
     }
 
     private static String safeString(String value) {

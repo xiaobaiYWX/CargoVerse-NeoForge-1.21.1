@@ -3,7 +3,6 @@ package cn.or15.vstrade.cargo;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import org.valkyrienskies.core.api.ships.ServerShip;
 
 /**
  * Marker/display-only affix handler.
@@ -12,7 +11,7 @@ import org.valkyrienskies.core.api.ships.ServerShip;
 public final class NoOpAffixHandler implements CargoAffixHandler {
     @Override
     public void tick(ServerLevel level,
-                     ServerShip ship,
+                     CargoBoxSavedData.CargoBoxEntry cargoBox,
                      ShipTaskRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,

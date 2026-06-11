@@ -5,8 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
-import org.joml.Vector3dc;
-import org.valkyrienskies.core.api.ships.ServerShip;
 
 import java.util.HashSet;
 import java.util.List;
@@ -16,7 +14,7 @@ import java.util.Set;
 public final class ClimateDurationAffixHandler implements CargoAffixHandler {
     @Override
     public void tick(ServerLevel level,
-                     ServerShip ship,
+                     CargoBoxSavedData.CargoBoxEntry cargoBox,
                      ShipTaskRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
@@ -33,10 +31,7 @@ public final class ClimateDurationAffixHandler implements CargoAffixHandler {
             return;
         }
 
-        Vector3dc position = ship.getTransform().getPositionInWorld();
-        BlockPos pos = position == null
-            ? BlockPos.ZERO
-            : BlockPos.containing(position.x(), position.y(), position.z());
+        BlockPos pos = cargoBox == null ? BlockPos.ZERO : cargoBox.center();
 
         String climate = classify(level, pos);
         affixState.putString("lastClimate", climate);
