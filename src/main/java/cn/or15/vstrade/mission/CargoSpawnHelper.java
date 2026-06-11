@@ -2,6 +2,7 @@ package cn.or15.vstrade.mission;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
+import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import cn.or15.vstrade.ship.ShipPresetSpawner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerChunkCache;
@@ -118,6 +119,11 @@ public final class CargoSpawnHelper {
         CargoBoxSavedData.CargoBoxEntry entry = metadata == null ? null : metadata.get(cargoBoxId);
         if (entry == null) {
             return false;
+        }
+
+        if (CargoPhysicsAdapters.current().removeCargoBox(level, entry)) {
+            metadata.clear(cargoBoxId);
+            return true;
         }
 
         BlockPos origin = entry.origin() == null ? BlockPos.ZERO : entry.origin();

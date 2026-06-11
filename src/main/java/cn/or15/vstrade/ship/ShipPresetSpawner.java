@@ -2,6 +2,8 @@ package cn.or15.vstrade.ship;
 
 import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
+import cn.or15.vstrade.physics.CargoPhysicsAdapter;
+import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
@@ -12,7 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -83,7 +87,8 @@ public final class ShipPresetSpawner {
 
         sanitizeTemplatePlacedBlocks(level, origin, size);
 
-        int blockCount = countPlacedBlocks(level, origin, size);
+        List<BlockPos> placedBlocks = collectPlacedBlocks(level, origin, size);
+        int blockCount = placedBlocks.size();
         if (blockCount <= 0) {
             return SpawnResult.failure("No cargo blocks found after placement: " + templateId);
         }
@@ -101,27 +106,33 @@ public final class ShipPresetSpawner {
         CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
         long cargoBoxId = metadata == null ? -1L : metadata.allocateId();
         if (metadata != null) {
-            metadata.put(
-                cargoBoxId,
-                new CargoBoxSavedData.CargoBoxEntry(
-                    normalize(runtimeId),
-                    normalize(ownerTeamId),
-                    preset.id().toString(),
-                    resolvedName,
-                    normalize(resolvedCargoType),
-                    normalize(missionId),
-                    CargoAffixHelper.serializeAffixIds(CargoAffixHelper.parseAffixIds(affixIdsRaw)),
-                    "active",
-                    "",
-                    templateId.toString(),
-                    origin.immutable(),
-                    size.getX(),
-                    size.getY(),
-                    size.getZ(),
-                    blockCount,
-                    level.getGameTime()
-                )
+            CargoBoxSavedData.CargoBoxEntry entry = new CargoBoxSavedData.CargoBoxEntry(
+                normalize(runtimeId),
+                normalize(ownerTeamId),
+                preset.id().toString(),
+                resolvedName,
+                normalize(resolvedCargoType),
+                normalize(missionId),
+                CargoAffixHelper.serializeAffixIds(CargoAffixHelper.parseAffixIds(affixIdsRaw)),
+                "active",
+                "",
+                "",
+                "",
+                0,
+                templateId.toString(),
+                origin.immutable(),
+                size.getX(),
+                size.getY(),
+                size.getZ(),
+                blockCount,
+                level.getGameTime()
             );
+            metadata.put(cargoBoxId, entry);
+
+            CargoPhysicsAdapter.AssemblyResult physicsResult = CargoPhysicsAdapters.current().assembleCargoBox(level, cargoBoxId, entry, placedBlocks);
+            if (physicsResult.assembled()) {
+                metadata.put(cargoBoxId, entry.withPhysicsState(physicsResult.provider(), physicsResult.physicsId(), physicsResult.runtimeId()));
+            }
         }
 
         return SpawnResult.success(
@@ -136,19 +147,20 @@ public final class ShipPresetSpawner {
         );
     }
 
-    private static int countPlacedBlocks(ServerLevel level, BlockPos origin, Vec3i size) {
-        int blockCount = 0;
+    private static List<BlockPos> collectPlacedBlocks(ServerLevel level, BlockPos origin, Vec3i size) {
+        List<BlockPos> positions = new ArrayList<>();
         for (int x = 0; x < size.getX(); x++) {
             for (int y = 0; y < size.getY(); y++) {
                 for (int z = 0; z < size.getZ(); z++) {
-                    BlockState state = level.getBlockState(origin.offset(x, y, z));
+                    BlockPos pos = origin.offset(x, y, z);
+                    BlockState state = level.getBlockState(pos);
                     if (!state.isAir()) {
-                        blockCount++;
+                        positions.add(pos.immutable());
                     }
                 }
             }
         }
-        return blockCount;
+        return positions;
     }
 
     private static String normalize(String value) {

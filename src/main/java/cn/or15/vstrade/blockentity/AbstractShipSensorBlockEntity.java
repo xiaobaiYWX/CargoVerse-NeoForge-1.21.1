@@ -2,6 +2,8 @@ package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.menu.ShipSensorMenu;
+import cn.or15.vstrade.physics.CargoPhysicsAdapter;
+import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -69,11 +71,23 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         CargoBoxSavedData metadataStore = CargoBoxSavedData.get(level);
         List<ScannedShip> ordered = new ArrayList<>();
         if (metadataStore != null) {
-            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadataStore.entriesInBox(
-                centerX - horizontalRadius, minY, centerZ - horizontalRadius,
-                centerX + horizontalRadius, maxY, centerZ + horizontalRadius
-            )) {
-                ordered.add(ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), centerX, centerY, centerZ));
+            CargoPhysicsAdapter physicsAdapter = CargoPhysicsAdapters.current();
+            double minX = centerX - horizontalRadius;
+            double maxX = centerX + horizontalRadius;
+            double minZ = centerZ - horizontalRadius;
+            double maxZ = centerZ + horizontalRadius;
+            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadataStore.entriesSnapshot()) {
+                ScannedShip scanned = ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), physicsAdapter.getState(level, entry.getValue()).orElse(null), centerX, centerY, centerZ);
+                if (scanned.posX() < minX || scanned.posX() > maxX) {
+                    continue;
+                }
+                if (scanned.posY() < minY || scanned.posY() > maxY) {
+                    continue;
+                }
+                if (scanned.posZ() < minZ || scanned.posZ() > maxZ) {
+                    continue;
+                }
+                ordered.add(scanned);
             }
         }
 
@@ -314,11 +328,11 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         double rotZ,
         double rotW
     ) {
-        static ScannedShip fromCargoBox(long cargoBoxId, CargoBoxSavedData.CargoBoxEntry metadata, double centerX, double centerY, double centerZ) {
+        static ScannedShip fromCargoBox(long cargoBoxId, CargoBoxSavedData.CargoBoxEntry metadata, CargoPhysicsAdapter.CargoPhysicsState physicsState, double centerX, double centerY, double centerZ) {
             BlockPos boxCenter = metadata.center();
-            double posX = boxCenter.getX() + 0.5D;
-            double posY = boxCenter.getY() + 0.5D;
-            double posZ = boxCenter.getZ() + 0.5D;
+            double posX = physicsState == null ? boxCenter.getX() + 0.5D : physicsState.posX();
+            double posY = physicsState == null ? boxCenter.getY() + 0.5D : physicsState.posY();
+            double posZ = physicsState == null ? boxCenter.getZ() + 0.5D : physicsState.posZ();
             double dx = posX - centerX;
             double dy = posY - centerY;
             double dz = posZ - centerZ;
@@ -340,16 +354,16 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
                 posX,
                 posY,
                 posZ,
-                0.0D,
-                0.0D,
-                0.0D,
-                0.0D,
-                0.0D,
-                0.0D,
-                0.0D,
-                0.0D,
-                0.0D,
-                1.0D
+                physicsState == null ? 0.0D : physicsState.velX(),
+                physicsState == null ? 0.0D : physicsState.velY(),
+                physicsState == null ? 0.0D : physicsState.velZ(),
+                physicsState == null ? 0.0D : physicsState.angVelX(),
+                physicsState == null ? 0.0D : physicsState.angVelY(),
+                physicsState == null ? 0.0D : physicsState.angVelZ(),
+                physicsState == null ? 0.0D : physicsState.rotX(),
+                physicsState == null ? 0.0D : physicsState.rotY(),
+                physicsState == null ? 0.0D : physicsState.rotZ(),
+                physicsState == null ? 1.0D : physicsState.rotW()
             );
         }
     }

@@ -90,6 +90,10 @@ public class CargoBoxSavedData extends SavedData {
         }
     }
 
+    public List<Map.Entry<Long, CargoBoxEntry>> entriesSnapshot() {
+        return new ArrayList<>(this.entries.entrySet());
+    }
+
     public List<Map.Entry<Long, CargoBoxEntry>> entriesInBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         List<Map.Entry<Long, CargoBoxEntry>> out = new ArrayList<>();
         for (Map.Entry<Long, CargoBoxEntry> entry : this.entries.entrySet()) {
@@ -142,6 +146,9 @@ public class CargoBoxSavedData extends SavedData {
         String affixIdsRaw,
         String status,
         String invalidReason,
+        String physicsProvider,
+        String physicsId,
+        int physicsRuntimeId,
         String templateId,
         BlockPos origin,
         int sizeX,
@@ -161,6 +168,9 @@ public class CargoBoxSavedData extends SavedData {
                 tag.getString("AffixIdsRaw"),
                 tag.getString("Status"),
                 tag.getString("InvalidReason"),
+                tag.getString("PhysicsProvider"),
+                tag.getString("PhysicsId"),
+                tag.getInt("PhysicsRuntimeId"),
                 tag.getString("TemplateId"),
                 new BlockPos(tag.getInt("OriginX"), tag.getInt("OriginY"), tag.getInt("OriginZ")),
                 tag.getInt("SizeX"),
@@ -184,6 +194,9 @@ public class CargoBoxSavedData extends SavedData {
             tag.putString("AffixIdsRaw", safe(this.affixIdsRaw));
             tag.putString("Status", safe(this.status));
             tag.putString("InvalidReason", safe(this.invalidReason));
+            tag.putString("PhysicsProvider", safe(this.physicsProvider));
+            tag.putString("PhysicsId", safe(this.physicsId));
+            tag.putInt("PhysicsRuntimeId", this.physicsRuntimeId);
             tag.putString("TemplateId", safe(this.templateId));
             tag.putInt("OriginX", this.origin == null ? 0 : this.origin.getX());
             tag.putInt("OriginY", this.origin == null ? 0 : this.origin.getY());
@@ -209,6 +222,9 @@ public class CargoBoxSavedData extends SavedData {
             map.put("affixIdsRaw", this.affixIdsRaw);
             map.put("status", this.status);
             map.put("invalidReason", this.invalidReason);
+            map.put("physicsProvider", this.physicsProvider);
+            map.put("physicsId", this.physicsId);
+            map.put("physicsRuntimeId", this.physicsRuntimeId);
             map.put("templateId", this.templateId);
             map.put("originX", this.origin == null ? 0 : this.origin.getX());
             map.put("originY", this.origin == null ? 0 : this.origin.getY());
@@ -227,7 +243,11 @@ public class CargoBoxSavedData extends SavedData {
         }
 
         public CargoBoxEntry withRuntimeState(String affixIdsRaw, String status, String invalidReason) {
-            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime);
+            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime);
+        }
+
+        public CargoBoxEntry withPhysicsState(String physicsProvider, String physicsId, int physicsRuntimeId) {
+            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime);
         }
 
         private static String safe(String value) {
