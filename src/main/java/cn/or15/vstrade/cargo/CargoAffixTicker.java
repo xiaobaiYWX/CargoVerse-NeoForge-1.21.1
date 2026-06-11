@@ -1,0 +1,73 @@
+package cn.or15.vstrade.cargo;
+
+import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.mission.CargoSpawnHelper;
+import cn.or15.vstrade.ship.ShipMetadataSavedData;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import org.valkyrienskies.core.api.ships.ServerShip;
+
+public final class CargoAffixTicker {
+    public static final int TICK_INTERVAL = 20;
+
+    private CargoAffixTicker() {
+    }
+
+    public static void tick(MinecraftServer server) {
+        if (server == null || server.getTickCount() % TICK_INTERVAL != 0) {
+            return;
+        }
+
+        for (ServerLevel level : server.getAllLevels()) {
+            tickLevel(level);
+        }
+    }
+
+    private static void tickLevel(ServerLevel level) {
+        ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
+        ShipMetadataSavedData metadataData = ShipMetadataSavedData.get(level);
+
+        for (ShipTaskRuntimeSavedData.Entry originalEntry : runtimeData.allEntries()) {
+            if (!originalEntry.isActive()) {
+                continue;
+            }
+
+            if (originalEntry.affixIdsRaw().isBlank()) {
+                continue;
+            }
+
+            ServerShip ship = CargoSpawnHelper.findShipById(level, originalEntry.shipId());
+            if (ship == null) {
+                continue;
+            }
+
+            CargoAffixRuntime runtime = new CargoAffixRuntime(originalEntry);
+            for (String affixId : CargoAffixHelper.parseAffixIds(originalEntry.affixIdsRaw())) {
+                CargoAffixDefinition definition = CargoAffixReloadListener.INSTANCE.get(affixId);
+                if (definition == null) {
+                    continue;
+                }
+                CargoAffixHandler handler = CargoAffixHandlers.get(definition.type());
+                if (handler == null) {
+                    continue;
+                }
+                handler.tick(level, ship, runtime.entry(), definition, runtime.getAffixState(definition.id().toString()), runtime);
+                if (runtime.entry().isInvalid()) {
+                    break;
+                }
+            }
+
+            if (runtime.changed()) {
+                runtimeData.putEntry(runtime.entry());
+                if (metadataData != null) {
+                    metadataData.updateRuntimeState(
+                        runtime.entry().shipId(),
+                        runtime.entry().affixIdsRaw(),
+                        runtime.entry().status(),
+                        runtime.entry().invalidReason()
+                    );
+                }
+            }
+        }
+    }
+}

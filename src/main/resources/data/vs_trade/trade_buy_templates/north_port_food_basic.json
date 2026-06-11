@@ -1,0 +1,14 @@
+{
+  "display_name": "北港基础收购模板",
+  "required_affixes": [],
+  "bonus_affixes": {},
+  "payment_item_id": "minecraft:emerald",
+  "price_multiplier": 1.0,
+  "price_offset": 0,
+  "reject_invalid": true,
+  "market_tags": [
+    "port",
+    "food"
+  ],
+  "description": "北港的基础收购模板，按货柜定义基础售价进行回收价修正。"
+}
