@@ -17,9 +17,10 @@ import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.AbstractBooleanTask;
 import dev.ftb.mods.ftbquests.quest.task.TaskType;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -54,8 +55,8 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     @Override
-    public void writeData(CompoundTag tag) {
-        super.writeData(tag);
+    public void writeData(CompoundTag tag, HolderLookup.Provider provider) {
+        super.writeData(tag, provider);
         tag.putString("CargoDefinitionId", this.cargoDefinitionId);
         tag.putString("CargoPresetId", this.cargoPresetId);
         tag.putString("CargoAffixes", this.cargoAffixes);
@@ -67,8 +68,8 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     @Override
-    public void readData(CompoundTag tag) {
-        super.readData(tag);
+    public void readData(CompoundTag tag, HolderLookup.Provider provider) {
+        super.readData(tag, provider);
         this.cargoDefinitionId = safeString(tag.getString("CargoDefinitionId"));
         this.cargoPresetId = safeString(tag.getString("CargoPresetId"));
         this.cargoAffixes = safeString(tag.getString("CargoAffixes"));
@@ -82,7 +83,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     @Override
-    public void writeNetData(FriendlyByteBuf buffer) {
+    public void writeNetData(RegistryFriendlyByteBuf buffer) {
         super.writeNetData(buffer);
         buffer.writeUtf(this.cargoDefinitionId);
         buffer.writeUtf(this.cargoPresetId);
@@ -94,7 +95,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     @Override
-    public void readNetData(FriendlyByteBuf buffer) {
+    public void readNetData(RegistryFriendlyByteBuf buffer) {
         super.readNetData(buffer);
         this.cargoDefinitionId = safeString(buffer.readUtf(32767));
         this.cargoPresetId = safeString(buffer.readUtf(32767));

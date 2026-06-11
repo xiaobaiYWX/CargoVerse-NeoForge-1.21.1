@@ -122,6 +122,14 @@ configurations {
 }
 
 dependencies {
+    def skylandsModsDir = file('D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods')
+    def ftbRuntimeJars = files(
+            new File(skylandsModsDir, 'architectury-13.0.8-neoforge.jar'),
+            new File(skylandsModsDir, 'ftb-library-neoforge-2101.1.32.jar'),
+            new File(skylandsModsDir, 'ftb-teams-neoforge-2101.1.10.jar'),
+            new File(skylandsModsDir, 'ftb-quests-neoforge-2101.1.26.jar')
+    )
+
     implementation "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
     compileOnly files(
             "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.2.1.jar",
@@ -129,12 +137,8 @@ dependencies {
             "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.2.1.jar"
     )
 
-    compileOnly "local:ftb-library-forge:2001.2.12"
-    compileOnly "local:ftb-teams-forge:2001.3.2"
-    compileOnly "local:ftb-quests-forge:2001.4.18"
-    localRuntime "local:ftb-library-forge:2001.2.12"
-    localRuntime "local:ftb-teams-forge:2001.3.2"
-    localRuntime "local:ftb-quests-forge:2001.4.18"
+    compileOnly ftbRuntimeJars
+    localRuntime ftbRuntimeJars
 }
 
 tasks.register("extractCreateAeronauticsJarJar") {

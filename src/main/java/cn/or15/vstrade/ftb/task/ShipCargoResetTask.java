@@ -9,8 +9,9 @@ import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.AbstractBooleanTask;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import dev.ftb.mods.ftbquests.quest.task.TaskType;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -35,23 +36,23 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     }
 
     @Override
-    public void writeData(CompoundTag tag) {
-        super.writeData(tag);
+    public void writeData(CompoundTag tag, HolderLookup.Provider provider) {
+        super.writeData(tag, provider);
         tag.putString("CargoDefinitionId", this.cargoDefinitionId);
         tag.putString("CargoPresetId", this.cargoPresetId);
         tag.putString("ResetTaskIds", this.resetTaskIds);
     }
 
     @Override
-    public void readData(CompoundTag tag) {
-        super.readData(tag);
+    public void readData(CompoundTag tag, HolderLookup.Provider provider) {
+        super.readData(tag, provider);
         this.cargoDefinitionId = safeString(tag.getString("CargoDefinitionId"));
         this.cargoPresetId = safeString(tag.getString("CargoPresetId"));
         this.resetTaskIds = safeString(tag.getString("ResetTaskIds"));
     }
 
     @Override
-    public void writeNetData(FriendlyByteBuf buffer) {
+    public void writeNetData(RegistryFriendlyByteBuf buffer) {
         super.writeNetData(buffer);
         buffer.writeUtf(this.cargoDefinitionId);
         buffer.writeUtf(this.cargoPresetId);
@@ -59,7 +60,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     }
 
     @Override
-    public void readNetData(FriendlyByteBuf buffer) {
+    public void readNetData(RegistryFriendlyByteBuf buffer) {
         super.readNetData(buffer);
         this.cargoDefinitionId = safeString(buffer.readUtf(32767));
         this.cargoPresetId = safeString(buffer.readUtf(32767));
