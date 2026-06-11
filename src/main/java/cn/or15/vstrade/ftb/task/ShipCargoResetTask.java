@@ -23,7 +23,6 @@ import java.util.Set;
 
 public class ShipCargoResetTask extends AbstractBooleanTask {
     private String cargoDefinitionId = "";
-    private String cargoPresetId = "";
     private String resetTaskIds = "";
 
     public ShipCargoResetTask(long id, dev.ftb.mods.ftbquests.quest.Quest quest) {
@@ -39,7 +38,6 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     public void writeData(CompoundTag tag, HolderLookup.Provider provider) {
         super.writeData(tag, provider);
         tag.putString("CargoDefinitionId", this.cargoDefinitionId);
-        tag.putString("CargoPresetId", this.cargoPresetId);
         tag.putString("ResetTaskIds", this.resetTaskIds);
     }
 
@@ -47,7 +45,6 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     public void readData(CompoundTag tag, HolderLookup.Provider provider) {
         super.readData(tag, provider);
         this.cargoDefinitionId = safeString(tag.getString("CargoDefinitionId"));
-        this.cargoPresetId = safeString(tag.getString("CargoPresetId"));
         this.resetTaskIds = safeString(tag.getString("ResetTaskIds"));
     }
 
@@ -55,7 +52,6 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     public void writeNetData(RegistryFriendlyByteBuf buffer) {
         super.writeNetData(buffer);
         buffer.writeUtf(this.cargoDefinitionId);
-        buffer.writeUtf(this.cargoPresetId);
         buffer.writeUtf(this.resetTaskIds);
     }
 
@@ -63,7 +59,6 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     public void readNetData(RegistryFriendlyByteBuf buffer) {
         super.readNetData(buffer);
         this.cargoDefinitionId = safeString(buffer.readUtf(32767));
-        this.cargoPresetId = safeString(buffer.readUtf(32767));
         this.resetTaskIds = safeString(buffer.readUtf(32767));
     }
 
@@ -72,15 +67,13 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
         super.fillConfigGroup(config);
         config.addString("cargo_definition_id", this.cargoDefinitionId, value -> this.cargoDefinitionId = safeString(value), "")
             .setNameKey("ftbquests.task.vs_trade.ship_cargo_reset.cargo_definition_id");
-        config.addString("cargo_preset_id", this.cargoPresetId, value -> this.cargoPresetId = safeString(value), "")
-            .setNameKey("ftbquests.task.vs_trade.ship_cargo_reset.cargo_preset_id");
         config.addString("reset_task_ids", this.resetTaskIds, value -> this.resetTaskIds = safeString(value), "")
             .setNameKey("ftbquests.task.vs_trade.ship_cargo_reset.reset_task_ids");
     }
 
     @Override
     public Component getAltTitle() {
-        String suffix = this.cargoPresetId.isBlank() ? this.cargoDefinitionId : this.cargoPresetId;
+        String suffix = this.cargoDefinitionId;
         if (suffix.isBlank()) {
             suffix = getCodeString();
         }
@@ -247,18 +240,12 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
         if (!this.cargoDefinitionId.equals(definitionId)) {
             return false;
         }
-        return this.cargoPresetId.isBlank() || this.cargoPresetId.equals(presetId);
+        return this.cargoDefinitionId.equals(definitionId);
     }
 
     private ShipTaskRuntimeSavedData.Entry resolveRuntimeEntry(ShipTaskRuntimeSavedData runtime, java.util.UUID teamId) {
         if (runtime == null || this.cargoDefinitionId.isBlank()) {
             return null;
-        }
-        if (!this.cargoPresetId.isBlank()) {
-            ShipTaskRuntimeSavedData.Entry exact = runtime.findByCargoDefinitionAndPreset(teamId, this.cargoDefinitionId, this.cargoPresetId);
-            if (exact != null) {
-                return exact;
-            }
         }
         return runtime.findByCargoDefinition(teamId, this.cargoDefinitionId);
     }

@@ -2,6 +2,8 @@ package cn.or15.vstrade.ship;
 
 import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
+import cn.or15.vstrade.cargo.CargoDefinition;
+import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
@@ -55,9 +57,10 @@ public final class ShipPresetSpawner {
             return SpawnResult.failure("Trigger position is null");
         }
 
-        ShipPreset preset = ShipPresetReloadListener.INSTANCE.get(presetId);
+        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(presetId);
+        ShipPreset preset = definition == null ? ShipPresetReloadListener.INSTANCE.get(presetId) : definition.asPreset();
         if (preset == null) {
-            return SpawnResult.failure("Preset not found: " + presetId);
+            return SpawnResult.failure("Cargo definition or preset not found: " + presetId);
         }
 
         ResourceLocation templateId = preset.template();
@@ -67,7 +70,7 @@ public final class ShipPresetSpawner {
 
         Optional<StructureTemplate> optionalTemplate = level.getStructureManager().get(templateId);
         if (optionalTemplate.isEmpty()) {
-            return SpawnResult.failure("Template not found: " + templateId);
+            return SpawnResult.failure("鏈壘鍒扮粨鏋勬ā鏉? " + templateId + "锛岃妫€鏌?data/" + templateId.getNamespace() + "/structure/" + templateId.getPath() + ".nbt");
         }
 
         StructureTemplate template = optionalTemplate.get();

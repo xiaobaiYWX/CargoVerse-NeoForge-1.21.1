@@ -23,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 public class ShipDeliveryTask extends AbstractBooleanTask {
     private String cargoDefinitionId = "";
     private String deliveryPointId = "";
-    private String cargoPresetId = "";
     private int searchRange = 64;
     private boolean clearCargoOnSubmit = true;
 
@@ -41,7 +40,6 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         super.writeData(tag, provider);
         tag.putString("CargoDefinitionId", this.cargoDefinitionId);
         tag.putString("DeliveryPointId", this.deliveryPointId);
-        tag.putString("CargoPresetId", this.cargoPresetId);
         tag.putInt("SearchRange", this.searchRange);
         tag.putBoolean("ClearCargoOnSubmit", this.clearCargoOnSubmit);
     }
@@ -51,7 +49,6 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         super.readData(tag, provider);
         this.cargoDefinitionId = safeString(tag.getString("CargoDefinitionId"));
         this.deliveryPointId = safeString(tag.getString("DeliveryPointId"));
-        this.cargoPresetId = safeString(tag.getString("CargoPresetId"));
         this.searchRange = clampRange(tag.contains("SearchRange") ? tag.getInt("SearchRange") : 64);
         this.clearCargoOnSubmit = !tag.contains("ClearCargoOnSubmit") || tag.getBoolean("ClearCargoOnSubmit");
     }
@@ -61,7 +58,6 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         super.writeNetData(buffer);
         buffer.writeUtf(this.cargoDefinitionId);
         buffer.writeUtf(this.deliveryPointId);
-        buffer.writeUtf(this.cargoPresetId);
         buffer.writeInt(this.searchRange);
         buffer.writeBoolean(this.clearCargoOnSubmit);
     }
@@ -71,7 +67,6 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         super.readNetData(buffer);
         this.cargoDefinitionId = safeString(buffer.readUtf(32767));
         this.deliveryPointId = safeString(buffer.readUtf(32767));
-        this.cargoPresetId = safeString(buffer.readUtf(32767));
         this.searchRange = clampRange(buffer.readInt());
         this.clearCargoOnSubmit = buffer.readBoolean();
     }
@@ -83,8 +78,6 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
             .setNameKey("ftbquests.task.vs_trade.ship_delivery.cargo_definition_id");
         config.addString("delivery_point_id", this.deliveryPointId, value -> this.deliveryPointId = safeString(value), "")
             .setNameKey("ftbquests.task.vs_trade.ship_delivery.delivery_point_id");
-        config.addString("cargo_preset_id", this.cargoPresetId, value -> this.cargoPresetId = safeString(value), "")
-            .setNameKey("ftbquests.task.vs_trade.ship_delivery.cargo_preset_id");
         config.addInt("search_range", this.searchRange, value -> this.searchRange = clampRange(value), 64, 1, 64)
             .setNameKey("ftbquests.task.vs_trade.ship_delivery.search_range");
         config.addBool("clear_cargo_on_submit", this.clearCargoOnSubmit, value -> this.clearCargoOnSubmit = value, true)
@@ -93,7 +86,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
 
     @Override
     public Component getAltTitle() {
-        String suffix = this.cargoPresetId.isBlank() ? this.cargoDefinitionId : this.cargoPresetId;
+        String suffix = this.cargoDefinitionId;
         if (suffix.isBlank()) {
             suffix = getCodeString();
         }
@@ -109,8 +102,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
             return false;
         }
 
-        ShipTaskRuntimeSavedData.Entry runtimeEntry = ShipTaskRuntimeSavedData.get(serverLevel)
-            .findByCargoDefinitionAndPreset(teamData.getTeamId(), this.cargoDefinitionId, this.cargoPresetId);
+        ShipTaskRuntimeSavedData.Entry runtimeEntry = runtimeEntry(serverLevel, teamData);
         if (runtimeEntry == null || runtimeEntry.shipId() <= 0L) {
             return false;
         }
@@ -137,7 +129,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
             runtimeEntry.shipId(),
             runtimeEntry.runtimeId(),
             teamData.getTeamId().toString(),
-            this.cargoPresetId,
+            this.cargoDefinitionId,
             "",
             "",
             ""
@@ -156,7 +148,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
             return;
         }
 
-        ShipTaskRuntimeSavedData.Entry runtimeEntry = runtime.findByCargoDefinitionAndPreset(teamData.getTeamId(), this.cargoDefinitionId, this.cargoPresetId);
+        ShipTaskRuntimeSavedData.Entry runtimeEntry = runtimeEntry(serverLevel, teamData);
         if (runtimeEntry == null) {
             player.sendSystemMessage(Component.literal("未找到当前队伍的货柜运行记录"));
             return;
@@ -211,7 +203,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
     }
 
     public String getCargoPresetId() {
-        return cargoPresetId;
+        return cargoDefinitionId;
     }
 
     public String getDeliveryPointId() {
@@ -227,8 +219,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
                 continue;
             }
             if (task instanceof ShipCargoSpawnTask spawnTask
-                && this.cargoDefinitionId.equals(spawnTask.getCargoDefinitionId())
-                && this.cargoPresetId.equals(spawnTask.getCargoPresetId())) {
+                && this.cargoDefinitionId.equals(spawnTask.getCargoDefinitionId())) {
                 teamData.resetProgress(task);
                 teamData.setStarted(task.getId(), null);
                 teamData.setCompleted(task.getId(), null);
@@ -253,7 +244,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         if (!this.cargoDefinitionId.equals(definitionId)) {
             return false;
         }
-        return this.cargoPresetId.isBlank() || this.cargoPresetId.equals(presetId);
+        return this.cargoDefinitionId.equals(definitionId);
     }
 
     private static int clampRange(int value) {
@@ -262,6 +253,14 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
 
     private String targetDeliveryPointId() {
         return this.deliveryPointId;
+    }
+
+    private ShipTaskRuntimeSavedData.Entry runtimeEntry(ServerLevel level, TeamData teamData) {
+        if (level == null || teamData == null) {
+            return null;
+        }
+        ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(level);
+        return runtime.findByCargoDefinition(teamData.getTeamId(), this.cargoDefinitionId);
     }
 
     private static String safeString(String value) {

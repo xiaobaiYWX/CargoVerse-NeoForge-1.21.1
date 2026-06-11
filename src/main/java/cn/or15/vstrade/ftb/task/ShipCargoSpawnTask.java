@@ -3,9 +3,10 @@ package cn.or15.vstrade.ftb.task;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoAffixReloadListener;
+import cn.or15.vstrade.cargo.CargoDefinition;
+import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.ftb.SkylandTaskTypes;
-import cn.or15.vstrade.ship.ShipPresetReloadListener;
 import cn.or15.vstrade.ship.ShipPresetSpawner;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
 import cn.or15.vstrade.trade.TradeSellTemplate;
@@ -19,6 +20,7 @@ import dev.ftb.mods.ftbquests.quest.task.TaskType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -30,7 +32,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,12 +39,6 @@ import java.util.UUID;
 
 public class ShipCargoSpawnTask extends AbstractBooleanTask {
     private String cargoDefinitionId = "";
-    private String cargoPresetId = "";
-    private String cargoAffixes = "";
-    private String paymentItemId = "";
-    private int basePrice = 0;
-    private String buyPaymentItemId = "";
-    private int buyBasePrice = 0;
 
     public ShipCargoSpawnTask(long id, Quest quest) {
         super(id, quest);
@@ -58,52 +53,24 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     public void writeData(CompoundTag tag, HolderLookup.Provider provider) {
         super.writeData(tag, provider);
         tag.putString("CargoDefinitionId", this.cargoDefinitionId);
-        tag.putString("CargoPresetId", this.cargoPresetId);
-        tag.putString("CargoAffixes", this.cargoAffixes);
-        tag.putString("PaymentItemId", this.paymentItemId);
-        tag.putInt("BasePrice", this.basePrice);
-        tag.putInt("Price", this.basePrice);
-        tag.putString("BuyPaymentItemId", this.buyPaymentItemId);
-        tag.putInt("BuyBasePrice", this.buyBasePrice);
     }
 
     @Override
     public void readData(CompoundTag tag, HolderLookup.Provider provider) {
         super.readData(tag, provider);
         this.cargoDefinitionId = safeString(tag.getString("CargoDefinitionId"));
-        this.cargoPresetId = safeString(tag.getString("CargoPresetId"));
-        this.cargoAffixes = safeString(tag.getString("CargoAffixes"));
-        this.paymentItemId = safeString(tag.getString("PaymentItemId"));
-        this.basePrice = Math.max(0, tag.contains("BasePrice") ? tag.getInt("BasePrice") : tag.getInt("Price"));
-        this.buyPaymentItemId = firstNonBlank(
-            safeString(tag.getString("BuyPaymentItemId")),
-            this.paymentItemId
-        );
-        this.buyBasePrice = Math.max(0, tag.contains("BuyBasePrice") ? tag.getInt("BuyBasePrice") : this.basePrice);
     }
 
     @Override
     public void writeNetData(RegistryFriendlyByteBuf buffer) {
         super.writeNetData(buffer);
         buffer.writeUtf(this.cargoDefinitionId);
-        buffer.writeUtf(this.cargoPresetId);
-        buffer.writeUtf(this.cargoAffixes);
-        buffer.writeUtf(this.paymentItemId);
-        buffer.writeInt(this.basePrice);
-        buffer.writeUtf(this.buyPaymentItemId);
-        buffer.writeInt(this.buyBasePrice);
     }
 
     @Override
     public void readNetData(RegistryFriendlyByteBuf buffer) {
         super.readNetData(buffer);
         this.cargoDefinitionId = safeString(buffer.readUtf(32767));
-        this.cargoPresetId = safeString(buffer.readUtf(32767));
-        this.cargoAffixes = safeString(buffer.readUtf(32767));
-        this.paymentItemId = safeString(buffer.readUtf(32767));
-        this.basePrice = Math.max(0, buffer.readInt());
-        this.buyPaymentItemId = safeString(buffer.readUtf(32767));
-        this.buyBasePrice = Math.max(0, buffer.readInt());
     }
 
     @Override
@@ -111,28 +78,16 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         super.fillConfigGroup(config);
         config.addString("cargo_definition_id", this.cargoDefinitionId, value -> this.cargoDefinitionId = safeString(value), "")
             .setNameKey("ftbquests.task.vs_trade.ship_cargo_spawn.cargo_definition_id");
-        config.addString("cargo_preset_id", this.cargoPresetId, value -> this.cargoPresetId = safeString(value), "")
-            .setNameKey("ftbquests.task.vs_trade.ship_cargo_spawn.cargo_preset_id");
-        config.addString("cargo_affixes", this.cargoAffixes, value -> this.cargoAffixes = safeString(value), "")
-            .setNameKey("ftbquests.task.vs_trade.ship_cargo_spawn.cargo_affixes");
-        config.addString("payment_item_id", this.paymentItemId, value -> this.paymentItemId = safeString(value), "")
-            .setNameKey("ftbquests.task.vs_trade.ship_cargo_spawn.payment_item_id");
-        config.addInt("base_price", this.basePrice, value -> this.basePrice = Math.max(0, value), 0, 0, Integer.MAX_VALUE)
-            .setNameKey("ftbquests.task.vs_trade.ship_cargo_spawn.base_price");
-        config.addString("buy_payment_item_id", this.buyPaymentItemId, value -> this.buyPaymentItemId = safeString(value), "")
-            .setNameKey("ftbquests.task.vs_trade.ship_cargo_spawn.buy_payment_item_id");
-        config.addInt("buy_base_price", this.buyBasePrice, value -> this.buyBasePrice = Math.max(0, value), 0, 0, Integer.MAX_VALUE)
-            .setNameKey("ftbquests.task.vs_trade.ship_cargo_spawn.buy_base_price");
     }
 
     @Override
     public Component getAltTitle() {
-        String suffix = firstNonBlank(this.cargoDefinitionId, this.cargoPresetId, getCodeString());
+        String suffix = this.cargoDefinitionId.isBlank() ? getCodeString() : this.cargoDefinitionId;
         MutableComponent title = Component.literal("货柜定义: " + suffix);
         title.append(Component.literal("\n"));
         title.append(Component.literal(basePriceLineText()).withStyle(ChatFormatting.GRAY));
         title.append(Component.literal("\n"));
-        title.append(Component.literal(buyBasePriceLineText()).withStyle(ChatFormatting.DARK_AQUA));
+        title.append(Component.literal(sellPriceLineText()).withStyle(ChatFormatting.DARK_AQUA));
         return title;
     }
 
@@ -143,8 +98,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
     @Override
     public void submitTask(TeamData teamData, ServerPlayer player, ItemStack stack) {
-        // Intentionally no-op: this task is now only a status indicator for whether
-        // the corresponding cargo definition is currently generated for the team.
+        // Status-only task. Purchases happen through cargo spawner terminals.
     }
 
     public boolean purchaseFromSpawner(TeamData teamData, ServerPlayer player, CargoSpawnerBlockEntity spawner) {
@@ -152,22 +106,24 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
             return false;
         }
         if (spawner == null) {
-            player.sendSystemMessage(Component.literal("未找到当前出售点数据"));
-            return false;
-        }
-        if (this.cargoDefinitionId.isBlank() || this.cargoPresetId.isBlank()) {
-            player.sendSystemMessage(Component.literal("货柜定义ID、货柜预制ID不能为空"));
+            player.sendSystemMessage(Component.literal("未找到当前出售终端数据"));
             return false;
         }
 
-        List<String> invalidAffixes = invalidAffixes();
+        CargoDefinition definition = definition();
+        if (this.cargoDefinitionId.isBlank() || definition == null) {
+            player.sendSystemMessage(Component.literal("未找到货柜定义: " + this.cargoDefinitionId));
+            return false;
+        }
+
+        List<String> invalidAffixes = invalidAffixes(definition);
         if (!invalidAffixes.isEmpty()) {
             player.sendSystemMessage(Component.literal("未找到词条: " + String.join(", ", invalidAffixes)));
             return false;
         }
 
         if (requiresPayment(spawner, serverLevel) && paymentItem(spawner, serverLevel) == null) {
-            player.sendSystemMessage(Component.literal("扣费物品ID无效: " + resolvedPaymentItemId(spawner)));
+            player.sendSystemMessage(Component.literal("扣费物品 ID 无效: " + resolvedPaymentItemId(spawner)));
             return false;
         }
         if (!hasEnoughPaymentItems(player, spawner, serverLevel)) {
@@ -176,13 +132,10 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         }
 
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(serverLevel);
-        var existingRuntime = runtime.findByCargoDefinition(teamData.getTeamId(), this.cargoDefinitionId);
-        if (existingRuntime != null) {
-            if (existingRuntime.isActive() && existingRuntime.shipId() > 0L) {
-                player.sendSystemMessage(Component.literal("当前队伍已有未完成的同货柜定义货柜，请先交付或重置"));
-                return false;
-            }
-            runtime.clearByCargoDefinition(teamData.getTeamId(), this.cargoDefinitionId);
+        int ownedCount = runtime.countActiveByCargoDefinition(teamData.getTeamId(), this.cargoDefinitionId);
+        if (ownedCount >= definition.maxOwned()) {
+            player.sendSystemMessage(Component.literal("当前队伍已达到该货柜最大持有数量: " + definition.maxOwned()));
+            return false;
         }
 
         String runtimeId = UUID.randomUUID().toString();
@@ -190,13 +143,13 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
         ShipPresetSpawner.SpawnResult result = spawner.spawn(
             serverLevel,
-            this.cargoPresetId,
+            this.cargoDefinitionId,
             "",
-            "",
+            definition.cargoType(),
             "",
             runtimeId,
             teamData.getTeamId().toString(),
-            mergedAffixes(),
+            mergedAffixes(definition),
             new net.minecraft.core.BlockPos(spawner.getSpawnOffsetX(), spawner.getSpawnOffsetY(), spawner.getSpawnOffsetZ())
         );
 
@@ -211,8 +164,8 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
             getId(),
             runtimeId,
             this.cargoDefinitionId,
-            this.cargoPresetId,
-            mergedAffixes(),
+            this.cargoDefinitionId,
+            mergedAffixes(definition),
             result.shipId(),
             result.customName(),
             "active",
@@ -225,7 +178,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         );
         MarketEconomyHelper.recordPurchase(serverLevel, effectiveMarketId(spawner), this.cargoDefinitionId);
 
-        player.sendSystemMessage(Component.literal("已购买货柜: " + result.customName() + " (ShipId=" + result.shipId() + ")"));
+        player.sendSystemMessage(Component.literal("已购买货柜: " + result.customName() + " (CargoBoxId=" + result.shipId() + ")"));
         teamData.setProgress(this, 1L);
         teamData.clearCachedProgress();
         return true;
@@ -260,9 +213,9 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     public void addMouseOverText(TooltipList tooltip, TeamData teamData) {
         super.addMouseOverText(tooltip, teamData);
         tooltip.add(Component.literal(basePriceLineText()).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal(buyBasePriceLineText()).withStyle(ChatFormatting.DARK_AQUA));
-        tooltip.add(Component.literal("该任务仅用于显示该货柜定义当前是否已被生成").withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.literal("请前往出售点进行购买").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal(sellPriceLineText()).withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.literal("该任务只负责展示货柜定义状态").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal("请前往出售终端购买").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public String getCargoDefinitionId() {
@@ -270,42 +223,44 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     public String getCargoPresetId() {
-        return cargoPresetId;
+        return cargoDefinitionId;
     }
 
     public String getCargoAffixes() {
-        return cargoAffixes;
+        CargoDefinition definition = definition();
+        return definition == null ? "" : mergedAffixes(definition);
     }
 
     public String getPaymentItemId() {
-        return paymentItemId;
+        CargoDefinition definition = definition();
+        return definition == null ? "" : safeString(definition.currencyId());
     }
 
     public int getPaymentItemCount() {
-        return basePrice;
+        return getBasePrice();
     }
 
     public int getBasePrice() {
-        return basePrice;
+        CargoDefinition definition = definition();
+        return definition == null ? 0 : definition.baseBuyPrice();
     }
 
     public String getBuyPaymentItemId() {
-        return buyPaymentItemId;
+        return getPaymentItemId();
     }
 
     public int getBuyBasePrice() {
-        return buyBasePrice;
+        CargoDefinition definition = definition();
+        return definition == null ? 0 : definition.baseSellPrice();
     }
 
-    private String mergedAffixes() {
-        var preset = ShipPresetReloadListener.INSTANCE.get(this.cargoPresetId);
-        String presetAffixes = preset == null ? "" : CargoAffixHelper.serializeAffixIds(preset.affixes());
-        return CargoAffixHelper.mergeAffixIds(presetAffixes, this.cargoAffixes);
+    private String mergedAffixes(CargoDefinition definition) {
+        return CargoAffixHelper.serializeAffixIds(definition.affixes());
     }
 
-    private List<String> invalidAffixes() {
+    private List<String> invalidAffixes(CargoDefinition definition) {
         List<String> invalid = new ArrayList<>();
-        for (String affixId : CargoAffixHelper.parseAffixIds(mergedAffixes())) {
+        for (String affixId : CargoAffixHelper.parseAffixIds(mergedAffixes(definition))) {
             if (!CargoAffixReloadListener.INSTANCE.has(affixId)) {
                 invalid.add(affixId);
             }
@@ -410,7 +365,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         if (template != null && !safeString(template.paymentItemId()).isBlank()) {
             return safeString(template.paymentItemId());
         }
-        return this.paymentItemId;
+        return getPaymentItemId();
     }
 
     private int resolvedPrice(CargoSpawnerBlockEntity spawner, ServerLevel level) {
@@ -418,7 +373,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         double multiplier = template == null ? 1.0D : template.priceMultiplier();
         int offset = template == null ? 0 : template.priceOffset();
         double marketMultiplier = level == null ? 1.0D : MarketEconomyHelper.currentBuyModifier(level, effectiveMarketId(spawner), this.cargoDefinitionId);
-        return Math.max(0, (int) Math.round(this.basePrice * multiplier * marketMultiplier) + offset);
+        return Math.max(0, (int) Math.round(getBasePrice() * multiplier * marketMultiplier) + offset);
     }
 
     private TradeSellTemplate resolvedSellTemplate(CargoSpawnerBlockEntity spawner) {
@@ -448,46 +403,33 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     private String basePriceLineText() {
-        if (this.paymentItemId.isBlank() || this.basePrice <= 0) {
-            return "基础售价: 免费";
+        return priceLineText("基础买入价", getPaymentItemId(), getBasePrice(), "免费");
+    }
+
+    private String sellPriceLineText() {
+        return priceLineText("基础卖出价", getBuyPaymentItemId(), getBuyBasePrice(), "无回收价");
+    }
+
+    private static String priceLineText(String label, String itemId, int price, String emptyText) {
+        if (safeString(itemId).isBlank() || price <= 0) {
+            return label + ": " + emptyText;
         }
-        ResourceLocation id = ResourceLocation.tryParse(this.paymentItemId);
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
         if (id == null) {
-            return "基础售价: " + this.paymentItemId + " x" + this.basePrice;
+            return label + ": " + itemId + " x" + price;
         }
         Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
-            return "基础售价: " + this.paymentItemId + " x" + this.basePrice;
+            return label + ": " + itemId + " x" + price;
         }
-        return "基础售价: " + item.getDescription().getString() + " x" + this.basePrice;
+        return label + ": " + item.getDescription().getString() + " x" + price;
     }
 
-    private String buyBasePriceLineText() {
-        if (this.buyPaymentItemId.isBlank() || this.buyBasePrice <= 0) {
-            return "基础收购价: 免费";
-        }
-        ResourceLocation id = ResourceLocation.tryParse(this.buyPaymentItemId);
-        if (id == null) {
-            return "基础收购价: " + this.buyPaymentItemId + " x" + this.buyBasePrice;
-        }
-        Item item = BuiltInRegistries.ITEM.get(id);
-        if (item == null || item == Items.AIR) {
-            return "基础收购价: " + this.buyPaymentItemId + " x" + this.buyBasePrice;
-        }
-        return "基础收购价: " + item.getDescription().getString() + " x" + this.buyBasePrice;
-    }
-
-    private static String firstNonBlank(String... values) {
-        for (String value : values) {
-            if (value != null && !value.isBlank()) {
-                return value;
-            }
-        }
-        return "";
+    private CargoDefinition definition() {
+        return this.cargoDefinitionId.isBlank() ? null : CargoDefinitionReloadListener.INSTANCE.get(this.cargoDefinitionId);
     }
 
     private static String safeString(String value) {
         return value == null ? "" : value.trim();
     }
 }
-

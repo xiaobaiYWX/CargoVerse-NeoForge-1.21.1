@@ -1,6 +1,7 @@
 package cn.or15.vstrade.ftb;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
+import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.task.ShipCargoSpawnTask;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
@@ -232,7 +233,8 @@ public final class TaskPanelTaskResolver {
             if (!(task instanceof ShipCargoSpawnTask spawnTask)) {
                 continue;
             }
-            if (spawnTask.getCargoDefinitionId().isBlank() || spawnTask.getCargoPresetId().isBlank()) {
+            if (spawnTask.getCargoDefinitionId().isBlank()
+                || !CargoDefinitionReloadListener.INSTANCE.has(spawnTask.getCargoDefinitionId())) {
                 continue;
             }
 

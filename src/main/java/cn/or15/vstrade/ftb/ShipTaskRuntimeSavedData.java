@@ -177,6 +177,23 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         return null;
     }
 
+    public int countActiveByCargoDefinition(UUID teamId, String cargoDefinitionId) {
+        String safeCargoDefinitionId = safe(cargoDefinitionId);
+        if (safeCargoDefinitionId.isBlank()) {
+            return 0;
+        }
+        int count = 0;
+        for (Entry entry : entries.values()) {
+            if (Objects.equals(teamId, entry.teamId())
+                && safeCargoDefinitionId.equals(entry.cargoDefinitionId())
+                && entry.isActive()
+                && entry.shipId() > 0L) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public List<Entry> findAllByCargoDefinitionAndPreset(UUID teamId, String cargoDefinitionId, String cargoPresetId) {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         String safePresetId = safe(cargoPresetId);
