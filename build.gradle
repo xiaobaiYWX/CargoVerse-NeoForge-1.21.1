@@ -130,7 +130,7 @@ dependencies {
             new File(skylandsModsDir, 'ftb-quests-neoforge-2101.1.26.jar')
     )
 
-    implementation "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
+    compileOnly "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
     compileOnly files(
             "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.2.1.jar",
