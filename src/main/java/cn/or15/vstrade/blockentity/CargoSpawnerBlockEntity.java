@@ -2,7 +2,7 @@ package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
-import cn.or15.vstrade.ship.ShipPresetSpawner;
+import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -64,14 +64,14 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         setConfig(sellTemplateId, marketId, taskIdsRaw, displayCount, weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ);
     }
 
-    public ShipPresetSpawner.SpawnResult trySpawnDefault(ServerLevel level) {
+    public CargoDefinitionSpawner.SpawnResult trySpawnDefault(ServerLevel level) {
         if (getDefaultPresetId().isBlank()) {
-            ShipPresetSpawner.SpawnResult result = ShipPresetSpawner.SpawnResult.failure("Default preset id is empty");
+            CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.SpawnResult.failure("Default cargo definition id is empty");
             applyResult(result);
             return result;
         }
 
-        ShipPresetSpawner.SpawnResult result = ShipPresetSpawner.spawn(
+        CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
             level,
             getDefaultPresetId(),
             this.worldPosition,
@@ -83,7 +83,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return result;
     }
 
-    public ShipPresetSpawner.SpawnResult spawn(ServerLevel level,
+    public CargoDefinitionSpawner.SpawnResult spawn(ServerLevel level,
                                                String presetId,
                                                String customName,
                                                String cargoType,
@@ -92,7 +92,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                                                String ownerTeamId,
                                                String affixIdsRaw,
                                                BlockPos extraOffset) {
-        ShipPresetSpawner.SpawnResult result = ShipPresetSpawner.spawn(
+        CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
             level,
             presetId == null || presetId.isBlank() ? getDefaultPresetId() : presetId,
             this.worldPosition,
@@ -182,7 +182,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         markUpdated();
     }
 
-    private void applyResult(ShipPresetSpawner.SpawnResult result) {
+    private void applyResult(CargoDefinitionSpawner.SpawnResult result) {
         this.lastSpawnedShipId = result.shipId();
         this.lastResult = result.success() ? "ok" : result.message();
         markUpdated();

@@ -7,7 +7,7 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.ftb.SkylandTaskTypes;
-import cn.or15.vstrade.ship.ShipPresetSpawner;
+import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
 import cn.or15.vstrade.trade.TradeSellTemplate;
 import cn.or15.vstrade.trade.TradeSellTemplateReloadListener;
@@ -141,7 +141,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         String runtimeId = UUID.randomUUID().toString();
         NonNullList<ItemStack> removedPayment = removePaymentItems(player, spawner, serverLevel);
 
-        ShipPresetSpawner.SpawnResult result = spawner.spawn(
+        CargoDefinitionSpawner.SpawnResult result = spawner.spawn(
             serverLevel,
             this.cargoDefinitionId,
             "",

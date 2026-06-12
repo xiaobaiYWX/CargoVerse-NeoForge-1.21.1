@@ -10,7 +10,6 @@ import cn.or15.vstrade.registry.ModBlocks;
 import cn.or15.vstrade.registry.ModCreativeTabs;
 import cn.or15.vstrade.registry.ModItems;
 import cn.or15.vstrade.registry.ModMenus;
-import cn.or15.vstrade.ship.ShipPresetReloadListener;
 import cn.or15.vstrade.trade.MarketEconomyConfigReloadListener;
 import cn.or15.vstrade.trade.TradeBuyTemplateReloadListener;
 import cn.or15.vstrade.trade.TradeSellTemplateReloadListener;
@@ -38,7 +37,6 @@ public class VsKubeBridgeMod {
         modBus.addListener(VsBridgeNetwork::register);
         NeoForge.EVENT_BUS.addListener(CargoAffixReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
-        NeoForge.EVENT_BUS.addListener(ShipPresetReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradeSellTemplateReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradeBuyTemplateReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(MarketEconomyConfigReloadListener::onAddReloadListeners);

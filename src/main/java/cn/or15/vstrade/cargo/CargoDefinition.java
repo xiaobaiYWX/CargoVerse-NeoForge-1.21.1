@@ -1,6 +1,5 @@
 package cn.or15.vstrade.cargo;
 
-import cn.or15.vstrade.ship.ShipPreset;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -44,10 +43,6 @@ public record CargoDefinition(
             optionalInt(offset, "z", 0),
             parseStringList(json.getAsJsonArray("tags"))
         );
-    }
-
-    public ShipPreset asPreset() {
-        return new ShipPreset(id, template, displayName, cargoType, affixes, tags, offsetX, offsetY, offsetZ);
     }
 
     public Map<String, Object> toMap() {

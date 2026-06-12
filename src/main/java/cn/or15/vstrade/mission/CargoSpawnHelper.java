@@ -3,7 +3,7 @@ package cn.or15.vstrade.mission;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
-import cn.or15.vstrade.ship.ShipPresetSpawner;
+import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -65,7 +65,7 @@ public final class CargoSpawnHelper {
         return matches.isEmpty() ? null : matches.get(0);
     }
 
-    public static ShipPresetSpawner.SpawnResult spawnAtNearest(ServerLevel level,
+    public static CargoDefinitionSpawner.SpawnResult spawnAtNearest(ServerLevel level,
                                                                BlockPos center,
                                                                int range,
                                                                String spawnerKey,
@@ -79,7 +79,7 @@ public final class CargoSpawnHelper {
         return spawnAtNearest(level, center, range, spawnerKey, sellTemplateId, presetId, customName, cargoType, missionId, runtimeId, ownerTeamId, "");
     }
 
-    public static ShipPresetSpawner.SpawnResult spawnAtNearest(ServerLevel level,
+    public static CargoDefinitionSpawner.SpawnResult spawnAtNearest(ServerLevel level,
                                                                BlockPos center,
                                                                int range,
                                                                String spawnerKey,
@@ -93,7 +93,7 @@ public final class CargoSpawnHelper {
                                                                String affixIdsRaw) {
         CargoSpawnerBlockEntity spawner = findNearestCargoSpawner(level, center, range, spawnerKey, sellTemplateId);
         if (spawner == null) {
-            return ShipPresetSpawner.SpawnResult.failure("No cargo spawner matched");
+            return CargoDefinitionSpawner.SpawnResult.failure("No cargo spawner matched");
         }
         return spawner.spawn(level, presetId, customName, cargoType, missionId, runtimeId, ownerTeamId, affixIdsRaw, BlockPos.ZERO);
     }

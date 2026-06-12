@@ -22,23 +22,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public final class ShipPresetSpawner {
+public final class CargoDefinitionSpawner {
     private static final ResourceLocation REDSTONE_MAGNET_ID = ResourceLocation.parse("createpropulsion:redstone_magnet");
 
-    private ShipPresetSpawner() {
+    private CargoDefinitionSpawner() {
     }
 
     public static SpawnResult spawn(ServerLevel level,
-                                    String presetId,
+                                    String cargoDefinitionId,
                                     BlockPos triggerPos,
                                     String customName,
                                     String cargoTypeOverride,
                                     String missionId) {
-        return spawn(level, presetId, triggerPos, customName, cargoTypeOverride, missionId, "", "", "", BlockPos.ZERO);
+        return spawn(level, cargoDefinitionId, triggerPos, customName, cargoTypeOverride, missionId, "", "", "", BlockPos.ZERO);
     }
 
     public static SpawnResult spawn(ServerLevel level,
-                                    String presetId,
+                                    String cargoDefinitionId,
                                     BlockPos triggerPos,
                                     String customName,
                                     String cargoTypeOverride,
@@ -50,22 +50,21 @@ public final class ShipPresetSpawner {
         if (level == null) {
             return SpawnResult.failure("Level is null");
         }
-        if (presetId == null || presetId.isBlank()) {
-            return SpawnResult.failure("Preset id is empty");
+        if (cargoDefinitionId == null || cargoDefinitionId.isBlank()) {
+            return SpawnResult.failure("Cargo definition id is empty");
         }
         if (triggerPos == null) {
             return SpawnResult.failure("Trigger position is null");
         }
 
-        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(presetId);
-        ShipPreset preset = definition == null ? ShipPresetReloadListener.INSTANCE.get(presetId) : definition.asPreset();
-        if (preset == null) {
-            return SpawnResult.failure("Cargo definition or preset not found: " + presetId);
+        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+        if (definition == null) {
+            return SpawnResult.failure("Cargo definition not found: " + cargoDefinitionId);
         }
 
-        ResourceLocation templateId = preset.template();
+        ResourceLocation templateId = definition.template();
         if (templateId == null) {
-            return SpawnResult.failure("Invalid template id: " + presetId);
+            return SpawnResult.failure("Invalid template id: " + cargoDefinitionId);
         }
 
         Optional<StructureTemplate> optionalTemplate = level.getStructureManager().get(templateId);
@@ -80,7 +79,7 @@ public final class ShipPresetSpawner {
         }
 
         BlockPos offset = extraOffset == null ? BlockPos.ZERO : extraOffset;
-        BlockPos origin = triggerPos.offset(preset.offsetX(), preset.offsetY(), preset.offsetZ()).offset(offset);
+        BlockPos origin = triggerPos.offset(definition.offsetX(), definition.offsetY(), definition.offsetZ()).offset(offset);
         StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
 
         boolean placed = template.placeInWorld(level, origin, origin, settings, level.random, Block.UPDATE_ALL);
@@ -98,12 +97,12 @@ public final class ShipPresetSpawner {
 
         String resolvedName = normalize(customName);
         if (resolvedName.isBlank()) {
-            resolvedName = preset.defaultName();
+            resolvedName = definition.displayName();
         }
 
         String resolvedCargoType = normalize(cargoTypeOverride);
         if (resolvedCargoType.isBlank()) {
-            resolvedCargoType = preset.cargoType();
+            resolvedCargoType = definition.cargoType();
         }
 
         CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
@@ -112,7 +111,7 @@ public final class ShipPresetSpawner {
             CargoBoxSavedData.CargoBoxEntry entry = new CargoBoxSavedData.CargoBoxEntry(
                 normalize(runtimeId),
                 normalize(ownerTeamId),
-                preset.id().toString(),
+                definition.id().toString(),
                 resolvedName,
                 normalize(resolvedCargoType),
                 normalize(missionId),
@@ -139,7 +138,7 @@ public final class ShipPresetSpawner {
         }
 
         return SpawnResult.success(
-            preset.id().toString(),
+            definition.id().toString(),
             templateId.toString(),
             origin,
             cargoBoxId,
@@ -195,7 +194,7 @@ public final class ShipPresetSpawner {
     public record SpawnResult(
         boolean success,
         String message,
-        String presetId,
+        String cargoDefinitionId,
         String templateId,
         BlockPos origin,
         long cargoBoxId,
@@ -212,7 +211,7 @@ public final class ShipPresetSpawner {
             return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "");
         }
 
-        public static SpawnResult success(String presetId,
+        public static SpawnResult success(String cargoDefinitionId,
                                           String templateId,
                                           BlockPos origin,
                                           long cargoBoxId,
@@ -223,7 +222,7 @@ public final class ShipPresetSpawner {
             return new SpawnResult(
                 true,
                 "ok",
-                presetId,
+                cargoDefinitionId,
                 templateId,
                 origin.immutable(),
                 cargoBoxId,
@@ -238,7 +237,7 @@ public final class ShipPresetSpawner {
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("success", success);
             data.put("message", message);
-            data.put("presetId", presetId);
+            data.put("cargoDefinitionId", cargoDefinitionId);
             data.put("templateId", templateId);
             data.put("originX", origin.getX());
             data.put("originY", origin.getY());
