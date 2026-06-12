@@ -222,23 +222,34 @@ public final class TaskPanelTaskResolver {
             return List.of();
         }
 
-        List<Long> configuredTaskIds = parseTaskIds(spawner.getTaskIdsRaw());
-        if (configuredTaskIds.isEmpty()) {
+        List<String> configuredTokens = tokenizeTaskIds(spawner.getTaskIdsRaw());
+        if (configuredTokens.isEmpty()) {
             return List.of();
         }
 
         List<Long> out = new ArrayList<>();
-        for (Long taskId : configuredTaskIds) {
-            Task task = resolveServerTask(taskId);
-            if (!(task instanceof ShipCargoSpawnTask spawnTask)) {
-                continue;
-            }
-            if (spawnTask.getCargoDefinitionId().isBlank()
-                || !CargoDefinitionReloadListener.INSTANCE.has(spawnTask.getCargoDefinitionId())) {
+        Set<Long> seen = new LinkedHashSet<>();
+        for (String token : configuredTokens) {
+            long taskId = parseTaskId(token);
+            if (taskId > 0L) {
+                Task task = resolveServerTask(taskId);
+                if (task instanceof ShipCargoSpawnTask spawnTask
+                    && !spawnTask.getCargoDefinitionId().isBlank()
+                    && CargoDefinitionReloadListener.INSTANCE.has(spawnTask.getCargoDefinitionId())
+                    && seen.add(task.getId())) {
+                    out.add(task.getId());
+                }
                 continue;
             }
 
-            out.add(task.getId());
+            for (Task task : FtbTaskLookup.getAllTasks()) {
+                if (task instanceof ShipCargoSpawnTask spawnTask
+                    && token.equals(spawnTask.getCargoDefinitionId())
+                    && CargoDefinitionReloadListener.INSTANCE.has(spawnTask.getCargoDefinitionId())
+                    && seen.add(task.getId())) {
+                    out.add(task.getId());
+                }
+            }
         }
         return out;
     }

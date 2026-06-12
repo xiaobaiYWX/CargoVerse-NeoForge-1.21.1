@@ -77,14 +77,12 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
             double minZ = centerZ - horizontalRadius;
             double maxZ = centerZ + horizontalRadius;
             for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadataStore.entriesSnapshot()) {
-                ScannedShip scanned = ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), physicsAdapter.getState(level, entry.getValue()).orElse(null), centerX, centerY, centerZ);
-                if (scanned.posX() < minX || scanned.posX() > maxX) {
-                    continue;
+                CargoPhysicsAdapter.CargoPhysicsState physicsState = physicsAdapter.getState(level, entry.getValue()).orElse(null);
+                ScannedShip scanned = ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), physicsState, centerX, centerY, centerZ);
+                if (!isInside(scanned, minX, minY, minZ, maxX, maxY, maxZ)) {
+                    scanned = ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), null, centerX, centerY, centerZ);
                 }
-                if (scanned.posY() < minY || scanned.posY() > maxY) {
-                    continue;
-                }
-                if (scanned.posZ() < minZ || scanned.posZ() > maxZ) {
+                if (!isInside(scanned, minX, minY, minZ, maxX, maxY, maxZ)) {
                     continue;
                 }
                 ordered.add(scanned);
@@ -370,5 +368,14 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
 
     private static int clampOffset(int value) {
         return Math.max(-64, Math.min(64, value));
+    }
+
+    private static boolean isInside(ScannedShip scanned, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        return scanned.posX() >= minX
+            && scanned.posX() <= maxX
+            && scanned.posY() >= minY
+            && scanned.posY() <= maxY
+            && scanned.posZ() >= minZ
+            && scanned.posZ() <= maxZ;
     }
 }

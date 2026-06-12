@@ -13,6 +13,7 @@ import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
 import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +22,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -37,25 +37,17 @@ public final class TradeBuybackHelper {
             return List.of();
         }
 
-        if (TaskPanelTaskResolver.parseTaskIds(sensor.getTaskIdsRaw()).isEmpty()) {
-            return List.of();
-        }
-
-        String buyTemplateId = safe(sensor.getBuyTemplateId());
-        if (buyTemplateId.isBlank()) {
-            return List.of();
-        }
-
-        TradeBuyTemplate template = TradeBuyTemplateReloadListener.INSTANCE.get(buyTemplateId);
-        if (template == null) {
+        ConfiguredCargoFilters configured = ConfiguredCargoFilters.parse(sensor.getTaskIdsRaw());
+        if (configured.isEmpty()) {
             return List.of();
         }
 
         TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
         ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
+        TradeBuyTemplate template = resolveBuyTemplate(sensor);
 
         List<ShipIdentifierMenu.BuybackPreviewEntry> out = new ArrayList<>();
-        for (CandidateMatch match : findMatchingCandidates(level, sensor, teamData, runtimeData, template)) {
+        for (CandidateMatch match : findMatchingCandidates(sensor, teamData, runtimeData, template, configured)) {
             out.add(new ShipIdentifierMenu.BuybackPreviewEntry(
                 match.runtimeEntry().shipId(),
                 match.definitionTask().getId(),
@@ -75,31 +67,20 @@ public final class TradeBuybackHelper {
             return false;
         }
 
-        String buyTemplateId = safe(sensor.getBuyTemplateId());
-        if (buyTemplateId.isBlank()) {
-            player.sendSystemMessage(Component.literal("该收购点未配置收购模板ID"));
-            return false;
-        }
-
-        TradeBuyTemplate template = TradeBuyTemplateReloadListener.INSTANCE.get(buyTemplateId);
-        if (template == null) {
-            player.sendSystemMessage(Component.literal("未找到收购模板: " + buyTemplateId));
-            return false;
-        }
-
         TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
         ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
+        TradeBuyTemplate template = resolveBuyTemplate(sensor);
 
         sensor.scanNearbyShips(level);
         sensor.markUpdated();
 
-        CandidateMatch match = findSelectedCandidate(level, sensor, teamData, runtimeData, template, selectedShipId);
+        CandidateMatch match = findSelectedCandidate(sensor, teamData, runtimeData, template, ConfiguredCargoFilters.parse(sensor.getTaskIdsRaw()), selectedShipId);
         if (match == null) {
-            player.sendSystemMessage(Component.literal("附近没有符合收购模板的有效货柜"));
+            player.sendSystemMessage(Component.literal("附近没有可收购的有效货柜"));
             return false;
         }
 
-        if (match.runtimeEntry().isInvalid() && template.rejectInvalid()) {
+        if (match.runtimeEntry().isInvalid() && rejectsInvalid(template)) {
             player.sendSystemMessage(Component.literal("该货柜已失效，收购点拒收(" + safe(match.runtimeEntry().invalidReason()) + ")"));
             return false;
         }
@@ -107,14 +88,14 @@ public final class TradeBuybackHelper {
         int payout = computePayout(level, sensor, match.definitionTask(), template, match.runtimeEntry());
         String payoutItemId = resolvedPayoutItemId(match.definitionTask(), template);
         if (payout > 0 && payoutItemId.isBlank()) {
-            player.sendSystemMessage(Component.literal("收购模板未配置有效的支付物品"));
+            player.sendSystemMessage(Component.literal("货柜定义未配置有效回收货币"));
             return false;
         }
 
         if (payout > 0) {
             Item payoutItem = resolveItem(payoutItemId);
             if (payoutItem == null) {
-                player.sendSystemMessage(Component.literal("收购模板支付物品无效: " + payoutItemId));
+                player.sendSystemMessage(Component.literal("回收货币 ID 无效: " + payoutItemId));
                 return false;
             }
             giveItems(player, payoutItem, payout);
@@ -128,7 +109,7 @@ public final class TradeBuybackHelper {
         MarketEconomyHelper.recordSale(level, effectiveMarketId(sensor), match.runtimeEntry().cargoDefinitionId());
 
         String cargoName = safe(match.runtimeEntry().spawnedCargoName()).isBlank()
-            ? safe(match.definitionTask().getCargoPresetId())
+            ? safe(match.runtimeEntry().cargoDefinitionId())
             : safe(match.runtimeEntry().spawnedCargoName());
         if (payout > 0) {
             player.sendSystemMessage(Component.literal("已出售货柜 " + cargoName + "，获得 " + payoutItemName(payoutItemId) + " x" + payout));
@@ -138,13 +119,13 @@ public final class TradeBuybackHelper {
         return true;
     }
 
-    private static CandidateMatch findSelectedCandidate(ServerLevel level,
-                                                        ShipIdentifierBlockEntity sensor,
+    private static CandidateMatch findSelectedCandidate(ShipIdentifierBlockEntity sensor,
                                                         TeamData teamData,
                                                         ShipTaskRuntimeSavedData runtimeData,
                                                         TradeBuyTemplate template,
+                                                        ConfiguredCargoFilters configured,
                                                         long selectedShipId) {
-        List<CandidateMatch> matches = findMatchingCandidates(level, sensor, teamData, runtimeData, template);
+        List<CandidateMatch> matches = findMatchingCandidates(sensor, teamData, runtimeData, template, configured);
         if (selectedShipId > 0L) {
             for (CandidateMatch match : matches) {
                 if (match.runtimeEntry().shipId() == selectedShipId) {
@@ -156,13 +137,12 @@ public final class TradeBuybackHelper {
         return matches.isEmpty() ? null : matches.get(0);
     }
 
-    private static List<CandidateMatch> findMatchingCandidates(ServerLevel level,
-                                                               ShipIdentifierBlockEntity sensor,
+    private static List<CandidateMatch> findMatchingCandidates(ShipIdentifierBlockEntity sensor,
                                                                TeamData teamData,
                                                                ShipTaskRuntimeSavedData runtimeData,
-                                                               TradeBuyTemplate template) {
-        Set<Long> configuredTaskIds = new LinkedHashSet<>(TaskPanelTaskResolver.parseTaskIds(sensor.getTaskIdsRaw()));
-        if (configuredTaskIds.isEmpty()) {
+                                                               TradeBuyTemplate template,
+                                                               ConfiguredCargoFilters configured) {
+        if (configured == null || configured.isEmpty()) {
             return List.of();
         }
 
@@ -179,11 +159,7 @@ public final class TradeBuybackHelper {
             }
 
             ShipCargoSpawnTask definitionTask = resolveDefinitionTask(runtimeEntry);
-            if (definitionTask == null) {
-                continue;
-            }
-
-            if (!configuredTaskIds.contains(definitionTask.getId())) {
+            if (definitionTask == null || !configured.matches(definitionTask, runtimeEntry)) {
                 continue;
             }
 
@@ -226,8 +202,7 @@ public final class TradeBuybackHelper {
 
         for (Task candidate : FtbTaskLookup.getAllTasks()) {
             if (candidate instanceof ShipCargoSpawnTask spawnTask
-                && safe(runtimeEntry.cargoDefinitionId()).equals(safe(spawnTask.getCargoDefinitionId()))
-                && safe(runtimeEntry.cargoPresetId()).equals(safe(spawnTask.getCargoPresetId()))) {
+                && safe(runtimeEntry.cargoDefinitionId()).equals(safe(spawnTask.getCargoDefinitionId()))) {
                 return spawnTask;
             }
         }
@@ -237,12 +212,12 @@ public final class TradeBuybackHelper {
     private static boolean matchesTemplate(TradeBuyTemplate template,
                                            ShipTaskRuntimeSavedData.Entry runtimeEntry,
                                            ShipCargoSpawnTask definitionTask) {
-        if (runtimeEntry.isInvalid() && template.rejectInvalid()) {
+        if (runtimeEntry.isInvalid() && rejectsInvalid(template)) {
             return false;
         }
 
         Set<String> affixes = new LinkedHashSet<>(CargoAffixHelper.parseAffixIds(runtimeEntry.affixIdsRaw()));
-        for (String required : template.requiredAffixes()) {
+        for (String required : template == null ? List.<String>of() : template.requiredAffixes()) {
             if (!affixes.contains(required)) {
                 return false;
             }
@@ -256,9 +231,9 @@ public final class TradeBuybackHelper {
                                      ShipCargoSpawnTask definitionTask,
                                      TradeBuyTemplate template,
                                      ShipTaskRuntimeSavedData.Entry runtimeEntry) {
-        double multiplier = template.priceMultiplier();
+        double multiplier = template == null ? 1.0D : template.priceMultiplier();
         for (String affixId : CargoAffixHelper.parseAffixIds(runtimeEntry.affixIdsRaw())) {
-            Double bonus = template.bonusAffixes().get(affixId);
+            Double bonus = template == null ? null : template.bonusAffixes().get(affixId);
             if (bonus != null) {
                 multiplier *= bonus;
             }
@@ -266,7 +241,7 @@ public final class TradeBuybackHelper {
         double marketMultiplier = level == null
             ? 1.0D
             : MarketEconomyHelper.currentSellModifier(level, effectiveMarketId(sensor), runtimeEntry.cargoDefinitionId());
-        return Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * marketMultiplier) + template.priceOffset());
+        return Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * marketMultiplier) + priceOffset(template));
     }
 
     private static String buildPreviewSubtitle(ServerLevel level,
@@ -274,9 +249,9 @@ public final class TradeBuybackHelper {
                                                ShipCargoSpawnTask definitionTask,
                                                TradeBuyTemplate template,
                                                ShipTaskRuntimeSavedData.Entry runtimeEntry) {
-        double multiplier = template.priceMultiplier();
+        double multiplier = template == null ? 1.0D : template.priceMultiplier();
         for (String affixId : CargoAffixHelper.parseAffixIds(runtimeEntry.affixIdsRaw())) {
-            Double bonus = template.bonusAffixes().get(affixId);
+            Double bonus = template == null ? null : template.bonusAffixes().get(affixId);
             if (bonus != null) {
                 multiplier *= bonus;
             }
@@ -284,11 +259,11 @@ public final class TradeBuybackHelper {
         String marketId = effectiveMarketId(sensor);
         double currentMarketMultiplier = MarketEconomyHelper.currentSellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
         double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdaySellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
-        int currentPrice = Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * currentMarketMultiplier) + template.priceOffset());
-        int yesterdayPrice = Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * yesterdayMarketMultiplier) + template.priceOffset());
+        int currentPrice = Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * currentMarketMultiplier) + priceOffset(template));
+        int yesterdayPrice = Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * yesterdayMarketMultiplier) + priceOffset(template));
         int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
         String subtitle = "当前收购价: " + payoutText(resolvedPayoutItemId(definitionTask, template), currentPrice)
-            + "  较昨日:" + formatDelta(deltaPercent);
+            + "  较昨日" + formatDelta(deltaPercent);
         if (runtimeEntry.isInvalid()) {
             String invalidReason = safe(runtimeEntry.invalidReason());
             subtitle += invalidReason.isBlank() ? "  已失效" : "  已失效(" + invalidReason + ")";
@@ -297,7 +272,7 @@ public final class TradeBuybackHelper {
     }
 
     private static String resolvedPayoutItemId(ShipCargoSpawnTask definitionTask, TradeBuyTemplate template) {
-        if (!safe(template.paymentItemId()).isBlank()) {
+        if (template != null && !safe(template.paymentItemId()).isBlank()) {
             return safe(template.paymentItemId());
         }
         return safe(definitionTask.getBuyPaymentItemId());
@@ -392,10 +367,57 @@ public final class TradeBuybackHelper {
         teamData.setCompleted(task.getId(), null);
     }
 
+    private static TradeBuyTemplate resolveBuyTemplate(ShipIdentifierBlockEntity sensor) {
+        String buyTemplateId = safe(sensor == null ? "" : sensor.getBuyTemplateId());
+        return buyTemplateId.isBlank() ? null : TradeBuyTemplateReloadListener.INSTANCE.get(buyTemplateId);
+    }
+
+    private static boolean rejectsInvalid(TradeBuyTemplate template) {
+        return template == null || template.rejectInvalid();
+    }
+
+    private static int priceOffset(TradeBuyTemplate template) {
+        return template == null ? 0 : template.priceOffset();
+    }
+
     private record CandidateMatch(
         CompoundTag candidate,
         ShipTaskRuntimeSavedData.Entry runtimeEntry,
         ShipCargoSpawnTask definitionTask
     ) {
+    }
+
+    private record ConfiguredCargoFilters(Set<Long> taskIds, Set<String> definitionIds) {
+        static ConfiguredCargoFilters parse(String raw) {
+            Set<Long> taskIds = new LinkedHashSet<>();
+            Set<String> definitionIds = new LinkedHashSet<>();
+            for (String token : TaskPanelTaskResolver.tokenizeTaskIds(raw)) {
+                long taskId = TaskPanelTaskResolver.parseTaskId(token);
+                if (taskId > 0L) {
+                    taskIds.add(taskId);
+                    continue;
+                }
+                String safeToken = safe(token);
+                if (!safeToken.isBlank()) {
+                    definitionIds.add(safeToken);
+                }
+            }
+            return new ConfiguredCargoFilters(taskIds, definitionIds);
+        }
+
+        boolean isEmpty() {
+            return this.taskIds.isEmpty() && this.definitionIds.isEmpty();
+        }
+
+        boolean matches(ShipCargoSpawnTask task, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+            if (task != null && this.taskIds.contains(task.getId())) {
+                return true;
+            }
+            String runtimeDefinitionId = safe(runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId());
+            if (!runtimeDefinitionId.isBlank() && this.definitionIds.contains(runtimeDefinitionId)) {
+                return true;
+            }
+            return task != null && this.definitionIds.contains(safe(task.getCargoDefinitionId()));
+        }
     }
 }
