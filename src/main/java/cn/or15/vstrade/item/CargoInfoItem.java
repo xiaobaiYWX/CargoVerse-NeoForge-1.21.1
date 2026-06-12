@@ -64,6 +64,7 @@ public class CargoInfoItem extends Item {
         lines.add("Type: " + (entry.cargoType().isBlank() ? "-" : entry.cargoType()));
         lines.add("Status: " + statusText(entry));
         lines.add("Owner: " + (entry.ownerTeamId().isBlank() ? "-" : entry.ownerTeamId()));
+        lines.add("Integrity: " + integrityText(runtimeEntry));
 
         if (definition != null) {
             lines.add("Price: " + definition.currencyId() + " buy=" + definition.baseBuyPrice() + " sell=" + definition.baseSellPrice());
@@ -118,7 +119,7 @@ public class CargoInfoItem extends Item {
             if (affix != null && "time_limit".equals(affix.type())) {
                 out.append("(").append(affix.paramAsInt("time_limit_ticks", 24000)).append("t)");
             } else if (affix != null && "moisture_proof".equals(affix.type())) {
-                out.append("(rain=").append(affix.paramAsInt("rain_ticks", 2400)).append("t)");
+                out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
             }
         }
 
@@ -126,6 +127,18 @@ public class CargoInfoItem extends Item {
             out.append(" state=").append(runtimeEntry.affixState());
         }
         return out.toString();
+    }
+
+    private static String integrityText(ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        if (runtimeEntry == null) {
+            return "-";
+        }
+        return String.format(
+            "%.1f / %.1f (%.0f%%)",
+            runtimeEntry.integrity(),
+            runtimeEntry.maxIntegrity(),
+            runtimeEntry.integrityRatio() * 100.0D
+        );
     }
 
     private static ShipTaskRuntimeSavedData.Entry findRuntimeEntry(ServerLevel level, long cargoBoxId) {

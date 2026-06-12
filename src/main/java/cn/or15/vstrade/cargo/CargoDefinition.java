@@ -22,6 +22,7 @@ public record CargoDefinition(
     int baseSellPrice,
     String currencyId,
     int maxOwned,
+    int maxIntegrity,
     int offsetX,
     int offsetY,
     int offsetZ,
@@ -41,6 +42,7 @@ public record CargoDefinition(
             Math.max(0, optionalInt(json, "base_sell_price", optionalInt(json, "buy_base_price", 0))),
             optionalString(json, "currency_id", optionalString(json, "payment_item_id", "")),
             Math.max(1, optionalInt(json, "max_owned", 1)),
+            Math.max(1, optionalInt(json, "max_integrity", 100)),
             optionalInt(offset, "x", 0),
             optionalInt(offset, "y", 0),
             optionalInt(offset, "z", 0),
@@ -60,6 +62,7 @@ public record CargoDefinition(
         out.put("baseSellPrice", this.baseSellPrice);
         out.put("currencyId", this.currencyId);
         out.put("maxOwned", this.maxOwned);
+        out.put("maxIntegrity", this.maxIntegrity);
         out.put("offsetX", this.offsetX);
         out.put("offsetY", this.offsetY);
         out.put("offsetZ", this.offsetZ);
@@ -91,6 +94,13 @@ public record CargoDefinition(
             return fallback;
         }
         return json.get(key).getAsInt();
+    }
+
+    private static double optionalDouble(JsonObject json, String key, double fallback) {
+        if (json == null || !json.has(key) || !json.get(key).isJsonPrimitive()) {
+            return fallback;
+        }
+        return json.get(key).getAsDouble();
     }
 
     private static ResourceLocation parseId(String value, String field, ResourceLocation definitionId) {
@@ -169,7 +179,7 @@ public record CargoDefinition(
 
         if ("moisture_proof".equals(id) || "vs_trade:moisture_proof".equals(id)) {
             JsonObject params = new JsonObject();
-            params.addProperty("rain_ticks", Math.max(20, optionalInt(json, "rain_tick", optionalInt(json, "rain_ticks", 2400))));
+            params.addProperty("damage_per_second", Math.max(0.0D, optionalDouble(json, "damage_per_second", 1.0D)));
             return new CargoAffixDefinition(
                 ResourceLocation.fromNamespaceAndPath("vs_trade", "moisture_proof"),
                 "affix.vs_trade.moisture_proof.name",

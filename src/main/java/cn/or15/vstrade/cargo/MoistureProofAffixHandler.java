@@ -25,12 +25,10 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         if (isInWater(level, pos)) {
             affixState.putBoolean("inWater", true);
             runtime.setAffixState(definition.id().toString(), affixState);
-            runtime.setInvalid("water_damage");
+            runtime.destroyIntegrity("water_damage");
             return;
         }
 
-        int maxRainTicks = Math.max(20, definition.paramAsInt("rain_ticks", 2400));
-        int rainTicks = affixState.contains("rainTicks") ? affixState.getInt("rainTicks") : 0;
         RainExposure exposure = rainExposure(level, cargoBox, physicsState);
         int exposedPoints = exposure.exposedPoints();
         boolean exposedToRain = exposure.exposedToRain();
@@ -38,16 +36,13 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         affixState.putInt("rainExposurePoints", exposedPoints);
         affixState.putBoolean("raining", exposedToRain);
         if (exposedToRain) {
-            rainTicks += CargoAffixTicker.TICK_INTERVAL;
-        } else {
-            rainTicks = 0;
+            double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
+            runtime.damageIntegrity(damagePerSecond, "rain_damage");
         }
-        affixState.putInt("rainTicks", rainTicks);
+        affixState.putDouble("integrity", runtime.entry().integrity());
+        affixState.putDouble("maxIntegrity", runtime.entry().maxIntegrity());
+        affixState.putDouble("damagePercent", 1.0D - runtime.entry().integrityRatio());
         runtime.setAffixState(definition.id().toString(), affixState);
-
-        if (rainTicks >= maxRainTicks) {
-            runtime.setInvalid("rain_damage");
-        }
     }
 
     private static BlockPos samplePosition(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {

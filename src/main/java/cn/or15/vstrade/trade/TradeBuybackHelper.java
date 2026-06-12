@@ -241,7 +241,10 @@ public final class TradeBuybackHelper {
         double marketMultiplier = level == null
             ? 1.0D
             : MarketEconomyHelper.currentSellModifier(level, effectiveMarketId(sensor), runtimeEntry.cargoDefinitionId());
-        return Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * marketMultiplier) + priceOffset(template));
+        return applyIntegrity(
+            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * marketMultiplier) + priceOffset(template)),
+            runtimeEntry
+        );
     }
 
     private static String buildPreviewSubtitle(ServerLevel level,
@@ -259,11 +262,18 @@ public final class TradeBuybackHelper {
         String marketId = effectiveMarketId(sensor);
         double currentMarketMultiplier = MarketEconomyHelper.currentSellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
         double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdaySellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
-        int currentPrice = Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * currentMarketMultiplier) + priceOffset(template));
-        int yesterdayPrice = Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * yesterdayMarketMultiplier) + priceOffset(template));
+        int currentPrice = applyIntegrity(
+            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * currentMarketMultiplier) + priceOffset(template)),
+            runtimeEntry
+        );
+        int yesterdayPrice = applyIntegrity(
+            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * yesterdayMarketMultiplier) + priceOffset(template)),
+            runtimeEntry
+        );
         int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
         String subtitle = "当前收购价: " + payoutText(resolvedPayoutItemId(definitionTask, template), currentPrice)
             + "  较昨日" + formatDelta(deltaPercent);
+        subtitle += "  Integrity " + Math.round(integrityRatio(runtimeEntry) * 100.0D) + "%";
         if (runtimeEntry.isInvalid()) {
             String invalidReason = safe(runtimeEntry.invalidReason());
             subtitle += invalidReason.isBlank() ? "  已失效" : "  已失效(" + invalidReason + ")";
@@ -276,6 +286,14 @@ public final class TradeBuybackHelper {
             return safe(template.paymentItemId());
         }
         return safe(definitionTask.getBuyPaymentItemId());
+    }
+
+    private static int applyIntegrity(int price, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        return Math.max(0, (int) Math.round(Math.max(0, price) * integrityRatio(runtimeEntry)));
+    }
+
+    private static double integrityRatio(ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        return runtimeEntry == null ? 1.0D : runtimeEntry.integrityRatio();
     }
 
     private static Item resolveItem(String itemId) {

@@ -41,6 +41,27 @@ public final class CargoAffixRuntime {
         this.changed = true;
     }
 
+    public void damageIntegrity(double amount, String invalidReason) {
+        if (amount <= 0.0D || this.entry.isInvalid()) {
+            return;
+        }
+        double nextIntegrity = Math.max(0.0D, this.entry.integrity() - amount);
+        this.entry = this.entry.withIntegrity(nextIntegrity, this.entry.maxIntegrity()).withAffixState(this.affixState);
+        this.changed = true;
+        if (nextIntegrity <= 0.0D) {
+            setInvalid(invalidReason);
+        }
+    }
+
+    public void destroyIntegrity(String invalidReason) {
+        if (this.entry.isInvalid()) {
+            return;
+        }
+        this.entry = this.entry.withIntegrity(0.0D, this.entry.maxIntegrity()).withAffixState(this.affixState);
+        this.changed = true;
+        setInvalid(invalidReason);
+    }
+
     public CompoundTag getAffixState(String key) {
         return this.affixState.contains(key, Tag.TAG_COMPOUND) ? this.affixState.getCompound(key).copy() : new CompoundTag();
     }

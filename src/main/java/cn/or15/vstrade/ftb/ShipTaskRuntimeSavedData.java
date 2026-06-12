@@ -52,6 +52,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
                     String invalidReason,
                     long spawnGameTime,
                     CompoundTag affixState,
+                    double integrity,
+                    double maxIntegrity,
                     int spawnerX,
                     int spawnerY,
                     int spawnerZ) {
@@ -68,6 +70,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
             safe(invalidReason),
             spawnGameTime,
             affixState == null ? new CompoundTag() : affixState.copy(),
+            Math.max(0.0D, integrity),
+            Math.max(1.0D, maxIntegrity),
             spawnerX,
             spawnerY,
             spawnerZ
@@ -306,6 +310,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         String invalidReason,
         long spawnGameTime,
         CompoundTag affixState,
+        double integrity,
+        double maxIntegrity,
         int spawnerX,
         int spawnerY,
         int spawnerZ
@@ -319,11 +325,21 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         }
 
         public Entry withStatus(String status, String invalidReason) {
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), spawnerX, spawnerY, spawnerZ);
+            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withAffixState(CompoundTag affixState) {
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), spawnerX, spawnerY, spawnerZ);
+            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+        }
+
+        public Entry withIntegrity(double integrity, double maxIntegrity) {
+            double safeMax = Math.max(1.0D, maxIntegrity);
+            double safeIntegrity = Math.max(0.0D, Math.min(safeMax, integrity));
+            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, spawnerX, spawnerY, spawnerZ);
+        }
+
+        public double integrityRatio() {
+            return maxIntegrity <= 0.0D ? 0.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
         }
 
         CompoundTag toTag() {
@@ -340,6 +356,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
             tag.putString("InvalidReason", invalidReason == null ? "" : invalidReason);
             tag.putLong("SpawnGameTime", spawnGameTime);
             tag.put("AffixState", affixState == null ? new CompoundTag() : affixState.copy());
+            tag.putDouble("Integrity", integrity);
+            tag.putDouble("MaxIntegrity", maxIntegrity);
             tag.putInt("SpawnerX", spawnerX);
             tag.putInt("SpawnerY", spawnerY);
             tag.putInt("SpawnerZ", spawnerZ);
@@ -347,6 +365,12 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         }
 
         static Entry fromTag(CompoundTag tag) {
+            double maxIntegrity = tag.contains("MaxIntegrity", Tag.TAG_DOUBLE)
+                ? Math.max(1.0D, tag.getDouble("MaxIntegrity"))
+                : 100.0D;
+            double integrity = tag.contains("Integrity", Tag.TAG_DOUBLE)
+                ? Math.max(0.0D, Math.min(maxIntegrity, tag.getDouble("Integrity")))
+                : maxIntegrity;
             return new Entry(
                 tag.getUUID("TeamId"),
                 tag.getLong("TaskId"),
@@ -360,6 +384,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
                 safe(tag.getString("InvalidReason")),
                 tag.getLong("SpawnGameTime"),
                 tag.contains("AffixState", Tag.TAG_COMPOUND) ? tag.getCompound("AffixState").copy() : new CompoundTag(),
+                integrity,
+                maxIntegrity,
                 tag.getInt("SpawnerX"),
                 tag.getInt("SpawnerY"),
                 tag.getInt("SpawnerZ")

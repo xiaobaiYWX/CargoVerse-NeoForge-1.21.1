@@ -172,6 +172,8 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
             "",
             serverLevel.getGameTime(),
             new CompoundTag(),
+            definition.maxIntegrity(),
+            definition.maxIntegrity(),
             spawner.getBlockPos().getX(),
             spawner.getBlockPos().getY(),
             spawner.getBlockPos().getZ()
