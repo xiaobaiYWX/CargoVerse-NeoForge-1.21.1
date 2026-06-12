@@ -12,8 +12,6 @@
   "item.vs_trade.cargo_connector": "货柜连接器B",
   "item.vs_trade.task_panel": "任务面板",
   "item.vs_trade.cargo_info": "货运清单",
-  "item.vs_trade.cargo_info.no_data": "未找到货柜数据存储",
-  "item.vs_trade.cargo_info.not_found": "%s格内未找到货柜",
   "item.vs_trade.cargo_info.header": "货柜 #%s",
   "item.vs_trade.cargo_info.name": "名称",
   "item.vs_trade.cargo_info.definition": "货柜定义",

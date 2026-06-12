@@ -12,8 +12,6 @@
   "item.vs_trade.cargo_connector": "Cargo Connector B",
   "item.vs_trade.task_panel": "Task Panel",
   "item.vs_trade.cargo_info": "Cargo Info",
-  "item.vs_trade.cargo_info.no_data": "Cargo data storage was not found",
-  "item.vs_trade.cargo_info.not_found": "No cargo box found within %s blocks",
   "item.vs_trade.cargo_info.header": "Cargo Box #%s",
   "item.vs_trade.cargo_info.name": "Name",
   "item.vs_trade.cargo_info.definition": "Cargo Definition",

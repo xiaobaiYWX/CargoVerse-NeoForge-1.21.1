@@ -33,15 +33,22 @@ public class CargoInfoItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
+        openForBlock(level, player, context.getClickedPos());
+        return InteractionResult.CONSUME;
+    }
+
+    public static void openForBlock(ServerLevel level, ServerPlayer player, BlockPos pos) {
         CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
-        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry = metadata == null ? null : metadata.entryContaining(context.getClickedPos());
+        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry = CargoPhysicsAdapters.current().findCargoBoxAt(level, metadata, pos);
         if (entry == null) {
-            PacketDistributor.sendToPlayer(player, CargoInfoResponsePacket.empty());
-            return InteractionResult.CONSUME;
+            PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, List.of(
+                "Cargo not recognized",
+                "Clicked: " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
+            )));
+            return;
         }
 
         PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, buildInfoLines(level, entry.getKey(), entry.getValue())));
-        return InteractionResult.CONSUME;
     }
 
     public static List<String> buildInfoLines(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {

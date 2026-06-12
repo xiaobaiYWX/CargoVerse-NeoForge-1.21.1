@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface CargoPhysicsAdapter {
@@ -14,6 +15,10 @@ public interface CargoPhysicsAdapter {
                                     List<BlockPos> blockPositions);
 
     boolean removeCargoBox(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry);
+
+    default Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxAt(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+        return metadata == null ? null : metadata.entryContaining(pos);
+    }
 
     default Optional<CargoPhysicsState> getState(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
         return Optional.empty();

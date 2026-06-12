@@ -5,10 +5,12 @@ import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -75,6 +77,34 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             VsKubeBridgeMod.LOGGER.warn("Unable to remove Sable cargo box {}", entry.physicsId(), throwable);
             return false;
         }
+    }
+
+    @Override
+    public Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxAt(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> staticMatch = CargoPhysicsAdapter.super.findCargoBoxAt(level, metadata, pos);
+        if (staticMatch != null || level == null || metadata == null || pos == null) {
+            return staticMatch;
+        }
+
+        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> plotMatch = findCargoBoxBySablePlot(level, metadata, pos);
+        if (plotMatch != null) {
+            return plotMatch;
+        }
+
+        for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadata.entriesSnapshot()) {
+            CargoBoxSavedData.CargoBoxEntry cargo = entry.getValue();
+            if (!PROVIDER.equals(cargo.physicsProvider())) {
+                continue;
+            }
+            Object subLevel = findSubLevel(level, cargo).orElse(null);
+            if (subLevel == null) {
+                continue;
+            }
+            if (subLevelContains(subLevel, pos)) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -146,6 +176,41 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
     }
 
+    private static Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxBySablePlot(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+        try {
+            ClassLoader loader = SableCargoPhysicsAdapter.class.getClassLoader();
+            Class<?> containerClass = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer", false, loader);
+            Object container = containerClass.getMethod("getContainer", ServerLevel.class).invoke(null, level);
+            Object plot = containerClass.getMethod("getPlot", ChunkPos.class).invoke(container, new ChunkPos(pos));
+            if (plot == null) {
+                return null;
+            }
+            Object subLevel = plot.getClass().getMethod("getSubLevel").invoke(plot);
+            if (subLevel == null || Boolean.TRUE.equals(subLevel.getClass().getMethod("isRemoved").invoke(subLevel))) {
+                return null;
+            }
+            CompoundTag userData = (CompoundTag) subLevel.getClass().getMethod("getUserDataTag").invoke(subLevel);
+            if (userData == null || !userData.contains("VsTradeCargoBoxId")) {
+                return null;
+            }
+            long cargoBoxId = userData.getLong("VsTradeCargoBoxId");
+            CargoBoxSavedData.CargoBoxEntry entry = metadata.get(cargoBoxId);
+            return entry == null ? null : Map.entry(cargoBoxId, entry);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+
+    private static boolean subLevelContains(Object subLevel, BlockPos pos) {
+        try {
+            Object result = subLevel.getClass().getMethod("contains", BlockPos.class).invoke(subLevel, pos);
+            return Boolean.TRUE.equals(result);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private static void setSubLevelName(Object subLevel, String name) throws ReflectiveOperationException {
         if (name == null || name.isBlank()) {
             return;
@@ -174,6 +239,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         tag.putLong("VsTradeCargoBoxId", cargoBoxId);
         tag.putString("VsTradeRuntimeId", safe(entry.runtimeId()));
         tag.putString("VsTradeOwnerTeamId", safe(entry.ownerTeamId()));
+        tag.putString("VsTradeCargoDefinitionId", safe(entry.presetId()));
         tag.putString("VsTradePresetId", safe(entry.presetId()));
         tag.putString("VsTradeCargoType", safe(entry.cargoType()));
         tag.putString("VsTradeMissionId", safe(entry.missionId()));

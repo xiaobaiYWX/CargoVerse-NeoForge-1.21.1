@@ -69,7 +69,7 @@ public final class CargoDefinitionSpawner {
 
         Optional<StructureTemplate> optionalTemplate = level.getStructureManager().get(templateId);
         if (optionalTemplate.isEmpty()) {
-            return SpawnResult.failure("鏈壘鍒扮粨鏋勬ā鏉? " + templateId + "锛岃妫€鏌?data/" + templateId.getNamespace() + "/structure/" + templateId.getPath() + ".nbt");
+            return SpawnResult.failure("Template not found: " + templateId + " (expected data/" + templateId.getNamespace() + "/structure/" + templateId.getPath() + ".nbt)");
         }
 
         StructureTemplate template = optionalTemplate.get();

@@ -1,14 +1,16 @@
 package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
-import cn.or15.vstrade.client.CargoInfoHud;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,6 +48,20 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
     }
 
     public static void handle(CargoInfoResponsePacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> CargoInfoHud.update(packet.found(), packet.lines()));
+        context.enqueueWork(() -> {
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                handleClient(packet);
+            }
+        });
+    }
+
+    private static void handleClient(CargoInfoResponsePacket packet) {
+        try {
+            Class<?> hudClass = Class.forName("cn.or15.vstrade.client.CargoInfoHud");
+            Method update = hudClass.getMethod("update", boolean.class, List.class);
+            update.invoke(null, packet.found(), packet.lines());
+        } catch (ReflectiveOperationException ignored) {
+            // Client-only HUD class is intentionally resolved lazily.
+        }
     }
 }
