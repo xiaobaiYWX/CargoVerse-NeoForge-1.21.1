@@ -29,7 +29,7 @@
   "affix.vs_trade.time_limit.name": "Time Limit",
   "affix.vs_trade.time_limit.description": "Must be delivered within the configured time.",
   "affix.vs_trade.moisture_proof.name": "Keep Dry",
-  "affix.vs_trade.moisture_proof.description": "Fails immediately in water, or after prolonged rain exposure.",
+  "affix.vs_trade.moisture_proof.description": "Fails immediately in water; rain exposure reduces integrity over time.",
   "ftbquests.task.vs_trade.ship_cargo_spawn": "Cargo Definition",
   "ftbquests.task.vs_trade.ship_cargo_spawn.cargo_definition_id": "Cargo Definition ID",
   "ftbquests.task.vs_trade.ship_cargo_reset": "Cargo Reset Task",
