@@ -1,6 +1,7 @@
 package cn.or15.vstrade.registry;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.item.CargoInfoItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -19,6 +20,9 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> SHIP_VELOCITY =
         ITEMS.register("ship_velocity", () -> new BlockItem(ModBlocks.SHIP_VELOCITY.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_INFO =
+        ITEMS.register("cargo_info", () -> new CargoInfoItem(new Item.Properties().stacksTo(1)));
 
     private ModItems() {
     }

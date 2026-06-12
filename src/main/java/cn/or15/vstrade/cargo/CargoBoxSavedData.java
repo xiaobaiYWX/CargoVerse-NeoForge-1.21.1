@@ -112,6 +112,30 @@ public class CargoBoxSavedData extends SavedData {
         return out;
     }
 
+    public Map.Entry<Long, CargoBoxEntry> entryContaining(BlockPos pos) {
+        if (pos == null) {
+            return null;
+        }
+        for (Map.Entry<Long, CargoBoxEntry> entry : this.entries.entrySet()) {
+            CargoBoxEntry cargo = entry.getValue();
+            BlockPos origin = cargo.origin() == null ? BlockPos.ZERO : cargo.origin();
+            if (pos.getX() < origin.getX() || pos.getY() < origin.getY() || pos.getZ() < origin.getZ()) {
+                continue;
+            }
+            if (pos.getX() >= origin.getX() + Math.max(0, cargo.sizeX())) {
+                continue;
+            }
+            if (pos.getY() >= origin.getY() + Math.max(0, cargo.sizeY())) {
+                continue;
+            }
+            if (pos.getZ() >= origin.getZ() + Math.max(0, cargo.sizeZ())) {
+                continue;
+            }
+            return entry;
+        }
+        return null;
+    }
+
     public void updateRuntimeState(long cargoBoxId, String affixIdsRaw, String status, String invalidReason) {
         CargoBoxEntry current = this.entries.get(cargoBoxId);
         if (current == null) {

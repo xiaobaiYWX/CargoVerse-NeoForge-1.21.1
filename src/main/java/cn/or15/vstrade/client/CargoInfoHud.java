@@ -1,0 +1,102 @@
+package cn.or15.vstrade.client;
+
+import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.registry.ModItems;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@EventBusSubscriber(modid = VsKubeBridgeMod.MOD_ID, value = Dist.CLIENT)
+public final class CargoInfoHud {
+    private static final int DISPLAY_TTL_TICKS = 160;
+
+    private static List<String> lines = List.of();
+    private static int displayTicks = 0;
+
+    private CargoInfoHud() {
+    }
+
+    public static void update(boolean found, List<String> newLines) {
+        if (!found || newLines == null || newLines.isEmpty()) {
+            clear();
+            return;
+        }
+        lines = new ArrayList<>(newLines);
+        displayTicks = DISPLAY_TTL_TICKS;
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.level == null) {
+            clear();
+            return;
+        }
+        if (!isHoldingCargoInfo(minecraft)) {
+            clear();
+            return;
+        }
+        if (minecraft.screen != null) {
+            return;
+        }
+
+        if (displayTicks > 0) {
+            displayTicks--;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderGui(RenderGuiEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.screen != null || displayTicks <= 0 || lines.isEmpty()) {
+            return;
+        }
+        if (!isHoldingCargoInfo(minecraft)) {
+            return;
+        }
+
+        GuiGraphics graphics = event.getGuiGraphics();
+        Font font = minecraft.font;
+        int centerX = graphics.guiWidth() / 2;
+        int centerY = graphics.guiHeight() / 2;
+        int x = centerX + 12;
+        int y = centerY - Math.min(42, lines.size() * 5);
+        int width = 0;
+        for (String line : lines) {
+            width = Math.max(width, font.width(line));
+        }
+        width = Math.min(width, 260);
+        int height = lines.size() * 10 + 6;
+
+        graphics.fill(x - 4, y - 4, x + width + 6, y + height, 0xAA101014);
+        graphics.fill(x - 4, y - 4, x - 2, y + height, 0xFF5CB6FF);
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (font.width(line) > 260) {
+                line = font.plainSubstrByWidth(line, 256) + "...";
+            }
+            int color = i == 0 ? 0xFFDFAF5A : 0xFFE7E7E7;
+            graphics.drawString(font, line, x, y + i * 10, color, false);
+        }
+    }
+
+    private static boolean isHoldingCargoInfo(Minecraft minecraft) {
+        ItemStack mainHand = minecraft.player.getMainHandItem();
+        ItemStack offHand = minecraft.player.getOffhandItem();
+        return mainHand.is(ModItems.CARGO_INFO.get()) || offHand.is(ModItems.CARGO_INFO.get());
+    }
+
+    private static void clear() {
+        lines = List.of();
+        displayTicks = 0;
+    }
+}
