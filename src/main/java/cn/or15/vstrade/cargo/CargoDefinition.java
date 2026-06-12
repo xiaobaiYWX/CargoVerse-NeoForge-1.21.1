@@ -167,6 +167,18 @@ public record CargoDefinition(
             );
         }
 
+        if ("moisture_proof".equals(id) || "vs_trade:moisture_proof".equals(id)) {
+            JsonObject params = new JsonObject();
+            params.addProperty("rain_ticks", Math.max(20, optionalInt(json, "rain_tick", optionalInt(json, "rain_ticks", 2400))));
+            return new CargoAffixDefinition(
+                ResourceLocation.fromNamespaceAndPath("vs_trade", "moisture_proof"),
+                "affix.vs_trade.moisture_proof.name",
+                "affix.vs_trade.moisture_proof.description",
+                "moisture_proof",
+                params
+            );
+        }
+
         ResourceLocation fullId = ResourceLocation.tryParse(id);
         if (fullId != null && json.has("type") && json.get("type").isJsonPrimitive()) {
             return CargoAffixDefinition.fromJson(fullId, json);

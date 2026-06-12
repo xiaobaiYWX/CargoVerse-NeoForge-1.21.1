@@ -117,6 +117,8 @@ public class CargoInfoItem extends Item {
             out.append(affixId);
             if (affix != null && "time_limit".equals(affix.type())) {
                 out.append("(").append(affix.paramAsInt("time_limit_ticks", 24000)).append("t)");
+            } else if (affix != null && "moisture_proof".equals(affix.type())) {
+                out.append("(rain=").append(affix.paramAsInt("rain_ticks", 2400)).append("t)");
             }
         }
 

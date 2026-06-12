@@ -13,6 +13,7 @@ public final class CargoAffixHandlers {
         register("max_altitude_duration", new MaxAltitudeDurationAffixHandler());
         register("climate_duration", new ClimateDurationAffixHandler());
         register("upright_duration", new UprightDurationAffixHandler());
+        register("moisture_proof", new MoistureProofAffixHandler());
     }
 
     private CargoAffixHandlers() {
