@@ -2,7 +2,12 @@
   "template": "vs_trade:cargo/example_small",
   "display_name": "示例货柜",
   "cargo_type": "general",
-  "affixes": [],
+  "affixes": [
+    {
+      "id": "time_limit",
+      "time_tick": 24000
+    }
+  ],
   "base_buy_price": 16,
   "base_sell_price": 12,
   "currency_id": "minecraft:emerald",

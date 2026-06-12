@@ -1,6 +1,7 @@
 package cn.or15.vstrade;
 
 import cn.or15.vstrade.cargo.CargoAffixReloadListener;
+import cn.or15.vstrade.cargo.CargoAffixTicker;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.config.VsBridgeConfig;
 import cn.or15.vstrade.ftb.SkylandTaskTypes;
@@ -19,6 +20,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,11 +42,16 @@ public class VsKubeBridgeMod {
         NeoForge.EVENT_BUS.addListener(TradeSellTemplateReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradeBuyTemplateReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(MarketEconomyConfigReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
         if (ModList.get().isLoaded("ftbquests")) {
             SkylandTaskTypes.init();
             LOGGER.info("[VS-KUBE-BRIDGE] FTB Quests integration enabled");
         }
         LOGGER.info("[VS-KUBE-BRIDGE] Standalone cargo trading module bootstrap");
+    }
+
+    private void onServerTickPost(ServerTickEvent.Post event) {
+        CargoAffixTicker.tick(event.getServer());
     }
 }
 

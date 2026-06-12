@@ -13,6 +13,8 @@
   "item.vs_trade.task_panel": "Task Panel",
   "item.vs_trade.cargo_info": "Cargo Info",
   "itemGroup.vs_trade.main": "VS Kube Bridge",
+  "affix.vs_trade.time_limit.name": "Time Limit",
+  "affix.vs_trade.time_limit.description": "Must be delivered within the configured time.",
   "ftbquests.task.vs_trade.ship_cargo_spawn": "Cargo Definition",
   "ftbquests.task.vs_trade.ship_cargo_spawn.cargo_definition_id": "Cargo Definition ID",
   "ftbquests.task.vs_trade.ship_cargo_reset": "Cargo Reset Task",

@@ -56,6 +56,11 @@ public final class CargoDefinitionReloadListener extends SimpleJsonResourceReloa
         return get(id) != null;
     }
 
+    public CargoAffixDefinition getInlineAffix(String cargoDefinitionId, String affixId) {
+        CargoDefinition definition = get(cargoDefinitionId);
+        return definition == null ? null : definition.inlineAffix(affixId);
+    }
+
     public Collection<CargoDefinition> all() {
         return this.definitions.values();
     }

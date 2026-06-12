@@ -261,7 +261,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     private List<String> invalidAffixes(CargoDefinition definition) {
         List<String> invalid = new ArrayList<>();
         for (String affixId : CargoAffixHelper.parseAffixIds(mergedAffixes(definition))) {
-            if (!CargoAffixReloadListener.INSTANCE.has(affixId)) {
+            if (definition.inlineAffix(affixId) == null && !CargoAffixReloadListener.INSTANCE.has(affixId)) {
                 invalid.add(affixId);
             }
         }

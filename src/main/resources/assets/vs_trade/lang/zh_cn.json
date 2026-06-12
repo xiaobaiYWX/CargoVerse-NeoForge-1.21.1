@@ -13,6 +13,8 @@
   "item.vs_trade.task_panel": "任务面板",
   "item.vs_trade.cargo_info": "货运清单",
   "itemGroup.vs_trade.main": "天空遗民核心方块",
+  "affix.vs_trade.time_limit.name": "限时",
+  "affix.vs_trade.time_limit.description": "必须在限定时间内送达。",
   "ftbquests.task.vs_trade.ship_cargo_spawn": "货柜定义",
   "ftbquests.task.vs_trade.ship_cargo_spawn.cargo_definition_id": "货柜定义ID",
   "ftbquests.task.vs_trade.ship_cargo_reset": "货柜重置任务",

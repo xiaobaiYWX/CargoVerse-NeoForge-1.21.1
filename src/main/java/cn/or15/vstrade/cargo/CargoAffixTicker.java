@@ -45,7 +45,10 @@ public final class CargoAffixTicker {
 
             CargoAffixRuntime runtime = new CargoAffixRuntime(originalEntry);
             for (String affixId : CargoAffixHelper.parseAffixIds(originalEntry.affixIdsRaw())) {
-                CargoAffixDefinition definition = CargoAffixReloadListener.INSTANCE.get(affixId);
+                CargoAffixDefinition definition = CargoDefinitionReloadListener.INSTANCE.getInlineAffix(originalEntry.cargoDefinitionId(), affixId);
+                if (definition == null) {
+                    definition = CargoAffixReloadListener.INSTANCE.get(affixId);
+                }
                 if (definition == null) {
                     continue;
                 }

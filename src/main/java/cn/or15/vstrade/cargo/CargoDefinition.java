@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ public record CargoDefinition(
     String displayName,
     String cargoType,
     List<String> affixes,
+    Map<String, CargoAffixDefinition> inlineAffixes,
     int baseBuyPrice,
     int baseSellPrice,
     String currencyId,
@@ -33,7 +35,8 @@ public record CargoDefinition(
             template,
             optionalString(json, "display_name", optionalString(json, "default_name", id.getPath())),
             optionalString(json, "cargo_type", ""),
-            parseStringList(json.getAsJsonArray("affixes")),
+            parseAffixIds(json.getAsJsonArray("affixes")),
+            parseInlineAffixes(id, json.getAsJsonArray("affixes")),
             Math.max(0, optionalInt(json, "base_buy_price", optionalInt(json, "base_price", 0))),
             Math.max(0, optionalInt(json, "base_sell_price", optionalInt(json, "buy_base_price", 0))),
             optionalString(json, "currency_id", optionalString(json, "payment_item_id", "")),
@@ -52,6 +55,7 @@ public record CargoDefinition(
         out.put("displayName", this.displayName);
         out.put("cargoType", this.cargoType);
         out.put("affixes", new ArrayList<>(this.affixes));
+        out.put("inlineAffixes", new LinkedHashMap<>(this.inlineAffixes));
         out.put("baseBuyPrice", this.baseBuyPrice);
         out.put("baseSellPrice", this.baseSellPrice);
         out.put("currencyId", this.currencyId);
@@ -61,6 +65,11 @@ public record CargoDefinition(
         out.put("offsetZ", this.offsetZ);
         out.put("tags", new ArrayList<>(this.tags));
         return out;
+    }
+
+    public CargoAffixDefinition inlineAffix(String affixId) {
+        String key = affixId == null ? "" : affixId.trim();
+        return key.isBlank() ? null : this.inlineAffixes.get(key);
     }
 
     private static String requiredString(JsonObject json, String key) {
@@ -106,5 +115,77 @@ public record CargoDefinition(
             }
         }
         return out;
+    }
+
+    private static List<String> parseAffixIds(JsonArray array) {
+        List<String> out = new ArrayList<>();
+        if (array == null) {
+            return out;
+        }
+        for (JsonElement element : array) {
+            String id = parseAffixId(element);
+            if (!id.isBlank() && !out.contains(id)) {
+                out.add(id);
+            }
+        }
+        return out;
+    }
+
+    private static Map<String, CargoAffixDefinition> parseInlineAffixes(ResourceLocation definitionId, JsonArray array) {
+        if (array == null) {
+            return Map.of();
+        }
+        Map<String, CargoAffixDefinition> out = new LinkedHashMap<>();
+        for (JsonElement element : array) {
+            if (element == null || !element.isJsonObject()) {
+                continue;
+            }
+            JsonObject json = element.getAsJsonObject();
+            String idRaw = requiredString(json, "id");
+            CargoAffixDefinition definition = parseInlineAffix(definitionId, idRaw, json);
+            out.put(idRaw.trim(), definition);
+            out.put(definition.id().toString(), definition);
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    private static CargoAffixDefinition parseInlineAffix(ResourceLocation definitionId, String idRaw, JsonObject json) {
+        String id = idRaw == null ? "" : idRaw.trim();
+        if (id.isBlank()) {
+            throw new IllegalArgumentException("Missing affix id in cargo definition " + definitionId);
+        }
+
+        if ("time_limit".equals(id) || "vs_trade:time_limit".equals(id)) {
+            JsonObject params = new JsonObject();
+            params.addProperty("time_limit_ticks", Math.max(20, optionalInt(json, "time_tick", optionalInt(json, "time_limit_ticks", 24000))));
+            return new CargoAffixDefinition(
+                ResourceLocation.fromNamespaceAndPath("vs_trade", "time_limit"),
+                "affix.vs_trade.time_limit.name",
+                "affix.vs_trade.time_limit.description",
+                "time_limit",
+                params
+            );
+        }
+
+        ResourceLocation fullId = ResourceLocation.tryParse(id);
+        if (fullId != null && json.has("type") && json.get("type").isJsonPrimitive()) {
+            return CargoAffixDefinition.fromJson(fullId, json);
+        }
+
+        throw new IllegalArgumentException("Unknown inline affix id in cargo definition " + definitionId + ": " + id);
+    }
+
+    private static String parseAffixId(JsonElement element) {
+        if (element == null) {
+            return "";
+        }
+        if (element.isJsonPrimitive()) {
+            return element.getAsString().trim();
+        }
+        if (element.isJsonObject()) {
+            JsonObject json = element.getAsJsonObject();
+            return json.has("id") && json.get("id").isJsonPrimitive() ? json.get("id").getAsString().trim() : "";
+        }
+        return "";
     }
 }
