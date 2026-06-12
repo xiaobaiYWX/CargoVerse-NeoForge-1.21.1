@@ -16,7 +16,8 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime) {
-        BlockPos pos = samplePosition(level, cargoBox);
+        CargoPhysicsAdapter.CargoPhysicsState physicsState = cargoBox == null ? null : CargoPhysicsAdapters.current().getState(level, cargoBox).orElse(null);
+        BlockPos pos = samplePosition(cargoBox, physicsState);
         affixState.putInt("lastX", pos.getX());
         affixState.putInt("lastY", pos.getY());
         affixState.putInt("lastZ", pos.getZ());
@@ -30,7 +31,7 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
 
         int maxRainTicks = Math.max(20, definition.paramAsInt("rain_ticks", 2400));
         int rainTicks = affixState.contains("rainTicks") ? affixState.getInt("rainTicks") : 0;
-        int exposedPoints = countRainExposedTopCorners(level, cargoBox);
+        int exposedPoints = countRainExposedTopCorners(level, cargoBox, physicsState);
         boolean exposedToRain = exposedPoints >= 2;
         affixState.putInt("rainExposurePoints", exposedPoints);
         affixState.putBoolean("raining", exposedToRain);
@@ -47,24 +48,23 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         }
     }
 
-    private static BlockPos samplePosition(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox) {
+    private static BlockPos samplePosition(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         if (cargoBox == null) {
             return BlockPos.ZERO;
         }
-        CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsAdapters.current().getState(level, cargoBox).orElse(null);
         if (state != null) {
             return BlockPos.containing(state.posX(), state.posY(), state.posZ());
         }
         return cargoBox.center();
     }
 
-    private static int countRainExposedTopCorners(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox) {
+    private static int countRainExposedTopCorners(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         if (cargoBox == null) {
             return 0;
         }
 
         int exposed = 0;
-        for (BlockPos corner : topCorners(level, cargoBox)) {
+        for (BlockPos corner : topCorners(cargoBox, state)) {
             if (level.isRainingAt(corner)) {
                 exposed++;
             }
@@ -72,8 +72,7 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         return exposed;
     }
 
-    private static BlockPos[] topCorners(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox) {
-        CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsAdapters.current().getState(level, cargoBox).orElse(null);
+    private static BlockPos[] topCorners(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         int sizeX = Math.max(1, cargoBox.sizeX());
         int sizeY = Math.max(1, cargoBox.sizeY());
         int sizeZ = Math.max(1, cargoBox.sizeZ());
