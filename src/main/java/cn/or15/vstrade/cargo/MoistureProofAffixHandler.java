@@ -31,8 +31,10 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
 
         int maxRainTicks = Math.max(20, definition.paramAsInt("rain_ticks", 2400));
         int rainTicks = affixState.contains("rainTicks") ? affixState.getInt("rainTicks") : 0;
-        int exposedPoints = countRainExposedTopCorners(level, cargoBox, physicsState);
-        boolean exposedToRain = exposedPoints >= 2;
+        RainExposure exposure = rainExposure(level, cargoBox, physicsState);
+        int exposedPoints = exposure.exposedPoints();
+        boolean exposedToRain = exposure.exposedToRain();
+        affixState.putBoolean("centerRaining", exposure.centerRaining());
         affixState.putInt("rainExposurePoints", exposedPoints);
         affixState.putBoolean("raining", exposedToRain);
         if (exposedToRain) {
@@ -58,49 +60,70 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         return cargoBox.center();
     }
 
-    private static int countRainExposedTopCorners(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
+    private static RainExposure rainExposure(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         if (cargoBox == null) {
-            return 0;
+            return new RainExposure(false, 0, false);
+        }
+
+        BlockPos center = samplePosition(cargoBox, state);
+        boolean centerRaining = level.isRainingAt(center);
+        if (centerRaining) {
+            return new RainExposure(true, 0, true);
         }
 
         int exposed = 0;
-        for (BlockPos corner : topCorners(cargoBox, state)) {
+        for (BlockPos corner : boundingBoxCorners(cargoBox, state)) {
             if (level.isRainingAt(corner)) {
                 exposed++;
+                if (exposed >= 2) {
+                    return new RainExposure(false, exposed, true);
+                }
             }
         }
-        return exposed;
+        return new RainExposure(false, exposed, false);
     }
 
-    private static BlockPos[] topCorners(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
+    private static BlockPos[] boundingBoxCorners(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         int sizeX = Math.max(1, cargoBox.sizeX());
         int sizeY = Math.max(1, cargoBox.sizeY());
         int sizeZ = Math.max(1, cargoBox.sizeZ());
 
         if (state != null) {
             double halfX = Math.max(0.0D, (sizeX - 1) / 2.0D);
+            double halfY = Math.max(0.0D, (sizeY - 1) / 2.0D);
             double halfZ = Math.max(0.0D, (sizeZ - 1) / 2.0D);
-            int y = (int) Math.ceil(state.posY() + sizeY / 2.0D);
             return new BlockPos[] {
-                BlockPos.containing(state.posX() - halfX, y, state.posZ() - halfZ),
-                BlockPos.containing(state.posX() + halfX, y, state.posZ() - halfZ),
-                BlockPos.containing(state.posX() - halfX, y, state.posZ() + halfZ),
-                BlockPos.containing(state.posX() + halfX, y, state.posZ() + halfZ)
+                BlockPos.containing(state.posX() - halfX, state.posY() - halfY, state.posZ() - halfZ),
+                BlockPos.containing(state.posX() + halfX, state.posY() - halfY, state.posZ() - halfZ),
+                BlockPos.containing(state.posX() - halfX, state.posY() - halfY, state.posZ() + halfZ),
+                BlockPos.containing(state.posX() + halfX, state.posY() - halfY, state.posZ() + halfZ),
+                BlockPos.containing(state.posX() - halfX, state.posY() + halfY, state.posZ() - halfZ),
+                BlockPos.containing(state.posX() + halfX, state.posY() + halfY, state.posZ() - halfZ),
+                BlockPos.containing(state.posX() - halfX, state.posY() + halfY, state.posZ() + halfZ),
+                BlockPos.containing(state.posX() + halfX, state.posY() + halfY, state.posZ() + halfZ)
             };
         }
 
         BlockPos origin = cargoBox.origin() == null ? cargoBox.center() : cargoBox.origin();
         int minX = origin.getX();
         int maxX = origin.getX() + sizeX - 1;
-        int y = origin.getY() + sizeY;
+        int minY = origin.getY();
+        int maxY = origin.getY() + sizeY - 1;
         int minZ = origin.getZ();
         int maxZ = origin.getZ() + sizeZ - 1;
         return new BlockPos[] {
-            new BlockPos(minX, y, minZ),
-            new BlockPos(maxX, y, minZ),
-            new BlockPos(minX, y, maxZ),
-            new BlockPos(maxX, y, maxZ)
+            new BlockPos(minX, minY, minZ),
+            new BlockPos(maxX, minY, minZ),
+            new BlockPos(minX, minY, maxZ),
+            new BlockPos(maxX, minY, maxZ),
+            new BlockPos(minX, maxY, minZ),
+            new BlockPos(maxX, maxY, minZ),
+            new BlockPos(minX, maxY, maxZ),
+            new BlockPos(maxX, maxY, maxZ)
         };
+    }
+
+    private record RainExposure(boolean centerRaining, int exposedPoints, boolean exposedToRain) {
     }
 
     private static boolean isInWater(ServerLevel level, BlockPos center) {
