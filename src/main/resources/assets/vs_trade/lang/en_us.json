@@ -33,6 +33,7 @@
   "item.vs_trade.cargo_info.line.currency": "Trade Item: %s",
   "item.vs_trade.cargo_info.line.max_owned": "Max Owned: %s",
   "item.vs_trade.cargo_info.line.integrity": "Integrity: %s",
+  "item.vs_trade.cargo_info.line.remaining_time": "Time Left: %s",
   "item.vs_trade.cargo_info.line.status": "Cargo Status: %s",
   "item.vs_trade.cargo_info.line.affixes": "Affixes: %s",
   "item.vs_trade.cargo_info.price.free": "Free",

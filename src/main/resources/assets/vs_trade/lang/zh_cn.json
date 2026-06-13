@@ -33,6 +33,7 @@
   "item.vs_trade.cargo_info.line.currency": "交易物品: %s",
   "item.vs_trade.cargo_info.line.max_owned": "最大持有数量: %s",
   "item.vs_trade.cargo_info.line.integrity": "完整度: %s",
+  "item.vs_trade.cargo_info.line.remaining_time": "剩余时间: %s",
   "item.vs_trade.cargo_info.line.status": "货柜状态: %s",
   "item.vs_trade.cargo_info.line.affixes": "货柜词条: %s",
   "item.vs_trade.cargo_info.price.free": "免费",

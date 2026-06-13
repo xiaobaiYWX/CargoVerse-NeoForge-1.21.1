@@ -10,13 +10,13 @@ import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -28,24 +28,18 @@ public class CargoInfoItem extends Item {
         super(properties);
     }
 
-    @Override
-    public InteractionResult useOn(UseOnContext context) {
-        if (!(context.getLevel() instanceof ServerLevel level) || !(context.getPlayer() instanceof ServerPlayer player)) {
-            return InteractionResult.SUCCESS;
-        }
-
-        openForBlock(level, player, context.getClickedPos());
-        return InteractionResult.CONSUME;
-    }
-
-    public static void openForBlock(ServerLevel level, ServerPlayer player, BlockPos pos) {
+    public static void sendForBlock(ServerLevel level, ServerPlayer player, BlockPos pos, boolean showNotFound) {
         CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
         Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry = CargoPhysicsAdapters.current().findCargoBoxAt(level, metadata, pos);
         if (entry == null) {
-            PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, List.of(
-                CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.not_found"),
-                CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.not_found_hint")
-            )));
+            if (showNotFound) {
+                PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, List.of(
+                    CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.not_found"),
+                    CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.not_found_hint")
+                )));
+            } else {
+                PacketDistributor.sendToPlayer(player, CargoInfoResponsePacket.empty());
+            }
             return;
         }
 
@@ -63,6 +57,7 @@ public class CargoInfoItem extends Item {
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.integrity", integrityText(runtimeEntry, definition)));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.remaining_time", remainingTimeText(level, definition, entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.status", cargoStatusArg(entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.trList("item.vs_trade.cargo_info.line.affixes", affixNameKeys(definition, entry, runtimeEntry)));
         return lines;
@@ -138,6 +133,46 @@ public class CargoInfoItem extends Item {
         double integrity = runtimeEntry == null ? maxIntegrity : runtimeEntry.integrity();
         double ratio = maxIntegrity <= 0.0D ? 0.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
         return String.format("%.0f%% (%.0f / %.0f)", ratio * 100.0D, integrity, maxIntegrity);
+    }
+
+    private static String remainingTimeText(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        long deadline = timeLimitDeadline(definition, entry, runtimeEntry);
+        if (deadline <= 0L) {
+            return "∞";
+        }
+        long remainingTicks = Math.max(0L, deadline - level.getGameTime());
+        long totalSeconds = remainingTicks / 20L;
+        long minutes = totalSeconds / 60L;
+        long seconds = totalSeconds % 60L;
+        return String.format("%02d:%02d", minutes, seconds);
+    }
+
+    private static long timeLimitDeadline(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        CargoAffixDefinition timeLimit = timeLimitAffix(definition, entry, runtimeEntry);
+        if (timeLimit == null || runtimeEntry == null) {
+            return 0L;
+        }
+
+        CompoundTag state = runtimeEntry.affixState().getCompound("vs_trade:time_limit");
+        if (state.contains("deadlineGameTime", Tag.TAG_LONG)) {
+            return state.getLong("deadlineGameTime");
+        }
+        int limitTicks = Math.max(20, timeLimit.paramAsInt("time_limit_ticks", 24000));
+        return runtimeEntry.spawnGameTime() + limitTicks;
+    }
+
+    private static CargoAffixDefinition timeLimitAffix(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        if (definition == null) {
+            return null;
+        }
+        String raw = runtimeEntry == null || runtimeEntry.affixIdsRaw().isBlank() ? entry.affixIdsRaw() : runtimeEntry.affixIdsRaw();
+        for (String affixId : CargoAffixHelper.parseAffixIds(raw)) {
+            CargoAffixDefinition affix = definition.inlineAffix(affixId);
+            if (affix != null && "time_limit".equals(affix.type())) {
+                return affix;
+            }
+        }
+        return null;
     }
 
     private static String cargoStatusArg(CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {

@@ -2,27 +2,35 @@ package cn.or15.vstrade.client;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
+import cn.or15.vstrade.network.RequestCargoInfoPacket;
 import cn.or15.vstrade.registry.ModItems;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @EventBusSubscriber(modid = VsKubeBridgeMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoInfoHud {
-    private static final int DISPLAY_TTL_TICKS = 160;
+    private static final int DISPLAY_TTL_TICKS = 30;
+    private static final int QUERY_INTERVAL_TICKS = 20;
 
     private static List<String> lines = List.of();
     private static int displayTicks = 0;
+    private static int queryTicks = 0;
+    private static BlockPos lastRequestedPos = null;
 
     private CargoInfoHud() {
     }
@@ -53,6 +61,8 @@ public final class CargoInfoHud {
         if (minecraft.screen != null) {
             return;
         }
+
+        queryLookedCargo(minecraft);
 
         if (displayTicks > 0) {
             displayTicks--;
@@ -103,6 +113,32 @@ public final class CargoInfoHud {
     private static void clear() {
         lines = List.of();
         displayTicks = 0;
+        queryTicks = 0;
+        lastRequestedPos = null;
+    }
+
+    private static void queryLookedCargo(Minecraft minecraft) {
+        if (!(minecraft.hitResult instanceof BlockHitResult blockHit) || blockHit.getType() != HitResult.Type.BLOCK) {
+            lines = List.of();
+            displayTicks = 0;
+            lastRequestedPos = null;
+            queryTicks = 0;
+            return;
+        }
+
+        BlockPos pos = blockHit.getBlockPos();
+        if (lastRequestedPos != null && !pos.equals(lastRequestedPos)) {
+            lines = List.of();
+            displayTicks = 0;
+        }
+        if (queryTicks > 0 && pos.equals(lastRequestedPos)) {
+            queryTicks--;
+            return;
+        }
+
+        PacketDistributor.sendToServer(new RequestCargoInfoPacket(pos));
+        lastRequestedPos = pos;
+        queryTicks = QUERY_INTERVAL_TICKS;
     }
 
     private static String resolveLine(String line) {

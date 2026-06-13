@@ -4,7 +4,6 @@ import cn.or15.vstrade.cargo.CargoAffixTicker;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.config.VsBridgeConfig;
 import cn.or15.vstrade.ftb.SkylandTaskTypes;
-import cn.or15.vstrade.item.CargoInfoInteractionHandler;
 import cn.or15.vstrade.network.VsBridgeNetwork;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.registry.ModBlocks;
@@ -42,7 +41,6 @@ public class VsKubeBridgeMod {
         NeoForge.EVENT_BUS.addListener(TradeBuyTemplateReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(MarketEconomyConfigReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
-        NeoForge.EVENT_BUS.register(CargoInfoInteractionHandler.class);
         if (ModList.get().isLoaded("ftbquests")) {
             SkylandTaskTypes.init();
             LOGGER.info("[VS-KUBE-BRIDGE] FTB Quests integration enabled");
