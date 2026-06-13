@@ -18,29 +18,21 @@ Structure templates:
 data/<namespace>/structures/<path>.nbt
 ```
 
-Trade templates and market economy data remain separate:
+Market economy data remains separate:
 
 ```text
-data/<namespace>/trade_sell_templates/<path>.json
-data/<namespace>/trade_buy_templates/<path>.json
 data/<namespace>/market_economy/<path>.json
 ```
 
-Trade templates only apply cargo-type price multipliers. Currency, base prices, integrity and affixes come from the cargo definition and runtime cargo instance.
+Cargo-type price multipliers are configured directly on sell and buy terminals. Currency, base prices, integrity and affixes come from the cargo definition and runtime cargo instance.
 
-Example sell or buy template:
+Terminal multiplier format:
 
-```json
-{
-  "preferred_cargo_types": {
-    "general": 1.0,
-    "cold_chain": 1.2,
-    "fragile": 0.8
-  }
-}
+```text
+general=1.0, cold_chain=1.2, fragile=0.8
 ```
 
-The template ID is the datapack file ID, such as `vs_trade:north_port_food_basic`. Each key in `preferred_cargo_types` matches a cargo definition `cargo_type`. Missing cargo types use multiplier `1.0`.
+Each key matches a cargo definition `cargo_type`. Missing cargo types use multiplier `1.0`.
 
 The old standalone affix datapack path has been removed:
 
@@ -114,7 +106,7 @@ Buyback payout is scaled by integrity:
 final buyback = normal buyback * current integrity / max integrity
 ```
 
-The normal buyback value is calculated from base sell price, buy-template cargo-type multiplier and market multiplier before integrity scaling. Trade templates no longer define currency, fixed offsets, required affixes or affix bonus multipliers.
+The normal buyback value is calculated from base sell price, terminal cargo-type multiplier and market multiplier before integrity scaling.
 
 ## Supported Affixes
 

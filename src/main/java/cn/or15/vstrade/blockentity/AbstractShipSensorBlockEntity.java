@@ -4,6 +4,7 @@ import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
+import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -43,7 +44,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected int scanOffsetY = 0;
     protected int scanOffsetZ = 0;
     protected String sensorId = "";
-    protected String buyTemplateId = "";
+    protected String buyTypeMultipliersRaw = "";
     protected String marketId = "";
     protected long lastScanGameTime = -1L;
     protected long primaryShipId = -1L;
@@ -155,17 +156,12 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         setSensorId(deliveryPointId);
     }
 
-    public String getBuyTemplateId() {
-        return this.buyTemplateId;
+    public String getBuyTypeMultipliersRaw() {
+        return this.buyTypeMultipliersRaw;
     }
 
-    public void setBuyTemplateId(String newBuyTemplateId) {
-        if (newBuyTemplateId == null) {
-            this.buyTemplateId = "";
-            return;
-        }
-        String normalized = newBuyTemplateId.trim();
-        this.buyTemplateId = normalized.length() > 128 ? normalized.substring(0, 128) : normalized;
+    public void setBuyTypeMultipliersRaw(String newBuyTypeMultipliersRaw) {
+        this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(newBuyTypeMultipliersRaw, 512);
     }
 
     public String getMarketId() {
@@ -181,9 +177,9 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.marketId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
     }
 
-    public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newBuyTemplateId, String newMarketId, int newRadius, int newHeight) {
+    public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newBuyTypeMultipliersRaw, String newMarketId, int newRadius, int newHeight) {
         setSensorId(newSensorId);
-        setBuyTemplateId(newBuyTemplateId);
+        setBuyTypeMultipliersRaw(newBuyTypeMultipliersRaw);
         setMarketId(newMarketId);
         setScanRadius(newRadius);
         setScanHeight(newHeight);
@@ -199,7 +195,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("SensorId", this.sensorId);
-        tag.putString("BuyTemplateId", this.buyTemplateId);
+        tag.putString("BuyTypeMultipliersRaw", this.buyTypeMultipliersRaw);
         tag.putString("MarketId", this.marketId);
         tag.putInt("ScanRadius", this.scanRadius);
         tag.putInt("ScanHeight", this.scanHeight);
@@ -222,7 +218,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.sensorId = tag.getString("SensorId");
-        this.buyTemplateId = tag.getString("BuyTemplateId");
+        this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("BuyTypeMultipliersRaw"), 512);
         this.marketId = tag.getString("MarketId");
         this.scanRadius = tag.contains("ScanRadius", Tag.TAG_INT) ? tag.getInt("ScanRadius") : DEFAULT_SCAN_RADIUS;
         this.scanHeight = tag.contains("ScanHeight", Tag.TAG_INT) ? tag.getInt("ScanHeight") : DEFAULT_SCAN_HEIGHT;

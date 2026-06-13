@@ -27,6 +27,7 @@ import java.util.Map;
 public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu> {
     private static final int BG_WIDTH = 286;
     private static final int BG_HEIGHT = 300;
+    private static final String LANG = "screen.vs_trade.cargo_spawner.";
     private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/cargo_spawner_panel.png");
     private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/cargo_spawner_inset.png");
 
@@ -58,7 +59,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private boolean configMode;
 
-    private EditBox sellTemplateIdBox;
+    private EditBox sellTypeMultipliersBox;
     private EditBox marketIdBox;
     private EditBox spawnOffsetXBox;
     private EditBox spawnOffsetYBox;
@@ -102,7 +103,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
         this.configMode = false;
 
-        this.sellTemplateIdBox = makeField(left + 14, top + 216, 180, initialSellTemplateId(), 128);
+        this.sellTypeMultipliersBox = makeField(left + 14, top + 216, 180, initialSellTypeMultipliersRaw(), 512);
         this.spawnOffsetXBox = makeOffsetField(left + 14, top + 240, initialSpawnOffsetX());
         this.spawnOffsetYBox = makeOffsetField(left + 76, top + 240, initialSpawnOffsetY());
         this.spawnOffsetZBox = makeOffsetField(left + 138, top + 240, initialSpawnOffsetZ());
@@ -115,19 +116,19 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.selectedWeightBox = makeField(left + RIGHT_COL_X, top + WEIGHT_BOX_Y, 56, "1", 4);
         this.selectedWeightBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,4}"));
 
-        this.modeButton = this.addRenderableWidget(Button.builder(Component.literal("配置"), button -> toggleMode())
+        this.modeButton = this.addRenderableWidget(Button.builder(tr("button.config"), button -> toggleMode())
             .pos(left + RIGHT_COL_X, top + MODE_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.buyButton = this.addRenderableWidget(Button.builder(Component.literal("购买"), button -> purchaseSelectedTask())
+        this.buyButton = this.addRenderableWidget(Button.builder(tr("button.buy"), button -> purchaseSelectedTask())
             .pos(left + RIGHT_COL_X, top + BUY_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.applyButton = this.addRenderableWidget(Button.builder(Component.literal("应用"), button -> applySettings())
+        this.applyButton = this.addRenderableWidget(Button.builder(tr("button.apply"), button -> applySettings())
             .pos(left + RIGHT_COL_X, top + APPLY_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.addButton = this.addRenderableWidget(Button.builder(Component.literal("添加"), button -> addTasks())
+        this.addButton = this.addRenderableWidget(Button.builder(tr("button.add"), button -> addTasks())
             .pos(left + RIGHT_COL_X, top + ADD_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.saveWeightButton = this.addRenderableWidget(Button.builder(Component.literal("保存权重"), button -> saveSelectedWeight())
+        this.saveWeightButton = this.addRenderableWidget(Button.builder(tr("button.save_weight"), button -> saveSelectedWeight())
             .pos(left + RIGHT_COL_X, top + SAVE_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.removeButton = this.addRenderableWidget(Button.builder(Component.literal("移除"), button -> removeSelectedTask())
+        this.removeButton = this.addRenderableWidget(Button.builder(tr("button.remove"), button -> removeSelectedTask())
             .pos(left + RIGHT_COL_X, top + REMOVE_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.clearButton = this.addRenderableWidget(Button.builder(Component.literal("清空"), button -> clearSettings())
+        this.clearButton = this.addRenderableWidget(Button.builder(tr("button.clear"), button -> clearSettings())
             .pos(left + RIGHT_COL_X, top + CLEAR_BUTTON_Y).size(RIGHT_COL_W, 20).build());
 
         this.taskPoolSlider = this.addRenderableWidget(new ScrollSlider(left + 196, top + 120, 12, EDIT_ROW_H * EDIT_ROWS_VISIBLE, this::setTaskPoolScrollOffset));
@@ -165,7 +166,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         for (Long taskId : TaskPanelTaskResolver.parseTaskIds(this.menu.getTaskIdsRaw())) {
             Task task = TaskPanelTaskResolver.resolveClientTask(taskId);
             if (task == null) {
-                entries.add(new TaskListEntry(taskId, "未找到货柜定义 " + taskId, "", Icon.empty(), 1));
+                entries.add(new TaskListEntry(taskId, text("missing_cargo_definition", taskId), "", Icon.empty(), 1));
                 continue;
             }
             String subtitle = this.menu.getSalePreviewSubtitle(taskId);
@@ -185,7 +186,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             Task task = TaskPanelTaskResolver.resolveClientTask(taskId);
             int weight = Math.max(1, this.editWeights.getOrDefault(taskId, 1));
             if (task == null) {
-                entries.add(new TaskListEntry(taskId, "未找到货柜定义 " + taskId, "", Icon.empty(), weight));
+                entries.add(new TaskListEntry(taskId, text("missing_cargo_definition", taskId), "", Icon.empty(), weight));
             } else {
                 entries.add(new TaskListEntry(taskId, task.getTitle().getString(), "", task.getIcon(), weight));
             }
@@ -222,7 +223,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         List<Long> incoming = TaskPanelTaskResolver.parseCargoSpawnTaskIdsFromDefinitionIdsForClient(value(this.addTaskBox));
         if (incoming.isEmpty()) {
             if (this.minecraft != null && this.minecraft.player != null) {
-                this.minecraft.player.sendSystemMessage(Component.literal("未找到对应的货柜定义ID"));
+                this.minecraft.player.sendSystemMessage(tr("message.no_cargo_definition"));
             }
             return;
         }
@@ -239,7 +240,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (changed) {
             rebuildTaskPoolEntries();
         } else if (this.minecraft != null && this.minecraft.player != null) {
-            this.minecraft.player.sendSystemMessage(Component.literal("货柜定义已在当前出售点货池中"));
+            this.minecraft.player.sendSystemMessage(tr("message.already_in_pool"));
         }
         this.addTaskBox.setValue("");
     }
@@ -291,7 +292,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.displayCountBox.setValue(String.valueOf(displayCount));
         PacketDistributor.sendToServer(new UpdateCargoSpawnerConfigPacket(
             this.menu.getBlockPos(),
-            value(this.sellTemplateIdBox),
+            value(this.sellTypeMultipliersBox),
             value(this.marketIdBox),
             TaskPanelTaskResolver.serializeTaskIds(this.editTaskIds),
             displayCount,
@@ -380,21 +381,21 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(this.font, this.title, 10, 6, 0xFFFFFF, false);
         if (this.configMode) {
-            graphics.drawString(this.font, "新增货柜定义ID", 14, 20, 0xC8D6F0, false);
-            graphics.drawString(this.font, "显示数量", RIGHT_COL_X, DISPLAY_LABEL_Y, 0xC8D6F0, false);
-            graphics.drawString(this.font, "权重", RIGHT_COL_X, WEIGHT_LABEL_Y, 0xC8D6F0, false);
-            graphics.drawString(this.font, "货池", 14, 108, 0xC8D6F0, false);
-            graphics.drawString(this.font, "只支持填写 FTB 中定义的货柜定义ID", 14, 56, 0xA9B7C6, false);
-            graphics.drawString(this.font, "出售交易模板ID", 14, 202, 0xC8D6F0, false);
-            graphics.drawString(this.font, "生成点偏移", 14, 226, 0xC8D6F0, false);
-            graphics.drawString(this.font, "X", 14, 230, 0xA9B7C6, false);
-            graphics.drawString(this.font, "Y", 76, 230, 0xA9B7C6, false);
-            graphics.drawString(this.font, "Z", 138, 230, 0xA9B7C6, false);
-            graphics.drawString(this.font, "市场ID", 14, 254, 0xC8D6F0, false);
-            graphics.drawString(this.font, "每日自动刷新列表，按权重抽取", 14, 68, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("label.add_cargo_definition"), 14, 20, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.display_count"), RIGHT_COL_X, DISPLAY_LABEL_Y, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.weight"), RIGHT_COL_X, WEIGHT_LABEL_Y, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.pool"), 14, 108, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.cargo_definition_hint"), 14, 56, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("label.sell_type_multipliers"), 14, 202, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.spawn_offset"), 14, 226, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("axis.x"), 14, 230, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("axis.y"), 76, 230, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("axis.z"), 138, 230, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("label.market_id"), 14, 254, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.daily_refresh_hint"), 14, 68, 0xA9B7C6, false);
             drawTaskPool(graphics);
         } else {
-            graphics.drawString(this.font, "可购买货箱", 14, 20, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.available_cargo"), 14, 20, 0xC8D6F0, false);
             drawUseTaskList(graphics);
             drawBuyFooter(graphics);
         }
@@ -418,7 +419,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 entry.icon().draw(graphics, x + 2, y + 2, 16, 16);
             }
             graphics.drawString(this.font, trim(entry.title(), 118), x + 22, y + 3, 0xFFFFFF, false);
-            graphics.drawString(this.font, "W:" + entry.weight(), x + 22, y + 12, 0xD8C58A, false);
+            graphics.drawString(this.font, text("label.weight_short", entry.weight()), x + 22, y + 12, 0xD8C58A, false);
         }
     }
 
@@ -449,9 +450,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void drawBuyFooter(GuiGraphics graphics) {
         CargoSpawnerBlockEntity spawner = getSpawner();
         if (spawner != null) {
-            graphics.drawString(this.font, trim("出售点坐标: " + spawner.pointKey(), 176), 14, 178, 0xC8D6F0, false);
-            graphics.drawString(this.font, trim("出售规则: " + safeString(spawner.getSellTemplateId()), 176), 14, 190, 0xA9B7C6, false);
-            graphics.drawString(this.font, trim("最近结果: " + safeString(spawner.getLastResult()), 176), 14, 202, 0xE3D58C, false);
+            graphics.drawString(this.font, trim(text("footer.position", spawner.pointKey()), 176), 14, 178, 0xC8D6F0, false);
+            graphics.drawString(this.font, trim(text("footer.sell_type_multipliers", safeString(spawner.getSellTypeMultipliersRaw())), 176), 14, 190, 0xA9B7C6, false);
+            graphics.drawString(this.font, trim(text("footer.last_result", safeString(spawner.getLastResult())), 176), 14, 202, 0xE3D58C, false);
         }
     }
 
@@ -459,13 +460,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         boolean showConfig = this.configMode && canEdit();
         if (this.modeButton != null) {
             this.modeButton.visible = canEdit();
-            this.modeButton.setMessage(Component.literal(showConfig ? "购买" : "配置"));
+            this.modeButton.setMessage(showConfig ? tr("button.buy") : tr("button.config"));
         }
 
         this.addTaskBox.visible = showConfig;
         this.displayCountBox.visible = showConfig;
         this.selectedWeightBox.visible = showConfig;
-        this.sellTemplateIdBox.visible = showConfig;
+        this.sellTypeMultipliersBox.visible = showConfig;
         this.spawnOffsetXBox.visible = showConfig;
         this.spawnOffsetYBox.visible = showConfig;
         this.spawnOffsetZBox.visible = showConfig;
@@ -520,9 +521,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return be instanceof CargoSpawnerBlockEntity spawner ? spawner : null;
     }
 
-    private String initialSellTemplateId() {
+    private String initialSellTypeMultipliersRaw() {
         CargoSpawnerBlockEntity spawner = getSpawner();
-        return spawner != null ? safeString(spawner.getSellTemplateId()) : safeString(this.menu.getSellTemplateId());
+        return spawner != null ? safeString(spawner.getSellTypeMultipliersRaw()) : safeString(this.menu.getSellTypeMultipliersRaw());
     }
 
     private String initialMarketId() {
@@ -598,6 +599,14 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private static String safeString(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private static Component tr(String key, Object... args) {
+        return Component.translatable(LANG + key, args);
+    }
+
+    private static String text(String key, Object... args) {
+        return tr(key, args).getString();
     }
 
     private record TaskListEntry(long taskId, String title, String subtitle, Icon icon, int weight) {

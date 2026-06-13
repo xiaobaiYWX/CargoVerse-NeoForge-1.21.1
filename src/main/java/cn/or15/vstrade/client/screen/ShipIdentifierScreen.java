@@ -26,6 +26,7 @@ import java.util.List;
 public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifierMenu> {
     private static final int BG_WIDTH = 286;
     private static final int BG_HEIGHT = 300;
+    private static final String LANG = "screen.vs_trade.ship_identifier.";
     private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/ship_identifier_panel.png");
     private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/ship_identifier_inset.png");
 
@@ -64,7 +65,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private EditBox addTaskBox;
     private EditBox deliveryPointIdBox;
-    private EditBox buyTemplateIdBox;
+    private EditBox buyTypeMultipliersBox;
     private EditBox marketIdBox;
     private EditBox scanOffsetXBox;
     private EditBox scanOffsetYBox;
@@ -107,7 +108,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         this.addTaskBox = makeField(left + 14, top + 32, 180, "", 2048);
         this.deliveryPointIdBox = makeField(left + RIGHT_COL_X, top + DELIVERY_BOX_Y, RIGHT_COL_W, this.menu.getDeliveryPointId(), 64);
-        this.buyTemplateIdBox = makeField(left + 14, top + 228, 180, this.menu.getBuyTemplateId(), 128);
+        this.buyTypeMultipliersBox = makeField(left + 14, top + 228, 180, this.menu.getBuyTypeMultipliersRaw(), 512);
         this.marketIdBox = makeField(left + 14, top + 264, 180, this.menu.getMarketId(), 64);
         this.scanOffsetXBox = makeOffsetField(left + 14, top + OFFSET_BOX_Y, this.menu.getScanOffsetX());
         this.scanOffsetYBox = makeOffsetField(left + 76, top + OFFSET_BOX_Y, this.menu.getScanOffsetY());
@@ -115,19 +116,19 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.radiusBox = makeNumericField(left + RIGHT_COL_X, top + RADIUS_BOX_Y, this.menu.getRadius());
         this.heightBox = makeNumericField(left + RIGHT_COL_X, top + HEIGHT_BOX_Y, this.menu.getHeight());
 
-        this.modeButton = this.addRenderableWidget(Button.builder(Component.literal("配置"), button -> toggleMode())
+        this.modeButton = this.addRenderableWidget(Button.builder(tr("button.config"), button -> toggleMode())
             .pos(left + RIGHT_COL_X, top + MODE_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.scanButton = this.addRenderableWidget(Button.builder(Component.literal("扫描"), button -> scanNow())
+        this.scanButton = this.addRenderableWidget(Button.builder(tr("button.scan"), button -> scanNow())
             .pos(left + RIGHT_COL_X, top + SCAN_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.addButton = this.addRenderableWidget(Button.builder(Component.literal("添加"), button -> addTasks())
+        this.addButton = this.addRenderableWidget(Button.builder(tr("button.add"), button -> addTasks())
             .pos(left + RIGHT_COL_X, top + ADD_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.removeButton = this.addRenderableWidget(Button.builder(Component.literal("移除"), button -> removeSelectedTask())
+        this.removeButton = this.addRenderableWidget(Button.builder(tr("button.remove"), button -> removeSelectedTask())
             .pos(left + RIGHT_COL_X, top + REMOVE_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.clearButton = this.addRenderableWidget(Button.builder(Component.literal("清空"), button -> clearSettings())
+        this.clearButton = this.addRenderableWidget(Button.builder(tr("button.clear"), button -> clearSettings())
             .pos(left + RIGHT_COL_X, top + CLEAR_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.buybackButton = this.addRenderableWidget(Button.builder(Component.literal("收购"), button -> buybackSelected())
+        this.buybackButton = this.addRenderableWidget(Button.builder(tr("button.buyback"), button -> buybackSelected())
             .pos(left + RIGHT_COL_X, top + BUYBACK_BUTTON_Y).size(RIGHT_COL_W, 20).build());
-        this.applyButton = this.addRenderableWidget(Button.builder(Component.literal("应用"), button -> applySettings())
+        this.applyButton = this.addRenderableWidget(Button.builder(tr("button.apply"), button -> applySettings())
             .pos(left + RIGHT_COL_X, top + APPLY_BUTTON_Y).size(RIGHT_COL_W, 20).build());
         this.previewButton = this.addRenderableWidget(Button.builder(previewButtonLabel(), button -> togglePreview())
             .pos(left + RIGHT_COL_X, top + PREVIEW_BUTTON_Y).size(RIGHT_COL_W, 20).build());
@@ -168,7 +169,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         for (Long taskId : this.editTaskIds) {
             Task task = TaskPanelTaskResolver.resolveClientTask(taskId);
             if (task == null) {
-                entries.add(new TaskListEntry(taskId, "未找到货柜定义 " + taskId, Icon.empty()));
+                entries.add(new TaskListEntry(taskId, text("missing_cargo_definition", taskId), Icon.empty()));
             } else {
                 entries.add(new TaskListEntry(taskId, task.getTitle().getString(), task.getIcon()));
             }
@@ -210,7 +211,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         boolean editing = this.configMode && canEdit();
         this.addTaskBox.visible = editing;
         this.deliveryPointIdBox.visible = editing;
-        this.buyTemplateIdBox.visible = editing;
+        this.buyTypeMultipliersBox.visible = editing;
         this.marketIdBox.visible = editing;
         this.scanOffsetXBox.visible = editing;
         this.scanOffsetYBox.visible = editing;
@@ -224,7 +225,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.previewButton.visible = editing;
         this.scanButton.visible = !editing;
         this.buybackButton.visible = !editing;
-        this.modeButton.setMessage(Component.literal(editing ? "收购" : "配置"));
+        this.modeButton.setMessage(editing ? tr("button.buyback") : tr("button.config"));
         refreshPreviewButton();
     }
 
@@ -232,7 +233,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         List<Long> incoming = TaskPanelTaskResolver.parseCargoSpawnTaskIdsFromDefinitionIdsForClient(value(this.addTaskBox));
         if (incoming.isEmpty()) {
             if (this.minecraft != null && this.minecraft.player != null) {
-                this.minecraft.player.sendSystemMessage(Component.literal("未找到对应的货柜定义ID"));
+                this.minecraft.player.sendSystemMessage(tr("message.no_cargo_definition"));
             }
             return;
         }
@@ -248,7 +249,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         if (changed) {
             rebuildTaskPoolEntries();
         } else if (this.minecraft != null && this.minecraft.player != null) {
-            this.minecraft.player.sendSystemMessage(Component.literal("货柜定义已在当前收购点列表中"));
+            this.minecraft.player.sendSystemMessage(tr("message.already_in_pool"));
         }
         this.addTaskBox.setValue("");
     }
@@ -297,7 +298,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int radius = parseBox(this.radiusBox, sensor.getScanRadius());
         int height = parseBox(this.heightBox, sensor.getScanHeight());
         String deliveryPointId = parseText(this.deliveryPointIdBox, sensor.getDeliveryPointId(), 64);
-        String buyTemplateId = parseText(this.buyTemplateIdBox, sensor.getBuyTemplateId(), 128);
+        String buyTypeMultipliersRaw = parseText(this.buyTypeMultipliersBox, sensor.getBuyTypeMultipliersRaw(), 512);
         String marketId = parseText(this.marketIdBox, sensor.getMarketId(), 64);
         int scanOffsetX = parseOffsetBox(this.scanOffsetXBox, sensor.getScanOffsetX());
         int scanOffsetY = parseOffsetBox(this.scanOffsetYBox, sensor.getScanOffsetY());
@@ -305,7 +306,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         String taskIdsRaw = TaskPanelTaskResolver.serializeTaskIds(this.editTaskIds);
 
         this.deliveryPointIdBox.setValue(deliveryPointId);
-        this.buyTemplateIdBox.setValue(buyTemplateId);
+        this.buyTypeMultipliersBox.setValue(buyTypeMultipliersRaw);
         this.marketIdBox.setValue(marketId);
         this.scanOffsetXBox.setValue(String.valueOf(scanOffsetX));
         this.scanOffsetYBox.setValue(String.valueOf(scanOffsetY));
@@ -316,7 +317,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         PacketDistributor.sendToServer(new UpdateShipIdentifierConfigPacket(
             this.menu.getBlockPos(),
             deliveryPointId,
-            buyTemplateId,
+            buyTypeMultipliersRaw,
             marketId,
             taskIdsRaw,
             scanOffsetX,
@@ -407,22 +408,22 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(this.font, this.title, 10, 6, 0xFFFFFF, false);
         if (this.configMode && canEdit()) {
-            graphics.drawString(this.font, "新增货柜定义ID", 14, 20, 0xC8D6F0, false);
-            graphics.drawString(this.font, "只支持填写 FTB 中定义的货柜定义ID", 14, 56, 0xA9B7C6, false);
-            graphics.drawString(this.font, "收购列表", 14, 84, 0xC8D6F0, false);
-            graphics.drawString(this.font, "检测点ID", RIGHT_COL_X, DELIVERY_LABEL_Y, 0xC8D6F0, false);
-            graphics.drawString(this.font, "收购模板ID", 14, 216, 0xC8D6F0, false);
-            graphics.drawString(this.font, "市场ID", 14, 252, 0xC8D6F0, false);
-            graphics.drawString(this.font, "检测点偏移", 14, OFFSET_LABEL_Y, 0xC8D6F0, false);
-            graphics.drawString(this.font, "X", 14, OFFSET_BOX_Y - 10, 0xA9B7C6, false);
-            graphics.drawString(this.font, "Y", 76, OFFSET_BOX_Y - 10, 0xA9B7C6, false);
-            graphics.drawString(this.font, "Z", 138, OFFSET_BOX_Y - 10, 0xA9B7C6, false);
-            graphics.drawString(this.font, "范围", RIGHT_COL_X, RADIUS_LABEL_Y, 0xC8D6F0, false);
-            graphics.drawString(this.font, "高度", RIGHT_COL_X, HEIGHT_LABEL_Y, 0xC8D6F0, false);
-            graphics.drawString(this.font, "识别预览", RIGHT_COL_X, PREVIEW_BUTTON_Y - 12, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.add_cargo_definition"), 14, 20, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.cargo_definition_hint"), 14, 56, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("label.buyback_list"), 14, 84, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.delivery_point_id"), RIGHT_COL_X, DELIVERY_LABEL_Y, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.buy_type_multipliers"), 14, 216, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.market_id"), 14, 252, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.scan_offset"), 14, OFFSET_LABEL_Y, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("axis.x"), 14, OFFSET_BOX_Y - 10, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("axis.y"), 76, OFFSET_BOX_Y - 10, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("axis.z"), 138, OFFSET_BOX_Y - 10, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("label.radius"), RIGHT_COL_X, RADIUS_LABEL_Y, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.height"), RIGHT_COL_X, HEIGHT_LABEL_Y, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.preview"), RIGHT_COL_X, PREVIEW_BUTTON_Y - 12, 0xC8D6F0, false);
             drawTaskPool(graphics);
         } else {
-            graphics.drawString(this.font, "可收购货箱", 14, 20, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.available_cargo"), 14, 20, 0xC8D6F0, false);
             drawPreviewList(graphics);
             drawFooter(graphics);
         }
@@ -472,11 +473,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private void drawFooter(GuiGraphics graphics) {
         int baseY = 196;
-        graphics.drawString(this.font, trim("检测点ID: " + safe(this.menu.getDeliveryPointId()), 180), 14, baseY, 0xC8D6F0, false);
-        graphics.drawString(this.font, trim("收购模板ID: " + safe(this.menu.getBuyTemplateId()), 180), 14, baseY + 12, 0xC8D6F0, false);
-        graphics.drawString(this.font, trim("市场ID: " + effectiveMarketLabel(), 180), 14, baseY + 24, 0xC8D6F0, false);
-        graphics.drawString(this.font, "偏移: " + this.menu.getScanOffsetX() + "," + this.menu.getScanOffsetY() + "," + this.menu.getScanOffsetZ(), 14, baseY + 36, 0xC8D6F0, false);
-        graphics.drawString(this.font, "范围: " + this.menu.getRadius() + "  高度: " + this.menu.getHeight(), 14, baseY + 48, 0xC8D6F0, false);
+        graphics.drawString(this.font, trim(text("footer.delivery_point_id", safe(this.menu.getDeliveryPointId())), 180), 14, baseY, 0xC8D6F0, false);
+        graphics.drawString(this.font, trim(text("footer.buy_type_multipliers", safe(this.menu.getBuyTypeMultipliersRaw())), 180), 14, baseY + 12, 0xC8D6F0, false);
+        graphics.drawString(this.font, trim(text("footer.market_id", effectiveMarketLabel()), 180), 14, baseY + 24, 0xC8D6F0, false);
+        graphics.drawString(this.font, text("footer.offset", this.menu.getScanOffsetX(), this.menu.getScanOffsetY(), this.menu.getScanOffsetZ()), 14, baseY + 36, 0xC8D6F0, false);
+        graphics.drawString(this.font, text("footer.range_height", this.menu.getRadius(), this.menu.getHeight()), 14, baseY + 48, 0xC8D6F0, false);
     }
 
     private String effectiveMarketLabel() {
@@ -573,7 +574,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         boolean active = this.minecraft != null
             && this.minecraft.level != null
             && ShipSensorRangePreview.isActive(this.minecraft.level, this.menu.getBlockPos());
-        return Component.literal(active ? "隐藏" : "显示");
+        return active ? tr("button.hide") : tr("button.show");
     }
 
     private void clampTaskPoolScroll() {
@@ -596,6 +597,14 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private String safe(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private static Component tr(String key, Object... args) {
+        return Component.translatable(LANG + key, args);
+    }
+
+    private static String text(String key, Object... args) {
+        return tr(key, args).getString();
     }
 
     private record PreviewEntry(long shipId, String title, String subtitle, Icon icon) {

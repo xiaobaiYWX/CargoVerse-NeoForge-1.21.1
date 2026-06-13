@@ -4,9 +4,8 @@ import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.task.ShipCargoSpawnTask;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
+import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
-import cn.or15.vstrade.trade.TradeSellTemplate;
-import cn.or15.vstrade.trade.TradeSellTemplateReloadListener;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
 import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
@@ -306,12 +305,8 @@ public final class TaskPanelTaskResolver {
     }
 
     private static String buildSalePreviewSubtitle(ServerLevel level, CargoSpawnerBlockEntity spawner, ShipCargoSpawnTask task) {
-        TradeSellTemplate template = safeString(spawner.getSellTemplateId()).isBlank()
-            ? null
-            : TradeSellTemplateReloadListener.INSTANCE.get(spawner.getSellTemplateId());
-
         String marketId = effectiveMarketId(spawner);
-        double priceMultiplier = template == null ? 1.0D : template.multiplierFor(task.getCargoType());
+        double priceMultiplier = CargoTypePriceMultipliers.multiplierFor(spawner.getSellTypeMultipliersRaw(), task.getCargoType());
         double currentMarketMultiplier = MarketEconomyHelper.currentBuyModifier(level, marketId, task.getCargoDefinitionId());
         double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdayBuyModifier(level, marketId, task.getCargoDefinitionId());
 

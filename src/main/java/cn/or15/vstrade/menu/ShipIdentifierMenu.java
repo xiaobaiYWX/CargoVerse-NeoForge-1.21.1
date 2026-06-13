@@ -17,7 +17,7 @@ import java.util.Map;
 public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
     private final String deliveryPointId;
-    private final String buyTemplateId;
+    private final String buyTypeMultipliersRaw;
     private final String marketId;
     private final String taskIdsRaw;
     private final int scanOffsetX;
@@ -33,7 +33,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             inventory,
             buf.readBlockPos(),
             buf.readUtf(64),
-            buf.readUtf(128),
+            buf.readUtf(512),
             buf.readUtf(64),
             buf.readUtf(4096),
             buf.readVarInt(),
@@ -53,7 +53,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               Inventory inventory,
                               BlockPos blockPos,
                               String deliveryPointId,
-                              String buyTemplateId,
+                              String buyTypeMultipliersRaw,
                               String marketId,
                               String taskIdsRaw,
                               int scanOffsetX,
@@ -65,7 +65,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         super(ModMenus.SHIP_IDENTIFIER_MENU.get(), containerId);
         this.blockPos = blockPos;
         this.deliveryPointId = deliveryPointId == null ? "" : deliveryPointId;
-        this.buyTemplateId = buyTemplateId == null ? "" : buyTemplateId;
+        this.buyTypeMultipliersRaw = buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw;
         this.marketId = marketId == null ? "" : marketId;
         this.taskIdsRaw = taskIdsRaw == null ? "" : taskIdsRaw;
         this.scanOffsetX = Mth.clamp(scanOffsetX, -64, 64);
@@ -84,8 +84,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.deliveryPointId;
     }
 
-    public String getBuyTemplateId() {
-        return this.buyTemplateId;
+    public String getBuyTypeMultipliersRaw() {
+        return this.buyTypeMultipliersRaw;
     }
 
     public String getMarketId() {
@@ -133,7 +133,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     public static void writeSnapshot(FriendlyByteBuf buf,
                                      BlockPos blockPos,
                                      String deliveryPointId,
-                                     String buyTemplateId,
+                                     String buyTypeMultipliersRaw,
                                      String marketId,
                                      String taskIdsRaw,
                                      int scanOffsetX,
@@ -144,7 +144,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      List<BuybackPreviewEntry> previewEntries) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(deliveryPointId == null ? "" : deliveryPointId, 64);
-        buf.writeUtf(buyTemplateId == null ? "" : buyTemplateId, 128);
+        buf.writeUtf(buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw, 512);
         buf.writeUtf(marketId == null ? "" : marketId, 64);
         buf.writeUtf(taskIdsRaw == null ? "" : taskIdsRaw, 4096);
         buf.writeVarInt(Mth.clamp(scanOffsetX, -64, 64));

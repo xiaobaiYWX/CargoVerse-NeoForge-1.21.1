@@ -86,7 +86,7 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             buf,
             sensor.getBlockPos(),
             sensor.getDeliveryPointId(),
-            sensor.getBuyTemplateId(),
+            sensor.getBuyTypeMultipliersRaw(),
             sensor.getMarketId(),
             sensor.getTaskIdsRaw(),
             sensor.getScanOffsetX(),

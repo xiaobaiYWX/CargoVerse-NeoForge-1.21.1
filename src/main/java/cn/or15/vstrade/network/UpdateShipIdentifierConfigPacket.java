@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                                                String deliveryPointId,
-                                               String buyTemplateId,
+                                               String buyTypeMultipliersRaw,
                                                String marketId,
                                                String taskIdsRaw,
                                                int scanOffsetX,
@@ -35,7 +35,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
     public static void encode(UpdateShipIdentifierConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
         buf.writeUtf(packet.deliveryPointId(), 64);
-        buf.writeUtf(packet.buyTemplateId(), 128);
+        buf.writeUtf(packet.buyTypeMultipliersRaw(), 512);
         buf.writeUtf(packet.marketId(), 64);
         buf.writeUtf(packet.taskIdsRaw(), 4096);
         buf.writeVarInt(packet.scanOffsetX());
@@ -49,7 +49,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
         return new UpdateShipIdentifierConfigPacket(
             buf.readBlockPos(),
             buf.readUtf(64),
-            buf.readUtf(128),
+            buf.readUtf(512),
             buf.readUtf(64),
             buf.readUtf(4096),
             buf.readVarInt(),
@@ -70,7 +70,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                 sensor.setTradeConfig(
                     level,
                     packet.deliveryPointId(),
-                    packet.buyTemplateId(),
+                    packet.buyTypeMultipliersRaw(),
                     packet.marketId(),
                     packet.taskIdsRaw(),
                     packet.scanOffsetX(),

@@ -90,7 +90,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         if (suffix.isBlank()) {
             suffix = getCodeString();
         }
-        return Component.literal("交付任务: " + suffix);
+        return Component.translatable("ftbquests.task.vs_trade.ship_delivery.title", suffix);
     }
 
     @Override
@@ -144,13 +144,13 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         }
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(serverLevel);
         if (this.cargoDefinitionId.isBlank() || this.deliveryPointId.isBlank()) {
-            player.sendSystemMessage(Component.literal("货柜定义ID、交付点ID不能为空"));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.delivery.missing_config"));
             return;
         }
 
         ShipTaskRuntimeSavedData.Entry runtimeEntry = runtimeEntry(serverLevel, teamData);
         if (runtimeEntry == null) {
-            player.sendSystemMessage(Component.literal("未找到当前队伍的货柜运行记录"));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.delivery.runtime_missing"));
             return;
         }
         if (runtimeEntry.isInvalid()) {
@@ -162,11 +162,11 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
             }
             runtime.clearByShipId(teamData.getTeamId(), runtimeEntry.shipId());
             resetRelatedTasks(teamData);
-            player.sendSystemMessage(Component.literal("货柜已失效(" + runtimeEntry.invalidReason() + ")，已清除并重置相关任务"));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.delivery.invalid_cargo_cleared", runtimeEntry.invalidReason()));
             return;
         }
         if (!canSubmit(teamData, player)) {
-            player.sendSystemMessage(Component.literal("附近没有匹配的交付检测结果"));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.delivery.no_match"));
             return;
         }
 
@@ -195,7 +195,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
 
     @Override
     public MutableComponent getButtonText() {
-        return Component.literal("提交");
+        return Component.translatable("ftbquests.task.vs_trade.ship_delivery.button.submit");
     }
 
     public String getCargoDefinitionId() {

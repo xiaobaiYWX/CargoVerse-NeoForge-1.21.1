@@ -14,7 +14,7 @@ import java.util.Map;
 
 public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
-    private final String sellTemplateId;
+    private final String sellTypeMultipliersRaw;
     private final String marketId;
     private final String taskIdsRaw;
     private final int displayCount;
@@ -29,7 +29,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             containerId,
             inventory,
             buf.readBlockPos(),
-            buf.readUtf(128),
+            buf.readUtf(512),
             buf.readUtf(64),
             buf.readUtf(4096),
             buf.readVarInt(),
@@ -48,7 +48,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     public CargoSpawnerMenu(int containerId,
                             Inventory inventory,
                             BlockPos blockPos,
-                            String sellTemplateId,
+                            String sellTypeMultipliersRaw,
                             String marketId,
                             String taskIdsRaw,
                             int displayCount,
@@ -59,7 +59,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             Map<Long, String> salePreviewSubtitles) {
         super(ModMenus.CARGO_SPAWNER.get(), containerId);
         this.blockPos = blockPos;
-        this.sellTemplateId = sellTemplateId == null ? "" : sellTemplateId;
+        this.sellTypeMultipliersRaw = sellTypeMultipliersRaw == null ? "" : sellTypeMultipliersRaw;
         this.marketId = marketId == null ? "" : marketId;
         this.taskIdsRaw = taskIdsRaw == null ? "" : taskIdsRaw;
         this.displayCount = Math.max(1, Math.min(16, displayCount));
@@ -74,8 +74,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return blockPos;
     }
 
-    public String getSellTemplateId() {
-        return sellTemplateId;
+    public String getSellTypeMultipliersRaw() {
+        return sellTypeMultipliersRaw;
     }
 
     public String getMarketId() {

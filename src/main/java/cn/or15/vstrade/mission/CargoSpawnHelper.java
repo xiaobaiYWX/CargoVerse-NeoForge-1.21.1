@@ -23,7 +23,7 @@ public final class CargoSpawnHelper {
         return findNearestCargoSpawner(level, center, range, spawnerKey, "");
     }
 
-    public static CargoSpawnerBlockEntity findNearestCargoSpawner(ServerLevel level, BlockPos center, int range, String spawnerKey, String sellTemplateId) {
+    public static CargoSpawnerBlockEntity findNearestCargoSpawner(ServerLevel level, BlockPos center, int range, String spawnerKey, String ignoredSellTemplateId) {
         List<CargoSpawnerBlockEntity> matches = new ArrayList<>();
         ServerChunkCache chunkSource = level.getChunkSource();
         int minChunkX = (center.getX() - range) >> 4;
@@ -50,12 +50,6 @@ public final class CargoSpawnHelper {
                     if (!safeString(spawnerKey).isBlank() && !safeString(spawnerKey).equals(spawner.pointKey())) {
                         continue;
                     }
-                    if (!safeString(sellTemplateId).isBlank()) {
-                        String boundTemplateId = safeString(spawner.getSellTemplateId());
-                        if (!boundTemplateId.isBlank() && !safeString(sellTemplateId).equals(boundTemplateId)) {
-                            continue;
-                        }
-                    }
                     matches.add(spawner);
                 }
             }
@@ -69,21 +63,21 @@ public final class CargoSpawnHelper {
                                                                BlockPos center,
                                                                int range,
                                                                String spawnerKey,
-                                                               String sellTemplateId,
+                                                               String ignoredSellTemplateId,
                                                                String presetId,
                                                                String customName,
                                                                String cargoType,
                                                                String missionId,
                                                                String runtimeId,
                                                                String ownerTeamId) {
-        return spawnAtNearest(level, center, range, spawnerKey, sellTemplateId, presetId, customName, cargoType, missionId, runtimeId, ownerTeamId, "");
+        return spawnAtNearest(level, center, range, spawnerKey, ignoredSellTemplateId, presetId, customName, cargoType, missionId, runtimeId, ownerTeamId, "");
     }
 
     public static CargoDefinitionSpawner.SpawnResult spawnAtNearest(ServerLevel level,
                                                                BlockPos center,
                                                                int range,
                                                                String spawnerKey,
-                                                               String sellTemplateId,
+                                                               String ignoredSellTemplateId,
                                                                String presetId,
                                                                String customName,
                                                                String cargoType,
@@ -91,7 +85,7 @@ public final class CargoSpawnHelper {
                                                                String runtimeId,
                                                                String ownerTeamId,
                                                                String affixIdsRaw) {
-        CargoSpawnerBlockEntity spawner = findNearestCargoSpawner(level, center, range, spawnerKey, sellTemplateId);
+        CargoSpawnerBlockEntity spawner = findNearestCargoSpawner(level, center, range, spawnerKey, ignoredSellTemplateId);
         if (spawner == null) {
             return CargoDefinitionSpawner.SpawnResult.failure("No cargo spawner matched");
         }

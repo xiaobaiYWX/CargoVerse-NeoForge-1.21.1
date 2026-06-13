@@ -7,9 +7,8 @@ import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.ftb.SkylandTaskTypes;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
+import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
-import cn.or15.vstrade.trade.TradeSellTemplate;
-import cn.or15.vstrade.trade.TradeSellTemplateReloadListener;
 import dev.ftb.mods.ftblibrary.config.ConfigGroup;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftbquests.quest.Quest;
@@ -82,7 +81,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     @Override
     public Component getAltTitle() {
         String suffix = this.cargoDefinitionId.isBlank() ? getCodeString() : this.cargoDefinitionId;
-        MutableComponent title = Component.literal("货柜定义: " + suffix);
+        MutableComponent title = Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.title", suffix);
         title.append(Component.literal("\n"));
         title.append(Component.literal(basePriceLineText()).withStyle(ChatFormatting.GRAY));
         title.append(Component.literal("\n"));
@@ -105,35 +104,35 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
             return false;
         }
         if (spawner == null) {
-            player.sendSystemMessage(Component.literal("未找到当前出售终端数据"));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.spawner_missing"));
             return false;
         }
 
         CargoDefinition definition = definition();
         if (this.cargoDefinitionId.isBlank() || definition == null) {
-            player.sendSystemMessage(Component.literal("未找到货柜定义: " + this.cargoDefinitionId));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.definition_missing", this.cargoDefinitionId));
             return false;
         }
 
         List<String> invalidAffixes = invalidAffixes(definition);
         if (!invalidAffixes.isEmpty()) {
-            player.sendSystemMessage(Component.literal("未找到词条: " + String.join(", ", invalidAffixes)));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));
             return false;
         }
 
         if (requiresPayment(spawner, serverLevel) && paymentItem(spawner, serverLevel) == null) {
-            player.sendSystemMessage(Component.literal("扣费物品 ID 无效: " + resolvedPaymentItemId(spawner)));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.invalid_payment_item", resolvedPaymentItemId(spawner)));
             return false;
         }
         if (!hasEnoughPaymentItems(player, spawner, serverLevel)) {
-            player.sendSystemMessage(Component.literal("所需物品不足: " + paymentCostText(spawner, serverLevel)));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.not_enough_payment", paymentCostText(spawner, serverLevel)));
             return false;
         }
 
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(serverLevel);
         int ownedCount = runtime.countActiveByCargoDefinition(teamData.getTeamId(), this.cargoDefinitionId);
         if (ownedCount >= definition.maxOwned()) {
-            player.sendSystemMessage(Component.literal("当前队伍已达到该货柜最大持有数量: " + definition.maxOwned()));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.max_owned_reached", definition.maxOwned()));
             return false;
         }
 
@@ -154,7 +153,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
         if (!result.success()) {
             refundItems(player, removedPayment);
-            player.sendSystemMessage(Component.literal("货柜生成失败: " + result.message()));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.spawn_failed", result.message()));
             return false;
         }
 
@@ -179,7 +178,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         );
         MarketEconomyHelper.recordPurchase(serverLevel, effectiveMarketId(spawner), this.cargoDefinitionId);
 
-        player.sendSystemMessage(Component.literal("已购买货柜: " + result.customName() + " (CargoBoxId=" + result.shipId() + ")"));
+        player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.purchased", result.customName(), result.shipId()));
         teamData.setProgress(this, 1L);
         teamData.clearCachedProgress();
         return true;
@@ -197,7 +196,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
     @Override
     public MutableComponent getButtonText() {
-        return Component.literal("状态");
+        return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.button.status");
     }
 
     @Override
@@ -215,8 +214,8 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         super.addMouseOverText(tooltip, teamData);
         tooltip.add(Component.literal(basePriceLineText()).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(sellPriceLineText()).withStyle(ChatFormatting.DARK_AQUA));
-        tooltip.add(Component.literal("该任务只负责展示货柜定义状态").withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.literal("请前往出售终端购买").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.tooltip.status_only").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.tooltip.buy_at_terminal").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public String getCargoDefinitionId() {
@@ -371,28 +370,23 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     private int resolvedPrice(CargoSpawnerBlockEntity spawner, ServerLevel level) {
-        TradeSellTemplate template = resolvedSellTemplate(spawner);
-        double multiplier = template == null ? 1.0D : template.multiplierFor(getCargoType());
+        double multiplier = CargoTypePriceMultipliers.multiplierFor(
+            spawner == null ? "" : spawner.getSellTypeMultipliersRaw(),
+            getCargoType()
+        );
         double marketMultiplier = level == null ? 1.0D : MarketEconomyHelper.currentBuyModifier(level, effectiveMarketId(spawner), this.cargoDefinitionId);
         return Math.max(0, (int) Math.round(getBasePrice() * multiplier * marketMultiplier));
     }
 
-    private TradeSellTemplate resolvedSellTemplate(CargoSpawnerBlockEntity spawner) {
-        if (spawner == null || spawner.getSellTemplateId().isBlank()) {
-            return null;
-        }
-        return TradeSellTemplateReloadListener.INSTANCE.get(spawner.getSellTemplateId());
-    }
-
     private String paymentCostText(CargoSpawnerBlockEntity spawner, ServerLevel level) {
         if (!requiresPayment(spawner, level)) {
-            return "免费";
+            return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.free").getString();
         }
         Item item = paymentItem(spawner, level);
         if (item == null) {
-            return resolvedPaymentItemId(spawner) + " x" + resolvedPrice(spawner, level);
+            return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.item_count", resolvedPaymentItemId(spawner), resolvedPrice(spawner, level)).getString();
         }
-        return item.getDescription().getString() + " x" + resolvedPrice(spawner, level);
+        return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.item_count", item.getDescription().getString(), resolvedPrice(spawner, level)).getString();
     }
 
     private String effectiveMarketId(CargoSpawnerBlockEntity spawner) {
@@ -404,26 +398,37 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     private String basePriceLineText() {
-        return priceLineText("基础买入价", getPaymentItemId(), getBasePrice(), "免费");
+        return priceLineText(
+            "ftbquests.task.vs_trade.ship_cargo_spawn.price.base_buy",
+            getPaymentItemId(),
+            getBasePrice(),
+            "ftbquests.task.vs_trade.ship_cargo_spawn.price.free"
+        );
     }
 
     private String sellPriceLineText() {
-        return priceLineText("基础卖出价", getBuyPaymentItemId(), getBuyBasePrice(), "无回收价");
+        return priceLineText(
+            "ftbquests.task.vs_trade.ship_cargo_spawn.price.base_sell",
+            getBuyPaymentItemId(),
+            getBuyBasePrice(),
+            "ftbquests.task.vs_trade.ship_cargo_spawn.price.no_buyback"
+        );
     }
 
-    private static String priceLineText(String label, String itemId, int price, String emptyText) {
+    private static String priceLineText(String labelKey, String itemId, int price, String emptyKey) {
+        String label = Component.translatable(labelKey).getString();
         if (safeString(itemId).isBlank() || price <= 0) {
-            return label + ": " + emptyText;
+            return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.line", label, Component.translatable(emptyKey).getString()).getString();
         }
         ResourceLocation id = ResourceLocation.tryParse(itemId);
         if (id == null) {
-            return label + ": " + itemId + " x" + price;
+            return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.item_count", itemId, price).getString()).getString();
         }
         Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
-            return label + ": " + itemId + " x" + price;
+            return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.item_count", itemId, price).getString()).getString();
         }
-        return label + ": " + item.getDescription().getString() + " x" + price;
+        return Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn.price.item_count", item.getDescription().getString(), price).getString()).getString();
     }
 
     private CargoDefinition definition() {

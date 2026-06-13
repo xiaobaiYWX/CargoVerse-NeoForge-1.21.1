@@ -58,19 +58,19 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) imple
                 level.getDayTime() / 24000L
             );
             if (!displayedTaskIds.contains(packet.taskId())) {
-                player.sendSystemMessage(Component.literal("该货柜定义不在当前出售点的可购买列表中"));
+                player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.not_in_list"));
                 return;
             }
 
             Task task = TaskPanelTaskResolver.resolveServerTask(packet.taskId());
             if (task == null) {
-                player.sendSystemMessage(Component.literal("未找到对应的 FTB 货柜定义"));
+                player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.task_not_found"));
                 return;
             }
 
             TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
             if (teamData == null) {
-                player.sendSystemMessage(Component.literal("未能读取当前队伍任务数据"));
+                player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.team_data_missing"));
                 return;
             }
 
@@ -79,7 +79,7 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) imple
                 return;
             }
 
-            player.sendSystemMessage(Component.literal("当前仅支持货柜定义任务作为出售条目"));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.unsupported_task"));
         });
     }
 }

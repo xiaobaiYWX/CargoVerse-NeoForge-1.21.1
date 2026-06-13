@@ -3,6 +3,7 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
+import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider {
-    private String sellTemplateId = "";
+    private String sellTypeMultipliersRaw = "";
     private String marketId = "";
     private String taskIdsRaw = "";
     private int displayCount = 3;
@@ -37,7 +38,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         super(ModBlockEntities.CARGO_SPAWNER.get(), pos, blockState);
     }
 
-    public void setConfig(String sellTemplateId,
+    public void setConfig(String sellTypeMultipliersRaw,
                           String marketId,
                           String taskIdsRaw,
                           int displayCount,
@@ -45,7 +46,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                           int spawnOffsetX,
                           int spawnOffsetY,
                           int spawnOffsetZ) {
-        this.sellTemplateId = normalize(sellTemplateId, 128);
+        this.sellTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(sellTypeMultipliersRaw, 512);
         this.marketId = normalize(marketId, 64);
         this.taskIdsRaw = normalize(taskIdsRaw, 4096);
         this.displayCount = Math.max(1, Math.min(16, displayCount));
@@ -56,12 +57,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         markUpdated();
     }
 
-    public void setConfig(String sellTemplateId,
+    public void setConfig(String sellTypeMultipliersRaw,
                           String marketId,
                           String taskIdsRaw,
                           int displayCount,
                           String weightsRaw) {
-        setConfig(sellTemplateId, marketId, taskIdsRaw, displayCount, weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ);
+        setConfig(sellTypeMultipliersRaw, marketId, taskIdsRaw, displayCount, weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ);
     }
 
     public CargoDefinitionSpawner.SpawnResult trySpawnDefault(ServerLevel level) {
@@ -111,7 +112,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     public Map<String, Object> toMap() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("spawnerKey", pointKey());
-        out.put("sellTemplateId", this.sellTemplateId);
+        out.put("sellTypeMultipliersRaw", this.sellTypeMultipliersRaw);
         out.put("marketId", this.marketId);
         out.put("taskIdsRaw", this.taskIdsRaw);
         out.put("displayCount", this.displayCount);
@@ -128,8 +129,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return out;
     }
 
-    public String getSellTemplateId() {
-        return sellTemplateId;
+    public String getSellTypeMultipliersRaw() {
+        return sellTypeMultipliersRaw;
     }
 
     public String getMarketId() {
@@ -198,7 +199,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putString("SellTemplateId", this.sellTemplateId);
+        tag.putString("SellTypeMultipliersRaw", this.sellTypeMultipliersRaw);
         tag.putString("MarketId", this.marketId);
         tag.putString("TaskIdsRaw", this.taskIdsRaw);
         tag.putInt("DisplayCount", this.displayCount);
@@ -213,7 +214,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.sellTemplateId = tag.getString("SellTemplateId");
+        this.sellTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("SellTypeMultipliersRaw"), 512);
         this.marketId = tag.getString("MarketId");
         this.taskIdsRaw = tag.getString("TaskIdsRaw");
         this.displayCount = tag.contains("DisplayCount") ? Math.max(1, Math.min(16, tag.getInt("DisplayCount"))) : 3;
@@ -244,7 +245,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.sellTemplateId, this.marketId, this.taskIdsRaw, this.displayCount, this.weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ, Map.of());
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.sellTypeMultipliersRaw, this.marketId, this.taskIdsRaw, this.displayCount, this.weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ, Map.of());
     }
 
     @Override

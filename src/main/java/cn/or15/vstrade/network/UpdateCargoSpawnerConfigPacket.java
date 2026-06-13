@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
-                                             String sellTemplateId,
+                                             String sellTypeMultipliersRaw,
                                              String marketId,
                                              String taskIdsRaw,
                                              int displayCount,
@@ -33,7 +33,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
 
     public static void encode(UpdateCargoSpawnerConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.sellTemplateId(), 128);
+        buf.writeUtf(packet.sellTypeMultipliersRaw(), 512);
         buf.writeUtf(packet.marketId(), 64);
         buf.writeUtf(packet.taskIdsRaw(), 4096);
         buf.writeVarInt(packet.displayCount());
@@ -46,7 +46,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
     public static UpdateCargoSpawnerConfigPacket decode(FriendlyByteBuf buf) {
         return new UpdateCargoSpawnerConfigPacket(
             buf.readBlockPos(),
-            buf.readUtf(128),
+            buf.readUtf(512),
             buf.readUtf(64),
             buf.readUtf(4096),
             buf.readVarInt(),
@@ -65,7 +65,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
             ServerLevel level = player.serverLevel();
             if (level.getBlockEntity(packet.pos()) instanceof CargoSpawnerBlockEntity spawner) {
                 spawner.setConfig(
-                    packet.sellTemplateId(),
+                    packet.sellTypeMultipliersRaw(),
                     packet.marketId(),
                     packet.taskIdsRaw(),
                     packet.displayCount(),

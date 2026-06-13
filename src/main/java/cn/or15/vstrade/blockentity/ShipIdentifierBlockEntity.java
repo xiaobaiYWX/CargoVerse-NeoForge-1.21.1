@@ -65,7 +65,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
 
     public void setTradeConfig(ServerLevel level,
                                String deliveryPointId,
-                               String buyTemplateId,
+                               String buyTypeMultipliersRaw,
                                String marketId,
                                String taskIdsRaw,
                                int scanOffsetX,
@@ -74,7 +74,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
                                int radius,
                                int height) {
         setDeliveryPointId(deliveryPointId);
-        setBuyTemplateId(buyTemplateId);
+        setBuyTypeMultipliersRaw(buyTypeMultipliersRaw);
         setMarketId(marketId);
         setTaskIdsRaw(taskIdsRaw);
         setScanOffsetX(scanOffsetX);

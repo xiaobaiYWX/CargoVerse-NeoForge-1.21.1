@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record UpdateShipSensorRadiusPacket(BlockPos pos, String sensorId, String buyTemplateId, String marketId, int radius, int height) implements CustomPacketPayload {
+public record UpdateShipSensorRadiusPacket(BlockPos pos, String sensorId, String buyTypeMultipliersRaw, String marketId, int radius, int height) implements CustomPacketPayload {
     public static final Type<UpdateShipSensorRadiusPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "update_ship_sensor_radius"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateShipSensorRadiusPacket> STREAM_CODEC =
@@ -26,14 +26,14 @@ public record UpdateShipSensorRadiusPacket(BlockPos pos, String sensorId, String
     public static void encode(UpdateShipSensorRadiusPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
         buf.writeUtf(packet.sensorId(), 64);
-        buf.writeUtf(packet.buyTemplateId(), 128);
+        buf.writeUtf(packet.buyTypeMultipliersRaw(), 512);
         buf.writeUtf(packet.marketId(), 64);
         buf.writeVarInt(packet.radius());
         buf.writeVarInt(packet.height());
     }
 
     public static UpdateShipSensorRadiusPacket decode(FriendlyByteBuf buf) {
-        return new UpdateShipSensorRadiusPacket(buf.readBlockPos(), buf.readUtf(64), buf.readUtf(128), buf.readUtf(64), buf.readVarInt(), buf.readVarInt());
+        return new UpdateShipSensorRadiusPacket(buf.readBlockPos(), buf.readUtf(64), buf.readUtf(512), buf.readUtf(64), buf.readVarInt(), buf.readVarInt());
     }
 
     public static void handle(UpdateShipSensorRadiusPacket packet, IPayloadContext context) {
@@ -43,7 +43,7 @@ public record UpdateShipSensorRadiusPacket(BlockPos pos, String sensorId, String
             }
             ServerLevel level = player.serverLevel();
             if (level.getBlockEntity(packet.pos()) instanceof AbstractShipSensorBlockEntity sensor) {
-                sensor.setScanParametersAndRescan(level, packet.sensorId(), packet.buyTemplateId(), packet.marketId(), packet.radius(), packet.height());
+                sensor.setScanParametersAndRescan(level, packet.sensorId(), packet.buyTypeMultipliersRaw(), packet.marketId(), packet.radius(), packet.height());
             }
         });
     }

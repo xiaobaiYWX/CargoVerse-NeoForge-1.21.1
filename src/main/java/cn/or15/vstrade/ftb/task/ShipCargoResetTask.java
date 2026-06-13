@@ -77,7 +77,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
         if (suffix.isBlank()) {
             suffix = getCodeString();
         }
-        return Component.literal("货柜重置: " + suffix);
+        return Component.translatable("ftbquests.task.vs_trade.ship_cargo_reset.title", suffix);
     }
 
     @Override
@@ -97,7 +97,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(serverLevel);
         var entry = resolveRuntimeEntry(runtime, teamData.getTeamId());
         if (entry == null) {
-            player.sendSystemMessage(Component.literal("未找到该货柜定义下的货柜运行记录"));
+            player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_reset.runtime_missing"));
             return;
         }
 
@@ -142,7 +142,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
 
         teamData.clearCachedProgress();
 
-        player.sendSystemMessage(Component.literal(deleted ? "已删除货柜并重置任务" : "未找到现存货柜，已重置任务"));
+        player.sendSystemMessage(Component.translatable(deleted ? "message.vs_trade.cargo_reset.deleted" : "message.vs_trade.cargo_reset.no_ship"));
     }
 
     @Override
@@ -157,7 +157,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
 
     @Override
     public MutableComponent getButtonText() {
-        return Component.literal("重置");
+        return Component.translatable("ftbquests.task.vs_trade.ship_cargo_reset.button.reset");
     }
 
     @Override
@@ -173,7 +173,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     @Override
     public void addMouseOverText(dev.ftb.mods.ftblibrary.util.TooltipList tooltip, TeamData teamData) {
         super.addMouseOverText(tooltip, teamData);
-        tooltip.add(Component.literal("按货柜定义ID与货柜预制ID删除货柜，并重置指定任务"));
+        tooltip.add(Component.translatable("ftbquests.task.vs_trade.ship_cargo_reset.tooltip"));
     }
 
     private boolean matchesResetTarget(Task task) {
