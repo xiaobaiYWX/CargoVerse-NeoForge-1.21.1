@@ -2,7 +2,6 @@ package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
-import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.ftb.FtbTaskLookup;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
@@ -80,7 +79,7 @@ public final class TradeBuybackHelper {
             return false;
         }
 
-        if (match.runtimeEntry().isInvalid() && rejectsInvalid(template)) {
+        if (match.runtimeEntry().isInvalid()) {
             player.sendSystemMessage(Component.literal("该货柜已失效，收购点拒收(" + safe(match.runtimeEntry().invalidReason()) + ")"));
             return false;
         }
@@ -212,15 +211,8 @@ public final class TradeBuybackHelper {
     private static boolean matchesTemplate(TradeBuyTemplate template,
                                            ShipTaskRuntimeSavedData.Entry runtimeEntry,
                                            ShipCargoSpawnTask definitionTask) {
-        if (runtimeEntry.isInvalid() && rejectsInvalid(template)) {
+        if (runtimeEntry.isInvalid()) {
             return false;
-        }
-
-        Set<String> affixes = new LinkedHashSet<>(CargoAffixHelper.parseAffixIds(runtimeEntry.affixIdsRaw()));
-        for (String required : template == null ? List.<String>of() : template.requiredAffixes()) {
-            if (!affixes.contains(required)) {
-                return false;
-            }
         }
 
         return definitionTask.getBuyBasePrice() >= 0;
@@ -231,18 +223,12 @@ public final class TradeBuybackHelper {
                                      ShipCargoSpawnTask definitionTask,
                                      TradeBuyTemplate template,
                                      ShipTaskRuntimeSavedData.Entry runtimeEntry) {
-        double multiplier = template == null ? 1.0D : template.priceMultiplier();
-        for (String affixId : CargoAffixHelper.parseAffixIds(runtimeEntry.affixIdsRaw())) {
-            Double bonus = template == null ? null : template.bonusAffixes().get(affixId);
-            if (bonus != null) {
-                multiplier *= bonus;
-            }
-        }
+        double multiplier = template == null ? 1.0D : template.multiplierFor(definitionTask.getCargoType());
         double marketMultiplier = level == null
             ? 1.0D
             : MarketEconomyHelper.currentSellModifier(level, effectiveMarketId(sensor), runtimeEntry.cargoDefinitionId());
         return applyIntegrity(
-            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * marketMultiplier) + priceOffset(template)),
+            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * marketMultiplier)),
             runtimeEntry
         );
     }
@@ -252,22 +238,16 @@ public final class TradeBuybackHelper {
                                                ShipCargoSpawnTask definitionTask,
                                                TradeBuyTemplate template,
                                                ShipTaskRuntimeSavedData.Entry runtimeEntry) {
-        double multiplier = template == null ? 1.0D : template.priceMultiplier();
-        for (String affixId : CargoAffixHelper.parseAffixIds(runtimeEntry.affixIdsRaw())) {
-            Double bonus = template == null ? null : template.bonusAffixes().get(affixId);
-            if (bonus != null) {
-                multiplier *= bonus;
-            }
-        }
+        double multiplier = template == null ? 1.0D : template.multiplierFor(definitionTask.getCargoType());
         String marketId = effectiveMarketId(sensor);
         double currentMarketMultiplier = MarketEconomyHelper.currentSellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
         double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdaySellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
         int currentPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * currentMarketMultiplier) + priceOffset(template)),
+            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * currentMarketMultiplier)),
             runtimeEntry
         );
         int yesterdayPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * yesterdayMarketMultiplier) + priceOffset(template)),
+            Math.max(0, (int) Math.round(definitionTask.getBuyBasePrice() * multiplier * yesterdayMarketMultiplier)),
             runtimeEntry
         );
         int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
@@ -282,9 +262,6 @@ public final class TradeBuybackHelper {
     }
 
     private static String resolvedPayoutItemId(ShipCargoSpawnTask definitionTask, TradeBuyTemplate template) {
-        if (template != null && !safe(template.paymentItemId()).isBlank()) {
-            return safe(template.paymentItemId());
-        }
         return safe(definitionTask.getBuyPaymentItemId());
     }
 
@@ -388,14 +365,6 @@ public final class TradeBuybackHelper {
     private static TradeBuyTemplate resolveBuyTemplate(ShipIdentifierBlockEntity sensor) {
         String buyTemplateId = safe(sensor == null ? "" : sensor.getBuyTemplateId());
         return buyTemplateId.isBlank() ? null : TradeBuyTemplateReloadListener.INSTANCE.get(buyTemplateId);
-    }
-
-    private static boolean rejectsInvalid(TradeBuyTemplate template) {
-        return template == null || template.rejectInvalid();
-    }
-
-    private static int priceOffset(TradeBuyTemplate template) {
-        return template == null ? 0 : template.priceOffset();
     }
 
     private record CandidateMatch(

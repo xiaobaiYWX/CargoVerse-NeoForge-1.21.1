@@ -311,25 +311,17 @@ public final class TaskPanelTaskResolver {
             : TradeSellTemplateReloadListener.INSTANCE.get(spawner.getSellTemplateId());
 
         String marketId = effectiveMarketId(spawner);
-        double priceMultiplier = template == null ? 1.0D : template.priceMultiplier();
-        int priceOffset = template == null ? 0 : template.priceOffset();
+        double priceMultiplier = template == null ? 1.0D : template.multiplierFor(task.getCargoType());
         double currentMarketMultiplier = MarketEconomyHelper.currentBuyModifier(level, marketId, task.getCargoDefinitionId());
         double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdayBuyModifier(level, marketId, task.getCargoDefinitionId());
 
-        int currentPrice = Math.max(0, (int) Math.round(task.getBasePrice() * priceMultiplier * currentMarketMultiplier) + priceOffset);
-        int yesterdayPrice = Math.max(0, (int) Math.round(task.getBasePrice() * priceMultiplier * yesterdayMarketMultiplier) + priceOffset);
+        int currentPrice = Math.max(0, (int) Math.round(task.getBasePrice() * priceMultiplier * currentMarketMultiplier));
+        int yesterdayPrice = Math.max(0, (int) Math.round(task.getBasePrice() * priceMultiplier * yesterdayMarketMultiplier));
         int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
 
-        String priceText = currentPriceText(resolveSalePaymentItemId(task, template), currentPrice);
+        String priceText = currentPriceText(task.getPaymentItemId(), currentPrice);
         String deltaText = formatDelta(deltaPercent);
         return "当前售价: " + priceText + "  较昨日:" + deltaText;
-    }
-
-    private static String resolveSalePaymentItemId(ShipCargoSpawnTask task, TradeSellTemplate template) {
-        if (template != null && !safeString(template.paymentItemId()).isBlank()) {
-            return safeString(template.paymentItemId());
-        }
-        return safeString(task.getPaymentItemId());
     }
 
     private static String currentPriceText(String paymentItemId, int price) {

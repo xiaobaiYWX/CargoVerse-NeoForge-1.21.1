@@ -1,12 +1,5 @@
 {
-  "display_name": "北港基础售价模板",
-  "payment_item_id": "",
-  "price_multiplier": 1.0,
-  "price_offset": 0,
-  "stock_weight": 10,
-  "market_tags": [
-    "port",
-    "food"
-  ],
-  "description": "北港的基础出售价格模板，不定义货柜内容，只对FTB中的货柜定义基础售价做修正。"
+  "preferred_cargo_types": {
+    "general": 1.0
+  }
 }

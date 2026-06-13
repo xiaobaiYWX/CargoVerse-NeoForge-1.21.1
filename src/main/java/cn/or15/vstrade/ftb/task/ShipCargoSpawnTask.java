@@ -246,6 +246,11 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         return definition == null ? 0 : definition.baseBuyPrice();
     }
 
+    public String getCargoType() {
+        CargoDefinition definition = definition();
+        return definition == null ? "" : safeString(definition.cargoType());
+    }
+
     public String getBuyPaymentItemId() {
         return getPaymentItemId();
     }
@@ -362,19 +367,14 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     }
 
     private String resolvedPaymentItemId(CargoSpawnerBlockEntity spawner) {
-        TradeSellTemplate template = resolvedSellTemplate(spawner);
-        if (template != null && !safeString(template.paymentItemId()).isBlank()) {
-            return safeString(template.paymentItemId());
-        }
         return getPaymentItemId();
     }
 
     private int resolvedPrice(CargoSpawnerBlockEntity spawner, ServerLevel level) {
         TradeSellTemplate template = resolvedSellTemplate(spawner);
-        double multiplier = template == null ? 1.0D : template.priceMultiplier();
-        int offset = template == null ? 0 : template.priceOffset();
+        double multiplier = template == null ? 1.0D : template.multiplierFor(getCargoType());
         double marketMultiplier = level == null ? 1.0D : MarketEconomyHelper.currentBuyModifier(level, effectiveMarketId(spawner), this.cargoDefinitionId);
-        return Math.max(0, (int) Math.round(getBasePrice() * multiplier * marketMultiplier) + offset);
+        return Math.max(0, (int) Math.round(getBasePrice() * multiplier * marketMultiplier));
     }
 
     private TradeSellTemplate resolvedSellTemplate(CargoSpawnerBlockEntity spawner) {

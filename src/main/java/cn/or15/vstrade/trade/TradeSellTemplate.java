@@ -1,85 +1,58 @@
 package cn.or15.vstrade.trade;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 public record TradeSellTemplate(
     ResourceLocation id,
-    String displayName,
-    String paymentItemId,
-    double priceMultiplier,
-    int priceOffset,
-    int stockWeight,
-    List<String> marketTags,
-    String description
+    Map<String, Double> preferredCargoTypes
 ) {
     public static TradeSellTemplate fromJson(ResourceLocation id, JsonObject json) {
         return new TradeSellTemplate(
             id,
-            optionalString(json, "display_name", id.getPath()),
-            optionalString(json, "payment_item_id", ""),
-            optionalDouble(json, "price_multiplier", 1.0D),
-            optionalInt(json, "price_offset", 0),
-            Math.max(1, optionalInt(json, "stock_weight", 1)),
-            parseStringList(json.getAsJsonArray("market_tags")),
-            optionalString(json, "description", "")
+            parseCargoTypeMultipliers(json)
         );
+    }
+
+    public double multiplierFor(String cargoType) {
+        String key = cargoType == null ? "" : cargoType.trim();
+        return key.isBlank() ? 1.0D : Math.max(0.0D, this.preferredCargoTypes.getOrDefault(key, 1.0D));
     }
 
     public Map<String, Object> toMap() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("id", this.id.toString());
-        out.put("displayName", this.displayName);
-        out.put("paymentItemId", this.paymentItemId);
-        out.put("priceMultiplier", this.priceMultiplier);
-        out.put("priceOffset", this.priceOffset);
-        out.put("stockWeight", this.stockWeight);
-        out.put("marketTags", new ArrayList<>(this.marketTags));
-        out.put("description", this.description);
+        out.put("preferredCargoTypes", new LinkedHashMap<>(this.preferredCargoTypes));
         return out;
     }
 
-    private static String optionalString(JsonObject json, String key, String fallback) {
-        if (json == null || !json.has(key) || !json.get(key).isJsonPrimitive()) {
-            return fallback;
+    private static Map<String, Double> parseCargoTypeMultipliers(JsonObject json) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        JsonObject multipliers = object(json, "preferred_cargo_types");
+        if (multipliers == null) {
+            multipliers = object(json, "cargo_type_multipliers");
         }
-        return json.get(key).getAsString();
-    }
-
-    private static int optionalInt(JsonObject json, String key, int fallback) {
-        if (json == null || !json.has(key) || !json.get(key).isJsonPrimitive()) {
-            return fallback;
-        }
-        return json.get(key).getAsInt();
-    }
-
-    private static double optionalDouble(JsonObject json, String key, double fallback) {
-        if (json == null || !json.has(key) || !json.get(key).isJsonPrimitive()) {
-            return fallback;
-        }
-        return json.get(key).getAsDouble();
-    }
-
-    private static List<String> parseStringList(JsonArray array) {
-        List<String> out = new ArrayList<>();
-        if (array == null) {
+        if (multipliers == null) {
             return out;
         }
-        for (JsonElement element : array) {
-            if (element != null && element.isJsonPrimitive()) {
-                String value = element.getAsString().trim();
-                if (!value.isBlank()) {
-                    out.add(value);
-                }
+
+        for (Map.Entry<String, JsonElement> entry : multipliers.entrySet()) {
+            if (entry.getValue() == null || !entry.getValue().isJsonPrimitive()) {
+                continue;
+            }
+            String cargoType = entry.getKey() == null ? "" : entry.getKey().trim();
+            if (!cargoType.isBlank()) {
+                out.put(cargoType, Math.max(0.0D, entry.getValue().getAsDouble()));
             }
         }
         return out;
+    }
+
+    private static JsonObject object(JsonObject json, String key) {
+        return json != null && json.has(key) && json.get(key).isJsonObject() ? json.getAsJsonObject(key) : null;
     }
 }
