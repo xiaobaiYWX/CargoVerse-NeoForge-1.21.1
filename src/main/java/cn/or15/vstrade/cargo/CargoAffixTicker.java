@@ -47,9 +47,6 @@ public final class CargoAffixTicker {
             for (String affixId : CargoAffixHelper.parseAffixIds(originalEntry.affixIdsRaw())) {
                 CargoAffixDefinition definition = CargoDefinitionReloadListener.INSTANCE.getInlineAffix(originalEntry.cargoDefinitionId(), affixId);
                 if (definition == null) {
-                    definition = CargoAffixReloadListener.INSTANCE.get(affixId);
-                }
-                if (definition == null) {
                     continue;
                 }
                 CargoAffixHandler handler = CargoAffixHandlers.get(definition.type());

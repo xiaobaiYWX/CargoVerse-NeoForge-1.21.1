@@ -1,9 +1,0 @@
-{
-  "name": "精密",
-  "description": "运输速度不能持续过快，否则货柜会失效。",
-  "type": "max_speed",
-  "params": {
-    "max_speed": 0.8,
-    "grace_ticks": 40
-  }
-}

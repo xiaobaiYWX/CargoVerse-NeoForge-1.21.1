@@ -1,9 +1,0 @@
-{
-  "name": "活物",
-  "description": "货柜长时间飞得过高会导致货物失效。",
-  "type": "max_altitude_duration",
-  "params": {
-    "max_y": 180,
-    "max_duration_ticks": 200
-  }
-}

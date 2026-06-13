@@ -2,7 +2,6 @@ package cn.or15.vstrade.item;
 
 import cn.or15.vstrade.cargo.CargoAffixDefinition;
 import cn.or15.vstrade.cargo.CargoAffixHelper;
-import cn.or15.vstrade.cargo.CargoAffixReloadListener;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
@@ -115,9 +114,6 @@ public class CargoInfoItem extends Item {
                 out.append(", ");
             }
             CargoAffixDefinition affix = definition == null ? null : definition.inlineAffix(affixId);
-            if (affix == null) {
-                affix = CargoAffixReloadListener.INSTANCE.get(affixId);
-            }
             out.append(affixId);
             if (affix != null && "time_limit".equals(affix.type())) {
                 out.append("(").append(affix.paramAsInt("time_limit_ticks", 24000)).append("t)");

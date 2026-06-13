@@ -1,6 +1,5 @@
 package cn.or15.vstrade;
 
-import cn.or15.vstrade.cargo.CargoAffixReloadListener;
 import cn.or15.vstrade.cargo.CargoAffixTicker;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.config.VsBridgeConfig;
@@ -38,7 +37,6 @@ public class VsKubeBridgeMod {
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
         ModMenus.MENUS.register(modBus);
         modBus.addListener(VsBridgeNetwork::register);
-        NeoForge.EVENT_BUS.addListener(CargoAffixReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradeSellTemplateReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradeBuyTemplateReloadListener::onAddReloadListeners);

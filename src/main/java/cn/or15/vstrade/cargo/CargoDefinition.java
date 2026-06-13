@@ -227,11 +227,6 @@ public record CargoDefinition(
             );
         }
 
-        ResourceLocation fullId = ResourceLocation.tryParse(id);
-        if (fullId != null && json.has("type") && json.get("type").isJsonPrimitive()) {
-            return CargoAffixDefinition.fromJson(fullId, json);
-        }
-
         throw new IllegalArgumentException("Unknown inline affix id in cargo definition " + definitionId + ": " + id);
     }
 

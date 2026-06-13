@@ -1,8 +1,0 @@
-{
-  "name": "特快",
-  "description": "必须在限定时间内送达，否则货柜会失效。",
-  "type": "time_limit",
-  "params": {
-    "time_limit_ticks": 24000
-  }
-}

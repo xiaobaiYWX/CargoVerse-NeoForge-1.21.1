@@ -2,7 +2,6 @@ package cn.or15.vstrade.ftb.task;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoAffixHelper;
-import cn.or15.vstrade.cargo.CargoAffixReloadListener;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
@@ -263,7 +262,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     private List<String> invalidAffixes(CargoDefinition definition) {
         List<String> invalid = new ArrayList<>();
         for (String affixId : CargoAffixHelper.parseAffixIds(mergedAffixes(definition))) {
-            if (definition.inlineAffix(affixId) == null && !CargoAffixReloadListener.INSTANCE.has(affixId)) {
+            if (definition.inlineAffix(affixId) == null) {
                 invalid.add(affixId);
             }
         }
