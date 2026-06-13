@@ -134,7 +134,8 @@ dependencies {
     compileOnly files(
             "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.2.1.jar",
-            "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.2.1.jar"
+            "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.2.1.jar",
+            "build/extracted-sable/veil-neoforge-1.21.1-4.0.0.jar"
     )
 
     compileOnly ftbRuntimeJars
