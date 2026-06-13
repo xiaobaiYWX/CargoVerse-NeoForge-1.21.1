@@ -214,6 +214,19 @@ public record CargoDefinition(
             );
         }
 
+        if ("fragile".equals(id) || "vs_trade:fragile".equals(id)) {
+            JsonObject params = new JsonObject();
+            params.addProperty("speed_delta_threshold", Math.max(0.0D, optionalDouble(json, "speed_delta_threshold", optionalDouble(json, "delta_threshold", 3.0D))));
+            params.addProperty("damage_amount", Math.max(0.0D, optionalDouble(json, "damage_amount", 5.0D)));
+            return new CargoAffixDefinition(
+                ResourceLocation.fromNamespaceAndPath("vs_trade", "fragile"),
+                "affix.vs_trade.fragile.name",
+                "affix.vs_trade.fragile.description",
+                "fragile",
+                params
+            );
+        }
+
         ResourceLocation fullId = ResourceLocation.tryParse(id);
         if (fullId != null && json.has("type") && json.get("type").isJsonPrimitive()) {
             return CargoAffixDefinition.fromJson(fullId, json);

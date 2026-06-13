@@ -34,6 +34,8 @@
   "affix.vs_trade.cold_proof.description": "Reduces integrity over time in biomes cold enough for snow.",
   "affix.vs_trade.keep_upright.name": "Keep Upright",
   "affix.vs_trade.keep_upright.description": "Reduces integrity over time when the cargo is tipped or upside down.",
+  "affix.vs_trade.fragile.name": "Fragile",
+  "affix.vs_trade.fragile.description": "Reduces integrity when velocity changes too sharply over a short time.",
   "ftbquests.task.vs_trade.ship_cargo_spawn": "Cargo Definition",
   "ftbquests.task.vs_trade.ship_cargo_spawn.cargo_definition_id": "Cargo Definition ID",
   "ftbquests.task.vs_trade.ship_cargo_reset": "Cargo Reset Task",

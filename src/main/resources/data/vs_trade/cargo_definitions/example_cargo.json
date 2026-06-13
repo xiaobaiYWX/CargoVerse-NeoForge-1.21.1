@@ -18,6 +18,11 @@
     {
       "id": "keep_upright",
       "damage_per_second": 1.0
+    },
+    {
+      "id": "fragile",
+      "speed_delta_threshold": 3.0,
+      "damage_amount": 5.0
     }
   ],
   "base_buy_price": 16,

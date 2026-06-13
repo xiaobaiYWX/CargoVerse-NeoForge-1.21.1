@@ -16,6 +16,7 @@ public final class CargoAffixHandlers {
         register("moisture_proof", new MoistureProofAffixHandler());
         register("cold_proof", new ColdProofAffixHandler());
         register("keep_upright", new KeepUprightAffixHandler());
+        register("fragile", new FragileAffixHandler());
     }
 
     private CargoAffixHandlers() {

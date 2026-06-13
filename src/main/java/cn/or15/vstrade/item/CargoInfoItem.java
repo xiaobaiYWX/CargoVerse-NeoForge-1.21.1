@@ -127,6 +127,9 @@ public class CargoInfoItem extends Item {
                 out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
             } else if (affix != null && "keep_upright".equals(affix.type())) {
                 out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
+            } else if (affix != null && "fragile".equals(affix.type())) {
+                out.append("(threshold=").append(affix.paramAsDouble("speed_delta_threshold", 3.0D))
+                    .append(", damage=").append(affix.paramAsDouble("damage_amount", 5.0D)).append(")");
             }
         }
         return out.toString();
@@ -142,6 +145,7 @@ public class CargoInfoItem extends Item {
         addMoistureState(lines, state.getCompound("vs_trade:moisture_proof"));
         addColdState(lines, state.getCompound("vs_trade:cold_proof"));
         addUprightState(lines, state.getCompound("vs_trade:keep_upright"));
+        addFragileState(lines, state.getCompound("vs_trade:fragile"));
         addTimeLimitState(lines, state.getCompound("vs_trade:time_limit"));
         return lines;
     }
@@ -170,6 +174,18 @@ public class CargoInfoItem extends Item {
             "Upright: tipped=%s upDot=%.2f",
             state.getBoolean("tipped"),
             state.contains("upDot", Tag.TAG_DOUBLE) ? state.getDouble("upDot") : 1.0D
+        ));
+    }
+
+    private static void addFragileState(List<String> lines, CompoundTag state) {
+        if (state.isEmpty()) {
+            return;
+        }
+        lines.add(String.format(
+            "Fragile: shocked=%s speed=%.2f delta=%.2f",
+            state.getBoolean("shocked"),
+            state.contains("lastSpeed", Tag.TAG_DOUBLE) ? state.getDouble("lastSpeed") : 0.0D,
+            state.contains("deltaSpeed", Tag.TAG_DOUBLE) ? state.getDouble("deltaSpeed") : 0.0D
         ));
     }
 

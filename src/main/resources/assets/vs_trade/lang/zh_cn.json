@@ -34,6 +34,8 @@
   "affix.vs_trade.cold_proof.description": "处于会下雪的低温生态群系时会持续降低完整性。",
   "affix.vs_trade.keep_upright.name": "请勿倒置",
   "affix.vs_trade.keep_upright.description": "货柜侧翻或倒置时会持续降低完整性。",
+  "affix.vs_trade.fragile.name": "易碎品",
+  "affix.vs_trade.fragile.description": "短时间内速度变化过大时会降低完整性。",
   "ftbquests.task.vs_trade.ship_cargo_spawn": "货柜定义",
   "ftbquests.task.vs_trade.ship_cargo_spawn.cargo_definition_id": "货柜定义ID",
   "ftbquests.task.vs_trade.ship_cargo_reset": "货柜重置任务",
