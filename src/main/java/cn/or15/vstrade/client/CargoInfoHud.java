@@ -1,10 +1,12 @@
 package cn.or15.vstrade.client;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,7 +32,10 @@ public final class CargoInfoHud {
             clear();
             return;
         }
-        lines = new ArrayList<>(newLines);
+        lines = new ArrayList<>();
+        for (String line : newLines) {
+            lines.add(resolveLine(line));
+        }
         displayTicks = DISPLAY_TTL_TICKS;
     }
 
@@ -98,5 +103,30 @@ public final class CargoInfoHud {
     private static void clear() {
         lines = List.of();
         displayTicks = 0;
+    }
+
+    private static String resolveLine(String line) {
+        if (CargoInfoResponsePacket.isTranslationListLine(line)) {
+            String key = CargoInfoResponsePacket.translationKey(line);
+            List<String> translatedItems = new ArrayList<>();
+            for (String itemKey : CargoInfoResponsePacket.translationArgs(line)) {
+                translatedItems.add(I18n.get(itemKey));
+            }
+            String separator = I18n.get("item.vs_trade.cargo_info.affix_separator");
+            return I18n.get(key, String.join(separator, translatedItems));
+        }
+        if (CargoInfoResponsePacket.isTranslationLine(line)) {
+            String key = CargoInfoResponsePacket.translationKey(line);
+            List<String> args = CargoInfoResponsePacket.translationArgs(line);
+            Object[] translatedArgs = new Object[args.size()];
+            for (int i = 0; i < args.size(); i++) {
+                String arg = args.get(i);
+                translatedArgs[i] = CargoInfoResponsePacket.isArgKey(arg)
+                    ? I18n.get(CargoInfoResponsePacket.argKeyValue(arg))
+                    : arg;
+            }
+            return I18n.get(key, translatedArgs);
+        }
+        return line == null ? "" : line;
     }
 }

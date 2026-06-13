@@ -7,15 +7,15 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
-import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -43,8 +43,8 @@ public class CargoInfoItem extends Item {
         Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry = CargoPhysicsAdapters.current().findCargoBoxAt(level, metadata, pos);
         if (entry == null) {
             PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, List.of(
-                "Cargo not recognized",
-                "Clicked: " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
+                CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.not_found"),
+                CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.not_found_hint")
             )));
             return;
         }
@@ -56,152 +56,112 @@ public class CargoInfoItem extends Item {
         List<String> lines = new ArrayList<>();
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(entry.presetId());
         ShipTaskRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
-        CargoPhysicsAdapter.CargoPhysicsState physicsState = CargoPhysicsAdapters.current().getState(level, entry).orElse(null);
 
-        lines.add("Cargo #" + cargoBoxId);
-        lines.add("Name: " + (entry.customName().isBlank() ? entry.presetId() : entry.customName()));
-        lines.add("Definition: " + entry.presetId());
-        lines.add("Template: " + entry.templateId());
-        lines.add("Type: " + (entry.cargoType().isBlank() ? "-" : entry.cargoType()));
-        lines.add("Status: " + statusText(entry));
-        lines.add("Owner: " + (entry.ownerTeamId().isBlank() ? "-" : entry.ownerTeamId()));
-        lines.add("Integrity: " + integrityText(runtimeEntry));
-
-        if (definition != null) {
-            lines.add("Price: " + definition.currencyId() + " buy=" + definition.baseBuyPrice() + " sell=" + definition.baseSellPrice());
-            lines.add("Max Owned: " + definition.maxOwned());
-        }
-
-        lines.add("Pos: " + positionText(entry, physicsState));
-        lines.add("Physics: " + physicsText(entry));
-        lines.add("Affixes: " + affixesText(definition, entry, runtimeEntry));
-        lines.addAll(affixStateLines(runtimeEntry));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.name", cargoName(definition, entry)));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.base_buy_price", priceText(definition == null ? 0 : definition.baseBuyPrice(), definition)));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.base_sell_price", priceText(definition == null ? 0 : definition.baseSellPrice(), definition)));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.integrity", integrityText(runtimeEntry, definition)));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.status", cargoStatusArg(entry, runtimeEntry)));
+        lines.add(CargoInfoResponsePacket.trList("item.vs_trade.cargo_info.line.affixes", affixNameKeys(definition, entry, runtimeEntry)));
         return lines;
     }
 
-    private static String statusText(CargoBoxSavedData.CargoBoxEntry entry) {
-        String status = entry.status().isBlank() ? "unknown" : entry.status();
-        if (!entry.invalidReason().isBlank()) {
-            return status + " (" + entry.invalidReason() + ")";
+    private static String cargoName(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry) {
+        if (definition != null && !definition.displayName().isBlank()) {
+            return definition.displayName();
         }
-        return status;
+        return entry.customName().isBlank() ? entry.presetId() : entry.customName();
     }
 
-    private static String positionText(CargoBoxSavedData.CargoBoxEntry entry, CargoPhysicsAdapter.CargoPhysicsState physicsState) {
-        if (physicsState != null) {
-            return String.format("%.1f, %.1f, %.1f", physicsState.posX(), physicsState.posY(), physicsState.posZ());
+    private static String priceText(int price, CargoDefinition definition) {
+        String currencyId = definition == null ? "" : definition.currencyId();
+        if (price <= 0) {
+            return CargoInfoResponsePacket.argKey("item.vs_trade.cargo_info.price.free");
         }
-        BlockPos center = entry.center();
-        return center.getX() + ", " + center.getY() + ", " + center.getZ();
+        return currencyName(currencyId) + " x" + price;
     }
 
-    private static String physicsText(CargoBoxSavedData.CargoBoxEntry entry) {
-        if (entry.physicsProvider().isBlank()) {
+    private static String currencyText(String currencyId) {
+        if (currencyId == null || currencyId.isBlank()) {
             return "-";
         }
-        return entry.physicsProvider() + " / " + entry.physicsId() + " / runtime=" + entry.physicsRuntimeId();
+        String name = currencyName(currencyId);
+        return name.equals(currencyId) ? currencyId : name + " (" + currencyId + ")";
     }
 
-    private static String affixesText(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static String currencyName(String currencyId) {
+        ResourceLocation id = ResourceLocation.tryParse(currencyId == null ? "" : currencyId);
+        if (id == null) {
+            return currencyId == null || currencyId.isBlank() ? "-" : currencyId;
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        if (item == null || item == Items.AIR) {
+            return currencyId;
+        }
+        return item.getDescription().getString();
+    }
+
+    private static List<String> affixNameKeys(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
         String raw = runtimeEntry == null || runtimeEntry.affixIdsRaw().isBlank() ? entry.affixIdsRaw() : runtimeEntry.affixIdsRaw();
         if (raw.isBlank()) {
-            return "-";
+            return List.of("item.vs_trade.cargo_info.affixes.none");
         }
 
-        StringBuilder out = new StringBuilder();
+        List<String> out = new ArrayList<>();
         for (String affixId : CargoAffixHelper.parseAffixIds(raw)) {
-            if (!out.isEmpty()) {
-                out.append(", ");
-            }
             CargoAffixDefinition affix = definition == null ? null : definition.inlineAffix(affixId);
-            out.append(affixId);
-            if (affix != null && "time_limit".equals(affix.type())) {
-                out.append("(").append(affix.paramAsInt("time_limit_ticks", 24000)).append("t)");
-            } else if (affix != null && "moisture_proof".equals(affix.type())) {
-                out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
-            } else if (affix != null && "cold_proof".equals(affix.type())) {
-                out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
-            } else if (affix != null && "keep_upright".equals(affix.type())) {
-                out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
-            } else if (affix != null && "fragile".equals(affix.type())) {
-                out.append("(threshold=").append(affix.paramAsDouble("speed_delta_threshold", 3.0D))
-                    .append(", damage=").append(affix.paramAsDouble("damage_amount", 5.0D)).append(")");
-            }
+            out.add(affixNameKey(affix, affixId));
         }
-        return out.toString();
+        return out;
     }
 
-    private static List<String> affixStateLines(ShipTaskRuntimeSavedData.Entry runtimeEntry) {
-        if (runtimeEntry == null || runtimeEntry.affixState().isEmpty()) {
-            return List.of();
+    private static String affixNameKey(CargoAffixDefinition affix, String affixId) {
+        if (affix == null || affix.type() == null) {
+            return affixId;
         }
-
-        List<String> lines = new ArrayList<>();
-        CompoundTag state = runtimeEntry.affixState();
-        addMoistureState(lines, state.getCompound("vs_trade:moisture_proof"));
-        addColdState(lines, state.getCompound("vs_trade:cold_proof"));
-        addUprightState(lines, state.getCompound("vs_trade:keep_upright"));
-        addFragileState(lines, state.getCompound("vs_trade:fragile"));
-        addTimeLimitState(lines, state.getCompound("vs_trade:time_limit"));
-        return lines;
+        return switch (affix.type()) {
+            case "time_limit" -> "affix.vs_trade.time_limit.name";
+            case "moisture_proof" -> "affix.vs_trade.moisture_proof.name";
+            case "cold_proof" -> "affix.vs_trade.cold_proof.name";
+            case "keep_upright" -> "affix.vs_trade.keep_upright.name";
+            case "fragile" -> "affix.vs_trade.fragile.name";
+            default -> affixId;
+        };
     }
 
-    private static void addMoistureState(List<String> lines, CompoundTag state) {
-        if (state.isEmpty()) {
-            return;
-        }
-        lines.add("Moisture: rain=" + state.getBoolean("raining")
-            + " water=" + state.getBoolean("inWater")
-            + " points=" + state.getInt("rainExposurePoints"));
+    private static String integrityText(ShipTaskRuntimeSavedData.Entry runtimeEntry, CargoDefinition definition) {
+        double maxIntegrity = runtimeEntry == null
+            ? (definition == null ? 100.0D : definition.maxIntegrity())
+            : runtimeEntry.maxIntegrity();
+        double integrity = runtimeEntry == null ? maxIntegrity : runtimeEntry.integrity();
+        double ratio = maxIntegrity <= 0.0D ? 0.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
+        return String.format("%.0f%% (%.0f / %.0f)", ratio * 100.0D, integrity, maxIntegrity);
     }
 
-    private static void addColdState(List<String> lines, CompoundTag state) {
-        if (state.isEmpty()) {
-            return;
+    private static String cargoStatusArg(CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        String status = runtimeEntry == null ? entry.status() : runtimeEntry.status();
+        String invalidReason = runtimeEntry == null ? entry.invalidReason() : runtimeEntry.invalidReason();
+        if (!"invalid".equalsIgnoreCase(status)) {
+            return CargoInfoResponsePacket.argKey("item.vs_trade.cargo_info.status.active");
         }
-        lines.add("Cold: " + state.getBoolean("cold"));
+        String reasonKey = invalidReasonKey(invalidReason);
+        return reasonKey == null
+            ? (invalidReason == null || invalidReason.isBlank() ? CargoInfoResponsePacket.argKey("item.vs_trade.cargo_info.status.invalid") : invalidReason)
+            : CargoInfoResponsePacket.argKey(reasonKey);
     }
 
-    private static void addUprightState(List<String> lines, CompoundTag state) {
-        if (state.isEmpty()) {
-            return;
-        }
-        lines.add(String.format(
-            "Upright: tipped=%s upDot=%.2f",
-            state.getBoolean("tipped"),
-            state.contains("upDot", Tag.TAG_DOUBLE) ? state.getDouble("upDot") : 1.0D
-        ));
-    }
-
-    private static void addFragileState(List<String> lines, CompoundTag state) {
-        if (state.isEmpty()) {
-            return;
-        }
-        lines.add(String.format(
-            "Fragile: shocked=%s speed=%.2f delta=%.2f",
-            state.getBoolean("shocked"),
-            state.contains("lastSpeed", Tag.TAG_DOUBLE) ? state.getDouble("lastSpeed") : 0.0D,
-            state.contains("deltaSpeed", Tag.TAG_DOUBLE) ? state.getDouble("deltaSpeed") : 0.0D
-        ));
-    }
-
-    private static void addTimeLimitState(List<String> lines, CompoundTag state) {
-        if (state.isEmpty() || !state.contains("deadlineGameTime")) {
-            return;
-        }
-        lines.add("Deadline: " + state.getLong("deadlineGameTime"));
-    }
-
-    private static String integrityText(ShipTaskRuntimeSavedData.Entry runtimeEntry) {
-        if (runtimeEntry == null) {
-            return "-";
-        }
-        return String.format(
-            "%.1f / %.1f (%.0f%%)",
-            runtimeEntry.integrity(),
-            runtimeEntry.maxIntegrity(),
-            runtimeEntry.integrityRatio() * 100.0D
-        );
+    private static String invalidReasonKey(String invalidReason) {
+        return switch (invalidReason == null ? "" : invalidReason) {
+            case "time_limit" -> "item.vs_trade.cargo_info.invalid_reason.time_limit";
+            case "water_damage" -> "item.vs_trade.cargo_info.invalid_reason.water_damage";
+            case "rain_damage" -> "item.vs_trade.cargo_info.invalid_reason.rain_damage";
+            case "cold_damage" -> "item.vs_trade.cargo_info.invalid_reason.cold_damage";
+            case "tipped_damage" -> "item.vs_trade.cargo_info.invalid_reason.tipped_damage";
+            case "impact_damage" -> "item.vs_trade.cargo_info.invalid_reason.impact_damage";
+            default -> null;
+        };
     }
 
     private static ShipTaskRuntimeSavedData.Entry findRuntimeEntry(ServerLevel level, long cargoBoxId) {

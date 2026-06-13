@@ -11,10 +11,17 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 public record CargoInfoResponsePacket(boolean found, List<String> lines) implements CustomPacketPayload {
+    private static final String TRANSLATION_PREFIX = "\u001FTR\u001F";
+    private static final String TRANSLATION_LIST_PREFIX = "\u001FTL\u001F";
+    private static final String SEPARATOR = "\u001F";
+    private static final String TRANSLATABLE_ARG_PREFIX = "@@";
+
     public static final Type<CargoInfoResponsePacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "cargo_info_response"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CargoInfoResponsePacket> STREAM_CODEC =
@@ -22,6 +29,52 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
 
     public static CargoInfoResponsePacket empty() {
         return new CargoInfoResponsePacket(false, List.of());
+    }
+
+    public static String tr(String key, Object... args) {
+        StringBuilder out = new StringBuilder(TRANSLATION_PREFIX).append(encodePart(key));
+        for (Object arg : args) {
+            out.append(SEPARATOR).append(encodePart(String.valueOf(arg == null ? "" : arg)));
+        }
+        return out.toString();
+    }
+
+    public static String trList(String key, List<String> itemTranslationKeys) {
+        StringBuilder out = new StringBuilder(TRANSLATION_LIST_PREFIX).append(encodePart(key));
+        for (String itemKey : itemTranslationKeys == null ? List.<String>of() : itemTranslationKeys) {
+            out.append(SEPARATOR).append(encodePart(itemKey));
+        }
+        return out.toString();
+    }
+
+    public static String argKey(String key) {
+        return TRANSLATABLE_ARG_PREFIX + key;
+    }
+
+    public static boolean isArgKey(String value) {
+        return value != null && value.startsWith(TRANSLATABLE_ARG_PREFIX);
+    }
+
+    public static String argKeyValue(String value) {
+        return isArgKey(value) ? value.substring(TRANSLATABLE_ARG_PREFIX.length()) : value;
+    }
+
+    public static boolean isTranslationLine(String line) {
+        return line != null && line.startsWith(TRANSLATION_PREFIX);
+    }
+
+    public static boolean isTranslationListLine(String line) {
+        return line != null && line.startsWith(TRANSLATION_LIST_PREFIX);
+    }
+
+    public static String translationKey(String line) {
+        List<String> parts = translationParts(line);
+        return parts.isEmpty() ? "" : parts.get(0);
+    }
+
+    public static List<String> translationArgs(String line) {
+        List<String> parts = translationParts(line);
+        return parts.size() <= 1 ? List.of() : parts.subList(1, parts.size());
     }
 
     @Override
@@ -71,5 +124,33 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
             return safe;
         }
         return safe.substring(0, Math.max(0, maxLength - 3)) + "...";
+    }
+
+    private static List<String> translationParts(String line) {
+        if (!isTranslationLine(line) && !isTranslationListLine(line)) {
+            return List.of();
+        }
+        String payload = line.substring(isTranslationLine(line) ? TRANSLATION_PREFIX.length() : TRANSLATION_LIST_PREFIX.length());
+        String[] rawParts = payload.split(SEPARATOR, -1);
+        List<String> out = new ArrayList<>();
+        for (String rawPart : rawParts) {
+            out.add(decodePart(rawPart));
+        }
+        return out;
+    }
+
+    private static String encodePart(String value) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString((value == null ? "" : value).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String decodePart(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+        try {
+            return new String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ignored) {
+            return "";
+        }
     }
 }

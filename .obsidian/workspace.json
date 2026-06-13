@@ -183,18 +183,18 @@
       "bases:新建数据库": false
     }
   },
-  "active": "10bf1b55c57e6f61",
+  "active": "6b1706bba3fb2254",
   "lastOpenFiles": [
+    "build/tmp/compileJava/compileTransaction/stash-dir/ModItems.class.uniqueId2",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoInfoInteractionHandler.class.uniqueId1",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ModItems.class.uniqueId5",
+    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeNetwork.class.uniqueId4",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoInfoInteractionHandler.class.uniqueId3",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoInfoResponsePacket.class.uniqueId2",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoInfoHud.class.uniqueId1",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoInfoItem.class.uniqueId0",
     "build/classes/java/main/cn/or15/vstrade/VsKubeBridgeMod.class",
     "build/classes/java/main/cn/or15/vstrade/trade/TradeBuybackHelper.class",
-    "build/classes/java/main/cn/or15/vstrade/registry/ModBlockEntities.class",
-    "build/classes/java/main/cn/or15/vstrade/network/TriggerCargoSpawnerPurchasePacket.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/TaskPanelTaskResolver.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/task/ShipCargoSpawnTask.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/task/ShipCargoResetTask.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/SkylandTaskTypes.class",
-    "build/classes/java/main/cn/or15/vstrade/client/screen/ShipIdentifierScreen.class",
-    "build/classes/java/main/cn/or15/vstrade/client/screen/ShipIdentifierScreen$PreviewEntry.class",
-    "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen.class"
+    "build/classes/java/main/cn/or15/vstrade/registry/ModBlockEntities.class"
   ]
 }
