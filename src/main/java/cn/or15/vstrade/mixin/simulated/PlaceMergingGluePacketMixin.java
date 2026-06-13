@@ -3,6 +3,7 @@ package cn.or15.vstrade.mixin.simulated;
 import cn.or15.vstrade.cargo.CargoProtectionHandler;
 import foundry.veil.api.network.handler.ServerPacketContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,15 +19,29 @@ public abstract class PlaceMergingGluePacketMixin {
     @Shadow
     public abstract BlockPos childPos();
 
+    @Shadow
+    public abstract Direction parentFacing();
+
+    @Shadow
+    public abstract Direction childFacing();
+
     @Inject(method = "handle(Lfoundry/veil/api/network/handler/ServerPacketContext;)V", at = @At("HEAD"), cancellable = true)
     private void vs_trade$cancelCargoGlue(ServerPacketContext context, CallbackInfo ci) {
         if (!(context.level() instanceof ServerLevel level)) {
             return;
         }
 
-        if (CargoProtectionHandler.isCargoBlock(level, parentPos())
-                || CargoProtectionHandler.isCargoBlock(level, childPos())) {
+        // Simulated draws the glue preview on the client; the authoritative merge happens here on the server.
+        BlockPos parent = parentPos();
+        BlockPos child = childPos();
+        if (isCargoGlueEndpoint(level, parent, parentFacing())
+                || isCargoGlueEndpoint(level, child, childFacing())) {
             ci.cancel();
         }
+    }
+
+    private static boolean isCargoGlueEndpoint(ServerLevel level, BlockPos pos, Direction facing) {
+        return CargoProtectionHandler.isCargoBlock(level, pos)
+                || CargoProtectionHandler.isCargoBlock(level, pos.relative(facing));
     }
 }

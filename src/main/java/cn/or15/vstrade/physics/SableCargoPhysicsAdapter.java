@@ -81,30 +81,36 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
 
     @Override
     public Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxAt(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+        if (metadata == null || pos == null) {
+            return null;
+        }
+
+        if (level != null) {
+            Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> plotMatch = findCargoBoxBySablePlot(level, metadata, pos);
+            if (plotMatch != null) {
+                return plotMatch;
+            }
+
+            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadata.entriesSnapshot()) {
+                CargoBoxSavedData.CargoBoxEntry cargo = entry.getValue();
+                if (!PROVIDER.equals(cargo.physicsProvider())) {
+                    continue;
+                }
+                Object subLevel = findSubLevel(level, cargo).orElse(null);
+                if (subLevel == null) {
+                    continue;
+                }
+                if (subLevelContains(subLevel, pos)) {
+                    return entry;
+                }
+            }
+        }
+
         Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> staticMatch = CargoPhysicsAdapter.super.findCargoBoxAt(level, metadata, pos);
-        if (staticMatch != null || level == null || metadata == null || pos == null) {
-            return staticMatch;
+        if (staticMatch == null) {
+            return null;
         }
-
-        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> plotMatch = findCargoBoxBySablePlot(level, metadata, pos);
-        if (plotMatch != null) {
-            return plotMatch;
-        }
-
-        for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadata.entriesSnapshot()) {
-            CargoBoxSavedData.CargoBoxEntry cargo = entry.getValue();
-            if (!PROVIDER.equals(cargo.physicsProvider())) {
-                continue;
-            }
-            Object subLevel = findSubLevel(level, cargo).orElse(null);
-            if (subLevel == null) {
-                continue;
-            }
-            if (subLevelContains(subLevel, pos)) {
-                return entry;
-            }
-        }
-        return null;
+        return PROVIDER.equals(staticMatch.getValue().physicsProvider()) ? null : staticMatch;
     }
 
     @Override
