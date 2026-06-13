@@ -1,9 +1,0 @@
-{
-  "name": "请勿倒置",
-  "description": "货柜需要保持大致平放。若明显翻覆并持续一段时间，货柜会失效。",
-  "type": "upright_duration",
-  "params": {
-    "min_up_dot": 0.35,
-    "max_duration_ticks": 100
-  }
-}

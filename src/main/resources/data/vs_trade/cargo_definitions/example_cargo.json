@@ -10,6 +10,14 @@
     {
       "id": "moisture_proof",
       "damage_per_second": 1.0
+    },
+    {
+      "id": "cold_proof",
+      "damage_per_second": 1.0
+    },
+    {
+      "id": "keep_upright",
+      "damage_per_second": 1.0
     }
   ],
   "base_buy_price": 16,

@@ -33,7 +33,7 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
         buf.writeBoolean(packet.found());
         buf.writeVarInt(packet.lines().size());
         for (String line : packet.lines()) {
-            buf.writeUtf(line == null ? "" : line, 512);
+            buf.writeUtf(limit(line, 512), 512);
         }
     }
 
@@ -63,5 +63,13 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
         } catch (ReflectiveOperationException ignored) {
             // Client-only HUD class is intentionally resolved lazily.
         }
+    }
+
+    private static String limit(String value, int maxLength) {
+        String safe = value == null ? "" : value;
+        if (safe.length() <= maxLength) {
+            return safe;
+        }
+        return safe.substring(0, Math.max(0, maxLength - 3)) + "...";
     }
 }

@@ -189,6 +189,31 @@ public record CargoDefinition(
             );
         }
 
+        if ("cold_proof".equals(id) || "vs_trade:cold_proof".equals(id)) {
+            JsonObject params = new JsonObject();
+            params.addProperty("damage_per_second", Math.max(0.0D, optionalDouble(json, "damage_per_second", 1.0D)));
+            return new CargoAffixDefinition(
+                ResourceLocation.fromNamespaceAndPath("vs_trade", "cold_proof"),
+                "affix.vs_trade.cold_proof.name",
+                "affix.vs_trade.cold_proof.description",
+                "cold_proof",
+                params
+            );
+        }
+
+        if ("keep_upright".equals(id) || "vs_trade:keep_upright".equals(id)) {
+            JsonObject params = new JsonObject();
+            params.addProperty("damage_per_second", Math.max(0.0D, optionalDouble(json, "damage_per_second", 1.0D)));
+            params.addProperty("min_up_dot", Math.max(-1.0D, Math.min(1.0D, optionalDouble(json, "min_up_dot", 0.5D))));
+            return new CargoAffixDefinition(
+                ResourceLocation.fromNamespaceAndPath("vs_trade", "keep_upright"),
+                "affix.vs_trade.keep_upright.name",
+                "affix.vs_trade.keep_upright.description",
+                "keep_upright",
+                params
+            );
+        }
+
         ResourceLocation fullId = ResourceLocation.tryParse(id);
         if (fullId != null && json.has("type") && json.get("type").isJsonPrimitive()) {
             return CargoAffixDefinition.fromJson(fullId, json);

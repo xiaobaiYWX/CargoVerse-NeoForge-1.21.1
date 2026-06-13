@@ -11,6 +11,8 @@ import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -74,6 +76,7 @@ public class CargoInfoItem extends Item {
         lines.add("Pos: " + positionText(entry, physicsState));
         lines.add("Physics: " + physicsText(entry));
         lines.add("Affixes: " + affixesText(definition, entry, runtimeEntry));
+        lines.addAll(affixStateLines(runtimeEntry));
         return lines;
     }
 
@@ -120,13 +123,61 @@ public class CargoInfoItem extends Item {
                 out.append("(").append(affix.paramAsInt("time_limit_ticks", 24000)).append("t)");
             } else if (affix != null && "moisture_proof".equals(affix.type())) {
                 out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
+            } else if (affix != null && "cold_proof".equals(affix.type())) {
+                out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
+            } else if (affix != null && "keep_upright".equals(affix.type())) {
+                out.append("(damage=").append(affix.paramAsDouble("damage_per_second", 1.0D)).append("/s)");
             }
         }
-
-        if (runtimeEntry != null && !runtimeEntry.affixState().isEmpty()) {
-            out.append(" state=").append(runtimeEntry.affixState());
-        }
         return out.toString();
+    }
+
+    private static List<String> affixStateLines(ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        if (runtimeEntry == null || runtimeEntry.affixState().isEmpty()) {
+            return List.of();
+        }
+
+        List<String> lines = new ArrayList<>();
+        CompoundTag state = runtimeEntry.affixState();
+        addMoistureState(lines, state.getCompound("vs_trade:moisture_proof"));
+        addColdState(lines, state.getCompound("vs_trade:cold_proof"));
+        addUprightState(lines, state.getCompound("vs_trade:keep_upright"));
+        addTimeLimitState(lines, state.getCompound("vs_trade:time_limit"));
+        return lines;
+    }
+
+    private static void addMoistureState(List<String> lines, CompoundTag state) {
+        if (state.isEmpty()) {
+            return;
+        }
+        lines.add("Moisture: rain=" + state.getBoolean("raining")
+            + " water=" + state.getBoolean("inWater")
+            + " points=" + state.getInt("rainExposurePoints"));
+    }
+
+    private static void addColdState(List<String> lines, CompoundTag state) {
+        if (state.isEmpty()) {
+            return;
+        }
+        lines.add("Cold: " + state.getBoolean("cold"));
+    }
+
+    private static void addUprightState(List<String> lines, CompoundTag state) {
+        if (state.isEmpty()) {
+            return;
+        }
+        lines.add(String.format(
+            "Upright: tipped=%s upDot=%.2f",
+            state.getBoolean("tipped"),
+            state.contains("upDot", Tag.TAG_DOUBLE) ? state.getDouble("upDot") : 1.0D
+        ));
+    }
+
+    private static void addTimeLimitState(List<String> lines, CompoundTag state) {
+        if (state.isEmpty() || !state.contains("deadlineGameTime")) {
+            return;
+        }
+        lines.add("Deadline: " + state.getLong("deadlineGameTime"));
     }
 
     private static String integrityText(ShipTaskRuntimeSavedData.Entry runtimeEntry) {

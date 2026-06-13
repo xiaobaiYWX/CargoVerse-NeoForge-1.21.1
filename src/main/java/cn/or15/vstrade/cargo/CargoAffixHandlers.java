@@ -14,6 +14,8 @@ public final class CargoAffixHandlers {
         register("climate_duration", new ClimateDurationAffixHandler());
         register("upright_duration", new UprightDurationAffixHandler());
         register("moisture_proof", new MoistureProofAffixHandler());
+        register("cold_proof", new ColdProofAffixHandler());
+        register("keep_upright", new KeepUprightAffixHandler());
     }
 
     private CargoAffixHandlers() {
