@@ -185,16 +185,16 @@
   },
   "active": "6b1706bba3fb2254",
   "lastOpenFiles": [
-    "build/classes/java/main/cn/or15/vstrade/trade/TradeBuybackHelper$ConfiguredCargoFilters.class",
-    "build/classes/java/main/cn/or15/vstrade/trade/TradeBuybackHelper$CandidateMatch.class",
-    "build/classes/java/main/cn/or15/vstrade/network/VsBridgeNetwork.class",
-    "build/classes/java/main/cn/or15/vstrade/network/TriggerShipIdentifierBuybackPacket.class",
-    "build/classes/java/main/cn/or15/vstrade/network/TriggerCargoSpawnerPurchasePacket.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/TaskPanelTaskResolver.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/task/ShipDeliveryTask.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/task/ShipCargoSpawnTask.class",
-    "build/classes/java/main/cn/or15/vstrade/ftb/task/ShipCargoResetTask.class",
     "build/classes/java/main/cn/or15/vstrade/client/VsBridgeClient.class",
-    "build/classes/java/main/cn/or15/vstrade/client/screen/ShipIdentifierScreen.class"
+    "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen.class",
+    "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$ScrollSlider.class",
+    "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$PriceMultiplierEntry.class",
+    "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$TaskListEntry.class",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId3",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId2",
+    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId1",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen.class.uniqueId0",
+    "build/resources/test",
+    "build/classes/java/test"
   ]
 }
