@@ -190,11 +190,11 @@
     "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$ScrollSlider.class",
     "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$PriceMultiplierEntry.class",
     "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$TaskListEntry.class",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId4",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId3",
+    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId2",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$PriceMultiplierEntry.class.uniqueId1",
     "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId3",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId2",
-    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId1",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen.class.uniqueId0",
-    "build/resources/test",
-    "build/classes/java/test"
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId2"
   ]
 }

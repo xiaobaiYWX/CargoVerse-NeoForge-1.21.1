@@ -21,6 +21,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,13 +38,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int RIGHT_COL_X = 536;
     private static final int RIGHT_COL_W = 64;
     private static final int MODE_BUTTON_Y = 8;
-    private static final int ADD_BUTTON_Y = 224;
-    private static final int DISPLAY_LABEL_Y = 286;
-    private static final int DISPLAY_BOX_Y = 298;
-    private static final int WEIGHT_LABEL_Y = 255;
-    private static final int WEIGHT_BOX_Y = 267;
-    private static final int SAVE_BUTTON_Y = 265;
-    private static final int REMOVE_BUTTON_Y = 224;
+    private static final int ADD_BUTTON_Y = 248;
+    private static final int DISPLAY_LABEL_Y = 306;
+    private static final int DISPLAY_BOX_Y = 318;
+    private static final int WEIGHT_LABEL_Y = 273;
+    private static final int WEIGHT_BOX_Y = 285;
+    private static final int SAVE_BUTTON_Y = 283;
+    private static final int REMOVE_BUTTON_Y = 248;
     private static final int CLEAR_BUTTON_Y = 212;
     private static final int APPLY_BUTTON_Y = 268;
     private static final int BUY_BUTTON_Y = 160;
@@ -506,6 +507,22 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.getFocused() instanceof EditBox box && box.isFocused()) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
+            if (box.keyPressed(keyCode, scanCode, modifiers)) {
+                return true;
+            }
+            if (this.minecraft != null && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (this.configMode) {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
@@ -539,8 +556,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             graphics.drawString(this.font, text("label.sell_type_multipliers"), PRICE_TYPE_X, PRICE_TYPE_Y - 12, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.price_multiplier"), PRICE_TYPE_X + 113, PRICE_TYPE_Y - 12, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.sell_preference_ids"), PRICE_LIST_X, PRICE_LIST_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.weight"), EDIT_LIST_X, WEIGHT_LABEL_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.display_count"), EDIT_LIST_X, DISPLAY_LABEL_Y - 12, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.weight"), EDIT_LIST_X, WEIGHT_LABEL_Y, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.display_count"), EDIT_LIST_X, DISPLAY_LABEL_Y, 0xFFFFFF, false);
             drawCargoModel(graphics);
             drawCargoInfo(graphics);
             drawTaskPool(graphics);
