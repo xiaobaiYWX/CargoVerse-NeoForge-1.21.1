@@ -127,7 +127,9 @@ public final class CargoDefinitionSpawner {
                 size.getY(),
                 size.getZ(),
                 blockCount,
-                level.getGameTime()
+                level.getGameTime(),
+                "",
+                0
             );
             metadata.put(cargoBoxId, entry);
 

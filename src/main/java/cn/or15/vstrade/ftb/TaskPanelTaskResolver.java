@@ -4,6 +4,7 @@ import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.task.ShipCargoSpawnTask;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
+import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
@@ -200,6 +201,28 @@ public final class TaskPanelTaskResolver {
             }
         }
         return out;
+    }
+
+    public static Map<Long, CargoStructurePreviewSnapshot> buildStructurePreviews(ServerLevel level, List<Long> taskIds) {
+        Map<Long, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
+        if (level == null || taskIds == null || taskIds.isEmpty()) {
+            return out;
+        }
+
+        for (Long taskId : taskIds) {
+            if (taskId == null || taskId <= 0L) {
+                continue;
+            }
+            Task task = resolveServerTask(taskId);
+            if (task instanceof ShipCargoSpawnTask spawnTask) {
+                out.put(taskId, CargoStructurePreviewSnapshot.read(level, CargoDefinitionReloadListener.INSTANCE.get(spawnTask.getCargoDefinitionId())));
+            }
+        }
+        return out;
+    }
+
+    public static Map<Long, CargoStructurePreviewSnapshot> buildStructurePreviews(ServerLevel level, String rawTaskIds) {
+        return buildStructurePreviews(level, parseTaskIds(rawTaskIds));
     }
 
     public static Map<Long, String> buildSalePreviewSubtitles(ServerLevel level, BlockPos center, String rawTaskIds) {

@@ -3,6 +3,7 @@ package cn.or15.vstrade.client.screen;
 import cn.or15.vstrade.blockentity.AbstractShipSensorBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.client.preview.ShipSensorRangePreview;
 import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
 import cn.or15.vstrade.ftb.task.ShipCargoSpawnTask;
@@ -298,7 +299,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             if (title == null || title.isBlank()) {
                 title = task == null ? ("货柜 " + entry.shipId()) : task.getTitle().getString();
             }
-            out.add(new PreviewEntry(entry.shipId(), title, entry.subtitle(), icon));
+            out.add(new PreviewEntry(entry.shipId(), entry.taskId(), title, entry.subtitle(), icon));
         }
         this.previewEntries = out;
         this.selectedIndex = out.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, out.size() - 1);
@@ -616,9 +617,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             graphics.drawString(this.font, text("label.no_cargo_selected"), MODEL_X + 12, MODEL_Y + 98, 0xA9B7C6, false);
             return;
         }
-        if (!selected.icon().isEmpty()) {
-            selected.icon().draw(graphics, MODEL_X + MODEL_W / 2 - 32, MODEL_Y + 52, 64, 64);
-        }
+        CargoStructurePreview.draw(graphics, this.font, cargoDefinitionFor(selected.taskId()), this.menu.getStructurePreview(selected.taskId()), MODEL_X + 8, MODEL_Y + 14, MODEL_W - 16, 144, 0xA9B7C6, text("label.preview_unavailable"));
         graphics.drawString(this.font, trim(selected.title(), MODEL_W - 24), MODEL_X + 12, MODEL_Y + 130, 0xFFFFFF, false);
     }
 
@@ -687,9 +686,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             return;
         }
 
-        if (!selected.icon().isEmpty()) {
-            selected.icon().draw(graphics, USE_MODEL_X + USE_MODEL_W / 2 - 32, USE_MODEL_Y + 86, 64, 64);
-        }
+        CargoStructurePreview.draw(graphics, this.font, cargoDefinitionFor(selected.taskId()), this.menu.getStructurePreview(selected.taskId()), USE_MODEL_X + 8, USE_MODEL_Y + 12, USE_MODEL_W - 16, 150, 0x444444, text("label.preview_unavailable"));
         graphics.drawString(this.font, trim(selected.title(), USE_MODEL_W - 24), USE_MODEL_X + 12, USE_MODEL_Y + 166, 0x202020, false);
         int y = USE_MODEL_Y + 180;
         for (String line : splitBuybackSubtitle(selected.subtitle())) {
@@ -949,7 +946,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         return tr(key, args).getString();
     }
 
-    private record PreviewEntry(long shipId, String title, String subtitle, Icon icon) {
+    private record PreviewEntry(long shipId, long taskId, String title, String subtitle, Icon icon) {
     }
 
     private record TaskListEntry(long taskId, String title, Icon icon) {

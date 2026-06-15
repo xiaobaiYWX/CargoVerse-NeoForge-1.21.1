@@ -1,6 +1,7 @@
 package cn.or15.vstrade.block;
 
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
+import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.trade.TradeBuybackHelper;
@@ -20,6 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+
+import java.util.List;
 
 public class ShipIdentifierBlock extends AbstractShipSensorBlock {
     public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -82,6 +85,7 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
     public static void openMenu(ServerPlayer serverPlayer, ShipIdentifierBlockEntity sensor) {
         sensor.scanNearbyShips(serverPlayer.serverLevel());
         sensor.markUpdated();
+        List<ShipIdentifierMenu.BuybackPreviewEntry> previewEntries = TradeBuybackHelper.buildPreviewEntries(serverPlayer, sensor);
         serverPlayer.openMenu(sensor, buf -> ShipIdentifierMenu.writeSnapshot(
             buf,
             sensor.getBlockPos(),
@@ -95,7 +99,11 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             sensor.getScanWidthX(),
             sensor.getScanWidthY(),
             sensor.getScanWidthZ(),
-            TradeBuybackHelper.buildPreviewEntries(serverPlayer, sensor)
+            previewEntries,
+            TaskPanelTaskResolver.buildStructurePreviews(
+                serverPlayer.serverLevel(),
+                previewEntries.stream().map(ShipIdentifierMenu.BuybackPreviewEntry::taskId).toList()
+            )
         ));
     }
 }

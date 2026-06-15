@@ -82,6 +82,12 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                         ? TaskPanelTaskResolver.buildSalePreviewSubtitles(serverLevel, spawner, displayedTaskIdsRaw)
                         : java.util.Map.of()
                 );
+                CargoSpawnerMenu.writePreviewMap(
+                    buf,
+                    level instanceof ServerLevel serverLevel
+                        ? TaskPanelTaskResolver.buildStructurePreviews(serverLevel, displayedTaskIds)
+                        : java.util.Map.of()
+                );
             });
             return InteractionResult.CONSUME;
         }

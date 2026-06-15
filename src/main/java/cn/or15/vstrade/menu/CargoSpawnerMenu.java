@@ -23,6 +23,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final int spawnOffsetY;
     private final int spawnOffsetZ;
     private final Map<Long, String> salePreviewSubtitles;
+    private final Map<Long, CargoStructurePreviewSnapshot> structurePreviews;
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(
@@ -37,12 +38,13 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
-            readSubtitleMap(buf)
+            readSubtitleMap(buf),
+            readPreviewMap(buf)
         );
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 0, 0, Map.of());
+        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 0, 0, Map.of(), Map.of());
     }
 
     public CargoSpawnerMenu(int containerId,
@@ -56,7 +58,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetX,
                             int spawnOffsetY,
                             int spawnOffsetZ,
-                            Map<Long, String> salePreviewSubtitles) {
+                            Map<Long, String> salePreviewSubtitles,
+                            Map<Long, CargoStructurePreviewSnapshot> structurePreviews) {
         super(ModMenus.CARGO_SPAWNER.get(), containerId);
         this.blockPos = blockPos;
         this.sellTypeMultipliersRaw = sellTypeMultipliersRaw == null ? "" : sellTypeMultipliersRaw;
@@ -68,6 +71,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.spawnOffsetY = Mth.clamp(spawnOffsetY, -64, 64);
         this.spawnOffsetZ = Mth.clamp(spawnOffsetZ, -64, 64);
         this.salePreviewSubtitles = salePreviewSubtitles == null ? Map.of() : Map.copyOf(salePreviewSubtitles);
+        this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
     }
 
     public BlockPos getBlockPos() {
@@ -110,6 +114,10 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return this.salePreviewSubtitles.getOrDefault(taskId, "");
     }
 
+    public CargoStructurePreviewSnapshot getStructurePreview(long taskId) {
+        return this.structurePreviews.getOrDefault(taskId, CargoStructurePreviewSnapshot.EMPTY);
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return true;
@@ -137,6 +145,28 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             String subtitle = buf.readUtf(512);
             if (taskId > 0L) {
                 out.put(taskId, subtitle == null ? "" : subtitle);
+            }
+        }
+        return out;
+    }
+
+    public static void writePreviewMap(FriendlyByteBuf buf, Map<Long, CargoStructurePreviewSnapshot> previews) {
+        Map<Long, CargoStructurePreviewSnapshot> safe = previews == null ? Map.of() : previews;
+        buf.writeVarInt(safe.size());
+        for (Map.Entry<Long, CargoStructurePreviewSnapshot> entry : safe.entrySet()) {
+            buf.writeLong(entry.getKey() == null ? -1L : entry.getKey());
+            CargoStructurePreviewSnapshot.write(buf, entry.getValue());
+        }
+    }
+
+    private static Map<Long, CargoStructurePreviewSnapshot> readPreviewMap(FriendlyByteBuf buf) {
+        int size = Math.max(0, buf.readVarInt());
+        Map<Long, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
+        for (int i = 0; i < size; i++) {
+            long taskId = buf.readLong();
+            CargoStructurePreviewSnapshot snapshot = CargoStructurePreviewSnapshot.read(buf);
+            if (taskId > 0L) {
+                out.put(taskId, snapshot);
             }
         }
         return out;

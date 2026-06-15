@@ -2,6 +2,7 @@ package cn.or15.vstrade.ftb.task;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoAffixHelper;
+import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
@@ -137,6 +138,8 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         }
 
         String runtimeId = UUID.randomUUID().toString();
+        String purchaseCurrencyId = resolvedPaymentItemId(spawner);
+        int purchasePrice = resolvedPrice(spawner, serverLevel);
         NonNullList<ItemStack> removedPayment = removePaymentItems(player, spawner, serverLevel);
 
         CargoDefinitionSpawner.SpawnResult result = spawner.spawn(
@@ -155,6 +158,11 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
             refundItems(player, removedPayment);
             player.sendSystemMessage(Component.translatable("message.vs_trade.cargo_spawn.spawn_failed", result.message()));
             return false;
+        }
+
+        CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(serverLevel);
+        if (cargoBoxes != null) {
+            cargoBoxes.updatePurchasePrice(result.shipId(), purchaseCurrencyId, purchasePrice);
         }
 
         runtime.put(

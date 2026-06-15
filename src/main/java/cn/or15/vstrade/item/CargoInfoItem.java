@@ -52,8 +52,7 @@ public class CargoInfoItem extends Item {
         ShipTaskRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
 
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.name", cargoName(definition, entry)));
-        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.base_buy_price", priceText(definition == null ? 0 : definition.baseBuyPrice(), definition)));
-        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.base_sell_price", priceText(definition == null ? 0 : definition.baseSellPrice(), definition)));
+        lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.purchase_price", purchasePriceText(entry)));
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
         lines.add(CargoInfoResponsePacket.tr("item.vs_trade.cargo_info.line.integrity", integrityText(runtimeEntry, definition)));
@@ -70,12 +69,14 @@ public class CargoInfoItem extends Item {
         return entry.customName().isBlank() ? entry.presetId() : entry.customName();
     }
 
-    private static String priceText(int price, CargoDefinition definition) {
-        String currencyId = definition == null ? "" : definition.currencyId();
-        if (price <= 0) {
+    private static String purchasePriceText(CargoBoxSavedData.CargoBoxEntry entry) {
+        if (entry == null || (entry.purchaseCurrencyId().isBlank() && entry.purchasePrice() <= 0)) {
+            return "-";
+        }
+        if (entry.purchasePrice() <= 0) {
             return CargoInfoResponsePacket.argKey("item.vs_trade.cargo_info.price.free");
         }
-        return currencyName(currencyId) + " x" + price;
+        return currencyName(entry.purchaseCurrencyId()) + " x" + entry.purchasePrice();
     }
 
     private static String currencyText(String currencyId) {

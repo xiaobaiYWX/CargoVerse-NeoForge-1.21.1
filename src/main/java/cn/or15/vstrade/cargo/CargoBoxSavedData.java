@@ -152,6 +152,15 @@ public class CargoBoxSavedData extends SavedData {
         setDirty();
     }
 
+    public void updatePurchasePrice(long cargoBoxId, String currencyId, int price) {
+        CargoBoxEntry current = this.entries.get(cargoBoxId);
+        if (current == null) {
+            return;
+        }
+        this.entries.put(cargoBoxId, current.withPurchasePrice(currencyId, price));
+        setDirty();
+    }
+
     public String resolveDisplayName(long cargoBoxId, String fallback) {
         CargoBoxEntry entry = get(cargoBoxId);
         if (entry == null || entry.customName().isBlank()) {
@@ -179,7 +188,9 @@ public class CargoBoxSavedData extends SavedData {
         int sizeY,
         int sizeZ,
         int blockCount,
-        long createdGameTime
+        long createdGameTime,
+        String purchaseCurrencyId,
+        int purchasePrice
     ) {
         public static CargoBoxEntry fromTag(CompoundTag tag) {
             return new CargoBoxEntry(
@@ -201,7 +212,9 @@ public class CargoBoxSavedData extends SavedData {
                 tag.getInt("SizeY"),
                 tag.getInt("SizeZ"),
                 tag.getInt("BlockCount"),
-                tag.getLong("CreatedGameTime")
+                tag.getLong("CreatedGameTime"),
+                tag.getString("PurchaseCurrencyId"),
+                tag.getInt("PurchasePrice")
             );
         }
 
@@ -230,6 +243,8 @@ public class CargoBoxSavedData extends SavedData {
             tag.putInt("SizeZ", this.sizeZ);
             tag.putInt("BlockCount", this.blockCount);
             tag.putLong("CreatedGameTime", this.createdGameTime);
+            tag.putString("PurchaseCurrencyId", safe(this.purchaseCurrencyId));
+            tag.putInt("PurchasePrice", Math.max(0, this.purchasePrice));
             return tag;
         }
 
@@ -258,6 +273,8 @@ public class CargoBoxSavedData extends SavedData {
             map.put("sizeZ", this.sizeZ);
             map.put("blockCount", this.blockCount);
             map.put("createdGameTime", this.createdGameTime);
+            map.put("purchaseCurrencyId", this.purchaseCurrencyId);
+            map.put("purchasePrice", this.purchasePrice);
             return map;
         }
 
@@ -267,11 +284,15 @@ public class CargoBoxSavedData extends SavedData {
         }
 
         public CargoBoxEntry withRuntimeState(String affixIdsRaw, String status, String invalidReason) {
-            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime);
+            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
         }
 
         public CargoBoxEntry withPhysicsState(String physicsProvider, String physicsId, int physicsRuntimeId) {
-            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime);
+            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
+        }
+
+        public CargoBoxEntry withPurchasePrice(String currencyId, int price) {
+            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, safe(currencyId), Math.max(0, price));
         }
 
         private static String safe(String value) {

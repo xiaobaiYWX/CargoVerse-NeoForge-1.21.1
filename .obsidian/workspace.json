@@ -185,16 +185,16 @@
   },
   "active": "6b1706bba3fb2254",
   "lastOpenFiles": [
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId8",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId7",
-    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId6",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$PriceMultiplierEntry.class.uniqueId5",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$TaskListEntry.class.uniqueId4",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen.class.uniqueId3",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$PriceMultiplierEntry.class.uniqueId2",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$PreviewEntry.class.uniqueId1",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen.class.uniqueId0",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId4",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId3"
+    "build/classes/java/main/cn/or15/vstrade/menu/CargoStructurePreviewSnapshot.class",
+    "build/classes/java/main/cn/or15/vstrade/menu/CargoStructurePreviewSnapshot$Block.class",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipDeliveryTask.class.uniqueId26",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipVelocityBlock.class.uniqueId25",
+    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId24",
+    "build/tmp/compileJava/compileTransaction/stash-dir/TradeBuybackHelper$ConfiguredCargoFilters.class.uniqueId23",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$PriceMultiplierEntry.class.uniqueId22",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen.class.uniqueId7",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId6",
+    "build/tmp/compileJava/compileTransaction/stash-dir/TaskPanelTaskResolver.class.uniqueId5",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ModBlocks.class.uniqueId4"
   ]
 }
