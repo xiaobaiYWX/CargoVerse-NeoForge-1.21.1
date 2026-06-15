@@ -34,11 +34,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/ship_identifier_panel.png");
     private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/ship_identifier_inset.png");
 
-    private static final int RIGHT_COL_X = 536;
-    private static final int RIGHT_COL_W = 64;
     private static final int ADD_BUTTON_Y = 255;
     private static final int REMOVE_BUTTON_Y = 255;
-    private static final int CLEAR_BUTTON_Y = 96;
     private static final int WIDTH_LABEL_Y = 283;
     private static final int WIDTH_BOX_Y = 294;
     private static final int OFFSET_LABEL_Y = 251;
@@ -97,8 +94,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private boolean configMode;
 
     private EditBox addTaskBox;
-    private EditBox deliveryPointIdBox;
-    private EditBox buyTypeMultipliersBox;
     private EditBox marketIdBox;
     private EditBox priceTypeBox;
     private EditBox priceMultiplierBox;
@@ -112,10 +107,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private Button modeButton;
     private Button addButton;
     private Button removeButton;
-    private Button clearButton;
     private Button scanButton;
     private Button buybackButton;
-    private Button applyButton;
+    private Button exitEditButton;
     private Button previewButton;
     private Button addPriceMultiplierButton;
     private Button removePriceMultiplierButton;
@@ -148,8 +142,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.configMode = false;
 
         this.addTaskBox = makeField(left + EDIT_LIST_X + 1, top + 235, 150, "", 2048);
-        this.deliveryPointIdBox = makeField(left - 2000, top - 2000, 1, this.menu.getDeliveryPointId(), 64);
-        this.buyTypeMultipliersBox = makeField(left - 2000, top - 2000, 1, this.menu.getBuyTypeMultipliersRaw(), 512);
         this.marketIdBox = makeField(left + MARKET_ID_X, top + MARKET_ID_Y, 50, this.menu.getMarketId(), 64);
         this.priceTypeBox = makeField(left + BUY_TYPE_X, top + BUY_TYPE_Y, 105, "", 128);
         this.priceMultiplierBox = makeField(left + PRICE_MULTIPLIER_X, top + PRICE_MULTIPLIER_Y, 50, "1.0", 16);
@@ -169,11 +161,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             .pos(left + EDIT_LIST_X + 77, top + ADD_BUTTON_Y).size(76, 18).build());
         this.removeButton = this.addRenderableWidget(Button.builder(tr("button.remove"), button -> removeSelectedTask())
             .pos(left + EDIT_LIST_X, top + REMOVE_BUTTON_Y).size(75, 18).build());
-        this.clearButton = this.addRenderableWidget(Button.builder(tr("button.clear"), button -> clearSettings())
-            .pos(left + RIGHT_COL_X, top + CLEAR_BUTTON_Y).size(RIGHT_COL_W, 20).build());
         this.buybackButton = this.addRenderableWidget(Button.builder(tr("button.buyback"), button -> buybackSelected())
             .pos(left + USE_BUYBACK_BUTTON_X, top + USE_BUYBACK_BUTTON_Y).size(148, 20).build());
-        this.applyButton = this.addRenderableWidget(Button.builder(tr("button.exit_edit"), button -> exitEditMode())
+        this.exitEditButton = this.addRenderableWidget(Button.builder(tr("button.exit_edit"), button -> exitEditMode())
             .pos(left + 524, top + APPLY_BUTTON_Y).size(76, 20).build());
         this.previewButton = this.addRenderableWidget(Button.builder(previewButtonLabel(), button -> togglePreview())
             .pos(left + 130, top + PREVIEW_BUTTON_Y).size(54, 19).build());
@@ -233,7 +223,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         }
         this.selectedPriceMultiplierIndex = this.priceMultiplierEntries.isEmpty() ? -1 : 0;
         clampPriceMultiplierScroll();
-        syncPriceMultiplierRawBox();
     }
 
     private void addPriceMultiplier() {
@@ -252,14 +241,12 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             if (this.priceMultiplierEntries.get(i).cargoType().equals(type)) {
                 this.priceMultiplierEntries.set(i, new PriceMultiplierEntry(type, multiplier));
                 this.selectedPriceMultiplierIndex = i;
-                syncPriceMultiplierRawBox();
                 return;
             }
         }
         this.priceMultiplierEntries.add(new PriceMultiplierEntry(type, multiplier));
         this.selectedPriceMultiplierIndex = this.priceMultiplierEntries.size() - 1;
         clampPriceMultiplierScroll();
-        syncPriceMultiplierRawBox();
     }
 
     private void removeSelectedPriceMultiplier() {
@@ -271,11 +258,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             this.selectedPriceMultiplierIndex = this.priceMultiplierEntries.size() - 1;
         }
         clampPriceMultiplierScroll();
-        syncPriceMultiplierRawBox();
-    }
-
-    private void syncPriceMultiplierRawBox() {
-        this.buyTypeMultipliersBox.setValue(serializePriceMultipliers());
     }
 
     private String serializePriceMultipliers() {
@@ -341,8 +323,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void updateModeVisibility() {
         boolean editing = this.configMode && canEdit();
         this.addTaskBox.visible = editing;
-        this.deliveryPointIdBox.visible = false;
-        this.buyTypeMultipliersBox.visible = false;
         this.marketIdBox.visible = editing;
         this.priceTypeBox.visible = editing;
         this.priceMultiplierBox.visible = editing;
@@ -354,8 +334,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.widthZBox.visible = editing;
         this.addButton.visible = editing;
         this.removeButton.visible = editing;
-        this.clearButton.visible = false;
-        this.applyButton.visible = editing;
+        this.exitEditButton.visible = editing;
         this.previewButton.visible = editing;
         this.addPriceMultiplierButton.visible = editing;
         this.removePriceMultiplierButton.visible = editing;
@@ -404,14 +383,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         rebuildTaskPoolEntries();
     }
 
-    private void clearSettings() {
-        this.addTaskBox.setValue("");
-        this.editTaskIds.clear();
-        this.selectedTaskPoolIndex = -1;
-        this.taskPoolScrollOffset = 0;
-        rebuildTaskPoolEntries();
-    }
-
     private void scanNow() {
         PacketDistributor.sendToServer(new TriggerShipIdentifierScanPacket(this.menu.getBlockPos()));
     }
@@ -435,17 +406,14 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int widthX = parseBox(this.widthXBox, sensor.getScanWidthX());
         int widthY = parseBox(this.widthYBox, sensor.getScanWidthY());
         int widthZ = parseBox(this.widthZBox, sensor.getScanWidthZ());
-        String deliveryPointId = parseText(this.deliveryPointIdBox, sensor.getDeliveryPointId(), 64);
-        syncPriceMultiplierRawBox();
-        String buyTypeMultipliersRaw = parseText(this.buyTypeMultipliersBox, sensor.getBuyTypeMultipliersRaw(), 512);
+        String deliveryPointId = sensor.getDeliveryPointId();
+        String buyTypeMultipliersRaw = serializePriceMultipliers();
         String marketId = parseText(this.marketIdBox, sensor.getMarketId(), 64);
         int scanOffsetX = parseOffsetBox(this.scanOffsetXBox, sensor.getScanOffsetX());
         int scanOffsetY = parseOffsetBox(this.scanOffsetYBox, sensor.getScanOffsetY());
         int scanOffsetZ = parseOffsetBox(this.scanOffsetZBox, sensor.getScanOffsetZ());
         String taskIdsRaw = TaskPanelTaskResolver.serializeTaskIds(this.editTaskIds);
 
-        this.deliveryPointIdBox.setValue(deliveryPointId);
-        this.buyTypeMultipliersBox.setValue(buyTypeMultipliersRaw);
         this.marketIdBox.setValue(marketId);
         this.scanOffsetXBox.setValue(String.valueOf(scanOffsetX));
         this.scanOffsetYBox.setValue(String.valueOf(scanOffsetY));
