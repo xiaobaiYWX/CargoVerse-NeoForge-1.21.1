@@ -185,16 +185,16 @@
   },
   "active": "6b1706bba3fb2254",
   "lastOpenFiles": [
-    "build/classes/java/main/cn/or15/vstrade/menu/CargoStructurePreviewSnapshot$PreviewBlock.class",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerBlockEntity.class.uniqueId16",
-    "build/tmp/compileJava/compileTransaction/stash-dir/TradeBuybackHelper$CandidateMatch.class.uniqueId15",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoStructurePreview.class.uniqueId14",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen.class.uniqueId13",
-    "build/tmp/compileJava/compileTransaction/stash-dir/TradeBuybackHelper.class.uniqueId12",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoStructurePreviewSnapshot$Block.class.uniqueId11",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ModMenus.class.uniqueId0",
-    "src/main/java/cn/or15/vstrade/client/preview/CargoStructurePreview.java",
-    "build/classes/java/main/cn/or15/vstrade/menu/CargoStructurePreviewSnapshot.class",
-    "build/classes/java/main/cn/or15/vstrade/menu/CargoStructurePreviewSnapshot$Block.class"
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$PreviewEntry.class.uniqueId1",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen.class.uniqueId0",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$TaskListEntry.class.uniqueId4",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$PriceMultiplierEntry.class.uniqueId2",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId8",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId7",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoStructurePreview.class.uniqueId6",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$PriceMultiplierEntry.class.uniqueId5",
+    "build/resources/test",
+    "build/classes/java/test",
+    "build/classes/java/main/cn/or15/vstrade/menu/CargoStructurePreviewSnapshot$PreviewBlock.class"
   ]
 }

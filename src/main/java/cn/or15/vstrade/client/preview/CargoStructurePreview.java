@@ -43,36 +43,41 @@ public final class CargoStructurePreview {
         float centerY = snapshot.sizeY() / 2.0F;
         float centerZ = snapshot.sizeZ() / 2.0F;
 
-        pose.pushPose();
-        pose.translate(x + width / 2.0F, y + height * 0.57F, 240.0F);
-        pose.scale(scale, -scale, scale);
-        pose.mulPose(Axis.XP.rotationDegrees(28.0F));
-        pose.mulPose(Axis.YP.rotationDegrees(45.0F));
-        pose.translate(-centerX, -centerY, -centerZ);
-
-        RenderSystem.enableDepthTest();
-        for (CargoStructurePreviewSnapshot.PreviewBlock block : snapshot.blocks()) {
-            BlockState state = Block.stateById(block.stateId());
-            if (state == null || state.isAir()) {
-                continue;
-            }
-
+        graphics.enableScissor(x, y, x + width, y + height);
+        try {
             pose.pushPose();
-            pose.translate(block.x(), block.y(), block.z());
-            minecraft.getBlockRenderer().renderSingleBlock(state, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            pose.translate(x + width / 2.0F, y + height * 0.60F, 240.0F);
+            pose.scale(scale, -scale, scale);
+            pose.mulPose(Axis.XP.rotationDegrees(28.0F));
+            pose.mulPose(Axis.YP.rotationDegrees(45.0F));
+            pose.translate(-centerX, -centerY, -centerZ);
+
+            RenderSystem.enableDepthTest();
+            for (CargoStructurePreviewSnapshot.PreviewBlock block : snapshot.blocks()) {
+                BlockState state = Block.stateById(block.stateId());
+                if (state == null || state.isAir()) {
+                    continue;
+                }
+
+                pose.pushPose();
+                pose.translate(block.x(), block.y(), block.z());
+                minecraft.getBlockRenderer().renderSingleBlock(state, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
+            graphics.flush();
+            RenderSystem.disableDepthTest();
             pose.popPose();
+        } finally {
+            graphics.disableScissor();
         }
-        graphics.flush();
-        RenderSystem.disableDepthTest();
-        pose.popPose();
     }
 
     private static float fitScale(CargoStructurePreviewSnapshot snapshot, int width, int height) {
         float horizontal = Math.max(1.0F, snapshot.sizeX() + snapshot.sizeZ());
         float vertical = Math.max(1.0F, snapshot.sizeY() + (snapshot.sizeX() + snapshot.sizeZ()) * 0.35F);
-        float scaleX = (width * 0.52F) / horizontal;
-        float scaleY = (height * 0.62F) / vertical;
-        return Mth.clamp(Math.min(scaleX, scaleY), 8.0F, 28.0F);
+        float scaleX = (width * 0.80F) / horizontal;
+        float scaleY = (height * 0.88F) / vertical;
+        return Mth.clamp(Math.min(scaleX, scaleY), 2.0F, 42.0F);
     }
 
     private static void drawUnavailable(GuiGraphics graphics, Font font, int x, int y, int width, int height, int color, String text) {
