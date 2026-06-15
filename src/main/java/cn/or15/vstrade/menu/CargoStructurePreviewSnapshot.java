@@ -5,11 +5,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -17,7 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, List<Block> blocks) {
+public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, List<PreviewBlock> blocks) {
     public static final CargoStructurePreviewSnapshot EMPTY = new CargoStructurePreviewSnapshot(1, 1, 1, List.of());
     private static final int MAX_PREVIEW_BLOCKS = 2048;
 
@@ -44,20 +48,20 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, Lis
             int sizeZ = sizeTag.size() > 2 ? sizeTag.getInt(2) : 1;
             ListTag palette = root.getList("palette", Tag.TAG_COMPOUND);
             ListTag blocks = root.getList("blocks", Tag.TAG_COMPOUND);
-            List<Block> out = new ArrayList<>();
+            List<PreviewBlock> out = new ArrayList<>();
             for (int i = 0; i < blocks.size() && out.size() < MAX_PREVIEW_BLOCKS; i++) {
                 CompoundTag block = blocks.getCompound(i);
-                String blockName = blockName(palette, block.getInt("state"));
-                if (isHiddenBlock(blockName)) {
+                BlockState state = blockState(level, palette, block.getInt("state"));
+                if (isHiddenBlock(state)) {
                     continue;
                 }
                 ListTag pos = block.getList("pos", Tag.TAG_INT);
                 if (pos.size() < 3) {
                     continue;
                 }
-                out.add(new Block(pos.getInt(0), pos.getInt(1), pos.getInt(2), colorFor(blockName)));
+                out.add(new PreviewBlock(pos.getInt(0), pos.getInt(1), pos.getInt(2), Block.getId(state)));
             }
-            out.sort(Comparator.comparingInt((Block block) -> block.x() + block.z()).thenComparingInt(Block::y));
+            out.sort(Comparator.comparingInt((PreviewBlock block) -> block.x() + block.z()).thenComparingInt(PreviewBlock::y));
             return new CargoStructurePreviewSnapshot(Math.max(1, sizeX), Math.max(1, sizeY), Math.max(1, sizeZ), List.copyOf(out));
         } catch (Exception ignored) {
             return EMPTY;
@@ -70,11 +74,11 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, Lis
         buf.writeVarInt(safe.sizeY());
         buf.writeVarInt(safe.sizeZ());
         buf.writeVarInt(safe.blocks().size());
-        for (Block block : safe.blocks()) {
+        for (PreviewBlock block : safe.blocks()) {
             buf.writeVarInt(block.x());
             buf.writeVarInt(block.y());
             buf.writeVarInt(block.z());
-            buf.writeInt(block.color());
+            buf.writeVarInt(block.stateId());
         }
     }
 
@@ -83,9 +87,9 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, Lis
         int sizeY = Math.max(1, buf.readVarInt());
         int sizeZ = Math.max(1, buf.readVarInt());
         int count = Math.max(0, Math.min(MAX_PREVIEW_BLOCKS, buf.readVarInt()));
-        List<Block> blocks = new ArrayList<>(count);
+        List<PreviewBlock> blocks = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            blocks.add(new Block(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readInt()));
+            blocks.add(new PreviewBlock(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
         }
         return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ, List.copyOf(blocks));
     }
@@ -94,30 +98,19 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, Lis
         return this.blocks.isEmpty();
     }
 
-    private static String blockName(ListTag palette, int stateIndex) {
+    private static BlockState blockState(ServerLevel level, ListTag palette, int stateIndex) {
         if (stateIndex < 0 || stateIndex >= palette.size()) {
-            return "minecraft:air";
+            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         }
-        return palette.getCompound(stateIndex).getString("Name");
+        return NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), palette.getCompound(stateIndex));
     }
 
-    private static boolean isHiddenBlock(String blockName) {
-        return blockName == null
-            || blockName.isBlank()
-            || "minecraft:air".equals(blockName)
-            || "minecraft:cave_air".equals(blockName)
-            || "minecraft:void_air".equals(blockName)
-            || "minecraft:structure_void".equals(blockName);
+    private static boolean isHiddenBlock(BlockState state) {
+        return state == null
+            || state.isAir()
+            || state.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID);
     }
 
-    private static int colorFor(String blockName) {
-        int hash = blockName == null ? 0 : blockName.hashCode();
-        int r = 90 + Math.floorMod(hash, 120);
-        int g = 90 + Math.floorMod(hash >> 8, 120);
-        int b = 90 + Math.floorMod(hash >> 16, 120);
-        return 0xFF000000 | (r << 16) | (g << 8) | b;
-    }
-
-    public record Block(int x, int y, int z, int color) {
+    public record PreviewBlock(int x, int y, int z, int stateId) {
     }
 }
