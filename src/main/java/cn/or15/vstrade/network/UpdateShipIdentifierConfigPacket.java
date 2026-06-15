@@ -20,8 +20,9 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                                                int scanOffsetX,
                                                int scanOffsetY,
                                                int scanOffsetZ,
-                                               int radius,
-                                               int height) implements CustomPacketPayload {
+                                               int widthX,
+                                               int widthY,
+                                               int widthZ) implements CustomPacketPayload {
     public static final Type<UpdateShipIdentifierConfigPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "update_ship_identifier_config"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateShipIdentifierConfigPacket> STREAM_CODEC =
@@ -41,8 +42,9 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
         buf.writeVarInt(packet.scanOffsetX());
         buf.writeVarInt(packet.scanOffsetY());
         buf.writeVarInt(packet.scanOffsetZ());
-        buf.writeVarInt(packet.radius());
-        buf.writeVarInt(packet.height());
+        buf.writeVarInt(packet.widthX());
+        buf.writeVarInt(packet.widthY());
+        buf.writeVarInt(packet.widthZ());
     }
 
     public static UpdateShipIdentifierConfigPacket decode(FriendlyByteBuf buf) {
@@ -52,6 +54,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
             buf.readUtf(512),
             buf.readUtf(64),
             buf.readUtf(4096),
+            buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
@@ -76,8 +79,9 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                     packet.scanOffsetX(),
                     packet.scanOffsetY(),
                     packet.scanOffsetZ(),
-                    packet.radius(),
-                    packet.height()
+                    packet.widthX(),
+                    packet.widthY(),
+                    packet.widthZ()
                 );
             }
         });

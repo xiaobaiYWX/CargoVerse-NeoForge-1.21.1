@@ -13,11 +13,15 @@ public final class ShipSensorRangePreview {
     }
 
     public static void show(Level level, BlockPos pos, int radius, int height) {
-        show(level, pos, 0, 0, 0, radius, height);
+        show(level, pos, 0, 0, 0, radius, radius, height);
     }
 
     public static void show(Level level, BlockPos pos, int offsetX, int offsetY, int offsetZ, int radius, int height) {
-        activePreview = new ActivePreview(level.dimension(), pos.immutable(), offsetX, offsetY, offsetZ, radius, height);
+        show(level, pos, offsetX, offsetY, offsetZ, radius, radius, height);
+    }
+
+    public static void show(Level level, BlockPos pos, int offsetX, int offsetY, int offsetZ, int widthX, int widthY, int widthZ) {
+        activePreview = new ActivePreview(level.dimension(), pos.immutable(), offsetX, offsetY, offsetZ, widthX, widthY, widthZ);
     }
 
     public static void clear() {
@@ -50,6 +54,6 @@ public final class ShipSensorRangePreview {
         }
     }
 
-    public record ActivePreview(ResourceKey<Level> dimension, BlockPos pos, int offsetX, int offsetY, int offsetZ, int radius, int height) {
+    public record ActivePreview(ResourceKey<Level> dimension, BlockPos pos, int offsetX, int offsetY, int offsetZ, int widthX, int widthY, int widthZ) {
     }
 }

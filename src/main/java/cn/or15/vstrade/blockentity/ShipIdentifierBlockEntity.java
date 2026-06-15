@@ -71,8 +71,9 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
                                int scanOffsetX,
                                int scanOffsetY,
                                int scanOffsetZ,
-                               int radius,
-                               int height) {
+                               int widthX,
+                               int widthY,
+                               int widthZ) {
         setDeliveryPointId(deliveryPointId);
         setBuyTypeMultipliersRaw(buyTypeMultipliersRaw);
         setMarketId(marketId);
@@ -80,8 +81,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         setScanOffsetX(scanOffsetX);
         setScanOffsetY(scanOffsetY);
         setScanOffsetZ(scanOffsetZ);
-        setScanRadius(radius);
-        setScanHeight(height);
+        setScanWidths(widthX, widthY, widthZ);
         markUpdated();
     }
 

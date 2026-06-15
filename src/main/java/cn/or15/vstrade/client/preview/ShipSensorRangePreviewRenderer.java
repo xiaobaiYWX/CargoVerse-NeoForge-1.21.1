@@ -40,11 +40,13 @@ public final class ShipSensorRangePreviewRenderer {
         double centerX = preview.pos().getX() + 0.5D + preview.offsetX();
         double centerZ = preview.pos().getZ() + 0.5D + preview.offsetZ();
         double minY = preview.pos().getY() + preview.offsetY();
-        double maxY = minY + preview.height();
+        double maxY = minY + preview.widthZ();
+        double halfWidthX = preview.widthX() / 2.0D;
+        double halfWidthY = preview.widthY() / 2.0D;
 
         AABB box = new AABB(
-            centerX - preview.radius(), minY, centerZ - preview.radius(),
-            centerX + preview.radius(), maxY, centerZ + preview.radius()
+            centerX - halfWidthX, minY, centerZ - halfWidthY,
+            centerX + halfWidthX, maxY, centerZ + halfWidthY
         ).move(-camera.x, -camera.y, -camera.z);
 
         PoseStack poseStack = event.getPoseStack();

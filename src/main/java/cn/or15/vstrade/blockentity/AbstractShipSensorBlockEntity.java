@@ -29,17 +29,15 @@ import java.util.List;
 import java.util.Map;
 
 public abstract class AbstractShipSensorBlockEntity extends BlockEntity implements MenuProvider {
-    private static final int DEFAULT_SCAN_RADIUS = 64;
-    private static final int DEFAULT_SCAN_HEIGHT = 64;
-    private static final int MIN_SCAN_RADIUS = 1;
-    private static final int MAX_SCAN_RADIUS = 64;
-    private static final int MIN_SCAN_HEIGHT = 1;
-    private static final int MAX_SCAN_HEIGHT = 64;
+    private static final int DEFAULT_SCAN_WIDTH = 64;
+    private static final int MIN_SCAN_WIDTH = 1;
+    private static final int MAX_SCAN_WIDTH = 64;
     private static final int MAX_STORED_CANDIDATES = 3;
     private static final long MIN_RESCAN_COOLDOWN_TICKS = 20L;
 
-    protected int scanRadius = DEFAULT_SCAN_RADIUS;
-    protected int scanHeight = DEFAULT_SCAN_HEIGHT;
+    protected int scanWidthX = DEFAULT_SCAN_WIDTH;
+    protected int scanWidthY = DEFAULT_SCAN_WIDTH;
+    protected int scanWidthZ = DEFAULT_SCAN_WIDTH;
     protected int scanOffsetX = 0;
     protected int scanOffsetY = 0;
     protected int scanOffsetZ = 0;
@@ -63,20 +61,21 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         }
 
         double centerX = this.worldPosition.getX() + 0.5D + this.scanOffsetX;
-        double centerY = this.worldPosition.getY() + 0.5D + this.scanOffsetY;
         double centerZ = this.worldPosition.getZ() + 0.5D + this.scanOffsetZ;
-        double horizontalRadius = this.scanRadius;
+        double halfWidthX = this.scanWidthX / 2.0D;
+        double halfWidthY = this.scanWidthY / 2.0D;
         double minY = this.worldPosition.getY() + this.scanOffsetY;
-        double maxY = minY + this.scanHeight;
+        double maxY = minY + this.scanWidthZ;
+        double centerY = minY + this.scanWidthZ / 2.0D;
 
         CargoBoxSavedData metadataStore = CargoBoxSavedData.get(level);
         List<ScannedShip> ordered = new ArrayList<>();
         if (metadataStore != null) {
             CargoPhysicsAdapter physicsAdapter = CargoPhysicsAdapters.current();
-            double minX = centerX - horizontalRadius;
-            double maxX = centerX + horizontalRadius;
-            double minZ = centerZ - horizontalRadius;
-            double maxZ = centerZ + horizontalRadius;
+            double minX = centerX - halfWidthX;
+            double maxX = centerX + halfWidthX;
+            double minZ = centerZ - halfWidthY;
+            double maxZ = centerZ + halfWidthY;
             for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadataStore.entriesSnapshot()) {
                 CargoPhysicsAdapter.CargoPhysicsState physicsState = physicsAdapter.getState(level, entry.getValue()).orElse(null);
                 ScannedShip scanned = ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), physicsState, centerX, centerY, centerZ);
@@ -108,11 +107,19 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     public void setScanRadius(int newRadius) {
-        this.scanRadius = Math.max(MIN_SCAN_RADIUS, Math.min(MAX_SCAN_RADIUS, newRadius));
+        int width = clampScanWidth(newRadius);
+        this.scanWidthX = width;
+        this.scanWidthY = width;
     }
 
     public void setScanHeight(int newHeight) {
-        this.scanHeight = Math.max(MIN_SCAN_HEIGHT, Math.min(MAX_SCAN_HEIGHT, newHeight));
+        this.scanWidthZ = clampScanWidth(newHeight);
+    }
+
+    public void setScanWidths(int widthX, int widthY, int widthZ) {
+        this.scanWidthX = clampScanWidth(widthX);
+        this.scanWidthY = clampScanWidth(widthY);
+        this.scanWidthZ = clampScanWidth(widthZ);
     }
 
     public int getScanOffsetX() {
@@ -197,8 +204,11 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         tag.putString("SensorId", this.sensorId);
         tag.putString("BuyTypeMultipliersRaw", this.buyTypeMultipliersRaw);
         tag.putString("MarketId", this.marketId);
-        tag.putInt("ScanRadius", this.scanRadius);
-        tag.putInt("ScanHeight", this.scanHeight);
+        tag.putInt("ScanWidthX", this.scanWidthX);
+        tag.putInt("ScanWidthY", this.scanWidthY);
+        tag.putInt("ScanWidthZ", this.scanWidthZ);
+        tag.putInt("ScanRadius", Math.max(this.scanWidthX, this.scanWidthY));
+        tag.putInt("ScanHeight", this.scanWidthZ);
         tag.putInt("ScanOffsetX", this.scanOffsetX);
         tag.putInt("ScanOffsetY", this.scanOffsetY);
         tag.putInt("ScanOffsetZ", this.scanOffsetZ);
@@ -220,8 +230,11 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.sensorId = tag.getString("SensorId");
         this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("BuyTypeMultipliersRaw"), 512);
         this.marketId = tag.getString("MarketId");
-        this.scanRadius = tag.contains("ScanRadius", Tag.TAG_INT) ? tag.getInt("ScanRadius") : DEFAULT_SCAN_RADIUS;
-        this.scanHeight = tag.contains("ScanHeight", Tag.TAG_INT) ? tag.getInt("ScanHeight") : DEFAULT_SCAN_HEIGHT;
+        int legacyRadius = tag.contains("ScanRadius", Tag.TAG_INT) ? tag.getInt("ScanRadius") : DEFAULT_SCAN_WIDTH;
+        int legacyHeight = tag.contains("ScanHeight", Tag.TAG_INT) ? tag.getInt("ScanHeight") : DEFAULT_SCAN_WIDTH;
+        this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : legacyRadius);
+        this.scanWidthY = clampScanWidth(tag.contains("ScanWidthY", Tag.TAG_INT) ? tag.getInt("ScanWidthY") : legacyRadius);
+        this.scanWidthZ = clampScanWidth(tag.contains("ScanWidthZ", Tag.TAG_INT) ? tag.getInt("ScanWidthZ") : legacyHeight);
         this.scanOffsetX = clampOffset(tag.contains("ScanOffsetX", Tag.TAG_INT) ? tag.getInt("ScanOffsetX") : 0);
         this.scanOffsetY = clampOffset(tag.contains("ScanOffsetY", Tag.TAG_INT) ? tag.getInt("ScanOffsetY") : 0);
         this.scanOffsetZ = clampOffset(tag.contains("ScanOffsetZ", Tag.TAG_INT) ? tag.getInt("ScanOffsetZ") : 0);
@@ -251,11 +264,23 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     public int getScanRadius() {
-        return this.scanRadius;
+        return Math.max(this.scanWidthX, this.scanWidthY);
     }
 
     public int getScanHeight() {
-        return this.scanHeight;
+        return this.scanWidthZ;
+    }
+
+    public int getScanWidthX() {
+        return this.scanWidthX;
+    }
+
+    public int getScanWidthY() {
+        return this.scanWidthY;
+    }
+
+    public int getScanWidthZ() {
+        return this.scanWidthZ;
     }
 
     public String getSensorId() {
@@ -364,6 +389,10 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
 
     private static int clampOffset(int value) {
         return Math.max(-64, Math.min(64, value));
+    }
+
+    private static int clampScanWidth(int value) {
+        return Math.max(MIN_SCAN_WIDTH, Math.min(MAX_SCAN_WIDTH, value));
     }
 
     private static boolean isInside(ScannedShip scanned, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {

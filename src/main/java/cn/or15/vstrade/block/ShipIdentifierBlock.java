@@ -92,8 +92,9 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             sensor.getScanOffsetX(),
             sensor.getScanOffsetY(),
             sensor.getScanOffsetZ(),
-            sensor.getScanRadius(),
-            sensor.getScanHeight(),
+            sensor.getScanWidthX(),
+            sensor.getScanWidthY(),
+            sensor.getScanWidthZ(),
             TradeBuybackHelper.buildPreviewEntries(serverPlayer, sensor)
         ));
     }

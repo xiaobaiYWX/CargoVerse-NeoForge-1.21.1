@@ -23,8 +23,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final int scanOffsetX;
     private final int scanOffsetY;
     private final int scanOffsetZ;
-    private final int radius;
-    private final int height;
+    private final int widthX;
+    private final int widthY;
+    private final int widthZ;
     private final List<BuybackPreviewEntry> previewEntries;
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
@@ -41,12 +42,13 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
+            buf.readVarInt(),
             readEntries(buf)
         );
     }
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", "", 0, 0, 0, 64, 64, List.of());
+        this(containerId, inventory, blockPos, "", "", "", "", 0, 0, 0, 64, 64, 64, List.of());
     }
 
     public ShipIdentifierMenu(int containerId,
@@ -59,8 +61,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               int scanOffsetX,
                               int scanOffsetY,
                               int scanOffsetZ,
-                              int radius,
-                              int height,
+                              int widthX,
+                              int widthY,
+                              int widthZ,
                               List<BuybackPreviewEntry> previewEntries) {
         super(ModMenus.SHIP_IDENTIFIER_MENU.get(), containerId);
         this.blockPos = blockPos;
@@ -71,8 +74,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         this.scanOffsetX = Mth.clamp(scanOffsetX, -64, 64);
         this.scanOffsetY = Mth.clamp(scanOffsetY, -64, 64);
         this.scanOffsetZ = Mth.clamp(scanOffsetZ, -64, 64);
-        this.radius = Mth.clamp(radius, 1, 64);
-        this.height = Mth.clamp(height, 1, 64);
+        this.widthX = Mth.clamp(widthX, 1, 64);
+        this.widthY = Mth.clamp(widthY, 1, 64);
+        this.widthZ = Mth.clamp(widthZ, 1, 64);
         this.previewEntries = previewEntries == null ? List.of() : List.copyOf(previewEntries);
     }
 
@@ -97,7 +101,19 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     }
 
     public int getRadius() {
-        return this.radius;
+        return Math.max(this.widthX, this.widthY);
+    }
+
+    public int getWidthX() {
+        return this.widthX;
+    }
+
+    public int getWidthY() {
+        return this.widthY;
+    }
+
+    public int getWidthZ() {
+        return this.widthZ;
     }
 
     public int getScanOffsetX() {
@@ -113,7 +129,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     }
 
     public int getHeight() {
-        return this.height;
+        return this.widthZ;
     }
 
     public List<BuybackPreviewEntry> getPreviewEntries() {
@@ -139,8 +155,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      int scanOffsetX,
                                      int scanOffsetY,
                                      int scanOffsetZ,
-                                     int radius,
-                                     int height,
+                                     int widthX,
+                                     int widthY,
+                                     int widthZ,
                                      List<BuybackPreviewEntry> previewEntries) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(deliveryPointId == null ? "" : deliveryPointId, 64);
@@ -150,8 +167,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         buf.writeVarInt(Mth.clamp(scanOffsetX, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetY, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetZ, -64, 64));
-        buf.writeVarInt(Mth.clamp(radius, 1, 64));
-        buf.writeVarInt(Mth.clamp(height, 1, 64));
+        buf.writeVarInt(Mth.clamp(widthX, 1, 64));
+        buf.writeVarInt(Mth.clamp(widthY, 1, 64));
+        buf.writeVarInt(Mth.clamp(widthZ, 1, 64));
         writeEntries(buf, previewEntries);
     }
 
