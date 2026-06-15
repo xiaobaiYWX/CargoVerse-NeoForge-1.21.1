@@ -1,6 +1,7 @@
 package cn.or15.vstrade.client.screen;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
+import cn.or15.vstrade.cargo.CargoAffixDefinition;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
@@ -37,7 +38,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private static final int RIGHT_COL_X = 536;
     private static final int RIGHT_COL_W = 64;
-    private static final int MODE_BUTTON_Y = 8;
     private static final int ADD_BUTTON_Y = 255;
     private static final int DISPLAY_LABEL_Y = 303;
     private static final int DISPLAY_BOX_Y = 317;
@@ -47,13 +47,24 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int REMOVE_BUTTON_Y = 255;
     private static final int CLEAR_BUTTON_Y = 212;
     private static final int APPLY_BUTTON_Y = 268;
-    private static final int BUY_BUTTON_Y = 160;
-
-    private static final int USE_LIST_X = 222;
-    private static final int USE_LIST_Y = 36;
-    private static final int USE_LIST_W = 176;
-    private static final int USE_ROW_H = 28;
-    private static final int USE_ROWS_VISIBLE = 5;
+    private static final int USE_DETAIL_X = 18;
+    private static final int USE_DETAIL_Y = 35;
+    private static final int USE_DETAIL_W = 146;
+    private static final int USE_DETAIL_H = 233;
+    private static final int USE_MODEL_X = 171;
+    private static final int USE_MODEL_Y = 35;
+    private static final int USE_MODEL_W = 278;
+    private static final int USE_MODEL_H = 280;
+    private static final int USE_LIST_X = 456;
+    private static final int USE_LIST_Y = 35;
+    private static final int USE_LIST_W = 146;
+    private static final int USE_LIST_H = 281;
+    private static final int USE_ROW_H = 32;
+    private static final int USE_ROWS_VISIBLE = 8;
+    private static final int USE_BUY_BUTTON_X = 18;
+    private static final int USE_BUY_BUTTON_Y = 272;
+    private static final int USE_CONFIG_BUTTON_X = 93;
+    private static final int USE_CONFIG_BUTTON_Y = 295;
 
     private static final int MODEL_X = 18;
     private static final int MODEL_Y = 30;
@@ -154,9 +165,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.priceMultiplierBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,4}(\\.\\d{0,4})?"));
 
         this.modeButton = this.addRenderableWidget(Button.builder(tr("button.config"), button -> toggleMode())
-            .pos(left + 375, top + 28).size(RIGHT_COL_W, 20).build());
+            .pos(left + USE_CONFIG_BUTTON_X, top + USE_CONFIG_BUTTON_Y).size(72, 20).build());
         this.buyButton = this.addRenderableWidget(Button.builder(tr("button.buy"), button -> purchaseSelectedTask())
-            .pos(left + 375, top + BUY_BUTTON_Y).size(RIGHT_COL_W, 20).build());
+            .pos(left + USE_BUY_BUTTON_X, top + USE_BUY_BUTTON_Y).size(148, 20).build());
         this.applyButton = this.addRenderableWidget(Button.builder(tr("button.apply"), button -> applySettings())
             .pos(left + RIGHT_COL_X, top + APPLY_BUTTON_Y).size(RIGHT_COL_W, 20).build());
         this.addButton = this.addRenderableWidget(Button.builder(tr("button.add_cargo"), button -> addTasks())
@@ -455,7 +466,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         } else if (this.displayedTasks.size() > USE_ROWS_VISIBLE) {
             int relX = (int) mouseX - this.leftPos - USE_LIST_X;
             int relY = (int) mouseY - this.topPos - USE_LIST_Y;
-            if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_ROW_H * USE_ROWS_VISIBLE) {
+            if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_LIST_H) {
                 int maxOffset = Math.max(0, this.displayedTasks.size() - USE_ROWS_VISIBLE);
                 if (scrollY > 0) {
                     this.scrollOffset = Math.max(0, this.scrollOffset - 1);
@@ -498,7 +509,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         } else {
             int relX = (int) mouseX - this.leftPos - USE_LIST_X;
             int relY = (int) mouseY - this.topPos - USE_LIST_Y;
-            if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_ROW_H * USE_ROWS_VISIBLE) {
+            if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_LIST_H) {
                 int row = relY / USE_ROW_H;
                 int index = this.scrollOffset + row;
                 if (index >= 0 && index < this.displayedTasks.size()) {
@@ -535,8 +546,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             graphics.fill(this.leftPos + EDIT_LIST_X, this.topPos + EDIT_LIST_Y, this.leftPos + EDIT_LIST_X + EDIT_LIST_W, this.topPos + EDIT_LIST_Y + EDIT_LIST_H, 0xFFF6F6F6);
             graphics.fill(this.leftPos + PRICE_LIST_X, this.topPos + PRICE_LIST_Y, this.leftPos + PRICE_LIST_X + PRICE_LIST_W, this.topPos + PRICE_LIST_Y + PRICE_LIST_H, 0xFFF6F6F6);
         } else {
-            UiSkin.drawPanel(graphics, PANEL_TEXTURE, this.leftPos + 167, this.topPos + 20, 286, 300);
-            UiSkin.drawInset(graphics, INSET_TEXTURE, this.leftPos + 175, this.topPos + 48, 188, 264);
+            graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
+            graphics.fill(this.leftPos + USE_DETAIL_X, this.topPos + USE_DETAIL_Y, this.leftPos + USE_DETAIL_X + USE_DETAIL_W, this.topPos + USE_DETAIL_Y + USE_DETAIL_H, 0xFFF6F6F6);
+            graphics.fill(this.leftPos + USE_MODEL_X, this.topPos + USE_MODEL_Y, this.leftPos + USE_MODEL_X + USE_MODEL_W, this.topPos + USE_MODEL_Y + USE_MODEL_H, 0xFFF6F6F6);
+            graphics.fill(this.leftPos + USE_LIST_X, this.topPos + USE_LIST_Y, this.leftPos + USE_LIST_X + USE_LIST_W, this.topPos + USE_LIST_Y + USE_LIST_H, 0xFFF6F6F6);
         }
     }
 
@@ -568,10 +581,12 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             drawTaskPool(graphics);
             drawPriceMultiplierList(graphics);
         } else {
-            graphics.drawString(this.font, this.title, 177, 26, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.available_cargo"), USE_LIST_X, 20, 0xC8D6F0, false);
+            graphics.drawString(this.font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
+            drawUseCargoDetails(graphics);
+            drawUseCargoModel(graphics);
             drawUseTaskList(graphics);
-            drawBuyFooter(graphics);
         }
     }
 
@@ -671,8 +686,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             int x = USE_LIST_X;
             int y = USE_LIST_Y + i * USE_ROW_H;
             boolean selected = index == this.selectedIndex;
-            int bg = selected ? 0xFF355A8A : 0xFF202020;
-            graphics.fill(x, y, x + USE_LIST_W, y + USE_ROW_H - 2, bg);
+            if (selected) {
+                graphics.fill(x, y, x + USE_LIST_W, y + USE_ROW_H - 2, 0xFF355A8A);
+            }
 
             if (index >= this.displayedTasks.size()) {
                 continue;
@@ -682,20 +698,81 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             if (!entry.icon().isEmpty()) {
                 entry.icon().draw(graphics, x + 2, y + 2, 16, 16);
             }
-            graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 24, y + 4, 0xFFFFFF, false);
+            int primary = selected ? 0xFFFFFF : 0x202020;
+            int secondary = selected ? 0xE6D38B : 0x5A4A13;
+            graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 24, y + 4, primary, false);
             if (!entry.subtitle().isBlank()) {
-                graphics.drawString(this.font, trim(entry.subtitle(), USE_LIST_W - 28), x + 24, y + 15, 0xA9B7C6, false);
+                graphics.drawString(this.font, trim(entry.subtitle(), USE_LIST_W - 28), x + 24, y + 16, secondary, false);
             }
         }
     }
 
-    private void drawBuyFooter(GuiGraphics graphics) {
-        CargoSpawnerBlockEntity spawner = getSpawner();
-        if (spawner != null) {
-            graphics.drawString(this.font, trim(text("footer.position", spawner.pointKey()), 176), USE_LIST_X, 178, 0xC8D6F0, false);
-            graphics.drawString(this.font, trim(text("footer.sell_type_multipliers", safeString(spawner.getSellTypeMultipliersRaw())), 176), USE_LIST_X, 190, 0xA9B7C6, false);
-            graphics.drawString(this.font, trim(text("footer.last_result", safeString(spawner.getLastResult())), 176), USE_LIST_X, 202, 0xE3D58C, false);
+    private void drawUseCargoModel(GuiGraphics graphics) {
+        TaskListEntry selected = selectedDisplayedTask();
+        if (selected == null) {
+            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_MODEL_X + 12, USE_MODEL_Y + 132, 0x444444, false);
+            return;
         }
+
+        if (!selected.icon().isEmpty()) {
+            selected.icon().draw(graphics, USE_MODEL_X + USE_MODEL_W / 2 - 32, USE_MODEL_Y + 86, 64, 64);
+        }
+        graphics.drawString(this.font, trim(selected.title(), USE_MODEL_W - 24), USE_MODEL_X + 12, USE_MODEL_Y + 166, 0x202020, false);
+        int y = USE_MODEL_Y + 180;
+        for (String line : splitSubtitle(selected.subtitle())) {
+            graphics.drawString(this.font, trim(line, USE_MODEL_W - 24), USE_MODEL_X + 12, y, 0x5A4A13, false);
+            y += 12;
+        }
+    }
+
+    private void drawUseCargoDetails(GuiGraphics graphics) {
+        int y = USE_DETAIL_Y + 8;
+        TaskListEntry selected = selectedDisplayedTask();
+        if (selected == null) {
+            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_DETAIL_X + 6, y, 0x444444, false);
+            drawTerminalDetails(graphics, y + 20);
+            return;
+        }
+
+        CargoDefinition definition = cargoDefinitionFor(selected.taskId());
+        List<String> lines = new ArrayList<>();
+        lines.add(text("detail.name", definition == null ? selected.title() : definition.displayName()));
+        lines.add(text("detail.cargo_type", definition == null || safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()));
+        lines.add(text("detail.max_owned", definition == null ? "-" : definition.maxOwned()));
+        lines.add(text("detail.max_integrity", definition == null ? "-" : definition.maxIntegrity()));
+        appendWrappedLines(lines, text("detail.affixes", affixDisplayText(definition)), USE_DETAIL_W - 12);
+        lines.add("");
+        lines.add(text("detail.current_sell_price", currentSaleText(selected.subtitle())));
+        lines.add(text("detail.yesterday", yesterdayText(selected.subtitle())));
+        lines.add("");
+        addTerminalDetailLines(lines);
+        for (String line : lines) {
+            if (!line.isBlank()) {
+                graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0x202020, false);
+            }
+            y += 12;
+            if (y > USE_DETAIL_Y + USE_DETAIL_H - 12) {
+                break;
+            }
+        }
+    }
+
+    private void drawTerminalDetails(GuiGraphics graphics, int startY) {
+        int y = startY;
+        List<String> lines = new ArrayList<>();
+        addTerminalDetailLines(lines);
+        for (String line : lines) {
+            graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0x202020, false);
+            y += 12;
+        }
+    }
+
+    private void addTerminalDetailLines(List<String> lines) {
+        CargoSpawnerBlockEntity spawner = getSpawner();
+        String marketId = initialMarketId();
+        String sellPreference = spawner == null ? "" : safeString(spawner.getSellTypeMultipliersRaw());
+        lines.add(text("detail.market_id", marketId.isBlank() ? "-" : marketId));
+        lines.add(text("detail.sell_preference", sellPreference.isBlank() ? "-" : sellPreference));
     }
 
     private void updateModeVisibility() {
@@ -763,6 +840,80 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             return null;
         }
         return this.taskPoolEntries.get(this.selectedTaskPoolIndex);
+    }
+
+    private TaskListEntry selectedDisplayedTask() {
+        if (this.selectedIndex < 0 || this.selectedIndex >= this.displayedTasks.size()) {
+            return null;
+        }
+        return this.displayedTasks.get(this.selectedIndex);
+    }
+
+    private List<String> splitSubtitle(String subtitle) {
+        String value = safeString(subtitle);
+        if (value.isBlank()) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (String part : value.split("\\s{2,}")) {
+            String line = part.trim();
+            if (!line.isBlank()) {
+                out.add(line);
+            }
+        }
+        return out.isEmpty() ? List.of(value) : out;
+    }
+
+    private void appendWrappedLines(List<String> lines, String text, int width) {
+        String remaining = safeString(text);
+        if (remaining.isBlank()) {
+            lines.add("");
+            return;
+        }
+        while (!remaining.isBlank()) {
+            String part = this.font.plainSubstrByWidth(remaining, width);
+            if (part.isBlank()) {
+                break;
+            }
+            lines.add(part);
+            remaining = remaining.substring(part.length()).trim();
+        }
+    }
+
+    private String currentSaleText(String subtitle) {
+        String value = safeString(subtitle);
+        String marker = "当前售价:";
+        int start = value.indexOf(marker);
+        if (start < 0) {
+            return value.isBlank() ? "-" : value;
+        }
+        start += marker.length();
+        int end = value.indexOf("较昨日", start);
+        return value.substring(start, end < 0 ? value.length() : end).trim();
+    }
+
+    private String yesterdayText(String subtitle) {
+        String value = safeString(subtitle);
+        String marker = "较昨日";
+        int start = value.indexOf(marker);
+        if (start < 0) {
+            return "-";
+        }
+        start += marker.length();
+        int end = value.indexOf("完整度", start);
+        return value.substring(start, end < 0 ? value.length() : end).trim();
+    }
+
+    private String affixDisplayText(CargoDefinition definition) {
+        if (definition == null || definition.affixes().isEmpty()) {
+            return text("detail.none");
+        }
+        List<String> names = new ArrayList<>();
+        for (String affixId : definition.affixes()) {
+            CargoAffixDefinition affix = definition.inlineAffix(affixId);
+            names.add(affix == null ? affixId : Component.translatable(affix.name()).getString());
+        }
+        return String.join(text("detail.affix_separator"), names);
     }
 
     private CargoDefinition cargoDefinitionFor(long taskId) {

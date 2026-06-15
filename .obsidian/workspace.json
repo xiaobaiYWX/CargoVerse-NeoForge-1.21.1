@@ -185,16 +185,16 @@
   },
   "active": "6b1706bba3fb2254",
   "lastOpenFiles": [
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId4",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$TaskListEntry.class.uniqueId3",
+    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId2",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$PriceMultiplierEntry.class.uniqueId1",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen.class.uniqueId0",
     "build/classes/java/main/cn/or15/vstrade/client/VsBridgeClient.class",
     "build/classes/java/main/cn/or15/vstrade/client/screen/ShipIdentifierScreen.class",
     "build/classes/java/main/cn/or15/vstrade/client/screen/ShipIdentifierScreen$PriceMultiplierEntry.class",
     "build/classes/java/main/cn/or15/vstrade/client/screen/ShipIdentifierScreen$TaskListEntry.class",
     "build/classes/java/main/cn/or15/vstrade/client/screen/ShipIdentifierScreen$PreviewEntry.class",
-    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId4",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$TaskListEntry.class.uniqueId3",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$PriceMultiplierEntry.class.uniqueId2",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen$PreviewEntry.class.uniqueId1",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierScreen.class.uniqueId0",
-    "build/classes/java/main/cn/or15/vstrade/trade/TradeBuybackHelper$ConfiguredCargoFilters.class"
+    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId4"
   ]
 }
