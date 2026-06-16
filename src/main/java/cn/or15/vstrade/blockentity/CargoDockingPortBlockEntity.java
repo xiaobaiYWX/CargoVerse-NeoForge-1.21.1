@@ -5,10 +5,13 @@ import cn.or15.vstrade.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
 import dev.ryanhcode.sable.api.physics.constraint.fixed.FixedConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.fixed.FixedConstraintHandle;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.content.blocks.redstone_magnet.MagnetBehaviour;
@@ -22,6 +25,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -31,16 +35,23 @@ import org.joml.Vector3d;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-public class CargoDockingPortBlockEntity extends SmartBlockEntity implements SimMagnet {
+public class CargoDockingPortBlockEntity extends SmartBlockEntity implements SimMagnet, BlockEntitySubLevelActor {
     public static final MagnetMap<CargoDockingPortBlockEntity> MAGNET_CONTROLLER = new MagnetMap<>();
 
-    private static final double LOCK_DISTANCE = 1.15D;
-    private static final double FACING_DOT_TOLERANCE = -0.75D;
+    private static final double LOCK_DISTANCE = 0.18D;
+    private static final double MAGNET_PAIR_DISTANCE = 8.0D;
+    private static final double FACING_DOT_TOLERANCE = -0.96D;
     private static final double MAGNETIC_STRENGTH = 8.0D;
     private static final Map<Level, Long> LAST_MAGNET_TICK = new WeakHashMap<>();
+    private static final Map<Level, Long> LAST_MAGNET_SERVER_FORCE_TICK = new WeakHashMap<>();
+    private static final Map<Level, PhysicsTickStamp> LAST_MAGNET_PHYSICS_TICK = new WeakHashMap<>();
+    private static final Map<Level, Set<BlockPos>> KNOWN_PORTS = new WeakHashMap<>();
 
     public boolean powered;
     private BlockPos otherPortPos;
@@ -67,7 +78,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
             return;
         }
 
-        this.powered = this.getBlockState().getValue(CargoDockingPortBlock.POWERED);
+        this.updateSignal();
+        registerPort(serverLevel, this.worldPosition);
         tickMagnetPairsOnce(serverLevel);
 
         if (!this.powered && !this.hasPoweredDockPeer()) {
@@ -84,13 +96,33 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
         if (this.powered) {
             this.searchForPairs();
+            if (!this.hasOtherPort()) {
+                this.searchRegisteredPorts(serverLevel);
+            }
+            tickMagnetForcesOnce(serverLevel, 1.0D / 20.0D);
         }
     }
 
     @Override
     public void remove() {
         this.unDock();
+        unregisterPort(this.level, this.worldPosition);
         super.remove();
+    }
+
+    @Override
+    public void sable$physicsTick(ServerSubLevel subLevel, RigidBodyHandle rigidBodyHandle, double delta) {
+        Level level = subLevel.getLevel();
+        SubLevelPhysicsSystem physicsSystem = SubLevelPhysicsSystem.get(level);
+        double partialTick = physicsSystem == null ? Double.NaN : physicsSystem.getPartialPhysicsTick();
+        PhysicsTickStamp stamp = new PhysicsTickStamp(level.getGameTime(), partialTick);
+        PhysicsTickStamp lastStamp = LAST_MAGNET_PHYSICS_TICK.get(level);
+        if (stamp.equals(lastStamp)) {
+            return;
+        }
+
+        LAST_MAGNET_PHYSICS_TICK.put(level, stamp);
+        MAGNET_CONTROLLER.physicsTick(delta, level);
     }
 
     @Override
@@ -137,10 +169,12 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         if (other == this || this.level == null || other.level != this.level) {
             return false;
         }
-        if (!this.powered || !other.powered || this.hasOtherPort() || other.hasOtherPort()) {
+        if (!this.isPoweredByState() || !other.isPoweredByState() || this.hasOtherPort() || other.hasOtherPort()) {
             return false;
         }
-        if (this.getLatestSubLevel() == other.getLatestSubLevel()) {
+        SubLevel selfSubLevel = this.getLatestSubLevel();
+        SubLevel otherSubLevel = other.getLatestSubLevel();
+        if (selfSubLevel == null || otherSubLevel == null || selfSubLevel == otherSubLevel) {
             return false;
         }
         return this.getFacing().getOpposite() == other.getFacing();
@@ -171,6 +205,13 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
         this.notifyUpdate();
         other.notifyUpdate();
+    }
+
+    public boolean canLockWith(CargoDockingPortBlockEntity other) {
+        if (!this.canPairWith(other) || !(this.level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        return globalDirectionsOpposed(serverLevel, this, other) && globalTipsCloseEnough(serverLevel, this, other);
     }
 
     public void unDock() {
@@ -212,6 +253,39 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
                 continue;
             }
             if (this.canPairWith(other)) {
+                if (this.canLockWith(other)) {
+                    this.setDock(other);
+                    return;
+                }
+                MAGNET_CONTROLLER.tryAddPair(this.level, this.worldPosition, candidatePos, CargoDockingPortPair::new);
+            }
+        }
+    }
+
+    private void searchRegisteredPorts(ServerLevel serverLevel) {
+        Set<BlockPos> ports = KNOWN_PORTS.computeIfAbsent(serverLevel, ignored -> new HashSet<>());
+        Iterator<BlockPos> iterator = ports.iterator();
+        while (iterator.hasNext()) {
+            BlockPos candidatePos = iterator.next();
+            if (candidatePos.equals(this.worldPosition)) {
+                continue;
+            }
+
+            BlockEntity blockEntity = serverLevel.getBlockEntity(candidatePos);
+            if (!(blockEntity instanceof CargoDockingPortBlockEntity other)) {
+                iterator.remove();
+                continue;
+            }
+
+            other.powered = other.isPoweredByState();
+            if (!this.canPairWith(other)) {
+                continue;
+            }
+            if (globalDirectionsOpposed(serverLevel, this, other) && globalTipsCloseEnough(serverLevel, this, other)) {
+                this.setDock(other);
+                return;
+            }
+            if (globalTipsWithin(serverLevel, this, other, MAGNET_PAIR_DISTANCE)) {
                 MAGNET_CONTROLLER.tryAddPair(this.level, this.worldPosition, candidatePos, CargoDockingPortPair::new);
             }
         }
@@ -254,7 +328,17 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
     private boolean hasPoweredDockPeer() {
         CargoDockingPortBlockEntity other = this.getOtherPort();
-        return other != null && other.powered;
+        return other != null && other.isPoweredByState();
+    }
+
+    private void updateSignal() {
+        boolean poweredBySignal = this.level != null && this.level.hasNeighborSignal(this.worldPosition);
+        BlockState state = this.getBlockState();
+        boolean poweredByState = state.getValue(CargoDockingPortBlock.POWERED);
+        this.powered = poweredBySignal || poweredByState;
+        if (poweredBySignal && !poweredByState && this.level != null && !this.level.isClientSide) {
+            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingPortBlock.POWERED, true), Block.UPDATE_CLIENTS);
+        }
     }
 
     private static void tickMagnetPairsOnce(ServerLevel level) {
@@ -267,6 +351,16 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         MAGNET_CONTROLLER.tick(level);
     }
 
+    private static void tickMagnetForcesOnce(ServerLevel level, double delta) {
+        long gameTime = level.getGameTime();
+        Long lastTick = LAST_MAGNET_SERVER_FORCE_TICK.get(level);
+        if (lastTick != null && lastTick == gameTime) {
+            return;
+        }
+        LAST_MAGNET_SERVER_FORCE_TICK.put(level, gameTime);
+        MAGNET_CONTROLLER.physicsTick(delta, level);
+    }
+
     public static boolean tipsCloseEnough(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
         Vector3d relativeTip = CargoDockingPortPair.relativeTipPosition(first, second, new Vector3d());
         return relativeTip.length() <= LOCK_DISTANCE;
@@ -276,6 +370,52 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         Vector3d firstDirection = worldDirection(first);
         Vector3d secondDirection = worldDirection(second);
         return firstDirection.dot(secondDirection) <= FACING_DOT_TOLERANCE;
+    }
+
+    private boolean isPoweredByState() {
+        return this.getBlockState().getValue(CargoDockingPortBlock.POWERED);
+    }
+
+    private static void registerPort(Level level, BlockPos pos) {
+        if (level != null && pos != null) {
+            KNOWN_PORTS.computeIfAbsent(level, ignored -> new HashSet<>()).add(pos.immutable());
+        }
+    }
+
+    private static void unregisterPort(Level level, BlockPos pos) {
+        if (level == null || pos == null) {
+            return;
+        }
+        Set<BlockPos> ports = KNOWN_PORTS.get(level);
+        if (ports != null) {
+            ports.remove(pos);
+        }
+    }
+
+    private static boolean globalTipsCloseEnough(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
+        return globalTipsWithin(level, first, second, LOCK_DISTANCE);
+    }
+
+    private static boolean globalTipsWithin(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second, double distance) {
+        Vec3 firstTip = Sable.HELPER.projectOutOfSubLevel(level, first.getTipPosition());
+        Vec3 secondTip = Sable.HELPER.projectOutOfSubLevel(level, second.getTipPosition());
+        return firstTip.distanceTo(secondTip) <= distance;
+    }
+
+    private static boolean globalDirectionsOpposed(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
+        Vector3d firstDirection = globalDirection(level, first);
+        Vector3d secondDirection = globalDirection(level, second);
+        return firstDirection.dot(secondDirection) <= FACING_DOT_TOLERANCE;
+    }
+
+    private static Vector3d globalDirection(ServerLevel level, CargoDockingPortBlockEntity port) {
+        Vec3 center = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(port.worldPosition));
+        Vec3 tip = Sable.HELPER.projectOutOfSubLevel(level, port.getTipPosition());
+        Vec3 direction = tip.subtract(center);
+        if (direction.lengthSqr() < 1.0E-6D) {
+            direction = Vec3.atLowerCornerOf(port.getFacing().getNormal());
+        }
+        return new Vector3d(direction.x, direction.y, direction.z).normalize();
     }
 
     private static Vector3d worldDirection(CargoDockingPortBlockEntity port) {
@@ -320,5 +460,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
     @Override
     public boolean magnetActive() {
         return this.powered && !this.hasOtherPort();
+    }
+
+    private record PhysicsTickStamp(long gameTime, double partialTick) {
     }
 }
