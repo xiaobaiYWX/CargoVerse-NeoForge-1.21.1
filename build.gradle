@@ -132,14 +132,40 @@ dependencies {
 
     compileOnly "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
     compileOnly files(
+            "D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/create-1.21.1-6.0.10.jar",
+            "build/extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar",
+            "build/extracted-create/flywheel-neoforge-1.21.1-1.0.6.jar",
+            "build/extracted-create/Registrate-MC1.21-1.3.0+67.jar",
             "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.2.1.jar",
+            "D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/sable-neoforge-1.21.1-1.2.2.jar",
+            "build/extracted-sable/sable-companion-common-1.21.1-1.6.0.jar",
             "build/extracted-sable/veil-neoforge-1.21.1-4.0.0.jar"
     )
 
     compileOnly ftbRuntimeJars
     localRuntime ftbRuntimeJars
+}
+
+tasks.register("extractCreateJarJar") {
+    def outputDir = layout.buildDirectory.dir("extracted-create")
+    outputs.dir(outputDir)
+
+    doLast {
+        def targetDir = outputDir.get().asFile
+        targetDir.mkdirs()
+        def bundled = file("D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/create-1.21.1-6.0.10.jar")
+        if (!bundled.exists()) {
+            throw new GradleException("Unable to find Create jar: ${bundled}")
+        }
+        zipTree(bundled).matching { include "META-INF/jarjar/*.jar" }.files.each { nested ->
+            copy {
+                from nested
+                into targetDir
+            }
+        }
+    }
 }
 
 tasks.register("extractCreateAeronauticsJarJar") {
@@ -163,6 +189,7 @@ tasks.register("extractCreateAeronauticsJarJar") {
 }
 
 tasks.named("compileJava").configure {
+    dependsOn tasks.named("extractCreateJarJar")
     dependsOn tasks.named("extractCreateAeronauticsJarJar")
 }
 

@@ -30,7 +30,7 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
-    private static final VoxelShape SHAPE = Shapes.box(0.1875D, 0.1875D, 0.1875D, 0.8125D, 0.8125D, 0.8125D);
+    private static final VoxelShape SHAPE = Shapes.block();
 
     public CargoDockingPortBlock() {
         super(Properties.of()

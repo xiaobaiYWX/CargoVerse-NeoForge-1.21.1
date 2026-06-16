@@ -1,8 +1,20 @@
 package cn.or15.vstrade.blockentity;
 
-import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.block.CargoDockingPortBlock;
 import cn.or15.vstrade.registry.ModBlockEntities;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
+import dev.ryanhcode.sable.api.physics.constraint.fixed.FixedConstraintConfiguration;
+import dev.ryanhcode.sable.api.physics.constraint.fixed.FixedConstraintHandle;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.simulated_team.simulated.content.blocks.redstone_magnet.MagnetBehaviour;
+import dev.simulated_team.simulated.content.blocks.redstone_magnet.MagnetMap;
+import dev.simulated_team.simulated.content.blocks.redstone_magnet.SimMagnet;
+import dev.simulated_team.simulated.util.SimMovementContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -10,223 +22,303 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaterniond;
+import org.joml.Quaternionfc;
 import org.joml.Vector3d;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
-public class CargoDockingPortBlockEntity extends BlockEntity {
-    private static final int SEARCH_RANGE = 8;
+public class CargoDockingPortBlockEntity extends SmartBlockEntity implements SimMagnet {
+    public static final MagnetMap<CargoDockingPortBlockEntity> MAGNET_CONTROLLER = new MagnetMap<>();
 
+    private static final double LOCK_DISTANCE = 1.15D;
+    private static final double FACING_DOT_TOLERANCE = -0.75D;
+    private static final double MAGNETIC_STRENGTH = 8.0D;
+    private static final Map<Level, Long> LAST_MAGNET_TICK = new WeakHashMap<>();
+
+    public boolean powered;
     private BlockPos otherPortPos;
-    private Object constraintHandle;
+    private UUID otherPortSubLevelId;
+    private FixedConstraintHandle constraintHandle;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CargoDockingPortBlockEntity port) {
-        if (!(level instanceof ServerLevel serverLevel)) {
+        port.tick();
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        behaviours.add(new MagnetBehaviour(this, MAGNET_CONTROLLER));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(this.level instanceof ServerLevel serverLevel)) {
             return;
         }
 
-        if (!state.getValue(CargoDockingPortBlock.POWERED) && !port.hasPoweredDockPeer(serverLevel)) {
-            port.unDock();
+        this.powered = this.getBlockState().getValue(CargoDockingPortBlock.POWERED);
+        tickMagnetPairsOnce(serverLevel);
+
+        if (!this.powered && !this.hasPoweredDockPeer()) {
+            this.unDock();
             return;
         }
 
-        if (port.isDocked()) {
-            if (!port.isValidDockTarget(serverLevel, state)) {
-                port.unDock();
+        if (this.hasOtherPort()) {
+            if (!this.isDockStillValid()) {
+                this.unDock();
             }
             return;
         }
 
-        CargoDockingPortBlockEntity target = port.findTarget(serverLevel, state);
-        if (target != null && !target.isDocked()) {
-            port.tryDock(serverLevel, target);
+        if (this.powered) {
+            this.searchForPairs();
         }
     }
 
     @Override
-    public void setRemoved() {
+    public void remove() {
         this.unDock();
-        super.setRemoved();
+        super.remove();
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
         if (this.otherPortPos != null) {
             tag.put("OtherPort", NbtUtils.writeBlockPos(this.otherPortPos));
         }
+        if (this.otherPortSubLevelId != null) {
+            tag.putUUID("OtherPortSubLevel", this.otherPortSubLevelId);
+        }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
         this.otherPortPos = tag.contains("OtherPort") ? NbtUtils.readBlockPos(tag, "OtherPort").orElse(null) : null;
+        this.otherPortSubLevelId = tag.hasUUID("OtherPortSubLevel") ? tag.getUUID("OtherPortSubLevel") : null;
         this.constraintHandle = null;
     }
 
-    private CargoDockingPortBlockEntity findTarget(ServerLevel level, BlockState state) {
-        Direction facing = state.getValue(CargoDockingPortBlock.FACING);
-        for (int distance = 1; distance <= SEARCH_RANGE; distance++) {
-            BlockPos candidatePos = this.worldPosition.relative(facing, distance);
-            BlockState candidateState = level.getBlockState(candidatePos);
-            if (candidateState.isAir()) {
-                continue;
-            }
-
-            if (!(candidateState.getBlock() instanceof CargoDockingPortBlock)
-                    || candidateState.getValue(CargoDockingPortBlock.FACING) != facing.getOpposite()) {
-                return null;
-            }
-
-            BlockEntity blockEntity = level.getBlockEntity(candidatePos);
-            return blockEntity instanceof CargoDockingPortBlockEntity target ? target : null;
-        }
-        return null;
+    public boolean hasOtherPort() {
+        return this.otherPortPos != null && this.constraintHandle != null && this.constraintHandle.isValid();
     }
 
-    private boolean isValidDockTarget(ServerLevel level, BlockState state) {
-        if (this.otherPortPos == null || !isConstraintValid(this.constraintHandle)) {
+    public CargoDockingPortBlockEntity getOtherPort() {
+        if (this.level == null || this.otherPortPos == null) {
+            return null;
+        }
+        BlockEntity blockEntity = this.level.getBlockEntity(this.otherPortPos);
+        return blockEntity instanceof CargoDockingPortBlockEntity port ? port : null;
+    }
+
+    public Direction getFacing() {
+        return this.getBlockState().getValue(CargoDockingPortBlock.FACING);
+    }
+
+    public Vec3 getTipPosition() {
+        Direction facing = this.getFacing();
+        return Vec3.atCenterOf(this.worldPosition).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(0.5D));
+    }
+
+    public boolean canPairWith(CargoDockingPortBlockEntity other) {
+        if (other == this || this.level == null || other.level != this.level) {
             return false;
         }
-        BlockState otherState = level.getBlockState(this.otherPortPos);
-        if (!(otherState.getBlock() instanceof CargoDockingPortBlock)) {
+        if (!this.powered || !other.powered || this.hasOtherPort() || other.hasOtherPort()) {
             return false;
         }
-        Direction facing = state.getValue(CargoDockingPortBlock.FACING);
-        return otherState.getValue(CargoDockingPortBlock.FACING) == facing.getOpposite();
-    }
-
-    private boolean hasPoweredDockPeer(ServerLevel level) {
-        if (this.otherPortPos == null) {
+        if (this.getLatestSubLevel() == other.getLatestSubLevel()) {
             return false;
         }
-        BlockState otherState = level.getBlockState(this.otherPortPos);
-        return otherState.getBlock() instanceof CargoDockingPortBlock
-            && otherState.getValue(CargoDockingPortBlock.POWERED);
+        return this.getFacing().getOpposite() == other.getFacing();
     }
 
-    private boolean isDocked() {
-        return this.otherPortPos != null && isConstraintValid(this.constraintHandle);
-    }
-
-    private void tryDock(ServerLevel level, CargoDockingPortBlockEntity target) {
-        if (target == this) {
+    public void setDock(CargoDockingPortBlockEntity other) {
+        if (this.level == null || other == null || other.level != this.level) {
+            return;
+        }
+        if (this.hasOtherPort()) {
             return;
         }
 
-        Object selfSubLevel = findSubLevel(level, this.worldPosition);
-        Object targetSubLevel = findSubLevel(level, target.worldPosition);
-        if (selfSubLevel == null || targetSubLevel == null || selfSubLevel == targetSubLevel) {
-            return;
-        }
-
-        Object handle = createFixedConstraint(level, selfSubLevel, targetSubLevel, anchorFor(this), anchorFor(target));
+        FixedConstraintHandle handle = this.createDockConstraint(other);
         if (handle == null) {
             return;
         }
 
         this.constraintHandle = handle;
-        this.otherPortPos = target.worldPosition;
-        target.constraintHandle = handle;
-        target.otherPortPos = this.worldPosition;
-        this.markUpdated();
-        target.markUpdated();
+        this.otherPortPos = other.worldPosition;
+        SubLevel otherSubLevel = other.getLatestSubLevel();
+        this.otherPortSubLevelId = otherSubLevel == null ? null : otherSubLevel.getUniqueId();
+
+        other.constraintHandle = handle;
+        other.otherPortPos = this.worldPosition;
+        SubLevel selfSubLevel = this.getLatestSubLevel();
+        other.otherPortSubLevelId = selfSubLevel == null ? null : selfSubLevel.getUniqueId();
+
+        this.notifyUpdate();
+        other.notifyUpdate();
     }
 
     public void unDock() {
-        removeConstraint(this.constraintHandle);
+        FixedConstraintHandle handle = this.constraintHandle;
+        if (handle != null && handle.isValid()) {
+            handle.remove();
+        }
         this.constraintHandle = null;
 
         BlockPos targetPos = this.otherPortPos;
         this.otherPortPos = null;
-        if (this.level != null && targetPos != null && this.level.getBlockEntity(targetPos) instanceof CargoDockingPortBlockEntity target) {
-            target.constraintHandle = null;
-            target.otherPortPos = null;
-            target.markUpdated();
+        this.otherPortSubLevelId = null;
+
+        CargoDockingPortBlockEntity other = this.level != null && targetPos != null
+            ? this.level.getBlockEntity(targetPos) instanceof CargoDockingPortBlockEntity port ? port : null
+            : null;
+        if (other != null && other.otherPortPos != null && other.otherPortPos.equals(this.worldPosition)) {
+            other.constraintHandle = null;
+            other.otherPortPos = null;
+            other.otherPortSubLevelId = null;
+            other.notifyUpdate();
         }
-        this.markUpdated();
+
+        this.notifyUpdate();
     }
 
-    private void markUpdated() {
-        this.setChanged();
-        if (this.level != null && !this.level.isClientSide) {
-            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+    private void searchForPairs() {
+        if (this.level == null) {
+            return;
+        }
+
+        SimMovementContext context = SimMovementContext.getMovementContext(this.level, Vec3.atCenterOf(this.worldPosition));
+        for (SimMovementContext nearby : MAGNET_CONTROLLER.findNearby(context)) {
+            BlockPos candidatePos = nearby.localBlockPos();
+            if (candidatePos.equals(this.worldPosition)) {
+                continue;
+            }
+            if (!(this.level.getBlockEntity(candidatePos) instanceof CargoDockingPortBlockEntity other)) {
+                continue;
+            }
+            if (this.canPairWith(other)) {
+                MAGNET_CONTROLLER.tryAddPair(this.level, this.worldPosition, candidatePos, CargoDockingPortPair::new);
+            }
         }
     }
 
-    private static Vec3 anchorFor(CargoDockingPortBlockEntity port) {
-        Direction facing = port.getBlockState().getValue(CargoDockingPortBlock.FACING);
-        return Vec3.atCenterOf(port.worldPosition).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(0.5D));
-    }
-
-    private static Object findSubLevel(ServerLevel level, BlockPos pos) {
-        try {
-            Class<?> sableClass = Class.forName("dev.ryanhcode.sable.Sable", false, CargoDockingPortBlockEntity.class.getClassLoader());
-            Field helperField = sableClass.getField("HELPER");
-            Object helper = helperField.get(null);
-            Method getContaining = helper.getClass().getMethod("getContaining", net.minecraft.world.level.Level.class, net.minecraft.core.Vec3i.class);
-            return getContaining.invoke(helper, level, pos);
-        } catch (Throwable throwable) {
-            VsKubeBridgeMod.LOGGER.debug("Unable to locate Sable sublevel for cargo docking port at {}", pos, throwable);
+    private FixedConstraintHandle createDockConstraint(CargoDockingPortBlockEntity other) {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
             return null;
         }
-    }
 
-    private static Object createFixedConstraint(ServerLevel level, Object subLevelA, Object subLevelB, Vec3 anchorA, Vec3 anchorB) {
-        try {
-            ClassLoader loader = CargoDockingPortBlockEntity.class.getClassLoader();
-            Class<?> containerClass = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer", false, loader);
-            Object container = containerClass.getMethod("getContainer", ServerLevel.class).invoke(null, level);
-            Object physicsSystem = container.getClass().getMethod("physicsSystem").invoke(container);
-            Object pipeline = physicsSystem.getClass().getMethod("getPipeline").invoke(physicsSystem);
-
-            Class<?> subLevelClass = Class.forName("dev.ryanhcode.sable.sublevel.ServerSubLevel", false, loader);
-            Class<?> configClass = Class.forName("dev.ryanhcode.sable.api.physics.constraint.fixed.FixedConstraintConfiguration", false, loader);
-            Class<?> physicsConfigClass = Class.forName("dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintConfiguration", false, loader);
-            Constructor<?> configConstructor = configClass.getConstructor(org.joml.Vector3dc.class, org.joml.Vector3dc.class, org.joml.Quaterniondc.class);
-            Object config = configConstructor.newInstance(toVector(anchorA), toVector(anchorB), new Quaterniond());
-            Method addConstraint = pipeline.getClass().getMethod("addConstraint", subLevelClass, subLevelClass, physicsConfigClass);
-            return addConstraint.invoke(pipeline, subLevelA, subLevelB, config);
-        } catch (Throwable throwable) {
-            VsKubeBridgeMod.LOGGER.warn("Unable to create cargo docking port constraint", throwable);
+        SubLevel selfSubLevel = this.getLatestSubLevel();
+        SubLevel otherSubLevel = other.getLatestSubLevel();
+        if (!(selfSubLevel instanceof ServerSubLevel selfServerSubLevel)
+            || !(otherSubLevel instanceof ServerSubLevel otherServerSubLevel)
+            || selfServerSubLevel == otherServerSubLevel) {
             return null;
         }
+
+        Vector3d selfTip = toVector(this.getTipPosition());
+        Vector3d otherTip = toVector(other.getTipPosition());
+        Quaterniond relativeOrientation = new Quaterniond(selfServerSubLevel.logicalPose().orientation()).invert()
+            .mul(otherServerSubLevel.logicalPose().orientation());
+
+        PhysicsPipeline pipeline = SubLevelContainer.getContainer(serverLevel).physicsSystem().getPipeline();
+        return pipeline.addConstraint(
+            selfServerSubLevel,
+            otherServerSubLevel,
+            new FixedConstraintConfiguration(selfTip, otherTip, relativeOrientation)
+        );
+    }
+
+    private boolean isDockStillValid() {
+        CargoDockingPortBlockEntity other = this.getOtherPort();
+        return other != null
+            && this.constraintHandle != null
+            && this.constraintHandle.isValid()
+            && this.getFacing().getOpposite() == other.getFacing()
+            && (this.powered || other.powered);
+    }
+
+    private boolean hasPoweredDockPeer() {
+        CargoDockingPortBlockEntity other = this.getOtherPort();
+        return other != null && other.powered;
+    }
+
+    private static void tickMagnetPairsOnce(ServerLevel level) {
+        long gameTime = level.getGameTime();
+        Long lastTick = LAST_MAGNET_TICK.get(level);
+        if (lastTick != null && lastTick == gameTime) {
+            return;
+        }
+        LAST_MAGNET_TICK.put(level, gameTime);
+        MAGNET_CONTROLLER.tick(level);
+    }
+
+    public static boolean tipsCloseEnough(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
+        Vector3d relativeTip = CargoDockingPortPair.relativeTipPosition(first, second, new Vector3d());
+        return relativeTip.length() <= LOCK_DISTANCE;
+    }
+
+    public static boolean directionsOpposed(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
+        Vector3d firstDirection = worldDirection(first);
+        Vector3d secondDirection = worldDirection(second);
+        return firstDirection.dot(secondDirection) <= FACING_DOT_TOLERANCE;
+    }
+
+    private static Vector3d worldDirection(CargoDockingPortBlockEntity port) {
+        Vec3 local = Vec3.atLowerCornerOf(port.getFacing().getNormal());
+        SubLevel subLevel = port.getLatestSubLevel();
+        if (subLevel == null) {
+            return new Vector3d(local.x, local.y, local.z).normalize();
+        }
+        return subLevel.logicalPose()
+            .transformNormal(new Vector3d(local.x, local.y, local.z), new Vector3d())
+            .normalize();
     }
 
     private static Vector3d toVector(Vec3 vec) {
         return new Vector3d(vec.x, vec.y, vec.z);
     }
 
-    private static boolean isConstraintValid(Object handle) {
-        if (handle == null) {
-            return false;
-        }
-        try {
-            Object result = handle.getClass().getMethod("isValid").invoke(handle);
-            return Boolean.TRUE.equals(result);
-        } catch (Throwable ignored) {
-            return false;
-        }
+    @Override
+    public Quaternionfc getOrientation() {
+        return this.getFacing().getRotation();
     }
 
-    private static void removeConstraint(Object handle) {
-        if (handle == null) {
-            return;
+    @Override
+    public SubLevel getLatestSubLevel() {
+        if (this.level == null) {
+            return null;
         }
-        try {
-            handle.getClass().getMethod("remove").invoke(handle);
-        } catch (Throwable ignored) {
-        }
+        return Sable.HELPER.getContaining(this.level, this.worldPosition);
+    }
+
+    @Override
+    public Vec3 getMagnetPosition() {
+        return this.getTipPosition();
+    }
+
+    @Override
+    public Vector3d setMagneticMoment(Vector3d moment) {
+        Vec3 normal = Vec3.atLowerCornerOf(this.getFacing().getNormal());
+        return moment.set(normal.x, normal.y, normal.z).normalize(MAGNETIC_STRENGTH);
+    }
+
+    @Override
+    public boolean magnetActive() {
+        return this.powered && !this.hasOtherPort();
     }
 }
