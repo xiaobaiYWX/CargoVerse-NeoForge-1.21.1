@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "vs_trade:cargo_spawner",
+    "vs_trade:ship_identifier"
+  ]
+}
