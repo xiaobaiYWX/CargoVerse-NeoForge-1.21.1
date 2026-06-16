@@ -5,19 +5,12 @@ import cn.or15.vstrade.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
 import dev.ryanhcode.sable.api.physics.constraint.fixed.FixedConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.fixed.FixedConstraintHandle;
-import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import dev.simulated_team.simulated.content.blocks.redstone_magnet.MagnetBehaviour;
-import dev.simulated_team.simulated.content.blocks.redstone_magnet.MagnetMap;
-import dev.simulated_team.simulated.content.blocks.redstone_magnet.SimMagnet;
-import dev.simulated_team.simulated.util.SimMovementContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -30,7 +23,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaterniond;
-import org.joml.Quaternionfc;
 import org.joml.Vector3d;
 
 import java.util.List;
@@ -41,16 +33,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-public class CargoDockingPortBlockEntity extends SmartBlockEntity implements SimMagnet, BlockEntitySubLevelActor {
-    public static final MagnetMap<CargoDockingPortBlockEntity> MAGNET_CONTROLLER = new MagnetMap<>();
-
+public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private static final double LOCK_DISTANCE = 0.20D;
     private static final double MAGNET_PAIR_DISTANCE = 5.0D;
     private static final double FACING_DOT_TOLERANCE = -0.96D;
-    private static final double MAGNETIC_STRENGTH = 8.0D;
-    private static final Map<Level, Long> LAST_MAGNET_TICK = new WeakHashMap<>();
-    private static final Map<Level, Long> LAST_MAGNET_SERVER_FORCE_TICK = new WeakHashMap<>();
-    private static final Map<Level, PhysicsTickStamp> LAST_MAGNET_PHYSICS_TICK = new WeakHashMap<>();
     private static final Map<Level, Set<BlockPos>> KNOWN_PORTS = new WeakHashMap<>();
 
     public boolean powered;
@@ -68,7 +54,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-        behaviours.add(new MagnetBehaviour(this, MAGNET_CONTROLLER));
     }
 
     @Override
@@ -80,7 +65,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
         this.updateSignal();
         registerPort(serverLevel, this.worldPosition);
-        tickMagnetPairsOnce(serverLevel);
 
         if (!this.powered && !this.hasPoweredDockPeer()) {
             this.unDock();
@@ -95,11 +79,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         }
 
         if (this.powered) {
-            this.searchForPairs();
-            if (!this.hasOtherPort()) {
-                this.searchRegisteredPorts(serverLevel);
-            }
-            tickMagnetForcesOnce(serverLevel, 1.0D / 20.0D);
+            this.searchRegisteredPorts(serverLevel);
         }
     }
 
@@ -108,21 +88,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         this.unDock();
         unregisterPort(this.level, this.worldPosition);
         super.remove();
-    }
-
-    @Override
-    public void sable$physicsTick(ServerSubLevel subLevel, RigidBodyHandle rigidBodyHandle, double delta) {
-        Level level = subLevel.getLevel();
-        SubLevelPhysicsSystem physicsSystem = SubLevelPhysicsSystem.get(level);
-        double partialTick = physicsSystem == null ? Double.NaN : physicsSystem.getPartialPhysicsTick();
-        PhysicsTickStamp stamp = new PhysicsTickStamp(level.getGameTime(), partialTick);
-        PhysicsTickStamp lastStamp = LAST_MAGNET_PHYSICS_TICK.get(level);
-        if (stamp.equals(lastStamp)) {
-            return;
-        }
-
-        LAST_MAGNET_PHYSICS_TICK.put(level, stamp);
-        MAGNET_CONTROLLER.physicsTick(delta, level);
     }
 
     @Override
@@ -245,32 +210,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         this.notifyUpdate();
     }
 
-    private void searchForPairs() {
-        if (this.level == null) {
-            return;
-        }
-
-        SimMovementContext context = SimMovementContext.getMovementContext(this.level, Vec3.atCenterOf(this.worldPosition));
-        for (SimMovementContext nearby : MAGNET_CONTROLLER.findNearby(context)) {
-            BlockPos candidatePos = nearby.localBlockPos();
-            if (candidatePos.equals(this.worldPosition)) {
-                continue;
-            }
-            if (!(this.level.getBlockEntity(candidatePos) instanceof CargoDockingPortBlockEntity other)) {
-                continue;
-            }
-            if (this.canPairWith(other)) {
-                if (this.canLockWith(other)) {
-                    this.setDock(other);
-                    return;
-                }
-                if (this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
-                    MAGNET_CONTROLLER.tryAddPair(this.level, this.worldPosition, candidatePos, CargoDockingPortPair::new);
-                }
-            }
-        }
-    }
-
     private void searchRegisteredPorts(ServerLevel serverLevel) {
         Set<BlockPos> ports = KNOWN_PORTS.computeIfAbsent(serverLevel, ignored -> new HashSet<>());
         Iterator<BlockPos> iterator = ports.iterator();
@@ -350,37 +289,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         }
     }
 
-    private static void tickMagnetPairsOnce(ServerLevel level) {
-        long gameTime = level.getGameTime();
-        Long lastTick = LAST_MAGNET_TICK.get(level);
-        if (lastTick != null && lastTick == gameTime) {
-            return;
-        }
-        LAST_MAGNET_TICK.put(level, gameTime);
-        MAGNET_CONTROLLER.tick(level);
-    }
-
-    private static void tickMagnetForcesOnce(ServerLevel level, double delta) {
-        long gameTime = level.getGameTime();
-        Long lastTick = LAST_MAGNET_SERVER_FORCE_TICK.get(level);
-        if (lastTick != null && lastTick == gameTime) {
-            return;
-        }
-        LAST_MAGNET_SERVER_FORCE_TICK.put(level, gameTime);
-        MAGNET_CONTROLLER.physicsTick(delta, level);
-    }
-
-    public static boolean tipsCloseEnough(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
-        Vector3d relativeTip = CargoDockingPortPair.relativeTipPosition(first, second, new Vector3d());
-        return relativeTip.length() <= LOCK_DISTANCE;
-    }
-
-    public static boolean directionsOpposed(CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
-        Vector3d firstDirection = worldDirection(first);
-        Vector3d secondDirection = worldDirection(second);
-        return firstDirection.dot(secondDirection) <= FACING_DOT_TOLERANCE;
-    }
-
     public boolean canGuideWith(CargoDockingPortBlockEntity other, double maxDistance) {
         if (!this.canPairWith(other) || !(this.level instanceof ServerLevel serverLevel)) {
             return false;
@@ -443,50 +351,14 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         return new Vector3d(direction.x, direction.y, direction.z).normalize();
     }
 
-    private static Vector3d worldDirection(CargoDockingPortBlockEntity port) {
-        Vec3 local = Vec3.atLowerCornerOf(port.getFacing().getNormal());
-        SubLevel subLevel = port.getLatestSubLevel();
-        if (subLevel == null) {
-            return new Vector3d(local.x, local.y, local.z).normalize();
-        }
-        return subLevel.logicalPose()
-            .transformNormal(new Vector3d(local.x, local.y, local.z), new Vector3d())
-            .normalize();
-    }
-
     private static Vector3d toVector(Vec3 vec) {
         return new Vector3d(vec.x, vec.y, vec.z);
     }
 
-    @Override
-    public Quaternionfc getOrientation() {
-        return this.getFacing().getRotation();
-    }
-
-    @Override
     public SubLevel getLatestSubLevel() {
         if (this.level == null) {
             return null;
         }
         return Sable.HELPER.getContaining(this.level, this.worldPosition);
-    }
-
-    @Override
-    public Vec3 getMagnetPosition() {
-        return this.getDockingSurfacePosition();
-    }
-
-    @Override
-    public Vector3d setMagneticMoment(Vector3d moment) {
-        Vec3 normal = Vec3.atLowerCornerOf(this.getFacing().getNormal());
-        return moment.set(normal.x, normal.y, normal.z).normalize(MAGNETIC_STRENGTH);
-    }
-
-    @Override
-    public boolean magnetActive() {
-        return !this.hasOtherPort();
-    }
-
-    private record PhysicsTickStamp(long gameTime, double partialTick) {
     }
 }
