@@ -47,15 +47,13 @@ public class CargoDockingPortPair extends MagnetPair<CargoDockingPortBlockEntity
 
     @Override
     protected boolean canConnect(Vector3d relativePosition, Vector3d moment1, Vector3d moment2) {
-        return relativePosition.lengthSquared() < 16.0D && moment1.dot(moment2) < -0.65D;
+        return relativePosition.lengthSquared() < 6.25D && moment1.dot(moment2) < -0.65D;
     }
 
     @Override
     protected double forceDistanceScale(double distance, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
-        double scaledDistance = 1.0D + Math.max(0.0D, distance - 0.25D);
-        scaledDistance *= scaledDistance;
-        scaledDistance *= scaledDistance;
-        return 4.0D / scaledDistance;
+        double clampedDistance = Math.max(0.35D, distance);
+        return 4.0D / clampedDistance;
     }
 
     @Override
@@ -66,8 +64,30 @@ public class CargoDockingPortPair extends MagnetPair<CargoDockingPortBlockEntity
     }
 
     @Override
+    protected Vector3d getForce(PairData data, Vector3d target) {
+        double distance = data.distance();
+        if (distance < 1.0E-4D) {
+            return target.zero();
+        }
+
+        return target.set(data.relativePosition())
+            .normalize()
+            .mul(data.forceScale());
+    }
+
+    @Override
+    protected Vector3d getTorque(PairData data, Vector3d target) {
+        return target.zero();
+    }
+
+    @Override
+    protected Vector3d getSymmetricTorque(PairData data, Vector3d target) {
+        return target.zero();
+    }
+
+    @Override
     public double getDampingRatio() {
-        return 0.8D;
+        return 0.0D;
     }
 
     @Override

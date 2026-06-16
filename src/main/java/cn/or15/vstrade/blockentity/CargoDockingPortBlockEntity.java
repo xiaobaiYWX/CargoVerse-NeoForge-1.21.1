@@ -45,7 +45,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
     public static final MagnetMap<CargoDockingPortBlockEntity> MAGNET_CONTROLLER = new MagnetMap<>();
 
     private static final double LOCK_DISTANCE = 0.18D;
-    private static final double MAGNET_PAIR_DISTANCE = 8.0D;
+    private static final double MAGNET_PAIR_DISTANCE = 3.0D;
     private static final double FACING_DOT_TOLERANCE = -0.96D;
     private static final double MAGNETIC_STRENGTH = 8.0D;
     private static final Map<Level, Long> LAST_MAGNET_TICK = new WeakHashMap<>();
@@ -169,7 +169,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         if (other == this || this.level == null || other.level != this.level) {
             return false;
         }
-        if (!this.isPoweredByState() || !other.isPoweredByState() || this.hasOtherPort() || other.hasOtherPort()) {
+        if (!this.isMagnetPowered() && !other.isMagnetPowered()) {
+            return false;
+        }
+        if (this.hasOtherPort() || other.hasOtherPort()) {
             return false;
         }
         SubLevel selfSubLevel = this.getLatestSubLevel();
@@ -277,7 +280,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
                 continue;
             }
 
-            other.powered = other.isPoweredByState();
+            other.updateSignal();
             if (!this.canPairWith(other)) {
                 continue;
             }
@@ -376,6 +379,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         return this.getBlockState().getValue(CargoDockingPortBlock.POWERED);
     }
 
+    private boolean isMagnetPowered() {
+        return this.powered || this.isPoweredByState();
+    }
+
     private static void registerPort(Level level, BlockPos pos) {
         if (level != null && pos != null) {
             KNOWN_PORTS.computeIfAbsent(level, ignored -> new HashSet<>()).add(pos.immutable());
@@ -459,7 +466,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
     @Override
     public boolean magnetActive() {
-        return this.powered && !this.hasOtherPort();
+        return !this.hasOtherPort();
     }
 
     private record PhysicsTickStamp(long gameTime, double partialTick) {
