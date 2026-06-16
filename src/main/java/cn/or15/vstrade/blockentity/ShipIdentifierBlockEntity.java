@@ -13,6 +13,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
+    private static final String CARRY_ON_LOCK = "vs_trade:terminal";
+
     private String taskIdsRaw = "";
 
     public ShipIdentifierBlockEntity(BlockPos pos, BlockState blockState) {
@@ -88,6 +90,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("TaskIdsRaw", this.taskIdsRaw);
     }
 

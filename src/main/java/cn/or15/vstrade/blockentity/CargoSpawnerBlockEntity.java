@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider {
+    private static final String CARRY_ON_LOCK = "vs_trade:terminal";
+
     private String sellTypeMultipliersRaw = "";
     private String marketId = "";
     private String taskIdsRaw = "";
@@ -199,6 +201,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("SellTypeMultipliersRaw", this.sellTypeMultipliersRaw);
         tag.putString("MarketId", this.marketId);
         tag.putString("TaskIdsRaw", this.taskIdsRaw);
