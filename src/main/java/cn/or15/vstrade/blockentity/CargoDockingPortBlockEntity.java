@@ -44,8 +44,8 @@ import java.util.WeakHashMap;
 public class CargoDockingPortBlockEntity extends SmartBlockEntity implements SimMagnet, BlockEntitySubLevelActor {
     public static final MagnetMap<CargoDockingPortBlockEntity> MAGNET_CONTROLLER = new MagnetMap<>();
 
-    private static final double LOCK_DISTANCE = 0.18D;
-    private static final double MAGNET_PAIR_DISTANCE = 3.0D;
+    private static final double LOCK_DISTANCE = 0.20D;
+    private static final double MAGNET_PAIR_DISTANCE = 5.0D;
     private static final double FACING_DOT_TOLERANCE = -0.96D;
     private static final double MAGNETIC_STRENGTH = 8.0D;
     private static final Map<Level, Long> LAST_MAGNET_TICK = new WeakHashMap<>();
@@ -161,6 +161,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
     }
 
     public Vec3 getTipPosition() {
+        return this.getDockingSurfacePosition();
+    }
+
+    public Vec3 getDockingSurfacePosition() {
         Direction facing = this.getFacing();
         return Vec3.atCenterOf(this.worldPosition).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(0.5D));
     }
@@ -260,7 +264,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
                     this.setDock(other);
                     return;
                 }
-                MAGNET_CONTROLLER.tryAddPair(this.level, this.worldPosition, candidatePos, CargoDockingPortPair::new);
+                if (this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
+                    MAGNET_CONTROLLER.tryAddPair(this.level, this.worldPosition, candidatePos, CargoDockingPortPair::new);
+                }
             }
         }
     }
@@ -288,8 +294,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
                 this.setDock(other);
                 return;
             }
-            if (globalTipsWithin(serverLevel, this, other, MAGNET_PAIR_DISTANCE)) {
-                MAGNET_CONTROLLER.tryAddPair(this.level, this.worldPosition, candidatePos, CargoDockingPortPair::new);
+            if (this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
+                CargoDockingPortPair.guideTogether(serverLevel, this, other);
             }
         }
     }
@@ -307,8 +313,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
             return null;
         }
 
-        Vector3d selfTip = toVector(this.getTipPosition());
-        Vector3d otherTip = toVector(other.getTipPosition());
+        Vector3d selfTip = toVector(this.getDockingSurfacePosition());
+        Vector3d otherTip = toVector(other.getDockingSurfacePosition());
         Quaterniond relativeOrientation = new Quaterniond(selfServerSubLevel.logicalPose().orientation()).invert()
             .mul(otherServerSubLevel.logicalPose().orientation());
 
@@ -375,6 +381,14 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
         return firstDirection.dot(secondDirection) <= FACING_DOT_TOLERANCE;
     }
 
+    public boolean canGuideWith(CargoDockingPortBlockEntity other, double maxDistance) {
+        if (!this.canPairWith(other) || !(this.level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        return globalDirectionsOpposed(serverLevel, this, other)
+            && globalTipsWithin(serverLevel, this, other, maxDistance);
+    }
+
     private boolean isPoweredByState() {
         return this.getBlockState().getValue(CargoDockingPortBlock.POWERED);
     }
@@ -404,9 +418,13 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
     }
 
     private static boolean globalTipsWithin(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second, double distance) {
-        Vec3 firstTip = Sable.HELPER.projectOutOfSubLevel(level, first.getTipPosition());
-        Vec3 secondTip = Sable.HELPER.projectOutOfSubLevel(level, second.getTipPosition());
-        return firstTip.distanceTo(secondTip) <= distance;
+        return globalTipDistance(level, first, second) <= distance;
+    }
+
+    private static double globalTipDistance(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
+        Vec3 firstTip = Sable.HELPER.projectOutOfSubLevel(level, first.getDockingSurfacePosition());
+        Vec3 secondTip = Sable.HELPER.projectOutOfSubLevel(level, second.getDockingSurfacePosition());
+        return firstTip.distanceTo(secondTip);
     }
 
     private static boolean globalDirectionsOpposed(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
@@ -417,7 +435,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
     private static Vector3d globalDirection(ServerLevel level, CargoDockingPortBlockEntity port) {
         Vec3 center = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(port.worldPosition));
-        Vec3 tip = Sable.HELPER.projectOutOfSubLevel(level, port.getTipPosition());
+        Vec3 tip = Sable.HELPER.projectOutOfSubLevel(level, port.getDockingSurfacePosition());
         Vec3 direction = tip.subtract(center);
         if (direction.lengthSqr() < 1.0E-6D) {
             direction = Vec3.atLowerCornerOf(port.getFacing().getNormal());
@@ -455,7 +473,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity implements Sim
 
     @Override
     public Vec3 getMagnetPosition() {
-        return this.getTipPosition();
+        return this.getDockingSurfacePosition();
     }
 
     @Override
