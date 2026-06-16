@@ -1,6 +1,7 @@
 package cn.or15.vstrade.registry;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.block.CargoDockingPortBlock;
 import cn.or15.vstrade.block.CargoSpawnerBlock;
 import cn.or15.vstrade.block.ShipIdentifierBlock;
 import cn.or15.vstrade.block.ShipVelocityBlock;
@@ -21,6 +22,9 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> SHIP_VELOCITY =
         BLOCKS.register("ship_velocity", ShipVelocityBlock::new);
+
+    public static final DeferredHolder<Block, Block> CARGO_DOCKING_PORT =
+        BLOCKS.register("cargo_docking_port", CargoDockingPortBlock::new);
 
     private ModBlocks() {
     }

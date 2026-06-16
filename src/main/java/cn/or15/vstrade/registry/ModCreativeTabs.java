@@ -20,6 +20,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CARGO_SPAWNER.get());
                 output.accept(ModItems.SHIP_IDENTIFIER.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
+                output.accept(ModItems.CARGO_DOCKING_PORT.get());
                 output.accept(ModItems.CARGO_INFO.get());
             })
             .build());

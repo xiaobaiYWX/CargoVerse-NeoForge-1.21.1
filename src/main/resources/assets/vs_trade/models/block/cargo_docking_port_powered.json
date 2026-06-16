@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "vs_trade:block/cargo_connector_front",
+    "side": "vs_trade:block/cargo_connector_side",
+    "top": "vs_trade:block/cargo_connector_side",
+    "particle": "vs_trade:block/cargo_connector_front"
+  }
+}
