@@ -24,6 +24,9 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_DOCKING_PORT =
         ITEMS.register("cargo_docking_port", () -> new BlockItem(ModBlocks.CARGO_DOCKING_PORT.get(), new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_BLACK =
+        ITEMS.register("cargo_block_black", () -> new BlockItem(ModBlocks.CARGO_BLOCK_BLACK.get(), new Item.Properties()));
+
     public static final DeferredHolder<Item, Item> CARGO_INFO =
         ITEMS.register("cargo_info", () -> new CargoInfoItem(new Item.Properties().stacksTo(1)));
 
