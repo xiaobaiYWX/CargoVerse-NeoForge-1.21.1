@@ -31,6 +31,30 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_BLACK =
         BLOCKS.register("cargo_block_black", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
 
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_WHITE =
+        BLOCKS.register("cargo_block_white", () -> new CargoTemplateBlock(MapColor.SNOW));
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_RED =
+        BLOCKS.register("cargo_block_red", () -> new CargoTemplateBlock(MapColor.COLOR_RED));
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_ORANGE =
+        BLOCKS.register("cargo_block_orange", () -> new CargoTemplateBlock(MapColor.COLOR_ORANGE));
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_YELLOW =
+        BLOCKS.register("cargo_block_yellow", () -> new CargoTemplateBlock(MapColor.COLOR_YELLOW));
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_LIME =
+        BLOCKS.register("cargo_block_lime", () -> new CargoTemplateBlock(MapColor.COLOR_LIGHT_GREEN));
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_GREEN =
+        BLOCKS.register("cargo_block_green", () -> new CargoTemplateBlock(MapColor.COLOR_GREEN));
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_BLUE =
+        BLOCKS.register("cargo_block_blue", () -> new CargoTemplateBlock(MapColor.COLOR_BLUE));
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_LIGHT_BLUE =
+        BLOCKS.register("cargo_block_light_blue", () -> new CargoTemplateBlock(MapColor.COLOR_LIGHT_BLUE));
+
     private ModBlocks() {
     }
 }

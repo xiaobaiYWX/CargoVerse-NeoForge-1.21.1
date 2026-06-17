@@ -1,0 +1,6 @@
+{
+  "selector": "vs_trade:cargo_block_white",
+  "properties": {
+    "sable:mass": 0.25
+  }
+}

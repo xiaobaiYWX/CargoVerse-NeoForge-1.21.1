@@ -27,6 +27,30 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_BLOCK_BLACK =
         ITEMS.register("cargo_block_black", () -> new BlockItem(ModBlocks.CARGO_BLOCK_BLACK.get(), new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_WHITE =
+        ITEMS.register("cargo_block_white", () -> new BlockItem(ModBlocks.CARGO_BLOCK_WHITE.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_RED =
+        ITEMS.register("cargo_block_red", () -> new BlockItem(ModBlocks.CARGO_BLOCK_RED.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_ORANGE =
+        ITEMS.register("cargo_block_orange", () -> new BlockItem(ModBlocks.CARGO_BLOCK_ORANGE.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_YELLOW =
+        ITEMS.register("cargo_block_yellow", () -> new BlockItem(ModBlocks.CARGO_BLOCK_YELLOW.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_LIME =
+        ITEMS.register("cargo_block_lime", () -> new BlockItem(ModBlocks.CARGO_BLOCK_LIME.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_GREEN =
+        ITEMS.register("cargo_block_green", () -> new BlockItem(ModBlocks.CARGO_BLOCK_GREEN.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_BLUE =
+        ITEMS.register("cargo_block_blue", () -> new BlockItem(ModBlocks.CARGO_BLOCK_BLUE.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_LIGHT_BLUE =
+        ITEMS.register("cargo_block_light_blue", () -> new BlockItem(ModBlocks.CARGO_BLOCK_LIGHT_BLUE.get(), new Item.Properties()));
+
     public static final DeferredHolder<Item, Item> CARGO_INFO =
         ITEMS.register("cargo_info", () -> new CargoInfoItem(new Item.Properties().stacksTo(1)));
 

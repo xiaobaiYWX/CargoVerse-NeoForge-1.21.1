@@ -22,6 +22,14 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SHIP_VELOCITY.get());
                 output.accept(ModItems.CARGO_DOCKING_PORT.get());
                 output.accept(ModItems.CARGO_BLOCK_BLACK.get());
+                output.accept(ModItems.CARGO_BLOCK_WHITE.get());
+                output.accept(ModItems.CARGO_BLOCK_RED.get());
+                output.accept(ModItems.CARGO_BLOCK_ORANGE.get());
+                output.accept(ModItems.CARGO_BLOCK_YELLOW.get());
+                output.accept(ModItems.CARGO_BLOCK_LIME.get());
+                output.accept(ModItems.CARGO_BLOCK_GREEN.get());
+                output.accept(ModItems.CARGO_BLOCK_BLUE.get());
+                output.accept(ModItems.CARGO_BLOCK_LIGHT_BLUE.get());
                 output.accept(ModItems.CARGO_INFO.get());
             })
             .build());
