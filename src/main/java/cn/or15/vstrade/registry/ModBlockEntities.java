@@ -35,7 +35,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoDockingPortBlockEntity>> CARGO_DOCKING_PORT =
         BLOCK_ENTITY_TYPES.register(
             "cargo_docking_port",
-            () -> BlockEntityType.Builder.of(CargoDockingPortBlockEntity::new, ModBlocks.CARGO_DOCKING_PORT.get()).build(null)
+            () -> BlockEntityType.Builder.of(
+                CargoDockingPortBlockEntity::new,
+                ModBlocks.CARGO_DOCKING_PORT.get(),
+                ModBlocks.CARGO_DOCKING_CONNECTOR.get()
+            ).build(null)
         );
 
     private ModBlockEntities() {

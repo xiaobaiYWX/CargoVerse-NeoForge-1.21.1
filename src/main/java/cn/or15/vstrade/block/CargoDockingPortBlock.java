@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -28,7 +27,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CargoDockingPortBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
-    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     private static final VoxelShape SHAPE = Shapes.block();
 
@@ -37,8 +35,7 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
             .strength(3.0F, 12.0F)
             .pushReaction(PushReaction.BLOCK));
         this.registerDefaultState(this.stateDefinition.any()
-            .setValue(FACING, Direction.NORTH)
-            .setValue(POWERED, false));
+            .setValue(FACING, Direction.NORTH));
     }
 
     @Override
@@ -59,24 +56,7 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
-            .setValue(FACING, context.getNearestLookingDirection().getOpposite())
-            .setValue(POWERED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
-    }
-
-    @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide) {
-            updatePoweredState(level, pos, state);
-        }
-    }
-
-    @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-        if (!level.isClientSide) {
-            updatePoweredState(level, pos, state);
-        }
+            .setValue(FACING, context.getNearestLookingDirection().getOpposite());
     }
 
     @Override
@@ -91,7 +71,7 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED);
+        builder.add(FACING);
     }
 
     @Override
@@ -105,12 +85,5 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
             return null;
         }
         return (tickerLevel, pos, tickerState, blockEntity) -> CargoDockingPortBlockEntity.serverTick(tickerLevel, pos, tickerState, (CargoDockingPortBlockEntity) blockEntity);
-    }
-
-    private void updatePoweredState(Level level, BlockPos pos, BlockState state) {
-        boolean powered = level.hasNeighborSignal(pos);
-        if (state.getValue(POWERED) != powered) {
-            level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
-        }
     }
 }

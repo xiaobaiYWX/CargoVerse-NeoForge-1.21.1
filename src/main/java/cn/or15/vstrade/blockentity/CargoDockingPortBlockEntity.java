@@ -1,6 +1,7 @@
 package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.block.CargoDockingPortBlock;
+import cn.or15.vstrade.block.CargoDockingConnectorBlock;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -66,7 +67,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.updateSignal();
         registerPort(serverLevel, this.worldPosition);
 
-        if (!this.powered && !this.hasPoweredDockPeer()) {
+        if (!this.isActiveConnector() && !this.hasOtherPort()) {
+            return;
+        }
+
+        if (!this.isMagnetPowered() && !this.hasPoweredDockPeer()) {
             this.unDock();
             return;
         }
@@ -78,7 +83,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return;
         }
 
-        if (this.powered) {
+        if (this.isActiveConnector() && this.powered) {
             this.searchRegisteredPorts(serverLevel);
         }
     }
@@ -122,7 +127,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     }
 
     public Direction getFacing() {
-        return this.getBlockState().getValue(CargoDockingPortBlock.FACING);
+        BlockState state = this.getBlockState();
+        if (state.hasProperty(CargoDockingConnectorBlock.FACING)) {
+            return state.getValue(CargoDockingConnectorBlock.FACING);
+        }
+        return state.getValue(CargoDockingPortBlock.FACING);
     }
 
     public Vec3 getTipPosition() {
@@ -138,7 +147,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         if (other == this || this.level == null || other.level != this.level) {
             return false;
         }
-        if (!this.isMagnetPowered() && !other.isMagnetPowered()) {
+        if (!this.isActiveConnector() || !other.isPassivePort()) {
+            return false;
+        }
+        if (!this.isMagnetPowered()) {
             return false;
         }
         if (this.hasOtherPort() || other.hasOtherPort()) {
@@ -271,21 +283,25 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             && this.constraintHandle != null
             && this.constraintHandle.isValid()
             && this.getFacing().getOpposite() == other.getFacing()
-            && (this.powered || other.powered);
+            && this.hasPoweredConnectorInDock(other);
     }
 
     private boolean hasPoweredDockPeer() {
         CargoDockingPortBlockEntity other = this.getOtherPort();
-        return other != null && other.isPoweredByState();
+        return other != null && other.isActiveConnector() && other.isPoweredByState();
     }
 
     private void updateSignal() {
+        if (!this.isActiveConnector()) {
+            this.powered = false;
+            return;
+        }
         boolean poweredBySignal = this.level != null && this.level.hasNeighborSignal(this.worldPosition);
         BlockState state = this.getBlockState();
-        boolean poweredByState = state.getValue(CargoDockingPortBlock.POWERED);
+        boolean poweredByState = state.getValue(CargoDockingConnectorBlock.POWERED);
         this.powered = poweredBySignal || poweredByState;
         if (poweredBySignal && !poweredByState && this.level != null && !this.level.isClientSide) {
-            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingPortBlock.POWERED, true), Block.UPDATE_CLIENTS);
+            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingConnectorBlock.POWERED, true), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -298,11 +314,25 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     }
 
     private boolean isPoweredByState() {
-        return this.getBlockState().getValue(CargoDockingPortBlock.POWERED);
+        BlockState state = this.getBlockState();
+        return state.hasProperty(CargoDockingConnectorBlock.POWERED) && state.getValue(CargoDockingConnectorBlock.POWERED);
     }
 
     private boolean isMagnetPowered() {
-        return this.powered || this.isPoweredByState();
+        return this.isActiveConnector() && (this.powered || this.isPoweredByState());
+    }
+
+    private boolean isActiveConnector() {
+        return this.getBlockState().getBlock() instanceof CargoDockingConnectorBlock;
+    }
+
+    private boolean isPassivePort() {
+        return this.getBlockState().getBlock() instanceof CargoDockingPortBlock;
+    }
+
+    private boolean hasPoweredConnectorInDock(CargoDockingPortBlockEntity other) {
+        return (this.isActiveConnector() && this.isMagnetPowered())
+            || (other.isActiveConnector() && other.isMagnetPowered());
     }
 
     private static void registerPort(Level level, BlockPos pos) {
