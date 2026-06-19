@@ -1,16 +1,16 @@
 {
   "variants": {
-    "facing=north,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "y": 0 },
-    "facing=east,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "y": 90 },
-    "facing=south,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "y": 180 },
-    "facing=west,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "y": 270 },
-    "facing=up,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": -90, "y": 0 },
-    "facing=down,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": 90, "y": 0 },
-    "facing=north,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "y": 0 },
-    "facing=east,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "y": 90 },
-    "facing=south,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "y": 180 },
-    "facing=west,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "y": 270 },
-    "facing=up,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": -90, "y": 0 },
-    "facing=down,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": 90, "y": 0 }
+    "facing=north,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": 90, "y": 0 },
+    "facing=east,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": 90, "y": 90 },
+    "facing=south,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": 90, "y": 180 },
+    "facing=west,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": 90, "y": 270 },
+    "facing=up,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": 0, "y": 0 },
+    "facing=down,powered=false": { "model": "vs_trade:block/cargo_docking_connector", "x": 180, "y": 0 },
+    "facing=north,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": 90, "y": 0 },
+    "facing=east,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": 90, "y": 90 },
+    "facing=south,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": 90, "y": 180 },
+    "facing=west,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": 90, "y": 270 },
+    "facing=up,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": 0, "y": 0 },
+    "facing=down,powered=true": { "model": "vs_trade:block/cargo_docking_connector_powered", "x": 180, "y": 0 }
   }
 }
