@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "create_cargoverse:buy_terminal",
-    "create_cargoverse:sell_terminal"
+    "cargoverse:buy_terminal",
+    "cargoverse:sell_terminal"
   ]
 }
 

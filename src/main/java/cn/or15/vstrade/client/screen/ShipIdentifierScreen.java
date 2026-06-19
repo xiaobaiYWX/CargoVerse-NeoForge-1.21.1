@@ -31,9 +31,9 @@ import java.util.List;
 public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifierMenu> {
     private static final int BG_WIDTH = 620;
     private static final int BG_HEIGHT = 340;
-    private static final String LANG = "screen.create_cargoverse.sell_terminal.";
-    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("create_cargoverse", "textures/gui/sell_terminal_panel.png");
-    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("create_cargoverse", "textures/gui/sell_terminal_inset.png");
+    private static final String LANG = "screen.cargoverse.sell_terminal.";
+    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/sell_terminal_panel.png");
+    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/sell_terminal_inset.png");
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int REMOVE_BUTTON_Y = 255;

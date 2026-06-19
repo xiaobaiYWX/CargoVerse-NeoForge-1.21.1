@@ -1,7 +1,0 @@
-{
-  "selector": "create_cargoverse:cargo_block_green",
-  "properties": {
-    "sable:mass": 0.25
-  }
-}
-

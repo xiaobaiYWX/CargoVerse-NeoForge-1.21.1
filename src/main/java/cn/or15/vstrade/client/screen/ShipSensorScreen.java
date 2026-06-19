@@ -22,11 +22,11 @@ import java.util.List;
 public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
     private static final int BG_WIDTH = 248;
     private static final int BG_HEIGHT = 236;
-    private static final String LANG = "screen.create_cargoverse.ship_sensor.";
+    private static final String LANG = "screen.cargoverse.ship_sensor.";
     private static final int FIELD_WIDTH = 70;
     private static final int FIELD_HEIGHT = 18;
-    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("create_cargoverse", "textures/gui/ship_sensor_panel.png");
-    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("create_cargoverse", "textures/gui/ship_sensor_inset.png");
+    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/ship_sensor_panel.png");
+    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/ship_sensor_inset.png");
     private EditBox sensorIdBox;
     private EditBox buyTypeMultipliersBox;
     private EditBox marketIdBox;

@@ -26,7 +26,7 @@ public abstract class PlaceMergingGluePacketMixin {
     public abstract Direction childFacing();
 
     @Inject(method = "handle(Lfoundry/veil/api/network/handler/ServerPacketContext;)V", at = @At("HEAD"), cancellable = true)
-    private void create_cargoverse$cancelCargoGlue(ServerPacketContext context, CallbackInfo ci) {
+    private void cargoverse$cancelCargoGlue(ServerPacketContext context, CallbackInfo ci) {
         if (!(context.level() instanceof ServerLevel level)) {
             return;
         }

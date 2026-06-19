@@ -76,13 +76,13 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     public void fillConfigGroup(ConfigGroup config) {
         super.fillConfigGroup(config);
         config.addString("cargo_definition_id", this.cargoDefinitionId, value -> this.cargoDefinitionId = safeString(value), "")
-            .setNameKey("ftbquests.task.create_cargoverse.ship_cargo_spawn.cargo_definition_id");
+            .setNameKey("ftbquests.task.cargoverse.ship_cargo_spawn.cargo_definition_id");
     }
 
     @Override
     public Component getAltTitle() {
         String suffix = this.cargoDefinitionId.isBlank() ? getCodeString() : this.cargoDefinitionId;
-        MutableComponent title = Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.title", suffix);
+        MutableComponent title = Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.title", suffix);
         title.append(Component.literal("\n"));
         title.append(Component.literal(basePriceLineText()).withStyle(ChatFormatting.GRAY));
         title.append(Component.literal("\n"));
@@ -105,35 +105,35 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
             return false;
         }
         if (spawner == null) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.spawner_missing"));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.spawner_missing"));
             return false;
         }
 
         CargoDefinition definition = definition();
         if (this.cargoDefinitionId.isBlank() || definition == null) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.definition_missing", this.cargoDefinitionId));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.definition_missing", this.cargoDefinitionId));
             return false;
         }
 
         List<String> invalidAffixes = invalidAffixes(definition);
         if (!invalidAffixes.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));
             return false;
         }
 
         if (requiresPayment(spawner, serverLevel) && paymentItem(spawner, serverLevel) == null) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.invalid_payment_item", resolvedPaymentItemId(spawner)));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", resolvedPaymentItemId(spawner)));
             return false;
         }
         if (!hasEnoughPaymentItems(player, spawner, serverLevel)) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.not_enough_payment", paymentCostText(spawner, serverLevel)));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(spawner, serverLevel)));
             return false;
         }
 
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(serverLevel);
         int ownedCount = runtime.countActiveByCargoDefinition(teamData.getTeamId(), this.cargoDefinitionId);
         if (ownedCount >= definition.maxOwned()) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
             return false;
         }
 
@@ -156,7 +156,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
         if (!result.success()) {
             refundItems(player, removedPayment);
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.spawn_failed", result.message()));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.spawn_failed", result.message()));
             return false;
         }
 
@@ -186,7 +186,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         );
         MarketEconomyHelper.recordPurchase(serverLevel, effectiveMarketId(spawner), this.cargoDefinitionId);
 
-        player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
+        player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
         teamData.setProgress(this, 1L);
         teamData.clearCachedProgress();
         return true;
@@ -204,7 +204,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
     @Override
     public MutableComponent getButtonText() {
-        return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.button.status");
+        return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.button.status");
     }
 
     @Override
@@ -222,8 +222,8 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
         super.addMouseOverText(tooltip, teamData);
         tooltip.add(Component.literal(basePriceLineText()).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(sellPriceLineText()).withStyle(ChatFormatting.DARK_AQUA));
-        tooltip.add(Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.tooltip.status_only").withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.tooltip.buy_at_terminal").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.tooltip.status_only").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.tooltip.buy_at_terminal").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public String getCargoDefinitionId() {
@@ -388,13 +388,13 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
     private String paymentCostText(CargoSpawnerBlockEntity spawner, ServerLevel level) {
         if (!requiresPayment(spawner, level)) {
-            return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.free").getString();
+            return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.free").getString();
         }
         Item item = paymentItem(spawner, level);
         if (item == null) {
-            return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.item_count", resolvedPaymentItemId(spawner), resolvedPrice(spawner, level)).getString();
+            return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.item_count", resolvedPaymentItemId(spawner), resolvedPrice(spawner, level)).getString();
         }
-        return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.item_count", item.getDescription().getString(), resolvedPrice(spawner, level)).getString();
+        return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.item_count", item.getDescription().getString(), resolvedPrice(spawner, level)).getString();
     }
 
     private String effectiveMarketId(CargoSpawnerBlockEntity spawner) {
@@ -407,36 +407,36 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
 
     private String basePriceLineText() {
         return priceLineText(
-            "ftbquests.task.create_cargoverse.ship_cargo_spawn.price.base_buy",
+            "ftbquests.task.cargoverse.ship_cargo_spawn.price.base_buy",
             getPaymentItemId(),
             getBasePrice(),
-            "ftbquests.task.create_cargoverse.ship_cargo_spawn.price.free"
+            "ftbquests.task.cargoverse.ship_cargo_spawn.price.free"
         );
     }
 
     private String sellPriceLineText() {
         return priceLineText(
-            "ftbquests.task.create_cargoverse.ship_cargo_spawn.price.base_sell",
+            "ftbquests.task.cargoverse.ship_cargo_spawn.price.base_sell",
             getBuyPaymentItemId(),
             getBuyBasePrice(),
-            "ftbquests.task.create_cargoverse.ship_cargo_spawn.price.no_buyback"
+            "ftbquests.task.cargoverse.ship_cargo_spawn.price.no_buyback"
         );
     }
 
     private static String priceLineText(String labelKey, String itemId, int price, String emptyKey) {
         String label = Component.translatable(labelKey).getString();
         if (safeString(itemId).isBlank() || price <= 0) {
-            return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.line", label, Component.translatable(emptyKey).getString()).getString();
+            return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.line", label, Component.translatable(emptyKey).getString()).getString();
         }
         ResourceLocation id = ResourceLocation.tryParse(itemId);
         if (id == null) {
-            return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.item_count", itemId, price).getString()).getString();
+            return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.item_count", itemId, price).getString()).getString();
         }
         Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == Items.AIR) {
-            return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.item_count", itemId, price).getString()).getString();
+            return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.item_count", itemId, price).getString()).getString();
         }
-        return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn.price.item_count", item.getDescription().getString(), price).getString()).getString();
+        return Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.line", label, Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.price.item_count", item.getDescription().getString(), price).getString()).getString();
     }
 
     private CargoDefinition definition() {

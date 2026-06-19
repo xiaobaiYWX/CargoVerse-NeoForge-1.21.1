@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/cube_directional",
+  "textures": {
+    "up": "cargoverse:block/cargo_connector_side",
+    "down": "cargoverse:block/cargo_connector_side",
+    "north": "cargoverse:block/cargo_connector_side",
+    "south": "cargoverse:block/cargo_connector_front",
+    "east": "cargoverse:block/cargo_connector_side",
+    "west": "cargoverse:block/cargo_connector_side",
+    "particle": "cargoverse:block/cargo_connector_side"
+  }
+}
+

@@ -48,7 +48,7 @@ Example:
 
 ```json
 {
-  "template": "create_cargoverse:cargo/example_small",
+  "template": "cargoverse:cargo/example_small",
   "display_name": "示例货柜",
   "cargo_type": "general",
   "base_buy_price": 16,

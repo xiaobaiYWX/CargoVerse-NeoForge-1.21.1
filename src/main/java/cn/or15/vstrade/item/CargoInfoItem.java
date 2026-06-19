@@ -34,8 +34,8 @@ public class CargoInfoItem extends Item {
         if (entry == null) {
             if (showNotFound) {
                 PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, List.of(
-                    CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.not_found"),
-                    CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.not_found_hint")
+                    CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.not_found"),
+                    CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.not_found_hint")
                 )));
             } else {
                 PacketDistributor.sendToPlayer(player, CargoInfoResponsePacket.empty());
@@ -51,14 +51,14 @@ public class CargoInfoItem extends Item {
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(entry.presetId());
         ShipTaskRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
 
-        lines.add(CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.line.name", cargoName(definition, entry)));
-        lines.add(CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.line.purchase_price", purchasePriceText(entry)));
-        lines.add(CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
-        lines.add(CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
-        lines.add(CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.line.integrity", integrityText(runtimeEntry, definition)));
-        lines.add(CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.line.remaining_time", remainingTimeText(level, definition, entry, runtimeEntry)));
-        lines.add(CargoInfoResponsePacket.tr("item.create_cargoverse.cargo_info.line.status", cargoStatusArg(entry, runtimeEntry)));
-        lines.add(CargoInfoResponsePacket.trList("item.create_cargoverse.cargo_info.line.affixes", affixNameKeys(definition, entry, runtimeEntry)));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.name", cargoName(definition, entry)));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", purchasePriceText(entry)));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", integrityText(runtimeEntry, definition)));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.remaining_time", remainingTimeText(level, definition, entry, runtimeEntry)));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", cargoStatusArg(entry, runtimeEntry)));
+        lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixNameKeys(definition, entry, runtimeEntry)));
         return lines;
     }
 
@@ -74,7 +74,7 @@ public class CargoInfoItem extends Item {
             return "-";
         }
         if (entry.purchasePrice() <= 0) {
-            return CargoInfoResponsePacket.argKey("item.create_cargoverse.cargo_info.price.free");
+            return CargoInfoResponsePacket.argKey("item.cargoverse.cargo_info.price.free");
         }
         return currencyName(entry.purchaseCurrencyId()) + " x" + entry.purchasePrice();
     }
@@ -102,7 +102,7 @@ public class CargoInfoItem extends Item {
     private static List<String> affixNameKeys(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
         String raw = runtimeEntry == null || runtimeEntry.affixIdsRaw().isBlank() ? entry.affixIdsRaw() : runtimeEntry.affixIdsRaw();
         if (raw.isBlank()) {
-            return List.of("item.create_cargoverse.cargo_info.affixes.none");
+            return List.of("item.cargoverse.cargo_info.affixes.none");
         }
 
         List<String> out = new ArrayList<>();
@@ -118,11 +118,11 @@ public class CargoInfoItem extends Item {
             return affixId;
         }
         return switch (affix.type()) {
-            case "time_limit" -> "affix.create_cargoverse.time_limit.name";
-            case "moisture_proof" -> "affix.create_cargoverse.moisture_proof.name";
-            case "cold_proof" -> "affix.create_cargoverse.cold_proof.name";
-            case "keep_upright" -> "affix.create_cargoverse.keep_upright.name";
-            case "fragile" -> "affix.create_cargoverse.fragile.name";
+            case "time_limit" -> "affix.cargoverse.time_limit.name";
+            case "moisture_proof" -> "affix.cargoverse.moisture_proof.name";
+            case "cold_proof" -> "affix.cargoverse.cold_proof.name";
+            case "keep_upright" -> "affix.cargoverse.keep_upright.name";
+            case "fragile" -> "affix.cargoverse.fragile.name";
             default -> affixId;
         };
     }
@@ -154,7 +154,7 @@ public class CargoInfoItem extends Item {
             return 0L;
         }
 
-        CompoundTag state = runtimeEntry.affixState().getCompound("create_cargoverse:time_limit");
+        CompoundTag state = runtimeEntry.affixState().getCompound("cargoverse:time_limit");
         if (state.contains("deadlineGameTime", Tag.TAG_LONG)) {
             return state.getLong("deadlineGameTime");
         }
@@ -180,22 +180,22 @@ public class CargoInfoItem extends Item {
         String status = runtimeEntry == null ? entry.status() : runtimeEntry.status();
         String invalidReason = runtimeEntry == null ? entry.invalidReason() : runtimeEntry.invalidReason();
         if (!"invalid".equalsIgnoreCase(status)) {
-            return CargoInfoResponsePacket.argKey("item.create_cargoverse.cargo_info.status.active");
+            return CargoInfoResponsePacket.argKey("item.cargoverse.cargo_info.status.active");
         }
         String reasonKey = invalidReasonKey(invalidReason);
         return reasonKey == null
-            ? (invalidReason == null || invalidReason.isBlank() ? CargoInfoResponsePacket.argKey("item.create_cargoverse.cargo_info.status.invalid") : invalidReason)
+            ? (invalidReason == null || invalidReason.isBlank() ? CargoInfoResponsePacket.argKey("item.cargoverse.cargo_info.status.invalid") : invalidReason)
             : CargoInfoResponsePacket.argKey(reasonKey);
     }
 
     private static String invalidReasonKey(String invalidReason) {
         return switch (invalidReason == null ? "" : invalidReason) {
-            case "time_limit" -> "item.create_cargoverse.cargo_info.invalid_reason.time_limit";
-            case "water_damage" -> "item.create_cargoverse.cargo_info.invalid_reason.water_damage";
-            case "rain_damage" -> "item.create_cargoverse.cargo_info.invalid_reason.rain_damage";
-            case "cold_damage" -> "item.create_cargoverse.cargo_info.invalid_reason.cold_damage";
-            case "tipped_damage" -> "item.create_cargoverse.cargo_info.invalid_reason.tipped_damage";
-            case "impact_damage" -> "item.create_cargoverse.cargo_info.invalid_reason.impact_damage";
+            case "time_limit" -> "item.cargoverse.cargo_info.invalid_reason.time_limit";
+            case "water_damage" -> "item.cargoverse.cargo_info.invalid_reason.water_damage";
+            case "rain_damage" -> "item.cargoverse.cargo_info.invalid_reason.rain_damage";
+            case "cold_damage" -> "item.cargoverse.cargo_info.invalid_reason.cold_damage";
+            case "tipped_damage" -> "item.cargoverse.cargo_info.invalid_reason.tipped_damage";
+            case "impact_damage" -> "item.cargoverse.cargo_info.invalid_reason.impact_damage";
             default -> null;
         };
     }

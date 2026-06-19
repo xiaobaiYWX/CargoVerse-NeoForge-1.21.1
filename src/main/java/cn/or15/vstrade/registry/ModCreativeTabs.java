@@ -14,7 +14,7 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN =
         TABS.register("main", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.create_cargoverse.main"))
+            .title(Component.translatable("itemGroup.cargoverse.main"))
             .icon(() -> new ItemStack(ModItems.BUY_TERMINAL.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.BUY_TERMINAL.get());

@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "powered=false": { "model": "create_cargoverse:block/ship_velocity_off" },
-    "powered=true": { "model": "create_cargoverse:block/ship_velocity_on" }
-  }
-}
-
-

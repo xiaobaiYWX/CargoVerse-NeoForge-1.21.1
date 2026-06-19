@@ -23,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider {
-    private static final String CARRY_ON_LOCK = "create_cargoverse:terminal";
+    private static final String CARRY_ON_LOCK = "cargoverse:terminal";
 
     private String sellTypeMultipliersRaw = "";
     private String marketId = "";
@@ -243,7 +243,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.create_cargoverse.buy_terminal");
+        return Component.translatable("block.cargoverse.buy_terminal");
     }
 
     @Override

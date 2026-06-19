@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
 
 @Mod(VsKubeBridgeMod.MOD_ID)
 public class VsKubeBridgeMod {
-    public static final String MOD_ID = "create_cargoverse";
+    public static final String MOD_ID = "cargoverse";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public VsKubeBridgeMod(IEventBus modBus, ModContainer modContainer) {

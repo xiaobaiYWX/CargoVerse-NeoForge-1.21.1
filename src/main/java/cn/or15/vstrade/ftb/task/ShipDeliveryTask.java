@@ -75,13 +75,13 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
     public void fillConfigGroup(ConfigGroup config) {
         super.fillConfigGroup(config);
         config.addString("cargo_definition_id", this.cargoDefinitionId, value -> this.cargoDefinitionId = safeString(value), "")
-            .setNameKey("ftbquests.task.create_cargoverse.ship_delivery.cargo_definition_id");
+            .setNameKey("ftbquests.task.cargoverse.ship_delivery.cargo_definition_id");
         config.addString("delivery_point_id", this.deliveryPointId, value -> this.deliveryPointId = safeString(value), "")
-            .setNameKey("ftbquests.task.create_cargoverse.ship_delivery.delivery_point_id");
+            .setNameKey("ftbquests.task.cargoverse.ship_delivery.delivery_point_id");
         config.addInt("search_range", this.searchRange, value -> this.searchRange = clampRange(value), 64, 1, 64)
-            .setNameKey("ftbquests.task.create_cargoverse.ship_delivery.search_range");
+            .setNameKey("ftbquests.task.cargoverse.ship_delivery.search_range");
         config.addBool("clear_cargo_on_submit", this.clearCargoOnSubmit, value -> this.clearCargoOnSubmit = value, true)
-            .setNameKey("ftbquests.task.create_cargoverse.ship_delivery.clear_cargo_on_submit");
+            .setNameKey("ftbquests.task.cargoverse.ship_delivery.clear_cargo_on_submit");
     }
 
     @Override
@@ -90,7 +90,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         if (suffix.isBlank()) {
             suffix = getCodeString();
         }
-        return Component.translatable("ftbquests.task.create_cargoverse.ship_delivery.title", suffix);
+        return Component.translatable("ftbquests.task.cargoverse.ship_delivery.title", suffix);
     }
 
     @Override
@@ -144,13 +144,13 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
         }
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(serverLevel);
         if (this.cargoDefinitionId.isBlank() || this.deliveryPointId.isBlank()) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.delivery.missing_config"));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.delivery.missing_config"));
             return;
         }
 
         ShipTaskRuntimeSavedData.Entry runtimeEntry = runtimeEntry(serverLevel, teamData);
         if (runtimeEntry == null) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.delivery.runtime_missing"));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.delivery.runtime_missing"));
             return;
         }
         if (runtimeEntry.isInvalid()) {
@@ -162,11 +162,11 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
             }
             runtime.clearByShipId(teamData.getTeamId(), runtimeEntry.shipId());
             resetRelatedTasks(teamData);
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.delivery.invalid_cargo_cleared", runtimeEntry.invalidReason()));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.delivery.invalid_cargo_cleared", runtimeEntry.invalidReason()));
             return;
         }
         if (!canSubmit(teamData, player)) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.delivery.no_match"));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.delivery.no_match"));
             return;
         }
 
@@ -195,7 +195,7 @@ public class ShipDeliveryTask extends AbstractBooleanTask {
 
     @Override
     public MutableComponent getButtonText() {
-        return Component.translatable("ftbquests.task.create_cargoverse.ship_delivery.button.submit");
+        return Component.translatable("ftbquests.task.cargoverse.ship_delivery.button.submit");
     }
 
     public String getCargoDefinitionId() {

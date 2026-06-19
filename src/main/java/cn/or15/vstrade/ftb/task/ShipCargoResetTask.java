@@ -66,9 +66,9 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     public void fillConfigGroup(ConfigGroup config) {
         super.fillConfigGroup(config);
         config.addString("cargo_definition_id", this.cargoDefinitionId, value -> this.cargoDefinitionId = safeString(value), "")
-            .setNameKey("ftbquests.task.create_cargoverse.ship_cargo_reset.cargo_definition_id");
+            .setNameKey("ftbquests.task.cargoverse.ship_cargo_reset.cargo_definition_id");
         config.addString("reset_task_ids", this.resetTaskIds, value -> this.resetTaskIds = safeString(value), "")
-            .setNameKey("ftbquests.task.create_cargoverse.ship_cargo_reset.reset_task_ids");
+            .setNameKey("ftbquests.task.cargoverse.ship_cargo_reset.reset_task_ids");
     }
 
     @Override
@@ -77,7 +77,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
         if (suffix.isBlank()) {
             suffix = getCodeString();
         }
-        return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_reset.title", suffix);
+        return Component.translatable("ftbquests.task.cargoverse.ship_cargo_reset.title", suffix);
     }
 
     @Override
@@ -97,7 +97,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(serverLevel);
         var entry = resolveRuntimeEntry(runtime, teamData.getTeamId());
         if (entry == null) {
-            player.sendSystemMessage(Component.translatable("message.create_cargoverse.cargo_reset.runtime_missing"));
+            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_reset.runtime_missing"));
             return;
         }
 
@@ -142,7 +142,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
 
         teamData.clearCachedProgress();
 
-        player.sendSystemMessage(Component.translatable(deleted ? "message.create_cargoverse.cargo_reset.deleted" : "message.create_cargoverse.cargo_reset.no_ship"));
+        player.sendSystemMessage(Component.translatable(deleted ? "message.cargoverse.cargo_reset.deleted" : "message.cargoverse.cargo_reset.no_ship"));
     }
 
     @Override
@@ -157,7 +157,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
 
     @Override
     public MutableComponent getButtonText() {
-        return Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_reset.button.reset");
+        return Component.translatable("ftbquests.task.cargoverse.ship_cargo_reset.button.reset");
     }
 
     @Override
@@ -173,7 +173,7 @@ public class ShipCargoResetTask extends AbstractBooleanTask {
     @Override
     public void addMouseOverText(dev.ftb.mods.ftblibrary.util.TooltipList tooltip, TeamData teamData) {
         super.addMouseOverText(tooltip, teamData);
-        tooltip.add(Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_reset.tooltip"));
+        tooltip.add(Component.translatable("ftbquests.task.cargoverse.ship_cargo_reset.tooltip"));
     }
 
     private boolean matchesResetTarget(Task task) {

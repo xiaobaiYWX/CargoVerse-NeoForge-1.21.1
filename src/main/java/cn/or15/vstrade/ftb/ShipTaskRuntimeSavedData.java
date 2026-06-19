@@ -15,7 +15,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class ShipTaskRuntimeSavedData extends SavedData {
-    private static final String DATA_NAME = "create_cargoverse_ship_task_runtime";
+    private static final String DATA_NAME = "cargoverse_ship_task_runtime";
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
 
