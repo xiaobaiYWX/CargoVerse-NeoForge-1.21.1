@@ -1,0 +1,6 @@
+﻿{
+  "selector": "vs_trade:ballast_block_3pk",
+  "properties": {
+    "sable:mass": 3
+  }
+}

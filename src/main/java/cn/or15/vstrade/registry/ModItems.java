@@ -54,6 +54,36 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_BLOCK_LIGHT_BLUE =
         ITEMS.register("cargo_block_light_blue", () -> new BlockItem(ModBlocks.CARGO_BLOCK_LIGHT_BLUE.get(), new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_1PK =
+        ITEMS.register("ballast_block_1pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_1PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_2PK =
+        ITEMS.register("ballast_block_2pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_2PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_3PK =
+        ITEMS.register("ballast_block_3pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_3PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_4PK =
+        ITEMS.register("ballast_block_4pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_4PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_5PK =
+        ITEMS.register("ballast_block_5pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_5PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_6PK =
+        ITEMS.register("ballast_block_6pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_6PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_7PK =
+        ITEMS.register("ballast_block_7pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_7PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_8PK =
+        ITEMS.register("ballast_block_8pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_8PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_9PK =
+        ITEMS.register("ballast_block_9pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_9PK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_10PK =
+        ITEMS.register("ballast_block_10pk", () -> new BlockItem(ModBlocks.BALLAST_BLOCK_10PK.get(), new Item.Properties()));
+
     public static final DeferredHolder<Item, Item> CARGO_INFO =
         ITEMS.register("cargo_info", () -> new CargoInfoItem(new Item.Properties().stacksTo(1)));
 

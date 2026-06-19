@@ -59,6 +59,36 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_LIGHT_BLUE =
         BLOCKS.register("cargo_block_light_blue", () -> new CargoTemplateBlock(MapColor.COLOR_LIGHT_BLUE));
 
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_1PK =
+        BLOCKS.register("ballast_block_1pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_2PK =
+        BLOCKS.register("ballast_block_2pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_3PK =
+        BLOCKS.register("ballast_block_3pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_4PK =
+        BLOCKS.register("ballast_block_4pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_5PK =
+        BLOCKS.register("ballast_block_5pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_6PK =
+        BLOCKS.register("ballast_block_6pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_7PK =
+        BLOCKS.register("ballast_block_7pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_8PK =
+        BLOCKS.register("ballast_block_8pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_9PK =
+        BLOCKS.register("ballast_block_9pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
+    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_10PK =
+        BLOCKS.register("ballast_block_10pk", () -> new CargoTemplateBlock(MapColor.COLOR_BLACK));
+
     private ModBlocks() {
     }
 }

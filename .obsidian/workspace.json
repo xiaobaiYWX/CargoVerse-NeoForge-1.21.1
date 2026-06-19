@@ -200,6 +200,17 @@
   },
   "active": "10bf1b55c57e6f61",
   "lastOpenFiles": [
+    "build/resources/main/assets/vs_trade/models/item/ballast_block_9pk.json",
+    "build/resources/main/assets/vs_trade/models/item/ballast_block_8pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_9pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_8pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_7pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_6pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_5pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_4pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_3pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_2pk.json",
+    "build/resources/main/assets/vs_trade/models/block/ballast_block_1pk.json",
     "架构文档/03功能性方块/08_装饰性货柜方块.md",
     "架构文档/03功能性方块/07_货柜连接器与货柜接口.md",
     "架构文档/02动态经济/06_出售终端与收购终端.md",
@@ -210,19 +221,9 @@
     "架构文档/01货柜定义/01_项目概览.md",
     "架构文档/10_数据包维护流程.md",
     "未命名.md",
-    "架构文档/04物品",
-    "架构文档/03功能性方块",
-    "架构文档/02动态经济",
     "架构文档/04物品/09_货运清单.md",
-    "架构文档/01货柜定义",
     "架构文档/目录.md",
     "README.md",
-    "架构文档/未命名",
-    "架构文档",
-    "src/main/resources/assets/vs_trade/textures/block/andesite_casing_connected.png",
-    "build/tmp/compileJava/compileTransaction/stash-dir/VsKubeBridgeMod.class.uniqueId10",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipVelocityBlockEntity.class.uniqueId6",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipVelocityBlock.class.uniqueId5",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierBlock.class.uniqueId4"
+    "src/main/resources/assets/vs_trade/textures/block/andesite_casing_connected.png"
   ]
 }
