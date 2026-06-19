@@ -22,8 +22,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final int spawnOffsetX;
     private final int spawnOffsetY;
     private final int spawnOffsetZ;
-    private final Map<Long, String> salePreviewSubtitles;
-    private final Map<Long, CargoStructurePreviewSnapshot> structurePreviews;
+    private final Map<String, String> salePreviewSubtitles;
+    private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(
@@ -58,8 +58,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetX,
                             int spawnOffsetY,
                             int spawnOffsetZ,
-                            Map<Long, String> salePreviewSubtitles,
-                            Map<Long, CargoStructurePreviewSnapshot> structurePreviews) {
+                            Map<String, String> salePreviewSubtitles,
+                            Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.sellTypeMultipliersRaw = sellTypeMultipliersRaw == null ? "" : sellTypeMultipliersRaw;
@@ -110,12 +110,12 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return spawnOffsetZ;
     }
 
-    public String getSalePreviewSubtitle(long taskId) {
-        return this.salePreviewSubtitles.getOrDefault(taskId, "");
+    public String getSalePreviewSubtitle(String cargoDefinitionId) {
+        return this.salePreviewSubtitles.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, "");
     }
 
-    public CargoStructurePreviewSnapshot getStructurePreview(long taskId) {
-        return this.structurePreviews.getOrDefault(taskId, CargoStructurePreviewSnapshot.EMPTY);
+    public CargoStructurePreviewSnapshot getStructurePreview(String cargoDefinitionId) {
+        return this.structurePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoStructurePreviewSnapshot.EMPTY);
     }
 
     @Override
@@ -128,45 +128,45 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    public static void writeSubtitleMap(FriendlyByteBuf buf, Map<Long, String> subtitles) {
-        Map<Long, String> safe = subtitles == null ? Map.of() : subtitles;
+    public static void writeSubtitleMap(FriendlyByteBuf buf, Map<String, String> subtitles) {
+        Map<String, String> safe = subtitles == null ? Map.of() : subtitles;
         buf.writeVarInt(safe.size());
-        for (Map.Entry<Long, String> entry : safe.entrySet()) {
-            buf.writeLong(entry.getKey() == null ? -1L : entry.getKey());
+        for (Map.Entry<String, String> entry : safe.entrySet()) {
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
             buf.writeUtf(entry.getValue() == null ? "" : entry.getValue(), 512);
         }
     }
 
-    private static Map<Long, String> readSubtitleMap(FriendlyByteBuf buf) {
+    private static Map<String, String> readSubtitleMap(FriendlyByteBuf buf) {
         int size = Math.max(0, buf.readVarInt());
-        Map<Long, String> out = new LinkedHashMap<>();
+        Map<String, String> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
-            long taskId = buf.readLong();
+            String cargoDefinitionId = buf.readUtf(256);
             String subtitle = buf.readUtf(512);
-            if (taskId > 0L) {
-                out.put(taskId, subtitle == null ? "" : subtitle);
+            if (!cargoDefinitionId.isBlank()) {
+                out.put(cargoDefinitionId, subtitle == null ? "" : subtitle);
             }
         }
         return out;
     }
 
-    public static void writePreviewMap(FriendlyByteBuf buf, Map<Long, CargoStructurePreviewSnapshot> previews) {
-        Map<Long, CargoStructurePreviewSnapshot> safe = previews == null ? Map.of() : previews;
+    public static void writePreviewMap(FriendlyByteBuf buf, Map<String, CargoStructurePreviewSnapshot> previews) {
+        Map<String, CargoStructurePreviewSnapshot> safe = previews == null ? Map.of() : previews;
         buf.writeVarInt(safe.size());
-        for (Map.Entry<Long, CargoStructurePreviewSnapshot> entry : safe.entrySet()) {
-            buf.writeLong(entry.getKey() == null ? -1L : entry.getKey());
+        for (Map.Entry<String, CargoStructurePreviewSnapshot> entry : safe.entrySet()) {
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
             CargoStructurePreviewSnapshot.write(buf, entry.getValue());
         }
     }
 
-    private static Map<Long, CargoStructurePreviewSnapshot> readPreviewMap(FriendlyByteBuf buf) {
+    private static Map<String, CargoStructurePreviewSnapshot> readPreviewMap(FriendlyByteBuf buf) {
         int size = Math.max(0, buf.readVarInt());
-        Map<Long, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
+        Map<String, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
-            long taskId = buf.readLong();
+            String cargoDefinitionId = buf.readUtf(256);
             CargoStructurePreviewSnapshot snapshot = CargoStructurePreviewSnapshot.read(buf);
-            if (taskId > 0L) {
-                out.put(taskId, snapshot);
+            if (!cargoDefinitionId.isBlank()) {
+                out.put(cargoDefinitionId, snapshot);
             }
         }
         return out;

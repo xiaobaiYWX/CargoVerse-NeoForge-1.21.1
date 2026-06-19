@@ -1,6 +1,7 @@
 package cn.or15.vstrade.ftb;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
+import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.ftb.task.ShipCargoSpawnTask;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
@@ -80,6 +81,105 @@ public final class TaskPanelTaskResolver {
             }
         }
         return String.join(", ", parts);
+    }
+
+    public static List<String> parseCargoDefinitionIds(String raw) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String token : tokenizeTaskIds(raw)) {
+            ResourceLocation id = ResourceLocation.tryParse(token);
+            if (id != null && CargoDefinitionReloadListener.INSTANCE.has(id.toString())) {
+                out.add(id.toString());
+            }
+        }
+        return new ArrayList<>(out);
+    }
+
+    public static String serializeCargoDefinitionIds(List<String> cargoDefinitionIds) {
+        if (cargoDefinitionIds == null || cargoDefinitionIds.isEmpty()) {
+            return "";
+        }
+
+        List<String> parts = new ArrayList<>();
+        for (String cargoDefinitionId : cargoDefinitionIds) {
+            ResourceLocation id = ResourceLocation.tryParse(cargoDefinitionId);
+            if (id != null) {
+                parts.add(id.toString());
+            }
+        }
+        return String.join(", ", parts);
+    }
+
+    public static Map<String, Integer> parseCargoDefinitionWeights(String raw) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        if (raw == null || raw.isBlank()) {
+            return out;
+        }
+        for (String token : raw.split("[,\\n\\r]+")) {
+            String trimmed = token.trim();
+            if (trimmed.isBlank()) {
+                continue;
+            }
+            String[] parts = trimmed.split("[=]", 2);
+            if (parts.length != 2) {
+                continue;
+            }
+            String cargoDefinitionId = parts[0].trim();
+            if (ResourceLocation.tryParse(cargoDefinitionId) == null) {
+                continue;
+            }
+            try {
+                out.put(cargoDefinitionId, Math.max(1, Integer.parseInt(parts[1].trim())));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return out;
+    }
+
+    public static String serializeCargoDefinitionWeights(Map<String, Integer> weights) {
+        if (weights == null || weights.isEmpty()) {
+            return "";
+        }
+
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : weights.entrySet()) {
+            String cargoDefinitionId = entry.getKey() == null ? "" : entry.getKey();
+            if (ResourceLocation.tryParse(cargoDefinitionId) == null) {
+                continue;
+            }
+            int weight = entry.getValue() == null ? 1 : Math.max(1, entry.getValue());
+            parts.add(cargoDefinitionId + "=" + weight);
+        }
+        return String.join(", ", parts);
+    }
+
+    public static List<String> pickDisplayedCargoDefinitionIds(List<String> source, Map<String, Integer> weights, int displayCount, Random random) {
+        if (source.isEmpty()) {
+            return List.of();
+        }
+        if (displayCount <= 0 || source.size() <= displayCount) {
+            return List.copyOf(source);
+        }
+
+        List<String> pool = new ArrayList<>(source);
+        List<String> picked = new ArrayList<>(displayCount);
+        while (!pool.isEmpty() && picked.size() < displayCount) {
+            int totalWeight = 0;
+            for (String cargoDefinitionId : pool) {
+                totalWeight += Math.max(1, weights.getOrDefault(cargoDefinitionId, 1));
+            }
+            int roll = random.nextInt(Math.max(1, totalWeight));
+            int cursor = 0;
+            int chosenIndex = pool.size() - 1;
+            for (int i = 0; i < pool.size(); i++) {
+                cursor += Math.max(1, weights.getOrDefault(pool.get(i), 1));
+                if (roll < cursor) {
+                    chosenIndex = i;
+                    break;
+                }
+            }
+            picked.add(pool.remove(chosenIndex));
+        }
+        return picked;
     }
 
     public static Map<Long, Integer> parseWeights(String raw) {
@@ -203,6 +303,21 @@ public final class TaskPanelTaskResolver {
         return out;
     }
 
+    public static Map<String, String> buildCargoDefinitionPreviewSubtitles(ServerLevel level, CargoSpawnerBlockEntity spawner, String rawCargoDefinitionIds) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (level == null || spawner == null) {
+            return out;
+        }
+
+        for (String cargoDefinitionId : parseCargoDefinitionIds(rawCargoDefinitionIds)) {
+            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+            if (definition != null) {
+                out.put(cargoDefinitionId, buildCargoDefinitionPreviewSubtitle(level, spawner, cargoDefinitionId, definition));
+            }
+        }
+        return out;
+    }
+
     public static Map<Long, CargoStructurePreviewSnapshot> buildStructurePreviews(ServerLevel level, List<Long> taskIds) {
         Map<Long, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
         if (level == null || taskIds == null || taskIds.isEmpty()) {
@@ -216,6 +331,21 @@ public final class TaskPanelTaskResolver {
             Task task = resolveServerTask(taskId);
             if (task instanceof ShipCargoSpawnTask spawnTask) {
                 out.put(taskId, CargoStructurePreviewSnapshot.read(level, CargoDefinitionReloadListener.INSTANCE.get(spawnTask.getCargoDefinitionId())));
+            }
+        }
+        return out;
+    }
+
+    public static Map<String, CargoStructurePreviewSnapshot> buildCargoDefinitionStructurePreviews(ServerLevel level, List<String> cargoDefinitionIds) {
+        Map<String, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
+        if (level == null || cargoDefinitionIds == null || cargoDefinitionIds.isEmpty()) {
+            return out;
+        }
+
+        for (String cargoDefinitionId : cargoDefinitionIds) {
+            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+            if (definition != null) {
+                out.put(cargoDefinitionId, CargoStructurePreviewSnapshot.read(level, definition));
             }
         }
         return out;
@@ -276,6 +406,13 @@ public final class TaskPanelTaskResolver {
         return out;
     }
 
+    public static List<String> findPurchasableCargoDefinitionIds(ServerLevel level, BlockPos spawnerPos, CargoSpawnerBlockEntity spawner) {
+        if (level == null || spawnerPos == null || spawner == null) {
+            return List.of();
+        }
+        return parseCargoDefinitionIds(spawner.getTaskIdsRaw());
+    }
+
     public static List<Long> pickDailyDisplayedCargoTaskIds(CargoSpawnerBlockEntity spawner, List<Long> source, long dayIndex) {
         if (spawner == null || source.isEmpty()) {
             return List.of();
@@ -284,6 +421,16 @@ public final class TaskPanelTaskResolver {
         int displayCount = Math.max(1, spawner.getDisplayCount());
         long seed = spawner.getBlockPos().asLong() ^ (dayIndex * 1103515245L) ^ 0x9E3779B97F4A7C15L;
         return pickDisplayedTaskIds(source, weights, displayCount, new Random(seed));
+    }
+
+    public static List<String> pickDailyDisplayedCargoDefinitionIds(CargoSpawnerBlockEntity spawner, List<String> source, long dayIndex) {
+        if (spawner == null || source.isEmpty()) {
+            return List.of();
+        }
+        Map<String, Integer> weights = parseCargoDefinitionWeights(spawner.getWeightsRaw());
+        int displayCount = Math.max(1, spawner.getDisplayCount());
+        long seed = spawner.getBlockPos().asLong() ^ (dayIndex * 1103515245L) ^ 0x9E3779B97F4A7C15L;
+        return pickDisplayedCargoDefinitionIds(source, weights, displayCount, new Random(seed));
     }
 
     public static long parseTaskId(String token) {
@@ -357,6 +504,21 @@ public final class TaskPanelTaskResolver {
             return paymentItemId + " x" + price;
         }
         return item.getDescription().getString() + " x" + price;
+    }
+
+    private static String buildCargoDefinitionPreviewSubtitle(ServerLevel level, CargoSpawnerBlockEntity spawner, String cargoDefinitionId, CargoDefinition definition) {
+        String marketId = effectiveMarketId(spawner);
+        double priceMultiplier = CargoTypePriceMultipliers.multiplierFor(spawner.getSellTypeMultipliersRaw(), definition.cargoType());
+        double currentMarketMultiplier = MarketEconomyHelper.currentBuyModifier(level, marketId, cargoDefinitionId);
+        double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdayBuyModifier(level, marketId, cargoDefinitionId);
+
+        int currentPrice = Math.max(0, (int) Math.round(definition.baseBuyPrice() * priceMultiplier * currentMarketMultiplier));
+        int yesterdayPrice = Math.max(0, (int) Math.round(definition.baseBuyPrice() * priceMultiplier * yesterdayMarketMultiplier));
+        int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
+
+        String priceText = currentPriceText(definition.currencyId(), currentPrice);
+        String deltaText = formatDelta(deltaPercent);
+        return "当前售价: " + priceText + "  较昨日:" + deltaText;
     }
 
     private static String effectiveMarketId(CargoSpawnerBlockEntity spawner) {

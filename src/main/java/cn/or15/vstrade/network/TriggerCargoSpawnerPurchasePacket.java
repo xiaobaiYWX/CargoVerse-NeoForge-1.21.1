@@ -3,10 +3,7 @@ package cn.or15.vstrade.network;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
-import cn.or15.vstrade.ftb.task.ShipCargoSpawnTask;
-import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
-import dev.ftb.mods.ftbquests.quest.TeamData;
-import dev.ftb.mods.ftbquests.quest.task.Task;
+import cn.or15.vstrade.trade.CargoPurchaseHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -20,7 +17,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
 
-public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) implements CustomPacketPayload {
+public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefinitionId) implements CustomPacketPayload {
     public static final Type<TriggerCargoSpawnerPurchasePacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trigger_buy_terminal_purchase"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TriggerCargoSpawnerPurchasePacket> STREAM_CODEC =
@@ -33,11 +30,11 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) imple
 
     public static void encode(TriggerCargoSpawnerPurchasePacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeVarLong(packet.taskId());
+        buf.writeUtf(packet.cargoDefinitionId() == null ? "" : packet.cargoDefinitionId(), 256);
     }
 
     public static TriggerCargoSpawnerPurchasePacket decode(FriendlyByteBuf buf) {
-        return new TriggerCargoSpawnerPurchasePacket(buf.readBlockPos(), buf.readVarLong());
+        return new TriggerCargoSpawnerPurchasePacket(buf.readBlockPos(), buf.readUtf(256));
     }
 
     public static void handle(TriggerCargoSpawnerPurchasePacket packet, IPayloadContext context) {
@@ -51,35 +48,18 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) imple
                 return;
             }
 
-            List<Long> configuredTaskIds = TaskPanelTaskResolver.findPurchasableCargoTaskIds(level, packet.pos(), spawner);
-            List<Long> displayedTaskIds = TaskPanelTaskResolver.pickDailyDisplayedCargoTaskIds(
+            List<String> configuredCargoDefinitionIds = TaskPanelTaskResolver.findPurchasableCargoDefinitionIds(level, packet.pos(), spawner);
+            List<String> displayedCargoDefinitionIds = TaskPanelTaskResolver.pickDailyDisplayedCargoDefinitionIds(
                 spawner,
-                configuredTaskIds,
+                configuredCargoDefinitionIds,
                 level.getDayTime() / 24000L
             );
-            if (!displayedTaskIds.contains(packet.taskId())) {
+            if (!displayedCargoDefinitionIds.contains(packet.cargoDefinitionId())) {
                 player.sendSystemMessage(Component.translatable("message.cargoverse.purchase.not_in_list"));
                 return;
             }
 
-            Task task = TaskPanelTaskResolver.resolveServerTask(packet.taskId());
-            if (task == null) {
-                player.sendSystemMessage(Component.translatable("message.cargoverse.purchase.task_not_found"));
-                return;
-            }
-
-            TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
-            if (teamData == null) {
-                player.sendSystemMessage(Component.translatable("message.cargoverse.purchase.team_data_missing"));
-                return;
-            }
-
-            if (task instanceof ShipCargoSpawnTask cargoDefinitionTask) {
-                ServerQuestFile.INSTANCE.withPlayerContext(player, () -> cargoDefinitionTask.purchaseFromSpawner(teamData, player, spawner));
-                return;
-            }
-
-            player.sendSystemMessage(Component.translatable("message.cargoverse.purchase.unsupported_task"));
+            CargoPurchaseHelper.purchase(player, spawner, packet.cargoDefinitionId());
         });
     }
 }

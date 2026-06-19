@@ -63,14 +63,14 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                 buf.writeUtf(spawner.getSellTypeMultipliersRaw(), 512);
                 buf.writeUtf(spawner.getMarketId(), 64);
 
-                List<Long> allTaskIds = level instanceof ServerLevel serverLevel
-                    ? TaskPanelTaskResolver.findPurchasableCargoTaskIds(serverLevel, pos, spawner)
+                List<String> allCargoDefinitionIds = level instanceof ServerLevel serverLevel
+                    ? TaskPanelTaskResolver.findPurchasableCargoDefinitionIds(serverLevel, pos, spawner)
                     : List.of();
-                List<Long> displayedTaskIds = level instanceof ServerLevel serverLevel
-                    ? TaskPanelTaskResolver.pickDailyDisplayedCargoTaskIds(spawner, allTaskIds, serverLevel.getDayTime() / 24000L)
+                List<String> displayedCargoDefinitionIds = level instanceof ServerLevel serverLevel
+                    ? TaskPanelTaskResolver.pickDailyDisplayedCargoDefinitionIds(spawner, allCargoDefinitionIds, serverLevel.getDayTime() / 24000L)
                     : List.of();
-                String displayedTaskIdsRaw = TaskPanelTaskResolver.serializeTaskIds(displayedTaskIds);
-                buf.writeUtf(displayedTaskIdsRaw, 4096);
+                String displayedCargoDefinitionIdsRaw = TaskPanelTaskResolver.serializeCargoDefinitionIds(displayedCargoDefinitionIds);
+                buf.writeUtf(displayedCargoDefinitionIdsRaw, 4096);
                 buf.writeVarInt(spawner.getDisplayCount());
                 buf.writeUtf(spawner.getWeightsRaw(), 4096);
                 buf.writeVarInt(spawner.getSpawnOffsetX());
@@ -79,13 +79,13 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                 CargoSpawnerMenu.writeSubtitleMap(
                     buf,
                     level instanceof ServerLevel serverLevel
-                        ? TaskPanelTaskResolver.buildSalePreviewSubtitles(serverLevel, spawner, displayedTaskIdsRaw)
+                        ? TaskPanelTaskResolver.buildCargoDefinitionPreviewSubtitles(serverLevel, spawner, displayedCargoDefinitionIdsRaw)
                         : java.util.Map.of()
                 );
                 CargoSpawnerMenu.writePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel
-                        ? TaskPanelTaskResolver.buildStructurePreviews(serverLevel, displayedTaskIds)
+                        ? TaskPanelTaskResolver.buildCargoDefinitionStructurePreviews(serverLevel, displayedCargoDefinitionIds)
                         : java.util.Map.of()
                 );
             });
