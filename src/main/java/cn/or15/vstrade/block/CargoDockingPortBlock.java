@@ -33,6 +33,7 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
     public CargoDockingPortBlock() {
         super(Properties.of()
             .strength(3.0F, 12.0F)
+            .noOcclusion()
             .pushReaction(PushReaction.BLOCK));
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(FACING, Direction.NORTH));
