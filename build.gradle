@@ -240,7 +240,7 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('jar', Jar).configure {
     manifest {
         attributes([
-                'MixinConfigs': 'vs_trade.mixins.json'
+                'MixinConfigs': 'create_cargoverse.mixins.json'
         ])
     }
 }
@@ -252,3 +252,4 @@ idea {
         downloadJavadoc = true
     }
 }
+

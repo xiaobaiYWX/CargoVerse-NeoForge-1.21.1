@@ -39,7 +39,7 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return ModBlockEntities.SHIP_IDENTIFIER.get().create(pos, state);
+        return ModBlockEntities.SELL_TERMINAL.get().create(pos, state);
     }
 
     @Override
@@ -107,3 +107,4 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
         ));
     }
 }
+

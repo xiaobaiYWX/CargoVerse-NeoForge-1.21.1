@@ -148,7 +148,7 @@ public final class CargoInfoHud {
             for (String itemKey : CargoInfoResponsePacket.translationArgs(line)) {
                 translatedItems.add(I18n.get(itemKey));
             }
-            String separator = I18n.get("item.vs_trade.cargo_info.affix_separator");
+            String separator = I18n.get("item.create_cargoverse.cargo_info.affix_separator");
             return I18n.get(key, String.join(separator, translatedItems));
         }
         if (CargoInfoResponsePacket.isTranslationLine(line)) {
@@ -166,3 +166,4 @@ public final class CargoInfoHud {
         return line == null ? "" : line;
     }
 }
+

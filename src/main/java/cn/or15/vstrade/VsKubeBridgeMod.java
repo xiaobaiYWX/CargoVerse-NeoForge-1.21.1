@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
 
 @Mod(VsKubeBridgeMod.MOD_ID)
 public class VsKubeBridgeMod {
-    public static final String MOD_ID = "vs_trade";
+    public static final String MOD_ID = "create_cargoverse";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public VsKubeBridgeMod(IEventBus modBus, ModContainer modContainer) {
@@ -41,13 +41,14 @@ public class VsKubeBridgeMod {
         NeoForge.EVENT_BUS.register(CargoProtectionHandler.class);
         if (ModList.get().isLoaded("ftbquests")) {
             SkylandTaskTypes.init();
-            LOGGER.info("[VS-KUBE-BRIDGE] FTB Quests integration enabled");
+            LOGGER.info("[Caroverse] FTB Quests integration enabled");
         }
-        LOGGER.info("[VS-KUBE-BRIDGE] Standalone cargo trading module bootstrap");
+        LOGGER.info("[Caroverse] Cargo trading module bootstrap");
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {
         CargoAffixTicker.tick(event.getServer());
     }
 }
+
 

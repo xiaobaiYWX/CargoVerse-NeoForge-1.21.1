@@ -22,7 +22,7 @@ import java.util.List;
 
 public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) implements CustomPacketPayload {
     public static final Type<TriggerCargoSpawnerPurchasePacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trigger_cargo_spawner_purchase"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trigger_buy_terminal_purchase"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TriggerCargoSpawnerPurchasePacket> STREAM_CODEC =
         StreamCodec.of((buf, packet) -> encode(packet, buf), TriggerCargoSpawnerPurchasePacket::decode);
 
@@ -58,19 +58,19 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) imple
                 level.getDayTime() / 24000L
             );
             if (!displayedTaskIds.contains(packet.taskId())) {
-                player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.not_in_list"));
+                player.sendSystemMessage(Component.translatable("message.create_cargoverse.purchase.not_in_list"));
                 return;
             }
 
             Task task = TaskPanelTaskResolver.resolveServerTask(packet.taskId());
             if (task == null) {
-                player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.task_not_found"));
+                player.sendSystemMessage(Component.translatable("message.create_cargoverse.purchase.task_not_found"));
                 return;
             }
 
             TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
             if (teamData == null) {
-                player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.team_data_missing"));
+                player.sendSystemMessage(Component.translatable("message.create_cargoverse.purchase.team_data_missing"));
                 return;
             }
 
@@ -79,7 +79,8 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, long taskId) imple
                 return;
             }
 
-            player.sendSystemMessage(Component.translatable("message.vs_trade.purchase.unsupported_task"));
+            player.sendSystemMessage(Component.translatable("message.create_cargoverse.purchase.unsupported_task"));
         });
     }
 }
+

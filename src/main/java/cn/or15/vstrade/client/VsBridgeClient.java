@@ -16,8 +16,8 @@ public final class VsBridgeClient {
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
-        event.register(ModMenus.SHIP_IDENTIFIER_MENU.get(), ShipIdentifierScreen::new);
-        event.register(ModMenus.CARGO_SPAWNER.get(), CargoSpawnerScreen::new);
+        event.register(ModMenus.SELL_TERMINAL.get(), ShipIdentifierScreen::new);
+        event.register(ModMenus.BUY_TERMINAL.get(), CargoSpawnerScreen::new);
     }
 
     @SubscribeEvent
@@ -28,3 +28,4 @@ public final class VsBridgeClient {
     private VsBridgeClient() {
     }
 }
+

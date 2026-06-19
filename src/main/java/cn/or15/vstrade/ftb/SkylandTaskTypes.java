@@ -27,19 +27,20 @@ public final class SkylandTaskTypes {
             ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "ship_cargo_spawn"),
             ShipCargoSpawnTask::new,
             () -> Icon.getIcon("minecraft:textures/item/chest.png")
-        ).setDisplayName(Component.translatable("ftbquests.task.vs_trade.ship_cargo_spawn"));
+        ).setDisplayName(Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_spawn"));
 
         SHIP_CARGO_RESET = TaskTypes.register(
             ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "ship_cargo_reset"),
             ShipCargoResetTask::new,
             () -> Icon.getIcon("minecraft:textures/item/barrier.png")
-        ).setDisplayName(Component.translatable("ftbquests.task.vs_trade.ship_cargo_reset"));
+        ).setDisplayName(Component.translatable("ftbquests.task.create_cargoverse.ship_cargo_reset"));
 
         SHIP_DELIVERY = TaskTypes.register(
             ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "ship_delivery"),
             ShipDeliveryTask::new,
             () -> Icon.getIcon("minecraft:textures/item/chest_minecart.png")
-        ).setDisplayName(Component.translatable("ftbquests.task.vs_trade.ship_delivery"));
+        ).setDisplayName(Component.translatable("ftbquests.task.create_cargoverse.ship_delivery"));
     }
 }
+
 

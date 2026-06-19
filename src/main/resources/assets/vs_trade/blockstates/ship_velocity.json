@@ -1,7 +1,0 @@
-﻿{
-  "variants": {
-    "powered=false": { "model": "vs_trade:block/ship_velocity_off" },
-    "powered=true": { "model": "vs_trade:block/ship_velocity_on" }
-  }
-}
-

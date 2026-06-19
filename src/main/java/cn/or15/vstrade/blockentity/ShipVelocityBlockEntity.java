@@ -35,7 +35,8 @@ public class ShipVelocityBlockEntity extends AbstractShipSensorBlockEntity {
 
     @Override
     protected Component getDisplayTitle() {
-        return Component.translatable("block.vs_trade.ship_velocity");
+        return Component.translatable("block.create_cargoverse.ship_velocity");
     }
 }
+
 

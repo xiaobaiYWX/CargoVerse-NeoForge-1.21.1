@@ -33,9 +33,9 @@ import java.util.Map;
 public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu> {
     private static final int BG_WIDTH = 620;
     private static final int BG_HEIGHT = 340;
-    private static final String LANG = "screen.vs_trade.cargo_spawner.";
-    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/cargo_spawner_panel.png");
-    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("vs_trade", "textures/gui/cargo_spawner_inset.png");
+    private static final String LANG = "screen.create_cargoverse.buy_terminal.";
+    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("create_cargoverse", "textures/gui/buy_terminal_panel.png");
+    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("create_cargoverse", "textures/gui/buy_terminal_inset.png");
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int DISPLAY_LABEL_Y = 303;
@@ -1048,4 +1048,5 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
     }
 }
+
 

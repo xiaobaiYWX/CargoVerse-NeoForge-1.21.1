@@ -1,9 +1,0 @@
-﻿{
-  "variants": {
-    "facing=north": { "model": "vs_trade:block/ship_identifier", "y": 0 },
-    "facing=east": { "model": "vs_trade:block/ship_identifier", "y": 90 },
-    "facing=south": { "model": "vs_trade:block/ship_identifier", "y": 180 },
-    "facing=west": { "model": "vs_trade:block/ship_identifier", "y": 270 }
-  }
-}
-

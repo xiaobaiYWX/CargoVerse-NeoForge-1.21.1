@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 public class CargoBoxSavedData extends SavedData {
-    private static final String DATA_NAME = "vs_trade_cargo_boxes";
+    private static final String DATA_NAME = "create_cargoverse_cargo_boxes";
 
     private final Map<Long, CargoBoxEntry> entries = new HashMap<>();
     private long nextCargoBoxId = 1L;
@@ -300,3 +300,4 @@ public class CargoBoxSavedData extends SavedData {
         }
     }
 }
+

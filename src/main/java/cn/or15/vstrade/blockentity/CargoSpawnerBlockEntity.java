@@ -23,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider {
-    private static final String CARRY_ON_LOCK = "vs_trade:terminal";
+    private static final String CARRY_ON_LOCK = "create_cargoverse:terminal";
 
     private String sellTypeMultipliersRaw = "";
     private String marketId = "";
@@ -37,7 +37,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     private String lastResult = "";
 
     public CargoSpawnerBlockEntity(BlockPos pos, BlockState blockState) {
-        super(ModBlockEntities.CARGO_SPAWNER.get(), pos, blockState);
+        super(ModBlockEntities.BUY_TERMINAL.get(), pos, blockState);
     }
 
     public void setConfig(String sellTypeMultipliersRaw,
@@ -243,7 +243,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("block.vs_trade.cargo_spawner");
+        return Component.translatable("block.create_cargoverse.buy_terminal");
     }
 
     @Override
@@ -272,4 +272,5 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return Math.max(-64, Math.min(64, value));
     }
 }
+
 

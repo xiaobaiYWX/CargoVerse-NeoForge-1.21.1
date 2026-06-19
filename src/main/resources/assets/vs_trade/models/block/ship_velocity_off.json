@@ -1,7 +1,0 @@
-﻿{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "vs_trade:block/ship_velocity_off"
-  }
-}
-

@@ -1,9 +1,0 @@
-{
-  "type": "vs_trade:template_structure",
-  "biomes": "#minecraft:is_overworld",
-  "step": "surface_structures",
-  "terrain_adaptation": "none",
-  "template": "vs_trade:sky_trade/example_outpost",
-  "offset_y": 0,
-  "random_rotation": true
-}

@@ -68,7 +68,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               int widthZ,
                               List<BuybackPreviewEntry> previewEntries,
                               Map<Long, CargoStructurePreviewSnapshot> structurePreviews) {
-        super(ModMenus.SHIP_IDENTIFIER_MENU.get(), containerId);
+        super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.deliveryPointId = deliveryPointId == null ? "" : deliveryPointId;
         this.buyTypeMultipliersRaw = buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw;
@@ -241,3 +241,4 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         }
     }
 }
+

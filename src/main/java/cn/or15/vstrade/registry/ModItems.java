@@ -12,11 +12,11 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(Registries.ITEM, VsKubeBridgeMod.MOD_ID);
 
-    public static final DeferredHolder<Item, Item> CARGO_SPAWNER =
-        ITEMS.register("cargo_spawner", () -> new BlockItem(ModBlocks.CARGO_SPAWNER.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> BUY_TERMINAL =
+        ITEMS.register("buy_terminal", () -> new BlockItem(ModBlocks.BUY_TERMINAL.get(), new Item.Properties()));
 
-    public static final DeferredHolder<Item, Item> SHIP_IDENTIFIER =
-        ITEMS.register("ship_identifier", () -> new BlockItem(ModBlocks.SHIP_IDENTIFIER.get(), new Item.Properties()));
+    public static final DeferredHolder<Item, Item> SELL_TERMINAL =
+        ITEMS.register("sell_terminal", () -> new BlockItem(ModBlocks.SELL_TERMINAL.get(), new Item.Properties()));
 
     public static final DeferredHolder<Item, Item> SHIP_VELOCITY =
         ITEMS.register("ship_velocity", () -> new BlockItem(ModBlocks.SHIP_VELOCITY.get(), new Item.Properties()));
@@ -90,3 +90,4 @@ public final class ModItems {
     private ModItems() {
     }
 }
+

@@ -24,7 +24,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                                                int widthY,
                                                int widthZ) implements CustomPacketPayload {
     public static final Type<UpdateShipIdentifierConfigPacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "update_ship_identifier_config"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "update_sell_terminal_config"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateShipIdentifierConfigPacket> STREAM_CODEC =
         StreamCodec.of((buf, packet) -> encode(packet, buf), UpdateShipIdentifierConfigPacket::decode);
 
@@ -87,3 +87,4 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
         });
     }
 }
+

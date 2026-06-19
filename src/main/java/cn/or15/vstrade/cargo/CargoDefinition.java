@@ -165,63 +165,63 @@ public record CargoDefinition(
             throw new IllegalArgumentException("Missing affix id in cargo definition " + definitionId);
         }
 
-        if ("time_limit".equals(id) || "vs_trade:time_limit".equals(id)) {
+        if ("time_limit".equals(id) || "create_cargoverse:time_limit".equals(id)) {
             JsonObject params = new JsonObject();
             params.addProperty("time_limit_ticks", Math.max(20, optionalInt(json, "time_tick", optionalInt(json, "time_limit_ticks", 24000))));
             return new CargoAffixDefinition(
-                ResourceLocation.fromNamespaceAndPath("vs_trade", "time_limit"),
-                "affix.vs_trade.time_limit.name",
-                "affix.vs_trade.time_limit.description",
+                ResourceLocation.fromNamespaceAndPath("create_cargoverse", "time_limit"),
+                "affix.create_cargoverse.time_limit.name",
+                "affix.create_cargoverse.time_limit.description",
                 "time_limit",
                 params
             );
         }
 
-        if ("moisture_proof".equals(id) || "vs_trade:moisture_proof".equals(id)) {
+        if ("moisture_proof".equals(id) || "create_cargoverse:moisture_proof".equals(id)) {
             JsonObject params = new JsonObject();
             params.addProperty("damage_per_second", Math.max(0.0D, optionalDouble(json, "damage_per_second", 1.0D)));
             return new CargoAffixDefinition(
-                ResourceLocation.fromNamespaceAndPath("vs_trade", "moisture_proof"),
-                "affix.vs_trade.moisture_proof.name",
-                "affix.vs_trade.moisture_proof.description",
+                ResourceLocation.fromNamespaceAndPath("create_cargoverse", "moisture_proof"),
+                "affix.create_cargoverse.moisture_proof.name",
+                "affix.create_cargoverse.moisture_proof.description",
                 "moisture_proof",
                 params
             );
         }
 
-        if ("cold_proof".equals(id) || "vs_trade:cold_proof".equals(id)) {
+        if ("cold_proof".equals(id) || "create_cargoverse:cold_proof".equals(id)) {
             JsonObject params = new JsonObject();
             params.addProperty("damage_per_second", Math.max(0.0D, optionalDouble(json, "damage_per_second", 1.0D)));
             return new CargoAffixDefinition(
-                ResourceLocation.fromNamespaceAndPath("vs_trade", "cold_proof"),
-                "affix.vs_trade.cold_proof.name",
-                "affix.vs_trade.cold_proof.description",
+                ResourceLocation.fromNamespaceAndPath("create_cargoverse", "cold_proof"),
+                "affix.create_cargoverse.cold_proof.name",
+                "affix.create_cargoverse.cold_proof.description",
                 "cold_proof",
                 params
             );
         }
 
-        if ("keep_upright".equals(id) || "vs_trade:keep_upright".equals(id)) {
+        if ("keep_upright".equals(id) || "create_cargoverse:keep_upright".equals(id)) {
             JsonObject params = new JsonObject();
             params.addProperty("damage_per_second", Math.max(0.0D, optionalDouble(json, "damage_per_second", 1.0D)));
             params.addProperty("min_up_dot", Math.max(-1.0D, Math.min(1.0D, optionalDouble(json, "min_up_dot", 0.5D))));
             return new CargoAffixDefinition(
-                ResourceLocation.fromNamespaceAndPath("vs_trade", "keep_upright"),
-                "affix.vs_trade.keep_upright.name",
-                "affix.vs_trade.keep_upright.description",
+                ResourceLocation.fromNamespaceAndPath("create_cargoverse", "keep_upright"),
+                "affix.create_cargoverse.keep_upright.name",
+                "affix.create_cargoverse.keep_upright.description",
                 "keep_upright",
                 params
             );
         }
 
-        if ("fragile".equals(id) || "vs_trade:fragile".equals(id)) {
+        if ("fragile".equals(id) || "create_cargoverse:fragile".equals(id)) {
             JsonObject params = new JsonObject();
             params.addProperty("speed_delta_threshold", Math.max(0.0D, optionalDouble(json, "speed_delta_threshold", optionalDouble(json, "delta_threshold", 3.0D))));
             params.addProperty("damage_amount", Math.max(0.0D, optionalDouble(json, "damage_amount", 5.0D)));
             return new CargoAffixDefinition(
-                ResourceLocation.fromNamespaceAndPath("vs_trade", "fragile"),
-                "affix.vs_trade.fragile.name",
-                "affix.vs_trade.fragile.description",
+                ResourceLocation.fromNamespaceAndPath("create_cargoverse", "fragile"),
+                "affix.create_cargoverse.fragile.name",
+                "affix.create_cargoverse.fragile.description",
                 "fragile",
                 params
             );
@@ -244,3 +244,4 @@ public record CargoDefinition(
         return "";
     }
 }
+

@@ -60,7 +60,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetZ,
                             Map<Long, String> salePreviewSubtitles,
                             Map<Long, CargoStructurePreviewSnapshot> structurePreviews) {
-        super(ModMenus.CARGO_SPAWNER.get(), containerId);
+        super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.sellTypeMultipliersRaw = sellTypeMultipliersRaw == null ? "" : sellTypeMultipliersRaw;
         this.marketId = marketId == null ? "" : marketId;
@@ -172,3 +172,4 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return out;
     }
 }
+

@@ -10,7 +10,7 @@ authors="${mod_authors}"
 description='''${mod_description}'''
 
 [[mixins]]
-config="vs_trade.mixins.json"
+config="create_cargoverse.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -39,3 +39,4 @@ config="vs_trade.mixins.json"
     versionRange="[2101,)"
     ordering="AFTER"
     side="BOTH"
+

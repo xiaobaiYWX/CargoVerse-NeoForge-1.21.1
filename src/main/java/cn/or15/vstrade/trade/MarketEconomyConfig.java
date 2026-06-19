@@ -15,7 +15,7 @@ public record MarketEconomyConfig(
     long ticksPerDay
 ) {
     public static final MarketEconomyConfig DEFAULT = new MarketEconomyConfig(
-        ResourceLocation.fromNamespaceAndPath("vs_trade", "economy_config"),
+        ResourceLocation.fromNamespaceAndPath("create_cargoverse", "economy_config"),
         0.70D,
         1.30D,
         0.03D,
@@ -67,4 +67,5 @@ public record MarketEconomyConfig(
         return json.get(key).getAsLong();
     }
 }
+
 

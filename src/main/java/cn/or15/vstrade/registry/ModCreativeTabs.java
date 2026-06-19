@@ -14,11 +14,11 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN =
         TABS.register("main", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.vs_trade.main"))
-            .icon(() -> new ItemStack(ModItems.CARGO_SPAWNER.get()))
+            .title(Component.translatable("itemGroup.create_cargoverse.main"))
+            .icon(() -> new ItemStack(ModItems.BUY_TERMINAL.get()))
             .displayItems((parameters, output) -> {
-                output.accept(ModItems.CARGO_SPAWNER.get());
-                output.accept(ModItems.SHIP_IDENTIFIER.get());
+                output.accept(ModItems.BUY_TERMINAL.get());
+                output.accept(ModItems.SELL_TERMINAL.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
                 output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
                 output.accept(ModItems.CARGO_DOCKING_PORT.get());
@@ -48,4 +48,5 @@ public final class ModCreativeTabs {
     private ModCreativeTabs() {
     }
 }
+
 

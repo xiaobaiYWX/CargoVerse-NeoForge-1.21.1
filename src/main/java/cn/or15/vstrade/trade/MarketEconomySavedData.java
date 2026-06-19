@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class MarketEconomySavedData extends SavedData {
-    private static final String DATA_NAME = "vs_trade_market_economy";
+    private static final String DATA_NAME = "create_cargoverse_market_economy";
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
 
@@ -126,4 +126,5 @@ public class MarketEconomySavedData extends SavedData {
         }
     }
 }
+
 

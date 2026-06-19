@@ -1,0 +1,7 @@
+{
+  "selector": "create_cargoverse:cargo_block_black",
+  "properties": {
+    "sable:mass": 0.25
+  }
+}
+

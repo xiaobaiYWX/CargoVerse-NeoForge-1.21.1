@@ -14,7 +14,7 @@ import java.util.Map;
 public final class MarketEconomyConfigReloadListener extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static final MarketEconomyConfigReloadListener INSTANCE = new MarketEconomyConfigReloadListener();
-    private static final ResourceLocation CONFIG_ID = ResourceLocation.fromNamespaceAndPath("vs_trade", "economy_config");
+    private static final ResourceLocation CONFIG_ID = ResourceLocation.fromNamespaceAndPath("create_cargoverse", "economy_config");
 
     private volatile MarketEconomyConfig config = MarketEconomyConfig.DEFAULT;
 
@@ -50,4 +50,5 @@ public final class MarketEconomyConfigReloadListener extends SimpleJsonResourceR
         return this.config;
     }
 }
+
 

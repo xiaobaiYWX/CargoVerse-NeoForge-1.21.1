@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "vs_trade:block/cargo_block_lime"
-  }
-}

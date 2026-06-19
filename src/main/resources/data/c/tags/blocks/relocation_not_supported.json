@@ -1,7 +1,8 @@
 {
   "replace": false,
   "values": [
-    "vs_trade:cargo_spawner",
-    "vs_trade:ship_identifier"
+    "create_cargoverse:buy_terminal",
+    "create_cargoverse:sell_terminal"
   ]
 }
+

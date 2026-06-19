@@ -13,12 +13,12 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
-    private static final String CARRY_ON_LOCK = "vs_trade:terminal";
+    private static final String CARRY_ON_LOCK = "create_cargoverse:terminal";
 
     private String taskIdsRaw = "";
 
     public ShipIdentifierBlockEntity(BlockPos pos, BlockState blockState) {
-        super(ModBlockEntities.SHIP_IDENTIFIER.get(), pos, blockState);
+        super(ModBlockEntities.SELL_TERMINAL.get(), pos, blockState);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
 
     @Override
     protected Component getDisplayTitle() {
-        return Component.translatable("block.vs_trade.ship_identifier");
+        return Component.translatable("block.create_cargoverse.sell_terminal");
     }
 
     public String getTaskIdsRaw() {
@@ -105,4 +105,5 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         return new ShipIdentifierMenu(containerId, inventory, this.worldPosition);
     }
 }
+
 

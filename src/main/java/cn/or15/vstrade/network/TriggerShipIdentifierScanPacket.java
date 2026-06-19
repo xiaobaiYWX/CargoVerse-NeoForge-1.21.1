@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record TriggerShipIdentifierScanPacket(BlockPos pos) implements CustomPacketPayload {
     public static final Type<TriggerShipIdentifierScanPacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trigger_ship_identifier_scan"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trigger_sell_terminal_scan"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TriggerShipIdentifierScanPacket> STREAM_CODEC =
         StreamCodec.of((buf, packet) -> encode(packet, buf), TriggerShipIdentifierScanPacket::decode);
 
@@ -46,3 +46,4 @@ public record TriggerShipIdentifierScanPacket(BlockPos pos) implements CustomPac
         });
     }
 }
+

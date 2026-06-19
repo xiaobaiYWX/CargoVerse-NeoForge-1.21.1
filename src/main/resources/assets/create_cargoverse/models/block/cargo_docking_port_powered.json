@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "create_cargoverse:block/cargo_connector_front",
+    "side": "create_cargoverse:block/cargo_connector_side",
+    "top": "create_cargoverse:block/cargo_connector_side",
+    "particle": "create_cargoverse:block/cargo_connector_front"
+  }
+}
+

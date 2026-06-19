@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record TriggerShipIdentifierBuybackPacket(BlockPos pos, long shipId) implements CustomPacketPayload {
     public static final Type<TriggerShipIdentifierBuybackPacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trigger_ship_identifier_buyback"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trigger_sell_terminal_buyback"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TriggerShipIdentifierBuybackPacket> STREAM_CODEC =
         StreamCodec.of((buf, packet) -> encode(packet, buf), TriggerShipIdentifierBuybackPacket::decode);
 
@@ -45,3 +45,4 @@ public record TriggerShipIdentifierBuybackPacket(BlockPos pos, long shipId) impl
         });
     }
 }
+

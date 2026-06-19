@@ -17,12 +17,13 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<ShipSensorMenu>> SHIP_SENSOR =
         MENUS.register("ship_sensor", () -> IMenuTypeExtension.create(ShipSensorMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<ShipIdentifierMenu>> SHIP_IDENTIFIER_MENU =
-        MENUS.register("ship_identifier_menu", () -> IMenuTypeExtension.create(ShipIdentifierMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<ShipIdentifierMenu>> SELL_TERMINAL =
+        MENUS.register("sell_terminal_menu", () -> IMenuTypeExtension.create(ShipIdentifierMenu::new));
 
-    public static final DeferredHolder<MenuType<?>, MenuType<CargoSpawnerMenu>> CARGO_SPAWNER =
-        MENUS.register("cargo_spawner", () -> IMenuTypeExtension.create(CargoSpawnerMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<CargoSpawnerMenu>> BUY_TERMINAL =
+        MENUS.register("buy_terminal", () -> IMenuTypeExtension.create(CargoSpawnerMenu::new));
 
     private ModMenus() {
     }
 }
+

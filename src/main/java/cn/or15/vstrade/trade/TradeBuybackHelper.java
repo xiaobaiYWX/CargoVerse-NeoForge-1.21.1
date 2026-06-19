@@ -73,26 +73,26 @@ public final class TradeBuybackHelper {
 
         CandidateMatch match = findSelectedCandidate(sensor, teamData, runtimeData, ConfiguredCargoFilters.parse(sensor.getTaskIdsRaw()), selectedShipId);
         if (match == null) {
-            player.sendSystemMessage(Component.translatable("message.vs_trade.buyback.no_valid_cargo"));
+            player.sendSystemMessage(Component.translatable("message.create_cargoverse.buyback.no_valid_cargo"));
             return false;
         }
 
         if (match.runtimeEntry().isInvalid()) {
-            player.sendSystemMessage(Component.translatable("message.vs_trade.buyback.invalid_cargo", safe(match.runtimeEntry().invalidReason())));
+            player.sendSystemMessage(Component.translatable("message.create_cargoverse.buyback.invalid_cargo", safe(match.runtimeEntry().invalidReason())));
             return false;
         }
 
         int payout = computePayout(level, sensor, match.definitionTask(), match.runtimeEntry());
         String payoutItemId = resolvedPayoutItemId(match.definitionTask());
         if (payout > 0 && payoutItemId.isBlank()) {
-            player.sendSystemMessage(Component.translatable("message.vs_trade.buyback.missing_currency"));
+            player.sendSystemMessage(Component.translatable("message.create_cargoverse.buyback.missing_currency"));
             return false;
         }
 
         if (payout > 0) {
             Item payoutItem = resolveItem(payoutItemId);
             if (payoutItem == null) {
-                player.sendSystemMessage(Component.translatable("message.vs_trade.buyback.invalid_currency", payoutItemId));
+                player.sendSystemMessage(Component.translatable("message.create_cargoverse.buyback.invalid_currency", payoutItemId));
                 return false;
             }
             giveItems(player, payoutItem, payout);
@@ -109,9 +109,9 @@ public final class TradeBuybackHelper {
             ? safe(match.runtimeEntry().cargoDefinitionId())
             : safe(match.runtimeEntry().spawnedCargoName());
         if (payout > 0) {
-            player.sendSystemMessage(Component.translatable("message.vs_trade.buyback.sold_with_payout", cargoName, payoutItemName(payoutItemId), payout));
+            player.sendSystemMessage(Component.translatable("message.create_cargoverse.buyback.sold_with_payout", cargoName, payoutItemName(payoutItemId), payout));
         } else {
-            player.sendSystemMessage(Component.translatable("message.vs_trade.buyback.sold", cargoName));
+            player.sendSystemMessage(Component.translatable("message.create_cargoverse.buyback.sold", cargoName));
         }
         return true;
     }
@@ -245,7 +245,7 @@ public final class TradeBuybackHelper {
         );
         int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
         String subtitle = Component.translatable(
-            "message.vs_trade.buyback.preview.subtitle",
+            "message.create_cargoverse.buyback.preview.subtitle",
             payoutText(resolvedPayoutItemId(definitionTask), currentPrice),
             formatDelta(deltaPercent),
             Math.round(integrityRatio(runtimeEntry) * 100.0D)
@@ -253,8 +253,8 @@ public final class TradeBuybackHelper {
         if (runtimeEntry.isInvalid()) {
             String invalidReason = safe(runtimeEntry.invalidReason());
             subtitle += invalidReason.isBlank()
-                ? Component.translatable("message.vs_trade.buyback.preview.invalid").getString()
-                : Component.translatable("message.vs_trade.buyback.preview.invalid_reason", invalidReason).getString();
+                ? Component.translatable("message.create_cargoverse.buyback.preview.invalid").getString()
+                : Component.translatable("message.create_cargoverse.buyback.preview.invalid_reason", invalidReason).getString();
         }
         return subtitle;
     }
@@ -322,7 +322,7 @@ public final class TradeBuybackHelper {
 
     private static String payoutText(String itemId, int count) {
         if (safe(itemId).isBlank() || count <= 0) {
-            return Component.translatable("message.vs_trade.buyback.preview.no_payout").getString();
+            return Component.translatable("message.create_cargoverse.buyback.preview.no_payout").getString();
         }
         Item item = resolveItem(itemId);
         return item == null ? itemId + " x" + count : item.getDescription().getString() + " x" + count;
@@ -401,3 +401,4 @@ public final class TradeBuybackHelper {
         }
     }
 }
+

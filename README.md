@@ -1,4 +1,4 @@
-# Cargo Trade System 1.21.1
+# Caroverse 1.21.1
 
 NeoForge 1.21.1 cargo trading module for the Skylands pack.
 
@@ -48,7 +48,7 @@ Example:
 
 ```json
 {
-  "template": "vs_trade:cargo/example_small",
+  "template": "create_cargoverse:cargo/example_small",
   "display_name": "示例货柜",
   "cargo_type": "general",
   "base_buy_price": 16,
@@ -242,3 +242,4 @@ The HUD intentionally sends short summaries instead of raw NBT so packet encodin
 - Do not reintroduce `data/<namespace>/cargo_affixes`; that was the old standalone affix system.
 - Continuous affixes should remove themselves from practical work by marking cargo invalid as soon as shared integrity reaches `0`.
 - Prefer short, stable affix state summaries for the cargo info HUD. Do not send full NBT through `CargoInfoResponsePacket`.
+

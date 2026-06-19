@@ -17,11 +17,11 @@ public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
         DeferredRegister.create(Registries.BLOCK, VsKubeBridgeMod.MOD_ID);
 
-    public static final DeferredHolder<Block, Block> CARGO_SPAWNER =
-        BLOCKS.register("cargo_spawner", CargoSpawnerBlock::new);
+    public static final DeferredHolder<Block, Block> BUY_TERMINAL =
+        BLOCKS.register("buy_terminal", CargoSpawnerBlock::new);
 
-    public static final DeferredHolder<Block, Block> SHIP_IDENTIFIER =
-        BLOCKS.register("ship_identifier", ShipIdentifierBlock::new);
+    public static final DeferredHolder<Block, Block> SELL_TERMINAL =
+        BLOCKS.register("sell_terminal", ShipIdentifierBlock::new);
 
     public static final DeferredHolder<Block, Block> SHIP_VELOCITY =
         BLOCKS.register("ship_velocity", ShipVelocityBlock::new);
@@ -92,3 +92,4 @@ public final class ModBlocks {
     private ModBlocks() {
     }
 }
+

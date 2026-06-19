@@ -14,16 +14,16 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, VsKubeBridgeMod.MOD_ID);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoSpawnerBlockEntity>> CARGO_SPAWNER =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoSpawnerBlockEntity>> BUY_TERMINAL =
         BLOCK_ENTITY_TYPES.register(
-            "cargo_spawner",
-            () -> BlockEntityType.Builder.of(CargoSpawnerBlockEntity::new, ModBlocks.CARGO_SPAWNER.get()).build(null)
+            "buy_terminal",
+            () -> BlockEntityType.Builder.of(CargoSpawnerBlockEntity::new, ModBlocks.BUY_TERMINAL.get()).build(null)
         );
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipIdentifierBlockEntity>> SHIP_IDENTIFIER =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipIdentifierBlockEntity>> SELL_TERMINAL =
         BLOCK_ENTITY_TYPES.register(
-            "ship_identifier",
-            () -> BlockEntityType.Builder.of(ShipIdentifierBlockEntity::new, ModBlocks.SHIP_IDENTIFIER.get()).build(null)
+            "sell_terminal",
+            () -> BlockEntityType.Builder.of(ShipIdentifierBlockEntity::new, ModBlocks.SELL_TERMINAL.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipVelocityBlockEntity>> SHIP_VELOCITY =
@@ -45,3 +45,4 @@ public final class ModBlockEntities {
     private ModBlockEntities() {
     }
 }
+
