@@ -20,8 +20,23 @@
               "icon": "lucide-file",
               "title": "README"
             }
+          },
+          {
+            "id": "4013abde0dadb3f5",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "架构文档/04物品/09_货运清单.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "09_货运清单"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -183,18 +198,31 @@
       "bases:新建数据库": false
     }
   },
-  "active": "6b1706bba3fb2254",
+  "active": "10bf1b55c57e6f61",
   "lastOpenFiles": [
+    "架构文档/03功能性方块/08_装饰性货柜方块.md",
+    "架构文档/03功能性方块/07_货柜连接器与货柜接口.md",
+    "架构文档/02动态经济/06_出售终端与收购终端.md",
+    "架构文档/02动态经济/05_动态经济与价格计算.md",
+    "架构文档/01货柜定义/04_词条与完整度系统.md",
+    "架构文档/01货柜定义/03_货柜结构模板.md",
+    "架构文档/01货柜定义/02_货柜定义系统.md",
+    "架构文档/01货柜定义/01_项目概览.md",
+    "架构文档/10_数据包维护流程.md",
+    "未命名.md",
+    "架构文档/04物品",
+    "架构文档/03功能性方块",
+    "架构文档/02动态经济",
+    "架构文档/04物品/09_货运清单.md",
+    "架构文档/01货柜定义",
+    "架构文档/目录.md",
+    "README.md",
+    "架构文档/未命名",
+    "架构文档",
     "src/main/resources/assets/vs_trade/textures/block/andesite_casing_connected.png",
     "build/tmp/compileJava/compileTransaction/stash-dir/VsKubeBridgeMod.class.uniqueId10",
     "build/tmp/compileJava/compileTransaction/stash-dir/ShipVelocityBlockEntity.class.uniqueId6",
     "build/tmp/compileJava/compileTransaction/stash-dir/ShipVelocityBlock.class.uniqueId5",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierBlock.class.uniqueId4",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ModBlockEntities.class.uniqueId7",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoDockingPortPair.class.uniqueId9",
-    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierBlockEntity.class.uniqueId3",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoDockingPortBlockEntity.class.uniqueId2",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoDockingPortBlock.class.uniqueId1",
-    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerBlockEntity.class.uniqueId0"
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShipIdentifierBlock.class.uniqueId4"
   ]
 }
