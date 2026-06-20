@@ -27,7 +27,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final int widthY;
     private final int widthZ;
     private final List<BuybackPreviewEntry> previewEntries;
-    private final Map<Long, CargoStructurePreviewSnapshot> structurePreviews;
+    private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(
@@ -50,7 +50,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     }
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", "", 0, 0, 0, 64, 64, 64, List.of(), Map.of());
+        this(containerId, inventory, blockPos, "", "", "", "", 0, 0, 0, 5, 5, 5, List.of(), Map.of());
     }
 
     public ShipIdentifierMenu(int containerId,
@@ -67,7 +67,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               int widthY,
                               int widthZ,
                               List<BuybackPreviewEntry> previewEntries,
-                              Map<Long, CargoStructurePreviewSnapshot> structurePreviews) {
+                              Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
         super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.deliveryPointId = deliveryPointId == null ? "" : deliveryPointId;
@@ -140,8 +140,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.previewEntries;
     }
 
-    public CargoStructurePreviewSnapshot getStructurePreview(long taskId) {
-        return this.structurePreviews.getOrDefault(taskId, CargoStructurePreviewSnapshot.EMPTY);
+    public CargoStructurePreviewSnapshot getStructurePreview(String cargoDefinitionId) {
+        return this.structurePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoStructurePreviewSnapshot.EMPTY);
     }
 
     @Override
@@ -167,7 +167,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      int widthY,
                                      int widthZ,
                                      List<BuybackPreviewEntry> previewEntries,
-                                     Map<Long, CargoStructurePreviewSnapshot> structurePreviews) {
+                                     Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(deliveryPointId == null ? "" : deliveryPointId, 64);
         buf.writeUtf(buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw, 512);
@@ -188,7 +188,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         buf.writeVarInt(safe.size());
         for (BuybackPreviewEntry entry : safe) {
             buf.writeLong(entry.shipId());
-            buf.writeLong(entry.taskId());
+            buf.writeUtf(entry.cargoDefinitionId() == null ? "" : entry.cargoDefinitionId(), 256);
+            buf.writeUtf(entry.cargoLevel() == null ? "" : entry.cargoLevel(), 16);
             buf.writeUtf(entry.title() == null ? "" : entry.title(), 256);
             buf.writeUtf(entry.subtitle() == null ? "" : entry.subtitle(), 512);
         }
@@ -200,7 +201,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         for (int i = 0; i < size; i++) {
             out.add(new BuybackPreviewEntry(
                 buf.readLong(),
-                buf.readLong(),
+                buf.readUtf(256),
+                buf.readUtf(16),
                 buf.readUtf(256),
                 buf.readUtf(512)
             ));
@@ -208,33 +210,34 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return out;
     }
 
-    private static void writePreviewMap(FriendlyByteBuf buf, Map<Long, CargoStructurePreviewSnapshot> previews) {
-        Map<Long, CargoStructurePreviewSnapshot> safe = previews == null ? Map.of() : previews;
+    private static void writePreviewMap(FriendlyByteBuf buf, Map<String, CargoStructurePreviewSnapshot> previews) {
+        Map<String, CargoStructurePreviewSnapshot> safe = previews == null ? Map.of() : previews;
         buf.writeVarInt(safe.size());
-        for (Map.Entry<Long, CargoStructurePreviewSnapshot> entry : safe.entrySet()) {
-            buf.writeLong(entry.getKey() == null ? -1L : entry.getKey());
+        for (Map.Entry<String, CargoStructurePreviewSnapshot> entry : safe.entrySet()) {
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
             CargoStructurePreviewSnapshot.write(buf, entry.getValue());
         }
     }
 
-    private static Map<Long, CargoStructurePreviewSnapshot> readPreviewMap(FriendlyByteBuf buf) {
+    private static Map<String, CargoStructurePreviewSnapshot> readPreviewMap(FriendlyByteBuf buf) {
         int size = Math.max(0, buf.readVarInt());
-        Map<Long, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
+        Map<String, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
-            long taskId = buf.readLong();
+            String cargoDefinitionId = buf.readUtf(256);
             CargoStructurePreviewSnapshot snapshot = CargoStructurePreviewSnapshot.read(buf);
-            if (taskId > 0L) {
-                out.put(taskId, snapshot);
+            if (!cargoDefinitionId.isBlank()) {
+                out.put(cargoDefinitionId, snapshot);
             }
         }
         return out;
     }
 
-    public record BuybackPreviewEntry(long shipId, long taskId, String title, String subtitle) {
+    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, String subtitle) {
         public Map<String, Object> toMap() {
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("shipId", this.shipId);
-            out.put("taskId", this.taskId);
+            out.put("cargoDefinitionId", this.cargoDefinitionId);
+            out.put("cargoLevel", this.cargoLevel);
             out.put("title", this.title);
             out.put("subtitle", this.subtitle);
             return out;

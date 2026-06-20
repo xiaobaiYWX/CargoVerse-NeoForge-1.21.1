@@ -16,6 +16,7 @@ public record CargoDefinition(
     ResourceLocation template,
     String displayName,
     String cargoType,
+    String cargoLevel,
     List<String> affixes,
     Map<String, CargoAffixDefinition> inlineAffixes,
     int baseBuyPrice,
@@ -36,6 +37,7 @@ public record CargoDefinition(
             template,
             optionalString(json, "display_name", optionalString(json, "default_name", id.getPath())),
             optionalString(json, "cargo_type", ""),
+            CargoLevel.normalize(optionalString(json, "cargo_level", optionalString(json, "level", CargoLevel.DEFAULT))),
             parseAffixIds(json.getAsJsonArray("affixes")),
             parseInlineAffixes(id, json.getAsJsonArray("affixes")),
             Math.max(0, optionalInt(json, "base_buy_price", optionalInt(json, "base_price", 0))),
@@ -56,6 +58,7 @@ public record CargoDefinition(
         out.put("template", this.template.toString());
         out.put("displayName", this.displayName);
         out.put("cargoType", this.cargoType);
+        out.put("cargoLevel", this.cargoLevel);
         out.put("affixes", new ArrayList<>(this.affixes));
         out.put("inlineAffixes", new LinkedHashMap<>(this.inlineAffixes));
         out.put("baseBuyPrice", this.baseBuyPrice);

@@ -170,6 +170,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
             getId(),
             runtimeId,
             this.cargoDefinitionId,
+            definition.cargoLevel(),
             this.cargoDefinitionId,
             mergedAffixes(definition),
             result.shipId(),
@@ -220,6 +221,7 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     @Override
     public void addMouseOverText(TooltipList tooltip, TeamData teamData) {
         super.addMouseOverText(tooltip, teamData);
+        tooltip.add(Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.level", getCargoLevel()).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal(basePriceLineText()).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(sellPriceLineText()).withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.translatable("ftbquests.task.cargoverse.ship_cargo_spawn.tooltip.status_only").withStyle(ChatFormatting.DARK_GRAY));
@@ -256,6 +258,11 @@ public class ShipCargoSpawnTask extends AbstractBooleanTask {
     public String getCargoType() {
         CargoDefinition definition = definition();
         return definition == null ? "" : safeString(definition.cargoType());
+    }
+
+    public String getCargoLevel() {
+        CargoDefinition definition = definition();
+        return definition == null ? "M" : safeString(definition.cargoLevel());
     }
 
     public String getBuyPaymentItemId() {

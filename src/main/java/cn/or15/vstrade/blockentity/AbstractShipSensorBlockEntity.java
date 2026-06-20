@@ -230,8 +230,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.sensorId = tag.getString("SensorId");
         this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("BuyTypeMultipliersRaw"), 512);
         this.marketId = tag.getString("MarketId");
-        int legacyRadius = tag.contains("ScanRadius", Tag.TAG_INT) ? tag.getInt("ScanRadius") : DEFAULT_SCAN_WIDTH;
-        int legacyHeight = tag.contains("ScanHeight", Tag.TAG_INT) ? tag.getInt("ScanHeight") : DEFAULT_SCAN_WIDTH;
+        int legacyRadius = tag.contains("ScanRadius", Tag.TAG_INT) ? tag.getInt("ScanRadius") : defaultScanWidth();
+        int legacyHeight = tag.contains("ScanHeight", Tag.TAG_INT) ? tag.getInt("ScanHeight") : defaultScanHeight();
         this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : legacyRadius);
         this.scanWidthY = clampScanWidth(tag.contains("ScanWidthY", Tag.TAG_INT) ? tag.getInt("ScanWidthY") : legacyRadius);
         this.scanWidthZ = clampScanWidth(tag.contains("ScanWidthZ", Tag.TAG_INT) ? tag.getInt("ScanWidthZ") : legacyHeight);
@@ -331,6 +331,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         String ownerTeamId,
         String presetId,
         String cargoType,
+        String cargoLevel,
         String missionId,
         double distance,
         double posX,
@@ -368,6 +369,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
                 metadata.ownerTeamId(),
                 metadata.presetId(),
                 metadata.cargoType(),
+                metadata.cargoLevel(),
                 metadata.missionId(),
                 distance,
                 posX,
@@ -389,6 +391,14 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
 
     private static int clampOffset(int value) {
         return Math.max(-64, Math.min(64, value));
+    }
+
+    protected int defaultScanWidth() {
+        return DEFAULT_SCAN_WIDTH;
+    }
+
+    protected int defaultScanHeight() {
+        return DEFAULT_SCAN_WIDTH;
     }
 
     private static int clampScanWidth(int value) {

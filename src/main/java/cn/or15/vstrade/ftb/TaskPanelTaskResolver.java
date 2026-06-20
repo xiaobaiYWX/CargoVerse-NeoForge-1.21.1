@@ -518,7 +518,7 @@ public final class TaskPanelTaskResolver {
 
         String priceText = currentPriceText(definition.currencyId(), currentPrice);
         String deltaText = formatDelta(deltaPercent);
-        return "当前售价: " + priceText + "  较昨日:" + deltaText;
+        return "等级: " + definition.cargoLevel() + "  当前售价: " + priceText + "  较昨日:" + deltaText;
     }
 
     private static String effectiveMarketId(CargoSpawnerBlockEntity spawner) {

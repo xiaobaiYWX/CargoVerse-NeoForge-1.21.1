@@ -52,6 +52,7 @@ public class CargoInfoItem extends Item {
         ShipTaskRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
 
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.name", cargoName(definition, entry)));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.level", cargoLevelText(definition, entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", purchasePriceText(entry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
@@ -67,6 +68,16 @@ public class CargoInfoItem extends Item {
             return definition.displayName();
         }
         return entry.customName().isBlank() ? entry.presetId() : entry.customName();
+    }
+
+    private static String cargoLevelText(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+        if (runtimeEntry != null && !runtimeEntry.cargoLevel().isBlank()) {
+            return runtimeEntry.cargoLevel();
+        }
+        if (entry != null && !entry.cargoLevel().isBlank()) {
+            return entry.cargoLevel();
+        }
+        return definition == null ? "M" : definition.cargoLevel();
     }
 
     private static String purchasePriceText(CargoBoxSavedData.CargoBoxEntry entry) {

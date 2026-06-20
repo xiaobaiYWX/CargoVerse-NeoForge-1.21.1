@@ -104,6 +104,7 @@ public final class CargoPurchaseHelper {
             runtimeKey,
             runtimeId,
             safeCargoDefinitionId,
+            definition.cargoLevel(),
             safeCargoDefinitionId,
             mergedAffixes(definition),
             result.shipId(),

@@ -14,11 +14,23 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
+    private static final int DEFAULT_SCAN_WIDTH = 5;
 
     private String taskIdsRaw = "";
 
     public ShipIdentifierBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.SELL_TERMINAL.get(), pos, blockState);
+        setScanWidths(DEFAULT_SCAN_WIDTH, DEFAULT_SCAN_WIDTH, DEFAULT_SCAN_WIDTH);
+    }
+
+    @Override
+    protected int defaultScanWidth() {
+        return DEFAULT_SCAN_WIDTH;
+    }
+
+    @Override
+    protected int defaultScanHeight() {
+        return DEFAULT_SCAN_WIDTH;
     }
 
     @Override
@@ -31,6 +43,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         tag.putString("OwnerTeamId", scanned.ownerTeamId());
         tag.putString("PresetId", scanned.presetId());
         tag.putString("CargoType", scanned.cargoType());
+        tag.putString("CargoLevel", scanned.cargoLevel());
         tag.putString("MissionId", scanned.missionId());
         tag.putDouble("Distance", scanned.distance());
         tag.putDouble("PosX", scanned.posX());

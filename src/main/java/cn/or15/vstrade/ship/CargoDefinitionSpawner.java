@@ -114,6 +114,7 @@ public final class CargoDefinitionSpawner {
                 definition.id().toString(),
                 resolvedName,
                 normalize(resolvedCargoType),
+                definition.cargoLevel(),
                 normalize(missionId),
                 CargoAffixHelper.serializeAffixIds(CargoAffixHelper.parseAffixIds(affixIdsRaw)),
                 "active",
@@ -147,6 +148,7 @@ public final class CargoDefinitionSpawner {
             blockCount,
             resolvedName,
             normalize(resolvedCargoType),
+            definition.cargoLevel(),
             normalize(missionId)
         );
     }
@@ -203,6 +205,7 @@ public final class CargoDefinitionSpawner {
         int blockCount,
         String customName,
         String cargoType,
+        String cargoLevel,
         String missionId
     ) {
         public long shipId() {
@@ -210,7 +213,7 @@ public final class CargoDefinitionSpawner {
         }
 
         public static SpawnResult failure(String message) {
-            return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "");
+            return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "", "");
         }
 
         public static SpawnResult success(String cargoDefinitionId,
@@ -220,6 +223,7 @@ public final class CargoDefinitionSpawner {
                                           int blockCount,
                                           String customName,
                                           String cargoType,
+                                          String cargoLevel,
                                           String missionId) {
             return new SpawnResult(
                 true,
@@ -231,6 +235,7 @@ public final class CargoDefinitionSpawner {
                 blockCount,
                 customName,
                 cargoType,
+                cargoLevel,
                 missionId
             );
         }
@@ -249,6 +254,7 @@ public final class CargoDefinitionSpawner {
             data.put("blockCount", blockCount);
             data.put("customName", customName);
             data.put("cargoType", cargoType);
+            data.put("cargoLevel", cargoLevel);
             data.put("missionId", missionId);
             return data;
         }

@@ -100,9 +100,9 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             sensor.getScanWidthY(),
             sensor.getScanWidthZ(),
             previewEntries,
-            TaskPanelTaskResolver.buildStructurePreviews(
+            TaskPanelTaskResolver.buildCargoDefinitionStructurePreviews(
                 serverPlayer.serverLevel(),
-                previewEntries.stream().map(ShipIdentifierMenu.BuybackPreviewEntry::taskId).toList()
+                previewEntries.stream().map(ShipIdentifierMenu.BuybackPreviewEntry::cargoDefinitionId).toList()
             )
         ));
     }

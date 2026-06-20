@@ -44,6 +44,7 @@ public class ShipTaskRuntimeSavedData extends SavedData {
                     long taskId,
                     String runtimeId,
                     String cargoDefinitionId,
+                    String cargoLevel,
                     String cargoPresetId,
                     String affixIdsRaw,
                     long shipId,
@@ -62,6 +63,7 @@ public class ShipTaskRuntimeSavedData extends SavedData {
             taskId,
             safe(runtimeId),
             safe(cargoDefinitionId),
+            cn.or15.vstrade.cargo.CargoLevel.normalize(cargoLevel),
             safe(cargoPresetId),
             safe(affixIdsRaw),
             shipId,
@@ -302,6 +304,7 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         long taskId,
         String runtimeId,
         String cargoDefinitionId,
+        String cargoLevel,
         String cargoPresetId,
         String affixIdsRaw,
         long shipId,
@@ -325,17 +328,17 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         }
 
         public Entry withStatus(String status, String invalidReason) {
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withAffixState(CompoundTag affixState) {
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withIntegrity(double integrity, double maxIntegrity) {
             double safeMax = Math.max(1.0D, maxIntegrity);
             double safeIntegrity = Math.max(0.0D, Math.min(safeMax, integrity));
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, spawnerX, spawnerY, spawnerZ);
+            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, spawnerX, spawnerY, spawnerZ);
         }
 
         public double integrityRatio() {
@@ -348,6 +351,7 @@ public class ShipTaskRuntimeSavedData extends SavedData {
             tag.putLong("TaskId", taskId);
             tag.putString("RuntimeId", runtimeId);
             tag.putString("CargoDefinitionId", cargoDefinitionId);
+            tag.putString("CargoLevel", cn.or15.vstrade.cargo.CargoLevel.normalize(cargoLevel));
             tag.putString("CargoPresetId", cargoPresetId);
             tag.putString("AffixIdsRaw", affixIdsRaw);
             tag.putLong("ShipId", shipId);
@@ -376,6 +380,7 @@ public class ShipTaskRuntimeSavedData extends SavedData {
                 tag.getLong("TaskId"),
                 safe(tag.getString("RuntimeId")),
                 safe(tag.getString("CargoDefinitionId")),
+                cn.or15.vstrade.cargo.CargoLevel.normalize(tag.getString("CargoLevel")),
                 safe(tag.getString("CargoPresetId")),
                 safe(tag.getString("AffixIdsRaw")),
                 tag.getLong("ShipId"),

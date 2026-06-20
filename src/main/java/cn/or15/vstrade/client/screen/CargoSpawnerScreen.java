@@ -609,6 +609,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             text("info.name", definition.displayName()),
             text("info.template", definition.template()),
             text("info.type", safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()),
+            text("info.level", definition.cargoLevel()),
             text("info.base_buy_price", definition.baseBuyPrice()),
             text("info.base_sell_price", definition.baseSellPrice()),
             text("info.currency", safeString(definition.currencyId()).isBlank() ? "-" : definition.currencyId()),
@@ -698,6 +699,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         List<String> lines = new ArrayList<>();
         lines.add(text("detail.name", definition == null ? selected.title() : definition.displayName()));
         lines.add(text("detail.cargo_type", definition == null || safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()));
+        lines.add(text("detail.cargo_level", definition == null ? "-" : definition.cargoLevel()));
         lines.add(text("detail.max_owned", definition == null ? "-" : definition.maxOwned()));
         lines.add(text("detail.max_integrity", definition == null ? "-" : definition.maxIntegrity()));
         appendWrappedLines(lines, text("detail.affixes", affixDisplayText(definition)), USE_DETAIL_W - 12);
