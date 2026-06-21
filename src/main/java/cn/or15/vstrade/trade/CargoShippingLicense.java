@@ -7,10 +7,10 @@ import java.util.List;
 public final class CargoShippingLicense {
     private static final List<Tier> TIERS = List.of(
         new Tier("S", 0),
-        new Tier("M", 50),
-        new Tier("L", 150),
-        new Tier("X", 350),
-        new Tier("XL", 700)
+        new Tier("M", 100),
+        new Tier("L", 200),
+        new Tier("X", 400),
+        new Tier("XL", 800)
     );
 
     private CargoShippingLicense() {

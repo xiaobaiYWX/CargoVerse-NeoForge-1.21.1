@@ -32,7 +32,7 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
     }
 
     public ShippingTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, List.of(), Map.of(), new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 50));
+        this(containerId, inventory, blockPos, List.of(), Map.of(), new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 100));
     }
 
     public ShippingTerminalMenu(int containerId,
@@ -45,7 +45,7 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         this.blockPos = blockPos;
         this.entries = entries == null ? List.of() : List.copyOf(entries);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
-        this.licenseProgress = licenseProgress == null ? new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 50) : licenseProgress;
+        this.licenseProgress = licenseProgress == null ? new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 100) : licenseProgress;
     }
 
     public BlockPos getBlockPos() {
@@ -151,7 +151,7 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
     }
 
     private static void writeLicenseProgress(FriendlyByteBuf buf, CargoShippingLicense.Progress progress) {
-        CargoShippingLicense.Progress safe = progress == null ? new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 50) : progress;
+        CargoShippingLicense.Progress safe = progress == null ? new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 100) : progress;
         buf.writeUtf(safe.currentLevel(), 16);
         buf.writeUtf(safe.nextLevel(), 16);
         buf.writeVarInt(Math.max(0, safe.score()));
