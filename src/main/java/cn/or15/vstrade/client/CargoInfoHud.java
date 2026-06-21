@@ -27,7 +27,7 @@ public final class CargoInfoHud {
     private static final int DISPLAY_TTL_TICKS = 30;
     private static final int QUERY_INTERVAL_TICKS = 20;
 
-    private static List<String> lines = List.of();
+    private static List<HudLine> lines = List.of();
     private static int displayTicks = 0;
     private static int queryTicks = 0;
     private static BlockPos lastRequestedPos = null;
@@ -42,7 +42,7 @@ public final class CargoInfoHud {
         }
         lines = new ArrayList<>();
         for (String line : newLines) {
-            lines.add(resolveLine(line));
+            lines.add(new HudLine(resolveLine(line), colorFor(line)));
         }
         displayTicks = DISPLAY_TTL_TICKS;
     }
@@ -86,8 +86,8 @@ public final class CargoInfoHud {
         int x = centerX + 12;
         int y = centerY - Math.min(42, lines.size() * 5);
         int width = 0;
-        for (String line : lines) {
-            width = Math.max(width, font.width(line));
+        for (HudLine line : lines) {
+            width = Math.max(width, font.width(line.text()));
         }
         width = Math.min(width, 260);
         int height = lines.size() * 10 + 6;
@@ -95,12 +95,14 @@ public final class CargoInfoHud {
         graphics.fill(x - 4, y - 4, x + width + 6, y + height, 0xAA101014);
         graphics.fill(x - 4, y - 4, x - 2, y + height, 0xFF5CB6FF);
         for (int i = 0; i < lines.size(); i++) {
-            String line = lines.get(i);
+            HudLine hudLine = lines.get(i);
+            String line = hudLine.text();
             if (font.width(line) > 260) {
                 line = font.plainSubstrByWidth(line, 256) + "...";
             }
-            int color = i == 0 ? 0xFFDFAF5A : 0xFFE7E7E7;
-            graphics.drawString(font, line, x, y + i * 10, color, false);
+            if (!line.isBlank()) {
+                graphics.drawString(font, line, x, y + i * 10, hudLine.color(), false);
+            }
         }
     }
 
@@ -164,6 +166,24 @@ public final class CargoInfoHud {
             return I18n.get(key, translatedArgs);
         }
         return line == null ? "" : line;
+    }
+
+    private static int colorFor(String line) {
+        if (!CargoInfoResponsePacket.isTranslationLine(line) && !CargoInfoResponsePacket.isTranslationListLine(line)) {
+            return 0xFFE7E7E7;
+        }
+        return switch (CargoInfoResponsePacket.translationKey(line)) {
+            case "item.cargoverse.cargo_info.line.name" -> 0xFFDFAF5A;
+            case "item.cargoverse.cargo_info.line.integrity" -> 0xFF8ED081;
+            case "item.cargoverse.cargo_info.line.remaining_time" -> 0xFFFFD166;
+            case "item.cargoverse.cargo_info.line.status" -> 0xFFFFC857;
+            case "item.cargoverse.cargo_info.line.affixes" -> 0xFFC8A8FF;
+            case "item.cargoverse.cargo_info.line.owner" -> 0xFF75C9FF;
+            default -> 0xFFE7E7E7;
+        };
+    }
+
+    private record HudLine(String text, int color) {
     }
 }
 

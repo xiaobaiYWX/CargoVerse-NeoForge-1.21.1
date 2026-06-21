@@ -28,6 +28,25 @@ public final class CargoShippingLicense {
         };
     }
 
+    public static boolean canPurchase(String licenseLevel, String cargoLevel) {
+        String required = CargoLevel.normalize(cargoLevel);
+        if ("SP".equals(required)) {
+            return false;
+        }
+        return levelRank(licenseLevel) >= levelRank(required);
+    }
+
+    private static int levelRank(String level) {
+        return switch (CargoLevel.normalize(level)) {
+            case "S" -> 0;
+            case "M" -> 1;
+            case "L" -> 2;
+            case "X" -> 3;
+            case "XL" -> 4;
+            default -> -1;
+        };
+    }
+
     public static Progress progress(int score) {
         int safeScore = Math.max(0, score);
         Tier current = TIERS.getFirst();

@@ -9,6 +9,7 @@ import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.network.TriggerCargoSpawnerPurchasePacket;
 import cn.or15.vstrade.network.UpdateCargoSpawnerConfigPacket;
+import cn.or15.vstrade.trade.CargoShippingLicense;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -327,6 +328,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (this.selectedIndex < 0 || this.selectedIndex >= this.displayedTasks.size()) {
             return;
         }
+        if (isLocked(this.displayedTasks.get(this.selectedIndex))) {
+            return;
+        }
         PacketDistributor.sendToServer(
             new TriggerCargoSpawnerPurchasePacket(this.menu.getBlockPos(), this.displayedTasks.get(this.selectedIndex).cargoDefinitionId())
         );
@@ -479,6 +483,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 int index = this.scrollOffset + row;
                 if (index >= 0 && index < this.displayedTasks.size()) {
                     this.selectedIndex = index;
+                    updateBuyButtonState();
                     return true;
                 }
             }
@@ -659,13 +664,14 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             }
 
             TaskListEntry entry = this.displayedTasks.get(index);
+            boolean locked = isLocked(entry);
             if (!entry.icon().isEmpty()) {
                 entry.icon().draw(graphics, x + 2, y + 2, 16, 16);
             }
-            int primary = 0xF2F2F2;
-            int secondary = selected ? 0xFFE08A : 0xD8B85C;
+            int primary = locked ? 0xFF9A9A9A : 0xF2F2F2;
+            int secondary = locked ? 0xFFE08080 : selected ? 0xFFE08A : 0xD8B85C;
             graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 24, y + 4, primary, false);
-            graphics.drawString(this.font, trim(useListSummary(entry), USE_LIST_W - 28), x + 24, y + 16, secondary, false);
+            graphics.drawString(this.font, trim(locked ? lockedListSummary(entry) : useListSummary(entry), USE_LIST_W - 28), x + 24, y + 16, secondary, false);
         }
     }
 
@@ -764,6 +770,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.exitEditButton.visible = showConfig;
         this.taskPoolSlider.visible = showConfig && this.taskPoolEntries.size() > EDIT_ROWS_VISIBLE;
         this.buyButton.visible = !showConfig;
+        updateBuyButtonState();
     }
 
     private void updateSelectedWeightBox() {
@@ -830,6 +837,28 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
         String level = definition == null ? "-" : definition.cargoLevel();
         return text("list.level_price", level, currentSaleText(entry.subtitle()));
+    }
+
+    private String lockedListSummary(TaskListEntry entry) {
+        CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
+        String requiredLevel = definition == null ? "-" : definition.cargoLevel();
+        return "SP".equals(requiredLevel)
+            ? text("list.locked_special")
+            : text("list.locked", requiredLevel);
+    }
+
+    private boolean isLocked(TaskListEntry entry) {
+        if (entry == null) {
+            return true;
+        }
+        CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
+        return definition == null || !CargoShippingLicense.canPurchase(this.menu.getLicenseLevel(), definition.cargoLevel());
+    }
+
+    private void updateBuyButtonState() {
+        if (this.buyButton != null) {
+            this.buyButton.active = this.buyButton.visible && !isLocked(selectedDisplayedTask());
+        }
     }
 
     private void appendWrappedLines(List<String> lines, String text, int width) {

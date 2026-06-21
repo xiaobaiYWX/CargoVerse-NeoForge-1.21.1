@@ -29,14 +29,11 @@ public final class ShippingTerminalCargoDeleteHelper {
             player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
             return false;
         }
-        if (runtimeEntry.isInvalid()) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid"));
-            return false;
-        }
+        boolean invalid = runtimeEntry.isInvalid();
 
         CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(level);
         CargoBoxSavedData.CargoBoxEntry cargoBox = cargoBoxes == null ? null : cargoBoxes.get(cargoBoxId);
-        int refund = cargoBox == null ? 0 : Math.max(0, cargoBox.purchasePrice() / 2);
+        int refund = invalid || cargoBox == null ? 0 : Math.max(0, cargoBox.purchasePrice() / 2);
         String refundItemId = cargoBox == null ? "" : safe(cargoBox.purchaseCurrencyId());
         if (refund > 0 && resolveItem(refundItemId) == null) {
             player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_refund_item", refundItemId));
@@ -53,6 +50,8 @@ public final class ShippingTerminalCargoDeleteHelper {
         if (refund > 0) {
             giveItems(player, resolveItem(refundItemId), refund);
             player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.refunded", payoutItemName(refundItemId), refund));
+        } else if (invalid) {
+            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_deleted"));
         } else {
             player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.deleted"));
         }

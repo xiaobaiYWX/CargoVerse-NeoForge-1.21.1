@@ -22,6 +22,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final int spawnOffsetX;
     private final int spawnOffsetY;
     private final int spawnOffsetZ;
+    private final String licenseLevel;
     private final Map<String, String> salePreviewSubtitles;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
 
@@ -38,13 +39,14 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
+            buf.readUtf(16),
             readSubtitleMap(buf),
             readPreviewMap(buf)
         );
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 0, 0, Map.of(), Map.of());
+        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 0, 0, "S", Map.of(), Map.of());
     }
 
     public CargoSpawnerMenu(int containerId,
@@ -58,6 +60,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetX,
                             int spawnOffsetY,
                             int spawnOffsetZ,
+                            String licenseLevel,
                             Map<String, String> salePreviewSubtitles,
                             Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
@@ -70,6 +73,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.spawnOffsetX = Mth.clamp(spawnOffsetX, -64, 64);
         this.spawnOffsetY = Mth.clamp(spawnOffsetY, -64, 64);
         this.spawnOffsetZ = Mth.clamp(spawnOffsetZ, -64, 64);
+        this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
         this.salePreviewSubtitles = salePreviewSubtitles == null ? Map.of() : Map.copyOf(salePreviewSubtitles);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
     }
@@ -108,6 +112,10 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
 
     public int getSpawnOffsetZ() {
         return spawnOffsetZ;
+    }
+
+    public String getLicenseLevel() {
+        return this.licenseLevel;
     }
 
     public String getSalePreviewSubtitle(String cargoDefinitionId) {

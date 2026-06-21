@@ -3,6 +3,7 @@ package cn.or15.vstrade;
 import cn.or15.vstrade.cargo.CargoAffixTicker;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoProtectionHandler;
+import cn.or15.vstrade.command.CaroverseCommands;
 import cn.or15.vstrade.config.VsBridgeConfig;
 import cn.or15.vstrade.ftb.SkylandTaskTypes;
 import cn.or15.vstrade.network.VsBridgeNetwork;
@@ -37,6 +38,7 @@ public class VsKubeBridgeMod {
         modBus.addListener(VsBridgeNetwork::register);
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(MarketEconomyConfigReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(CaroverseCommands::register);
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
         NeoForge.EVENT_BUS.register(CargoProtectionHandler.class);
         if (ModList.get().isLoaded("ftbquests")) {

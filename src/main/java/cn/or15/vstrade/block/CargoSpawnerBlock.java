@@ -3,6 +3,8 @@ package cn.or15.vstrade.block;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
+import cn.or15.vstrade.trade.CargoShippingLicense;
+import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -76,6 +78,10 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                 buf.writeVarInt(spawner.getSpawnOffsetX());
                 buf.writeVarInt(spawner.getSpawnOffsetY());
                 buf.writeVarInt(spawner.getSpawnOffsetZ());
+                int licenseExperience = level instanceof ServerLevel serverLevel
+                    ? CargoShippingLicenseSavedData.get(serverLevel).getExperience(serverPlayer.getUUID())
+                    : 0;
+                buf.writeUtf(CargoShippingLicense.progress(licenseExperience).currentLevel(), 16);
                 CargoSpawnerMenu.writeSubtitleMap(
                     buf,
                     level instanceof ServerLevel serverLevel

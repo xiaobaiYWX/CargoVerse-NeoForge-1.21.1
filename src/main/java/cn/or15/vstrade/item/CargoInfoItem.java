@@ -53,15 +53,17 @@ public class CargoInfoItem extends Item {
         ShipTaskRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
 
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.name", cargoName(definition, entry)));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, entry.ownerTeamId())));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.level", cargoLevelText(definition, entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", purchasePriceText(entry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
+        lines.add("");
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", integrityText(runtimeEntry, definition)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.remaining_time", remainingTimeText(level, definition, entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", cargoStatusArg(entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixNameKeys(definition, entry, runtimeEntry)));
+        lines.add("");
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, entry.ownerTeamId())));
         return lines;
     }
 

@@ -92,7 +92,6 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
             buf.writeLong(entry.cargoBoxId());
             buf.writeUtf(entry.cargoDefinitionId(), 256);
             buf.writeUtf(entry.title(), 256);
-            buf.writeUtf(entry.ownerName(), 256);
             buf.writeUtf(entry.cargoType(), 128);
             buf.writeUtf(entry.cargoLevel(), 16);
             buf.writeUtf(entry.status(), 64);
@@ -112,7 +111,6 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         for (int i = 0; i < size; i++) {
             out.add(new CargoEntry(
                 buf.readLong(),
-                buf.readUtf(256),
                 buf.readUtf(256),
                 buf.readUtf(256),
                 buf.readUtf(128),
@@ -175,7 +173,6 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         long cargoBoxId,
         String cargoDefinitionId,
         String title,
-        String ownerName,
         String cargoType,
         String cargoLevel,
         String status,

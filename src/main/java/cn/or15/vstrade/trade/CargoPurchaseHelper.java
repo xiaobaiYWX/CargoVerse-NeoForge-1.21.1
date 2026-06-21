@@ -44,6 +44,17 @@ public final class CargoPurchaseHelper {
             return false;
         }
 
+        int licenseExperience = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
+        String licenseLevel = CargoShippingLicense.progress(licenseExperience).currentLevel();
+        if (!CargoShippingLicense.canPurchase(licenseLevel, definition.cargoLevel())) {
+            player.sendSystemMessage(Component.translatable(
+                "message.cargoverse.purchase.license_locked",
+                definition.cargoLevel(),
+                licenseLevel
+            ));
+            return false;
+        }
+
         List<String> invalidAffixes = invalidAffixes(definition);
         if (!invalidAffixes.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));

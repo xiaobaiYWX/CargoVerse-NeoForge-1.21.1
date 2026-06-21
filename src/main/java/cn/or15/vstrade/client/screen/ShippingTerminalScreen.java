@@ -206,7 +206,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         }
         List<String> lines = List.of(
             text("info.name", selected.title()),
-            text("info.owner", selected.ownerName()),
             text("info.definition", selected.cargoDefinitionId()),
             text("info.level", selected.cargoLevel()),
             text("info.type", selected.cargoType().isBlank() ? "-" : selected.cargoType()),
@@ -250,7 +249,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
 
     private void deleteSelectedCargo() {
         ShippingTerminalMenu.CargoEntry selected = selectedEntry();
-        if (selected == null || "invalid".equalsIgnoreCase(selected.status())) {
+        if (selected == null) {
             updateDeleteButton();
             return;
         }
@@ -266,7 +265,10 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             return;
         }
         ShippingTerminalMenu.CargoEntry selected = selectedEntry();
-        this.deleteButton.active = selected != null && !"invalid".equalsIgnoreCase(selected.status());
+        this.deleteButton.active = selected != null;
+        this.deleteButton.setMessage(tr(selected != null && "invalid".equalsIgnoreCase(selected.status())
+            ? "button.delete_cargo_no_refund"
+            : "button.delete_cargo"));
     }
 
     private CargoDefinition cargoDefinitionFor(String id) {
