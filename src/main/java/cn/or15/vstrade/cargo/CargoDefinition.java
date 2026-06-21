@@ -21,6 +21,7 @@ public record CargoDefinition(
     Map<String, CargoAffixDefinition> inlineAffixes,
     int baseBuyPrice,
     int baseSellPrice,
+    int licenseExperience,
     String currencyId,
     int maxOwned,
     int maxIntegrity,
@@ -42,6 +43,7 @@ public record CargoDefinition(
             parseInlineAffixes(id, json.getAsJsonArray("affixes")),
             Math.max(0, optionalInt(json, "base_buy_price", optionalInt(json, "base_price", 0))),
             Math.max(0, optionalInt(json, "base_sell_price", optionalInt(json, "buy_base_price", 0))),
+            Math.max(0, optionalInt(json, "license_experience", optionalInt(json, "experience", 0))),
             optionalString(json, "currency_id", optionalString(json, "payment_item_id", "")),
             Math.max(1, optionalInt(json, "max_owned", 1)),
             Math.max(1, optionalInt(json, "max_integrity", 100)),
@@ -63,6 +65,7 @@ public record CargoDefinition(
         out.put("inlineAffixes", new LinkedHashMap<>(this.inlineAffixes));
         out.put("baseBuyPrice", this.baseBuyPrice);
         out.put("baseSellPrice", this.baseSellPrice);
+        out.put("licenseExperience", this.licenseExperience);
         out.put("currencyId", this.currencyId);
         out.put("maxOwned", this.maxOwned);
         out.put("maxIntegrity", this.maxIntegrity);

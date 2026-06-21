@@ -18,6 +18,9 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> SELL_TERMINAL =
         ITEMS.register("sell_terminal", () -> new BlockItem(ModBlocks.SELL_TERMINAL.get(), new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> SHIPPING_TERMINAL =
+        ITEMS.register("shipping_terminal", () -> new BlockItem(ModBlocks.SHIPPING_TERMINAL.get(), new Item.Properties()));
+
     public static final DeferredHolder<Item, Item> SHIP_VELOCITY =
         ITEMS.register("ship_velocity", () -> new BlockItem(ModBlocks.SHIP_VELOCITY.get(), new Item.Properties()));
 

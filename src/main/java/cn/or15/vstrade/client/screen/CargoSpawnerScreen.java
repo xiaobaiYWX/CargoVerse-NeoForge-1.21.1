@@ -664,9 +664,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             int primary = selected ? 0xFFFFFF : 0x202020;
             int secondary = selected ? 0xE6D38B : 0x5A4A13;
             graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 24, y + 4, primary, false);
-            if (!entry.subtitle().isBlank()) {
-                graphics.drawString(this.font, trim(entry.subtitle(), USE_LIST_W - 28), x + 24, y + 16, secondary, false);
-            }
+            graphics.drawString(this.font, trim(useListSummary(entry), USE_LIST_W - 28), x + 24, y + 16, secondary, false);
         }
     }
 
@@ -821,6 +819,12 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             }
         }
         return out.isEmpty() ? List.of(value) : out;
+    }
+
+    private String useListSummary(TaskListEntry entry) {
+        CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
+        String level = definition == null ? "-" : definition.cargoLevel();
+        return text("list.level_price", level, currentSaleText(entry.subtitle()));
     }
 
     private void appendWrappedLines(List<String> lines, String text, int width) {

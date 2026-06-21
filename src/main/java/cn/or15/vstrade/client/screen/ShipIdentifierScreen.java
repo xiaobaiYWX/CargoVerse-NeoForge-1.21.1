@@ -676,7 +676,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             int primary = selected ? 0xFFFFFF : 0x202020;
             int secondary = selected ? 0xE6D38B : 0x5A4A13;
             graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 22, y + 4, primary, false);
-            graphics.drawString(this.font, trim(entry.subtitle(), USE_LIST_W - 28), x + 22, y + 16, secondary, false);
+            graphics.drawString(this.font, trim(previewListSummary(entry), USE_LIST_W - 28), x + 22, y + 16, secondary, false);
         }
     }
 
@@ -783,6 +783,20 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             lines.add(value.substring(yesterdayIndex).trim());
         }
         return lines;
+    }
+
+    private String previewListSummary(PreviewEntry entry) {
+        return text("list.level_price", entry.cargoLevel(), firstSubtitleValue(entry.subtitle()));
+    }
+
+    private String firstSubtitleValue(String subtitle) {
+        List<String> lines = splitBuybackSubtitle(subtitle);
+        if (lines.isEmpty()) {
+            return "-";
+        }
+        String line = lines.getFirst();
+        int colon = Math.max(line.indexOf(':'), line.indexOf('：'));
+        return colon >= 0 && colon + 1 < line.length() ? line.substring(colon + 1).trim() : line;
     }
 
     private AbstractShipSensorBlockEntity getSensor() {

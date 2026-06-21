@@ -51,13 +51,10 @@ public final class CargoPurchaseHelper {
         }
 
         TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
-        if (teamData == null) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.purchase.team_data_missing"));
-            return false;
-        }
+        UUID ownerId = player.getUUID();
 
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(level);
-        if (runtime.countActiveByCargoDefinition(teamData.getTeamId(), safeCargoDefinitionId) >= definition.maxOwned()) {
+        if (runtime.countActiveByCargoDefinition(ownerId, safeCargoDefinitionId) >= definition.maxOwned()) {
             player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
             return false;
         }
@@ -82,7 +79,7 @@ public final class CargoPurchaseHelper {
             definition.cargoType(),
             "",
             runtimeId,
-            teamData.getTeamId().toString(),
+            ownerId.toString(),
             mergedAffixes(definition),
             new net.minecraft.core.BlockPos(spawner.getSpawnOffsetX(), spawner.getSpawnOffsetY(), spawner.getSpawnOffsetZ())
         );
@@ -100,7 +97,7 @@ public final class CargoPurchaseHelper {
 
         long runtimeKey = runtimeKey(runtimeId);
         runtime.put(
-            teamData.getTeamId(),
+            ownerId,
             runtimeKey,
             runtimeId,
             safeCargoDefinitionId,
@@ -120,7 +117,9 @@ public final class CargoPurchaseHelper {
             spawner.getBlockPos().getZ()
         );
         MarketEconomyHelper.recordPurchase(level, effectiveMarketId(spawner), safeCargoDefinitionId);
-        completeOptionalFtbTask(player, teamData, safeCargoDefinitionId);
+        if (teamData != null) {
+            completeOptionalFtbTask(player, teamData, safeCargoDefinitionId);
+        }
 
         player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
         return true;

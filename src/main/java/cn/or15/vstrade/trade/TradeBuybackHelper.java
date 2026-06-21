@@ -8,8 +8,6 @@ import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
-import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
-import dev.ftb.mods.ftbquests.quest.TeamData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 public final class TradeBuybackHelper {
     private TradeBuybackHelper() {
@@ -40,11 +39,11 @@ public final class TradeBuybackHelper {
             return List.of();
         }
 
-        TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
+        UUID ownerId = player.getUUID();
         ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
 
         List<ShipIdentifierMenu.BuybackPreviewEntry> out = new ArrayList<>();
-        for (CandidateMatch match : findMatchingCandidates(sensor, teamData, runtimeData, configured)) {
+        for (CandidateMatch match : findMatchingCandidates(sensor, ownerId, runtimeData, configured)) {
             out.add(new ShipIdentifierMenu.BuybackPreviewEntry(
                 match.runtimeEntry().shipId(),
                 match.definition().id().toString(),
@@ -65,13 +64,13 @@ public final class TradeBuybackHelper {
             return false;
         }
 
-        TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
+        UUID ownerId = player.getUUID();
         ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
 
         sensor.scanNearbyShips(level);
         sensor.markUpdated();
 
-        CandidateMatch match = findSelectedCandidate(sensor, teamData, runtimeData, ConfiguredCargoFilters.parse(sensor.getTaskIdsRaw()), selectedShipId);
+        CandidateMatch match = findSelectedCandidate(sensor, ownerId, runtimeData, ConfiguredCargoFilters.parse(sensor.getTaskIdsRaw()), selectedShipId);
         if (match == null) {
             player.sendSystemMessage(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
             return false;
@@ -100,8 +99,9 @@ public final class TradeBuybackHelper {
 
         CargoSpawnHelper.deleteShipById(level, match.runtimeEntry().shipId());
         clearSpawnerIfMatched(level, match.runtimeEntry());
-        runtimeData.clearByShipId(teamData.getTeamId(), match.runtimeEntry().shipId());
+        runtimeData.clearByShipId(ownerId, match.runtimeEntry().shipId());
         MarketEconomyHelper.recordSale(level, effectiveMarketId(sensor), match.runtimeEntry().cargoDefinitionId());
+        CargoShippingLicenseSavedData.get(level).addExperience(ownerId, match.definition().licenseExperience());
 
         String cargoName = safe(match.runtimeEntry().spawnedCargoName()).isBlank()
             ? safe(match.runtimeEntry().cargoDefinitionId())
@@ -115,11 +115,11 @@ public final class TradeBuybackHelper {
     }
 
     private static CandidateMatch findSelectedCandidate(ShipIdentifierBlockEntity sensor,
-                                                        TeamData teamData,
+                                                        UUID ownerId,
                                                         ShipTaskRuntimeSavedData runtimeData,
                                                         ConfiguredCargoFilters configured,
                                                         long selectedShipId) {
-        List<CandidateMatch> matches = findMatchingCandidates(sensor, teamData, runtimeData, configured);
+        List<CandidateMatch> matches = findMatchingCandidates(sensor, ownerId, runtimeData, configured);
         if (selectedShipId > 0L) {
             for (CandidateMatch match : matches) {
                 if (match.runtimeEntry().shipId() == selectedShipId) {
@@ -132,7 +132,7 @@ public final class TradeBuybackHelper {
     }
 
     private static List<CandidateMatch> findMatchingCandidates(ShipIdentifierBlockEntity sensor,
-                                                               TeamData teamData,
+                                                               UUID ownerId,
                                                                ShipTaskRuntimeSavedData runtimeData,
                                                                ConfiguredCargoFilters configured) {
         if (configured == null || configured.isEmpty()) {
@@ -146,7 +146,7 @@ public final class TradeBuybackHelper {
                 continue;
             }
 
-            ShipTaskRuntimeSavedData.Entry runtimeEntry = runtimeData.findByShipId(teamData.getTeamId(), shipId);
+            ShipTaskRuntimeSavedData.Entry runtimeEntry = runtimeData.findByShipId(ownerId, shipId);
             if (runtimeEntry == null) {
                 continue;
             }

@@ -2,7 +2,8 @@
   "replace": false,
   "values": [
     "cargoverse:buy_terminal",
-    "cargoverse:sell_terminal"
+    "cargoverse:sell_terminal",
+    "cargoverse:shipping_terminal"
   ]
 }
 

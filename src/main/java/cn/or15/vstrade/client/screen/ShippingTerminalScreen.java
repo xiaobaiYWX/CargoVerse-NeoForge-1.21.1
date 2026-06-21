@@ -1,0 +1,360 @@
+package cn.or15.vstrade.client.screen;
+
+import cn.or15.vstrade.cargo.CargoDefinition;
+import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.client.preview.CargoStructurePreview;
+import cn.or15.vstrade.menu.ShippingTerminalMenu;
+import cn.or15.vstrade.network.TriggerShippingTerminalDeletePacket;
+import cn.or15.vstrade.trade.CargoShippingLicense;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerminalMenu> {
+    private static final int BG_WIDTH = 620;
+    private static final int BG_HEIGHT = 340;
+    private static final String LANG = "screen.cargoverse.shipping_terminal.";
+
+    private static final ResourceLocation LICENSE_S = texture("license_s");
+    private static final ResourceLocation LICENSE_M = texture("license_m");
+    private static final ResourceLocation LICENSE_L = texture("license_l");
+    private static final ResourceLocation LICENSE_X = texture("license_x");
+    private static final ResourceLocation LICENSE_XL = texture("license_xl");
+    private static final ResourceLocation VEHICLE_PANEL = texture("vehicle_model");
+    private static final ResourceLocation CARGO_MODEL_PANEL = texture("cargo_model");
+    private static final ResourceLocation CARGO_INFO_PANEL = texture("cargo_message");
+    private static final ResourceLocation CARGO_LIST_PANEL = texture("cargo_list");
+
+    private static final int LICENSE_X_POS = 10;
+    private static final int LICENSE_Y_POS = 8;
+    private static final int LICENSE_SIZE = 60;
+    private static final int PROGRESS_X = 82;
+    private static final int PROGRESS_Y = 34;
+    private static final int PROGRESS_W = 214;
+    private static final int PROGRESS_H = 18;
+    private static final int VEHICLE_X = 10;
+    private static final int VEHICLE_Y = 76;
+    private static final int VEHICLE_W = 292;
+    private static final int VEHICLE_H = 216;
+    private static final int MODEL_X = 310;
+    private static final int MODEL_Y = 8;
+    private static final int MODEL_W = 178;
+    private static final int MODEL_H = 180;
+    private static final int INFO_X = 310;
+    private static final int INFO_Y = 196;
+    private static final int INFO_W = 178;
+    private static final int INFO_H = 96;
+    private static final int LIST_X = 493;
+    private static final int LIST_Y = 8;
+    private static final int LIST_W = 112;
+    private static final int LIST_H = 288;
+    private static final int MODEL_PAD_X = 10;
+    private static final int MODEL_PAD_Y = 10;
+    private static final int INFO_PAD_X = 8;
+    private static final int INFO_PAD_Y = 12;
+    private static final int LIST_PAD_X = 7;
+    private static final int LIST_PAD_Y = 12;
+    private static final int CONTENT_SHIFT_X = -10;
+    private static final int CONTENT_SHIFT_Y = -6;
+    private static final int ROW_H = 32;
+
+    private final List<ShippingTerminalMenu.CargoEntry> entries = new ArrayList<>();
+    private Button deleteButton;
+    private int selectedIndex = -1;
+    private int scrollOffset = 0;
+    private SortMode sortMode = SortMode.STATUS;
+
+    public ShippingTerminalScreen(ShippingTerminalMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        this.imageWidth = BG_WIDTH;
+        this.imageHeight = BG_HEIGHT;
+        this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        rebuildEntries();
+        int x = this.leftPos;
+        int y = this.topPos;
+        addRenderableWidget(Button.builder(tr("button.sort_status"), button -> setSortMode(SortMode.STATUS))
+            .pos(x + 500, y + 300).size(54, 18).build());
+        addRenderableWidget(Button.builder(tr("button.sort_price"), button -> setSortMode(SortMode.PRICE))
+            .pos(x + 558, y + 300).size(54, 18).build());
+        addRenderableWidget(Button.builder(tr("button.sort_type"), button -> setSortMode(SortMode.TYPE))
+            .pos(x + 500, y + 321).size(54, 18).build());
+        addRenderableWidget(Button.builder(tr("button.sort_level"), button -> setSortMode(SortMode.LEVEL))
+            .pos(x + 558, y + 321).size(54, 18).build());
+        this.deleteButton = addRenderableWidget(Button.builder(tr("button.delete_cargo"), button -> deleteSelectedCargo())
+            .pos(x + INFO_X, y + 300).size(178, 20).build());
+        updateDeleteButton();
+    }
+
+    private void setSortMode(SortMode sortMode) {
+        this.sortMode = sortMode == null ? SortMode.STATUS : sortMode;
+        rebuildEntries();
+    }
+
+    private void rebuildEntries() {
+        this.entries.clear();
+        this.entries.addAll(this.menu.getEntries());
+        Comparator<ShippingTerminalMenu.CargoEntry> comparator = switch (this.sortMode) {
+            case STATUS -> Comparator.comparing(ShippingTerminalMenu.CargoEntry::status).thenComparing(ShippingTerminalMenu.CargoEntry::cargoBoxId);
+            case PRICE -> Comparator.comparingInt(ShippingTerminalMenu.CargoEntry::purchasePrice).reversed();
+            case TYPE -> Comparator.comparing(ShippingTerminalMenu.CargoEntry::cargoType).thenComparing(ShippingTerminalMenu.CargoEntry::title);
+            case LEVEL -> Comparator.comparingInt((ShippingTerminalMenu.CargoEntry entry) -> levelRank(entry.cargoLevel())).reversed();
+        };
+        this.entries.sort(comparator);
+        this.selectedIndex = this.entries.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, this.entries.size() - 1);
+        clampScroll();
+        updateDeleteButton();
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0x99141414);
+        blitPanel(graphics, VEHICLE_PANEL, VEHICLE_X, VEHICLE_Y, VEHICLE_W, VEHICLE_H);
+        blitPanel(graphics, CARGO_MODEL_PANEL, MODEL_X, MODEL_Y, MODEL_W, MODEL_H);
+        blitPanel(graphics, CARGO_INFO_PANEL, INFO_X, INFO_Y, INFO_W, INFO_H);
+        blitPanel(graphics, CARGO_LIST_PANEL, LIST_X, LIST_Y, LIST_W, LIST_H);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        drawLicense(graphics);
+        graphics.drawString(this.font, text("label.vehicle_model"), VEHICLE_X + 6, VEHICLE_Y + 8, 0xE8E8E8, false);
+        drawCargoModel(graphics);
+        drawCargoInfo(graphics);
+        drawCargoList(graphics);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int relX = (int) mouseX - this.leftPos - (LIST_X + LIST_PAD_X + CONTENT_SHIFT_X);
+        int relY = (int) mouseY - this.topPos - (LIST_Y + LIST_PAD_Y + CONTENT_SHIFT_Y);
+        if (relX >= 0 && relX < LIST_W - LIST_PAD_X * 2 && relY >= 0 && relY < LIST_H - LIST_PAD_Y * 2) {
+            int index = this.scrollOffset + relY / ROW_H;
+            if (index >= 0 && index < this.entries.size()) {
+                this.selectedIndex = index;
+                updateDeleteButton();
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int relX = (int) mouseX - this.leftPos - (LIST_X + LIST_PAD_X + CONTENT_SHIFT_X);
+        int relY = (int) mouseY - this.topPos - (LIST_Y + LIST_PAD_Y + CONTENT_SHIFT_Y);
+        if (relX >= 0 && relX < LIST_W - LIST_PAD_X * 2 && relY >= 0 && relY < LIST_H - LIST_PAD_Y * 2) {
+            setScrollOffset(this.scrollOffset - (int) Math.signum(scrollY));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    private void drawLicense(GuiGraphics graphics) {
+        CargoShippingLicense.Progress progress = this.menu.getLicenseProgress();
+        ResourceLocation icon = licenseIcon(progress.currentLevel());
+        blitPanel(graphics, icon, LICENSE_X_POS, LICENSE_Y_POS, LICENSE_SIZE, LICENSE_SIZE);
+        int percent = (int) Math.round(progress.progressRatio() * 100.0D);
+        graphics.drawString(this.font, trim(text("license.current_progress", percent), PROGRESS_W), PROGRESS_X, PROGRESS_Y - 13, 0xF0F0F0, false);
+        graphics.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + PROGRESS_W, PROGRESS_Y + PROGRESS_H, 0xFFB9CDEA);
+        graphics.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + (int) (PROGRESS_W * progress.progressRatio()), PROGRESS_Y + PROGRESS_H, 0xFF4E91F2);
+        String next = progress.nextLevel().isBlank()
+            ? text("license.max_level")
+            : text("license.next_level", progress.nextLevel(), progress.remainingScore());
+        graphics.drawString(this.font, trim(next, PROGRESS_W), PROGRESS_X, PROGRESS_Y + PROGRESS_H + 8, 0xF0F0F0, false);
+    }
+
+    private void drawCargoModel(GuiGraphics graphics) {
+        ShippingTerminalMenu.CargoEntry selected = selectedEntry();
+        if (selected == null) {
+            graphics.drawString(this.font, text("label.no_cargo_selected"), MODEL_X + 18 + CONTENT_SHIFT_X, MODEL_Y + MODEL_H / 2 - 4 + CONTENT_SHIFT_Y, 0xD0D0D0, false);
+            return;
+        }
+        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
+        CargoStructurePreview.draw(graphics, this.font, definition, this.menu.getStructurePreview(selected.cargoDefinitionId()), MODEL_X + MODEL_PAD_X + CONTENT_SHIFT_X, MODEL_Y + MODEL_PAD_Y + CONTENT_SHIFT_Y, MODEL_W - MODEL_PAD_X * 2, MODEL_H - MODEL_PAD_Y * 2, 0xD0D0D0, text("label.preview_unavailable"));
+    }
+
+    private void drawCargoInfo(GuiGraphics graphics) {
+        int y = INFO_Y + INFO_PAD_Y + CONTENT_SHIFT_Y;
+        ShippingTerminalMenu.CargoEntry selected = selectedEntry();
+        if (selected == null) {
+            graphics.drawString(this.font, text("label.no_cargo_selected"), INFO_X + INFO_PAD_X + CONTENT_SHIFT_X, y, 0xD0D0D0, false);
+            return;
+        }
+        List<String> lines = List.of(
+            text("info.name", selected.title()),
+            text("info.definition", selected.cargoDefinitionId()),
+            text("info.level", selected.cargoLevel()),
+            text("info.type", selected.cargoType().isBlank() ? "-" : selected.cargoType()),
+            text("info.integrity", Math.round(selected.integrityRatio() * 100.0D)),
+            text("info.purchase_price", purchaseText(selected)),
+            text("info.license_experience", selected.licenseExperience())
+        );
+        for (String line : lines) {
+            graphics.drawString(this.font, trim(line, INFO_W - INFO_PAD_X * 2), INFO_X + INFO_PAD_X + CONTENT_SHIFT_X, y, 0xE8E8E8, false);
+            y += 11;
+        }
+    }
+
+    private void drawCargoList(GuiGraphics graphics) {
+        int startY = LIST_Y + LIST_PAD_Y + CONTENT_SHIFT_Y;
+        int rows = Math.max(1, (LIST_H - LIST_PAD_Y * 2) / ROW_H);
+        for (int i = 0; i < rows; i++) {
+            int index = this.scrollOffset + i;
+            int x = LIST_X + LIST_PAD_X + CONTENT_SHIFT_X;
+            int y = startY + i * ROW_H;
+            boolean selected = index == this.selectedIndex;
+            if (selected) {
+                graphics.fill(x - 2, y - 1, LIST_X + LIST_W - LIST_PAD_X + CONTENT_SHIFT_X, y + ROW_H - 2, 0x884E91F2);
+            }
+            if (index >= this.entries.size()) {
+                continue;
+            }
+            ShippingTerminalMenu.CargoEntry entry = this.entries.get(index);
+            int color = selected ? 0xFFFFFF : 0xE8E8E8;
+            graphics.drawString(this.font, trim(entry.title(), LIST_W - LIST_PAD_X * 2), x, y + 2, color, false);
+            graphics.drawString(this.font, trim(text("list.level_price_status", entry.cargoLevel(), listPurchaseText(entry), statusText(entry)), LIST_W - LIST_PAD_X * 2), x, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
+        }
+    }
+
+    private ShippingTerminalMenu.CargoEntry selectedEntry() {
+        if (this.selectedIndex < 0 || this.selectedIndex >= this.entries.size()) {
+            return null;
+        }
+        return this.entries.get(this.selectedIndex);
+    }
+
+    private void deleteSelectedCargo() {
+        ShippingTerminalMenu.CargoEntry selected = selectedEntry();
+        if (selected == null || "invalid".equalsIgnoreCase(selected.status())) {
+            updateDeleteButton();
+            return;
+        }
+        PacketDistributor.sendToServer(new TriggerShippingTerminalDeletePacket(selected.cargoBoxId()));
+        this.entries.remove(this.selectedIndex);
+        this.selectedIndex = this.entries.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, this.entries.size() - 1);
+        clampScroll();
+        updateDeleteButton();
+    }
+
+    private void updateDeleteButton() {
+        if (this.deleteButton == null) {
+            return;
+        }
+        ShippingTerminalMenu.CargoEntry selected = selectedEntry();
+        this.deleteButton.active = selected != null && !"invalid".equalsIgnoreCase(selected.status());
+    }
+
+    private CargoDefinition cargoDefinitionFor(String id) {
+        return CargoDefinitionReloadListener.INSTANCE.get(id);
+    }
+
+    private String purchaseText(ShippingTerminalMenu.CargoEntry entry) {
+        if (entry.purchasePrice() <= 0) {
+            return text("value.free");
+        }
+        return entry.purchaseCurrencyId().isBlank() ? String.valueOf(entry.purchasePrice()) : entry.purchaseCurrencyId() + " x" + entry.purchasePrice();
+    }
+
+    private String listPurchaseText(ShippingTerminalMenu.CargoEntry entry) {
+        if (entry.purchasePrice() <= 0) {
+            return text("value.free");
+        }
+        String currencyName = currencyDisplayName(entry.purchaseCurrencyId());
+        return currencyName.isBlank() ? String.valueOf(entry.purchasePrice()) : currencyName + " x" + entry.purchasePrice();
+    }
+
+    private String statusText(ShippingTerminalMenu.CargoEntry entry) {
+        return "invalid".equalsIgnoreCase(entry.status()) ? text("status.invalid") : text("status.active");
+    }
+
+    private String currencyDisplayName(String itemId) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId == null ? "" : itemId);
+        if (id == null) {
+            return itemId == null ? "" : itemId;
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        return item == null || item == Items.AIR ? itemId : item.getDescription().getString();
+    }
+
+    private void clampScroll() {
+        int rows = Math.max(1, (LIST_H - LIST_PAD_Y * 2) / ROW_H);
+        this.scrollOffset = Mth.clamp(this.scrollOffset, 0, Math.max(0, this.entries.size() - rows));
+    }
+
+    private void setScrollOffset(int offset) {
+        this.scrollOffset = offset;
+        clampScroll();
+    }
+
+    private String trim(String text, int width) {
+        return this.font.width(text) <= width ? text : this.font.plainSubstrByWidth(text, width);
+    }
+
+    private void blitPanel(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
+        graphics.blit(texture, x, y, 0.0F, 0.0F, width, height, width, height);
+    }
+
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/shipping_terminal/" + name + ".png");
+    }
+
+    private static ResourceLocation licenseIcon(String level) {
+        return switch (level == null ? "" : level) {
+            case "M" -> LICENSE_M;
+            case "L" -> LICENSE_L;
+            case "X" -> LICENSE_X;
+            case "XL" -> LICENSE_XL;
+            default -> LICENSE_S;
+        };
+    }
+
+    private static int levelRank(String cargoLevel) {
+        return switch (cargoLevel == null ? "" : cargoLevel) {
+            case "SP" -> 5;
+            case "XL" -> 4;
+            case "X" -> 3;
+            case "L" -> 2;
+            case "M" -> 1;
+            default -> 0;
+        };
+    }
+
+    private static Component tr(String key, Object... args) {
+        return Component.translatable(LANG + key, args);
+    }
+
+    private static String text(String key, Object... args) {
+        return tr(key, args).getString();
+    }
+
+    private enum SortMode {
+        STATUS,
+        PRICE,
+        TYPE,
+        LEVEL
+    }
+}

@@ -1,0 +1,55 @@
+package cn.or15.vstrade.trade;
+
+import cn.or15.vstrade.cargo.CargoLevel;
+
+import java.util.List;
+
+public final class CargoShippingLicense {
+    private static final List<Tier> TIERS = List.of(
+        new Tier("S", 0),
+        new Tier("M", 50),
+        new Tier("L", 150),
+        new Tier("X", 350),
+        new Tier("XL", 700)
+    );
+
+    private CargoShippingLicense() {
+    }
+
+    public static int scoreForCargoLevel(String cargoLevel) {
+        return switch (CargoLevel.normalize(cargoLevel)) {
+            case "S" -> 10;
+            case "M" -> 25;
+            case "L" -> 50;
+            case "X" -> 100;
+            case "XL" -> 200;
+            case "SP" -> 150;
+            default -> 0;
+        };
+    }
+
+    public static Progress progress(int score) {
+        int safeScore = Math.max(0, score);
+        Tier current = TIERS.getFirst();
+        Tier next = null;
+        for (int i = 0; i < TIERS.size(); i++) {
+            Tier tier = TIERS.get(i);
+            if (safeScore >= tier.requiredScore()) {
+                current = tier;
+                next = i + 1 < TIERS.size() ? TIERS.get(i + 1) : null;
+            }
+        }
+        if (next == null) {
+            return new Progress(current.name(), "", safeScore, 1.0D, 0);
+        }
+        int span = Math.max(1, next.requiredScore() - current.requiredScore());
+        int progressScore = Math.max(0, safeScore - current.requiredScore());
+        return new Progress(current.name(), next.name(), safeScore, Math.min(1.0D, progressScore / (double) span), next.requiredScore() - safeScore);
+    }
+
+    private record Tier(String name, int requiredScore) {
+    }
+
+    public record Progress(String currentLevel, String nextLevel, int score, double progressRatio, int remainingScore) {
+    }
+}

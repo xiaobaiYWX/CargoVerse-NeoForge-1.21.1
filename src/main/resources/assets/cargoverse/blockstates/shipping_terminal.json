@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "cargoverse:block/shipping_terminal", "y": 0 },
+    "facing=east": { "model": "cargoverse:block/shipping_terminal", "y": 90 },
+    "facing=south": { "model": "cargoverse:block/shipping_terminal", "y": 180 },
+    "facing=west": { "model": "cargoverse:block/shipping_terminal", "y": 270 }
+  }
+}

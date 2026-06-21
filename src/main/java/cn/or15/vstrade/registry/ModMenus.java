@@ -4,6 +4,7 @@ import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.menu.ShipSensorMenu;
+import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -22,6 +23,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<CargoSpawnerMenu>> BUY_TERMINAL =
         MENUS.register("buy_terminal", () -> IMenuTypeExtension.create(CargoSpawnerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ShippingTerminalMenu>> SHIPPING_TERMINAL =
+        MENUS.register("shipping_terminal", () -> IMenuTypeExtension.create(ShippingTerminalMenu::new));
 
     private ModMenus() {
     }

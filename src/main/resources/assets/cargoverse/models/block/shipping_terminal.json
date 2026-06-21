@@ -1,0 +1,7 @@
+{
+  "parent": "cargoverse:block/buy_terminal",
+  "textures": {
+    "0": "cargoverse:block/buy_terminal",
+    "particle": "cargoverse:block/buy_terminal"
+  }
+}
