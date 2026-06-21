@@ -101,7 +101,11 @@ public final class TradeBuybackHelper {
         clearSpawnerIfMatched(level, match.runtimeEntry());
         runtimeData.clearByShipId(ownerId, match.runtimeEntry().shipId());
         MarketEconomyHelper.recordSale(level, effectiveMarketId(sensor), match.runtimeEntry().cargoDefinitionId());
-        CargoShippingLicenseSavedData.get(level).addExperience(ownerId, match.definition().licenseExperience());
+        int licenseExperience = CargoIntegrityReward.apply(
+            match.definition().licenseExperience(),
+            match.runtimeEntry().integrityRatio()
+        );
+        CargoShippingLicenseSavedData.get(level).addExperience(ownerId, licenseExperience);
 
         String cargoName = safe(match.runtimeEntry().spawnedCargoName()).isBlank()
             ? safe(match.runtimeEntry().cargoDefinitionId())
@@ -255,7 +259,7 @@ public final class TradeBuybackHelper {
     }
 
     private static int applyIntegrity(int price, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
-        return Math.max(0, (int) Math.round(Math.max(0, price) * integrityRatio(runtimeEntry)));
+        return CargoIntegrityReward.apply(price, integrityRatio(runtimeEntry));
     }
 
     private static double integrityRatio(ShipTaskRuntimeSavedData.Entry runtimeEntry) {

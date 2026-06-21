@@ -5,6 +5,7 @@ import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.network.TriggerShippingTerminalDeletePacket;
+import cn.or15.vstrade.trade.CargoIntegrityReward;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -211,7 +212,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             text("info.type", selected.cargoType().isBlank() ? "-" : selected.cargoType()),
             text("info.integrity", Math.round(selected.integrityRatio() * 100.0D)),
             text("info.purchase_price", purchaseText(selected)),
-            text("info.license_experience", selected.licenseExperience())
+            text("info.license_experience", expectedLicenseExperience(selected))
         );
         for (String line : lines) {
             graphics.drawString(this.font, trim(line, INFO_W - INFO_PAD_X * 2), INFO_X + INFO_PAD_X + CONTENT_SHIFT_X, y, 0xE8E8E8, false);
@@ -292,6 +293,13 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
 
     private String statusText(ShippingTerminalMenu.CargoEntry entry) {
         return "invalid".equalsIgnoreCase(entry.status()) ? text("status.invalid") : text("status.active");
+    }
+
+    private int expectedLicenseExperience(ShippingTerminalMenu.CargoEntry entry) {
+        if (entry == null || "invalid".equalsIgnoreCase(entry.status())) {
+            return 0;
+        }
+        return CargoIntegrityReward.apply(entry.licenseExperience(), entry.integrityRatio());
     }
 
     private String currencyDisplayName(String itemId) {
