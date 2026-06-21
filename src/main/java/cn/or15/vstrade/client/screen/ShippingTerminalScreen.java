@@ -206,6 +206,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         }
         List<String> lines = List.of(
             text("info.name", selected.title()),
+            text("info.owner", selected.ownerName()),
             text("info.definition", selected.cargoDefinitionId()),
             text("info.level", selected.cargoLevel()),
             text("info.type", selected.cargoType().isBlank() ? "-" : selected.cargoType()),

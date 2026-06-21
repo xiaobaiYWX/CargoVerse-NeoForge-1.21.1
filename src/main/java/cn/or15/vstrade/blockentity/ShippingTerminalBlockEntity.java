@@ -3,6 +3,7 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoOwnerNameResolver;
 import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
@@ -79,11 +80,13 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             String cargoType = definition == null ? "" : definition.cargoType();
             int purchasePrice = boxEntry == null ? 0 : boxEntry.purchasePrice();
             String purchaseCurrencyId = boxEntry == null ? "" : boxEntry.purchaseCurrencyId();
+            String ownerId = boxEntry == null ? runtimeEntry.teamId().toString() : boxEntry.ownerTeamId();
 
             entries.add(new ShippingTerminalMenu.CargoEntry(
                 runtimeEntry.shipId(),
                 runtimeEntry.cargoDefinitionId(),
                 title,
+                CargoOwnerNameResolver.resolve(level, ownerId),
                 cargoType,
                 cargoLevel,
                 status,
