@@ -32,8 +32,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int BG_WIDTH = 620;
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.buy_terminal.";
-    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/buy_terminal_panel.png");
-    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/buy_terminal_inset.png");
+    private static final ResourceLocation USE_DETAIL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/terminal_front/cargo_information.png");
+    private static final ResourceLocation USE_MODEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/terminal_front/cargo_model.png");
+    private static final ResourceLocation USE_LIST_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/terminal_front/cargo_list.png");
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int DISPLAY_LABEL_Y = 303;
@@ -511,9 +512,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             graphics.fill(this.leftPos + PRICE_LIST_X, this.topPos + PRICE_LIST_Y, this.leftPos + PRICE_LIST_X + PRICE_LIST_W, this.topPos + PRICE_LIST_Y + PRICE_LIST_H, 0xFFF6F6F6);
         } else {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
-            graphics.fill(this.leftPos + USE_DETAIL_X, this.topPos + USE_DETAIL_Y, this.leftPos + USE_DETAIL_X + USE_DETAIL_W, this.topPos + USE_DETAIL_Y + USE_DETAIL_H, 0xFFF6F6F6);
-            graphics.fill(this.leftPos + USE_MODEL_X, this.topPos + USE_MODEL_Y, this.leftPos + USE_MODEL_X + USE_MODEL_W, this.topPos + USE_MODEL_Y + USE_MODEL_H, 0xFFF6F6F6);
-            graphics.fill(this.leftPos + USE_LIST_X, this.topPos + USE_LIST_Y, this.leftPos + USE_LIST_X + USE_LIST_W, this.topPos + USE_LIST_Y + USE_LIST_H, 0xFFF6F6F6);
+            blitPanel(graphics, USE_DETAIL_TEXTURE, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
+            blitPanel(graphics, USE_MODEL_TEXTURE, USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H);
+            blitPanel(graphics, USE_LIST_TEXTURE, USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
         }
     }
 
@@ -661,8 +662,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             if (!entry.icon().isEmpty()) {
                 entry.icon().draw(graphics, x + 2, y + 2, 16, 16);
             }
-            int primary = selected ? 0xFFFFFF : 0x202020;
-            int secondary = selected ? 0xE6D38B : 0x5A4A13;
+            int primary = 0xF2F2F2;
+            int secondary = selected ? 0xFFE08A : 0xD8B85C;
             graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 24, y + 4, primary, false);
             graphics.drawString(this.font, trim(useListSummary(entry), USE_LIST_W - 28), x + 24, y + 16, secondary, false);
         }
@@ -671,15 +672,15 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void drawUseCargoModel(GuiGraphics graphics) {
         TaskListEntry selected = selectedDisplayedTask();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_MODEL_X + 12, USE_MODEL_Y + 132, 0x444444, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_MODEL_X + 12, USE_MODEL_Y + 132, 0xD0D0D0, false);
             return;
         }
 
-        CargoStructurePreview.draw(graphics, this.font, cargoDefinitionFor(selected.cargoDefinitionId()), this.menu.getStructurePreview(selected.cargoDefinitionId()), USE_MODEL_X + 8, USE_MODEL_Y + 12, USE_MODEL_W - 16, 150, 0x444444, text("label.preview_unavailable"));
-        graphics.drawString(this.font, trim(selected.title(), USE_MODEL_W - 24), USE_MODEL_X + 12, USE_MODEL_Y + 166, 0x202020, false);
+        CargoStructurePreview.draw(graphics, this.font, cargoDefinitionFor(selected.cargoDefinitionId()), this.menu.getStructurePreview(selected.cargoDefinitionId()), USE_MODEL_X + 8, USE_MODEL_Y + 12, USE_MODEL_W - 16, 150, 0xD0D0D0, text("label.preview_unavailable"));
+        graphics.drawString(this.font, trim(selected.title(), USE_MODEL_W - 24), USE_MODEL_X + 12, USE_MODEL_Y + 166, 0xF2F2F2, false);
         int y = USE_MODEL_Y + 180;
         for (String line : splitSubtitle(selected.subtitle())) {
-            graphics.drawString(this.font, trim(line, USE_MODEL_W - 24), USE_MODEL_X + 12, y, 0x5A4A13, false);
+            graphics.drawString(this.font, trim(line, USE_MODEL_W - 24), USE_MODEL_X + 12, y, 0xD8B85C, false);
             y += 12;
         }
     }
@@ -688,7 +689,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         int y = USE_DETAIL_Y + 8;
         TaskListEntry selected = selectedDisplayedTask();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_DETAIL_X + 6, y, 0x444444, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_DETAIL_X + 6, y, 0xD0D0D0, false);
             drawTerminalDetails(graphics, y + 20);
             return;
         }
@@ -708,7 +709,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         addTerminalDetailLines(lines);
         for (String line : lines) {
             if (!line.isBlank()) {
-                graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0x202020, false);
+                graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0xF2F2F2, false);
             }
             y += 12;
             if (y > USE_DETAIL_Y + USE_DETAIL_H - 12) {
@@ -722,9 +723,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         List<String> lines = new ArrayList<>();
         addTerminalDetailLines(lines);
         for (String line : lines) {
-            graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0x202020, false);
+            graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0xF2F2F2, false);
             y += 12;
         }
+    }
+
+    private void blitPanel(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
+        graphics.blit(texture, this.leftPos + x, this.topPos + y, 0.0F, 0.0F, width, height, width, height);
     }
 
     private void addTerminalDetailLines(List<String> lines) {
