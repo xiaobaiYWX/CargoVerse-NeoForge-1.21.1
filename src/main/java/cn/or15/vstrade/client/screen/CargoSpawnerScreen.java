@@ -5,12 +5,11 @@ import cn.or15.vstrade.cargo.CargoAffixDefinition;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
-import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
+import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.network.TriggerCargoSpawnerPurchasePacket;
 import cn.or15.vstrade.network.UpdateCargoSpawnerConfigPacket;
 import cn.or15.vstrade.trade.CargoShippingLicense;
-import dev.ftb.mods.ftblibrary.icon.Icon;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -198,8 +197,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void loadEditStateFromBlockEntity() {
         this.editCargoDefinitionIds.clear();
         this.editWeights.clear();
-        this.editCargoDefinitionIds.addAll(TaskPanelTaskResolver.parseCargoDefinitionIds(initialTaskIdsRaw()));
-        this.editWeights.putAll(TaskPanelTaskResolver.parseCargoDefinitionWeights(initialWeightsRaw()));
+        this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(initialTaskIdsRaw()));
+        this.editWeights.putAll(CargoDefinitionSelection.parseCargoDefinitionWeights(initialWeightsRaw()));
         loadPriceMultipliers(initialSellTypeMultipliersRaw());
         this.displayCountBox.setValue(String.valueOf(initialDisplayCount()));
         rebuildTaskPoolEntries();
@@ -207,14 +206,14 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private void rebuildDisplayedTasks() {
         List<TaskListEntry> entries = new ArrayList<>();
-        for (String cargoDefinitionId : TaskPanelTaskResolver.parseCargoDefinitionIds(this.menu.getTaskIdsRaw())) {
+        for (String cargoDefinitionId : CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getTaskIdsRaw())) {
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
             if (definition == null) {
-                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), "", Icon.empty(), 1));
+                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), "", 1));
                 continue;
             }
             String subtitle = this.menu.getSalePreviewSubtitle(cargoDefinitionId);
-            entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), subtitle, Icon.empty(), 1));
+            entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), subtitle, 1));
         }
         this.displayedTasks = entries;
         this.selectedIndex = entries.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, entries.size() - 1);
@@ -227,9 +226,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
             int weight = Math.max(1, this.editWeights.getOrDefault(cargoDefinitionId, 1));
             if (definition == null) {
-                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), "", Icon.empty(), weight));
+                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), "", weight));
             } else {
-                entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), "", Icon.empty(), weight));
+                entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), "", weight));
             }
         }
         this.taskPoolEntries = entries;
@@ -337,7 +336,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void addTasks() {
-        List<String> incoming = TaskPanelTaskResolver.parseCargoDefinitionIds(value(this.addTaskBox));
+        List<String> incoming = CargoDefinitionSelection.parseCargoDefinitionIds(value(this.addTaskBox));
         if (incoming.isEmpty()) {
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.minecraft.player.sendSystemMessage(tr("message.no_cargo_definition"));
@@ -400,9 +399,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             this.menu.getBlockPos(),
             serializePriceMultipliers(),
             value(this.marketIdBox),
-            TaskPanelTaskResolver.serializeCargoDefinitionIds(this.editCargoDefinitionIds),
+            CargoDefinitionSelection.serializeCargoDefinitionIds(this.editCargoDefinitionIds),
             displayCount,
-            TaskPanelTaskResolver.serializeCargoDefinitionWeights(this.editWeights),
+            CargoDefinitionSelection.serializeCargoDefinitionWeights(this.editWeights),
             parseSpawnOffsetX(),
             parseSpawnOffsetY(),
             parseSpawnOffsetZ()
@@ -576,9 +575,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             }
 
             TaskListEntry entry = this.taskPoolEntries.get(index);
-            if (!entry.icon().isEmpty()) {
-                entry.icon().draw(graphics, x + 2, y + 2, 16, 16);
-            }
             int primary = selected ? 0xFFFFFF : 0x202020;
             int secondary = selected ? 0xE6D38B : 0x5A4A13;
             graphics.drawString(this.font, trim(entry.title(), 118), x + 22, y + 3, primary, false);
@@ -665,9 +661,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
             TaskListEntry entry = this.displayedTasks.get(index);
             boolean locked = isLocked(entry);
-            if (!entry.icon().isEmpty()) {
-                entry.icon().draw(graphics, x + 2, y + 2, 16, 16);
-            }
             int primary = locked ? 0xFF9A9A9A : 0xF2F2F2;
             int secondary = locked ? 0xFFE08080 : selected ? 0xFFE08A : 0xD8B85C;
             graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 24, y + 4, primary, false);
@@ -1036,7 +1029,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return tr(key, args).getString();
     }
 
-    private record TaskListEntry(String cargoDefinitionId, String title, String subtitle, Icon icon, int weight) {
+    private record TaskListEntry(String cargoDefinitionId, String title, String subtitle, int weight) {
     }
 
     private record PriceMultiplierEntry(String cargoType, String multiplier) {

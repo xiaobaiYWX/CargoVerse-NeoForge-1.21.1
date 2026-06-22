@@ -2,7 +2,7 @@ package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
-import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;

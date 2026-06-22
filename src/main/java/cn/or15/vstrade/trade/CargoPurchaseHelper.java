@@ -5,14 +5,10 @@ import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
-import cn.or15.vstrade.ftb.FtbTaskLookup;
-import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
-import cn.or15.vstrade.ftb.task.ShipCargoSpawnTask;
+import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.compat.FtbQuestCompat;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
-import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
-import dev.ftb.mods.ftbquests.quest.TeamData;
-import dev.ftb.mods.ftbquests.quest.task.Task;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -61,7 +57,6 @@ public final class CargoPurchaseHelper {
             return false;
         }
 
-        TeamData teamData = ServerQuestFile.INSTANCE.getOrCreateTeamData(player);
         UUID ownerId = player.getUUID();
 
         ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(level);
@@ -128,21 +123,10 @@ public final class CargoPurchaseHelper {
             spawner.getBlockPos().getZ()
         );
         MarketEconomyHelper.recordPurchase(level, effectiveMarketId(spawner), safeCargoDefinitionId);
-        if (teamData != null) {
-            completeOptionalFtbTask(player, teamData, safeCargoDefinitionId);
-        }
+        FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
 
         player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
         return true;
-    }
-
-    private static void completeOptionalFtbTask(ServerPlayer player, TeamData teamData, String cargoDefinitionId) {
-        for (Task task : FtbTaskLookup.getAllTasks()) {
-            if (task instanceof ShipCargoSpawnTask spawnTask && cargoDefinitionId.equals(spawnTask.getCargoDefinitionId())) {
-                ServerQuestFile.INSTANCE.withPlayerContext(player, () -> teamData.setProgress(spawnTask, 1L));
-            }
-        }
-        teamData.clearCachedProgress();
     }
 
     private static long runtimeKey(String runtimeId) {

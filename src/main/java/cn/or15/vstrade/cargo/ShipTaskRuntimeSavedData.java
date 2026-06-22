@@ -1,4 +1,4 @@
-package cn.or15.vstrade.ftb;
+package cn.or15.vstrade.cargo;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;

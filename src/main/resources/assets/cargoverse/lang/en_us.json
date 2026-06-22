@@ -139,16 +139,12 @@
   "affix.cargoverse.keep_upright.description": "Reduces integrity over time when the cargo is tipped or upside down.",
   "affix.cargoverse.fragile.name": "Fragile",
   "affix.cargoverse.fragile.description": "Reduces integrity when velocity changes too sharply over a short time.",
-  "ftbquests.task.cargoverse.ship_cargo_spawn": "Cargo Definition",
-  "ftbquests.task.cargoverse.ship_cargo_spawn.cargo_definition_id": "Cargo Definition ID",
-  "ftbquests.task.cargoverse.ship_cargo_reset": "Cargo Reset Task",
-  "ftbquests.task.cargoverse.ship_cargo_reset.cargo_definition_id": "Cargo Definition ID",
-  "ftbquests.task.cargoverse.ship_cargo_reset.reset_task_ids": "Reset Task IDs",
-  "ftbquests.task.cargoverse.ship_delivery": "Delivery Task",
-  "ftbquests.task.cargoverse.ship_delivery.cargo_definition_id": "Cargo Definition ID",
-  "ftbquests.task.cargoverse.ship_delivery.delivery_point_id": "Delivery Point ID",
-  "ftbquests.task.cargoverse.ship_delivery.search_range": "Delivery Point Search Range",
-  "ftbquests.task.cargoverse.ship_delivery.clear_cargo_on_submit": "Clear cargo on submit"
+  "ftbquests.task.cargoverse.cargo_purchase": "Purchase Cargo",
+  "ftbquests.task.cargoverse.cargo_purchase.title": "Purchase %s x%s",
+  "ftbquests.task.cargoverse.cargo_sale": "Sell Cargo",
+  "ftbquests.task.cargoverse.cargo_sale.title": "Sell %s x%s",
+  "ftbquests.task.cargoverse.cargo_trade.cargo_definition_id": "Cargo Definition ID",
+  "ftbquests.task.cargoverse.cargo_trade.required_count": "Required Count"
 }
 
 

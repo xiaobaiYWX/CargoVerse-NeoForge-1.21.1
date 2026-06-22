@@ -1,6 +1,5 @@
 package cn.or15.vstrade.cargo;
 
-import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;

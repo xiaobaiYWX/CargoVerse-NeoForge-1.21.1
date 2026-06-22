@@ -5,7 +5,7 @@ import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoProtectionHandler;
 import cn.or15.vstrade.command.CaroverseCommands;
 import cn.or15.vstrade.config.VsBridgeConfig;
-import cn.or15.vstrade.ftb.SkylandTaskTypes;
+import cn.or15.vstrade.compat.FtbQuestCompat;
 import cn.or15.vstrade.network.VsBridgeNetwork;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.registry.ModBlocks;
@@ -15,7 +15,6 @@ import cn.or15.vstrade.registry.ModMenus;
 import cn.or15.vstrade.trade.MarketEconomyConfigReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -41,8 +40,7 @@ public class VsKubeBridgeMod {
         NeoForge.EVENT_BUS.addListener(CaroverseCommands::register);
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
         NeoForge.EVENT_BUS.register(CargoProtectionHandler.class);
-        if (ModList.get().isLoaded("ftbquests")) {
-            SkylandTaskTypes.init();
+        if (FtbQuestCompat.initialize()) {
             LOGGER.info("[Caroverse] FTB Quests integration enabled");
         }
         LOGGER.info("[Caroverse] Cargo trading module bootstrap");

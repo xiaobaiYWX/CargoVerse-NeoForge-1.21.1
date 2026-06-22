@@ -2,7 +2,7 @@
 
 NeoForge 1.21.1 cargo trading module for the Skylands pack.
 
-This project now uses datapack cargo definitions as the single source of truth. FTB Quests tasks only reference a cargo definition ID; cargo templates, prices, ownership limits, integrity and affixes are maintained in JSON files under `data/<namespace>/cargo_definitions`.
+This project uses datapack cargo definitions as the single source of truth. FTB Quests is optional; when installed, it provides purchase-cargo and sell-cargo count tasks that reference a cargo definition ID. Cargo templates, prices, ownership limits, integrity and affixes are maintained in JSON files under `data/<namespace>/cargo_definitions`.
 
 ## Datapack Layout
 

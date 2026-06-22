@@ -5,12 +5,11 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.client.preview.ShipSensorRangePreview;
-import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
+import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.network.TriggerShipIdentifierBuybackPacket;
 import cn.or15.vstrade.network.TriggerShipIdentifierScanPacket;
 import cn.or15.vstrade.network.UpdateShipIdentifierConfigPacket;
-import dev.ftb.mods.ftblibrary.icon.Icon;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -199,7 +198,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private void loadEditStateFromMenu() {
         this.editCargoDefinitionIds.clear();
-        this.editCargoDefinitionIds.addAll(TaskPanelTaskResolver.parseCargoDefinitionIds(this.menu.getTaskIdsRaw()));
+        this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getTaskIdsRaw()));
         loadPriceMultipliers(this.menu.getBuyTypeMultipliersRaw());
         rebuildTaskPoolEntries();
     }
@@ -275,9 +274,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         for (String cargoDefinitionId : this.editCargoDefinitionIds) {
             CargoDefinition definition = cargoDefinitionFor(cargoDefinitionId);
             if (definition == null) {
-                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), Icon.empty()));
+                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId)));
             } else {
-                entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), Icon.empty()));
+                entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName()));
             }
         }
         this.taskPoolEntries = entries;
@@ -297,7 +296,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             if (title == null || title.isBlank()) {
                 title = definition == null ? ("货柜 " + entry.shipId()) : definition.displayName();
             }
-            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoLevel(), title, entry.subtitle(), Icon.empty()));
+            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoLevel(), title, entry.subtitle()));
         }
         this.previewEntries = out;
         this.selectedIndex = out.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, out.size() - 1);
@@ -345,7 +344,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void addTasks() {
-        List<String> incoming = TaskPanelTaskResolver.parseCargoDefinitionIds(value(this.addTaskBox));
+        List<String> incoming = CargoDefinitionSelection.parseCargoDefinitionIds(value(this.addTaskBox));
         if (incoming.isEmpty()) {
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.minecraft.player.sendSystemMessage(tr("message.no_cargo_definition"));
@@ -414,7 +413,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int scanOffsetX = parseOffsetBox(this.scanOffsetXBox, sensor.getScanOffsetX());
         int scanOffsetY = parseOffsetBox(this.scanOffsetYBox, sensor.getScanOffsetY());
         int scanOffsetZ = parseOffsetBox(this.scanOffsetZBox, sensor.getScanOffsetZ());
-        String taskIdsRaw = TaskPanelTaskResolver.serializeCargoDefinitionIds(this.editCargoDefinitionIds);
+        String taskIdsRaw = CargoDefinitionSelection.serializeCargoDefinitionIds(this.editCargoDefinitionIds);
 
         this.marketIdBox.setValue(marketId);
         this.scanOffsetXBox.setValue(String.valueOf(scanOffsetX));
@@ -605,9 +604,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             }
 
             TaskListEntry entry = this.taskPoolEntries.get(index);
-            if (!entry.icon().isEmpty()) {
-                entry.icon().draw(graphics, x + 2, y + 2, 16, 16);
-            }
             graphics.drawString(this.font, trim(entry.title(), 118), x + 22, y + 5, selected ? 0xFFFFFF : 0x202020, false);
         }
     }
@@ -671,9 +667,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             }
 
             PreviewEntry entry = this.previewEntries.get(index);
-            if (!entry.icon().isEmpty()) {
-                entry.icon().draw(graphics, x + 2, y + 4, 16, 16);
-            }
             int primary = 0xF2F2F2;
             int secondary = selected ? 0xFFE08A : 0xD8B85C;
             graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 22, y + 4, primary, false);
@@ -963,10 +956,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         return tr(key, args).getString();
     }
 
-    private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, String subtitle, Icon icon) {
+    private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, String subtitle) {
     }
 
-    private record TaskListEntry(String cargoDefinitionId, String title, Icon icon) {
+    private record TaskListEntry(String cargoDefinitionId, String title) {
     }
 
     private record PriceMultiplierEntry(String cargoType, String multiplier) {

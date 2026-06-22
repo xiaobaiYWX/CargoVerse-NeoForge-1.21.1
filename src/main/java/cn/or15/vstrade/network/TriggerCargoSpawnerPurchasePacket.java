@@ -2,7 +2,7 @@ package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
+import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.trade.CargoPurchaseHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -48,8 +48,8 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
                 return;
             }
 
-            List<String> configuredCargoDefinitionIds = TaskPanelTaskResolver.findPurchasableCargoDefinitionIds(level, packet.pos(), spawner);
-            List<String> displayedCargoDefinitionIds = TaskPanelTaskResolver.pickDailyDisplayedCargoDefinitionIds(
+            List<String> configuredCargoDefinitionIds = CargoDefinitionSelection.findPurchasableCargoDefinitionIds(level, packet.pos(), spawner);
+            List<String> displayedCargoDefinitionIds = CargoDefinitionSelection.pickDailyDisplayedCargoDefinitionIds(
                 spawner,
                 configuredCargoDefinitionIds,
                 level.getDayTime() / 24000L

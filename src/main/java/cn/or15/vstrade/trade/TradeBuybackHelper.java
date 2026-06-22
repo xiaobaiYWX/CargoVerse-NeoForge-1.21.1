@@ -4,8 +4,9 @@ import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
-import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
-import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
+import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoDefinitionSelection;
+import cn.or15.vstrade.compat.FtbQuestCompat;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.mission.CargoSpawnHelper;
 import net.minecraft.core.BlockPos;
@@ -106,6 +107,7 @@ public final class TradeBuybackHelper {
             match.runtimeEntry().integrityRatio()
         );
         CargoShippingLicenseSavedData.get(level).addExperience(ownerId, licenseExperience);
+        FtbQuestCompat.recordSale(player, match.runtimeEntry().cargoDefinitionId());
 
         String cargoName = safe(match.runtimeEntry().spawnedCargoName()).isBlank()
             ? safe(match.runtimeEntry().cargoDefinitionId())
@@ -359,7 +361,7 @@ public final class TradeBuybackHelper {
     private record ConfiguredCargoFilters(Set<String> definitionIds) {
         static ConfiguredCargoFilters parse(String raw) {
             Set<String> definitionIds = new LinkedHashSet<>();
-            for (String cargoDefinitionId : TaskPanelTaskResolver.parseCargoDefinitionIds(raw)) {
+            for (String cargoDefinitionId : CargoDefinitionSelection.parseCargoDefinitionIds(raw)) {
                 definitionIds.add(cargoDefinitionId);
             }
             return new ConfiguredCargoFilters(definitionIds);

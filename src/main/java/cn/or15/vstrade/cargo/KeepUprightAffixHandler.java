@@ -1,6 +1,5 @@
 package cn.or15.vstrade.cargo;
 
-import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.nbt.CompoundTag;

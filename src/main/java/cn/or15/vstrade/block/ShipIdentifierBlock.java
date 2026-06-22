@@ -1,7 +1,7 @@
 package cn.or15.vstrade.block;
 
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
-import cn.or15.vstrade.ftb.TaskPanelTaskResolver;
+import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.trade.TradeBuybackHelper;
@@ -100,7 +100,7 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             sensor.getScanWidthY(),
             sensor.getScanWidthZ(),
             previewEntries,
-            TaskPanelTaskResolver.buildCargoDefinitionStructurePreviews(
+            CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(
                 serverPlayer.serverLevel(),
                 previewEntries.stream().map(ShipIdentifierMenu.BuybackPreviewEntry::cargoDefinitionId).toList()
             )

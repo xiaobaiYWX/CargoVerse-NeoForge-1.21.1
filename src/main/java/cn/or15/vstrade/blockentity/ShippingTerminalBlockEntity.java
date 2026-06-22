@@ -3,7 +3,7 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
-import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;

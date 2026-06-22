@@ -6,7 +6,7 @@ import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoOwnerNameResolver;
-import cn.or15.vstrade.ftb.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
