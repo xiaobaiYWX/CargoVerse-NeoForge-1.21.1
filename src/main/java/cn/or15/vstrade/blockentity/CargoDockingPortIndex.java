@@ -62,6 +62,22 @@ final class CargoDockingPortIndex {
         return result;
     }
 
+    static void clearReferencesTo(ServerLevel level, CargoDockingPortBlockEntity source) {
+        LevelIndex index = LEVELS.get(level);
+        if (index == null || source == null) {
+            return;
+        }
+        for (BlockPos pos : List.copyOf(index.positions)) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (!(blockEntity instanceof CargoDockingPortBlockEntity port) || port == source) {
+                continue;
+            }
+            if (port.referencesPort(source.getBlockPos()) && port.clearLocalPairingState()) {
+                port.notifyUpdate();
+            }
+        }
+    }
+
     private static Vec3 globalPosition(ServerLevel level, CargoDockingPortBlockEntity port) {
         return Sable.HELPER.projectOutOfSubLevel(level, port.getDockingSurfacePosition());
     }

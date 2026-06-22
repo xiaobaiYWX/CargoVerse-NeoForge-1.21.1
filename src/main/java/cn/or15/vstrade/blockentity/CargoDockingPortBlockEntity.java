@@ -40,6 +40,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private UUID otherPortSubLevelId;
     private FixedConstraintHandle constraintHandle;
     private BlockPos magnetTargetPos;
+    private boolean magnetPoweredLastTick;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -62,6 +63,12 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
         this.updateSignal();
         registerPort(serverLevel, this.worldPosition);
+
+        boolean magnetPowered = this.isMagnetPowered();
+        if (magnetPowered != this.magnetPoweredLastTick) {
+            this.resetPairingState();
+            this.magnetPoweredLastTick = magnetPowered;
+        }
 
         if (!this.isActiveConnector() && !this.hasOtherPort()) {
             return;
@@ -205,28 +212,37 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     }
 
     public void unDock() {
+        this.resetPairingState();
+    }
+
+    private void resetPairingState() {
+        boolean changed = this.clearLocalPairingState();
+        if (this.level instanceof ServerLevel serverLevel) {
+            CargoDockingPortIndex.clearReferencesTo(serverLevel, this);
+        }
+        if (changed) {
+            this.notifyUpdate();
+        }
+    }
+
+    boolean referencesPort(BlockPos pos) {
+        return pos != null && this.otherPortPos != null && this.otherPortPos.equals(pos);
+    }
+
+    boolean clearLocalPairingState() {
+        boolean changed = this.constraintHandle != null
+            || this.otherPortPos != null
+            || this.otherPortSubLevelId != null
+            || this.magnetTargetPos != null;
         FixedConstraintHandle handle = this.constraintHandle;
         if (handle != null && handle.isValid()) {
             handle.remove();
         }
         this.constraintHandle = null;
-
-        BlockPos targetPos = this.otherPortPos;
         this.otherPortPos = null;
         this.otherPortSubLevelId = null;
         this.magnetTargetPos = null;
-
-        CargoDockingPortBlockEntity other = this.level != null && targetPos != null
-            ? this.level.getBlockEntity(targetPos) instanceof CargoDockingPortBlockEntity port ? port : null
-            : null;
-        if (other != null && other.otherPortPos != null && other.otherPortPos.equals(this.worldPosition)) {
-            other.constraintHandle = null;
-            other.otherPortPos = null;
-            other.otherPortSubLevelId = null;
-            other.notifyUpdate();
-        }
-
-        this.notifyUpdate();
+        return changed;
     }
 
     private void searchRegisteredPorts(ServerLevel serverLevel) {
