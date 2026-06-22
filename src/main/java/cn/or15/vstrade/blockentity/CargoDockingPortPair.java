@@ -9,8 +9,8 @@ import org.joml.Vector3d;
 
 final class CargoDockingPortPair {
     private static final double GUIDE_RANGE = 5.0D;
-    private static final double MIN_GUIDE_VELOCITY = 0.03D;
-    private static final double MAX_GUIDE_VELOCITY = 0.14D;
+    private static final double MIN_GUIDE_VELOCITY = 0.06D;
+    private static final double MAX_GUIDE_VELOCITY = 0.28D;
 
     private CargoDockingPortPair() {
     }

@@ -68,7 +68,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         }
 
         if (!this.isMagnetPowered() && !this.hasPoweredDockPeer()) {
-            this.unDock();
+            if (this.otherPortPos != null || this.constraintHandle != null) {
+                this.unDock();
+            } else {
+                this.magnetTargetPos = null;
+            }
             return;
         }
 
@@ -318,9 +322,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         boolean poweredBySignal = this.level != null && this.level.hasNeighborSignal(this.worldPosition);
         BlockState state = this.getBlockState();
         boolean poweredByState = state.getValue(CargoDockingConnectorBlock.POWERED);
-        this.powered = poweredBySignal || poweredByState;
-        if (poweredBySignal && !poweredByState && this.level != null && !this.level.isClientSide) {
-            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingConnectorBlock.POWERED, true), Block.UPDATE_CLIENTS);
+        this.powered = poweredBySignal;
+        if (poweredBySignal != poweredByState && this.level != null && !this.level.isClientSide) {
+            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingConnectorBlock.POWERED, poweredBySignal), Block.UPDATE_CLIENTS);
         }
     }
 
