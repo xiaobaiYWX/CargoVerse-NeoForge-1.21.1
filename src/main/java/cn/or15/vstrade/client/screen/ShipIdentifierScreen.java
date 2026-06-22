@@ -3,6 +3,7 @@ package cn.or15.vstrade.client.screen;
 import cn.or15.vstrade.blockentity.AbstractShipSensorBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.client.preview.ShipSensorRangePreview;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
@@ -630,20 +631,22 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             return;
         }
 
-        List<String> lines = List.of(
-            text("info.id", definition.id()),
-            text("info.name", definition.displayName()),
-            text("info.template", definition.template()),
-            text("info.type", safe(definition.cargoType()).isBlank() ? "-" : definition.cargoType()),
-            text("info.level", definition.cargoLevel()),
-            text("info.base_buy_price", definition.baseBuyPrice()),
-            text("info.base_sell_price", definition.baseSellPrice()),
-            text("info.currency", safe(definition.currencyId()).isBlank() ? "-" : definition.currencyId()),
-            text("info.max_owned", definition.maxOwned()),
-            text("info.affixes", definition.affixes().size())
+        String weight = CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass());
+        List<InfoLine> lines = List.of(
+            new InfoLine(text("info.id", definition.id()), 0x5B421F),
+            new InfoLine(text("info.name", definition.displayName()), 0x8A5A12),
+            new InfoLine(text("info.template", definition.template()), 0x4A6173),
+            new InfoLine(text("info.type", safe(definition.cargoType()).isBlank() ? "-" : definition.cargoType()), 0x356B82),
+            new InfoLine(text("info.level", definition.cargoLevel()), 0x356B82),
+            new InfoLine(text("info.weight", weight), 0x356B82),
+            new InfoLine(text("info.base_buy_price", definition.baseBuyPrice()), 0x8A6812),
+            new InfoLine(text("info.base_sell_price", definition.baseSellPrice()), 0x8A6812),
+            new InfoLine(text("info.currency", safe(definition.currencyId()).isBlank() ? "-" : definition.currencyId()), 0x27734A),
+            new InfoLine(text("info.max_owned", definition.maxOwned()), 0x356B82),
+            new InfoLine(text("info.affixes", definition.affixes().size()), 0x72458F)
         );
-        for (String line : lines) {
-            graphics.drawString(this.font, trim(line, INFO_W - 12), INFO_X + 6, y, 0x202020, false);
+        for (InfoLine line : lines) {
+            graphics.drawString(this.font, trim(line.text(), INFO_W - 12), INFO_X + 6, y, line.color(), false);
             y += 12;
             if (y > INFO_Y + INFO_H - 12) {
                 break;
@@ -697,17 +700,21 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             return;
         }
 
-        List<String> lines = new ArrayList<>();
-        lines.add(text("info.name", selected.title()));
-        lines.add(text("info.level", selected.cargoLevel()));
-        lines.add(text("info.ship_id", selected.shipId()));
-        lines.addAll(splitBuybackSubtitle(selected.subtitle()));
-        lines.add("");
-        lines.add(text("footer.buy_type_multipliers", safe(this.menu.getBuyTypeMultipliersRaw())));
-        lines.add(text("footer.market_id", effectiveMarketLabel()));
-        for (String line : lines) {
-            if (!line.isBlank()) {
-                graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0xF2F2F2, false);
+        List<InfoLine> lines = new ArrayList<>();
+        lines.add(new InfoLine(text("info.name", selected.title()), 0xFFDFAF));
+        lines.add(new InfoLine(text("info.level", selected.cargoLevel()), 0x9ED9E8));
+        lines.add(new InfoLine(text("info.weight", CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass())), 0x9ED9E8));
+        lines.add(new InfoLine(text("info.ship_id", selected.shipId()), 0xC7D7E5));
+        List<String> subtitleLines = splitBuybackSubtitle(selected.subtitle());
+        for (int i = 0; i < subtitleLines.size(); i++) {
+            lines.add(new InfoLine(subtitleLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
+        }
+        lines.add(new InfoLine("", 0));
+        lines.add(new InfoLine(text("footer.buy_type_multipliers", safe(this.menu.getBuyTypeMultipliersRaw())), 0x75C9FF));
+        lines.add(new InfoLine(text("footer.market_id", effectiveMarketLabel()), 0x75C9FF));
+        for (InfoLine line : lines) {
+            if (!line.text().isBlank()) {
+                graphics.drawString(this.font, trim(line.text(), USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, line.color(), false);
             }
             y += 12;
             if (y > USE_DETAIL_Y + USE_DETAIL_H - 12) {
@@ -961,6 +968,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private record PriceMultiplierEntry(String cargoType, String multiplier) {
+    }
+
+    private record InfoLine(String text, int color) {
     }
 }
 

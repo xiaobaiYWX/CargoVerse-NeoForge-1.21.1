@@ -7,6 +7,8 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoOwnerNameResolver;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoMassFormatter;
+import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
@@ -57,6 +59,7 @@ public class CargoInfoItem extends Item {
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", purchasePriceText(entry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.currency", currencyText(definition == null ? "" : definition.currencyId())));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.max_owned", definition == null ? "-" : definition.maxOwned()));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.weight", definition == null ? "-" : CargoMassFormatter.format(CargoStructurePreviewSnapshot.read(level, definition).mass())));
         lines.add("");
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", integrityText(runtimeEntry, definition)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.remaining_time", remainingTimeText(level, definition, entry, runtimeEntry)));

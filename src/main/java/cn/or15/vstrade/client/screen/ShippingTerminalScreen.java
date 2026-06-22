@@ -2,6 +2,7 @@ package cn.or15.vstrade.client.screen;
 
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.network.TriggerShippingTerminalDeletePacket;
@@ -210,6 +211,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             text("info.definition", selected.cargoDefinitionId()),
             text("info.level", selected.cargoLevel()),
             text("info.type", selected.cargoType().isBlank() ? "-" : selected.cargoType()),
+            text("info.weight", CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass())),
             text("info.integrity", Math.round(selected.integrityRatio() * 100.0D)),
             text("info.purchase_price", purchaseText(selected)),
             text("info.license_experience", expectedLicenseExperience(selected))

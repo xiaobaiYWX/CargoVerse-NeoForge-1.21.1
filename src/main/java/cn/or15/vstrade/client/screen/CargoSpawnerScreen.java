@@ -4,6 +4,7 @@ import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoAffixDefinition;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
@@ -606,20 +607,22 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             return;
         }
 
-        List<String> lines = List.of(
-            text("info.id", definition.id()),
-            text("info.name", definition.displayName()),
-            text("info.template", definition.template()),
-            text("info.type", safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()),
-            text("info.level", definition.cargoLevel()),
-            text("info.base_buy_price", definition.baseBuyPrice()),
-            text("info.base_sell_price", definition.baseSellPrice()),
-            text("info.currency", safeString(definition.currencyId()).isBlank() ? "-" : definition.currencyId()),
-            text("info.max_owned", definition.maxOwned()),
-            text("info.affixes", definition.affixes().size())
+        String weight = CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass());
+        List<InfoLine> lines = List.of(
+            new InfoLine(text("info.id", definition.id()), 0x5B421F),
+            new InfoLine(text("info.name", definition.displayName()), 0x8A5A12),
+            new InfoLine(text("info.template", definition.template()), 0x4A6173),
+            new InfoLine(text("info.type", safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()), 0x356B82),
+            new InfoLine(text("info.level", definition.cargoLevel()), 0x356B82),
+            new InfoLine(text("info.weight", weight), 0x356B82),
+            new InfoLine(text("info.base_buy_price", definition.baseBuyPrice()), 0x8A6812),
+            new InfoLine(text("info.base_sell_price", definition.baseSellPrice()), 0x8A6812),
+            new InfoLine(text("info.currency", safeString(definition.currencyId()).isBlank() ? "-" : definition.currencyId()), 0x27734A),
+            new InfoLine(text("info.max_owned", definition.maxOwned()), 0x356B82),
+            new InfoLine(text("info.affixes", definition.affixes().size()), 0x72458F)
         );
-        for (String line : lines) {
-            graphics.drawString(this.font, trim(line, INFO_W - 12), INFO_X + 6, y, 0x202020, false);
+        for (InfoLine line : lines) {
+            graphics.drawString(this.font, trim(line.text(), INFO_W - 12), INFO_X + 6, y, line.color(), false);
             y += 12;
             if (y > INFO_Y + INFO_H - 12) {
                 break;
@@ -694,21 +697,29 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
 
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        List<String> lines = new ArrayList<>();
-        lines.add(text("detail.name", definition == null ? selected.title() : definition.displayName()));
-        lines.add(text("detail.cargo_type", definition == null || safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()));
-        lines.add(text("detail.cargo_level", definition == null ? "-" : definition.cargoLevel()));
-        lines.add(text("detail.max_owned", definition == null ? "-" : definition.maxOwned()));
-        lines.add(text("detail.max_integrity", definition == null ? "-" : definition.maxIntegrity()));
-        appendWrappedLines(lines, text("detail.affixes", affixDisplayText(definition)), USE_DETAIL_W - 12);
-        lines.add("");
-        lines.add(text("detail.current_sell_price", currentSaleText(selected.subtitle())));
-        lines.add(text("detail.yesterday", yesterdayText(selected.subtitle())));
-        lines.add("");
-        addTerminalDetailLines(lines);
-        for (String line : lines) {
-            if (!line.isBlank()) {
-                graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0xF2F2F2, false);
+        String weight = CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass());
+        List<InfoLine> lines = new ArrayList<>();
+        lines.add(new InfoLine(text("detail.name", definition == null ? selected.title() : definition.displayName()), 0xFFDFAF));
+        lines.add(new InfoLine(text("detail.cargo_type", definition == null || safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.cargo_level", definition == null ? "-" : definition.cargoLevel()), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.weight", weight), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.max_owned", definition == null ? "-" : definition.maxOwned()), 0xC7D7E5));
+        lines.add(new InfoLine(text("detail.max_integrity", definition == null ? "-" : definition.maxIntegrity()), 0x8ED081));
+        List<String> affixLines = new ArrayList<>();
+        appendWrappedLines(affixLines, text("detail.affixes", affixDisplayText(definition)), USE_DETAIL_W - 12);
+        affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
+        lines.add(new InfoLine("", 0));
+        lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.subtitle())), 0xFFD166));
+        lines.add(new InfoLine(text("detail.yesterday", yesterdayText(selected.subtitle())), 0xE7C77A));
+        lines.add(new InfoLine("", 0));
+        CargoSpawnerBlockEntity spawner = getSpawner();
+        String marketId = initialMarketId();
+        String sellPreference = spawner == null ? "" : safeString(spawner.getSellTypeMultipliersRaw());
+        lines.add(new InfoLine(text("detail.market_id", marketId.isBlank() ? "-" : marketId), 0x75C9FF));
+        lines.add(new InfoLine(text("detail.sell_preference", sellPreference.isBlank() ? "-" : sellPreference), 0x75C9FF));
+        for (InfoLine line : lines) {
+            if (!line.text().isBlank()) {
+                graphics.drawString(this.font, trim(line.text(), USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, line.color(), false);
             }
             y += 12;
             if (y > USE_DETAIL_Y + USE_DETAIL_H - 12) {
@@ -1033,6 +1044,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private record PriceMultiplierEntry(String cargoType, String multiplier) {
+    }
+
+    private record InfoLine(String text, int color) {
     }
 
     private final class ScrollSlider extends AbstractSliderButton {
