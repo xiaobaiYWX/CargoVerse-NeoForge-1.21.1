@@ -1,7 +1,6 @@
 package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
-import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -14,8 +13,8 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
                      CargoRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
-                     CargoAffixRuntime runtime) {
-        CargoPhysicsAdapter.CargoPhysicsState physicsState = cargoBox == null ? null : CargoPhysicsAdapters.current().getState(level, cargoBox).orElse(null);
+                     CargoAffixRuntime runtime,
+                     CargoPhysicsAdapter.CargoPhysicsState physicsState) {
         BlockPos pos = samplePosition(cargoBox, physicsState);
         affixState.putInt("lastX", pos.getX());
         affixState.putInt("lastY", pos.getY());

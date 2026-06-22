@@ -27,23 +27,19 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 import java.util.List;
-import java.util.Map;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 
 public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private static final double LOCK_DISTANCE = 0.20D;
     private static final double MAGNET_PAIR_DISTANCE = 5.0D;
     private static final double FACING_DOT_TOLERANCE = -0.96D;
-    private static final Map<Level, Set<BlockPos>> KNOWN_PORTS = new WeakHashMap<>();
+    private static final long PORT_SEARCH_INTERVAL_TICKS = 5L;
 
     public boolean powered;
     private BlockPos otherPortPos;
     private UUID otherPortSubLevelId;
     private FixedConstraintHandle constraintHandle;
+    private BlockPos magnetTargetPos;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -84,7 +80,13 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         }
 
         if (this.isActiveConnector() && this.powered) {
-            this.searchRegisteredPorts(serverLevel);
+            if (this.guideCurrentTarget(serverLevel)) {
+                return;
+            }
+            if (Math.floorMod(serverLevel.getGameTime() + this.worldPosition.asLong(), PORT_SEARCH_INTERVAL_TICKS) == 0L) {
+                this.searchRegisteredPorts(serverLevel);
+                this.guideCurrentTarget(serverLevel);
+            }
         }
     }
 
@@ -208,6 +210,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         BlockPos targetPos = this.otherPortPos;
         this.otherPortPos = null;
         this.otherPortSubLevelId = null;
+        this.magnetTargetPos = null;
 
         CargoDockingPortBlockEntity other = this.level != null && targetPos != null
             ? this.level.getBlockEntity(targetPos) instanceof CargoDockingPortBlockEntity port ? port : null
@@ -223,20 +226,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     }
 
     private void searchRegisteredPorts(ServerLevel serverLevel) {
-        Set<BlockPos> ports = KNOWN_PORTS.computeIfAbsent(serverLevel, ignored -> new HashSet<>());
-        Iterator<BlockPos> iterator = ports.iterator();
-        while (iterator.hasNext()) {
-            BlockPos candidatePos = iterator.next();
-            if (candidatePos.equals(this.worldPosition)) {
-                continue;
-            }
-
-            BlockEntity blockEntity = serverLevel.getBlockEntity(candidatePos);
-            if (!(blockEntity instanceof CargoDockingPortBlockEntity other)) {
-                iterator.remove();
-                continue;
-            }
-
+        CargoDockingPortBlockEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (CargoDockingPortBlockEntity other : CargoDockingPortIndex.nearby(serverLevel, this, MAGNET_PAIR_DISTANCE)) {
             other.updateSignal();
             if (!this.canPairWith(other)) {
                 continue;
@@ -246,9 +238,36 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
                 return;
             }
             if (this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
-                CargoDockingPortPair.guideTogether(serverLevel, this, other);
+                double distance = globalTipDistance(serverLevel, this, other);
+                if (distance < nearestDistance) {
+                    nearest = other;
+                    nearestDistance = distance;
+                }
             }
         }
+        this.magnetTargetPos = nearest == null ? null : nearest.worldPosition;
+    }
+
+    private boolean guideCurrentTarget(ServerLevel serverLevel) {
+        if (this.magnetTargetPos == null) {
+            return false;
+        }
+        BlockEntity blockEntity = serverLevel.getBlockEntity(this.magnetTargetPos);
+        if (!(blockEntity instanceof CargoDockingPortBlockEntity other) || !this.canPairWith(other)) {
+            this.magnetTargetPos = null;
+            return false;
+        }
+        if (globalDirectionsOpposed(serverLevel, this, other) && globalTipsCloseEnough(serverLevel, this, other)) {
+            this.setDock(other);
+            this.magnetTargetPos = null;
+            return true;
+        }
+        if (!this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
+            this.magnetTargetPos = null;
+            return false;
+        }
+        CargoDockingPortPair.guideTogether(serverLevel, this, other);
+        return true;
     }
 
     private FixedConstraintHandle createDockConstraint(CargoDockingPortBlockEntity other) {
@@ -336,19 +355,14 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     }
 
     private static void registerPort(Level level, BlockPos pos) {
-        if (level != null && pos != null) {
-            KNOWN_PORTS.computeIfAbsent(level, ignored -> new HashSet<>()).add(pos.immutable());
-        }
+        CargoDockingPortIndex.register(level, pos);
     }
 
     private static void unregisterPort(Level level, BlockPos pos) {
         if (level == null || pos == null) {
             return;
         }
-        Set<BlockPos> ports = KNOWN_PORTS.get(level);
-        if (ports != null) {
-            ports.remove(pos);
-        }
+        CargoDockingPortIndex.unregister(level, pos);
     }
 
     private static boolean globalTipsCloseEnough(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {

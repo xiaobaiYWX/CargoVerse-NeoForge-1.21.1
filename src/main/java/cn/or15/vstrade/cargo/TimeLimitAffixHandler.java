@@ -2,10 +2,11 @@ package cn.or15.vstrade.cargo;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 
 public final class TimeLimitAffixHandler implements CargoAffixHandler {
     @Override
-    public void tick(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoRuntimeSavedData.Entry entry, CargoAffixDefinition definition, CompoundTag affixState, CargoAffixRuntime runtime) {
+    public void tick(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoRuntimeSavedData.Entry entry, CargoAffixDefinition definition, CompoundTag affixState, CargoAffixRuntime runtime, CargoPhysicsAdapter.CargoPhysicsState physicsState) {
         long deadline = affixState.contains("deadlineGameTime") ? affixState.getLong("deadlineGameTime") : 0L;
         if (deadline <= 0L) {
             int limitTicks = Math.max(20, definition.paramAsInt("time_limit_ticks", 24000));

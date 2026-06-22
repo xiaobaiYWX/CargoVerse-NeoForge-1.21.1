@@ -15,11 +15,15 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+import net.minecraft.world.level.ChunkPos;
 
 public class CargoBoxSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_cargo_boxes";
 
     private final Map<Long, CargoBoxEntry> entries = new HashMap<>();
+    private final Map<Long, Set<Long>> cargoIdsByChunk = new HashMap<>();
     private long nextCargoBoxId = 1L;
 
     public static CargoBoxSavedData get(Level level) {
@@ -44,6 +48,7 @@ public class CargoBoxSavedData extends SavedData {
             }
             long cargoBoxId = compound.contains("CargoBoxId", Tag.TAG_LONG) ? compound.getLong("CargoBoxId") : compound.getLong("ShipId");
             data.entries.put(cargoBoxId, CargoBoxEntry.fromTag(compound));
+            data.index(cargoBoxId, data.entries.get(cargoBoxId));
             data.nextCargoBoxId = Math.max(data.nextCargoBoxId, cargoBoxId + 1L);
         }
         return data;
@@ -76,16 +81,23 @@ public class CargoBoxSavedData extends SavedData {
     }
 
     public void put(long cargoBoxId, CargoBoxEntry entry) {
+        CargoBoxEntry previous = this.entries.get(cargoBoxId);
+        if (previous != null) {
+            unindex(cargoBoxId, previous);
+        }
         if (entry == null) {
             this.entries.remove(cargoBoxId);
         } else {
             this.entries.put(cargoBoxId, entry);
+            index(cargoBoxId, entry);
         }
         setDirty();
     }
 
     public void clear(long cargoBoxId) {
-        if (this.entries.remove(cargoBoxId) != null) {
+        CargoBoxEntry removed = this.entries.remove(cargoBoxId);
+        if (removed != null) {
+            unindex(cargoBoxId, removed);
             setDirty();
         }
     }
@@ -116,8 +128,15 @@ public class CargoBoxSavedData extends SavedData {
         if (pos == null) {
             return null;
         }
-        for (Map.Entry<Long, CargoBoxEntry> entry : this.entries.entrySet()) {
-            CargoBoxEntry cargo = entry.getValue();
+        Set<Long> candidates = this.cargoIdsByChunk.get(ChunkPos.asLong(pos));
+        if (candidates == null || candidates.isEmpty()) {
+            return null;
+        }
+        for (long cargoBoxId : candidates) {
+            CargoBoxEntry cargo = this.entries.get(cargoBoxId);
+            if (cargo == null) {
+                continue;
+            }
             BlockPos origin = cargo.origin() == null ? BlockPos.ZERO : cargo.origin();
             if (pos.getX() < origin.getX() || pos.getY() < origin.getY() || pos.getZ() < origin.getZ()) {
                 continue;
@@ -131,9 +150,36 @@ public class CargoBoxSavedData extends SavedData {
             if (pos.getZ() >= origin.getZ() + Math.max(0, cargo.sizeZ())) {
                 continue;
             }
-            return entry;
+            return Map.entry(cargoBoxId, cargo);
         }
         return null;
+    }
+
+    private void index(long cargoBoxId, CargoBoxEntry entry) {
+        forEachOccupiedChunk(entry, chunkKey -> this.cargoIdsByChunk.computeIfAbsent(chunkKey, ignored -> new HashSet<>()).add(cargoBoxId));
+    }
+
+    private void unindex(long cargoBoxId, CargoBoxEntry entry) {
+        forEachOccupiedChunk(entry, chunkKey -> {
+            Set<Long> ids = this.cargoIdsByChunk.get(chunkKey);
+            if (ids != null) {
+                ids.remove(cargoBoxId);
+                if (ids.isEmpty()) {
+                    this.cargoIdsByChunk.remove(chunkKey);
+                }
+            }
+        });
+    }
+
+    private static void forEachOccupiedChunk(CargoBoxEntry entry, java.util.function.LongConsumer consumer) {
+        BlockPos origin = entry == null || entry.origin() == null ? BlockPos.ZERO : entry.origin();
+        int maxX = origin.getX() + Math.max(1, entry == null ? 1 : entry.sizeX()) - 1;
+        int maxZ = origin.getZ() + Math.max(1, entry == null ? 1 : entry.sizeZ()) - 1;
+        for (int chunkX = origin.getX() >> 4; chunkX <= maxX >> 4; chunkX++) {
+            for (int chunkZ = origin.getZ() >> 4; chunkZ <= maxZ >> 4; chunkZ++) {
+                consumer.accept(ChunkPos.asLong(chunkX, chunkZ));
+            }
+        }
     }
 
     public void updateRuntimeState(long cargoBoxId, String affixIdsRaw, String status, String invalidReason) {

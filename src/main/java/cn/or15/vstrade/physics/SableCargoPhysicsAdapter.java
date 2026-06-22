@@ -91,19 +91,6 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
                 return plotMatch;
             }
 
-            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadata.entriesSnapshot()) {
-                CargoBoxSavedData.CargoBoxEntry cargo = entry.getValue();
-                if (!PROVIDER.equals(cargo.physicsProvider())) {
-                    continue;
-                }
-                Object subLevel = findSubLevel(level, cargo).orElse(null);
-                if (subLevel == null) {
-                    continue;
-                }
-                if (subLevelContains(subLevel, pos)) {
-                    return entry;
-                }
-            }
         }
 
         Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> staticMatch = CargoPhysicsAdapter.super.findCargoBoxAt(level, metadata, pos);
@@ -207,15 +194,6 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
     }
 
-
-    private static boolean subLevelContains(Object subLevel, BlockPos pos) {
-        try {
-            Object result = subLevel.getClass().getMethod("contains", BlockPos.class).invoke(subLevel, pos);
-            return Boolean.TRUE.equals(result);
-        } catch (Throwable ignored) {
-            return false;
-        }
-    }
 
     private static void setSubLevelName(Object subLevel, String name) throws ReflectiveOperationException {
         if (name == null || name.isBlank()) {

@@ -1,7 +1,6 @@
 package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
-import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 
@@ -12,8 +11,8 @@ public final class FragileAffixHandler implements CargoAffixHandler {
                      CargoRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
-                     CargoAffixRuntime runtime) {
-        CargoPhysicsAdapter.CargoPhysicsState physicsState = cargoBox == null ? null : CargoPhysicsAdapters.current().getState(level, cargoBox).orElse(null);
+                     CargoAffixRuntime runtime,
+                     CargoPhysicsAdapter.CargoPhysicsState physicsState) {
         if (physicsState == null) {
             affixState.putBoolean("awaitingPhysicsAdapter", true);
             runtime.setAffixState(definition.id().toString(), affixState);

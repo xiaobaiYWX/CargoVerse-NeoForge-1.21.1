@@ -2,6 +2,8 @@ package cn.or15.vstrade.cargo;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import cn.or15.vstrade.physics.CargoPhysicsAdapter;
+import cn.or15.vstrade.physics.CargoPhysicsSnapshotCache;
 
 public final class CargoAffixTicker {
     public static final int TICK_INTERVAL = 20;
@@ -42,6 +44,9 @@ public final class CargoAffixTicker {
             }
 
             CargoAffixRuntime runtime = new CargoAffixRuntime(originalEntry);
+            CargoPhysicsAdapter.CargoPhysicsState physicsState = CargoPhysicsSnapshotCache
+                .get(level, originalEntry.shipId(), cargoBox)
+                .orElse(null);
             for (String affixId : CargoAffixHelper.parseAffixIds(originalEntry.affixIdsRaw())) {
                 CargoAffixDefinition definition = CargoDefinitionReloadListener.INSTANCE.getInlineAffix(originalEntry.cargoDefinitionId(), affixId);
                 if (definition == null) {
@@ -51,7 +56,7 @@ public final class CargoAffixTicker {
                 if (handler == null) {
                     continue;
                 }
-                handler.tick(level, cargoBox, runtime.entry(), definition, runtime.getAffixState(definition.id().toString()), runtime);
+                handler.tick(level, cargoBox, runtime.entry(), definition, runtime.getAffixState(definition.id().toString()), runtime, physicsState);
                 if (runtime.entry().isInvalid()) {
                     break;
                 }

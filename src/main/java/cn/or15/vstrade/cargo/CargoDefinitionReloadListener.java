@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ public final class CargoDefinitionReloadListener extends SimpleJsonResourceReloa
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        CargoStructurePreviewSnapshot.clearCache();
         Map<ResourceLocation, CargoDefinition> loaded = new LinkedHashMap<>();
         for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
             if (entry.getValue() == null || !entry.getValue().isJsonObject()) {

@@ -21,13 +21,39 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, double mass, List<PreviewBlock> blocks) {
     public static final CargoStructurePreviewSnapshot EMPTY = new CargoStructurePreviewSnapshot(1, 1, 1, 0.0D, List.of());
     private static final int MAX_PREVIEW_BLOCKS = 2048;
+    private static final Map<ResourceLocation, CargoStructurePreviewSnapshot> CACHE = new LinkedHashMap<>();
 
     public static CargoStructurePreviewSnapshot read(ServerLevel level, CargoDefinition definition) {
+        if (level == null || definition == null || definition.id() == null) {
+            return EMPTY;
+        }
+        synchronized (CACHE) {
+            CargoStructurePreviewSnapshot cached = CACHE.get(definition.id());
+            if (cached != null) {
+                return cached;
+            }
+        }
+        CargoStructurePreviewSnapshot loaded = load(level, definition);
+        synchronized (CACHE) {
+            CACHE.put(definition.id(), loaded);
+        }
+        return loaded;
+    }
+
+    public static void clearCache() {
+        synchronized (CACHE) {
+            CACHE.clear();
+        }
+    }
+
+    private static CargoStructurePreviewSnapshot load(ServerLevel level, CargoDefinition definition) {
         if (level == null || definition == null || definition.template() == null) {
             return EMPTY;
         }

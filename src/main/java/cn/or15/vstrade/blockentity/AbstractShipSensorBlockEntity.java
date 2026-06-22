@@ -1,9 +1,9 @@
 package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
+import cn.or15.vstrade.cargo.CargoSpatialIndex;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
-import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 public abstract class AbstractShipSensorBlockEntity extends BlockEntity implements MenuProvider {
     private static final int DEFAULT_SCAN_WIDTH = 64;
@@ -71,20 +70,12 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         CargoBoxSavedData metadataStore = CargoBoxSavedData.get(level);
         List<ScannedShip> ordered = new ArrayList<>();
         if (metadataStore != null) {
-            CargoPhysicsAdapter physicsAdapter = CargoPhysicsAdapters.current();
             double minX = centerX - halfWidthX;
             double maxX = centerX + halfWidthX;
             double minZ = centerZ - halfWidthY;
             double maxZ = centerZ + halfWidthY;
-            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry : metadataStore.entriesSnapshot()) {
-                CargoPhysicsAdapter.CargoPhysicsState physicsState = physicsAdapter.getState(level, entry.getValue()).orElse(null);
-                ScannedShip scanned = ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), physicsState, centerX, centerY, centerZ);
-                if (!isInside(scanned, minX, minY, minZ, maxX, maxY, maxZ)) {
-                    scanned = ScannedShip.fromCargoBox(entry.getKey(), entry.getValue(), null, centerX, centerY, centerZ);
-                }
-                if (!isInside(scanned, minX, minY, minZ, maxX, maxY, maxZ)) {
-                    continue;
-                }
+            for (CargoSpatialIndex.IndexedCargo entry : CargoSpatialIndex.query(level, metadataStore, minX, minY, minZ, maxX, maxY, maxZ)) {
+                ScannedShip scanned = ScannedShip.fromCargoBox(entry.cargoBoxId(), entry.entry(), entry.physicsState(), centerX, centerY, centerZ);
                 ordered.add(scanned);
             }
         }

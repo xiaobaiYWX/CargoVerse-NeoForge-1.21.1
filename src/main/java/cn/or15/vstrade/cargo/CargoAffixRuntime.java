@@ -35,7 +35,11 @@ public final class CargoAffixRuntime {
     }
 
     public void setAffixState(String key, CompoundTag state) {
-        this.affixState.put(key, state == null ? new CompoundTag() : state.copy());
+        CompoundTag safeState = state == null ? new CompoundTag() : state.copy();
+        if (this.affixState.contains(key, Tag.TAG_COMPOUND) && this.affixState.getCompound(key).equals(safeState)) {
+            return;
+        }
+        this.affixState.put(key, safeState);
         this.entry = this.entry.withAffixState(this.affixState);
         this.changed = true;
     }

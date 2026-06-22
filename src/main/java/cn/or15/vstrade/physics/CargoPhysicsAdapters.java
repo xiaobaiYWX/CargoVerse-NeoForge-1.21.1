@@ -3,14 +3,24 @@ package cn.or15.vstrade.physics;
 import net.neoforged.fml.ModList;
 
 public final class CargoPhysicsAdapters {
+    private static volatile CargoPhysicsAdapter resolved;
+
     private CargoPhysicsAdapters() {
     }
 
     public static CargoPhysicsAdapter current() {
-        if (isLoaded("sable") && isClassPresent("dev.ryanhcode.sable.api.SubLevelAssemblyHelper")) {
-            return SableCargoPhysicsAdapter.INSTANCE;
+        CargoPhysicsAdapter current = resolved;
+        if (current != null) {
+            return current;
         }
-        return NoopCargoPhysicsAdapter.INSTANCE;
+        synchronized (CargoPhysicsAdapters.class) {
+            if (resolved == null) {
+                resolved = isLoaded("sable") && isClassPresent("dev.ryanhcode.sable.api.SubLevelAssemblyHelper")
+                    ? SableCargoPhysicsAdapter.INSTANCE
+                    : NoopCargoPhysicsAdapter.INSTANCE;
+            }
+            return resolved;
+        }
     }
 
     private static boolean isLoaded(String modId) {

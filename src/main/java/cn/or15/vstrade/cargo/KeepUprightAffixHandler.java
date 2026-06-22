@@ -1,7 +1,6 @@
 package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
-import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 
@@ -12,8 +11,8 @@ public final class KeepUprightAffixHandler implements CargoAffixHandler {
                      CargoRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
-                     CargoAffixRuntime runtime) {
-        CargoPhysicsAdapter.CargoPhysicsState physicsState = cargoBox == null ? null : CargoPhysicsAdapters.current().getState(level, cargoBox).orElse(null);
+                     CargoAffixRuntime runtime,
+                     CargoPhysicsAdapter.CargoPhysicsState physicsState) {
         double upDot = physicsState == null ? 1.0D : upDot(physicsState);
         double minUpDot = Math.max(-1.0D, Math.min(1.0D, definition.paramAsDouble("min_up_dot", 0.5D)));
         boolean tipped = upDot < minUpDot;
