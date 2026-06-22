@@ -16,7 +16,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private static final int DEFAULT_SCAN_WIDTH = 5;
 
-    private String taskIdsRaw = "";
+    private String cargoDefinitionIdsRaw = "";
 
     public ShipIdentifierBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.SELL_TERMINAL.get(), pos, blockState);
@@ -40,11 +40,10 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         tag.putString("ShipName", scanned.slug());
         tag.putString("RawShipName", scanned.rawSlug());
         tag.putString("RuntimeId", scanned.runtimeId());
-        tag.putString("OwnerTeamId", scanned.ownerTeamId());
+        tag.putString("OwnerId", scanned.ownerId());
         tag.putString("PresetId", scanned.presetId());
         tag.putString("CargoType", scanned.cargoType());
         tag.putString("CargoLevel", scanned.cargoLevel());
-        tag.putString("MissionId", scanned.missionId());
         tag.putDouble("Distance", scanned.distance());
         tag.putDouble("PosX", scanned.posX());
         tag.putDouble("PosY", scanned.posY());
@@ -57,21 +56,21 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         return Component.translatable("block.cargoverse.sell_terminal");
     }
 
-    public String getTaskIdsRaw() {
-        return this.taskIdsRaw;
+    public String getCargoDefinitionIdsRaw() {
+        return this.cargoDefinitionIdsRaw;
     }
 
-    public void setTaskIdsRaw(String taskIdsRaw) {
-        if (taskIdsRaw == null) {
-            this.taskIdsRaw = "";
+    public void setCargoDefinitionIdsRaw(String cargoDefinitionIdsRaw) {
+        if (cargoDefinitionIdsRaw == null) {
+            this.cargoDefinitionIdsRaw = "";
             return;
         }
 
-        String normalized = taskIdsRaw.trim();
+        String normalized = cargoDefinitionIdsRaw.trim();
         if (normalized.length() > 4096) {
             normalized = normalized.substring(0, 4096);
         }
-        this.taskIdsRaw = normalized;
+        this.cargoDefinitionIdsRaw = normalized;
     }
 
     public String pointKey() {
@@ -79,20 +78,18 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     public void setTradeConfig(ServerLevel level,
-                               String deliveryPointId,
                                String buyTypeMultipliersRaw,
                                String marketId,
-                               String taskIdsRaw,
+                               String cargoDefinitionIdsRaw,
                                int scanOffsetX,
                                int scanOffsetY,
                                int scanOffsetZ,
                                int widthX,
                                int widthY,
                                int widthZ) {
-        setDeliveryPointId(deliveryPointId);
         setBuyTypeMultipliersRaw(buyTypeMultipliersRaw);
         setMarketId(marketId);
-        setTaskIdsRaw(taskIdsRaw);
+        setCargoDefinitionIdsRaw(cargoDefinitionIdsRaw);
         setScanOffsetX(scanOffsetX);
         setScanOffsetY(scanOffsetY);
         setScanOffsetZ(scanOffsetZ);
@@ -104,13 +101,13 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
-        tag.putString("TaskIdsRaw", this.taskIdsRaw);
+        tag.putString("CargoDefinitionIdsRaw", this.cargoDefinitionIdsRaw);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.taskIdsRaw = tag.getString("TaskIdsRaw");
+        this.cargoDefinitionIdsRaw = tag.getString("CargoDefinitionIdsRaw");
     }
 
     @Override

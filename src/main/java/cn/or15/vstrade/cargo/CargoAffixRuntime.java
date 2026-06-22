@@ -4,16 +4,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
 public final class CargoAffixRuntime {
-    private ShipTaskRuntimeSavedData.Entry entry;
+    private CargoRuntimeSavedData.Entry entry;
     private final CompoundTag affixState;
     private boolean changed;
 
-    public CargoAffixRuntime(ShipTaskRuntimeSavedData.Entry entry) {
+    public CargoAffixRuntime(CargoRuntimeSavedData.Entry entry) {
         this.entry = entry;
         this.affixState = entry.affixState().copy();
     }
 
-    public ShipTaskRuntimeSavedData.Entry entry() {
+    public CargoRuntimeSavedData.Entry entry() {
         return this.entry;
     }
 
@@ -65,7 +65,7 @@ public final class CargoAffixRuntime {
         return this.affixState.contains(key, Tag.TAG_COMPOUND) ? this.affixState.getCompound(key).copy() : new CompoundTag();
     }
 
-    public void updateEntry(ShipTaskRuntimeSavedData.Entry entry) {
+    public void updateEntry(CargoRuntimeSavedData.Entry entry) {
         this.entry = entry;
         this.changed = true;
     }

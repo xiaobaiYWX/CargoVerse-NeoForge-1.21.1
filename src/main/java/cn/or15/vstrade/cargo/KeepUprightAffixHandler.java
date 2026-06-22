@@ -9,7 +9,7 @@ public final class KeepUprightAffixHandler implements CargoAffixHandler {
     @Override
     public void tick(ServerLevel level,
                      CargoBoxSavedData.CargoBoxEntry cargoBox,
-                     ShipTaskRuntimeSavedData.Entry entry,
+                     CargoRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime) {

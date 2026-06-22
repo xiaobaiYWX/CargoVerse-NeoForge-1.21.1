@@ -27,7 +27,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     private String sellTypeMultipliersRaw = "";
     private String marketId = "";
-    private String taskIdsRaw = "";
+    private String cargoDefinitionIdsRaw = "";
     private int displayCount = 3;
     private String weightsRaw = "";
     private int spawnOffsetX = 0;
@@ -42,7 +42,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     public void setConfig(String sellTypeMultipliersRaw,
                           String marketId,
-                          String taskIdsRaw,
+                          String cargoDefinitionIdsRaw,
                           int displayCount,
                           String weightsRaw,
                           int spawnOffsetX,
@@ -50,7 +50,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                           int spawnOffsetZ) {
         this.sellTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(sellTypeMultipliersRaw, 512);
         this.marketId = normalize(marketId, 64);
-        this.taskIdsRaw = normalize(taskIdsRaw, 4096);
+        this.cargoDefinitionIdsRaw = normalize(cargoDefinitionIdsRaw, 4096);
         this.displayCount = Math.max(1, Math.min(16, displayCount));
         this.weightsRaw = normalize(weightsRaw, 4096);
         this.spawnOffsetX = clampOffset(spawnOffsetX);
@@ -61,10 +61,10 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     public void setConfig(String sellTypeMultipliersRaw,
                           String marketId,
-                          String taskIdsRaw,
+                          String cargoDefinitionIdsRaw,
                           int displayCount,
                           String weightsRaw) {
-        setConfig(sellTypeMultipliersRaw, marketId, taskIdsRaw, displayCount, weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ);
+        setConfig(sellTypeMultipliersRaw, marketId, cargoDefinitionIdsRaw, displayCount, weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ);
     }
 
     public CargoDefinitionSpawner.SpawnResult trySpawnDefault(ServerLevel level) {
@@ -79,7 +79,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             getDefaultPresetId(),
             this.worldPosition,
             "",
-            "",
             ""
         );
         applyResult(result);
@@ -90,9 +89,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                                                String presetId,
                                                String customName,
                                                String cargoType,
-                                               String missionId,
                                                String runtimeId,
-                                               String ownerTeamId,
+                                               String ownerId,
                                                String affixIdsRaw,
                                                BlockPos extraOffset) {
         CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
@@ -101,9 +99,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             this.worldPosition,
             customName == null ? "" : customName,
             cargoType == null ? "" : cargoType,
-            missionId == null ? "" : missionId,
             runtimeId == null ? "" : runtimeId,
-            ownerTeamId == null ? "" : ownerTeamId,
+            ownerId == null ? "" : ownerId,
             affixIdsRaw == null ? "" : affixIdsRaw,
             extraOffset
         );
@@ -116,7 +113,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         out.put("spawnerKey", pointKey());
         out.put("sellTypeMultipliersRaw", this.sellTypeMultipliersRaw);
         out.put("marketId", this.marketId);
-        out.put("taskIdsRaw", this.taskIdsRaw);
+        out.put("cargoDefinitionIdsRaw", this.cargoDefinitionIdsRaw);
         out.put("displayCount", this.displayCount);
         out.put("weightsRaw", this.weightsRaw);
         out.put("spawnOffsetX", this.spawnOffsetX);
@@ -139,8 +136,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return marketId;
     }
 
-    public String getTaskIdsRaw() {
-        return taskIdsRaw;
+    public String getCargoDefinitionIdsRaw() {
+        return cargoDefinitionIdsRaw;
     }
 
     public int getDisplayCount() {
@@ -204,7 +201,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("SellTypeMultipliersRaw", this.sellTypeMultipliersRaw);
         tag.putString("MarketId", this.marketId);
-        tag.putString("TaskIdsRaw", this.taskIdsRaw);
+        tag.putString("CargoDefinitionIdsRaw", this.cargoDefinitionIdsRaw);
         tag.putInt("DisplayCount", this.displayCount);
         tag.putString("WeightsRaw", this.weightsRaw);
         tag.putInt("SpawnOffsetX", this.spawnOffsetX);
@@ -219,7 +216,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         super.loadAdditional(tag, registries);
         this.sellTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("SellTypeMultipliersRaw"), 512);
         this.marketId = tag.getString("MarketId");
-        this.taskIdsRaw = tag.getString("TaskIdsRaw");
+        this.cargoDefinitionIdsRaw = tag.getString("CargoDefinitionIdsRaw");
         this.displayCount = tag.contains("DisplayCount") ? Math.max(1, Math.min(16, tag.getInt("DisplayCount"))) : 3;
         this.weightsRaw = tag.getString("WeightsRaw");
         if (tag.contains("SpawnOffsetX")) {
@@ -248,7 +245,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.sellTypeMultipliersRaw, this.marketId, this.taskIdsRaw, this.displayCount, this.weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ, "S", Map.of(), Map.of());
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.sellTypeMultipliersRaw, this.marketId, this.cargoDefinitionIdsRaw, this.displayCount, this.weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ, "S", Map.of(), Map.of());
     }
 
     @Override

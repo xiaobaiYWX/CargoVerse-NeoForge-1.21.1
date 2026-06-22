@@ -5,9 +5,8 @@ import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
-import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.compat.FtbQuestCompat;
-import cn.or15.vstrade.mission.CargoSpawnHelper;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -59,7 +58,7 @@ public final class CargoPurchaseHelper {
 
         UUID ownerId = player.getUUID();
 
-        ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(level);
+        CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
         if (runtime.countActiveByCargoDefinition(ownerId, safeCargoDefinitionId) >= definition.maxOwned()) {
             player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
             return false;
@@ -83,7 +82,6 @@ public final class CargoPurchaseHelper {
             safeCargoDefinitionId,
             "",
             definition.cargoType(),
-            "",
             runtimeId,
             ownerId.toString(),
             mergedAffixes(definition),

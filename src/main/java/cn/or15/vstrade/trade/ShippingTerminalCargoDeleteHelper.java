@@ -2,8 +2,8 @@ package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
-import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
-import cn.or15.vstrade.mission.CargoSpawnHelper;
+import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoRemovalHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -23,8 +23,8 @@ public final class ShippingTerminalCargoDeleteHelper {
             return false;
         }
         ServerLevel level = player.serverLevel();
-        ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
-        ShipTaskRuntimeSavedData.Entry runtimeEntry = runtimeData.findByShipId(player.getUUID(), cargoBoxId);
+        CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
+        CargoRuntimeSavedData.Entry runtimeEntry = runtimeData.findByShipId(player.getUUID(), cargoBoxId);
         if (runtimeEntry == null) {
             player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
             return false;
@@ -40,7 +40,7 @@ public final class ShippingTerminalCargoDeleteHelper {
             return false;
         }
 
-        if (!CargoSpawnHelper.deleteShipById(level, cargoBoxId)) {
+        if (!CargoRemovalHelper.remove(level, cargoBoxId)) {
             player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.failed"));
             return false;
         }
@@ -58,7 +58,7 @@ public final class ShippingTerminalCargoDeleteHelper {
         return true;
     }
 
-    private static void clearSpawnerIfMatched(ServerLevel level, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static void clearSpawnerIfMatched(ServerLevel level, CargoRuntimeSavedData.Entry runtimeEntry) {
         BlockPos pos = new BlockPos(runtimeEntry.spawnerX(), runtimeEntry.spawnerY(), runtimeEntry.spawnerZ());
         if (level.getBlockEntity(pos) instanceof CargoSpawnerBlockEntity spawner
             && spawner.getLastSpawnedShipId() == runtimeEntry.shipId()) {

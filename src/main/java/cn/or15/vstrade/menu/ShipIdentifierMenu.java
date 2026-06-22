@@ -16,10 +16,9 @@ import java.util.Map;
 
 public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
-    private final String deliveryPointId;
     private final String buyTypeMultipliersRaw;
     private final String marketId;
-    private final String taskIdsRaw;
+    private final String cargoDefinitionIdsRaw;
     private final int scanOffsetX;
     private final int scanOffsetY;
     private final int scanOffsetZ;
@@ -34,7 +33,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             containerId,
             inventory,
             buf.readBlockPos(),
-            buf.readUtf(64),
             buf.readUtf(512),
             buf.readUtf(64),
             buf.readUtf(4096),
@@ -50,16 +48,15 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     }
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", "", 0, 0, 0, 5, 5, 5, List.of(), Map.of());
+        this(containerId, inventory, blockPos, "", "", "", 0, 0, 0, 5, 5, 5, List.of(), Map.of());
     }
 
     public ShipIdentifierMenu(int containerId,
                               Inventory inventory,
                               BlockPos blockPos,
-                              String deliveryPointId,
                               String buyTypeMultipliersRaw,
                               String marketId,
-                              String taskIdsRaw,
+                              String cargoDefinitionIdsRaw,
                               int scanOffsetX,
                               int scanOffsetY,
                               int scanOffsetZ,
@@ -70,10 +67,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
         super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
-        this.deliveryPointId = deliveryPointId == null ? "" : deliveryPointId;
         this.buyTypeMultipliersRaw = buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw;
         this.marketId = marketId == null ? "" : marketId;
-        this.taskIdsRaw = taskIdsRaw == null ? "" : taskIdsRaw;
+        this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
         this.scanOffsetX = Mth.clamp(scanOffsetX, -64, 64);
         this.scanOffsetY = Mth.clamp(scanOffsetY, -64, 64);
         this.scanOffsetZ = Mth.clamp(scanOffsetZ, -64, 64);
@@ -88,10 +84,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.blockPos;
     }
 
-    public String getDeliveryPointId() {
-        return this.deliveryPointId;
-    }
-
     public String getBuyTypeMultipliersRaw() {
         return this.buyTypeMultipliersRaw;
     }
@@ -100,8 +92,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.marketId;
     }
 
-    public String getTaskIdsRaw() {
-        return this.taskIdsRaw;
+    public String getCargoDefinitionIdsRaw() {
+        return this.cargoDefinitionIdsRaw;
     }
 
     public int getRadius() {
@@ -156,10 +148,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
 
     public static void writeSnapshot(FriendlyByteBuf buf,
                                      BlockPos blockPos,
-                                     String deliveryPointId,
                                      String buyTypeMultipliersRaw,
                                      String marketId,
-                                     String taskIdsRaw,
+                                     String cargoDefinitionIdsRaw,
                                      int scanOffsetX,
                                      int scanOffsetY,
                                      int scanOffsetZ,
@@ -169,10 +160,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      List<BuybackPreviewEntry> previewEntries,
                                      Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
         buf.writeBlockPos(blockPos);
-        buf.writeUtf(deliveryPointId == null ? "" : deliveryPointId, 64);
         buf.writeUtf(buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw, 512);
         buf.writeUtf(marketId == null ? "" : marketId, 64);
-        buf.writeUtf(taskIdsRaw == null ? "" : taskIdsRaw, 4096);
+        buf.writeUtf(cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw, 4096);
         buf.writeVarInt(Mth.clamp(scanOffsetX, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetY, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetZ, -64, 64));

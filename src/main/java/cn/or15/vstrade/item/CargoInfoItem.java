@@ -6,7 +6,7 @@ import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoOwnerNameResolver;
-import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
@@ -50,7 +50,7 @@ public class CargoInfoItem extends Item {
     public static List<String> buildInfoLines(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
         List<String> lines = new ArrayList<>();
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(entry.presetId());
-        ShipTaskRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
+        CargoRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
 
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.name", cargoName(definition, entry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.level", cargoLevelText(definition, entry, runtimeEntry)));
@@ -63,7 +63,7 @@ public class CargoInfoItem extends Item {
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", cargoStatusArg(entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixNameKeys(definition, entry, runtimeEntry)));
         lines.add("");
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, entry.ownerTeamId())));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, entry.ownerId())));
         return lines;
     }
 
@@ -74,7 +74,7 @@ public class CargoInfoItem extends Item {
         return entry.customName().isBlank() ? entry.presetId() : entry.customName();
     }
 
-    private static String cargoLevelText(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static String cargoLevelText(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, CargoRuntimeSavedData.Entry runtimeEntry) {
         if (runtimeEntry != null && !runtimeEntry.cargoLevel().isBlank()) {
             return runtimeEntry.cargoLevel();
         }
@@ -114,7 +114,7 @@ public class CargoInfoItem extends Item {
         return item.getDescription().getString();
     }
 
-    private static List<String> affixNameKeys(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static List<String> affixNameKeys(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, CargoRuntimeSavedData.Entry runtimeEntry) {
         String raw = runtimeEntry == null || runtimeEntry.affixIdsRaw().isBlank() ? entry.affixIdsRaw() : runtimeEntry.affixIdsRaw();
         if (raw.isBlank()) {
             return List.of("item.cargoverse.cargo_info.affixes.none");
@@ -142,7 +142,7 @@ public class CargoInfoItem extends Item {
         };
     }
 
-    private static String integrityText(ShipTaskRuntimeSavedData.Entry runtimeEntry, CargoDefinition definition) {
+    private static String integrityText(CargoRuntimeSavedData.Entry runtimeEntry, CargoDefinition definition) {
         double maxIntegrity = runtimeEntry == null
             ? (definition == null ? 100.0D : definition.maxIntegrity())
             : runtimeEntry.maxIntegrity();
@@ -151,7 +151,7 @@ public class CargoInfoItem extends Item {
         return String.format("%.0f%% (%.0f / %.0f)", ratio * 100.0D, integrity, maxIntegrity);
     }
 
-    private static String remainingTimeText(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static String remainingTimeText(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, CargoRuntimeSavedData.Entry runtimeEntry) {
         long deadline = timeLimitDeadline(definition, entry, runtimeEntry);
         if (deadline <= 0L) {
             return "∞";
@@ -163,7 +163,7 @@ public class CargoInfoItem extends Item {
         return String.format("%02d:%02d", minutes, seconds);
     }
 
-    private static long timeLimitDeadline(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static long timeLimitDeadline(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, CargoRuntimeSavedData.Entry runtimeEntry) {
         CargoAffixDefinition timeLimit = timeLimitAffix(definition, entry, runtimeEntry);
         if (timeLimit == null || runtimeEntry == null) {
             return 0L;
@@ -177,7 +177,7 @@ public class CargoInfoItem extends Item {
         return runtimeEntry.spawnGameTime() + limitTicks;
     }
 
-    private static CargoAffixDefinition timeLimitAffix(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static CargoAffixDefinition timeLimitAffix(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry entry, CargoRuntimeSavedData.Entry runtimeEntry) {
         if (definition == null) {
             return null;
         }
@@ -191,7 +191,7 @@ public class CargoInfoItem extends Item {
         return null;
     }
 
-    private static String cargoStatusArg(CargoBoxSavedData.CargoBoxEntry entry, ShipTaskRuntimeSavedData.Entry runtimeEntry) {
+    private static String cargoStatusArg(CargoBoxSavedData.CargoBoxEntry entry, CargoRuntimeSavedData.Entry runtimeEntry) {
         String status = runtimeEntry == null ? entry.status() : runtimeEntry.status();
         String invalidReason = runtimeEntry == null ? entry.invalidReason() : runtimeEntry.invalidReason();
         if (!"invalid".equalsIgnoreCase(status)) {
@@ -215,9 +215,9 @@ public class CargoInfoItem extends Item {
         };
     }
 
-    private static ShipTaskRuntimeSavedData.Entry findRuntimeEntry(ServerLevel level, long cargoBoxId) {
-        ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(level);
-        for (ShipTaskRuntimeSavedData.Entry entry : runtime.allEntries()) {
+    private static CargoRuntimeSavedData.Entry findRuntimeEntry(ServerLevel level, long cargoBoxId) {
+        CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
+        for (CargoRuntimeSavedData.Entry entry : runtime.allEntries()) {
             if (entry.shipId() == cargoBoxId) {
                 return entry;
             }

@@ -80,7 +80,7 @@ public final class CargoDefinitionSelection {
     }
 
     public static List<String> findPurchasableCargoDefinitionIds(ServerLevel level, BlockPos pos, CargoSpawnerBlockEntity spawner) {
-        return level == null || pos == null || spawner == null ? List.of() : parseCargoDefinitionIds(spawner.getTaskIdsRaw());
+        return level == null || pos == null || spawner == null ? List.of() : parseCargoDefinitionIds(spawner.getCargoDefinitionIdsRaw());
     }
 
     public static List<String> pickDailyDisplayedCargoDefinitionIds(CargoSpawnerBlockEntity spawner, List<String> source, long dayIndex) {

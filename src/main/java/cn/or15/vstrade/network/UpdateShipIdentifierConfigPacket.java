@@ -13,10 +13,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateShipIdentifierConfigPacket(BlockPos pos,
-                                               String deliveryPointId,
                                                String buyTypeMultipliersRaw,
                                                String marketId,
-                                               String taskIdsRaw,
+                                               String cargoDefinitionIdsRaw,
                                                int scanOffsetX,
                                                int scanOffsetY,
                                                int scanOffsetZ,
@@ -35,10 +34,9 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
 
     public static void encode(UpdateShipIdentifierConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.deliveryPointId(), 64);
         buf.writeUtf(packet.buyTypeMultipliersRaw(), 512);
         buf.writeUtf(packet.marketId(), 64);
-        buf.writeUtf(packet.taskIdsRaw(), 4096);
+        buf.writeUtf(packet.cargoDefinitionIdsRaw(), 4096);
         buf.writeVarInt(packet.scanOffsetX());
         buf.writeVarInt(packet.scanOffsetY());
         buf.writeVarInt(packet.scanOffsetZ());
@@ -50,7 +48,6 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
     public static UpdateShipIdentifierConfigPacket decode(FriendlyByteBuf buf) {
         return new UpdateShipIdentifierConfigPacket(
             buf.readBlockPos(),
-            buf.readUtf(64),
             buf.readUtf(512),
             buf.readUtf(64),
             buf.readUtf(4096),
@@ -72,10 +69,9 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
             if (level.getBlockEntity(packet.pos()) instanceof ShipIdentifierBlockEntity sensor) {
                 sensor.setTradeConfig(
                     level,
-                    packet.deliveryPointId(),
                     packet.buyTypeMultipliersRaw(),
                     packet.marketId(),
-                    packet.taskIdsRaw(),
+                    packet.cargoDefinitionIdsRaw(),
                     packet.scanOffsetX(),
                     packet.scanOffsetY(),
                     packet.scanOffsetZ(),

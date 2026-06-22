@@ -16,7 +16,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
     private final String sellTypeMultipliersRaw;
     private final String marketId;
-    private final String taskIdsRaw;
+    private final String cargoDefinitionIdsRaw;
     private final int displayCount;
     private final String weightsRaw;
     private final int spawnOffsetX;
@@ -54,7 +54,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             BlockPos blockPos,
                             String sellTypeMultipliersRaw,
                             String marketId,
-                            String taskIdsRaw,
+                            String cargoDefinitionIdsRaw,
                             int displayCount,
                             String weightsRaw,
                             int spawnOffsetX,
@@ -67,7 +67,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.blockPos = blockPos;
         this.sellTypeMultipliersRaw = sellTypeMultipliersRaw == null ? "" : sellTypeMultipliersRaw;
         this.marketId = marketId == null ? "" : marketId;
-        this.taskIdsRaw = taskIdsRaw == null ? "" : taskIdsRaw;
+        this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
         this.displayCount = Math.max(1, Math.min(16, displayCount));
         this.weightsRaw = weightsRaw == null ? "" : weightsRaw;
         this.spawnOffsetX = Mth.clamp(spawnOffsetX, -64, 64);
@@ -90,8 +90,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return marketId;
     }
 
-    public String getTaskIdsRaw() {
-        return taskIdsRaw;
+    public String getCargoDefinitionIdsRaw() {
+        return cargoDefinitionIdsRaw;
     }
 
     public int getDisplayCount() {

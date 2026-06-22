@@ -14,34 +14,34 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-public class ShipTaskRuntimeSavedData extends SavedData {
-    private static final String DATA_NAME = "cargoverse_ship_task_runtime";
+public class CargoRuntimeSavedData extends SavedData {
+    private static final String DATA_NAME = "cargoverse_cargo_runtime";
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
 
-    public static ShipTaskRuntimeSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(ShipTaskRuntimeSavedData::new, ShipTaskRuntimeSavedData::load), DATA_NAME);
+    public static CargoRuntimeSavedData get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
     }
 
-    public static ShipTaskRuntimeSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static CargoRuntimeSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         return load(tag);
     }
 
-    public static ShipTaskRuntimeSavedData load(CompoundTag tag) {
-        ShipTaskRuntimeSavedData data = new ShipTaskRuntimeSavedData();
+    public static CargoRuntimeSavedData load(CompoundTag tag) {
+        CargoRuntimeSavedData data = new CargoRuntimeSavedData();
         ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
         for (Tag element : list) {
             if (!(element instanceof CompoundTag entryTag)) {
                 continue;
             }
             Entry entry = Entry.fromTag(entryTag);
-            data.entries.put(key(entry.teamId(), entry.taskId()), entry);
+            data.entries.put(key(entry.ownerId(), entry.entryId()), entry);
         }
         return data;
     }
 
-    public void put(UUID teamId,
-                    long taskId,
+    public void put(UUID ownerId,
+                    long entryId,
                     String runtimeId,
                     String cargoDefinitionId,
                     String cargoLevel,
@@ -59,8 +59,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
                     int spawnerY,
                     int spawnerZ) {
         Entry entry = new Entry(
-            teamId,
-            taskId,
+            ownerId,
+            entryId,
             safe(runtimeId),
             safe(cargoDefinitionId),
             cn.or15.vstrade.cargo.CargoLevel.normalize(cargoLevel),
@@ -78,7 +78,7 @@ public class ShipTaskRuntimeSavedData extends SavedData {
             spawnerY,
             spawnerZ
         );
-        entries.put(key(teamId, taskId), entry);
+        entries.put(key(ownerId, entryId), entry);
         setDirty();
     }
 
@@ -86,37 +86,37 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         if (entry == null) {
             return;
         }
-        entries.put(key(entry.teamId(), entry.taskId()), entry);
+        entries.put(key(entry.ownerId(), entry.entryId()), entry);
         setDirty();
     }
 
-    public Entry get(UUID teamId, long taskId) {
-        return entries.get(key(teamId, taskId));
+    public Entry get(UUID ownerId, long entryId) {
+        return entries.get(key(ownerId, entryId));
     }
 
-    public Entry findByTask(UUID teamId, long taskId) {
-        return get(teamId, taskId);
+    public Entry findByEntry(UUID ownerId, long entryId) {
+        return get(ownerId, entryId);
     }
 
-    public Entry findByRuntimeId(UUID teamId, String runtimeId) {
+    public Entry findByRuntimeId(UUID ownerId, String runtimeId) {
         String safeRuntimeId = safe(runtimeId);
         if (safeRuntimeId.isBlank()) {
             return null;
         }
         for (Entry entry : entries.values()) {
-            if (Objects.equals(teamId, entry.teamId()) && safeRuntimeId.equals(entry.runtimeId())) {
+            if (Objects.equals(ownerId, entry.ownerId()) && safeRuntimeId.equals(entry.runtimeId())) {
                 return entry;
             }
         }
         return null;
     }
 
-    public Entry findByShipId(UUID teamId, long shipId) {
+    public Entry findByShipId(UUID ownerId, long shipId) {
         if (shipId <= 0L) {
             return null;
         }
         for (Entry entry : entries.values()) {
-            if (Objects.equals(teamId, entry.teamId()) && shipId == entry.shipId()) {
+            if (Objects.equals(ownerId, entry.ownerId()) && shipId == entry.shipId()) {
                 return entry;
             }
         }
@@ -148,11 +148,11 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         return null;
     }
 
-    public Entry findByCargoDefinitionAndPreset(UUID teamId, String cargoDefinitionId, String cargoPresetId) {
+    public Entry findByCargoDefinitionAndPreset(UUID ownerId, String cargoDefinitionId, String cargoPresetId) {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         String safePresetId = safe(cargoPresetId);
         for (Entry entry : entries.values()) {
-            if (!Objects.equals(teamId, entry.teamId())) {
+            if (!Objects.equals(ownerId, entry.ownerId())) {
                 continue;
             }
             if (!safeCargoDefinitionId.equals(entry.cargoDefinitionId())) {
@@ -166,13 +166,13 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         return null;
     }
 
-    public Entry findByCargoDefinition(UUID teamId, String cargoDefinitionId) {
+    public Entry findByCargoDefinition(UUID ownerId, String cargoDefinitionId) {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         if (safeCargoDefinitionId.isBlank()) {
             return null;
         }
         for (Entry entry : entries.values()) {
-            if (!Objects.equals(teamId, entry.teamId())) {
+            if (!Objects.equals(ownerId, entry.ownerId())) {
                 continue;
             }
             if (!safeCargoDefinitionId.equals(entry.cargoDefinitionId())) {
@@ -183,14 +183,14 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         return null;
     }
 
-    public int countActiveByCargoDefinition(UUID teamId, String cargoDefinitionId) {
+    public int countActiveByCargoDefinition(UUID ownerId, String cargoDefinitionId) {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         if (safeCargoDefinitionId.isBlank()) {
             return 0;
         }
         int count = 0;
         for (Entry entry : entries.values()) {
-            if (Objects.equals(teamId, entry.teamId())
+            if (Objects.equals(ownerId, entry.ownerId())
                 && safeCargoDefinitionId.equals(entry.cargoDefinitionId())
                 && entry.isActive()
                 && entry.shipId() > 0L) {
@@ -200,12 +200,12 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         return count;
     }
 
-    public List<Entry> findAllByCargoDefinitionAndPreset(UUID teamId, String cargoDefinitionId, String cargoPresetId) {
+    public List<Entry> findAllByCargoDefinitionAndPreset(UUID ownerId, String cargoDefinitionId, String cargoPresetId) {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         String safePresetId = safe(cargoPresetId);
         List<Entry> results = new ArrayList<>();
         for (Entry entry : entries.values()) {
-            if (!Objects.equals(teamId, entry.teamId())) {
+            if (!Objects.equals(ownerId, entry.ownerId())) {
                 continue;
             }
             if (!safeCargoDefinitionId.equals(entry.cargoDefinitionId())) {
@@ -233,31 +233,31 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         return new ArrayList<>(entries.values());
     }
 
-    public void clear(UUID teamId, long taskId) {
-        if (entries.remove(key(teamId, taskId)) != null) {
+    public void clear(UUID ownerId, long entryId) {
+        if (entries.remove(key(ownerId, entryId)) != null) {
             setDirty();
         }
     }
 
-    public void clearByShipId(UUID teamId, long shipId) {
+    public void clearByShipId(UUID ownerId, long shipId) {
         if (shipId <= 0L) {
             return;
         }
         boolean changed = entries.entrySet().removeIf(entry -> {
             Entry value = entry.getValue();
-            return Objects.equals(teamId, value.teamId()) && shipId == value.shipId();
+            return Objects.equals(ownerId, value.ownerId()) && shipId == value.shipId();
         });
         if (changed) {
             setDirty();
         }
     }
 
-    public void clearByCargoDefinitionAndPreset(UUID teamId, String cargoDefinitionId, String cargoPresetId) {
+    public void clearByCargoDefinitionAndPreset(UUID ownerId, String cargoDefinitionId, String cargoPresetId) {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         String safePresetId = safe(cargoPresetId);
         boolean changed = entries.entrySet().removeIf(entry -> {
             Entry value = entry.getValue();
-            return Objects.equals(teamId, value.teamId())
+            return Objects.equals(ownerId, value.ownerId())
                 && safeCargoDefinitionId.equals(value.cargoDefinitionId())
                 && safePresetId.equals(value.cargoPresetId());
         });
@@ -266,14 +266,14 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         }
     }
 
-    public void clearByCargoDefinition(UUID teamId, String cargoDefinitionId) {
+    public void clearByCargoDefinition(UUID ownerId, String cargoDefinitionId) {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         if (safeCargoDefinitionId.isBlank()) {
             return;
         }
         boolean changed = entries.entrySet().removeIf(entry -> {
             Entry value = entry.getValue();
-            return Objects.equals(teamId, value.teamId())
+            return Objects.equals(ownerId, value.ownerId())
                 && safeCargoDefinitionId.equals(value.cargoDefinitionId());
         });
         if (changed) {
@@ -291,8 +291,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         return tag;
     }
 
-    private static String key(UUID teamId, long taskId) {
-        return teamId + ":" + taskId;
+    private static String key(UUID ownerId, long entryId) {
+        return ownerId + ":" + entryId;
     }
 
     private static String safe(String value) {
@@ -300,8 +300,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
     }
 
     public record Entry(
-        UUID teamId,
-        long taskId,
+        UUID ownerId,
+        long entryId,
         String runtimeId,
         String cargoDefinitionId,
         String cargoLevel,
@@ -328,17 +328,17 @@ public class ShipTaskRuntimeSavedData extends SavedData {
         }
 
         public Entry withStatus(String status, String invalidReason) {
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withAffixState(CompoundTag affixState) {
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withIntegrity(double integrity, double maxIntegrity) {
             double safeMax = Math.max(1.0D, maxIntegrity);
             double safeIntegrity = Math.max(0.0D, Math.min(safeMax, integrity));
-            return new Entry(teamId, taskId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, spawnerX, spawnerY, spawnerZ);
         }
 
         public double integrityRatio() {
@@ -347,8 +347,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
 
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("TeamId", teamId);
-            tag.putLong("TaskId", taskId);
+            tag.putUUID("OwnerId", ownerId);
+            tag.putLong("EntryId", entryId);
             tag.putString("RuntimeId", runtimeId);
             tag.putString("CargoDefinitionId", cargoDefinitionId);
             tag.putString("CargoLevel", cn.or15.vstrade.cargo.CargoLevel.normalize(cargoLevel));
@@ -376,8 +376,8 @@ public class ShipTaskRuntimeSavedData extends SavedData {
                 ? Math.max(0.0D, Math.min(maxIntegrity, tag.getDouble("Integrity")))
                 : maxIntegrity;
             return new Entry(
-                tag.getUUID("TeamId"),
-                tag.getLong("TaskId"),
+                tag.getUUID("OwnerId"),
+                tag.getLong("EntryId"),
                 safe(tag.getString("RuntimeId")),
                 safe(tag.getString("CargoDefinitionId")),
                 cn.or15.vstrade.cargo.CargoLevel.normalize(tag.getString("CargoLevel")),

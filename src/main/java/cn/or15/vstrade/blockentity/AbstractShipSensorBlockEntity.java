@@ -155,14 +155,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.sensorId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
     }
 
-    public String getDeliveryPointId() {
-        return this.sensorId;
-    }
-
-    public void setDeliveryPointId(String deliveryPointId) {
-        setSensorId(deliveryPointId);
-    }
-
     public String getBuyTypeMultipliersRaw() {
         return this.buyTypeMultipliersRaw;
     }
@@ -328,11 +320,10 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         String slug,
         String rawSlug,
         String runtimeId,
-        String ownerTeamId,
+        String ownerId,
         String presetId,
         String cargoType,
         String cargoLevel,
-        String missionId,
         double distance,
         double posX,
         double posY,
@@ -366,11 +357,10 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
                 displayName,
                 metadata.presetId(),
                 metadata.runtimeId(),
-                metadata.ownerTeamId(),
+                metadata.ownerId(),
                 metadata.presetId(),
                 metadata.cargoType(),
                 metadata.cargoLevel(),
-                metadata.missionId(),
                 distance,
                 posX,
                 posY,

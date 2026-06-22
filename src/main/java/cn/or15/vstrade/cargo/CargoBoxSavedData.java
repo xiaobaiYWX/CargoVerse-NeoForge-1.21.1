@@ -171,12 +171,11 @@ public class CargoBoxSavedData extends SavedData {
 
     public record CargoBoxEntry(
         String runtimeId,
-        String ownerTeamId,
+        String ownerId,
         String presetId,
         String customName,
         String cargoType,
         String cargoLevel,
-        String missionId,
         String affixIdsRaw,
         String status,
         String invalidReason,
@@ -196,12 +195,11 @@ public class CargoBoxSavedData extends SavedData {
         public static CargoBoxEntry fromTag(CompoundTag tag) {
             return new CargoBoxEntry(
                 tag.getString("RuntimeId"),
-                tag.getString("OwnerTeamId"),
+                tag.getString("OwnerId"),
                 tag.getString("PresetId"),
                 tag.getString("CustomName"),
                 tag.getString("CargoType"),
                 CargoLevel.normalize(tag.getString("CargoLevel")),
-                tag.getString("MissionId"),
                 tag.getString("AffixIdsRaw"),
                 tag.getString("Status"),
                 tag.getString("InvalidReason"),
@@ -225,12 +223,11 @@ public class CargoBoxSavedData extends SavedData {
             tag.putLong("CargoBoxId", cargoBoxId);
             tag.putLong("ShipId", cargoBoxId);
             tag.putString("RuntimeId", safe(this.runtimeId));
-            tag.putString("OwnerTeamId", safe(this.ownerTeamId));
+            tag.putString("OwnerId", safe(this.ownerId));
             tag.putString("PresetId", safe(this.presetId));
             tag.putString("CustomName", safe(this.customName));
             tag.putString("CargoType", safe(this.cargoType));
             tag.putString("CargoLevel", CargoLevel.normalize(this.cargoLevel));
-            tag.putString("MissionId", safe(this.missionId));
             tag.putString("AffixIdsRaw", safe(this.affixIdsRaw));
             tag.putString("Status", safe(this.status));
             tag.putString("InvalidReason", safe(this.invalidReason));
@@ -256,12 +253,11 @@ public class CargoBoxSavedData extends SavedData {
             map.put("cargoBoxId", cargoBoxId);
             map.put("shipId", cargoBoxId);
             map.put("runtimeId", this.runtimeId);
-            map.put("ownerTeamId", this.ownerTeamId);
+            map.put("ownerId", this.ownerId);
             map.put("presetId", this.presetId);
             map.put("customName", this.customName);
             map.put("cargoType", this.cargoType);
             map.put("cargoLevel", CargoLevel.normalize(this.cargoLevel));
-            map.put("missionId", this.missionId);
             map.put("affixIdsRaw", this.affixIdsRaw);
             map.put("status", this.status);
             map.put("invalidReason", this.invalidReason);
@@ -288,15 +284,15 @@ public class CargoBoxSavedData extends SavedData {
         }
 
         public CargoBoxEntry withRuntimeState(String affixIdsRaw, String status, String invalidReason) {
-            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, cargoLevel, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
+            return new CargoBoxEntry(runtimeId, ownerId, presetId, customName, cargoType, cargoLevel, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
         }
 
         public CargoBoxEntry withPhysicsState(String physicsProvider, String physicsId, int physicsRuntimeId) {
-            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, cargoLevel, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
+            return new CargoBoxEntry(runtimeId, ownerId, presetId, customName, cargoType, cargoLevel, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
         }
 
         public CargoBoxEntry withPurchasePrice(String currencyId, int price) {
-            return new CargoBoxEntry(runtimeId, ownerTeamId, presetId, customName, cargoType, cargoLevel, missionId, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, safe(currencyId), Math.max(0, price));
+            return new CargoBoxEntry(runtimeId, ownerId, presetId, customName, cargoType, cargoLevel, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, safe(currencyId), Math.max(0, price));
         }
 
         private static String safe(String value) {

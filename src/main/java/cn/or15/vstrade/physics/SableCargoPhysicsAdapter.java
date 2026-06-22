@@ -244,11 +244,10 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
         tag.putLong("VsTradeCargoBoxId", cargoBoxId);
         tag.putString("VsTradeRuntimeId", safe(entry.runtimeId()));
-        tag.putString("VsTradeOwnerTeamId", safe(entry.ownerTeamId()));
+        tag.putString("VsTradeOwnerId", safe(entry.ownerId()));
         tag.putString("VsTradeCargoDefinitionId", safe(entry.presetId()));
         tag.putString("VsTradePresetId", safe(entry.presetId()));
         tag.putString("VsTradeCargoType", safe(entry.cargoType()));
-        tag.putString("VsTradeMissionId", safe(entry.missionId()));
         subLevel.getClass().getMethod("setUserDataTag", CompoundTag.class).invoke(subLevel, tag);
     }
 

@@ -1,6 +1,5 @@
 package cn.or15.vstrade.cargo;
 
-import cn.or15.vstrade.mission.CargoSpawnHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
@@ -21,10 +20,10 @@ public final class CargoAffixTicker {
     }
 
     private static void tickLevel(ServerLevel level) {
-        ShipTaskRuntimeSavedData runtimeData = ShipTaskRuntimeSavedData.get(level);
+        CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
         CargoBoxSavedData metadataData = CargoBoxSavedData.get(level);
 
-        for (ShipTaskRuntimeSavedData.Entry originalEntry : runtimeData.allEntries()) {
+        for (CargoRuntimeSavedData.Entry originalEntry : runtimeData.allEntries()) {
             if (!originalEntry.isActive()) {
                 continue;
             }

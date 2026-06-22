@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
                                              String sellTypeMultipliersRaw,
                                              String marketId,
-                                             String taskIdsRaw,
+                                             String cargoDefinitionIdsRaw,
                                              int displayCount,
                                              String weightsRaw,
                                              int spawnOffsetX,
@@ -35,7 +35,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
         buf.writeBlockPos(packet.pos());
         buf.writeUtf(packet.sellTypeMultipliersRaw(), 512);
         buf.writeUtf(packet.marketId(), 64);
-        buf.writeUtf(packet.taskIdsRaw(), 4096);
+        buf.writeUtf(packet.cargoDefinitionIdsRaw(), 4096);
         buf.writeVarInt(packet.displayCount());
         buf.writeUtf(packet.weightsRaw(), 4096);
         buf.writeVarInt(packet.spawnOffsetX());
@@ -67,7 +67,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
                 spawner.setConfig(
                     packet.sellTypeMultipliersRaw(),
                     packet.marketId(),
-                    packet.taskIdsRaw(),
+                    packet.cargoDefinitionIdsRaw(),
                     packet.displayCount(),
                     packet.weightsRaw(),
                     packet.spawnOffsetX(),

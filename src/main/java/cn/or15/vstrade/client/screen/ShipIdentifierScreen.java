@@ -198,7 +198,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private void loadEditStateFromMenu() {
         this.editCargoDefinitionIds.clear();
-        this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getTaskIdsRaw()));
+        this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getCargoDefinitionIdsRaw()));
         loadPriceMultipliers(this.menu.getBuyTypeMultipliersRaw());
         rebuildTaskPoolEntries();
     }
@@ -407,13 +407,12 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int widthX = parseBox(this.widthXBox, sensor.getScanWidthX());
         int widthY = parseBox(this.widthYBox, sensor.getScanWidthY());
         int widthZ = parseBox(this.widthZBox, sensor.getScanWidthZ());
-        String deliveryPointId = sensor.getDeliveryPointId();
         String buyTypeMultipliersRaw = serializePriceMultipliers();
         String marketId = parseText(this.marketIdBox, sensor.getMarketId(), 64);
         int scanOffsetX = parseOffsetBox(this.scanOffsetXBox, sensor.getScanOffsetX());
         int scanOffsetY = parseOffsetBox(this.scanOffsetYBox, sensor.getScanOffsetY());
         int scanOffsetZ = parseOffsetBox(this.scanOffsetZBox, sensor.getScanOffsetZ());
-        String taskIdsRaw = CargoDefinitionSelection.serializeCargoDefinitionIds(this.editCargoDefinitionIds);
+        String cargoDefinitionIdsRaw = CargoDefinitionSelection.serializeCargoDefinitionIds(this.editCargoDefinitionIds);
 
         this.marketIdBox.setValue(marketId);
         this.scanOffsetXBox.setValue(String.valueOf(scanOffsetX));
@@ -425,10 +424,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         PacketDistributor.sendToServer(new UpdateShipIdentifierConfigPacket(
             this.menu.getBlockPos(),
-            deliveryPointId,
             buyTypeMultipliersRaw,
             marketId,
-            taskIdsRaw,
+            cargoDefinitionIdsRaw,
             scanOffsetX,
             scanOffsetY,
             scanOffsetZ,

@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 
 public final class TimeLimitAffixHandler implements CargoAffixHandler {
     @Override
-    public void tick(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, ShipTaskRuntimeSavedData.Entry entry, CargoAffixDefinition definition, CompoundTag affixState, CargoAffixRuntime runtime) {
+    public void tick(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoRuntimeSavedData.Entry entry, CargoAffixDefinition definition, CompoundTag affixState, CargoAffixRuntime runtime) {
         long deadline = affixState.contains("deadlineGameTime") ? affixState.getLong("deadlineGameTime") : 0L;
         if (deadline <= 0L) {
             int limitTicks = Math.max(20, definition.paramAsInt("time_limit_ticks", 24000));

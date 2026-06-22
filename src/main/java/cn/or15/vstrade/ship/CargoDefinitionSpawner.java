@@ -32,9 +32,8 @@ public final class CargoDefinitionSpawner {
                                     String cargoDefinitionId,
                                     BlockPos triggerPos,
                                     String customName,
-                                    String cargoTypeOverride,
-                                    String missionId) {
-        return spawn(level, cargoDefinitionId, triggerPos, customName, cargoTypeOverride, missionId, "", "", "", BlockPos.ZERO);
+                                    String cargoTypeOverride) {
+        return spawn(level, cargoDefinitionId, triggerPos, customName, cargoTypeOverride, "", "", "", BlockPos.ZERO);
     }
 
     public static SpawnResult spawn(ServerLevel level,
@@ -42,9 +41,8 @@ public final class CargoDefinitionSpawner {
                                     BlockPos triggerPos,
                                     String customName,
                                     String cargoTypeOverride,
-                                    String missionId,
                                     String runtimeId,
-                                    String ownerTeamId,
+                                    String ownerId,
                                     String affixIdsRaw,
                                     BlockPos extraOffset) {
         if (level == null) {
@@ -110,12 +108,11 @@ public final class CargoDefinitionSpawner {
         if (metadata != null) {
             CargoBoxSavedData.CargoBoxEntry entry = new CargoBoxSavedData.CargoBoxEntry(
                 normalize(runtimeId),
-                normalize(ownerTeamId),
+                normalize(ownerId),
                 definition.id().toString(),
                 resolvedName,
                 normalize(resolvedCargoType),
                 definition.cargoLevel(),
-                normalize(missionId),
                 CargoAffixHelper.serializeAffixIds(CargoAffixHelper.parseAffixIds(affixIdsRaw)),
                 "active",
                 "",
@@ -148,8 +145,7 @@ public final class CargoDefinitionSpawner {
             blockCount,
             resolvedName,
             normalize(resolvedCargoType),
-            definition.cargoLevel(),
-            normalize(missionId)
+            definition.cargoLevel()
         );
     }
 
@@ -205,15 +201,14 @@ public final class CargoDefinitionSpawner {
         int blockCount,
         String customName,
         String cargoType,
-        String cargoLevel,
-        String missionId
+        String cargoLevel
     ) {
         public long shipId() {
             return cargoBoxId;
         }
 
         public static SpawnResult failure(String message) {
-            return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "", "");
+            return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "");
         }
 
         public static SpawnResult success(String cargoDefinitionId,
@@ -223,8 +218,7 @@ public final class CargoDefinitionSpawner {
                                           int blockCount,
                                           String customName,
                                           String cargoType,
-                                          String cargoLevel,
-                                          String missionId) {
+                                          String cargoLevel) {
             return new SpawnResult(
                 true,
                 "ok",
@@ -235,8 +229,7 @@ public final class CargoDefinitionSpawner {
                 blockCount,
                 customName,
                 cargoType,
-                cargoLevel,
-                missionId
+                cargoLevel
             );
         }
 
@@ -255,7 +248,6 @@ public final class CargoDefinitionSpawner {
             data.put("customName", customName);
             data.put("cargoType", cargoType);
             data.put("cargoLevel", cargoLevel);
-            data.put("missionId", missionId);
             return data;
         }
     }

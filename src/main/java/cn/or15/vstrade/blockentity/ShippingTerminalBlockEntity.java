@@ -3,7 +3,7 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
-import cn.or15.vstrade.cargo.ShipTaskRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
@@ -49,14 +49,14 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
     }
 
     private Snapshot buildSnapshot(ServerLevel level, ServerPlayer player) {
-        ShipTaskRuntimeSavedData runtime = ShipTaskRuntimeSavedData.get(level);
+        CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
         CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(level);
         List<ShippingTerminalMenu.CargoEntry> entries = new ArrayList<>();
         Map<String, CargoStructurePreviewSnapshot> previews = new LinkedHashMap<>();
         int score = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
 
-        for (ShipTaskRuntimeSavedData.Entry runtimeEntry : runtime.allEntries()) {
-            if (!player.getUUID().equals(runtimeEntry.teamId())) {
+        for (CargoRuntimeSavedData.Entry runtimeEntry : runtime.allEntries()) {
+            if (!player.getUUID().equals(runtimeEntry.ownerId())) {
                 continue;
             }
             if (runtimeEntry.shipId() <= 0L) {

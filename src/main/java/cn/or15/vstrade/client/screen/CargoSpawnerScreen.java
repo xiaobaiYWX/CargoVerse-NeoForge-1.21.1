@@ -197,7 +197,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void loadEditStateFromBlockEntity() {
         this.editCargoDefinitionIds.clear();
         this.editWeights.clear();
-        this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(initialTaskIdsRaw()));
+        this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(initialCargoDefinitionIdsRaw()));
         this.editWeights.putAll(CargoDefinitionSelection.parseCargoDefinitionWeights(initialWeightsRaw()));
         loadPriceMultipliers(initialSellTypeMultipliersRaw());
         this.displayCountBox.setValue(String.valueOf(initialDisplayCount()));
@@ -206,7 +206,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private void rebuildDisplayedTasks() {
         List<TaskListEntry> entries = new ArrayList<>();
-        for (String cargoDefinitionId : CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getTaskIdsRaw())) {
+        for (String cargoDefinitionId : CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getCargoDefinitionIdsRaw())) {
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
             if (definition == null) {
                 entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), "", 1));
@@ -955,9 +955,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return spawner != null ? spawner.getSpawnOffsetZ() : this.menu.getSpawnOffsetZ();
     }
 
-    private String initialTaskIdsRaw() {
+    private String initialCargoDefinitionIdsRaw() {
         CargoSpawnerBlockEntity spawner = getSpawner();
-        return spawner != null ? safeString(spawner.getTaskIdsRaw()) : "";
+        return spawner != null ? safeString(spawner.getCargoDefinitionIdsRaw()) : "";
     }
 
     private int initialDisplayCount() {
