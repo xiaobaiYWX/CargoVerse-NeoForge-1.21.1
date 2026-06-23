@@ -31,7 +31,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     private static final int DEFAULT_SCAN_WIDTH = 64;
     private static final int MIN_SCAN_WIDTH = 1;
     private static final int MAX_SCAN_WIDTH = 64;
-    private static final int MAX_STORED_CANDIDATES = 3;
     private static final long MIN_RESCAN_COOLDOWN_TICKS = 20L;
 
     protected int scanWidthX = DEFAULT_SCAN_WIDTH;
@@ -88,7 +87,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.candidates.clear();
         this.primaryData = new CompoundTag();
 
-        for (int i = 0; i < ordered.size() && i < MAX_STORED_CANDIDATES; i++) {
+        for (int i = 0; i < ordered.size(); i++) {
             CompoundTag candidate = buildCandidateTag(ordered.get(i));
             this.candidates.add(candidate);
             if (i == 0) {
@@ -190,8 +189,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         tag.putInt("ScanWidthX", this.scanWidthX);
         tag.putInt("ScanWidthY", this.scanWidthY);
         tag.putInt("ScanWidthZ", this.scanWidthZ);
-        tag.putInt("ScanRadius", Math.max(this.scanWidthX, this.scanWidthY));
-        tag.putInt("ScanHeight", this.scanWidthZ);
         tag.putInt("ScanOffsetX", this.scanOffsetX);
         tag.putInt("ScanOffsetY", this.scanOffsetY);
         tag.putInt("ScanOffsetZ", this.scanOffsetZ);
@@ -213,11 +210,9 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.sensorId = tag.getString("SensorId");
         this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("BuyTypeMultipliersRaw"), 512);
         this.marketId = tag.getString("MarketId");
-        int legacyRadius = tag.contains("ScanRadius", Tag.TAG_INT) ? tag.getInt("ScanRadius") : defaultScanWidth();
-        int legacyHeight = tag.contains("ScanHeight", Tag.TAG_INT) ? tag.getInt("ScanHeight") : defaultScanHeight();
-        this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : legacyRadius);
-        this.scanWidthY = clampScanWidth(tag.contains("ScanWidthY", Tag.TAG_INT) ? tag.getInt("ScanWidthY") : legacyRadius);
-        this.scanWidthZ = clampScanWidth(tag.contains("ScanWidthZ", Tag.TAG_INT) ? tag.getInt("ScanWidthZ") : legacyHeight);
+        this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : defaultScanWidth());
+        this.scanWidthY = clampScanWidth(tag.contains("ScanWidthY", Tag.TAG_INT) ? tag.getInt("ScanWidthY") : defaultScanWidth());
+        this.scanWidthZ = clampScanWidth(tag.contains("ScanWidthZ", Tag.TAG_INT) ? tag.getInt("ScanWidthZ") : defaultScanHeight());
         this.scanOffsetX = clampOffset(tag.contains("ScanOffsetX", Tag.TAG_INT) ? tag.getInt("ScanOffsetX") : 0);
         this.scanOffsetY = clampOffset(tag.contains("ScanOffsetY", Tag.TAG_INT) ? tag.getInt("ScanOffsetY") : 0);
         this.scanOffsetZ = clampOffset(tag.contains("ScanOffsetZ", Tag.TAG_INT) ? tag.getInt("ScanOffsetZ") : 0);

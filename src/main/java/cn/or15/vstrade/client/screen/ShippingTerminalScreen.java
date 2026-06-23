@@ -196,7 +196,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             return;
         }
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        CargoStructurePreview.draw(graphics, this.font, definition, this.menu.getStructurePreview(selected.cargoDefinitionId()), MODEL_X + MODEL_PAD_X + CONTENT_SHIFT_X, MODEL_Y + MODEL_PAD_Y + CONTENT_SHIFT_Y, MODEL_W - MODEL_PAD_X * 2, MODEL_H - MODEL_PAD_Y * 2, 0xD0D0D0, text("label.preview_unavailable"));
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), MODEL_X + MODEL_PAD_X + CONTENT_SHIFT_X, MODEL_Y + MODEL_PAD_Y + CONTENT_SHIFT_Y, MODEL_W - MODEL_PAD_X * 2, MODEL_H - MODEL_PAD_Y * 2, 0xD0D0D0, text("label.preview_unavailable"));
     }
 
     private void drawCargoInfo(GuiGraphics graphics) {

@@ -21,8 +21,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,32 +38,34 @@ public final class TradeBuybackHelper {
         }
 
         ConfiguredCargoFilters configured = ConfiguredCargoFilters.parse(sensor.getCargoDefinitionIdsRaw());
-        if (configured.isEmpty()) {
-            return List.of();
-        }
-
         UUID ownerId = player.getUUID();
         CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
+        Map<String, CandidateMatch> availableByDefinition = new LinkedHashMap<>();
+        for (CandidateMatch match : findMatchingCandidates(sensor, ownerId, runtimeData, configured)) {
+            availableByDefinition.putIfAbsent(match.definition().id().toString(), match);
+        }
 
         List<ShipIdentifierMenu.BuybackPreviewEntry> out = new ArrayList<>();
-        for (CandidateMatch match : findMatchingCandidates(sensor, ownerId, runtimeData, configured)) {
+        for (String definitionId : configured.definitionIds()) {
+            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionId);
+            if (definition == null || definition.baseSellPrice() < 0) {
+                continue;
+            }
+            CandidateMatch match = availableByDefinition.get(definition.id().toString());
+            CargoRuntimeSavedData.Entry runtimeEntry = match == null ? null : match.runtimeEntry();
             out.add(new ShipIdentifierMenu.BuybackPreviewEntry(
-                match.runtimeEntry().shipId(),
-                match.definition().id().toString(),
-                match.runtimeEntry().cargoLevel(),
-                previewTitle(match),
-                buildPreviewSubtitle(level, sensor, match.definition(), match.runtimeEntry())
+                runtimeEntry == null ? -1L : runtimeEntry.shipId(),
+                definition.id().toString(),
+                runtimeEntry == null ? definition.cargoLevel() : runtimeEntry.cargoLevel(),
+                previewTitle(definition, runtimeEntry),
+                buildPreviewSubtitle(level, sensor, definition, runtimeEntry)
             ));
         }
         return out;
     }
 
-    public static boolean tryBuyback(ServerPlayer player, ShipIdentifierBlockEntity sensor) {
-        return tryBuyback(player, sensor, -1L);
-    }
-
     public static boolean tryBuyback(ServerPlayer player, ShipIdentifierBlockEntity sensor, long selectedShipId) {
-        if (player == null || sensor == null || !(player.level() instanceof ServerLevel level)) {
+        if (player == null || sensor == null || selectedShipId <= 0L || !(player.level() instanceof ServerLevel level)) {
             return false;
         }
 
@@ -126,15 +130,12 @@ public final class TradeBuybackHelper {
                                                         ConfiguredCargoFilters configured,
                                                         long selectedShipId) {
         List<CandidateMatch> matches = findMatchingCandidates(sensor, ownerId, runtimeData, configured);
-        if (selectedShipId > 0L) {
-            for (CandidateMatch match : matches) {
-                if (match.runtimeEntry().shipId() == selectedShipId) {
-                    return match;
-                }
+        for (CandidateMatch match : matches) {
+            if (match.runtimeEntry().shipId() == selectedShipId) {
+                return match;
             }
-            return null;
         }
-        return matches.isEmpty() ? null : matches.get(0);
+        return null;
     }
 
     private static List<CandidateMatch> findMatchingCandidates(ShipIdentifierBlockEntity sensor,
@@ -215,9 +216,10 @@ public final class TradeBuybackHelper {
                                      CargoDefinition definition,
                                      CargoRuntimeSavedData.Entry runtimeEntry) {
         double multiplier = CargoTypePriceMultipliers.multiplierFor(sensor.getBuyTypeMultipliersRaw(), definition.cargoType());
+        String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
         double marketMultiplier = level == null
             ? 1.0D
-            : MarketEconomyHelper.currentSellModifier(level, effectiveMarketId(sensor), runtimeEntry.cargoDefinitionId());
+            : MarketEconomyHelper.currentSellModifier(level, effectiveMarketId(sensor), cargoDefinitionId);
         return applyIntegrity(
             Math.max(0, (int) Math.round(definition.baseSellPrice() * multiplier * marketMultiplier)),
             runtimeEntry
@@ -230,8 +232,9 @@ public final class TradeBuybackHelper {
                                                CargoRuntimeSavedData.Entry runtimeEntry) {
         double multiplier = CargoTypePriceMultipliers.multiplierFor(sensor.getBuyTypeMultipliersRaw(), definition.cargoType());
         String marketId = effectiveMarketId(sensor);
-        double currentMarketMultiplier = MarketEconomyHelper.currentSellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
-        double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdaySellModifier(level, marketId, runtimeEntry.cargoDefinitionId());
+        String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
+        double currentMarketMultiplier = MarketEconomyHelper.currentSellModifier(level, marketId, cargoDefinitionId);
+        double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdaySellModifier(level, marketId, cargoDefinitionId);
         int currentPrice = applyIntegrity(
             Math.max(0, (int) Math.round(definition.baseSellPrice() * multiplier * currentMarketMultiplier)),
             runtimeEntry
@@ -247,7 +250,7 @@ public final class TradeBuybackHelper {
             formatDelta(deltaPercent),
             Math.round(integrityRatio(runtimeEntry) * 100.0D)
         ).getString();
-        if (runtimeEntry.isInvalid()) {
+        if (runtimeEntry != null && runtimeEntry.isInvalid()) {
             String invalidReason = safe(runtimeEntry.invalidReason());
             subtitle += invalidReason.isBlank()
                 ? Component.translatable("message.cargoverse.buyback.preview.invalid").getString()
@@ -335,16 +338,16 @@ public final class TradeBuybackHelper {
         return "0%";
     }
 
-    private static String previewTitle(CandidateMatch match) {
-        String cargoName = safe(match.runtimeEntry().spawnedCargoName());
+    private static String previewTitle(CargoDefinition definition, CargoRuntimeSavedData.Entry runtimeEntry) {
+        String cargoName = safe(runtimeEntry == null ? "" : runtimeEntry.spawnedCargoName());
         if (!cargoName.isBlank()) {
             return cargoName;
         }
-        String displayName = safe(match.definition().displayName());
+        String displayName = safe(definition == null ? "" : definition.displayName());
         if (!displayName.isBlank()) {
             return displayName;
         }
-        return safe(match.runtimeEntry().cargoDefinitionId());
+        return definition == null ? "" : definition.id().toString();
     }
 
     private static String safe(String value) {

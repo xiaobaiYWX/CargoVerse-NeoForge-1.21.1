@@ -18,6 +18,7 @@ public class CargoRuntimeSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_cargo_runtime";
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
+    private final Map<Long, Entry> entriesByShipId = new LinkedHashMap<>();
 
     public static CargoRuntimeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
@@ -35,7 +36,7 @@ public class CargoRuntimeSavedData extends SavedData {
                 continue;
             }
             Entry entry = Entry.fromTag(entryTag);
-            data.entries.put(key(entry.ownerId(), entry.entryId()), entry);
+            data.putInternal(entry);
         }
         return data;
     }
@@ -78,7 +79,7 @@ public class CargoRuntimeSavedData extends SavedData {
             spawnerY,
             spawnerZ
         );
-        entries.put(key(ownerId, entryId), entry);
+        putInternal(entry);
         setDirty();
     }
 
@@ -86,7 +87,7 @@ public class CargoRuntimeSavedData extends SavedData {
         if (entry == null) {
             return;
         }
-        entries.put(key(entry.ownerId(), entry.entryId()), entry);
+        putInternal(entry);
         setDirty();
     }
 
@@ -98,89 +99,13 @@ public class CargoRuntimeSavedData extends SavedData {
         return get(ownerId, entryId);
     }
 
-    public Entry findByRuntimeId(UUID ownerId, String runtimeId) {
-        String safeRuntimeId = safe(runtimeId);
-        if (safeRuntimeId.isBlank()) {
-            return null;
-        }
-        for (Entry entry : entries.values()) {
-            if (Objects.equals(ownerId, entry.ownerId()) && safeRuntimeId.equals(entry.runtimeId())) {
-                return entry;
-            }
-        }
-        return null;
-    }
-
     public Entry findByShipId(UUID ownerId, long shipId) {
-        if (shipId <= 0L) {
-            return null;
-        }
-        for (Entry entry : entries.values()) {
-            if (Objects.equals(ownerId, entry.ownerId()) && shipId == entry.shipId()) {
-                return entry;
-            }
-        }
-        return null;
-    }
-
-    public Entry findByRuntimeId(String runtimeId) {
-        String safeRuntimeId = safe(runtimeId);
-        if (safeRuntimeId.isBlank()) {
-            return null;
-        }
-        for (Entry entry : entries.values()) {
-            if (safeRuntimeId.equals(entry.runtimeId())) {
-                return entry;
-            }
-        }
-        return null;
+        Entry entry = findByShipId(shipId);
+        return entry != null && Objects.equals(ownerId, entry.ownerId()) ? entry : null;
     }
 
     public Entry findByShipId(long shipId) {
-        if (shipId <= 0L) {
-            return null;
-        }
-        for (Entry entry : entries.values()) {
-            if (shipId == entry.shipId()) {
-                return entry;
-            }
-        }
-        return null;
-    }
-
-    public Entry findByCargoDefinitionAndPreset(UUID ownerId, String cargoDefinitionId, String cargoPresetId) {
-        String safeCargoDefinitionId = safe(cargoDefinitionId);
-        String safePresetId = safe(cargoPresetId);
-        for (Entry entry : entries.values()) {
-            if (!Objects.equals(ownerId, entry.ownerId())) {
-                continue;
-            }
-            if (!safeCargoDefinitionId.equals(entry.cargoDefinitionId())) {
-                continue;
-            }
-            if (!safePresetId.equals(entry.cargoPresetId())) {
-                continue;
-            }
-            return entry;
-        }
-        return null;
-    }
-
-    public Entry findByCargoDefinition(UUID ownerId, String cargoDefinitionId) {
-        String safeCargoDefinitionId = safe(cargoDefinitionId);
-        if (safeCargoDefinitionId.isBlank()) {
-            return null;
-        }
-        for (Entry entry : entries.values()) {
-            if (!Objects.equals(ownerId, entry.ownerId())) {
-                continue;
-            }
-            if (!safeCargoDefinitionId.equals(entry.cargoDefinitionId())) {
-                continue;
-            }
-            return entry;
-        }
-        return null;
+        return shipId <= 0L ? null : entriesByShipId.get(shipId);
     }
 
     public int countActiveByCargoDefinition(UUID ownerId, String cargoDefinitionId) {
@@ -200,83 +125,17 @@ public class CargoRuntimeSavedData extends SavedData {
         return count;
     }
 
-    public List<Entry> findAllByCargoDefinitionAndPreset(UUID ownerId, String cargoDefinitionId, String cargoPresetId) {
-        String safeCargoDefinitionId = safe(cargoDefinitionId);
-        String safePresetId = safe(cargoPresetId);
-        List<Entry> results = new ArrayList<>();
-        for (Entry entry : entries.values()) {
-            if (!Objects.equals(ownerId, entry.ownerId())) {
-                continue;
-            }
-            if (!safeCargoDefinitionId.equals(entry.cargoDefinitionId())) {
-                continue;
-            }
-            if (!safePresetId.equals(entry.cargoPresetId())) {
-                continue;
-            }
-            results.add(entry);
-        }
-        return results;
-    }
-
-    public List<Entry> findAllAtSpawner(int spawnerX, int spawnerY, int spawnerZ) {
-        List<Entry> results = new ArrayList<>();
-        for (Entry entry : entries.values()) {
-            if (entry.spawnerX() == spawnerX && entry.spawnerY() == spawnerY && entry.spawnerZ() == spawnerZ) {
-                results.add(entry);
-            }
-        }
-        return results;
-    }
-
     public List<Entry> allEntries() {
         return new ArrayList<>(entries.values());
     }
 
-    public void clear(UUID ownerId, long entryId) {
-        if (entries.remove(key(ownerId, entryId)) != null) {
-            setDirty();
-        }
-    }
-
     public void clearByShipId(UUID ownerId, long shipId) {
-        if (shipId <= 0L) {
+        Entry entry = findByShipId(ownerId, shipId);
+        if (entry == null) {
             return;
         }
-        boolean changed = entries.entrySet().removeIf(entry -> {
-            Entry value = entry.getValue();
-            return Objects.equals(ownerId, value.ownerId()) && shipId == value.shipId();
-        });
-        if (changed) {
-            setDirty();
-        }
-    }
-
-    public void clearByCargoDefinitionAndPreset(UUID ownerId, String cargoDefinitionId, String cargoPresetId) {
-        String safeCargoDefinitionId = safe(cargoDefinitionId);
-        String safePresetId = safe(cargoPresetId);
-        boolean changed = entries.entrySet().removeIf(entry -> {
-            Entry value = entry.getValue();
-            return Objects.equals(ownerId, value.ownerId())
-                && safeCargoDefinitionId.equals(value.cargoDefinitionId())
-                && safePresetId.equals(value.cargoPresetId());
-        });
-        if (changed) {
-            setDirty();
-        }
-    }
-
-    public void clearByCargoDefinition(UUID ownerId, String cargoDefinitionId) {
-        String safeCargoDefinitionId = safe(cargoDefinitionId);
-        if (safeCargoDefinitionId.isBlank()) {
-            return;
-        }
-        boolean changed = entries.entrySet().removeIf(entry -> {
-            Entry value = entry.getValue();
-            return Objects.equals(ownerId, value.ownerId())
-                && safeCargoDefinitionId.equals(value.cargoDefinitionId());
-        });
-        if (changed) {
+        if (entries.remove(key(entry.ownerId(), entry.entryId())) != null) {
+            entriesByShipId.remove(shipId);
             setDirty();
         }
     }
@@ -293,6 +152,17 @@ public class CargoRuntimeSavedData extends SavedData {
 
     private static String key(UUID ownerId, long entryId) {
         return ownerId + ":" + entryId;
+    }
+
+    private void putInternal(Entry entry) {
+        String key = key(entry.ownerId(), entry.entryId());
+        Entry previous = entries.put(key, entry);
+        if (previous != null && previous.shipId() > 0L && previous.shipId() != entry.shipId()) {
+            entriesByShipId.remove(previous.shipId(), previous);
+        }
+        if (entry.shipId() > 0L) {
+            entriesByShipId.put(entry.shipId(), entry);
+        }
     }
 
     private static String safe(String value) {

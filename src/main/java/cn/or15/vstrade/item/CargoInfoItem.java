@@ -219,13 +219,7 @@ public class CargoInfoItem extends Item {
     }
 
     private static CargoRuntimeSavedData.Entry findRuntimeEntry(ServerLevel level, long cargoBoxId) {
-        CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
-        for (CargoRuntimeSavedData.Entry entry : runtime.allEntries()) {
-            if (entry.shipId() == cargoBoxId) {
-                return entry;
-            }
-        }
-        return null;
+        return CargoRuntimeSavedData.get(level).findByShipId(cargoBoxId);
     }
 }
 

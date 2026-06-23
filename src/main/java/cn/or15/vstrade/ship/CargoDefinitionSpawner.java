@@ -17,9 +17,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public final class CargoDefinitionSpawner {
@@ -197,16 +195,12 @@ public final class CargoDefinitionSpawner {
         String cargoDefinitionId,
         String templateId,
         BlockPos origin,
-        long cargoBoxId,
+        long shipId,
         int blockCount,
         String customName,
         String cargoType,
         String cargoLevel
     ) {
-        public long shipId() {
-            return cargoBoxId;
-        }
-
         public static SpawnResult failure(String message) {
             return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "");
         }
@@ -233,22 +227,5 @@ public final class CargoDefinitionSpawner {
             );
         }
 
-        public Map<String, Object> toMap() {
-            Map<String, Object> data = new LinkedHashMap<>();
-            data.put("success", success);
-            data.put("message", message);
-            data.put("cargoDefinitionId", cargoDefinitionId);
-            data.put("templateId", templateId);
-            data.put("originX", origin.getX());
-            data.put("originY", origin.getY());
-            data.put("originZ", origin.getZ());
-            data.put("cargoBoxId", cargoBoxId);
-            data.put("shipId", cargoBoxId);
-            data.put("blockCount", blockCount);
-            data.put("customName", customName);
-            data.put("cargoType", cargoType);
-            data.put("cargoLevel", cargoLevel);
-            return data;
-        }
     }
 }

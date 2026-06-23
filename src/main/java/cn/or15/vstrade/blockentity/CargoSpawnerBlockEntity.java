@@ -19,7 +19,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider {
@@ -59,32 +58,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         markUpdated();
     }
 
-    public void setConfig(String sellTypeMultipliersRaw,
-                          String marketId,
-                          String cargoDefinitionIdsRaw,
-                          int displayCount,
-                          String weightsRaw) {
-        setConfig(sellTypeMultipliersRaw, marketId, cargoDefinitionIdsRaw, displayCount, weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ);
-    }
-
-    public CargoDefinitionSpawner.SpawnResult trySpawnDefault(ServerLevel level) {
-        if (getDefaultPresetId().isBlank()) {
-            CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.SpawnResult.failure("Default cargo definition id is empty");
-            applyResult(result);
-            return result;
-        }
-
-        CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
-            level,
-            getDefaultPresetId(),
-            this.worldPosition,
-            "",
-            ""
-        );
-        applyResult(result);
-        return result;
-    }
-
     public CargoDefinitionSpawner.SpawnResult spawn(ServerLevel level,
                                                String presetId,
                                                String customName,
@@ -95,7 +68,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                                                BlockPos extraOffset) {
         CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
             level,
-            presetId == null || presetId.isBlank() ? getDefaultPresetId() : presetId,
+            presetId == null ? "" : presetId,
             this.worldPosition,
             customName == null ? "" : customName,
             cargoType == null ? "" : cargoType,
@@ -106,26 +79,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         );
         applyResult(result);
         return result;
-    }
-
-    public Map<String, Object> toMap() {
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("spawnerKey", pointKey());
-        out.put("sellTypeMultipliersRaw", this.sellTypeMultipliersRaw);
-        out.put("marketId", this.marketId);
-        out.put("cargoDefinitionIdsRaw", this.cargoDefinitionIdsRaw);
-        out.put("displayCount", this.displayCount);
-        out.put("weightsRaw", this.weightsRaw);
-        out.put("spawnOffsetX", this.spawnOffsetX);
-        out.put("spawnOffsetY", this.spawnOffsetY);
-        out.put("spawnOffsetZ", this.spawnOffsetZ);
-        out.put("nodeRole", "spawn");
-        out.put("x", this.worldPosition.getX());
-        out.put("y", this.worldPosition.getY());
-        out.put("z", this.worldPosition.getZ());
-        out.put("lastSpawnedShipId", this.lastSpawnedShipId);
-        out.put("lastResult", this.lastResult);
-        return out;
     }
 
     public String getSellTypeMultipliersRaw() {
@@ -162,10 +115,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     public String pointKey() {
         return this.worldPosition.getX() + "," + this.worldPosition.getY() + "," + this.worldPosition.getZ();
-    }
-
-    public String getDefaultPresetId() {
-        return "";
     }
 
     public long getLastSpawnedShipId() {

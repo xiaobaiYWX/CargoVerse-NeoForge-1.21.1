@@ -12,7 +12,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -73,11 +72,6 @@ public class CargoBoxSavedData extends SavedData {
 
     public CargoBoxEntry get(long cargoBoxId) {
         return this.entries.get(cargoBoxId);
-    }
-
-    public Map<String, Object> getAsMap(long cargoBoxId) {
-        CargoBoxEntry entry = get(cargoBoxId);
-        return entry == null ? null : entry.toMap(cargoBoxId);
     }
 
     public void put(long cargoBoxId, CargoBoxEntry entry) {
@@ -292,36 +286,6 @@ public class CargoBoxSavedData extends SavedData {
             tag.putString("PurchaseCurrencyId", safe(this.purchaseCurrencyId));
             tag.putInt("PurchasePrice", Math.max(0, this.purchasePrice));
             return tag;
-        }
-
-        public Map<String, Object> toMap(long cargoBoxId) {
-            Map<String, Object> map = new LinkedHashMap<>();
-            map.put("cargoBoxId", cargoBoxId);
-            map.put("shipId", cargoBoxId);
-            map.put("runtimeId", this.runtimeId);
-            map.put("ownerId", this.ownerId);
-            map.put("presetId", this.presetId);
-            map.put("customName", this.customName);
-            map.put("cargoType", this.cargoType);
-            map.put("cargoLevel", CargoLevel.normalize(this.cargoLevel));
-            map.put("affixIdsRaw", this.affixIdsRaw);
-            map.put("status", this.status);
-            map.put("invalidReason", this.invalidReason);
-            map.put("physicsProvider", this.physicsProvider);
-            map.put("physicsId", this.physicsId);
-            map.put("physicsRuntimeId", this.physicsRuntimeId);
-            map.put("templateId", this.templateId);
-            map.put("originX", this.origin == null ? 0 : this.origin.getX());
-            map.put("originY", this.origin == null ? 0 : this.origin.getY());
-            map.put("originZ", this.origin == null ? 0 : this.origin.getZ());
-            map.put("sizeX", this.sizeX);
-            map.put("sizeY", this.sizeY);
-            map.put("sizeZ", this.sizeZ);
-            map.put("blockCount", this.blockCount);
-            map.put("createdGameTime", this.createdGameTime);
-            map.put("purchaseCurrencyId", this.purchaseCurrencyId);
-            map.put("purchasePrice", this.purchasePrice);
-            return map;
         }
 
         public BlockPos center() {

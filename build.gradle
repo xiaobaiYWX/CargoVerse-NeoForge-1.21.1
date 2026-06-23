@@ -188,9 +188,30 @@ tasks.register("extractCreateAeronauticsJarJar") {
     }
 }
 
+tasks.register("extractSableJarJar") {
+    def outputDir = layout.buildDirectory.dir("extracted-sable")
+    outputs.dir(outputDir)
+
+    doLast {
+        def targetDir = outputDir.get().asFile
+        targetDir.mkdirs()
+        def bundled = file('D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/sable-neoforge-1.21.1-1.2.2.jar')
+        if (!bundled.exists()) {
+            throw new GradleException("Unable to find Sable jar: ${bundled}")
+        }
+        zipTree(bundled).matching { include "META-INF/jarjar/*.jar" }.files.each { nested ->
+            copy {
+                from nested
+                into targetDir
+            }
+        }
+    }
+}
+
 tasks.named("compileJava").configure {
     dependsOn tasks.named("extractCreateJarJar")
     dependsOn tasks.named("extractCreateAeronauticsJarJar")
+    dependsOn tasks.named("extractSableJarJar")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -218,6 +239,9 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
+neoForge.ideSyncTask tasks.named("extractCreateJarJar")
+neoForge.ideSyncTask tasks.named("extractCreateAeronauticsJarJar")
+neoForge.ideSyncTask tasks.named("extractSableJarJar")
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
@@ -228,7 +252,7 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = file('repo').toURI()
         }
     }
 }

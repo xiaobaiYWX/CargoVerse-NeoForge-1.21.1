@@ -14,9 +14,6 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -27,7 +24,6 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 import java.util.List;
-import java.util.UUID;
 
 public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private static final double LOCK_DISTANCE = 0.20D;
@@ -35,9 +31,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private static final double FACING_DOT_TOLERANCE = -0.96D;
     private static final long PORT_SEARCH_INTERVAL_TICKS = 5L;
 
-    public boolean powered;
     private BlockPos otherPortPos;
-    private UUID otherPortSubLevelId;
     private FixedConstraintHandle constraintHandle;
     private BlockPos magnetTargetPos;
     private boolean magnetPoweredLastTick;
@@ -61,7 +55,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return;
         }
 
-        this.updateSignal();
         registerPort(serverLevel, this.worldPosition);
 
         boolean magnetPowered = this.isMagnetPowered();
@@ -90,7 +83,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return;
         }
 
-        if (this.isActiveConnector() && this.powered) {
+        if (this.isMagnetPowered()) {
             if (this.guideCurrentTarget(serverLevel)) {
                 return;
             }
@@ -106,25 +99,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.unDock();
         unregisterPort(this.level, this.worldPosition);
         super.remove();
-    }
-
-    @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        if (this.otherPortPos != null) {
-            tag.put("OtherPort", NbtUtils.writeBlockPos(this.otherPortPos));
-        }
-        if (this.otherPortSubLevelId != null) {
-            tag.putUUID("OtherPortSubLevel", this.otherPortSubLevelId);
-        }
-    }
-
-    @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        this.otherPortPos = tag.contains("OtherPort") ? NbtUtils.readBlockPos(tag, "OtherPort").orElse(null) : null;
-        this.otherPortSubLevelId = tag.hasUUID("OtherPortSubLevel") ? tag.getUUID("OtherPortSubLevel") : null;
-        this.constraintHandle = null;
     }
 
     public boolean hasOtherPort() {
@@ -145,10 +119,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return state.getValue(CargoDockingConnectorBlock.FACING);
         }
         return state.getValue(CargoDockingPortBlock.FACING);
-    }
-
-    public Vec3 getTipPosition() {
-        return this.getDockingSurfacePosition();
     }
 
     public Vec3 getDockingSurfacePosition() {
@@ -192,13 +162,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
         this.constraintHandle = handle;
         this.otherPortPos = other.worldPosition;
-        SubLevel otherSubLevel = other.getLatestSubLevel();
-        this.otherPortSubLevelId = otherSubLevel == null ? null : otherSubLevel.getUniqueId();
 
         other.constraintHandle = handle;
         other.otherPortPos = this.worldPosition;
-        SubLevel selfSubLevel = this.getLatestSubLevel();
-        other.otherPortSubLevelId = selfSubLevel == null ? null : selfSubLevel.getUniqueId();
 
         this.notifyUpdate();
         other.notifyUpdate();
@@ -232,7 +198,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     boolean clearLocalPairingState() {
         boolean changed = this.constraintHandle != null
             || this.otherPortPos != null
-            || this.otherPortSubLevelId != null
             || this.magnetTargetPos != null;
         FixedConstraintHandle handle = this.constraintHandle;
         if (handle != null && handle.isValid()) {
@@ -240,7 +205,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         }
         this.constraintHandle = null;
         this.otherPortPos = null;
-        this.otherPortSubLevelId = null;
         this.magnetTargetPos = null;
         return changed;
     }
@@ -249,7 +213,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         CargoDockingPortBlockEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         for (CargoDockingPortBlockEntity other : CargoDockingPortIndex.nearby(serverLevel, this, MAGNET_PAIR_DISTANCE)) {
-            other.updateSignal();
             if (!this.canPairWith(other)) {
                 continue;
             }
@@ -327,21 +290,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
     private boolean hasPoweredDockPeer() {
         CargoDockingPortBlockEntity other = this.getOtherPort();
-        return other != null && other.isActiveConnector() && other.isPoweredByState();
-    }
-
-    private void updateSignal() {
-        if (!this.isActiveConnector()) {
-            this.powered = false;
-            return;
-        }
-        boolean poweredBySignal = this.level != null && this.level.hasNeighborSignal(this.worldPosition);
-        BlockState state = this.getBlockState();
-        boolean poweredByState = state.getValue(CargoDockingConnectorBlock.POWERED);
-        this.powered = poweredBySignal;
-        if (poweredBySignal != poweredByState && this.level != null && !this.level.isClientSide) {
-            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingConnectorBlock.POWERED, poweredBySignal), Block.UPDATE_CLIENTS);
-        }
+        return other != null && other.isMagnetPowered();
     }
 
     public boolean canGuideWith(CargoDockingPortBlockEntity other, double maxDistance) {
@@ -352,13 +301,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             && globalTipsWithin(serverLevel, this, other, maxDistance);
     }
 
-    private boolean isPoweredByState() {
-        BlockState state = this.getBlockState();
-        return state.hasProperty(CargoDockingConnectorBlock.POWERED) && state.getValue(CargoDockingConnectorBlock.POWERED);
-    }
-
     private boolean isMagnetPowered() {
-        return this.isActiveConnector() && (this.powered || this.isPoweredByState());
+        BlockState state = this.getBlockState();
+        return this.isActiveConnector() && state.getValue(CargoDockingConnectorBlock.POWERED);
     }
 
     private boolean isActiveConnector() {

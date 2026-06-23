@@ -223,15 +223,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     }
 
     public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, String subtitle) {
-        public Map<String, Object> toMap() {
-            Map<String, Object> out = new LinkedHashMap<>();
-            out.put("shipId", this.shipId);
-            out.put("cargoDefinitionId", this.cargoDefinitionId);
-            out.put("cargoLevel", this.cargoLevel);
-            out.put("title", this.title);
-            out.put("subtitle", this.subtitle);
-            return out;
-        }
     }
 }
 

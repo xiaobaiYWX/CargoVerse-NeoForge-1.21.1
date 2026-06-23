@@ -302,6 +302,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.previewEntries = out;
         this.selectedIndex = out.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, out.size() - 1);
         this.scrollOffset = 0;
+        refreshBuybackButton();
     }
 
     private void toggleMode() {
@@ -341,6 +342,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.buybackButton.visible = !editing;
         this.modeButton.visible = canEdit() && !editing;
         this.modeButton.setMessage(editing ? tr("button.buyback") : tr("button.config"));
+        refreshBuybackButton();
         refreshPreviewButton();
     }
 
@@ -393,9 +395,13 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         if (this.selectedIndex < 0 || this.selectedIndex >= this.previewEntries.size()) {
             return;
         }
+        PreviewEntry selected = this.previewEntries.get(this.selectedIndex);
+        if (!selected.isAvailable()) {
+            return;
+        }
         PacketDistributor.sendToServer(new TriggerShipIdentifierBuybackPacket(
             this.menu.getBlockPos(),
-            this.previewEntries.get(this.selectedIndex).shipId()
+            selected.shipId()
         ));
         this.onClose();
     }
@@ -511,6 +517,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
                 int index = this.scrollOffset + row;
                 if (index >= 0 && index < this.previewEntries.size()) {
                     this.selectedIndex = index;
+                    refreshBuybackButton();
                     return true;
                 }
             }
@@ -613,7 +620,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             graphics.drawString(this.font, text("label.no_cargo_selected"), MODEL_X + 12, MODEL_Y + 98, 0xA9B7C6, false);
             return;
         }
-        CargoStructurePreview.draw(graphics, this.font, cargoDefinitionFor(selected.cargoDefinitionId()), this.menu.getStructurePreview(selected.cargoDefinitionId()), MODEL_X + 8, MODEL_Y + 14, MODEL_W - 16, 144, 0xA9B7C6, text("label.preview_unavailable"));
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), MODEL_X + 8, MODEL_Y + 14, MODEL_W - 16, 144, 0xA9B7C6, text("label.preview_unavailable"));
         graphics.drawString(this.font, trim(selected.title(), MODEL_W - 24), MODEL_X + 12, MODEL_Y + 130, 0xFFFFFF, false);
     }
 
@@ -668,8 +675,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             }
 
             PreviewEntry entry = this.previewEntries.get(index);
-            int primary = 0xF2F2F2;
-            int secondary = selected ? 0xFFE08A : 0xD8B85C;
+            int primary = entry.isAvailable() ? 0xF2F2F2 : 0x929292;
+            int secondary = entry.isAvailable() ? (selected ? 0xFFE08A : 0xD8B85C) : 0x777777;
             graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 22, y + 4, primary, false);
             graphics.drawString(this.font, trim(previewListSummary(entry), USE_LIST_W - 28), x + 22, y + 16, secondary, false);
         }
@@ -682,7 +689,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             return;
         }
 
-        CargoStructurePreview.draw(graphics, this.font, cargoDefinitionFor(selected.cargoDefinitionId()), this.menu.getStructurePreview(selected.cargoDefinitionId()), USE_MODEL_X + 8, USE_MODEL_Y + 12, USE_MODEL_W - 16, 150, 0xD0D0D0, text("label.preview_unavailable"));
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), USE_MODEL_X + 8, USE_MODEL_Y + 12, USE_MODEL_W - 16, 150, 0xD0D0D0, text("label.preview_unavailable"));
         graphics.drawString(this.font, trim(selected.title(), USE_MODEL_W - 24), USE_MODEL_X + 12, USE_MODEL_Y + 166, 0xF2F2F2, false);
         int y = USE_MODEL_Y + 180;
         for (String line : splitBuybackSubtitle(selected.subtitle())) {
@@ -704,7 +711,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         lines.add(new InfoLine(text("info.name", selected.title()), 0xFFDFAF));
         lines.add(new InfoLine(text("info.level", selected.cargoLevel()), 0x9ED9E8));
         lines.add(new InfoLine(text("info.weight", CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass())), 0x9ED9E8));
-        lines.add(new InfoLine(text("info.ship_id", selected.shipId()), 0xC7D7E5));
+        lines.add(new InfoLine(text("info.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
         List<String> subtitleLines = splitBuybackSubtitle(selected.subtitle());
         for (int i = 0; i < subtitleLines.size(); i++) {
             lines.add(new InfoLine(subtitleLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
@@ -885,6 +892,14 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.previewButton.setMessage(previewButtonLabel());
     }
 
+    private void refreshBuybackButton() {
+        if (this.buybackButton == null) {
+            return;
+        }
+        PreviewEntry selected = selectedPreviewEntry();
+        this.buybackButton.active = !this.configMode && selected != null && selected.isAvailable();
+    }
+
     private Component previewButtonLabel() {
         boolean active = this.minecraft != null
             && this.minecraft.level != null
@@ -962,6 +977,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, String subtitle) {
+        boolean isAvailable() {
+            return this.shipId > 0L;
+        }
     }
 
     private record TaskListEntry(String cargoDefinitionId, String title) {

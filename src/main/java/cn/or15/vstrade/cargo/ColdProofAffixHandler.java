@@ -18,20 +18,10 @@ public final class ColdProofAffixHandler implements CargoAffixHandler {
         BlockPos pos = samplePosition(cargoBox, physicsState);
         boolean cold = isColdEnoughToSnow(level, pos);
 
-        affixState.putInt("lastX", pos.getX());
-        affixState.putInt("lastY", pos.getY());
-        affixState.putInt("lastZ", pos.getZ());
-        affixState.putBoolean("cold", cold);
-
         if (cold) {
             double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
             runtime.damageIntegrity(damagePerSecond, "cold_damage");
         }
-
-        affixState.putDouble("integrity", runtime.entry().integrity());
-        affixState.putDouble("maxIntegrity", runtime.entry().maxIntegrity());
-        affixState.putDouble("damagePercent", 1.0D - runtime.entry().integrityRatio());
-        runtime.setAffixState(definition.id().toString(), affixState);
     }
 
     private static BlockPos samplePosition(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {

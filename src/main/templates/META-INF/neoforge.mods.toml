@@ -27,8 +27,22 @@ config="cargoverse.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
-    modId="create_aeronautics"
-    type="optional"
+    modId="aeronautics"
+    type="required"
+    versionRange="[1.2.1,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="simulated"
+    type="required"
+    versionRange="[1.2.1,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="offroad"
+    type="required"
     versionRange="[1.2.1,)"
     ordering="AFTER"
     side="BOTH"

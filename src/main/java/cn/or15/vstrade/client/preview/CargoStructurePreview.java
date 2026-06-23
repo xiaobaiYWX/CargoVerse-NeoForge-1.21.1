@@ -1,6 +1,5 @@
 package cn.or15.vstrade.client.preview;
 
-import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,11 +17,7 @@ public final class CargoStructurePreview {
     private CargoStructurePreview() {
     }
 
-    public static void draw(GuiGraphics graphics, Font font, CargoDefinition definition, int x, int y, int width, int height, int textColor, String unavailableText) {
-        draw(graphics, font, definition, CargoStructurePreviewSnapshot.EMPTY, x, y, width, height, textColor, unavailableText);
-    }
-
-    public static void draw(GuiGraphics graphics, Font font, CargoDefinition definition, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, int textColor, String unavailableText) {
+    public static void draw(GuiGraphics graphics, Font font, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, int textColor, String unavailableText) {
         if (snapshot == null || snapshot.isEmpty()) {
             drawUnavailable(graphics, font, x, y, width, height, textColor, unavailableText);
             return;

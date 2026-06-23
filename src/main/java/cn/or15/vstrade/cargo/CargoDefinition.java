@@ -54,28 +54,6 @@ public record CargoDefinition(
         );
     }
 
-    public Map<String, Object> toMap() {
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("id", this.id.toString());
-        out.put("template", this.template.toString());
-        out.put("displayName", this.displayName);
-        out.put("cargoType", this.cargoType);
-        out.put("cargoLevel", this.cargoLevel);
-        out.put("affixes", new ArrayList<>(this.affixes));
-        out.put("inlineAffixes", new LinkedHashMap<>(this.inlineAffixes));
-        out.put("baseBuyPrice", this.baseBuyPrice);
-        out.put("baseSellPrice", this.baseSellPrice);
-        out.put("licenseExperience", this.licenseExperience);
-        out.put("currencyId", this.currencyId);
-        out.put("maxOwned", this.maxOwned);
-        out.put("maxIntegrity", this.maxIntegrity);
-        out.put("offsetX", this.offsetX);
-        out.put("offsetY", this.offsetY);
-        out.put("offsetZ", this.offsetZ);
-        out.put("tags", new ArrayList<>(this.tags));
-        return out;
-    }
-
     public CargoAffixDefinition inlineAffix(String affixId) {
         String key = affixId == null ? "" : affixId.trim();
         return key.isBlank() ? null : this.inlineAffixes.get(key);

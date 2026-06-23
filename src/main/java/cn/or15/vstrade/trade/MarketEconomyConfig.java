@@ -3,9 +3,6 @@ package cn.or15.vstrade.trade;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 public record MarketEconomyConfig(
     ResourceLocation id,
     double minModifier,
@@ -40,17 +37,6 @@ public record MarketEconomyConfig(
             Math.max(0.0D, optionalDouble(json, "daily_recovery_step", DEFAULT.dailyRecoveryStep)),
             Math.max(1L, optionalLong(json, "ticks_per_day", DEFAULT.ticksPerDay))
         );
-    }
-
-    public Map<String, Object> toMap() {
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("id", this.id.toString());
-        out.put("minModifier", this.minModifier);
-        out.put("maxModifier", this.maxModifier);
-        out.put("tradeStep", this.tradeStep);
-        out.put("dailyRecoveryStep", this.dailyRecoveryStep);
-        out.put("ticksPerDay", this.ticksPerDay);
-        return out;
     }
 
     private static double optionalDouble(JsonObject json, String key, double fallback) {

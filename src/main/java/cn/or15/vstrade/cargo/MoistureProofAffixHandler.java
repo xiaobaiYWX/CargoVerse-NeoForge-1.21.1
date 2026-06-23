@@ -16,31 +16,16 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
                      CargoAffixRuntime runtime,
                      CargoPhysicsAdapter.CargoPhysicsState physicsState) {
         BlockPos pos = samplePosition(cargoBox, physicsState);
-        affixState.putInt("lastX", pos.getX());
-        affixState.putInt("lastY", pos.getY());
-        affixState.putInt("lastZ", pos.getZ());
 
         if (isInWater(level, pos)) {
-            affixState.putBoolean("inWater", true);
-            runtime.setAffixState(definition.id().toString(), affixState);
             runtime.destroyIntegrity("water_damage");
             return;
         }
 
-        RainExposure exposure = rainExposure(level, cargoBox, physicsState);
-        int exposedPoints = exposure.exposedPoints();
-        boolean exposedToRain = exposure.exposedToRain();
-        affixState.putBoolean("centerRaining", exposure.centerRaining());
-        affixState.putInt("rainExposurePoints", exposedPoints);
-        affixState.putBoolean("raining", exposedToRain);
-        if (exposedToRain) {
+        if (isExposedToRain(level, cargoBox, physicsState)) {
             double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
             runtime.damageIntegrity(damagePerSecond, "rain_damage");
         }
-        affixState.putDouble("integrity", runtime.entry().integrity());
-        affixState.putDouble("maxIntegrity", runtime.entry().maxIntegrity());
-        affixState.putDouble("damagePercent", 1.0D - runtime.entry().integrityRatio());
-        runtime.setAffixState(definition.id().toString(), affixState);
     }
 
     private static BlockPos samplePosition(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
@@ -53,15 +38,14 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         return cargoBox.center();
     }
 
-    private static RainExposure rainExposure(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
+    private static boolean isExposedToRain(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         if (cargoBox == null) {
-            return new RainExposure(false, 0, false);
+            return false;
         }
 
         BlockPos center = samplePosition(cargoBox, state);
-        boolean centerRaining = level.isRainingAt(center);
-        if (centerRaining) {
-            return new RainExposure(true, 0, true);
+        if (level.isRainingAt(center)) {
+            return true;
         }
 
         int exposed = 0;
@@ -69,11 +53,11 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
             if (level.isRainingAt(corner)) {
                 exposed++;
                 if (exposed >= 2) {
-                    return new RainExposure(false, exposed, true);
+                    return true;
                 }
             }
         }
-        return new RainExposure(false, exposed, false);
+        return false;
     }
 
     private static BlockPos[] boundingBoxCorners(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
@@ -114,9 +98,6 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
             new BlockPos(minX, maxY, maxZ),
             new BlockPos(maxX, maxY, maxZ)
         };
-    }
-
-    private record RainExposure(boolean centerRaining, int exposedPoints, boolean exposedToRain) {
     }
 
     private static boolean isInWater(ServerLevel level, BlockPos center) {
