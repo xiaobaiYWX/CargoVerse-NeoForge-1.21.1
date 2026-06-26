@@ -2,6 +2,7 @@ package cn.or15.vstrade.physics;
 
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
@@ -22,6 +23,10 @@ public interface CargoPhysicsAdapter {
 
     default Optional<CargoPhysicsState> getState(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
         return Optional.empty();
+    }
+
+    default boolean hasPhysicsStructureInArea(ServerLevel level, BlockPos origin, Vec3i size) {
+        return false;
     }
 
     record AssemblyResult(boolean assembled, String provider, String physicsId, int runtimeId, String message) {

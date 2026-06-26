@@ -76,6 +76,10 @@ public final class CargoDefinitionSpawner {
 
         BlockPos offset = extraOffset == null ? BlockPos.ZERO : extraOffset;
         BlockPos origin = triggerPos.offset(definition.offsetX(), definition.offsetY(), definition.offsetZ()).offset(offset);
+        if (CargoPhysicsAdapters.current().hasPhysicsStructureInArea(level, origin, size)) {
+            return SpawnResult.failure("Cargo spawn area is occupied by a physics structure");
+        }
+
         StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
 
         boolean placed = template.placeInWorld(level, origin, origin, settings, level.random, Block.UPDATE_ALL);

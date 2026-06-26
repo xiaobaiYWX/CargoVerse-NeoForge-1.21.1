@@ -27,52 +27,46 @@ public final class CargoPurchaseHelper {
     private CargoPurchaseHelper() {
     }
 
-    public static boolean purchase(ServerPlayer player, CargoSpawnerBlockEntity spawner, String cargoDefinitionId) {
+    public static PurchaseResult purchase(ServerPlayer player, CargoSpawnerBlockEntity spawner, String cargoDefinitionId) {
         if (player == null || spawner == null || !(player.level() instanceof ServerLevel level)) {
-            return false;
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.spawner_missing"));
         }
 
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(safeCargoDefinitionId);
         if (definition == null) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.definition_missing", safeCargoDefinitionId));
-            return false;
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.definition_missing", safeCargoDefinitionId));
         }
 
         int licenseExperience = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         String licenseLevel = CargoShippingLicense.progress(licenseExperience).currentLevel();
         if (!CargoShippingLicense.canPurchase(licenseLevel, definition.cargoLevel())) {
-            player.sendSystemMessage(Component.translatable(
+            return PurchaseResult.failure(Component.translatable(
                 "message.cargoverse.purchase.license_locked",
                 definition.cargoLevel(),
                 licenseLevel
             ));
-            return false;
         }
 
         List<String> invalidAffixes = invalidAffixes(definition);
         if (!invalidAffixes.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));
-            return false;
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));
         }
 
         UUID ownerId = player.getUUID();
 
         CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
         if (runtime.countActiveByCargoDefinition(ownerId, safeCargoDefinitionId) >= definition.maxOwned()) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
-            return false;
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
         }
 
         String paymentItemId = safe(definition.currencyId());
         int price = resolvedPrice(level, spawner, safeCargoDefinitionId, definition);
         if (requiresPayment(paymentItemId, price) && resolveItem(paymentItemId) == null) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", paymentItemId));
-            return false;
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", paymentItemId));
         }
         if (!hasEnoughPaymentItems(player, paymentItemId, price)) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
-            return false;
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
         }
 
         NonNullList<ItemStack> removedPayment = removePaymentItems(player, paymentItemId, price);
@@ -90,8 +84,7 @@ public final class CargoPurchaseHelper {
 
         if (!result.success()) {
             refundItems(player, removedPayment);
-            player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.spawn_failed", result.message()));
-            return false;
+            return PurchaseResult.failure(spawnFailureMessage(result.message()));
         }
 
         CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(level);
@@ -123,8 +116,24 @@ public final class CargoPurchaseHelper {
         MarketEconomyHelper.recordPurchase(level, effectiveMarketId(spawner), safeCargoDefinitionId);
         FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
 
-        player.sendSystemMessage(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
-        return true;
+        return PurchaseResult.success(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
+    }
+
+    private static Component spawnFailureMessage(String message) {
+        if ("Cargo spawn area is occupied by a physics structure".equals(message)) {
+            return Component.translatable("message.cargoverse.cargo_spawn.spawn_area_occupied");
+        }
+        return Component.translatable("message.cargoverse.cargo_spawn.spawn_failed", safe(message));
+    }
+
+    public record PurchaseResult(boolean success, Component message) {
+        public static PurchaseResult success(Component message) {
+            return new PurchaseResult(true, message == null ? Component.empty() : message);
+        }
+
+        public static PurchaseResult failure(Component message) {
+            return new PurchaseResult(false, message == null ? Component.empty() : message);
+        }
     }
 
     private static long runtimeKey(String runtimeId) {

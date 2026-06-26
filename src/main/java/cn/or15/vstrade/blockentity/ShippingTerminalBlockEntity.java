@@ -3,6 +3,7 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
@@ -65,39 +66,26 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
 
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(runtimeEntry.cargoDefinitionId());
             CargoBoxSavedData.CargoBoxEntry boxEntry = cargoBoxes == null ? null : cargoBoxes.get(runtimeEntry.shipId());
-            String cargoLevel = !runtimeEntry.cargoLevel().isBlank()
-                ? runtimeEntry.cargoLevel()
-                : definition == null ? "M" : definition.cargoLevel();
-            String title = definition == null || definition.displayName().isBlank()
-                ? runtimeEntry.spawnedCargoName()
-                : definition.displayName();
-            if (title == null || title.isBlank()) {
-                title = runtimeEntry.cargoDefinitionId();
-            }
-            double integrityRatio = runtimeEntry.integrityRatio();
-            String status = runtimeEntry.isInvalid() ? "invalid" : "active";
-            String cargoType = definition == null ? "" : definition.cargoType();
-            int purchasePrice = boxEntry == null ? 0 : boxEntry.purchasePrice();
-            String purchaseCurrencyId = boxEntry == null ? "" : boxEntry.purchaseCurrencyId();
+            CargoStructurePreviewSnapshot preview = definition == null
+                ? CargoStructurePreviewSnapshot.EMPTY
+                : previews.computeIfAbsent(definition.id().toString(), ignored -> CargoStructurePreviewSnapshot.read(level, definition));
+            CargoDisplayInfo info = CargoDisplayInfo.fromInstance(runtimeEntry.shipId(), boxEntry, runtimeEntry, definition, preview);
 
             entries.add(new ShippingTerminalMenu.CargoEntry(
-                runtimeEntry.shipId(),
-                runtimeEntry.cargoDefinitionId(),
-                title,
-                cargoType,
-                cargoLevel,
-                status,
-                runtimeEntry.integrity(),
-                runtimeEntry.maxIntegrity(),
-                integrityRatio,
-                purchaseCurrencyId,
-                purchasePrice,
-                definition == null ? 0 : definition.licenseExperience(),
-                runtimeEntry.spawnGameTime()
+                info.cargoBoxId(),
+                info.cargoDefinitionId(),
+                info.title(),
+                info.cargoType(),
+                info.cargoLevel(),
+                info.status(),
+                info.integrity(),
+                info.maxIntegrity(),
+                info.integrityRatio(),
+                info.purchaseCurrencyId(),
+                info.purchasePrice(),
+                info.licenseExperience(),
+                info.spawnGameTime()
             ));
-            if (definition != null && !previews.containsKey(definition.id().toString())) {
-                previews.put(definition.id().toString(), CargoStructurePreviewSnapshot.read(level, definition));
-            }
         }
 
         return new Snapshot(List.copyOf(entries), Map.copyOf(previews), CargoShippingLicense.progress(score));

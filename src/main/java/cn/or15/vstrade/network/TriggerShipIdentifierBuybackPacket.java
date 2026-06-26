@@ -11,6 +11,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record TriggerShipIdentifierBuybackPacket(BlockPos pos, long shipId) implements CustomPacketPayload {
@@ -40,9 +42,20 @@ public record TriggerShipIdentifierBuybackPacket(BlockPos pos, long shipId) impl
             }
             ServerLevel level = player.serverLevel();
             if (level.getBlockEntity(packet.pos()) instanceof ShipIdentifierBlockEntity sensor) {
-                TradeBuybackHelper.tryBuyback(player, sensor, packet.shipId());
+                TradeBuybackHelper.BuybackResult result = TradeBuybackHelper.tryBuyback(player, sensor, packet.shipId());
+                sendFeedback(player, result.success(), result.message());
+            } else {
+                sendFeedback(player, false, Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
             }
         });
+    }
+
+    private static void sendFeedback(ServerPlayer player, boolean success, Component message) {
+        PacketDistributor.sendToPlayer(player, new TerminalFeedbackPacket(
+            TerminalFeedbackPacket.SELL_TERMINAL,
+            success,
+            message == null ? "" : message.getString()
+        ));
     }
 }
 

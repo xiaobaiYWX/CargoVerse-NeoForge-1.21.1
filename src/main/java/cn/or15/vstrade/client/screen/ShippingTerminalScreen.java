@@ -2,22 +2,20 @@ package cn.or15.vstrade.client.screen;
 
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.network.TriggerShippingTerminalDeletePacket;
-import cn.or15.vstrade.trade.CargoIntegrityReward;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -77,6 +75,9 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private int selectedIndex = -1;
     private int scrollOffset = 0;
     private SortMode sortMode = SortMode.STATUS;
+    private String feedbackMessage = "";
+    private boolean feedbackSuccess = true;
+    private long pendingDeleteCargoBoxId = -1L;
 
     public ShippingTerminalScreen(ShippingTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -140,6 +141,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         drawCargoModel(graphics);
         drawCargoInfo(graphics);
         drawCargoList(graphics);
+        drawTerminalFeedback(graphics);
     }
 
     @Override
@@ -206,15 +208,16 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             graphics.drawString(this.font, text("label.no_cargo_selected"), INFO_X + INFO_PAD_X + CONTENT_SHIFT_X, y, 0xD0D0D0, false);
             return;
         }
+        CargoDisplayInfo info = displayInfo(selected);
         List<String> lines = List.of(
-            text("info.name", selected.title()),
-            text("info.definition", selected.cargoDefinitionId()),
-            text("info.level", selected.cargoLevel()),
-            text("info.type", selected.cargoType().isBlank() ? "-" : selected.cargoType()),
-            text("info.weight", CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass())),
-            text("info.integrity", Math.round(selected.integrityRatio() * 100.0D)),
-            text("info.purchase_price", purchaseText(selected)),
-            text("info.license_experience", expectedLicenseExperience(selected))
+            text("info.name", info.title()),
+            text("info.definition", info.cargoDefinitionId()),
+            text("info.level", info.cargoLevel()),
+            text("info.type", info.cargoType().isBlank() ? "-" : info.cargoType()),
+            text("info.weight", CargoMassFormatter.format(info.mass())),
+            text("info.integrity", Math.round(info.integrityRatio() * 100.0D)),
+            text("info.purchase_price", purchaseText(info)),
+            text("info.license_experience", info.expectedLicenseExperience())
         );
         for (String line : lines) {
             graphics.drawString(this.font, trim(line, INFO_W - INFO_PAD_X * 2), INFO_X + INFO_PAD_X + CONTENT_SHIFT_X, y, 0xE8E8E8, false);
@@ -237,9 +240,10 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
                 continue;
             }
             ShippingTerminalMenu.CargoEntry entry = this.entries.get(index);
+            CargoDisplayInfo info = displayInfo(entry);
             int color = selected ? 0xFFFFFF : 0xE8E8E8;
-            graphics.drawString(this.font, trim(entry.title(), LIST_W - LIST_PAD_X * 2), x, y + 2, color, false);
-            graphics.drawString(this.font, trim(text("list.level_price_status", entry.cargoLevel(), listPurchaseText(entry), statusText(entry)), LIST_W - LIST_PAD_X * 2), x, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
+            graphics.drawString(this.font, trim(info.title(), LIST_W - LIST_PAD_X * 2), x, y + 2, color, false);
+            graphics.drawString(this.font, trim(text("list.level_price_status", info.cargoLevel(), listPurchaseText(info), statusText(info)), LIST_W - LIST_PAD_X * 2), x, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
         }
     }
 
@@ -256,11 +260,56 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             updateDeleteButton();
             return;
         }
+        this.pendingDeleteCargoBoxId = selected.cargoBoxId();
+        setFeedback(text("feedback.delete_processing"), true);
         PacketDistributor.sendToServer(new TriggerShippingTerminalDeletePacket(selected.cargoBoxId()));
-        this.entries.remove(this.selectedIndex);
+    }
+
+    public void setFeedback(String message, boolean success) {
+        this.feedbackMessage = message == null ? "" : message.trim();
+        this.feedbackSuccess = success;
+        if (success && this.pendingDeleteCargoBoxId > 0L) {
+            removeEntryByCargoBoxId(this.pendingDeleteCargoBoxId);
+            this.pendingDeleteCargoBoxId = -1L;
+        } else if (!success) {
+            this.pendingDeleteCargoBoxId = -1L;
+        }
+        updateDeleteButton();
+    }
+
+    private void removeEntryByCargoBoxId(long cargoBoxId) {
+        int index = -1;
+        for (int i = 0; i < this.entries.size(); i++) {
+            if (this.entries.get(i).cargoBoxId() == cargoBoxId) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            return;
+        }
+        this.entries.remove(index);
         this.selectedIndex = this.entries.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, this.entries.size() - 1);
         clampScroll();
-        updateDeleteButton();
+    }
+
+    private void drawTerminalFeedback(GuiGraphics graphics) {
+        if (this.feedbackMessage.isBlank()) {
+            return;
+        }
+        int x = VEHICLE_X + 20;
+        int y = VEHICLE_Y + VEHICLE_H - 44;
+        int width = VEHICLE_W - 40;
+        int color = this.feedbackSuccess ? 0x8ED081 : 0xFF8A8A;
+        int lineCount = 0;
+        for (FormattedCharSequence line : this.font.split(Component.literal(this.feedbackMessage), width)) {
+            graphics.drawString(this.font, line, x, y, color, false);
+            y += 12;
+            lineCount++;
+            if (lineCount >= 3) {
+                break;
+            }
+        }
     }
 
     private void updateDeleteButton() {
@@ -278,39 +327,27 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         return CargoDefinitionReloadListener.INSTANCE.get(id);
     }
 
-    private String purchaseText(ShippingTerminalMenu.CargoEntry entry) {
-        if (entry.purchasePrice() <= 0) {
+    private CargoDisplayInfo displayInfo(ShippingTerminalMenu.CargoEntry entry) {
+        return CargoDisplayInfo.fromShippingEntry(entry, this.menu.getStructurePreview(entry == null ? "" : entry.cargoDefinitionId()));
+    }
+
+    private String purchaseText(CargoDisplayInfo info) {
+        if (info.purchasePrice() <= 0) {
             return text("value.free");
         }
-        return entry.purchaseCurrencyId().isBlank() ? String.valueOf(entry.purchasePrice()) : entry.purchaseCurrencyId() + " x" + entry.purchasePrice();
+        return info.purchaseCurrencyId().isBlank() ? String.valueOf(info.purchasePrice()) : info.purchaseCurrencyId() + " x" + info.purchasePrice();
     }
 
-    private String listPurchaseText(ShippingTerminalMenu.CargoEntry entry) {
-        if (entry.purchasePrice() <= 0) {
+    private String listPurchaseText(CargoDisplayInfo info) {
+        if (info.purchasePrice() <= 0) {
             return text("value.free");
         }
-        String currencyName = currencyDisplayName(entry.purchaseCurrencyId());
-        return currencyName.isBlank() ? String.valueOf(entry.purchasePrice()) : currencyName + " x" + entry.purchasePrice();
+        String currencyName = CargoDisplayInfo.currencyName(info.purchaseCurrencyId());
+        return currencyName.isBlank() ? String.valueOf(info.purchasePrice()) : currencyName + " x" + info.purchasePrice();
     }
 
-    private String statusText(ShippingTerminalMenu.CargoEntry entry) {
-        return "invalid".equalsIgnoreCase(entry.status()) ? text("status.invalid") : text("status.active");
-    }
-
-    private int expectedLicenseExperience(ShippingTerminalMenu.CargoEntry entry) {
-        if (entry == null || "invalid".equalsIgnoreCase(entry.status())) {
-            return 0;
-        }
-        return CargoIntegrityReward.apply(entry.licenseExperience(), entry.integrityRatio());
-    }
-
-    private String currencyDisplayName(String itemId) {
-        ResourceLocation id = ResourceLocation.tryParse(itemId == null ? "" : itemId);
-        if (id == null) {
-            return itemId == null ? "" : itemId;
-        }
-        Item item = BuiltInRegistries.ITEM.get(id);
-        return item == null || item == Items.AIR ? itemId : item.getDescription().getString();
+    private String statusText(CargoDisplayInfo info) {
+        return "invalid".equalsIgnoreCase(info.status()) ? text("status.invalid") : text("status.active");
     }
 
     private void clampScroll() {

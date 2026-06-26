@@ -18,16 +18,15 @@ public final class ShippingTerminalCargoDeleteHelper {
     private ShippingTerminalCargoDeleteHelper() {
     }
 
-    public static boolean tryDelete(ServerPlayer player, long cargoBoxId) {
+    public static DeleteResult tryDelete(ServerPlayer player, long cargoBoxId) {
         if (player == null || cargoBoxId <= 0L) {
-            return false;
+            return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
         }
         ServerLevel level = player.serverLevel();
         CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
         CargoRuntimeSavedData.Entry runtimeEntry = runtimeData.findByShipId(player.getUUID(), cargoBoxId);
         if (runtimeEntry == null) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
-            return false;
+            return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
         }
         boolean invalid = runtimeEntry.isInvalid();
 
@@ -36,26 +35,33 @@ public final class ShippingTerminalCargoDeleteHelper {
         int refund = invalid || cargoBox == null ? 0 : Math.max(0, cargoBox.purchasePrice() / 2);
         String refundItemId = cargoBox == null ? "" : safe(cargoBox.purchaseCurrencyId());
         if (refund > 0 && resolveItem(refundItemId) == null) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_refund_item", refundItemId));
-            return false;
+            return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_refund_item", refundItemId));
         }
 
         if (!CargoRemovalHelper.remove(level, cargoBoxId)) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.failed"));
-            return false;
+            return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.failed"));
         }
 
         clearSpawnerIfMatched(level, runtimeEntry);
         runtimeData.clearByShipId(player.getUUID(), cargoBoxId);
         if (refund > 0) {
             giveItems(player, resolveItem(refundItemId), refund);
-            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.refunded", payoutItemName(refundItemId), refund));
+            return DeleteResult.success(Component.translatable("message.cargoverse.shipping_terminal.delete.refunded", payoutItemName(refundItemId), refund));
         } else if (invalid) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_deleted"));
+            return DeleteResult.success(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_deleted"));
         } else {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.shipping_terminal.delete.deleted"));
+            return DeleteResult.success(Component.translatable("message.cargoverse.shipping_terminal.delete.deleted"));
         }
-        return true;
+    }
+
+    public record DeleteResult(boolean success, Component message) {
+        public static DeleteResult success(Component message) {
+            return new DeleteResult(true, message == null ? Component.empty() : message);
+        }
+
+        public static DeleteResult failure(Component message) {
+            return new DeleteResult(false, message == null ? Component.empty() : message);
+        }
     }
 
     private static void clearSpawnerIfMatched(ServerLevel level, CargoRuntimeSavedData.Entry runtimeEntry) {

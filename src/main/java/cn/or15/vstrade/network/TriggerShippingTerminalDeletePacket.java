@@ -8,6 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record TriggerShippingTerminalDeletePacket(long cargoBoxId) implements CustomPacketPayload {
@@ -32,7 +33,12 @@ public record TriggerShippingTerminalDeletePacket(long cargoBoxId) implements Cu
     public static void handle(TriggerShippingTerminalDeletePacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                ShippingTerminalCargoDeleteHelper.tryDelete(player, packet.cargoBoxId());
+                ShippingTerminalCargoDeleteHelper.DeleteResult result = ShippingTerminalCargoDeleteHelper.tryDelete(player, packet.cargoBoxId());
+                PacketDistributor.sendToPlayer(player, new TerminalFeedbackPacket(
+                    TerminalFeedbackPacket.SHIPPING_TERMINAL,
+                    result.success(),
+                    result.message().getString()
+                ));
             }
         });
     }

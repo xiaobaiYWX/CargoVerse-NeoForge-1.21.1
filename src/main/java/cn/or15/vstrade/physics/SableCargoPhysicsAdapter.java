@@ -2,7 +2,11 @@ package cn.or15.vstrade.physics;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -148,6 +152,33 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             VsKubeBridgeMod.LOGGER.debug("Unable to read Sable cargo box state {}", entry.physicsId(), throwable);
             return Optional.empty();
         }
+    }
+
+    @Override
+    public boolean hasPhysicsStructureInArea(ServerLevel level, BlockPos origin, Vec3i size) {
+        if (level == null || origin == null || size == null || size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
+            return false;
+        }
+
+        try {
+            double epsilon = 0.0001D;
+            BoundingBox3d queryBounds = new BoundingBox3d(
+                origin.getX() + epsilon,
+                origin.getY() + epsilon,
+                origin.getZ() + epsilon,
+                origin.getX() + size.getX() - epsilon,
+                origin.getY() + size.getY() - epsilon,
+                origin.getZ() + size.getZ() - epsilon
+            );
+            for (SubLevel subLevel : SubLevelContainer.getContainer(level).queryIntersecting(queryBounds)) {
+                if (subLevel != null && !subLevel.isRemoved()) {
+                    return true;
+                }
+            }
+        } catch (Throwable throwable) {
+            VsKubeBridgeMod.LOGGER.warn("Unable to check Sable physics occupancy before cargo spawn at {}", origin, throwable);
+        }
+        return false;
     }
 
     private Optional<Object> findSubLevel(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {

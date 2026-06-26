@@ -3,6 +3,7 @@ package cn.or15.vstrade.client.screen;
 import cn.or15.vstrade.blockentity.AbstractShipSensorBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.client.preview.ShipSensorRangePreview;
@@ -17,6 +18,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -117,6 +119,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private List<PreviewEntry> previewEntries = List.of();
     private int selectedIndex = -1;
     private int scrollOffset = 0;
+    private String feedbackMessage = "";
+    private boolean feedbackSuccess = true;
 
     private final List<String> editCargoDefinitionIds = new ArrayList<>();
     private List<TaskListEntry> taskPoolEntries = List.of();
@@ -349,9 +353,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void addTasks() {
         List<String> incoming = CargoDefinitionSelection.parseCargoDefinitionIds(value(this.addTaskBox));
         if (incoming.isEmpty()) {
-            if (this.minecraft != null && this.minecraft.player != null) {
-                this.minecraft.player.sendSystemMessage(tr("message.no_cargo_definition"));
-            }
+            setFeedback(text("message.no_cargo_definition"), false);
             return;
         }
 
@@ -368,8 +370,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         if (changed) {
             rebuildTaskPoolEntries();
-        } else if (this.minecraft != null && this.minecraft.player != null) {
-            this.minecraft.player.sendSystemMessage(tr("message.already_in_pool"));
+        } else {
+            setFeedback(text("message.already_in_pool"), false);
         }
         this.addTaskBox.setValue("");
     }
@@ -399,11 +401,16 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         if (!selected.isAvailable()) {
             return;
         }
+        setFeedback(text("feedback.processing"), true);
         PacketDistributor.sendToServer(new TriggerShipIdentifierBuybackPacket(
             this.menu.getBlockPos(),
             selected.shipId()
         ));
-        this.onClose();
+    }
+
+    public void setFeedback(String message, boolean success) {
+        this.feedbackMessage = message == null ? "" : message.trim();
+        this.feedbackSuccess = success;
     }
 
     private void applySettings() {
@@ -638,19 +645,19 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             return;
         }
 
-        String weight = CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass());
+        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
         List<InfoLine> lines = List.of(
-            new InfoLine(text("info.id", definition.id()), 0x5B421F),
-            new InfoLine(text("info.name", definition.displayName()), 0x8A5A12),
+            new InfoLine(text("info.id", info.cargoDefinitionId()), 0x5B421F),
+            new InfoLine(text("info.name", info.title()), 0x8A5A12),
             new InfoLine(text("info.template", definition.template()), 0x4A6173),
-            new InfoLine(text("info.type", safe(definition.cargoType()).isBlank() ? "-" : definition.cargoType()), 0x356B82),
-            new InfoLine(text("info.level", definition.cargoLevel()), 0x356B82),
-            new InfoLine(text("info.weight", weight), 0x356B82),
-            new InfoLine(text("info.base_buy_price", definition.baseBuyPrice()), 0x8A6812),
-            new InfoLine(text("info.base_sell_price", definition.baseSellPrice()), 0x8A6812),
-            new InfoLine(text("info.currency", safe(definition.currencyId()).isBlank() ? "-" : definition.currencyId()), 0x27734A),
-            new InfoLine(text("info.max_owned", definition.maxOwned()), 0x356B82),
-            new InfoLine(text("info.affixes", definition.affixes().size()), 0x72458F)
+            new InfoLine(text("info.type", safe(info.cargoType()).isBlank() ? "-" : info.cargoType()), 0x356B82),
+            new InfoLine(text("info.level", info.cargoLevel()), 0x356B82),
+            new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
+            new InfoLine(text("info.base_buy_price", info.baseBuyPrice()), 0x8A6812),
+            new InfoLine(text("info.base_sell_price", info.baseSellPrice()), 0x8A6812),
+            new InfoLine(text("info.currency", info.definitionCurrencyText()), 0x27734A),
+            new InfoLine(text("info.max_owned", info.maxOwned()), 0x356B82),
+            new InfoLine(text("info.affixes", info.affixIds().size()), 0x72458F)
         );
         for (InfoLine line : lines) {
             graphics.drawString(this.font, trim(line.text(), INFO_W - 12), INFO_X + 6, y, line.color(), false);
@@ -686,6 +693,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         PreviewEntry selected = selectedPreviewEntry();
         if (selected == null) {
             graphics.drawString(this.font, text("label.no_cargo_selected"), USE_MODEL_X + 12, USE_MODEL_Y + 132, 0xD0D0D0, false);
+            drawTerminalFeedback(graphics);
             return;
         }
 
@@ -695,6 +703,26 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         for (String line : splitBuybackSubtitle(selected.subtitle())) {
             graphics.drawString(this.font, trim(line, USE_MODEL_W - 24), USE_MODEL_X + 12, y, 0xD8B85C, false);
             y += 12;
+        }
+        drawTerminalFeedback(graphics);
+    }
+
+    private void drawTerminalFeedback(GuiGraphics graphics) {
+        if (this.feedbackMessage.isBlank()) {
+            return;
+        }
+        int x = USE_MODEL_X + 12;
+        int y = USE_MODEL_Y + 222;
+        int width = USE_MODEL_W - 24;
+        int color = this.feedbackSuccess ? 0x8ED081 : 0xFF8A8A;
+        int lineCount = 0;
+        for (FormattedCharSequence line : this.font.split(Component.literal(this.feedbackMessage), width)) {
+            graphics.drawString(this.font, line, x, y, color, false);
+            y += 12;
+            lineCount++;
+            if (lineCount >= 4) {
+                break;
+            }
         }
     }
 
@@ -708,9 +736,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         }
 
         List<InfoLine> lines = new ArrayList<>();
-        lines.add(new InfoLine(text("info.name", selected.title()), 0xFFDFAF));
-        lines.add(new InfoLine(text("info.level", selected.cargoLevel()), 0x9ED9E8));
-        lines.add(new InfoLine(text("info.weight", CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass())), 0x9ED9E8));
+        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
+        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
+        lines.add(new InfoLine(text("info.name", selected.title().isBlank() ? info.title() : selected.title()), 0xFFDFAF));
+        lines.add(new InfoLine(text("info.level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
+        lines.add(new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
         lines.add(new InfoLine(text("info.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
         List<String> subtitleLines = splitBuybackSubtitle(selected.subtitle());
         for (int i = 0; i < subtitleLines.size(); i++) {

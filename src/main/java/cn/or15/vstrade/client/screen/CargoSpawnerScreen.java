@@ -1,9 +1,9 @@
 package cn.or15.vstrade.client.screen;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.vstrade.cargo.CargoAffixDefinition;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -117,6 +118,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private List<TaskListEntry> displayedTasks = List.of();
     private int selectedIndex = -1;
     private int scrollOffset = 0;
+    private String feedbackMessage = "";
+    private boolean feedbackSuccess = true;
 
     private final List<String> editCargoDefinitionIds = new ArrayList<>();
     private final Map<String, Integer> editWeights = new LinkedHashMap<>();
@@ -331,17 +334,21 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (isLocked(this.displayedTasks.get(this.selectedIndex))) {
             return;
         }
+        setFeedback(text("feedback.processing"), true);
         PacketDistributor.sendToServer(
             new TriggerCargoSpawnerPurchasePacket(this.menu.getBlockPos(), this.displayedTasks.get(this.selectedIndex).cargoDefinitionId())
         );
     }
 
+    public void setFeedback(String message, boolean success) {
+        this.feedbackMessage = message == null ? "" : message.trim();
+        this.feedbackSuccess = success;
+    }
+
     private void addTasks() {
         List<String> incoming = CargoDefinitionSelection.parseCargoDefinitionIds(value(this.addTaskBox));
         if (incoming.isEmpty()) {
-            if (this.minecraft != null && this.minecraft.player != null) {
-                this.minecraft.player.sendSystemMessage(tr("message.no_cargo_definition"));
-            }
+            setFeedback(text("message.no_cargo_definition"), false);
             return;
         }
 
@@ -356,8 +363,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
         if (changed) {
             rebuildTaskPoolEntries();
-        } else if (this.minecraft != null && this.minecraft.player != null) {
-            this.minecraft.player.sendSystemMessage(tr("message.already_in_pool"));
+        } else {
+            setFeedback(text("message.already_in_pool"), false);
         }
         this.addTaskBox.setValue("");
     }
@@ -607,19 +614,19 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             return;
         }
 
-        String weight = CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass());
+        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
         List<InfoLine> lines = List.of(
-            new InfoLine(text("info.id", definition.id()), 0x5B421F),
-            new InfoLine(text("info.name", definition.displayName()), 0x8A5A12),
+            new InfoLine(text("info.id", info.cargoDefinitionId()), 0x5B421F),
+            new InfoLine(text("info.name", info.title()), 0x8A5A12),
             new InfoLine(text("info.template", definition.template()), 0x4A6173),
-            new InfoLine(text("info.type", safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()), 0x356B82),
-            new InfoLine(text("info.level", definition.cargoLevel()), 0x356B82),
-            new InfoLine(text("info.weight", weight), 0x356B82),
-            new InfoLine(text("info.base_buy_price", definition.baseBuyPrice()), 0x8A6812),
-            new InfoLine(text("info.base_sell_price", definition.baseSellPrice()), 0x8A6812),
-            new InfoLine(text("info.currency", safeString(definition.currencyId()).isBlank() ? "-" : definition.currencyId()), 0x27734A),
-            new InfoLine(text("info.max_owned", definition.maxOwned()), 0x356B82),
-            new InfoLine(text("info.affixes", definition.affixes().size()), 0x72458F)
+            new InfoLine(text("info.type", safeString(info.cargoType()).isBlank() ? "-" : info.cargoType()), 0x356B82),
+            new InfoLine(text("info.level", info.cargoLevel()), 0x356B82),
+            new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
+            new InfoLine(text("info.base_buy_price", info.baseBuyPrice()), 0x8A6812),
+            new InfoLine(text("info.base_sell_price", info.baseSellPrice()), 0x8A6812),
+            new InfoLine(text("info.currency", info.definitionCurrencyText()), 0x27734A),
+            new InfoLine(text("info.max_owned", info.maxOwned()), 0x356B82),
+            new InfoLine(text("info.affixes", info.affixIds().size()), 0x72458F)
         );
         for (InfoLine line : lines) {
             graphics.drawString(this.font, trim(line.text(), INFO_W - 12), INFO_X + 6, y, line.color(), false);
@@ -675,6 +682,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         TaskListEntry selected = selectedDisplayedTask();
         if (selected == null) {
             graphics.drawString(this.font, text("label.no_cargo_selected"), USE_MODEL_X + 12, USE_MODEL_Y + 132, 0xD0D0D0, false);
+            drawTerminalFeedback(graphics);
             return;
         }
 
@@ -684,6 +692,26 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         for (String line : splitSubtitle(selected.subtitle())) {
             graphics.drawString(this.font, trim(line, USE_MODEL_W - 24), USE_MODEL_X + 12, y, 0xD8B85C, false);
             y += 12;
+        }
+        drawTerminalFeedback(graphics);
+    }
+
+    private void drawTerminalFeedback(GuiGraphics graphics) {
+        if (this.feedbackMessage.isBlank()) {
+            return;
+        }
+        int x = USE_MODEL_X + 12;
+        int y = USE_MODEL_Y + 222;
+        int width = USE_MODEL_W - 24;
+        int color = this.feedbackSuccess ? 0x8ED081 : 0xFF8A8A;
+        int lineCount = 0;
+        for (FormattedCharSequence line : this.font.split(Component.literal(this.feedbackMessage), width)) {
+            graphics.drawString(this.font, line, x, y, color, false);
+            y += 12;
+            lineCount++;
+            if (lineCount >= 4) {
+                break;
+            }
         }
     }
 
@@ -697,16 +725,16 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
 
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        String weight = CargoMassFormatter.format(this.menu.getStructurePreview(selected.cargoDefinitionId()).mass());
+        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
         List<InfoLine> lines = new ArrayList<>();
-        lines.add(new InfoLine(text("detail.name", definition == null ? selected.title() : definition.displayName()), 0xFFDFAF));
-        lines.add(new InfoLine(text("detail.cargo_type", definition == null || safeString(definition.cargoType()).isBlank() ? "-" : definition.cargoType()), 0x9ED9E8));
-        lines.add(new InfoLine(text("detail.cargo_level", definition == null ? "-" : definition.cargoLevel()), 0x9ED9E8));
-        lines.add(new InfoLine(text("detail.weight", weight), 0x9ED9E8));
-        lines.add(new InfoLine(text("detail.max_owned", definition == null ? "-" : definition.maxOwned()), 0xC7D7E5));
-        lines.add(new InfoLine(text("detail.max_integrity", definition == null ? "-" : definition.maxIntegrity()), 0x8ED081));
+        lines.add(new InfoLine(text("detail.name", info.title().isBlank() ? selected.title() : info.title()), 0xFFDFAF));
+        lines.add(new InfoLine(text("detail.cargo_type", safeString(info.cargoType()).isBlank() ? "-" : info.cargoType()), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.cargo_level", info.cargoLevel()), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.max_owned", info.maxOwned()), 0xC7D7E5));
+        lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
         List<String> affixLines = new ArrayList<>();
-        appendWrappedLines(affixLines, text("detail.affixes", affixDisplayText(definition)), USE_DETAIL_W - 12);
+        appendWrappedLines(affixLines, text("detail.affixes", info.affixDisplayText(text("detail.none"), text("detail.affix_separator"))), USE_DETAIL_W - 12);
         affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.subtitle())), 0xFFD166));
@@ -903,18 +931,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         start += marker.length();
         int end = value.indexOf("完整度", start);
         return value.substring(start, end < 0 ? value.length() : end).trim();
-    }
-
-    private String affixDisplayText(CargoDefinition definition) {
-        if (definition == null || definition.affixes().isEmpty()) {
-            return text("detail.none");
-        }
-        List<String> names = new ArrayList<>();
-        for (String affixId : definition.affixes()) {
-            CargoAffixDefinition affix = definition.inlineAffix(affixId);
-            names.add(affix == null ? affixId : Component.translatable(affix.name()).getString());
-        }
-        return String.join(text("detail.affix_separator"), names);
     }
 
     private CargoDefinition cargoDefinitionFor(String cargoDefinitionId) {

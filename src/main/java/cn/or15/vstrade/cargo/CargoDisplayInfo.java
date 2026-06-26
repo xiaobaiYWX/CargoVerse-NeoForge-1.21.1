@@ -1,0 +1,352 @@
+package cn.or15.vstrade.cargo;
+
+import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
+import cn.or15.vstrade.menu.ShippingTerminalMenu;
+import cn.or15.vstrade.trade.CargoIntegrityReward;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public record CargoDisplayInfo(
+    long cargoBoxId,
+    String cargoDefinitionId,
+    String title,
+    String cargoType,
+    String cargoLevel,
+    List<String> affixIds,
+    List<String> affixNameKeys,
+    int baseBuyPrice,
+    int baseSellPrice,
+    int licenseExperience,
+    String currencyId,
+    int maxOwned,
+    double integrity,
+    double maxIntegrity,
+    double integrityRatio,
+    String status,
+    String invalidReason,
+    String purchaseCurrencyId,
+    int purchasePrice,
+    double mass,
+    long spawnGameTime,
+    String ownerId
+) {
+    public static CargoDisplayInfo fromDefinition(CargoDefinition definition, CargoStructurePreviewSnapshot preview) {
+        CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
+        if (definition == null) {
+            return empty();
+        }
+        return new CargoDisplayInfo(
+            -1L,
+            definition.id().toString(),
+            safe(definition.displayName()).isBlank() ? definition.id().toString() : safe(definition.displayName()),
+            safe(definition.cargoType()),
+            CargoLevel.normalize(definition.cargoLevel()),
+            List.copyOf(definition.affixes()),
+            affixNameKeys(definition, definition.affixes()),
+            definition.baseBuyPrice(),
+            definition.baseSellPrice(),
+            definition.licenseExperience(),
+            safe(definition.currencyId()),
+            definition.maxOwned(),
+            definition.maxIntegrity(),
+            definition.maxIntegrity(),
+            1.0D,
+            "active",
+            "",
+            "",
+            0,
+            safePreview.mass(),
+            0L,
+            ""
+        );
+    }
+
+    public static CargoDisplayInfo fromInstance(ServerLevel level,
+                                                long cargoBoxId,
+                                                CargoBoxSavedData.CargoBoxEntry boxEntry,
+                                                CargoRuntimeSavedData.Entry runtimeEntry) {
+        String definitionId = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId(), boxEntry == null ? "" : boxEntry.presetId());
+        CargoDefinition definition = definitionId.isBlank() ? null : CargoDefinitionReloadListener.INSTANCE.get(definitionId);
+        CargoStructurePreviewSnapshot preview = level == null || definition == null ? CargoStructurePreviewSnapshot.EMPTY : CargoStructurePreviewSnapshot.read(level, definition);
+        return fromInstance(cargoBoxId, boxEntry, runtimeEntry, definition, preview);
+    }
+
+    public static CargoDisplayInfo fromInstance(long cargoBoxId,
+                                                CargoBoxSavedData.CargoBoxEntry boxEntry,
+                                                CargoRuntimeSavedData.Entry runtimeEntry,
+                                                CargoDefinition definition,
+                                                CargoStructurePreviewSnapshot preview) {
+        CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
+        String definitionId = firstNonBlank(
+            runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId(),
+            boxEntry == null ? "" : boxEntry.presetId(),
+            definition == null ? "" : definition.id().toString()
+        );
+        String title = resolveTitle(definition, boxEntry, runtimeEntry, definitionId);
+        String cargoType = firstNonBlank(definition == null ? "" : definition.cargoType(), boxEntry == null ? "" : boxEntry.cargoType());
+        String cargoLevel = CargoLevel.normalize(firstNonBlank(
+            runtimeEntry == null ? "" : runtimeEntry.cargoLevel(),
+            boxEntry == null ? "" : boxEntry.cargoLevel(),
+            definition == null ? "" : definition.cargoLevel()
+        ));
+        String affixRaw = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.affixIdsRaw(), boxEntry == null ? "" : boxEntry.affixIdsRaw());
+        List<String> affixIds = CargoAffixHelper.parseAffixIds(affixRaw);
+        double fallbackMaxIntegrity = definition == null ? 100.0D : definition.maxIntegrity();
+        double maxIntegrity = runtimeEntry == null ? fallbackMaxIntegrity : runtimeEntry.maxIntegrity();
+        double integrity = runtimeEntry == null ? maxIntegrity : runtimeEntry.integrity();
+        double ratio = maxIntegrity <= 0.0D ? 0.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
+        String status = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.status(), boxEntry == null ? "" : boxEntry.status(), "active");
+        String invalidReason = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.invalidReason(), boxEntry == null ? "" : boxEntry.invalidReason());
+        return new CargoDisplayInfo(
+            cargoBoxId,
+            definitionId,
+            title,
+            cargoType,
+            cargoLevel,
+            affixIds,
+            affixNameKeys(definition, affixIds),
+            definition == null ? 0 : definition.baseBuyPrice(),
+            definition == null ? 0 : definition.baseSellPrice(),
+            definition == null ? 0 : definition.licenseExperience(),
+            definition == null ? "" : safe(definition.currencyId()),
+            definition == null ? 1 : definition.maxOwned(),
+            integrity,
+            maxIntegrity,
+            ratio,
+            status,
+            invalidReason,
+            boxEntry == null ? "" : safe(boxEntry.purchaseCurrencyId()),
+            boxEntry == null ? 0 : Math.max(0, boxEntry.purchasePrice()),
+            safePreview.mass(),
+            runtimeEntry == null ? (boxEntry == null ? 0L : boxEntry.createdGameTime()) : runtimeEntry.spawnGameTime(),
+            firstNonBlank(boxEntry == null ? "" : boxEntry.ownerId(), runtimeEntry == null ? "" : String.valueOf(runtimeEntry.ownerId()))
+        );
+    }
+
+    public static CargoDisplayInfo empty() {
+        return new CargoDisplayInfo(-1L, "", "", "", CargoLevel.DEFAULT, List.of(), List.of(), 0, 0, 0, "", 1, 100.0D, 100.0D, 1.0D, "active", "", "", 0, 0.0D, 0L, "");
+    }
+
+    public static CargoDisplayInfo fromShippingEntry(ShippingTerminalMenu.CargoEntry entry, CargoStructurePreviewSnapshot preview) {
+        CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
+        if (entry == null) {
+            return empty();
+        }
+        return new CargoDisplayInfo(
+            entry.cargoBoxId(),
+            safe(entry.cargoDefinitionId()),
+            safe(entry.title()).isBlank() ? safe(entry.cargoDefinitionId()) : safe(entry.title()),
+            safe(entry.cargoType()),
+            CargoLevel.normalize(entry.cargoLevel()),
+            List.of(),
+            List.of(),
+            0,
+            0,
+            entry.licenseExperience(),
+            "",
+            1,
+            entry.integrity(),
+            entry.maxIntegrity(),
+            Math.max(0.0D, Math.min(1.0D, entry.integrityRatio())),
+            safe(entry.status()).isBlank() ? "active" : safe(entry.status()),
+            "",
+            safe(entry.purchaseCurrencyId()),
+            Math.max(0, entry.purchasePrice()),
+            safePreview.mass(),
+            entry.spawnGameTime(),
+            ""
+        );
+    }
+
+    public String purchasePriceText() {
+        if (this.purchaseCurrencyId.isBlank() && this.purchasePrice <= 0) {
+            return "-";
+        }
+        return priceText(this.purchaseCurrencyId, this.purchasePrice);
+    }
+
+    public String definitionCurrencyText() {
+        if (this.currencyId.isBlank()) {
+            return "-";
+        }
+        String name = currencyName(this.currencyId);
+        return name.equals(this.currencyId) ? this.currencyId : name + " (" + this.currencyId + ")";
+    }
+
+    public String integrityText() {
+        return String.format(java.util.Locale.ROOT, "%.0f%% (%.0f / %.0f)", this.integrityRatio * 100.0D, this.integrity, this.maxIntegrity);
+    }
+
+    public String remainingTimeText(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
+        long deadline = timeLimitDeadline(definition, boxEntry, runtimeEntry);
+        if (deadline <= 0L || level == null) {
+            return "∞";
+        }
+        long remainingTicks = Math.max(0L, deadline - level.getGameTime());
+        long totalSeconds = remainingTicks / 20L;
+        long minutes = totalSeconds / 60L;
+        long seconds = totalSeconds % 60L;
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);
+    }
+
+    public String statusArg() {
+        if (!"invalid".equalsIgnoreCase(this.status)) {
+            return CargoInfoTextArg.key("item.cargoverse.cargo_info.status.active");
+        }
+        String reasonKey = invalidReasonKey(this.invalidReason);
+        if (reasonKey != null) {
+            return CargoInfoTextArg.key(reasonKey);
+        }
+        return this.invalidReason.isBlank()
+            ? CargoInfoTextArg.key("item.cargoverse.cargo_info.status.invalid")
+            : this.invalidReason;
+    }
+
+    public int expectedLicenseExperience() {
+        if ("invalid".equalsIgnoreCase(this.status)) {
+            return 0;
+        }
+        return CargoIntegrityReward.apply(this.licenseExperience, this.integrityRatio);
+    }
+
+    public String affixDisplayText(String noneText, String separator) {
+        if (this.affixNameKeys.isEmpty()) {
+            return noneText;
+        }
+        List<String> names = new ArrayList<>();
+        for (String key : this.affixNameKeys) {
+            names.add(key.startsWith("affix.") ? net.minecraft.network.chat.Component.translatable(key).getString() : key);
+        }
+        return String.join(separator, names);
+    }
+
+    public static String priceText(String itemId, int count) {
+        if (safe(itemId).isBlank() || count <= 0) {
+            return CargoInfoTextArg.key("item.cargoverse.cargo_info.price.free");
+        }
+        return currencyName(itemId) + " x" + count;
+    }
+
+    public static String currencyName(String currencyId) {
+        ResourceLocation id = ResourceLocation.tryParse(safe(currencyId));
+        if (id == null) {
+            return safe(currencyId).isBlank() ? "-" : safe(currencyId);
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        if (item == null || item == Items.AIR) {
+            return currencyId;
+        }
+        return item.getDescription().getString();
+    }
+
+    public static String invalidReasonKey(String invalidReason) {
+        return switch (invalidReason == null ? "" : invalidReason) {
+            case "time_limit" -> "item.cargoverse.cargo_info.invalid_reason.time_limit";
+            case "water_damage" -> "item.cargoverse.cargo_info.invalid_reason.water_damage";
+            case "rain_damage" -> "item.cargoverse.cargo_info.invalid_reason.rain_damage";
+            case "cold_damage" -> "item.cargoverse.cargo_info.invalid_reason.cold_damage";
+            case "tipped_damage" -> "item.cargoverse.cargo_info.invalid_reason.tipped_damage";
+            case "impact_damage" -> "item.cargoverse.cargo_info.invalid_reason.impact_damage";
+            default -> null;
+        };
+    }
+
+    private static List<String> affixNameKeys(CargoDefinition definition, List<String> affixIds) {
+        if (affixIds == null || affixIds.isEmpty()) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (String affixId : affixIds) {
+            CargoAffixDefinition affix = definition == null ? null : definition.inlineAffix(affixId);
+            out.add(affixNameKey(affix, affixId));
+        }
+        return out;
+    }
+
+    private static String affixNameKey(CargoAffixDefinition affix, String affixId) {
+        if (affix == null || affix.type() == null) {
+            return safe(affixId);
+        }
+        return switch (affix.type()) {
+            case "time_limit" -> "affix.cargoverse.time_limit.name";
+            case "moisture_proof" -> "affix.cargoverse.moisture_proof.name";
+            case "cold_proof" -> "affix.cargoverse.cold_proof.name";
+            case "keep_upright" -> "affix.cargoverse.keep_upright.name";
+            case "fragile" -> "affix.cargoverse.fragile.name";
+            default -> safe(affixId);
+        };
+    }
+
+    private static String resolveTitle(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry, String fallback) {
+        return firstNonBlank(
+            definition == null ? "" : definition.displayName(),
+            runtimeEntry == null ? "" : runtimeEntry.spawnedCargoName(),
+            boxEntry == null ? "" : boxEntry.customName(),
+            fallback
+        );
+    }
+
+    private static long timeLimitDeadline(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
+        CargoAffixDefinition timeLimit = timeLimitAffix(definition, boxEntry, runtimeEntry);
+        if (timeLimit == null || runtimeEntry == null) {
+            return 0L;
+        }
+
+        CompoundTag state = runtimeEntry.affixState().getCompound("cargoverse:time_limit");
+        if (state.contains("deadlineGameTime", Tag.TAG_LONG)) {
+            return state.getLong("deadlineGameTime");
+        }
+        int limitTicks = Math.max(20, timeLimit.paramAsInt("time_limit_ticks", 24000));
+        return runtimeEntry.spawnGameTime() + limitTicks;
+    }
+
+    private static CargoAffixDefinition timeLimitAffix(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
+        if (definition == null) {
+            return null;
+        }
+        String raw = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.affixIdsRaw(), boxEntry == null ? "" : boxEntry.affixIdsRaw());
+        for (String affixId : CargoAffixHelper.parseAffixIds(raw)) {
+            CargoAffixDefinition affix = definition.inlineAffix(affixId);
+            if (affix != null && "time_limit".equals(affix.type())) {
+                return affix;
+            }
+        }
+        return null;
+    }
+
+    private static String firstNonBlank(String... values) {
+        if (values == null) {
+            return "";
+        }
+        for (String value : values) {
+            String safe = safe(value);
+            if (!safe.isBlank()) {
+                return safe;
+            }
+        }
+        return "";
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    public static final class CargoInfoTextArg {
+        private static final String PREFIX = "@@";
+
+        private CargoInfoTextArg() {
+        }
+
+        public static String key(String key) {
+            return PREFIX + key;
+        }
+    }
+}

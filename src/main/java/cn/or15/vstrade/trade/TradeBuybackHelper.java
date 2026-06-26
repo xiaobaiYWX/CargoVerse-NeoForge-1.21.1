@@ -64,9 +64,9 @@ public final class TradeBuybackHelper {
         return out;
     }
 
-    public static boolean tryBuyback(ServerPlayer player, ShipIdentifierBlockEntity sensor, long selectedShipId) {
+    public static BuybackResult tryBuyback(ServerPlayer player, ShipIdentifierBlockEntity sensor, long selectedShipId) {
         if (player == null || sensor == null || selectedShipId <= 0L || !(player.level() instanceof ServerLevel level)) {
-            return false;
+            return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
         }
 
         UUID ownerId = player.getUUID();
@@ -77,27 +77,23 @@ public final class TradeBuybackHelper {
 
         CandidateMatch match = findSelectedCandidate(sensor, ownerId, runtimeData, ConfiguredCargoFilters.parse(sensor.getCargoDefinitionIdsRaw()), selectedShipId);
         if (match == null) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
-            return false;
+            return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
         }
 
         if (match.runtimeEntry().isInvalid()) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.buyback.invalid_cargo", safe(match.runtimeEntry().invalidReason())));
-            return false;
+            return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.invalid_cargo", safe(match.runtimeEntry().invalidReason())));
         }
 
         int payout = computePayout(level, sensor, match.definition(), match.runtimeEntry());
         String payoutItemId = resolvedPayoutItemId(match.definition());
         if (payout > 0 && payoutItemId.isBlank()) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.buyback.missing_currency"));
-            return false;
+            return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.missing_currency"));
         }
 
         if (payout > 0) {
             Item payoutItem = resolveItem(payoutItemId);
             if (payoutItem == null) {
-                player.sendSystemMessage(Component.translatable("message.cargoverse.buyback.invalid_currency", payoutItemId));
-                return false;
+                return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.invalid_currency", payoutItemId));
             }
             giveItems(player, payoutItem, payout);
         }
@@ -117,11 +113,20 @@ public final class TradeBuybackHelper {
             ? safe(match.runtimeEntry().cargoDefinitionId())
             : safe(match.runtimeEntry().spawnedCargoName());
         if (payout > 0) {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.buyback.sold_with_payout", cargoName, payoutItemName(payoutItemId), payout));
+            return BuybackResult.success(Component.translatable("message.cargoverse.buyback.sold_with_payout", cargoName, payoutItemName(payoutItemId), payout));
         } else {
-            player.sendSystemMessage(Component.translatable("message.cargoverse.buyback.sold", cargoName));
+            return BuybackResult.success(Component.translatable("message.cargoverse.buyback.sold", cargoName));
         }
-        return true;
+    }
+
+    public record BuybackResult(boolean success, Component message) {
+        public static BuybackResult success(Component message) {
+            return new BuybackResult(true, message == null ? Component.empty() : message);
+        }
+
+        public static BuybackResult failure(Component message) {
+            return new BuybackResult(false, message == null ? Component.empty() : message);
+        }
     }
 
     private static CandidateMatch findSelectedCandidate(ShipIdentifierBlockEntity sensor,

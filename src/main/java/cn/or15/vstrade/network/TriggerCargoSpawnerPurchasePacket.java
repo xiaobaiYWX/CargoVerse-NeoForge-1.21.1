@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
@@ -55,12 +56,21 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
                 level.getDayTime() / 24000L
             );
             if (!displayedCargoDefinitionIds.contains(packet.cargoDefinitionId())) {
-                player.sendSystemMessage(Component.translatable("message.cargoverse.purchase.not_in_list"));
+                sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.not_in_list"));
                 return;
             }
 
-            CargoPurchaseHelper.purchase(player, spawner, packet.cargoDefinitionId());
+            CargoPurchaseHelper.PurchaseResult result = CargoPurchaseHelper.purchase(player, spawner, packet.cargoDefinitionId());
+            sendFeedback(player, result.success(), result.message());
         });
+    }
+
+    private static void sendFeedback(ServerPlayer player, boolean success, Component message) {
+        PacketDistributor.sendToPlayer(player, new TerminalFeedbackPacket(
+            TerminalFeedbackPacket.BUY_TERMINAL,
+            success,
+            message == null ? "" : message.getString()
+        ));
     }
 }
 
