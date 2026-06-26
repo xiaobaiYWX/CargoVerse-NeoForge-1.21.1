@@ -4,9 +4,12 @@ import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.compat.FtbQuestCompat;
+import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
+import cn.or15.vstrade.menu.CargoPricePreview;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.cargo.CargoRemovalHelper;
 import net.minecraft.core.BlockPos;
@@ -58,7 +61,7 @@ public final class TradeBuybackHelper {
                 definition.id().toString(),
                 runtimeEntry == null ? definition.cargoLevel() : runtimeEntry.cargoLevel(),
                 previewTitle(definition, runtimeEntry),
-                buildPreviewSubtitle(level, sensor, definition, runtimeEntry)
+                buildPricePreview(level, sensor, definition, runtimeEntry)
             ));
         }
         return out;
@@ -109,9 +112,13 @@ public final class TradeBuybackHelper {
         CargoShippingLicenseSavedData.get(level).addExperience(ownerId, licenseExperience);
         FtbQuestCompat.recordSale(player, match.runtimeEntry().cargoDefinitionId());
 
-        String cargoName = safe(match.runtimeEntry().spawnedCargoName()).isBlank()
-            ? safe(match.runtimeEntry().cargoDefinitionId())
-            : safe(match.runtimeEntry().spawnedCargoName());
+        String cargoName = CargoDisplayInfo.fromInstance(
+            match.runtimeEntry().shipId(),
+            null,
+            match.runtimeEntry(),
+            match.definition(),
+            CargoStructurePreviewSnapshot.EMPTY
+        ).title();
         if (payout > 0) {
             return BuybackResult.success(Component.translatable("message.cargoverse.buyback.sold_with_payout", cargoName, payoutItemName(payoutItemId), payout));
         } else {
@@ -231,10 +238,10 @@ public final class TradeBuybackHelper {
         );
     }
 
-    private static String buildPreviewSubtitle(ServerLevel level,
-                                               ShipIdentifierBlockEntity sensor,
-                                               CargoDefinition definition,
-                                               CargoRuntimeSavedData.Entry runtimeEntry) {
+    private static CargoPricePreview buildPricePreview(ServerLevel level,
+                                                       ShipIdentifierBlockEntity sensor,
+                                                       CargoDefinition definition,
+                                                       CargoRuntimeSavedData.Entry runtimeEntry) {
         double multiplier = CargoTypePriceMultipliers.multiplierFor(sensor.getBuyTypeMultipliersRaw(), definition.cargoType());
         String marketId = effectiveMarketId(sensor);
         String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
@@ -249,19 +256,16 @@ public final class TradeBuybackHelper {
             runtimeEntry
         );
         int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
-        String subtitle = Component.translatable(
-            "message.cargoverse.buyback.preview.subtitle",
-            payoutText(resolvedPayoutItemId(definition), currentPrice),
-            formatDelta(deltaPercent),
-            Math.round(integrityRatio(runtimeEntry) * 100.0D)
-        ).getString();
-        if (runtimeEntry != null && runtimeEntry.isInvalid()) {
-            String invalidReason = safe(runtimeEntry.invalidReason());
-            subtitle += invalidReason.isBlank()
-                ? Component.translatable("message.cargoverse.buyback.preview.invalid").getString()
-                : Component.translatable("message.cargoverse.buyback.preview.invalid_reason", invalidReason).getString();
-        }
-        return subtitle;
+        String invalidReason = runtimeEntry == null || !runtimeEntry.isInvalid() ? "" : safe(runtimeEntry.invalidReason());
+        return new CargoPricePreview(
+            resolvedPayoutItemId(definition),
+            currentPrice,
+            yesterdayPrice,
+            deltaPercent,
+            integrityRatio(runtimeEntry),
+            runtimeEntry != null && !runtimeEntry.isInvalid(),
+            invalidReason
+        );
     }
 
     private static String resolvedPayoutItemId(CargoDefinition definition) {
@@ -323,24 +327,6 @@ public final class TradeBuybackHelper {
     private static String payoutItemName(String itemId) {
         Item item = resolveItem(itemId);
         return item == null ? itemId : item.getDescription().getString();
-    }
-
-    private static String payoutText(String itemId, int count) {
-        if (safe(itemId).isBlank() || count <= 0) {
-            return Component.translatable("message.cargoverse.buyback.preview.no_payout").getString();
-        }
-        Item item = resolveItem(itemId);
-        return item == null ? itemId + " x" + count : item.getDescription().getString() + " x" + count;
-    }
-
-    private static String formatDelta(int deltaPercent) {
-        if (deltaPercent > 0) {
-            return "+" + deltaPercent + "%";
-        }
-        if (deltaPercent < 0) {
-            return deltaPercent + "%";
-        }
-        return "0%";
     }
 
     private static String previewTitle(CargoDefinition definition, CargoRuntimeSavedData.Entry runtimeEntry) {

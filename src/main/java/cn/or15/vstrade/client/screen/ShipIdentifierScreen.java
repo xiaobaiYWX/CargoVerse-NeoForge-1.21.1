@@ -8,6 +8,7 @@ import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.client.preview.ShipSensorRangePreview;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
+import cn.or15.vstrade.menu.CargoPricePreview;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.network.TriggerShipIdentifierBuybackPacket;
 import cn.or15.vstrade.network.TriggerShipIdentifierScanPacket;
@@ -301,7 +302,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             if (title == null || title.isBlank()) {
                 title = definition == null ? ("货柜 " + entry.shipId()) : definition.displayName();
             }
-            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoLevel(), title, entry.subtitle()));
+            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoLevel(), title, entry.pricePreview()));
         }
         this.previewEntries = out;
         this.selectedIndex = out.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, out.size() - 1);
@@ -700,7 +701,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), USE_MODEL_X + 8, USE_MODEL_Y + 12, USE_MODEL_W - 16, 150, 0xD0D0D0, text("label.preview_unavailable"));
         graphics.drawString(this.font, trim(selected.title(), USE_MODEL_W - 24), USE_MODEL_X + 12, USE_MODEL_Y + 166, 0xF2F2F2, false);
         int y = USE_MODEL_Y + 180;
-        for (String line : splitBuybackSubtitle(selected.subtitle())) {
+        for (String line : previewLines(selected.pricePreview())) {
             graphics.drawString(this.font, trim(line, USE_MODEL_W - 24), USE_MODEL_X + 12, y, 0xD8B85C, false);
             y += 12;
         }
@@ -742,9 +743,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         lines.add(new InfoLine(text("info.level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
         lines.add(new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
         lines.add(new InfoLine(text("info.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
-        List<String> subtitleLines = splitBuybackSubtitle(selected.subtitle());
-        for (int i = 0; i < subtitleLines.size(); i++) {
-            lines.add(new InfoLine(subtitleLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
+        List<String> previewLines = previewLines(selected.pricePreview());
+        for (int i = 0; i < previewLines.size(); i++) {
+            lines.add(new InfoLine(previewLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
         }
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("footer.buy_type_multipliers", safe(this.menu.getBuyTypeMultipliersRaw())), 0x75C9FF));
@@ -802,41 +803,33 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         return this.menu.getBlockPos().getX() + "," + this.menu.getBlockPos().getY() + "," + this.menu.getBlockPos().getZ();
     }
 
-    private List<String> splitBuybackSubtitle(String subtitle) {
-        String value = safe(subtitle);
-        if (value.isBlank()) {
-            return List.of();
-        }
-
-        int yesterdayIndex = value.indexOf("较昨日");
-        int integrityIndex = value.indexOf("完整度");
-        if (yesterdayIndex <= 0) {
-            return List.of(value);
-        }
-
+    private List<String> previewLines(CargoPricePreview preview) {
+        CargoPricePreview safe = preview == null ? CargoPricePreview.EMPTY : preview;
         List<String> lines = new ArrayList<>();
-        lines.add(value.substring(0, yesterdayIndex).trim());
-        if (integrityIndex > yesterdayIndex) {
-            lines.add(value.substring(yesterdayIndex, integrityIndex).trim());
-            lines.add(value.substring(integrityIndex).trim());
-        } else {
-            lines.add(value.substring(yesterdayIndex).trim());
+        lines.add(text("preview.current_price", priceText(safe.currencyId(), safe.currentPrice())));
+        lines.add(text("preview.yesterday", deltaText(safe.deltaPercent())));
+        lines.add(text("preview.integrity", Math.round(safe.integrityRatio() * 100.0D)));
+        if (safe.invalid()) {
+            lines.add(text("preview.invalid", safe.invalidReason()));
         }
         return lines;
     }
 
-    private String previewListSummary(PreviewEntry entry) {
-        return text("list.level_price", entry.cargoLevel(), firstSubtitleValue(entry.subtitle()));
+    private String priceText(String currencyId, int price) {
+        if (price <= 0) {
+            return text("value.free");
+        }
+        String currencyName = CargoDisplayInfo.currencyName(currencyId);
+        return currencyName.isBlank() ? String.valueOf(price) : currencyName + " x" + price;
     }
 
-    private String firstSubtitleValue(String subtitle) {
-        List<String> lines = splitBuybackSubtitle(subtitle);
-        if (lines.isEmpty()) {
-            return "-";
-        }
-        String line = lines.getFirst();
-        int colon = Math.max(line.indexOf(':'), line.indexOf('：'));
-        return colon >= 0 && colon + 1 < line.length() ? line.substring(colon + 1).trim() : line;
+    private String deltaText(int delta) {
+        return delta > 0 ? "+" + delta + "%" : delta + "%";
+    }
+
+    private String previewListSummary(PreviewEntry entry) {
+        CargoPricePreview preview = entry.pricePreview() == null ? CargoPricePreview.EMPTY : entry.pricePreview();
+        return text("list.level_price", entry.cargoLevel(), priceText(preview.currencyId(), preview.currentPrice()));
     }
 
     private AbstractShipSensorBlockEntity getSensor() {
@@ -1006,9 +999,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         return tr(key, args).getString();
     }
 
-    private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, String subtitle) {
+    private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, CargoPricePreview pricePreview) {
         boolean isAvailable() {
-            return this.shipId > 0L;
+            return this.shipId > 0L && (this.pricePreview == null || this.pricePreview.available());
         }
     }
 

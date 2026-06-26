@@ -1,15 +1,13 @@
 package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
+import cn.or15.vstrade.menu.CargoPricePreview;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -111,15 +109,15 @@ public final class CargoDefinitionSelection {
         return picked;
     }
 
-    public static Map<String, String> buildCargoDefinitionPreviewSubtitles(ServerLevel level, CargoSpawnerBlockEntity spawner, String rawIds) {
-        Map<String, String> out = new LinkedHashMap<>();
+    public static Map<String, CargoPricePreview> buildCargoDefinitionPricePreviews(ServerLevel level, CargoSpawnerBlockEntity spawner, String rawIds) {
+        Map<String, CargoPricePreview> out = new LinkedHashMap<>();
         if (level == null || spawner == null) {
             return out;
         }
         for (String id : parseCargoDefinitionIds(rawIds)) {
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(id);
             if (definition != null) {
-                out.put(id, previewSubtitle(level, spawner, id, definition));
+                out.put(id, pricePreview(level, spawner, id, definition));
             }
         }
         return out;
@@ -139,26 +137,13 @@ public final class CargoDefinitionSelection {
         return out;
     }
 
-    private static String previewSubtitle(ServerLevel level, CargoSpawnerBlockEntity spawner, String id, CargoDefinition definition) {
+    private static CargoPricePreview pricePreview(ServerLevel level, CargoSpawnerBlockEntity spawner, String id, CargoDefinition definition) {
         String marketId = safe(spawner.getMarketId()).isBlank() ? spawner.pointKey() : safe(spawner.getMarketId());
         double typeMultiplier = CargoTypePriceMultipliers.multiplierFor(spawner.getSellTypeMultipliersRaw(), definition.cargoType());
         int current = Math.max(0, (int) Math.round(definition.baseBuyPrice() * typeMultiplier * MarketEconomyHelper.currentBuyModifier(level, marketId, id)));
         int yesterday = Math.max(0, (int) Math.round(definition.baseBuyPrice() * typeMultiplier * MarketEconomyHelper.yesterdayBuyModifier(level, marketId, id)));
         int delta = yesterday <= 0 ? 0 : MarketEconomyHelper.deltaPercent(current, yesterday);
-        return "等级: " + definition.cargoLevel() + "  当前售价: " + priceText(definition.currencyId(), current) + "  较昨日" + formatDelta(delta);
-    }
-
-    private static String priceText(String itemId, int price) {
-        if (safe(itemId).isBlank() || price <= 0) {
-            return "免费";
-        }
-        ResourceLocation id = ResourceLocation.tryParse(itemId);
-        Item item = id == null ? null : BuiltInRegistries.ITEM.get(id);
-        return (item == null || item == Items.AIR ? itemId : item.getDescription().getString()) + " x" + price;
-    }
-
-    private static String formatDelta(int value) {
-        return value > 0 ? "+" + value + "%" : value + "%";
+        return new CargoPricePreview(definition.currencyId(), current, yesterday, delta, 1.0D, true, "");
     }
 
     private static List<String> tokenize(String raw) {

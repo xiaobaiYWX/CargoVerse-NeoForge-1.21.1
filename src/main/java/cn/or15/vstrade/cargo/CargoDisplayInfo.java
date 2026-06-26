@@ -1,7 +1,6 @@
 package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
-import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.trade.CargoIntegrityReward;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -135,33 +134,43 @@ public record CargoDisplayInfo(
         return new CargoDisplayInfo(-1L, "", "", "", CargoLevel.DEFAULT, List.of(), List.of(), 0, 0, 0, "", 1, 100.0D, 100.0D, 1.0D, "active", "", "", 0, 0.0D, 0L, "");
     }
 
-    public static CargoDisplayInfo fromShippingEntry(ShippingTerminalMenu.CargoEntry entry, CargoStructurePreviewSnapshot preview) {
+    public static CargoDisplayInfo fromSnapshot(long cargoBoxId,
+                                                String cargoDefinitionId,
+                                                String title,
+                                                String cargoType,
+                                                String cargoLevel,
+                                                String status,
+                                                double integrity,
+                                                double maxIntegrity,
+                                                double integrityRatio,
+                                                String purchaseCurrencyId,
+                                                int purchasePrice,
+                                                int licenseExperience,
+                                                long spawnGameTime,
+                                                CargoStructurePreviewSnapshot preview) {
         CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
-        if (entry == null) {
-            return empty();
-        }
         return new CargoDisplayInfo(
-            entry.cargoBoxId(),
-            safe(entry.cargoDefinitionId()),
-            safe(entry.title()).isBlank() ? safe(entry.cargoDefinitionId()) : safe(entry.title()),
-            safe(entry.cargoType()),
-            CargoLevel.normalize(entry.cargoLevel()),
+            cargoBoxId,
+            safe(cargoDefinitionId),
+            safe(title).isBlank() ? safe(cargoDefinitionId) : safe(title),
+            safe(cargoType),
+            CargoLevel.normalize(cargoLevel),
             List.of(),
             List.of(),
             0,
             0,
-            entry.licenseExperience(),
+            licenseExperience,
             "",
             1,
-            entry.integrity(),
-            entry.maxIntegrity(),
-            Math.max(0.0D, Math.min(1.0D, entry.integrityRatio())),
-            safe(entry.status()).isBlank() ? "active" : safe(entry.status()),
+            integrity,
+            maxIntegrity,
+            Math.max(0.0D, Math.min(1.0D, integrityRatio)),
+            safe(status).isBlank() ? "active" : safe(status),
             "",
-            safe(entry.purchaseCurrencyId()),
-            Math.max(0, entry.purchasePrice()),
+            safe(purchaseCurrencyId),
+            Math.max(0, purchasePrice),
             safePreview.mass(),
-            entry.spawnGameTime(),
+            spawnGameTime,
             ""
         );
     }

@@ -82,10 +82,10 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                     ? CargoShippingLicenseSavedData.get(serverLevel).getExperience(serverPlayer.getUUID())
                     : 0;
                 buf.writeUtf(CargoShippingLicense.progress(licenseExperience).currentLevel(), 16);
-                CargoSpawnerMenu.writeSubtitleMap(
+                CargoSpawnerMenu.writePricePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel
-                        ? CargoDefinitionSelection.buildCargoDefinitionPreviewSubtitles(serverLevel, spawner, displayedCargoDefinitionIdsRaw)
+                        ? CargoDefinitionSelection.buildCargoDefinitionPricePreviews(serverLevel, spawner, displayedCargoDefinitionIdsRaw)
                         : java.util.Map.of()
                 );
                 CargoSpawnerMenu.writePreviewMap(

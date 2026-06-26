@@ -23,7 +23,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final int spawnOffsetY;
     private final int spawnOffsetZ;
     private final String licenseLevel;
-    private final Map<String, String> salePreviewSubtitles;
+    private final Map<String, CargoPricePreview> salePreviews;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
@@ -40,7 +40,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readUtf(16),
-            readSubtitleMap(buf),
+            readPricePreviewMap(buf),
             readPreviewMap(buf)
         );
     }
@@ -61,7 +61,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetY,
                             int spawnOffsetZ,
                             String licenseLevel,
-                            Map<String, String> salePreviewSubtitles,
+                            Map<String, CargoPricePreview> salePreviews,
                             Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
@@ -74,7 +74,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.spawnOffsetY = Mth.clamp(spawnOffsetY, -64, 64);
         this.spawnOffsetZ = Mth.clamp(spawnOffsetZ, -64, 64);
         this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
-        this.salePreviewSubtitles = salePreviewSubtitles == null ? Map.of() : Map.copyOf(salePreviewSubtitles);
+        this.salePreviews = salePreviews == null ? Map.of() : Map.copyOf(salePreviews);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
     }
 
@@ -118,8 +118,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return this.licenseLevel;
     }
 
-    public String getSalePreviewSubtitle(String cargoDefinitionId) {
-        return this.salePreviewSubtitles.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, "");
+    public CargoPricePreview getSalePreview(String cargoDefinitionId) {
+        return this.salePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoPricePreview.EMPTY);
     }
 
     public CargoStructurePreviewSnapshot getStructurePreview(String cargoDefinitionId) {
@@ -136,23 +136,23 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    public static void writeSubtitleMap(FriendlyByteBuf buf, Map<String, String> subtitles) {
-        Map<String, String> safe = subtitles == null ? Map.of() : subtitles;
+    public static void writePricePreviewMap(FriendlyByteBuf buf, Map<String, CargoPricePreview> previews) {
+        Map<String, CargoPricePreview> safe = previews == null ? Map.of() : previews;
         buf.writeVarInt(safe.size());
-        for (Map.Entry<String, String> entry : safe.entrySet()) {
+        for (Map.Entry<String, CargoPricePreview> entry : safe.entrySet()) {
             buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
-            buf.writeUtf(entry.getValue() == null ? "" : entry.getValue(), 512);
+            CargoPricePreview.write(buf, entry.getValue());
         }
     }
 
-    private static Map<String, String> readSubtitleMap(FriendlyByteBuf buf) {
+    private static Map<String, CargoPricePreview> readPricePreviewMap(FriendlyByteBuf buf) {
         int size = Math.max(0, buf.readVarInt());
-        Map<String, String> out = new LinkedHashMap<>();
+        Map<String, CargoPricePreview> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
             String cargoDefinitionId = buf.readUtf(256);
-            String subtitle = buf.readUtf(512);
+            CargoPricePreview preview = CargoPricePreview.read(buf);
             if (!cargoDefinitionId.isBlank()) {
-                out.put(cargoDefinitionId, subtitle == null ? "" : subtitle);
+                out.put(cargoDefinitionId, preview);
             }
         }
         return out;

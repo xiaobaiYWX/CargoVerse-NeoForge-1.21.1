@@ -181,7 +181,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             buf.writeUtf(entry.cargoDefinitionId() == null ? "" : entry.cargoDefinitionId(), 256);
             buf.writeUtf(entry.cargoLevel() == null ? "" : entry.cargoLevel(), 16);
             buf.writeUtf(entry.title() == null ? "" : entry.title(), 256);
-            buf.writeUtf(entry.subtitle() == null ? "" : entry.subtitle(), 512);
+            CargoPricePreview.write(buf, entry.pricePreview());
         }
     }
 
@@ -194,7 +194,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                 buf.readUtf(256),
                 buf.readUtf(16),
                 buf.readUtf(256),
-                buf.readUtf(512)
+                CargoPricePreview.read(buf)
             ));
         }
         return out;
@@ -222,7 +222,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return out;
     }
 
-    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, String subtitle) {
+    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, CargoPricePreview pricePreview) {
     }
 }
 

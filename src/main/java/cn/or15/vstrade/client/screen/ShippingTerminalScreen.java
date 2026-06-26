@@ -328,7 +328,25 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     }
 
     private CargoDisplayInfo displayInfo(ShippingTerminalMenu.CargoEntry entry) {
-        return CargoDisplayInfo.fromShippingEntry(entry, this.menu.getStructurePreview(entry == null ? "" : entry.cargoDefinitionId()));
+        if (entry == null) {
+            return CargoDisplayInfo.empty();
+        }
+        return CargoDisplayInfo.fromSnapshot(
+            entry.cargoBoxId(),
+            entry.cargoDefinitionId(),
+            entry.title(),
+            entry.cargoType(),
+            entry.cargoLevel(),
+            entry.status(),
+            entry.integrity(),
+            entry.maxIntegrity(),
+            entry.integrityRatio(),
+            entry.purchaseCurrencyId(),
+            entry.purchasePrice(),
+            entry.licenseExperience(),
+            entry.spawnGameTime(),
+            this.menu.getStructurePreview(entry.cargoDefinitionId())
+        );
     }
 
     private String purchaseText(CargoDisplayInfo info) {
