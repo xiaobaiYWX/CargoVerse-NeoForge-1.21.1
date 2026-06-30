@@ -1,4 +1,4 @@
-﻿{
+{
   "command.cargoverse.license.reset.success": "已重置 %s 的运输许可等级",
   "command.cargoverse.license.reset.multiple": "已重置 %s 名玩家的运输许可等级",
   "block.cargoverse.shipping_terminal": "航运终端",
@@ -71,7 +71,6 @@
   "block.cargoverse.ballast_block_8pk": "8pk压载方块",
   "block.cargoverse.ballast_block_9pk": "9pk压载方块",
   "block.cargoverse.ballast_block_10pk": "10pk压载方块",
-  "block.cargoverse.task_panel": "任务面板",
   "item.cargoverse.sell_terminal": "出售终端",
   "item.cargoverse.buy_terminal": "买入终端",
   "item.cargoverse.ship_velocity": "船舶测速方块",
@@ -96,7 +95,6 @@
   "item.cargoverse.ballast_block_8pk": "8pk压载方块",
   "item.cargoverse.ballast_block_9pk": "9pk压载方块",
   "item.cargoverse.ballast_block_10pk": "10pk压载方块",
-  "item.cargoverse.task_panel": "任务面板",
   "item.cargoverse.cargo_info": "货运清单",
   "item.cargoverse.cargo_info.header": "货柜 #%s",
   "item.cargoverse.cargo_info.name": "名称",
@@ -289,7 +287,7 @@
   "message.cargoverse.cargo_spawn.affix_missing": "未找到词条: %s",
   "message.cargoverse.cargo_spawn.invalid_payment_item": "扣费物品 ID 无效: %s",
   "message.cargoverse.cargo_spawn.not_enough_payment": "所需物品不足: %s",
-  "message.cargoverse.cargo_spawn.max_owned_reached": "当前队伍已达到该货柜最大持有数量: %s",
+  "message.cargoverse.cargo_spawn.max_owned_reached": "当前玩家已达到该货柜最大持有数量: %s",
   "message.cargoverse.cargo_spawn.spawn_failed": "货柜生成失败: %s",
   "message.cargoverse.cargo_spawn.spawn_area_occupied": "货柜生成区域内已有物理结构，无法生成",
   "message.cargoverse.cargo_spawn.purchased": "已购买货柜: %s (CargoBoxId=%s)",
@@ -298,16 +296,5 @@
   "message.cargoverse.buyback.missing_currency": "货柜定义未配置有效回收货币",
   "message.cargoverse.buyback.invalid_currency": "回收货币 ID 无效: %s",
   "message.cargoverse.buyback.sold_with_payout": "已出售货柜 %s，获得 %s x%s",
-  "message.cargoverse.buyback.sold": "已出售货柜 %s",
-  "message.cargoverse.delivery.missing_config": "货柜定义ID、交付点ID不能为空",
-  "message.cargoverse.delivery.runtime_missing": "未找到当前队伍的货柜运行记录",
-  "message.cargoverse.delivery.invalid_cargo_cleared": "货柜已失效(%s)，已清除并重置相关任务",
-  "message.cargoverse.delivery.no_match": "附近没有匹配的交付检测结果",
-  "message.cargoverse.cargo_reset.runtime_missing": "未找到该货柜定义下的货柜运行记录",
-  "message.cargoverse.cargo_reset.deleted": "已删除货柜并重置任务",
-  "message.cargoverse.cargo_reset.no_ship": "未找到现存货柜，已重置任务"
+  "message.cargoverse.buyback.sold": "已出售货柜 %s"
 }
-
-
-
-

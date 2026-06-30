@@ -73,7 +73,6 @@
   "block.cargoverse.ballast_block_8pk": "8pk Ballast Block",
   "block.cargoverse.ballast_block_9pk": "9pk Ballast Block",
   "block.cargoverse.ballast_block_10pk": "10pk Ballast Block",
-  "block.cargoverse.task_panel": "Task Panel",
   "item.cargoverse.sell_terminal": "Sell Terminal",
   "item.cargoverse.buy_terminal": "Buy Terminal",
   "item.cargoverse.ship_velocity": "Ship Velocity Block",
@@ -98,7 +97,6 @@
   "item.cargoverse.ballast_block_8pk": "8pk Ballast Block",
   "item.cargoverse.ballast_block_9pk": "9pk Ballast Block",
   "item.cargoverse.ballast_block_10pk": "10pk Ballast Block",
-  "item.cargoverse.task_panel": "Task Panel",
   "item.cargoverse.cargo_info": "Cargo Info",
   "item.cargoverse.cargo_info.header": "Cargo Box #%s",
   "item.cargoverse.cargo_info.name": "Name",
@@ -176,7 +174,3 @@
   "ftbquests.task.cargoverse.cargo_trade.cargo_definition_id": "Cargo Definition ID",
   "ftbquests.task.cargoverse.cargo_trade.required_count": "Required Count"
 }
-
-
-
-
