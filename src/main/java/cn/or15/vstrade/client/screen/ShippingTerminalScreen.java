@@ -69,6 +69,14 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private static final int CONTENT_SHIFT_X = -10;
     private static final int CONTENT_SHIFT_Y = -6;
     private static final int ROW_H = 32;
+    private static final int RADAR_OFFSET_X = -8;
+    private static final int RADAR_OFFSET_Y = -10;
+    private static final int RADAR_CENTER_X = VEHICLE_X + VEHICLE_W / 2 + RADAR_OFFSET_X;
+    private static final int RADAR_CENTER_Y = VEHICLE_Y + 118 + RADAR_OFFSET_Y;
+    private static final int RADAR_RADIUS = 62;
+    private static final double[] RADAR_PLACEHOLDER_VALUES = {
+        0.72D, 0.58D, 0.48D, 0.84D, 0.63D
+    };
 
     private final List<ShippingTerminalMenu.CargoEntry> entries = new ArrayList<>();
     private Button deleteButton;
@@ -137,7 +145,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         drawLicense(graphics);
-        graphics.drawString(this.font, text("label.vehicle_model"), VEHICLE_X + 6, VEHICLE_Y + 8, 0xE8E8E8, false);
+        drawShippingStatsRadar(graphics);
         drawCargoModel(graphics);
         drawCargoInfo(graphics);
         drawCargoList(graphics);
@@ -189,6 +197,75 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             ? text("license.max_level")
             : text("license.next_level", progress.nextLevel(), progress.remainingScore());
         graphics.drawString(this.font, trim(next, PROGRESS_W), PROGRESS_X, PROGRESS_Y + PROGRESS_H + 8, 0xF0F0F0, false);
+    }
+
+    private void drawShippingStatsRadar(GuiGraphics graphics) {
+        drawCentered(graphics, text("stats.shipping_count"), RADAR_CENTER_X, VEHICLE_Y + 31 + RADAR_OFFSET_Y, 0xE8E8E8);
+        drawCentered(graphics, text("stats.earned_amount"), VEHICLE_X + 58 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xE8E8E8);
+        drawCentered(graphics, text("stats.total_weight"), VEHICLE_X + VEHICLE_W - 64 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xE8E8E8);
+        drawCentered(graphics, text("stats.average_integrity"), VEHICLE_X + 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xE8E8E8);
+        drawCentered(graphics, text("stats.average_time"), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xE8E8E8);
+
+        for (int ring = 1; ring <= 4; ring++) {
+            drawRadarPolygon(graphics, RADAR_RADIUS * ring / 4, 0x665C462A);
+        }
+        for (int i = 0; i < 5; i++) {
+            int[] point = radarPoint(i, RADAR_RADIUS);
+            drawLine(graphics, RADAR_CENTER_X, RADAR_CENTER_Y, point[0], point[1], 0x885C462A);
+        }
+        drawRadarValues(graphics, RADAR_PLACEHOLDER_VALUES);
+    }
+
+    private void drawRadarPolygon(GuiGraphics graphics, int radius, int color) {
+        int[] previous = radarPoint(4, radius);
+        for (int i = 0; i < 5; i++) {
+            int[] point = radarPoint(i, radius);
+            drawLine(graphics, previous[0], previous[1], point[0], point[1], color);
+            previous = point;
+        }
+    }
+
+    private void drawRadarValues(GuiGraphics graphics, double[] values) {
+        int[] previous = radarValuePoint(4, values);
+        for (int i = 0; i < 5; i++) {
+            int[] point = radarValuePoint(i, values);
+            drawLine(graphics, previous[0], previous[1], point[0], point[1], 0xFFE6C66F);
+            drawPoint(graphics, point[0], point[1], 0xFFFFE6A3);
+            previous = point;
+        }
+    }
+
+    private int[] radarValuePoint(int index, double[] values) {
+        double value = index >= 0 && index < values.length ? values[index] : 0.0D;
+        return radarPoint(index, (int) Math.round(RADAR_RADIUS * Mth.clamp(value, 0.0D, 1.0D)));
+    }
+
+    private int[] radarPoint(int index, int radius) {
+        double angle = Math.toRadians(-90.0D + index * 72.0D);
+        int x = RADAR_CENTER_X + (int) Math.round(Math.cos(angle) * radius);
+        int y = RADAR_CENTER_Y + (int) Math.round(Math.sin(angle) * radius);
+        return new int[] { x, y };
+    }
+
+    private void drawLine(GuiGraphics graphics, int x0, int y0, int x1, int y1, int color) {
+        int steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        if (steps <= 0) {
+            drawPoint(graphics, x0, y0, color);
+            return;
+        }
+        for (int i = 0; i <= steps; i++) {
+            int x = x0 + (x1 - x0) * i / steps;
+            int y = y0 + (y1 - y0) * i / steps;
+            graphics.fill(x, y, x + 1, y + 1, color);
+        }
+    }
+
+    private void drawPoint(GuiGraphics graphics, int x, int y, int color) {
+        graphics.fill(x - 1, y - 1, x + 2, y + 2, color);
+    }
+
+    private void drawCentered(GuiGraphics graphics, String value, int centerX, int y, int color) {
+        graphics.drawString(this.font, value, centerX - this.font.width(value) / 2, y, color, false);
     }
 
     private void drawCargoModel(GuiGraphics graphics) {
