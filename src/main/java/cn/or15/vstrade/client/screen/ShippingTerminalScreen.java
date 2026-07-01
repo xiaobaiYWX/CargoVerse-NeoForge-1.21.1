@@ -200,11 +200,11 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     }
 
     private void drawShippingStatsRadar(GuiGraphics graphics) {
-        drawCentered(graphics, text("stats.shipping_count"), RADAR_CENTER_X, VEHICLE_Y + 31 + RADAR_OFFSET_Y, 0xE8E8E8);
-        drawCentered(graphics, text("stats.earned_amount"), VEHICLE_X + 58 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xE8E8E8);
-        drawCentered(graphics, text("stats.total_weight"), VEHICLE_X + VEHICLE_W - 64 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xE8E8E8);
-        drawCentered(graphics, text("stats.average_integrity"), VEHICLE_X + 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xE8E8E8);
-        drawCentered(graphics, text("stats.average_time"), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xE8E8E8);
+        drawCentered(graphics, text("stats.shipping_count"), RADAR_CENTER_X, VEHICLE_Y + 38 + RADAR_OFFSET_Y, 0x9CD7FF);
+        drawCentered(graphics, text("stats.earned_amount"), VEHICLE_X + 61 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xFFD36A);
+        drawCentered(graphics, text("stats.total_weight"), VEHICLE_X + VEHICLE_W - 64 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xB7E27E);
+        drawCentered(graphics, text("stats.average_integrity"), VEHICLE_X + 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0x85E6B8);
+        drawCentered(graphics, text("stats.average_time"), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xD6B0FF);
 
         for (int ring = 1; ring <= 4; ring++) {
             drawRadarPolygon(graphics, RADAR_RADIUS * ring / 4, 0x665C462A);
