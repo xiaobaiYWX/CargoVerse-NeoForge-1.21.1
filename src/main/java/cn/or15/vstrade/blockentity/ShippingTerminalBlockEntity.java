@@ -10,6 +10,7 @@ import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
+import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -45,7 +46,8 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             this.worldPosition,
             snapshot.entries(),
             snapshot.previews(),
-            snapshot.licenseProgress()
+            snapshot.licenseProgress(),
+            snapshot.shippingStats()
         ));
     }
 
@@ -55,6 +57,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
         List<ShippingTerminalMenu.CargoEntry> entries = new ArrayList<>();
         Map<String, CargoStructurePreviewSnapshot> previews = new LinkedHashMap<>();
         int score = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
+        long activeSinceTick = 0L;
 
         for (CargoRuntimeSavedData.Entry runtimeEntry : runtime.allEntries()) {
             if (!player.getUUID().equals(runtimeEntry.ownerId())) {
@@ -70,6 +73,10 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
                 ? CargoStructurePreviewSnapshot.EMPTY
                 : previews.computeIfAbsent(definition.id().toString(), ignored -> CargoStructurePreviewSnapshot.read(level, definition));
             CargoDisplayInfo info = CargoDisplayInfo.fromInstance(runtimeEntry.shipId(), boxEntry, runtimeEntry, definition, preview);
+            if (!runtimeEntry.isInvalid()) {
+                long spawnTime = Math.max(0L, runtimeEntry.spawnGameTime());
+                activeSinceTick = activeSinceTick <= 0L ? spawnTime : Math.min(activeSinceTick, spawnTime);
+            }
 
             entries.add(new ShippingTerminalMenu.CargoEntry(
                 info.cargoBoxId(),
@@ -88,7 +95,9 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             ));
         }
 
-        return new Snapshot(List.copyOf(entries), Map.copyOf(previews), CargoShippingLicense.progress(score));
+        PlayerShippingStatsSavedData.Snapshot shippingStats = PlayerShippingStatsSavedData.get(level)
+            .syncAndSnapshot(player.getUUID(), level.getGameTime(), activeSinceTick);
+        return new Snapshot(List.copyOf(entries), Map.copyOf(previews), CargoShippingLicense.progress(score), shippingStats);
     }
 
     @Override
@@ -110,7 +119,8 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
     private record Snapshot(
         List<ShippingTerminalMenu.CargoEntry> entries,
         Map<String, CargoStructurePreviewSnapshot> previews,
-        CargoShippingLicense.Progress licenseProgress
+        CargoShippingLicense.Progress licenseProgress,
+        PlayerShippingStatsSavedData.Snapshot shippingStats
     ) {
     }
 }

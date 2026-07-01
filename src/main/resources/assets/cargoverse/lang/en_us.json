@@ -13,7 +13,7 @@
   "screen.cargoverse.shipping_terminal.stats.shipping_count": "Shipments",
   "screen.cargoverse.shipping_terminal.stats.earned_amount": "Earnings",
   "screen.cargoverse.shipping_terminal.stats.average_integrity": "Avg Integrity",
-  "screen.cargoverse.shipping_terminal.stats.average_time": "Avg Time",
+  "screen.cargoverse.shipping_terminal.stats.average_time": "Carrier Time",
   "screen.cargoverse.shipping_terminal.stats.total_weight": "Total Weight",
   "screen.cargoverse.shipping_terminal.license.current_progress": "Current Progress: %s%%",
   "screen.cargoverse.shipping_terminal.license.next_level": "Next Level: %s Shipping Permit (%s left)",

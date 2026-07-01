@@ -8,6 +8,7 @@ import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.network.TriggerShippingTerminalDeletePacket;
 import cn.or15.vstrade.trade.CargoShippingLicense;
+import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -74,9 +75,10 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private static final int RADAR_CENTER_X = VEHICLE_X + VEHICLE_W / 2 + RADAR_OFFSET_X;
     private static final int RADAR_CENTER_Y = VEHICLE_Y + 118 + RADAR_OFFSET_Y;
     private static final int RADAR_RADIUS = 62;
-    private static final double[] RADAR_PLACEHOLDER_VALUES = {
-        0.72D, 0.58D, 0.48D, 0.84D, 0.63D
-    };
+    private static final double RADAR_K_SHIPPING_COUNT = 50.0D;
+    private static final double RADAR_K_EARNED_AMOUNT = 5000.0D;
+    private static final double RADAR_K_CARRIER_TIME_TICKS = 20.0D * 60.0D * 60.0D * 6.0D;
+    private static final double RADAR_K_TOTAL_WEIGHT = 500.0D;
 
     private final List<ShippingTerminalMenu.CargoEntry> entries = new ArrayList<>();
     private Button deleteButton;
@@ -200,11 +202,17 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     }
 
     private void drawShippingStatsRadar(GuiGraphics graphics) {
+        PlayerShippingStatsSavedData.Snapshot stats = this.menu.getShippingStats();
         drawCentered(graphics, text("stats.shipping_count"), RADAR_CENTER_X, VEHICLE_Y + 38 + RADAR_OFFSET_Y, 0x9CD7FF);
+        drawCentered(graphics, String.valueOf(stats.shippingCount()), RADAR_CENTER_X, VEHICLE_Y + 49 + RADAR_OFFSET_Y, 0xCDEBFF);
         drawCentered(graphics, text("stats.earned_amount"), VEHICLE_X + 61 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xFFD36A);
+        drawCentered(graphics, String.valueOf(stats.earnedAmount()), VEHICLE_X + 61 + RADAR_OFFSET_X, VEHICLE_Y + 106 + RADAR_OFFSET_Y, 0xFFE6A6);
         drawCentered(graphics, text("stats.total_weight"), VEHICLE_X + VEHICLE_W - 64 + RADAR_OFFSET_X, VEHICLE_Y + 95 + RADAR_OFFSET_Y, 0xB7E27E);
+        drawCentered(graphics, CargoMassFormatter.format(stats.totalWeight()), VEHICLE_X + VEHICLE_W - 64 + RADAR_OFFSET_X, VEHICLE_Y + 106 + RADAR_OFFSET_Y, 0xD8F0B3);
         drawCentered(graphics, text("stats.average_integrity"), VEHICLE_X + 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0x85E6B8);
+        drawCentered(graphics, Math.round(stats.averageIntegrityRatio() * 100.0D) + "%", VEHICLE_X + 92 + RADAR_OFFSET_X, VEHICLE_Y + 187 + RADAR_OFFSET_Y, 0xBDF4D9);
         drawCentered(graphics, text("stats.average_time"), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xD6B0FF);
+        drawCentered(graphics, formatTravelTime(stats.carrierTicks()), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 187 + RADAR_OFFSET_Y, 0xE8D7FF);
 
         for (int ring = 1; ring <= 4; ring++) {
             drawRadarPolygon(graphics, RADAR_RADIUS * ring / 4, 0x665C462A);
@@ -213,7 +221,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             int[] point = radarPoint(i, RADAR_RADIUS);
             drawLine(graphics, RADAR_CENTER_X, RADAR_CENTER_Y, point[0], point[1], 0x885C462A);
         }
-        drawRadarValues(graphics, RADAR_PLACEHOLDER_VALUES);
+        drawRadarValues(graphics, radarValues(stats));
     }
 
     private void drawRadarPolygon(GuiGraphics graphics, int radius, int color) {
@@ -238,6 +246,40 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private int[] radarValuePoint(int index, double[] values) {
         double value = index >= 0 && index < values.length ? values[index] : 0.0D;
         return radarPoint(index, (int) Math.round(RADAR_RADIUS * Mth.clamp(value, 0.0D, 1.0D)));
+    }
+
+    private double[] radarValues(PlayerShippingStatsSavedData.Snapshot stats) {
+        if (stats == null || stats.shippingCount() <= 0) {
+            return new double[] { 0.0D, 0.0D, 0.0D, 0.0D, 0.0D };
+        }
+        return new double[] {
+            scaleGrowing(stats.shippingCount(), RADAR_K_SHIPPING_COUNT),
+            scaleGrowing(stats.totalWeight(), RADAR_K_TOTAL_WEIGHT),
+            scaleGrowing(stats.carrierTicks(), RADAR_K_CARRIER_TIME_TICKS),
+            Mth.clamp(stats.integrityScore(), 0.0D, 1.0D),
+            scaleGrowing(stats.earnedAmount(), RADAR_K_EARNED_AMOUNT)
+        };
+    }
+
+    private double scaleGrowing(double value, double k) {
+        double safeValue = Math.max(0.0D, value);
+        double safeK = Math.max(1.0D, k);
+        return safeValue / (safeValue + safeK);
+    }
+
+    private String formatTravelTime(long ticks) {
+        if (ticks <= 0L) {
+            return "00:00";
+        }
+        long totalSeconds = ticks / 20L;
+        long minutes = totalSeconds / 60L;
+        long seconds = totalSeconds % 60L;
+        if (minutes < 100L) {
+            return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);
+        }
+        long hours = minutes / 60L;
+        long remainMinutes = minutes % 60L;
+        return String.format(java.util.Locale.ROOT, "%dh%02d", hours, remainMinutes);
     }
 
     private int[] radarPoint(int index, int radius) {

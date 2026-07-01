@@ -12,7 +12,7 @@
   "screen.cargoverse.shipping_terminal.stats.shipping_count": "航运次数",
   "screen.cargoverse.shipping_terminal.stats.earned_amount": "赚取金额",
   "screen.cargoverse.shipping_terminal.stats.average_integrity": "平均完整度",
-  "screen.cargoverse.shipping_terminal.stats.average_time": "平均时间",
+  "screen.cargoverse.shipping_terminal.stats.average_time": "承运时间",
   "screen.cargoverse.shipping_terminal.stats.total_weight": "总计重量",
   "screen.cargoverse.shipping_terminal.license.current_progress": "当前进度：%s%%",
   "screen.cargoverse.shipping_terminal.license.next_level": "下一等级：%s型运输许可（还需%s）",

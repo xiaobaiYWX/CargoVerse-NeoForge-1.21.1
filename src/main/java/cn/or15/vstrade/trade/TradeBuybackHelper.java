@@ -110,6 +110,15 @@ public final class TradeBuybackHelper {
             match.runtimeEntry().integrityRatio()
         );
         CargoShippingLicenseSavedData.get(level).addExperience(ownerId, licenseExperience);
+        CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.read(level, match.definition());
+        PlayerShippingStatsSavedData.get(level).recordSale(
+            ownerId,
+            payout,
+            match.runtimeEntry().integrityRatio(),
+            preview.mass(),
+            level.getGameTime(),
+            match.runtimeEntry().spawnGameTime()
+        );
         FtbQuestCompat.recordSale(player, match.runtimeEntry().cargoDefinitionId());
 
         String cargoName = CargoDisplayInfo.fromInstance(
