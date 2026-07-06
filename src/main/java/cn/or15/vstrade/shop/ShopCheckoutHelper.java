@@ -1,0 +1,173 @@
+package cn.or15.vstrade.shop;
+
+import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
+import cn.or15.vstrade.trade.CargoShippingLicense;
+import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class ShopCheckoutHelper {
+    private ShopCheckoutHelper() {
+    }
+
+    public static Result checkout(ServerPlayer player, ShopTerminalBlockEntity terminal, List<CartLine> cartLines) {
+        if (terminal.hasPendingOutput()) {
+            return Result.failure(Component.translatable("message.cargoverse.shop.checkout.output_blocked"));
+        }
+        ShopDefinition definition = ShopDefinitionReloadListener.INSTANCE.get(terminal.getShopDefinitionId());
+        if (definition == null) {
+            return Result.failure(Component.translatable("message.cargoverse.shop.checkout.definition_missing"));
+        }
+        Map<Integer, Integer> quantities = normalizeCart(cartLines);
+        if (quantities.isEmpty()) {
+            return Result.failure(Component.translatable("message.cargoverse.shop.checkout.empty_cart"));
+        }
+
+        int visibleCount = Math.min(Math.max(0, definition.listCount()), definition.commodities().size());
+        String licenseLevel = CargoShippingLicense.progress(
+            CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID())
+        ).currentLevel();
+        ShopPurchaseSavedData purchases = ShopPurchaseSavedData.get(player.serverLevel());
+        Map<Item, Integer> paymentTotals = new LinkedHashMap<>();
+        List<ItemStack> output = new ArrayList<>();
+
+        for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
+            int index = cartEntry.getKey();
+            int units = cartEntry.getValue();
+            if (index < 0 || index >= visibleCount) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
+            }
+
+            ShopDefinition.Commodity commodity = definition.commodities().get(index);
+            if (!CargoShippingLicense.canPurchase(licenseLevel, commodity.requiredLicense())) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.license_locked", commodity.requiredLicense(), licenseLevel));
+            }
+            int maxPurchase = Math.max(0, commodity.maxPurchase());
+            if (maxPurchase > 0 && purchases.getPurchased(player.getUUID(), definition.id(), index) + units > maxPurchase) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
+            }
+
+            Item item = resolveItem(commodity.itemId());
+            if (item == null) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item_id", commodity.itemId()));
+            }
+            Item currency = resolveItem(commodity.currencyId());
+            if (commodity.price() > 0 && currency == null) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_currency", commodity.currencyId()));
+            }
+            if (commodity.price() > 0) {
+                paymentTotals.merge(currency, commodity.price() * units, Integer::sum);
+            }
+            addOutputStacks(output, item, commodity.count() * units);
+        }
+
+        for (Map.Entry<Item, Integer> payment : paymentTotals.entrySet()) {
+            if (countItem(player.getInventory(), payment.getKey()) < payment.getValue()) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.not_enough_payment", payment.getKey().getDescription().getString() + " x" + payment.getValue()));
+            }
+        }
+
+        for (Map.Entry<Item, Integer> payment : paymentTotals.entrySet()) {
+            removeItem(player.getInventory(), payment.getKey(), payment.getValue());
+        }
+        for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
+            purchases.addPurchased(player.getUUID(), definition.id(), cartEntry.getKey(), cartEntry.getValue());
+        }
+        terminal.setPendingOutput(output);
+        return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));
+    }
+
+    private static Map<Integer, Integer> normalizeCart(List<CartLine> cartLines) {
+        Map<Integer, Integer> out = new LinkedHashMap<>();
+        if (cartLines == null) {
+            return out;
+        }
+        for (CartLine line : cartLines) {
+            if (line == null || line.quantity() <= 0 || line.commodityIndex() < 0) {
+                continue;
+            }
+            out.merge(line.commodityIndex(), Math.min(999, line.quantity()), Integer::sum);
+        }
+        return out;
+    }
+
+    private static Item resolveItem(String itemId) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId == null ? "" : itemId.trim());
+        if (id == null) {
+            return null;
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        return item == null || item == Items.AIR ? null : item;
+    }
+
+    private static void addOutputStacks(List<ItemStack> output, Item item, int count) {
+        int remaining = Math.max(0, count);
+        while (remaining > 0) {
+            int size = Math.min(remaining, new ItemStack(item).getMaxStackSize());
+            output.add(new ItemStack(item, size));
+            remaining -= size;
+        }
+    }
+
+    private static int countItem(Inventory inventory, Item item) {
+        int total = 0;
+        for (ItemStack stack : inventory.items) {
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        for (ItemStack stack : inventory.offhand) {
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static void removeItem(Inventory inventory, Item item, int count) {
+        int remaining = count;
+        remaining = removeFromList(inventory.items, item, remaining);
+        if (remaining > 0) {
+            removeFromList(inventory.offhand, item, remaining);
+        }
+    }
+
+    private static int removeFromList(List<ItemStack> stacks, Item item, int remaining) {
+        for (ItemStack stack : stacks) {
+            if (remaining <= 0) {
+                break;
+            }
+            if (!stack.is(item) || stack.isEmpty()) {
+                continue;
+            }
+            int taken = Math.min(remaining, stack.getCount());
+            stack.shrink(taken);
+            remaining -= taken;
+        }
+        return remaining;
+    }
+
+    public record CartLine(int commodityIndex, int quantity) {
+    }
+
+    public record Result(boolean success, Component message) {
+        public static Result success(Component message) {
+            return new Result(true, message);
+        }
+
+        public static Result failure(Component message) {
+            return new Result(false, message);
+        }
+    }
+}

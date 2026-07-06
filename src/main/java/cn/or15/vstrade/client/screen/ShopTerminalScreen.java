@@ -1,7 +1,10 @@
 package cn.or15.vstrade.client.screen;
 
 import cn.or15.vstrade.menu.ShopTerminalMenu;
+import cn.or15.vstrade.network.TriggerShopCheckoutPacket;
 import cn.or15.vstrade.network.UpdateShopTerminalConfigPacket;
+import cn.or15.vstrade.shop.ShopCheckoutHelper;
+import cn.or15.vstrade.trade.CargoShippingLicense;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,6 +18,9 @@ import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu> {
     private static final int WIDTH = 420;
@@ -36,13 +42,15 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int RESULT_SIZE = 70;
     private static final int QTY_X = 183;
     private static final int QTY_Y = 288;
-    private static final int QTY_W = 58;
+    private static final int QTY_W = 45;
     private static final int QTY_H = 18;
-    private static final int MINUS_X = 245;
-    private static final int PLUS_X = 267;
+    private static final int MINUS_X = 232;
+    private static final int PLUS_X = 254;
     private static final int BUTTON_Y = 287;
-    private static final int BUY_X = 306;
-    private static final int BUY_W = 97;
+    private static final int CART_X = 282;
+    private static final int CART_W = 70;
+    private static final int CHECKOUT_X = 354;
+    private static final int CHECKOUT_W = 49;
     private static final int BUTTON_H = 20;
     private static final int SHOP_ID_X = LIST_X;
     private static final int SHOP_ID_Y = LIST_Y + LIST_H + 20;
@@ -56,6 +64,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private EditBox shopDefinitionBox;
     private int selectedIndex = -1;
     private Component feedback = Component.empty();
+    private final Map<Integer, Integer> cart = new LinkedHashMap<>();
 
     public ShopTerminalScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -85,9 +94,12 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         this.addRenderableWidget(Button.builder(Component.literal("+"), button -> adjustQuantity(1))
             .bounds(this.leftPos + PLUS_X, this.topPos + BUTTON_Y, BUTTON_H, BUTTON_H)
             .build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.shop.button.buy"), button -> {
-            this.feedback = Component.translatable("screen.cargoverse.shop.feedback.not_connected");
-        }).bounds(this.leftPos + BUY_X, this.topPos + BUTTON_Y, BUY_W, BUTTON_H).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.shop.button.add_to_cart"), button -> addSelectedToCart())
+            .bounds(this.leftPos + CART_X, this.topPos + BUTTON_Y, CART_W, BUTTON_H)
+            .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.shop.button.checkout"), button -> checkout())
+            .bounds(this.leftPos + CHECKOUT_X, this.topPos + BUTTON_Y, CHECKOUT_W, BUTTON_H)
+            .build());
     }
 
     @Override
@@ -129,10 +141,11 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             Component preview = Component.translatable("screen.cargoverse.shop.placeholder.preview");
             graphics.drawString(this.font, preview, PREVIEW_X + 58, PREVIEW_Y + 72, 0xFFB9C9D9, false);
         } else {
-            renderSelectedCommodity(graphics, selected);
+            renderCommodityInfo(graphics, selected);
         }
+        renderCart(graphics);
 
-        graphics.drawString(this.font, this.feedback, INFO_X + 8, INFO_Y + 32, 0xFF9BE087, false);
+        graphics.drawString(this.font, this.feedback, RESULT_X - 42, RESULT_Y + RESULT_SIZE + 10, 0xFF9BE087, false);
         if (this.menu.isAdminMode()) {
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.shop_definition_id"), SHOP_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
         }
@@ -151,6 +164,48 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         quantity = Math.max(1, Math.min(999, quantity + delta));
         this.quantityBox.setValue(Integer.toString(quantity));
+    }
+
+    private int quantity() {
+        try {
+            return Math.max(1, Math.min(999, Integer.parseInt(this.quantityBox.getValue())));
+        } catch (NumberFormatException ignored) {
+            return 1;
+        }
+    }
+
+    private void addSelectedToCart() {
+        ShopTerminalMenu.CommodityEntry selected = selectedEntry();
+        if (selected == null) {
+            this.feedback = Component.translatable("screen.cargoverse.shop.feedback.no_selection");
+            return;
+        }
+        if (!CargoShippingLicense.canPurchase(this.menu.getLicenseLevel(), selected.requiredLicense())) {
+            this.feedback = Component.translatable("screen.cargoverse.shop.feedback.license_locked", selected.requiredLicense(), this.menu.getLicenseLevel());
+            return;
+        }
+        int addUnits = quantity();
+        int existingUnits = this.cart.getOrDefault(selected.index(), 0);
+        int maxPurchase = Math.max(0, selected.maxPurchase());
+        if (maxPurchase > 0 && selected.purchasedCount() + existingUnits + addUnits > maxPurchase) {
+            this.feedback = Component.translatable("screen.cargoverse.shop.feedback.purchase_limit");
+            return;
+        }
+        this.cart.put(selected.index(), existingUnits + addUnits);
+        this.feedback = Component.translatable("screen.cargoverse.shop.feedback.added_to_cart");
+    }
+
+    private void checkout() {
+        if (this.cart.isEmpty()) {
+            this.feedback = Component.translatable("screen.cargoverse.shop.feedback.empty_cart");
+            return;
+        }
+        List<ShopCheckoutHelper.CartLine> lines = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
+            lines.add(new ShopCheckoutHelper.CartLine(entry.getKey(), entry.getValue()));
+        }
+        PacketDistributor.sendToServer(new TriggerShopCheckoutPacket(this.menu.getBlockPos(), lines));
+        this.feedback = Component.translatable("screen.cargoverse.shop.feedback.checkout_processing");
     }
 
     @Override
@@ -210,7 +265,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             }
             graphics.drawString(this.font, itemName(entry), ENTRY_X, y, 0xFFFFFFFF, false);
             graphics.drawString(this.font,
-                Component.translatable("screen.cargoverse.shop.list.price", priceText(entry)),
+                Component.translatable("screen.cargoverse.shop.list.price", priceText(entry.currencyId(), entry.price())),
                 ENTRY_X,
                 y + 12,
                 0xFFE8D36A,
@@ -218,13 +273,39 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
     }
 
-    private void renderSelectedCommodity(GuiGraphics graphics, ShopTerminalMenu.CommodityEntry entry) {
-        graphics.drawString(this.font, itemName(entry), PREVIEW_X + 12, PREVIEW_Y + 34, 0xFFFFFFFF, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.item_count", entry.count()), PREVIEW_X + 12, PREVIEW_Y + 48, 0xFFB9C9D9, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_license", entry.requiredLicense()), PREVIEW_X + 12, PREVIEW_Y + 62, 0xFFB9C9D9, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.max_purchase", entry.maxPurchase() <= 0 ? Component.translatable("screen.cargoverse.shop.value.unlimited") : Component.literal(Integer.toString(entry.maxPurchase()))), PREVIEW_X + 12, PREVIEW_Y + 76, 0xFFB9C9D9, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.weight", entry.weight()), PREVIEW_X + 12, PREVIEW_Y + 90, 0xFFB9C9D9, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.price", priceText(entry)), INFO_X + 8, INFO_Y + 16, 0xFFE8D36A, false);
+    private void renderCommodityInfo(GuiGraphics graphics, ShopTerminalMenu.CommodityEntry entry) {
+        int x = INFO_X + 8;
+        int y = INFO_Y + 18;
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.item_count", entry.count()), x, y, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_license", entry.requiredLicense()), x, y + 14, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.max_purchase", entry.maxPurchase() <= 0 ? Component.translatable("screen.cargoverse.shop.value.unlimited") : Component.literal(Integer.toString(entry.maxPurchase()))), x, y + 28, 0xFFB9C9D9, false);
+    }
+
+    private void renderCart(GuiGraphics graphics) {
+        int x = PREVIEW_X + 12;
+        int y = PREVIEW_Y + 36;
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.cart.title"), x, y, 0xFFE8D7B2, false);
+        if (this.cart.isEmpty()) {
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.cart.empty"), x, y + 16, 0xFFB9C9D9, false);
+            return;
+        }
+        int row = 0;
+        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
+            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+            if (commodity == null) {
+                continue;
+            }
+            int lineY = y + 16 + row * 12;
+            if (lineY > PREVIEW_Y + PREVIEW_H - 18) {
+                graphics.drawString(this.font, Component.literal("..."), x, lineY, 0xFFB9C9D9, false);
+                break;
+            }
+            Component line = Component.literal("")
+                .append(itemName(commodity))
+                .append(Component.literal(" x" + (commodity.count() * cartEntry.getValue())));
+            graphics.drawString(this.font, line, x, lineY, 0xFFFFFFFF, false);
+            row++;
+        }
     }
 
     private int commodityIndexAt(int localX, int localY) {
@@ -240,19 +321,42 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         return this.selectedIndex >= 0 && this.selectedIndex < entries.size() ? entries.get(this.selectedIndex) : null;
     }
 
+    private ShopTerminalMenu.CommodityEntry commodityByIndex(int index) {
+        for (ShopTerminalMenu.CommodityEntry entry : this.menu.getCommodities()) {
+            if (entry.index() == index) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    public void setFeedback(String message, boolean success) {
+        this.feedback = Component.literal(message == null ? "" : message)
+            .withStyle(success ? ChatFormatting.GREEN : ChatFormatting.RED);
+        if (success) {
+            this.cart.clear();
+        }
+    }
+
     private Component itemName(ShopTerminalMenu.CommodityEntry entry) {
-        ResourceLocation id = ResourceLocation.tryParse(entry.itemId());
+        return itemName(entry.itemId());
+    }
+
+    private Component itemName(String itemId) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
         if (id == null) {
-            return Component.literal(entry.itemId()).withStyle(ChatFormatting.RED);
+            return Component.literal(itemId).withStyle(ChatFormatting.RED);
         }
         Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == net.minecraft.world.item.Items.AIR) {
-            return Component.literal(entry.itemId()).withStyle(ChatFormatting.RED);
+            return Component.literal(itemId).withStyle(ChatFormatting.RED);
         }
         return Component.translatable(item.getDescriptionId());
     }
 
-    private Component priceText(ShopTerminalMenu.CommodityEntry entry) {
-        return Component.literal(entry.currencyId() + " x" + entry.price());
+    private Component priceText(String currencyId, int price) {
+        return Component.literal("")
+            .append(itemName(currencyId))
+            .append(Component.literal(" x" + price));
     }
 }

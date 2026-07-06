@@ -17,25 +17,31 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
     private final String shopDefinitionId;
     private final List<CommodityEntry> commodities;
     private final boolean adminMode;
+    private final String licenseLevel;
 
     public ShopTerminalMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
-        this(containerId, inventory, buf.readBlockPos(), buf.readUtf(256), readCommodities(buf), buf.readBoolean());
+        this(containerId, inventory, buf.readBlockPos(), buf.readUtf(256), readCommodities(buf), buf.readBoolean(), buf.readUtf(16));
     }
 
     public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", List.of(), false);
+        this(containerId, inventory, blockPos, "", List.of(), false, "S");
     }
 
     public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, List<CommodityEntry> commodities) {
-        this(containerId, inventory, blockPos, shopDefinitionId, commodities, false);
+        this(containerId, inventory, blockPos, shopDefinitionId, commodities, false, "S");
     }
 
     public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, List<CommodityEntry> commodities, boolean adminMode) {
+        this(containerId, inventory, blockPos, shopDefinitionId, commodities, adminMode, "S");
+    }
+
+    public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, List<CommodityEntry> commodities, boolean adminMode, String licenseLevel) {
         super(ModMenus.SHOP_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.shopDefinitionId = shopDefinitionId == null ? "" : shopDefinitionId;
         this.commodities = commodities == null ? List.of() : List.copyOf(commodities);
         this.adminMode = adminMode;
+        this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
     }
 
     public BlockPos getBlockPos() {
@@ -54,6 +60,10 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         return this.adminMode;
     }
 
+    public String getLicenseLevel() {
+        return this.licenseLevel;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return true;
@@ -64,15 +74,19 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, ShopDefinition definition, boolean adminMode) {
+    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, ShopDefinition definition, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator purchasedCountProvider) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(shopDefinitionId == null ? "" : shopDefinitionId, 256);
-        List<CommodityEntry> entries = definition == null ? List.of() : definition.commodities().stream()
-            .limit(Math.max(0, definition.listCount()))
-            .map(CommodityEntry::fromCommodity)
-            .toList();
+        List<CommodityEntry> entries = new ArrayList<>();
+        if (definition != null) {
+            int count = Math.min(Math.max(0, definition.listCount()), definition.commodities().size());
+            for (int i = 0; i < count; i++) {
+                entries.add(CommodityEntry.fromCommodity(definition.commodities().get(i), i, purchasedCountProvider == null ? 0 : purchasedCountProvider.applyAsInt(i)));
+            }
+        }
         writeCommodities(buf, entries);
         buf.writeBoolean(adminMode);
+        buf.writeUtf(licenseLevel == null ? "S" : licenseLevel, 16);
     }
 
     private static void writeCommodities(FriendlyByteBuf buf, List<CommodityEntry> commodities) {
@@ -86,6 +100,8 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             buf.writeUtf(entry.requiredLicense(), 16);
             buf.writeVarInt(Math.max(0, entry.maxPurchase()));
             buf.writeVarInt(Math.max(1, entry.weight()));
+            buf.writeVarInt(Math.max(0, entry.index()));
+            buf.writeVarInt(Math.max(0, entry.purchasedCount()));
         }
     }
 
@@ -100,6 +116,8 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 buf.readUtf(128),
                 buf.readUtf(16),
                 buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
                 buf.readVarInt()
             ));
         }
@@ -113,9 +131,11 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         String currencyId,
         String requiredLicense,
         int maxPurchase,
-        int weight
+        int weight,
+        int index,
+        int purchasedCount
     ) {
-        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity) {
+        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity, int index, int purchasedCount) {
             return new CommodityEntry(
                 commodity.itemId(),
                 commodity.count(),
@@ -123,7 +143,9 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 commodity.currencyId(),
                 commodity.requiredLicense(),
                 commodity.maxPurchase(),
-                commodity.weight()
+                commodity.weight(),
+                index,
+                purchasedCount
             );
         }
     }

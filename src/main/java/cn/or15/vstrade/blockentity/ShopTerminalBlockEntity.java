@@ -5,14 +5,20 @@ import cn.or15.vstrade.menu.ShopTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.shop.ShopDefinition;
 import cn.or15.vstrade.shop.ShopDefinitionReloadListener;
+import cn.or15.vstrade.shop.ShopPurchaseSavedData;
+import cn.or15.vstrade.trade.CargoShippingLicense;
+import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,9 +26,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String shopDefinitionId = "";
+    private final List<ItemStack> pendingOutput = new ArrayList<>();
 
     public ShopTerminalBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.SHOP_TERMINAL.get(), pos, blockState);
@@ -31,10 +41,39 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     public void open(ServerPlayer player) {
         ShopDefinition definition = ShopDefinitionReloadListener.INSTANCE.get(this.shopDefinitionId);
         boolean adminMode = CaroverseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
-        player.openMenu(this, buf -> ShopTerminalMenu.writeSnapshot(buf, this.worldPosition, this.shopDefinitionId, definition, adminMode));
+        int licenseExperience = CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID());
+        String licenseLevel = CargoShippingLicense.progress(licenseExperience).currentLevel();
+        ShopPurchaseSavedData purchases = ShopPurchaseSavedData.get(player.serverLevel());
+        player.openMenu(this, buf -> ShopTerminalMenu.writeSnapshot(
+            buf,
+            this.worldPosition,
+            this.shopDefinitionId,
+            definition,
+            adminMode,
+            licenseLevel,
+            index -> definition == null ? 0 : purchases.getPurchased(player.getUUID(), definition.id(), index)
+        ));
     }
 
     public void useOutputSide(ServerPlayer player) {
+        if (this.pendingOutput.isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.cargoverse.shop.output.empty"), true);
+            return;
+        }
+        for (ItemStack stack : this.pendingOutput) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = stack.copy();
+            if (!player.getInventory().add(remaining) && !remaining.isEmpty()) {
+                player.drop(remaining, false);
+            } else if (!remaining.isEmpty()) {
+                player.drop(remaining, false);
+            }
+        }
+        this.pendingOutput.clear();
+        markUpdated();
+        player.displayClientMessage(Component.translatable("message.cargoverse.shop.output.claimed"), true);
     }
 
     public String getShopDefinitionId() {
@@ -43,6 +82,21 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     public void setShopDefinitionId(String shopDefinitionId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
+        markUpdated();
+    }
+
+    public boolean hasPendingOutput() {
+        return this.pendingOutput.stream().anyMatch(stack -> !stack.isEmpty());
+    }
+
+    public void setPendingOutput(List<ItemStack> stacks) {
+        this.pendingOutput.clear();
+        if (stacks != null) {
+            stacks.stream()
+                .filter(stack -> stack != null && !stack.isEmpty())
+                .map(ItemStack::copy)
+                .forEach(this.pendingOutput::add);
+        }
         markUpdated();
     }
 
@@ -58,12 +112,26 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("ShopDefinitionId", this.shopDefinitionId);
+        ListTag outputTag = new ListTag();
+        for (ItemStack stack : this.pendingOutput) {
+            if (!stack.isEmpty()) {
+                outputTag.add(stack.save(registries));
+            }
+        }
+        tag.put("PendingOutput", outputTag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.shopDefinitionId = normalize(tag.getString("ShopDefinitionId"), 256);
+        this.pendingOutput.clear();
+        ListTag outputTag = tag.getList("PendingOutput", Tag.TAG_COMPOUND);
+        for (Tag element : outputTag) {
+            if (element instanceof CompoundTag stackTag) {
+                ItemStack.parse(registries, stackTag).ifPresent(this.pendingOutput::add);
+            }
+        }
     }
 
     @Override

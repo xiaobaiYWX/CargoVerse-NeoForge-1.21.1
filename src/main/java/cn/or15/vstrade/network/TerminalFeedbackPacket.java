@@ -16,6 +16,7 @@ public record TerminalFeedbackPacket(String terminal, boolean success, String me
     public static final String BUY_TERMINAL = "buy";
     public static final String SELL_TERMINAL = "sell";
     public static final String SHIPPING_TERMINAL = "shipping";
+    public static final String SHOP_TERMINAL = "shop";
 
     public static final Type<TerminalFeedbackPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "terminal_feedback"));

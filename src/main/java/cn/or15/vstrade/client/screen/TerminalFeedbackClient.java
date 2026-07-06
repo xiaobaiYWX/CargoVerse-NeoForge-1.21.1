@@ -15,6 +15,8 @@ public final class TerminalFeedbackClient {
             screen.setFeedback(message, success);
         } else if (minecraft.screen instanceof ShippingTerminalScreen screen && TerminalFeedbackPacket.SHIPPING_TERMINAL.equals(terminal)) {
             screen.setFeedback(message, success);
+        } else if (minecraft.screen instanceof ShopTerminalScreen screen && TerminalFeedbackPacket.SHOP_TERMINAL.equals(terminal)) {
+            screen.setFeedback(message, success);
         }
     }
 }
