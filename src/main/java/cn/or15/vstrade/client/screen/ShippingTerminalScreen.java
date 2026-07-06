@@ -68,7 +68,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private static final int INFO_PAD_Y = 12;
     private static final int LIST_PAD_X = 7;
     private static final int LIST_PAD_Y = 12;
-    private static final int ROW_H = 32;
+    private static final int ROW_H = 44;
     private static final int RADAR_OFFSET_X = -8;
     private static final int RADAR_OFFSET_Y = -10;
     private static final int RADAR_CENTER_X = VEHICLE_X + VEHICLE_W / 2 + RADAR_OFFSET_X;
@@ -370,7 +370,8 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             CargoDisplayInfo info = displayInfo(entry);
             int color = selected ? 0xFFFFFF : 0xE8E8E8;
             graphics.drawString(this.font, trim(info.title(), list.width() - textPad * 2), x + textPad, y + 2, color, false);
-            graphics.drawString(this.font, trim(text("list.level_price_status", info.cargoLevel(), listPurchaseText(info), statusText(info)), list.width() - textPad * 2), x + textPad, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
+            graphics.drawString(this.font, trim(text("list.level_price", info.cargoLevel(), listPurchaseText(info)), list.width() - textPad * 2), x + textPad, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
+            graphics.drawString(this.font, trim(statusText(info), list.width() - textPad * 2), x + textPad, y + 26, statusColor(info), false);
         }
     }
 
@@ -424,17 +425,16 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         if (this.feedbackMessage.isBlank()) {
             return;
         }
-        Rect vehicle = contentArea(VEHICLE_X, VEHICLE_Y, VEHICLE_W, VEHICLE_H, 14, 14);
-        int x = vehicle.x();
-        int y = vehicle.y() + vehicle.height() - 42;
-        int width = vehicle.width();
+        int x = INFO_X + 4;
+        int y = 323;
+        int width = INFO_W - 8;
         int color = this.feedbackSuccess ? 0x8ED081 : 0xFF8A8A;
         int lineCount = 0;
         for (FormattedCharSequence line : this.font.split(Component.literal(this.feedbackMessage), width)) {
             graphics.drawString(this.font, line, x, y, color, false);
             y += 12;
             lineCount++;
-            if (lineCount >= 3) {
+            if (lineCount >= 1) {
                 break;
             }
         }
@@ -517,8 +517,12 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         return "invalid".equalsIgnoreCase(info.status()) ? text("status.invalid") : text("status.active");
     }
 
+    private int statusColor(CargoDisplayInfo info) {
+        return "invalid".equalsIgnoreCase(info.status()) ? 0xFF7A7A : 0x8ED081;
+    }
+
     private void clampScroll() {
-        int rows = Math.max(1, (LIST_H - LIST_PAD_Y * 2) / ROW_H);
+        int rows = Math.max(1, fillArea(LIST_X, LIST_Y, LIST_W, LIST_H).height() / ROW_H);
         this.scrollOffset = Mth.clamp(this.scrollOffset, 0, Math.max(0, this.entries.size() - rows));
     }
 
