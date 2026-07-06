@@ -18,7 +18,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,9 +32,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int BG_WIDTH = 620;
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.sell_terminal.";
-    private static final ResourceLocation USE_DETAIL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/terminal_front/cargo_information.png");
-    private static final ResourceLocation USE_MODEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/terminal_front/cargo_model.png");
-    private static final ResourceLocation USE_LIST_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/terminal_front/cargo_list.png");
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int REMOVE_BUTTON_Y = 255;
@@ -561,9 +557,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             graphics.fill(this.leftPos + PREFERENCE_LIST_X, this.topPos + PREFERENCE_LIST_Y, this.leftPos + PREFERENCE_LIST_X + PREFERENCE_LIST_W, this.topPos + PREFERENCE_LIST_Y + PREFERENCE_LIST_H, 0xFFF6F6F6);
         } else {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
-            blitPanel(graphics, USE_DETAIL_TEXTURE, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
-            blitPanel(graphics, USE_MODEL_TEXTURE, USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H);
-            blitPanel(graphics, USE_LIST_TEXTURE, USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
+            blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
+            blitPanel(graphics, USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H);
+            blitPanel(graphics, USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
         }
     }
 
@@ -803,7 +799,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private record Rect(int x, int y, int width, int height) {
     }
 
-    private void blitPanel(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
+    private void blitPanel(GuiGraphics graphics, int x, int y, int width, int height) {
         UiSkin.drawCaroversePanel(graphics, this.leftPos + x, this.topPos + y, width, height);
     }
 

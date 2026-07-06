@@ -50,27 +50,6 @@ public final class UiSkin {
         blitStretch(graphics, PANEL_RIGHT_DOWN, left + width - edge, top + height - edge, edge, edge, PANEL_CORNER_W, PANEL_CORNER_H);
     }
 
-    public static void drawPanel(GuiGraphics graphics, ResourceLocation texture, int left, int top, int width, int height) {
-        if (texture != null && hasTexture(texture)) {
-            RenderSystem.enableBlend();
-            graphics.blit(texture, left, top, 0, 0, width, height, width, height);
-            return;
-        }
-
-        graphics.fill(left, top, left + width, top + height, 0xEE1C1C1C);
-        graphics.fill(left + 4, top + 4, left + width - 4, top + height - 4, 0xFF2B2B2B);
-    }
-
-    public static void drawInset(GuiGraphics graphics, ResourceLocation texture, int left, int top, int width, int height) {
-        if (texture != null && hasTexture(texture)) {
-            RenderSystem.enableBlend();
-            graphics.blit(texture, left, top, 0, 0, width, height, width, height);
-            return;
-        }
-
-        graphics.fill(left, top, left + width, top + height, 0xFF101010);
-    }
-
     private static void blitStretch(GuiGraphics graphics,
                                     ResourceLocation texture,
                                     int left,

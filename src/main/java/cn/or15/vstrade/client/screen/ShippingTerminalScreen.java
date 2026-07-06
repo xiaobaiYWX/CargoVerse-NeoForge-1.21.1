@@ -34,11 +34,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private static final ResourceLocation LICENSE_L = texture("license_l");
     private static final ResourceLocation LICENSE_X = texture("license_x");
     private static final ResourceLocation LICENSE_XL = texture("license_xl");
-    private static final ResourceLocation VEHICLE_PANEL = texture("vehicle_model");
-    private static final ResourceLocation CARGO_MODEL_PANEL = texture("cargo_model");
-    private static final ResourceLocation CARGO_INFO_PANEL = texture("cargo_message");
-    private static final ResourceLocation CARGO_LIST_PANEL = texture("cargo_list");
-
     private static final int LICENSE_X_POS = 10;
     private static final int LICENSE_Y_POS = 8;
     private static final int LICENSE_SIZE = 60;
@@ -132,10 +127,10 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0x99141414);
-        drawPanel(graphics, VEHICLE_X, VEHICLE_Y, VEHICLE_W, VEHICLE_H);
-        drawPanel(graphics, MODEL_X, MODEL_Y, MODEL_W, MODEL_H);
-        drawPanel(graphics, INFO_X, INFO_Y, INFO_W, INFO_H);
-        drawPanel(graphics, LIST_X, LIST_Y, LIST_W, LIST_H);
+        drawPanelFrame(graphics, VEHICLE_X, VEHICLE_Y, VEHICLE_W, VEHICLE_H);
+        drawPanelFrame(graphics, MODEL_X, MODEL_Y, MODEL_W, MODEL_H);
+        drawPanelFrame(graphics, INFO_X, INFO_Y, INFO_W, INFO_H);
+        drawPanelFrame(graphics, LIST_X, LIST_Y, LIST_W, LIST_H);
     }
 
     @Override
@@ -186,7 +181,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private void drawLicense(GuiGraphics graphics) {
         CargoShippingLicense.Progress progress = this.menu.getLicenseProgress();
         ResourceLocation icon = licenseIcon(progress.currentLevel());
-        blitPanel(graphics, icon, LICENSE_X_POS, LICENSE_Y_POS, LICENSE_SIZE, LICENSE_SIZE);
+        blit(graphics, icon, LICENSE_X_POS, LICENSE_Y_POS, LICENSE_SIZE, LICENSE_SIZE);
         int percent = (int) Math.round(progress.progressRatio() * 100.0D);
         graphics.drawString(this.font, trim(text("license.current_progress", percent), PROGRESS_W), PROGRESS_X, PROGRESS_Y - 13, 0xF0F0F0, false);
         graphics.fill(PROGRESS_X, PROGRESS_Y, PROGRESS_X + PROGRESS_W, PROGRESS_Y + PROGRESS_H, 0xFFB9CDEA);
@@ -535,11 +530,11 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         return this.font.width(text) <= width ? text : this.font.plainSubstrByWidth(text, width);
     }
 
-    private void blitPanel(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
+    private void blit(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
         graphics.blit(texture, x, y, 0.0F, 0.0F, width, height, width, height);
     }
 
-    private void drawPanel(GuiGraphics graphics, int x, int y, int width, int height) {
+    private void drawPanelFrame(GuiGraphics graphics, int x, int y, int width, int height) {
         UiSkin.drawCaroversePanel(graphics, this.leftPos + x, this.topPos + y, width, height);
     }
 

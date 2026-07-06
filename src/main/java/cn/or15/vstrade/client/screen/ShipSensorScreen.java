@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -25,8 +24,6 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
     private static final String LANG = "screen.cargoverse.ship_sensor.";
     private static final int FIELD_WIDTH = 70;
     private static final int FIELD_HEIGHT = 18;
-    private static final ResourceLocation PANEL_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/ship_sensor_panel.png");
-    private static final ResourceLocation INSET_TEXTURE = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/ship_sensor_inset.png");
     private EditBox sensorIdBox;
     private EditBox buyTypeMultipliersBox;
     private EditBox marketIdBox;
@@ -108,8 +105,8 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        UiSkin.drawPanel(graphics, PANEL_TEXTURE, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
-        UiSkin.drawInset(graphics, INSET_TEXTURE, this.leftPos + 8, this.topPos + 48, this.imageWidth - 16, this.imageHeight - 56);
+        UiSkin.drawCaroversePanel(graphics, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
+        UiSkin.drawCaroversePanel(graphics, this.leftPos + 8, this.topPos + 48, this.imageWidth - 16, this.imageHeight - 56);
     }
 
     @Override
