@@ -440,7 +440,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 return true;
             }
         } else if (this.displayedTasks.size() > USE_ROWS_VISIBLE) {
-            Rect list = contentArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H, 4, 4);
+            Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
             int relX = (int) mouseX - this.leftPos - list.x();
             int relY = (int) mouseY - this.topPos - list.y();
             if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
@@ -484,7 +484,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 }
             }
         } else {
-            Rect list = contentArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H, 4, 4);
+            Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
             int relX = (int) mouseX - this.leftPos - list.x();
             int relY = (int) mouseY - this.topPos - list.y();
             if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
@@ -658,7 +658,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void drawUseTaskList(GuiGraphics graphics) {
-        Rect list = contentArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H, 4, 4);
+        Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
+        int textPad = 6;
         int rows = Math.max(1, Math.min(USE_ROWS_VISIBLE, list.height() / USE_ROW_H));
         for (int i = 0; i < rows; i++) {
             int index = this.scrollOffset + i;
@@ -677,8 +678,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             boolean locked = isLocked(entry);
             int primary = locked ? 0xFF9A9A9A : 0xF2F2F2;
             int secondary = locked ? 0xFFE08080 : selected ? 0xFFE08A : 0xD8B85C;
-            graphics.drawString(this.font, trim(entry.title(), list.width() - 24), x + 24, y + 4, primary, false);
-            graphics.drawString(this.font, trim(locked ? lockedListSummary(entry) : useListSummary(entry), list.width() - 24), x + 24, y + 16, secondary, false);
+            graphics.drawString(this.font, trim(entry.title(), list.width() - textPad * 2), x + textPad, y + 4, primary, false);
+            graphics.drawString(this.font, trim(locked ? lockedListSummary(entry) : useListSummary(entry), list.width() - textPad * 2), x + textPad, y + 16, secondary, false);
         }
     }
 
@@ -775,11 +776,20 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private static Rect contentArea(int x, int y, int width, int height, int padX, int padY) {
+        Rect fill = fillArea(x, y, width, height);
+        int contentX = fill.x() + padX;
+        int contentY = fill.y() + padY;
+        int contentW = Math.max(0, fill.width() - padX * 2);
+        int contentH = Math.max(0, fill.height() - padY * 2);
+        return new Rect(contentX, contentY, contentW, contentH);
+    }
+
+    private static Rect fillArea(int x, int y, int width, int height) {
         int border = UiSkin.CAROVERSE_PANEL_BORDER;
-        int contentX = x + border + padX;
-        int contentY = y + border + padY;
-        int contentW = Math.max(0, width - border * 2 - padX * 2);
-        int contentH = Math.max(0, height - border * 2 - padY * 2);
+        int contentX = x + border;
+        int contentY = y + border;
+        int contentW = Math.max(0, width - border * 2);
+        int contentH = Math.max(0, height - border * 2);
         return new Rect(contentX, contentY, contentW, contentH);
     }
 

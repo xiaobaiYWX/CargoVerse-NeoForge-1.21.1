@@ -157,7 +157,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        Rect list = contentArea(LIST_X, LIST_Y, LIST_W, LIST_H, LIST_PAD_X, LIST_PAD_Y);
+        Rect list = fillArea(LIST_X, LIST_Y, LIST_W, LIST_H);
         int relX = (int) mouseX - this.leftPos - list.x();
         int relY = (int) mouseY - this.topPos - list.y();
         if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
@@ -173,7 +173,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        Rect list = contentArea(LIST_X, LIST_Y, LIST_W, LIST_H, LIST_PAD_X, LIST_PAD_Y);
+        Rect list = fillArea(LIST_X, LIST_Y, LIST_W, LIST_H);
         int relX = (int) mouseX - this.leftPos - list.x();
         int relY = (int) mouseY - this.topPos - list.y();
         if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
@@ -351,7 +351,8 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     }
 
     private void drawCargoList(GuiGraphics graphics) {
-        Rect list = contentArea(LIST_X, LIST_Y, LIST_W, LIST_H, LIST_PAD_X, LIST_PAD_Y);
+        Rect list = fillArea(LIST_X, LIST_Y, LIST_W, LIST_H);
+        int textPad = 6;
         int startY = list.y();
         int rows = Math.max(1, list.height() / ROW_H);
         for (int i = 0; i < rows; i++) {
@@ -360,7 +361,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             int y = startY + i * ROW_H;
             boolean selected = index == this.selectedIndex;
             if (selected) {
-                graphics.fill(x - 2, y - 1, list.x() + list.width(), y + ROW_H - 2, 0x884E91F2);
+                graphics.fill(list.x(), y - 1, list.x() + list.width(), y + ROW_H - 2, 0x884E91F2);
             }
             if (index >= this.entries.size()) {
                 continue;
@@ -368,8 +369,8 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             ShippingTerminalMenu.CargoEntry entry = this.entries.get(index);
             CargoDisplayInfo info = displayInfo(entry);
             int color = selected ? 0xFFFFFF : 0xE8E8E8;
-            graphics.drawString(this.font, trim(info.title(), list.width()), x, y + 2, color, false);
-            graphics.drawString(this.font, trim(text("list.level_price_status", info.cargoLevel(), listPurchaseText(info), statusText(info)), list.width()), x, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
+            graphics.drawString(this.font, trim(info.title(), list.width() - textPad * 2), x + textPad, y + 2, color, false);
+            graphics.drawString(this.font, trim(text("list.level_price_status", info.cargoLevel(), listPurchaseText(info), statusText(info)), list.width() - textPad * 2), x + textPad, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
         }
     }
 
@@ -440,11 +441,20 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     }
 
     private static Rect contentArea(int x, int y, int width, int height, int padX, int padY) {
+        Rect fill = fillArea(x, y, width, height);
+        int contentX = fill.x() + padX;
+        int contentY = fill.y() + padY;
+        int contentW = Math.max(0, fill.width() - padX * 2);
+        int contentH = Math.max(0, fill.height() - padY * 2);
+        return new Rect(contentX, contentY, contentW, contentH);
+    }
+
+    private static Rect fillArea(int x, int y, int width, int height) {
         int border = UiSkin.CAROVERSE_PANEL_BORDER;
-        int contentX = x + border + padX;
-        int contentY = y + border + padY;
-        int contentW = Math.max(0, width - border * 2 - padX * 2);
-        int contentH = Math.max(0, height - border * 2 - padY * 2);
+        int contentX = x + border;
+        int contentY = y + border;
+        int contentW = Math.max(0, width - border * 2);
+        int contentH = Math.max(0, height - border * 2);
         return new Rect(contentX, contentY, contentW, contentH);
     }
 
