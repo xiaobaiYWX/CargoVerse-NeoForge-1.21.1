@@ -440,9 +440,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 return true;
             }
         } else if (this.displayedTasks.size() > USE_ROWS_VISIBLE) {
-            int relX = (int) mouseX - this.leftPos - USE_LIST_X;
-            int relY = (int) mouseY - this.topPos - USE_LIST_Y;
-            if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_LIST_H) {
+            Rect list = contentArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H, 4, 4);
+            int relX = (int) mouseX - this.leftPos - list.x();
+            int relY = (int) mouseY - this.topPos - list.y();
+            if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
                 int maxOffset = Math.max(0, this.displayedTasks.size() - USE_ROWS_VISIBLE);
                 if (scrollY > 0) {
                     this.scrollOffset = Math.max(0, this.scrollOffset - 1);
@@ -483,9 +484,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 }
             }
         } else {
-            int relX = (int) mouseX - this.leftPos - USE_LIST_X;
-            int relY = (int) mouseY - this.topPos - USE_LIST_Y;
-            if (relX >= 0 && relX < USE_LIST_W && relY >= 0 && relY < USE_LIST_H) {
+            Rect list = contentArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H, 4, 4);
+            int relX = (int) mouseX - this.leftPos - list.x();
+            int relY = (int) mouseY - this.topPos - list.y();
+            if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
                 int row = relY / USE_ROW_H;
                 int index = this.scrollOffset + row;
                 if (index >= 0 && index < this.displayedTasks.size()) {
@@ -656,13 +658,15 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void drawUseTaskList(GuiGraphics graphics) {
-        for (int i = 0; i < USE_ROWS_VISIBLE; i++) {
+        Rect list = contentArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H, 4, 4);
+        int rows = Math.max(1, Math.min(USE_ROWS_VISIBLE, list.height() / USE_ROW_H));
+        for (int i = 0; i < rows; i++) {
             int index = this.scrollOffset + i;
-            int x = USE_LIST_X;
-            int y = USE_LIST_Y + i * USE_ROW_H;
+            int x = list.x();
+            int y = list.y() + i * USE_ROW_H;
             boolean selected = index == this.selectedIndex;
             if (selected) {
-                graphics.fill(x, y, x + USE_LIST_W, y + USE_ROW_H - 2, 0xFF355A8A);
+                graphics.fill(x, y, x + list.width(), y + USE_ROW_H - 2, 0xFF355A8A);
             }
 
             if (index >= this.displayedTasks.size()) {
@@ -673,24 +677,25 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             boolean locked = isLocked(entry);
             int primary = locked ? 0xFF9A9A9A : 0xF2F2F2;
             int secondary = locked ? 0xFFE08080 : selected ? 0xFFE08A : 0xD8B85C;
-            graphics.drawString(this.font, trim(entry.title(), USE_LIST_W - 28), x + 24, y + 4, primary, false);
-            graphics.drawString(this.font, trim(locked ? lockedListSummary(entry) : useListSummary(entry), USE_LIST_W - 28), x + 24, y + 16, secondary, false);
+            graphics.drawString(this.font, trim(entry.title(), list.width() - 24), x + 24, y + 4, primary, false);
+            graphics.drawString(this.font, trim(locked ? lockedListSummary(entry) : useListSummary(entry), list.width() - 24), x + 24, y + 16, secondary, false);
         }
     }
 
     private void drawUseCargoModel(GuiGraphics graphics) {
+        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 8, 10);
         TaskListEntry selected = selectedDisplayedTask();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_MODEL_X + 12, USE_MODEL_Y + 132, 0xD0D0D0, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x() + 4, model.y() + 122, 0xD0D0D0, false);
             drawTerminalFeedback(graphics);
             return;
         }
 
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), USE_MODEL_X + 8, USE_MODEL_Y + 12, USE_MODEL_W - 16, 150, 0xD0D0D0, text("label.preview_unavailable"));
-        graphics.drawString(this.font, trim(selected.title(), USE_MODEL_W - 24), USE_MODEL_X + 12, USE_MODEL_Y + 166, 0xF2F2F2, false);
-        int y = USE_MODEL_Y + 180;
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), 150, 0xD0D0D0, text("label.preview_unavailable"));
+        graphics.drawString(this.font, trim(selected.title(), model.width() - 8), model.x() + 4, model.y() + 156, 0xF2F2F2, false);
+        int y = model.y() + 170;
         for (String line : previewLines(selected.pricePreview())) {
-            graphics.drawString(this.font, trim(line, USE_MODEL_W - 24), USE_MODEL_X + 12, y, 0xD8B85C, false);
+            graphics.drawString(this.font, trim(line, model.width() - 8), model.x() + 4, y, 0xD8B85C, false);
             y += 12;
         }
         drawTerminalFeedback(graphics);
@@ -700,9 +705,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (this.feedbackMessage.isBlank()) {
             return;
         }
-        int x = USE_MODEL_X + 12;
-        int y = USE_MODEL_Y + 222;
-        int width = USE_MODEL_W - 24;
+        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 12, 12);
+        int x = model.x();
+        int y = model.y() + model.height() - 58;
+        int width = model.width();
         int color = this.feedbackSuccess ? 0x8ED081 : 0xFF8A8A;
         int lineCount = 0;
         for (FormattedCharSequence line : this.font.split(Component.literal(this.feedbackMessage), width)) {
@@ -716,10 +722,11 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void drawUseCargoDetails(GuiGraphics graphics) {
-        int y = USE_DETAIL_Y + 8;
+        Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
+        int y = detail.y();
         TaskListEntry selected = selectedDisplayedTask();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), USE_DETAIL_X + 6, y, 0xD0D0D0, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), detail.x(), y, 0xD0D0D0, false);
             drawTerminalDetails(graphics, y + 20);
             return;
         }
@@ -747,27 +754,40 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         lines.add(new InfoLine(text("detail.sell_preference", sellPreference.isBlank() ? "-" : sellPreference), 0x75C9FF));
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
-                graphics.drawString(this.font, trim(line.text(), USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, line.color(), false);
+                graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), y, line.color(), false);
             }
             y += 12;
-            if (y > USE_DETAIL_Y + USE_DETAIL_H - 12) {
+            if (y > detail.y() + detail.height() - 9) {
                 break;
             }
         }
     }
 
     private void drawTerminalDetails(GuiGraphics graphics, int startY) {
+        Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = startY;
         List<String> lines = new ArrayList<>();
         addTerminalDetailLines(lines);
         for (String line : lines) {
-            graphics.drawString(this.font, trim(line, USE_DETAIL_W - 12), USE_DETAIL_X + 6, y, 0xF2F2F2, false);
+            graphics.drawString(this.font, trim(line, detail.width()), detail.x(), y, 0xF2F2F2, false);
             y += 12;
         }
     }
 
+    private static Rect contentArea(int x, int y, int width, int height, int padX, int padY) {
+        int border = UiSkin.CAROVERSE_PANEL_BORDER;
+        int contentX = x + border + padX;
+        int contentY = y + border + padY;
+        int contentW = Math.max(0, width - border * 2 - padX * 2);
+        int contentH = Math.max(0, height - border * 2 - padY * 2);
+        return new Rect(contentX, contentY, contentW, contentH);
+    }
+
+    private record Rect(int x, int y, int width, int height) {
+    }
+
     private void blitPanel(GuiGraphics graphics, ResourceLocation texture, int x, int y, int width, int height) {
-        graphics.blit(texture, this.leftPos + x, this.topPos + y, 0.0F, 0.0F, width, height, width, height);
+        UiSkin.drawCaroversePanel(graphics, this.leftPos + x, this.topPos + y, width, height);
     }
 
     private void addTerminalDetailLines(List<String> lines) {
