@@ -10,6 +10,7 @@ public final class VsBridgeNetwork {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
         registrar.playToServer(UpdateShipSensorRadiusPacket.TYPE, UpdateShipSensorRadiusPacket.STREAM_CODEC, UpdateShipSensorRadiusPacket::handle);
         registrar.playToServer(UpdateCargoSpawnerConfigPacket.TYPE, UpdateCargoSpawnerConfigPacket.STREAM_CODEC, UpdateCargoSpawnerConfigPacket::handle);
+        registrar.playToServer(UpdateShopTerminalConfigPacket.TYPE, UpdateShopTerminalConfigPacket.STREAM_CODEC, UpdateShopTerminalConfigPacket::handle);
         registrar.playToServer(TriggerCargoSpawnerPurchasePacket.TYPE, TriggerCargoSpawnerPurchasePacket.STREAM_CODEC, TriggerCargoSpawnerPurchasePacket::handle);
         registrar.playToServer(TriggerShipIdentifierBuybackPacket.TYPE, TriggerShipIdentifierBuybackPacket.STREAM_CODEC, TriggerShipIdentifierBuybackPacket::handle);
         registrar.playToServer(TriggerShipIdentifierScanPacket.TYPE, TriggerShipIdentifierScanPacket.STREAM_CODEC, TriggerShipIdentifierScanPacket::handle);

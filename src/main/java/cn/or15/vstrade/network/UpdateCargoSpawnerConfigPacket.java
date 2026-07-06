@@ -1,6 +1,7 @@
 package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -63,6 +64,9 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!CaroverseAdminModeSavedData.get(level).isEnabled(player.getUUID())) {
+                return;
+            }
             if (level.getBlockEntity(packet.pos()) instanceof CargoSpawnerBlockEntity spawner) {
                 spawner.setConfig(
                     packet.sellTypeMultipliersRaw(),

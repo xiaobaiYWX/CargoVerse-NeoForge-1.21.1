@@ -952,7 +952,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private boolean canEdit() {
-        return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
+        return this.menu.isAdminMode();
     }
 
     private int parseDisplayCount() {

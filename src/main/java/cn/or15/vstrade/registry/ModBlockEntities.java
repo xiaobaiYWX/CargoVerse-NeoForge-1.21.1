@@ -5,6 +5,7 @@ import cn.or15.vstrade.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.vstrade.blockentity.ShipVelocityBlockEntity;
+import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
 import cn.or15.vstrade.blockentity.ShippingTerminalBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -31,6 +32,12 @@ public final class ModBlockEntities {
         BLOCK_ENTITY_TYPES.register(
             "shipping_terminal",
             () -> BlockEntityType.Builder.of(ShippingTerminalBlockEntity::new, ModBlocks.SHIPPING_TERMINAL.get()).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShopTerminalBlockEntity>> SHOP_TERMINAL =
+        BLOCK_ENTITY_TYPES.register(
+            "shop_terminal",
+            () -> BlockEntityType.Builder.of(ShopTerminalBlockEntity::new, ModBlocks.SHOP_TERMINAL.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipVelocityBlockEntity>> SHIP_VELOCITY =

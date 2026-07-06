@@ -182,7 +182,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.sellTypeMultipliersRaw, this.marketId, this.cargoDefinitionIdsRaw, this.displayCount, this.weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ, "S", Map.of(), Map.of());
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.sellTypeMultipliersRaw, this.marketId, this.cargoDefinitionIdsRaw, this.displayCount, this.weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ, "S", Map.of(), Map.of(), false);
     }
 
     @Override

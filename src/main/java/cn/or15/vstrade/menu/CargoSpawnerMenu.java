@@ -25,6 +25,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final String licenseLevel;
     private final Map<String, CargoPricePreview> salePreviews;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
+    private final boolean adminMode;
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(
@@ -41,12 +42,13 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readUtf(16),
             readPricePreviewMap(buf),
-            readPreviewMap(buf)
+            readPreviewMap(buf),
+            buf.readBoolean()
         );
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of());
+        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), false);
     }
 
     public CargoSpawnerMenu(int containerId,
@@ -62,7 +64,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetZ,
                             String licenseLevel,
                             Map<String, CargoPricePreview> salePreviews,
-                            Map<String, CargoStructurePreviewSnapshot> structurePreviews) {
+                            Map<String, CargoStructurePreviewSnapshot> structurePreviews,
+                            boolean adminMode) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.sellTypeMultipliersRaw = sellTypeMultipliersRaw == null ? "" : sellTypeMultipliersRaw;
@@ -76,6 +79,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
         this.salePreviews = salePreviews == null ? Map.of() : Map.copyOf(salePreviews);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
+        this.adminMode = adminMode;
     }
 
     public BlockPos getBlockPos() {
@@ -116,6 +120,10 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
 
     public String getLicenseLevel() {
         return this.licenseLevel;
+    }
+
+    public boolean isAdminMode() {
+        return this.adminMode;
     }
 
     public CargoPricePreview getSalePreview(String cargoDefinitionId) {

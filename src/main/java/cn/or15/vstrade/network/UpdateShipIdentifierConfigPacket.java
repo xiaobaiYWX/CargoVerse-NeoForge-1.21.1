@@ -1,6 +1,7 @@
 package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -66,6 +67,9 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!CaroverseAdminModeSavedData.get(level).isEnabled(player.getUUID())) {
+                return;
+            }
             if (level.getBlockEntity(packet.pos()) instanceof ShipIdentifierBlockEntity sensor) {
                 sensor.setTradeConfig(
                     level,

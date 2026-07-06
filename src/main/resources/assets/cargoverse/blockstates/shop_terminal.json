@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "extension=false,facing=north": { "model": "cargoverse:block/shop_terminal", "y": 0 },
+    "extension=false,facing=east": { "model": "cargoverse:block/shop_terminal", "y": 90 },
+    "extension=false,facing=south": { "model": "cargoverse:block/shop_terminal", "y": 180 },
+    "extension=false,facing=west": { "model": "cargoverse:block/shop_terminal", "y": 270 },
+    "extension=true,facing=north": { "model": "cargoverse:block/empty" },
+    "extension=true,facing=east": { "model": "cargoverse:block/empty" },
+    "extension=true,facing=south": { "model": "cargoverse:block/empty" },
+    "extension=true,facing=west": { "model": "cargoverse:block/empty" }
+  }
+}

@@ -1,5 +1,6 @@
 package cn.or15.vstrade.command;
 
+import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
 import com.mojang.brigadier.CommandDispatcher;
@@ -45,6 +46,31 @@ public final class CaroverseCommands {
                         .executes(context -> resetShippingStats(
                             context.getSource(),
                             EntityArgument.getPlayers(context, "targets")
+                        )))))
+            .then(Commands.literal("admin_mode")
+                .then(Commands.literal("on")
+                    .executes(context -> setAdminMode(
+                        context.getSource(),
+                        List.of(context.getSource().getPlayerOrException()),
+                        true
+                    ))
+                    .then(Commands.argument("targets", EntityArgument.players())
+                        .executes(context -> setAdminMode(
+                            context.getSource(),
+                            EntityArgument.getPlayers(context, "targets"),
+                            true
+                        ))))
+                .then(Commands.literal("off")
+                    .executes(context -> setAdminMode(
+                        context.getSource(),
+                        List.of(context.getSource().getPlayerOrException()),
+                        false
+                    ))
+                    .then(Commands.argument("targets", EntityArgument.players())
+                        .executes(context -> setAdminMode(
+                            context.getSource(),
+                            EntityArgument.getPlayers(context, "targets"),
+                            false
                         ))))));
     }
 
@@ -84,6 +110,28 @@ public final class CaroverseCommands {
         } else {
             source.sendSuccess(
                 () -> Component.translatable("command.cargoverse.shipping_stats.reset.multiple", targets.size()),
+                true
+            );
+        }
+        return targets.size();
+    }
+
+    private static int setAdminMode(CommandSourceStack source, Collection<ServerPlayer> targets, boolean enabled) {
+        CaroverseAdminModeSavedData data = CaroverseAdminModeSavedData.get(source.getLevel());
+        for (ServerPlayer player : targets) {
+            data.setEnabled(player.getUUID(), enabled);
+        }
+
+        String state = enabled ? "启用" : "关闭";
+        if (targets.size() == 1) {
+            ServerPlayer player = targets.iterator().next();
+            source.sendSuccess(
+                () -> Component.literal("已为 " + player.getDisplayName().getString() + " " + state + "通商惠工管理员模式"),
+                true
+            );
+        } else {
+            source.sendSuccess(
+                () -> Component.literal("已为 " + targets.size() + " 名玩家" + state + "通商惠工管理员模式"),
                 true
             );
         }

@@ -1,0 +1,258 @@
+package cn.or15.vstrade.client.screen;
+
+import cn.or15.vstrade.menu.ShopTerminalMenu;
+import cn.or15.vstrade.network.UpdateShopTerminalConfigPacket;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
+
+public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu> {
+    private static final int WIDTH = 420;
+    private static final int HEIGHT = 350;
+    private static final int LIST_X = 15;
+    private static final int LIST_Y = 45;
+    private static final int LIST_W = 160;
+    private static final int LIST_H = 260;
+    private static final int PREVIEW_X = 182;
+    private static final int PREVIEW_Y = 45;
+    private static final int PREVIEW_W = 220;
+    private static final int PREVIEW_H = 160;
+    private static final int INFO_X = 182;
+    private static final int INFO_Y = 213;
+    private static final int INFO_W = 220;
+    private static final int INFO_H = 70;
+    private static final int RESULT_X = 258;
+    private static final int RESULT_Y = 90;
+    private static final int RESULT_SIZE = 70;
+    private static final int QTY_X = 183;
+    private static final int QTY_Y = 288;
+    private static final int QTY_W = 58;
+    private static final int QTY_H = 18;
+    private static final int MINUS_X = 245;
+    private static final int PLUS_X = 267;
+    private static final int BUTTON_Y = 287;
+    private static final int BUY_X = 306;
+    private static final int BUY_W = 97;
+    private static final int BUTTON_H = 20;
+    private static final int SHOP_ID_X = LIST_X;
+    private static final int SHOP_ID_Y = LIST_Y + LIST_H + 20;
+    private static final int SHOP_ID_W = LIST_W;
+    private static final int SHOP_ID_H = 18;
+    private static final int ENTRY_X = LIST_X + 8;
+    private static final int ENTRY_Y = LIST_Y + 26;
+    private static final int ENTRY_H = 34;
+
+    private EditBox quantityBox;
+    private EditBox shopDefinitionBox;
+    private int selectedIndex = -1;
+    private Component feedback = Component.empty();
+
+    public ShopTerminalScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        this.imageWidth = WIDTH;
+        this.imageHeight = HEIGHT;
+        this.inventoryLabelY = 10000;
+        this.titleLabelY = 10000;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.quantityBox = new EditBox(this.font, this.leftPos + QTY_X, this.topPos + QTY_Y, QTY_W, QTY_H, Component.translatable("screen.cargoverse.shop.quantity"));
+        this.quantityBox.setValue("1");
+        this.quantityBox.setFilter(value -> value.isEmpty() || value.matches("\\d{0,3}"));
+        this.addRenderableWidget(this.quantityBox);
+        if (this.menu.isAdminMode()) {
+            this.shopDefinitionBox = new EditBox(this.font, this.leftPos + SHOP_ID_X, this.topPos + SHOP_ID_Y, SHOP_ID_W, SHOP_ID_H, Component.translatable("screen.cargoverse.shop.shop_definition_id"));
+            this.shopDefinitionBox.setValue(this.menu.getShopDefinitionId());
+            this.shopDefinitionBox.setMaxLength(256);
+            this.addRenderableWidget(this.shopDefinitionBox);
+        }
+
+        this.addRenderableWidget(Button.builder(Component.literal("-"), button -> adjustQuantity(-1))
+            .bounds(this.leftPos + MINUS_X, this.topPos + BUTTON_Y, BUTTON_H, BUTTON_H)
+            .build());
+        this.addRenderableWidget(Button.builder(Component.literal("+"), button -> adjustQuantity(1))
+            .bounds(this.leftPos + PLUS_X, this.topPos + BUTTON_Y, BUTTON_H, BUTTON_H)
+            .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.shop.button.buy"), button -> {
+            this.feedback = Component.translatable("screen.cargoverse.shop.feedback.not_connected");
+        }).bounds(this.leftPos + BUY_X, this.topPos + BUTTON_Y, BUY_W, BUTTON_H).build());
+    }
+
+    @Override
+    public void removed() {
+        if (this.menu.isAdminMode()) {
+            saveShopDefinitionId();
+        }
+        super.removed();
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        int x = this.leftPos;
+        int y = this.topPos;
+        UiSkin.drawCaroversePanel(graphics, x + LIST_X, y + LIST_Y, LIST_W, LIST_H);
+        UiSkin.drawCaroversePanel(graphics, x + PREVIEW_X, y + PREVIEW_Y, PREVIEW_W, PREVIEW_H);
+        UiSkin.drawCaroversePanel(graphics, x + INFO_X, y + INFO_Y, INFO_W, INFO_H);
+        UiSkin.drawCaroversePanel(graphics, x + RESULT_X, y + RESULT_Y, RESULT_SIZE, RESULT_SIZE);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        drawLabel(graphics, "screen.cargoverse.shop.label.trade_list", LIST_X + 8, LIST_Y + 8, 0xFFE8D7B2);
+        drawLabel(graphics, "screen.cargoverse.shop.label.result", RESULT_X + 9, RESULT_Y - 13, 0xFFE8D7B2);
+        drawLabel(graphics, "screen.cargoverse.shop.label.preview", PREVIEW_X + 8, PREVIEW_Y + 8, 0xFFE8D7B2);
+        drawLabel(graphics, "screen.cargoverse.shop.label.info", INFO_X + 8, INFO_Y + 8, 0xFFE8D7B2);
+
+        renderCommodityList(graphics);
+
+        ShopTerminalMenu.CommodityEntry selected = selectedEntry();
+        if (selected == null) {
+            Component preview = Component.translatable("screen.cargoverse.shop.placeholder.preview");
+            graphics.drawString(this.font, preview, PREVIEW_X + 58, PREVIEW_Y + 72, 0xFFB9C9D9, false);
+        } else {
+            renderSelectedCommodity(graphics, selected);
+        }
+
+        graphics.drawString(this.font, this.feedback, INFO_X + 8, INFO_Y + 32, 0xFF9BE087, false);
+        if (this.menu.isAdminMode()) {
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.shop_definition_id"), SHOP_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
+        }
+    }
+
+    private void drawLabel(GuiGraphics graphics, String key, int x, int y, int color) {
+        graphics.drawString(this.font, Component.translatable(key), x, y, color, false);
+    }
+
+    private void adjustQuantity(int delta) {
+        int quantity;
+        try {
+            quantity = Integer.parseInt(this.quantityBox.getValue());
+        } catch (NumberFormatException ignored) {
+            quantity = 1;
+        }
+        quantity = Math.max(1, Math.min(999, quantity + delta));
+        this.quantityBox.setValue(Integer.toString(quantity));
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.getFocused() instanceof EditBox box && box.isFocused()) {
+            if (this.minecraft != null && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+                return true;
+            }
+        }
+        if (this.shopDefinitionBox != null && this.shopDefinitionBox.isFocused() && (keyCode == 257 || keyCode == 335)) {
+            saveShopDefinitionId();
+            this.feedback = Component.translatable("screen.cargoverse.shop.feedback.saved");
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int localX = (int) mouseX - this.leftPos;
+            int localY = (int) mouseY - this.topPos;
+            int index = commodityIndexAt(localX, localY);
+            if (index >= 0) {
+                this.selectedIndex = index;
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void saveShopDefinitionId() {
+        if (this.shopDefinitionBox == null) {
+            return;
+        }
+        String value = this.shopDefinitionBox.getValue() == null ? "" : this.shopDefinitionBox.getValue().trim();
+        if (!value.equals(this.menu.getShopDefinitionId())) {
+            PacketDistributor.sendToServer(new UpdateShopTerminalConfigPacket(this.menu.getBlockPos(), value));
+        }
+    }
+
+    private void renderCommodityList(GuiGraphics graphics) {
+        List<ShopTerminalMenu.CommodityEntry> entries = this.menu.getCommodities();
+        if (entries.isEmpty()) {
+            Component emptyList = Component.translatable("screen.cargoverse.shop.placeholder.empty_list");
+            graphics.drawString(this.font, emptyList, LIST_X + 18, LIST_Y + 118, 0xFFB9C9D9, false);
+            return;
+        }
+
+        int listBottom = LIST_Y + LIST_H - 8;
+        int maxRows = Math.max(0, (listBottom - ENTRY_Y) / ENTRY_H);
+        for (int i = 0; i < Math.min(entries.size(), maxRows); i++) {
+            ShopTerminalMenu.CommodityEntry entry = entries.get(i);
+            int y = ENTRY_Y + i * ENTRY_H;
+            if (i == this.selectedIndex) {
+                graphics.fill(ENTRY_X - 3, y - 2, LIST_X + LIST_W - 8, y + ENTRY_H - 4, 0x99446EA6);
+            }
+            graphics.drawString(this.font, itemName(entry), ENTRY_X, y, 0xFFFFFFFF, false);
+            graphics.drawString(this.font,
+                Component.translatable("screen.cargoverse.shop.list.price", priceText(entry)),
+                ENTRY_X,
+                y + 12,
+                0xFFE8D36A,
+                false);
+        }
+    }
+
+    private void renderSelectedCommodity(GuiGraphics graphics, ShopTerminalMenu.CommodityEntry entry) {
+        graphics.drawString(this.font, itemName(entry), PREVIEW_X + 12, PREVIEW_Y + 34, 0xFFFFFFFF, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.item_count", entry.count()), PREVIEW_X + 12, PREVIEW_Y + 48, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_license", entry.requiredLicense()), PREVIEW_X + 12, PREVIEW_Y + 62, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.max_purchase", entry.maxPurchase() <= 0 ? Component.translatable("screen.cargoverse.shop.value.unlimited") : Component.literal(Integer.toString(entry.maxPurchase()))), PREVIEW_X + 12, PREVIEW_Y + 76, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.weight", entry.weight()), PREVIEW_X + 12, PREVIEW_Y + 90, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.price", priceText(entry)), INFO_X + 8, INFO_Y + 16, 0xFFE8D36A, false);
+    }
+
+    private int commodityIndexAt(int localX, int localY) {
+        if (localX < ENTRY_X || localX > LIST_X + LIST_W - 8 || localY < ENTRY_Y || localY >= LIST_Y + LIST_H - 8) {
+            return -1;
+        }
+        int index = (localY - ENTRY_Y) / ENTRY_H;
+        return index >= 0 && index < this.menu.getCommodities().size() ? index : -1;
+    }
+
+    private ShopTerminalMenu.CommodityEntry selectedEntry() {
+        List<ShopTerminalMenu.CommodityEntry> entries = this.menu.getCommodities();
+        return this.selectedIndex >= 0 && this.selectedIndex < entries.size() ? entries.get(this.selectedIndex) : null;
+    }
+
+    private Component itemName(ShopTerminalMenu.CommodityEntry entry) {
+        ResourceLocation id = ResourceLocation.tryParse(entry.itemId());
+        if (id == null) {
+            return Component.literal(entry.itemId()).withStyle(ChatFormatting.RED);
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        if (item == null || item == net.minecraft.world.item.Items.AIR) {
+            return Component.literal(entry.itemId()).withStyle(ChatFormatting.RED);
+        }
+        return Component.translatable(item.getDescriptionId());
+    }
+
+    private Component priceText(ShopTerminalMenu.CommodityEntry entry) {
+        return Component.literal(entry.currencyId() + " x" + entry.price());
+    }
+}

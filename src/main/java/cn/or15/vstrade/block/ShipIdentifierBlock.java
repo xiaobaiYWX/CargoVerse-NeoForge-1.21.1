@@ -1,5 +1,6 @@
 package cn.or15.vstrade.block;
 
+import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
@@ -102,7 +103,8 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(
                 serverPlayer.serverLevel(),
                 previewEntries.stream().map(ShipIdentifierMenu.BuybackPreviewEntry::cargoDefinitionId).toList()
-            )
+            ),
+            CaroverseAdminModeSavedData.get(serverPlayer.serverLevel()).isEnabled(serverPlayer.getUUID())
         ));
     }
 }

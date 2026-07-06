@@ -1,5 +1,6 @@
 package cn.or15.vstrade.block;
 
+import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
@@ -94,6 +95,8 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                         ? CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(serverLevel, displayedCargoDefinitionIds)
                         : java.util.Map.of()
                 );
+                buf.writeBoolean(level instanceof ServerLevel serverLevel
+                    && CaroverseAdminModeSavedData.get(serverLevel).isEnabled(serverPlayer.getUUID()));
             });
             return InteractionResult.CONSUME;
         }

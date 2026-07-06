@@ -867,7 +867,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private boolean canEdit() {
-        return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
+        return this.menu.isAdminMode();
     }
 
     private String parseText(EditBox box, String fallback, int maxLength) {

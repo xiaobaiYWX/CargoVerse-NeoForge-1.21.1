@@ -1,0 +1,24 @@
+{
+  "refresh_time": 24000,
+  "list_count": 5,
+  "commodity": [
+    {
+      "item": "cargoverse:cargo_docking_connector",
+      "count": 1,
+      "price": 32,
+      "currency_id": "minecraft:emerald",
+      "required_license": "S",
+      "max_purchase": 0,
+      "weight": 1
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3,
+      "price": 64,
+      "currency_id": "minecraft:emerald",
+      "required_license": "S",
+      "max_purchase": 0,
+      "weight": 1
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.menu.ShipSensorMenu;
+import cn.or15.vstrade.menu.ShopTerminalMenu;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -26,6 +27,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ShippingTerminalMenu>> SHIPPING_TERMINAL =
         MENUS.register("shipping_terminal", () -> IMenuTypeExtension.create(ShippingTerminalMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ShopTerminalMenu>> SHOP_TERMINAL =
+        MENUS.register("shop_terminal", () -> IMenuTypeExtension.create(ShopTerminalMenu::new));
 
     private ModMenus() {
     }

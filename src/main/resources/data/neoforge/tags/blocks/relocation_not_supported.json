@@ -3,7 +3,8 @@
   "values": [
     "cargoverse:buy_terminal",
     "cargoverse:sell_terminal",
-    "cargoverse:shipping_terminal"
+    "cargoverse:shipping_terminal",
+    "cargoverse:shop_terminal"
   ]
 }
 

@@ -1,5 +1,6 @@
 package cn.or15.vstrade.block;
 
+import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.AbstractShipSensorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,12 +52,14 @@ public abstract class AbstractShipSensorBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
 
-        if (!player.getAbilities().instabuild) {
+        if (!(player instanceof ServerPlayer serverPlayer)
+            || !(level instanceof ServerLevel serverLevel)
+            || !CaroverseAdminModeSavedData.get(serverLevel).isEnabled(serverPlayer.getUUID())) {
             return InteractionResult.PASS;
         }
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof MenuProvider provider && player instanceof ServerPlayer serverPlayer) {
+        if (blockEntity instanceof MenuProvider provider) {
             serverPlayer.openMenu(provider, pos);
             return InteractionResult.CONSUME;
         }
