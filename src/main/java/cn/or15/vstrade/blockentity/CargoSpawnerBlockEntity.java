@@ -30,7 +30,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     private int displayCount = 3;
     private String weightsRaw = "";
     private int spawnOffsetX = 0;
-    private int spawnOffsetY = 0;
+    private int spawnOffsetY = 1;
     private int spawnOffsetZ = 0;
     private long lastSpawnedShipId = -1L;
     private String lastResult = "";
@@ -65,7 +65,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                                                String runtimeId,
                                                String ownerId,
                                                String affixIdsRaw,
-                                               BlockPos extraOffset) {
+                                               BlockPos terminalOffset) {
         CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
             level,
             presetId == null ? "" : presetId,
@@ -75,7 +75,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             runtimeId == null ? "" : runtimeId,
             ownerId == null ? "" : ownerId,
             affixIdsRaw == null ? "" : affixIdsRaw,
-            extraOffset
+            terminalOffset
         );
         applyResult(result);
         return result;
@@ -168,21 +168,9 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         this.cargoDefinitionIdsRaw = tag.getString("CargoDefinitionIdsRaw");
         this.displayCount = tag.contains("DisplayCount") ? Math.max(1, Math.min(16, tag.getInt("DisplayCount"))) : 3;
         this.weightsRaw = tag.getString("WeightsRaw");
-        if (tag.contains("SpawnOffsetX")) {
-            this.spawnOffsetX = clampOffset(tag.getInt("SpawnOffsetX"));
-        } else {
-            this.spawnOffsetX = 0;
-        }
-        if (tag.contains("SpawnOffsetY")) {
-            this.spawnOffsetY = clampOffset(tag.getInt("SpawnOffsetY"));
-        } else {
-            this.spawnOffsetY = 0;
-        }
-        if (tag.contains("SpawnOffsetZ")) {
-            this.spawnOffsetZ = clampOffset(tag.getInt("SpawnOffsetZ"));
-        } else {
-            this.spawnOffsetZ = 0;
-        }
+        this.spawnOffsetX = tag.contains("SpawnOffsetX") ? clampOffset(tag.getInt("SpawnOffsetX")) : 0;
+        this.spawnOffsetY = tag.contains("SpawnOffsetY") ? clampOffset(tag.getInt("SpawnOffsetY")) : 1;
+        this.spawnOffsetZ = tag.contains("SpawnOffsetZ") ? clampOffset(tag.getInt("SpawnOffsetZ")) : 0;
         this.lastSpawnedShipId = tag.getLong("LastSpawnedShipId");
         this.lastResult = tag.getString("LastResult");
     }
@@ -214,6 +202,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         String trimmed = value.trim();
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
     }
+
     private static int clampOffset(int value) {
         return Math.max(-64, Math.min(64, value));
     }

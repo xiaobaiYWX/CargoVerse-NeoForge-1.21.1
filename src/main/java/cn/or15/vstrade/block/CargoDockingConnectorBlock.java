@@ -5,6 +5,12 @@ import cn.or15.vstrade.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -36,7 +42,7 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
         super(Properties.of()
             .strength(3.0F, 12.0F)
             .noOcclusion()
-            .pushReaction(PushReaction.BLOCK));
+            .pushReaction(PushReaction.NORMAL));
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(POWERED, false));
@@ -55,6 +61,23 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack,
+                                              BlockState state,
+                                              Level level,
+                                              BlockPos pos,
+                                              Player player,
+                                              InteractionHand hand,
+                                              net.minecraft.world.phys.BlockHitResult hitResult) {
+        if (!isCreateWrench(stack)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide) {
+            level.destroyBlock(pos, true, player);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -113,5 +136,10 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
         if (state.getValue(POWERED) != powered) {
             level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
         }
+    }
+
+    private static boolean isCreateWrench(ItemStack stack) {
+        return !stack.isEmpty() && ResourceLocation.fromNamespaceAndPath("create", "wrench")
+            .equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 }

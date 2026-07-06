@@ -11,6 +11,8 @@ import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
+import cn.or15.vstrade.trade.ShippingStatsConfig;
+import cn.or15.vstrade.trade.ShippingStatsConfigReloadListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -47,7 +49,8 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             snapshot.entries(),
             snapshot.previews(),
             snapshot.licenseProgress(),
-            snapshot.shippingStats()
+            snapshot.shippingStats(),
+            snapshot.shippingStatsConfig()
         ));
     }
 
@@ -95,9 +98,10 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             ));
         }
 
+        ShippingStatsConfig shippingStatsConfig = ShippingStatsConfigReloadListener.INSTANCE.get();
         PlayerShippingStatsSavedData.Snapshot shippingStats = PlayerShippingStatsSavedData.get(level)
             .syncAndSnapshot(player.getUUID(), level.getGameTime(), activeSinceTick);
-        return new Snapshot(List.copyOf(entries), Map.copyOf(previews), CargoShippingLicense.progress(score), shippingStats);
+        return new Snapshot(List.copyOf(entries), Map.copyOf(previews), CargoShippingLicense.progress(score), shippingStats, shippingStatsConfig);
     }
 
     @Override
@@ -120,7 +124,8 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
         List<ShippingTerminalMenu.CargoEntry> entries,
         Map<String, CargoStructurePreviewSnapshot> previews,
         CargoShippingLicense.Progress licenseProgress,
-        PlayerShippingStatsSavedData.Snapshot shippingStats
+        PlayerShippingStatsSavedData.Snapshot shippingStats,
+        ShippingStatsConfig shippingStatsConfig
     ) {
     }
 }

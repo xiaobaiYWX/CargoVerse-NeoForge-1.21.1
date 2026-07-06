@@ -46,7 +46,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 0, 0, "S", Map.of(), Map.of());
+        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of());
     }
 
     public CargoSpawnerMenu(int containerId,

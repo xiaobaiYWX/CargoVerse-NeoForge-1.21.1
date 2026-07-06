@@ -1,6 +1,8 @@
 {
   "command.cargoverse.license.reset.success": "Reset %s's shipping permit level",
   "command.cargoverse.license.reset.multiple": "Reset the shipping permit level of %s players",
+  "command.cargoverse.shipping_stats.reset.success": "Reset %s's shipping statistics",
+  "command.cargoverse.shipping_stats.reset.multiple": "Reset the shipping statistics of %s players",
   "message.cargoverse.purchase.license_locked": "Purchase denied: this cargo requires a %s shipping permit; your current permit is %s",
   "block.cargoverse.shipping_terminal": "Shipping Terminal",
   "item.cargoverse.shipping_terminal": "Shipping Terminal",
@@ -13,7 +15,7 @@
   "screen.cargoverse.shipping_terminal.stats.shipping_count": "Shipments",
   "screen.cargoverse.shipping_terminal.stats.earned_amount": "Earnings",
   "screen.cargoverse.shipping_terminal.stats.average_integrity": "Avg Integrity",
-  "screen.cargoverse.shipping_terminal.stats.average_time": "Carrier Time",
+  "screen.cargoverse.shipping_terminal.stats.carrier_time": "Carrier Time",
   "screen.cargoverse.shipping_terminal.stats.total_weight": "Total Weight",
   "screen.cargoverse.shipping_terminal.license.current_progress": "Current Progress: %s%%",
   "screen.cargoverse.shipping_terminal.license.next_level": "Next Level: %s Shipping Permit (%s left)",

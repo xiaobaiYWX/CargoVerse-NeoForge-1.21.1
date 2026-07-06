@@ -42,7 +42,7 @@ public final class CargoDefinitionSpawner {
                                     String runtimeId,
                                     String ownerId,
                                     String affixIdsRaw,
-                                    BlockPos extraOffset) {
+                                    BlockPos terminalOffset) {
         if (level == null) {
             return SpawnResult.failure("Level is null");
         }
@@ -74,8 +74,8 @@ public final class CargoDefinitionSpawner {
             return SpawnResult.failure("Template has invalid size: " + templateId);
         }
 
-        BlockPos offset = extraOffset == null ? BlockPos.ZERO : extraOffset;
-        BlockPos origin = triggerPos.offset(definition.offsetX(), definition.offsetY(), definition.offsetZ()).offset(offset);
+        BlockPos bottomCenter = triggerPos.offset(terminalOffset == null ? BlockPos.ZERO : terminalOffset);
+        BlockPos origin = bottomCenterOrigin(bottomCenter, size);
         if (CargoPhysicsAdapters.current().hasPhysicsStructureInArea(level, origin, size)) {
             return SpawnResult.failure("Cargo spawn area is occupied by a physics structure");
         }
@@ -149,6 +149,10 @@ public final class CargoDefinitionSpawner {
             normalize(resolvedCargoType),
             definition.cargoLevel()
         );
+    }
+
+    private static BlockPos bottomCenterOrigin(BlockPos bottomCenter, Vec3i size) {
+        return bottomCenter.offset(-size.getX() / 2, 0, -size.getZ() / 2);
     }
 
     private static List<BlockPos> collectPlacedBlocks(ServerLevel level, BlockPos origin, Vec3i size) {

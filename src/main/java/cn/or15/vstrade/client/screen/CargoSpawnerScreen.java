@@ -147,7 +147,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.configMode = false;
 
         this.spawnOffsetXBox = makeOffsetField(left + MODEL_X, top + OFFSET_Y, initialSpawnOffsetX());
-        this.spawnOffsetYBox = makeOffsetField(left + MODEL_X + 56, top + OFFSET_Y, initialSpawnOffsetY() == 0 ? 1 : initialSpawnOffsetY());
+        this.spawnOffsetYBox = makeOffsetField(left + MODEL_X + 56, top + OFFSET_Y, initialSpawnOffsetY());
         this.spawnOffsetZBox = makeOffsetField(left + MODEL_X + 112, top + OFFSET_Y, initialSpawnOffsetZ());
         this.marketIdBox = makeField(left + MARKET_ID_X, top + MARKET_ID_Y, 50, initialMarketId(), 64);
         this.addTaskBox = makeField(left + EDIT_LIST_X + 1, top + 235, 150, "", 2048);

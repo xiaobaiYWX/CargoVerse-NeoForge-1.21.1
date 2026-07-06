@@ -25,14 +25,10 @@ public record CargoDefinition(
     String currencyId,
     int maxOwned,
     int maxIntegrity,
-    int offsetX,
-    int offsetY,
-    int offsetZ,
     List<String> tags
 ) {
     public static CargoDefinition fromJson(ResourceLocation id, JsonObject json) {
         ResourceLocation template = parseId(requiredString(json, "template"), "template", id);
-        JsonObject offset = json.has("offset") && json.get("offset").isJsonObject() ? json.getAsJsonObject("offset") : new JsonObject();
         return new CargoDefinition(
             id,
             template,
@@ -47,9 +43,6 @@ public record CargoDefinition(
             optionalString(json, "currency_id", optionalString(json, "payment_item_id", "")),
             Math.max(1, optionalInt(json, "max_owned", 1)),
             Math.max(1, optionalInt(json, "max_integrity", 100)),
-            optionalInt(offset, "x", 0),
-            optionalInt(offset, "y", 0),
-            optionalInt(offset, "z", 0),
             parseStringList(json.getAsJsonArray("tags"))
         );
     }

@@ -13,7 +13,6 @@ import java.util.UUID;
 
 public class PlayerShippingStatsSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_shipping_stats";
-    private static final double INTEGRITY_SCORE_STEP = 0.1D;
 
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
 
@@ -41,13 +40,22 @@ public class PlayerShippingStatsSavedData extends SavedData {
         return data;
     }
 
-    public void recordSale(UUID playerId, int earnedAmount, double integrityRatio, double weight, long gameTime, long activeSinceTick) {
+    public void recordSale(UUID playerId, int earnedAmount, double integrityRatio, double weight, long gameTime, long activeSinceTick, double integrityScoreStep) {
         if (playerId == null) {
             return;
         }
         Entry current = sync(this.entries.getOrDefault(playerId, Entry.EMPTY), true, gameTime, activeSinceTick);
-        this.entries.put(playerId, current.add(earnedAmount, integrityRatio, weight));
+        this.entries.put(playerId, current.add(earnedAmount, integrityRatio, weight, integrityScoreStep));
         setDirty();
+    }
+
+    public void reset(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
+        if (this.entries.remove(playerId) != null) {
+            setDirty();
+        }
     }
 
     public Snapshot syncAndSnapshot(UUID playerId, long gameTime, long activeSinceTick) {
@@ -55,9 +63,12 @@ public class PlayerShippingStatsSavedData extends SavedData {
             return Snapshot.EMPTY;
         }
         boolean active = activeSinceTick > 0L;
-        Entry entry = sync(this.entries.getOrDefault(playerId, Entry.EMPTY), active, gameTime, activeSinceTick);
-        this.entries.put(playerId, entry);
-        setDirty();
+        Entry original = this.entries.getOrDefault(playerId, Entry.EMPTY);
+        Entry entry = sync(original, active, gameTime, activeSinceTick);
+        if (!entry.equals(original)) {
+            this.entries.put(playerId, entry);
+            setDirty();
+        }
         return entry.snapshot();
     }
 
@@ -97,13 +108,14 @@ public class PlayerShippingStatsSavedData extends SavedData {
     ) {
         private static final Entry EMPTY = new Entry(0, 0L, 0.0D, 0.0D, 0.0D, 0L, 0L);
 
-        Entry add(int earnedAmount, double integrityRatio, double weight) {
+        Entry add(int earnedAmount, double integrityRatio, double weight, double integrityScoreStep) {
             double safeIntegrity = Math.max(0.0D, Math.min(1.0D, integrityRatio));
+            double safeStep = Math.max(0.001D, Math.min(1.0D, integrityScoreStep));
             return new Entry(
                 this.shippingCount + 1,
                 this.earnedAmount + Math.max(0, earnedAmount),
                 this.integrityTotal + safeIntegrity,
-                this.integrityScore + INTEGRITY_SCORE_STEP * (safeIntegrity - this.integrityScore),
+                this.integrityScore + safeStep * (safeIntegrity - this.integrityScore),
                 this.weightTotal + Math.max(0.0D, weight),
                 this.carrierTicks,
                 this.lastCarrierUpdateTick

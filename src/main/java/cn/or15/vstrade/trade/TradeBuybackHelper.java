@@ -117,7 +117,8 @@ public final class TradeBuybackHelper {
             match.runtimeEntry().integrityRatio(),
             preview.mass(),
             level.getGameTime(),
-            match.runtimeEntry().spawnGameTime()
+            match.runtimeEntry().spawnGameTime(),
+            ShippingStatsConfigReloadListener.INSTANCE.get().integrityScoreStep()
         );
         FtbQuestCompat.recordSale(player, match.runtimeEntry().cargoDefinitionId());
 

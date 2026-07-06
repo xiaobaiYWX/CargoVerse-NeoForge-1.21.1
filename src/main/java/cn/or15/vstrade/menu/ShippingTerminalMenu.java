@@ -3,8 +3,10 @@ package cn.or15.vstrade.menu;
 import cn.or15.vstrade.registry.ModMenus;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
+import cn.or15.vstrade.trade.ShippingStatsConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,6 +23,7 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
     private final CargoShippingLicense.Progress licenseProgress;
     private final PlayerShippingStatsSavedData.Snapshot shippingStats;
+    private final ShippingStatsConfig shippingStatsConfig;
 
     public ShippingTerminalMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(
@@ -30,12 +33,13 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
             readEntries(buf),
             readPreviewMap(buf),
             readLicenseProgress(buf),
-            readShippingStats(buf)
+            readShippingStats(buf),
+            readShippingStatsConfig(buf)
         );
     }
 
     public ShippingTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, List.of(), Map.of(), new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 100), PlayerShippingStatsSavedData.Snapshot.EMPTY);
+        this(containerId, inventory, blockPos, List.of(), Map.of(), new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 100), PlayerShippingStatsSavedData.Snapshot.EMPTY, ShippingStatsConfig.DEFAULT);
     }
 
     public ShippingTerminalMenu(int containerId,
@@ -44,13 +48,15 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
                                 List<CargoEntry> entries,
                                 Map<String, CargoStructurePreviewSnapshot> structurePreviews,
                                 CargoShippingLicense.Progress licenseProgress,
-                                PlayerShippingStatsSavedData.Snapshot shippingStats) {
+                                PlayerShippingStatsSavedData.Snapshot shippingStats,
+                                ShippingStatsConfig shippingStatsConfig) {
         super(ModMenus.SHIPPING_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.entries = entries == null ? List.of() : List.copyOf(entries);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
         this.licenseProgress = licenseProgress == null ? new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 100) : licenseProgress;
         this.shippingStats = shippingStats == null ? PlayerShippingStatsSavedData.Snapshot.EMPTY : shippingStats;
+        this.shippingStatsConfig = shippingStatsConfig == null ? ShippingStatsConfig.DEFAULT : shippingStatsConfig;
     }
 
     public BlockPos getBlockPos() {
@@ -73,6 +79,10 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         return this.shippingStats;
     }
 
+    public ShippingStatsConfig getShippingStatsConfig() {
+        return this.shippingStatsConfig;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return true;
@@ -88,12 +98,14 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
                                      List<CargoEntry> entries,
                                      Map<String, CargoStructurePreviewSnapshot> previews,
                                      CargoShippingLicense.Progress licenseProgress,
-                                     PlayerShippingStatsSavedData.Snapshot shippingStats) {
+                                     PlayerShippingStatsSavedData.Snapshot shippingStats,
+                                     ShippingStatsConfig shippingStatsConfig) {
         buf.writeBlockPos(blockPos);
         writeEntries(buf, entries);
         writePreviewMap(buf, previews);
         writeLicenseProgress(buf, licenseProgress);
         writeShippingStats(buf, shippingStats);
+        writeShippingStatsConfig(buf, shippingStatsConfig);
     }
 
     private static void writeEntries(FriendlyByteBuf buf, List<CargoEntry> entries) {
@@ -198,6 +210,25 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
             Math.max(0.0D, Math.min(1.0D, buf.readDouble())),
             Math.max(0.0D, buf.readDouble()),
             Math.max(0L, buf.readLong())
+        );
+    }
+
+    private static void writeShippingStatsConfig(FriendlyByteBuf buf, ShippingStatsConfig config) {
+        ShippingStatsConfig safe = config == null ? ShippingStatsConfig.DEFAULT : config;
+        buf.writeDouble(safe.shippingCountK());
+        buf.writeDouble(safe.earnedAmountK());
+        buf.writeDouble(safe.carrierTimeKSeconds());
+        buf.writeDouble(safe.totalWeightK());
+        buf.writeDouble(safe.integrityScoreStep());
+    }
+
+    private static ShippingStatsConfig readShippingStatsConfig(FriendlyByteBuf buf) {
+        return new ShippingStatsConfig(
+            Math.max(1.0D, buf.readDouble()),
+            Math.max(1.0D, buf.readDouble()),
+            Math.max(1.0D, buf.readDouble()),
+            Math.max(1.0D, buf.readDouble()),
+            Mth.clamp(buf.readDouble(), 0.001D, 1.0D)
         );
     }
 

@@ -9,6 +9,7 @@ import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.network.TriggerShippingTerminalDeletePacket;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
+import cn.or15.vstrade.trade.ShippingStatsConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -75,11 +76,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private static final int RADAR_CENTER_X = VEHICLE_X + VEHICLE_W / 2 + RADAR_OFFSET_X;
     private static final int RADAR_CENTER_Y = VEHICLE_Y + 118 + RADAR_OFFSET_Y;
     private static final int RADAR_RADIUS = 62;
-    private static final double RADAR_K_SHIPPING_COUNT = 50.0D;
-    private static final double RADAR_K_EARNED_AMOUNT = 5000.0D;
-    private static final double RADAR_K_CARRIER_TIME_TICKS = 20.0D * 60.0D * 60.0D * 6.0D;
-    private static final double RADAR_K_TOTAL_WEIGHT = 500.0D;
-
     private final List<ShippingTerminalMenu.CargoEntry> entries = new ArrayList<>();
     private Button deleteButton;
     private int selectedIndex = -1;
@@ -211,7 +207,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         drawCentered(graphics, CargoMassFormatter.format(stats.totalWeight()), VEHICLE_X + VEHICLE_W - 64 + RADAR_OFFSET_X, VEHICLE_Y + 106 + RADAR_OFFSET_Y, 0xD8F0B3);
         drawCentered(graphics, text("stats.average_integrity"), VEHICLE_X + 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0x85E6B8);
         drawCentered(graphics, Math.round(stats.averageIntegrityRatio() * 100.0D) + "%", VEHICLE_X + 92 + RADAR_OFFSET_X, VEHICLE_Y + 187 + RADAR_OFFSET_Y, 0xBDF4D9);
-        drawCentered(graphics, text("stats.average_time"), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xD6B0FF);
+        drawCentered(graphics, text("stats.carrier_time"), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 176 + RADAR_OFFSET_Y, 0xD6B0FF);
         drawCentered(graphics, formatTravelTime(stats.carrierTicks()), VEHICLE_X + VEHICLE_W - 92 + RADAR_OFFSET_X, VEHICLE_Y + 187 + RADAR_OFFSET_Y, 0xE8D7FF);
 
         for (int ring = 1; ring <= 4; ring++) {
@@ -252,13 +248,18 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         if (stats == null || stats.shippingCount() <= 0) {
             return new double[] { 0.0D, 0.0D, 0.0D, 0.0D, 0.0D };
         }
+        ShippingStatsConfig config = statsConfig();
         return new double[] {
-            scaleGrowing(stats.shippingCount(), RADAR_K_SHIPPING_COUNT),
-            scaleGrowing(stats.totalWeight(), RADAR_K_TOTAL_WEIGHT),
-            scaleGrowing(stats.carrierTicks(), RADAR_K_CARRIER_TIME_TICKS),
+            scaleGrowing(stats.shippingCount(), config.shippingCountK()),
+            scaleGrowing(stats.totalWeight(), config.totalWeightK()),
+            scaleGrowing(stats.carrierTicks(), config.carrierTimeKTicks()),
             Mth.clamp(stats.integrityScore(), 0.0D, 1.0D),
-            scaleGrowing(stats.earnedAmount(), RADAR_K_EARNED_AMOUNT)
+            scaleGrowing(stats.earnedAmount(), config.earnedAmountK())
         };
+    }
+
+    private ShippingStatsConfig statsConfig() {
+        return this.menu.getShippingStatsConfig();
     }
 
     private double scaleGrowing(double value, double k) {

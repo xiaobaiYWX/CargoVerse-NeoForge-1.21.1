@@ -1,6 +1,7 @@
 package cn.or15.vstrade.command;
 
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
+import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -33,6 +34,17 @@ public final class CaroverseCommands {
                         .executes(context -> reset(
                             context.getSource(),
                             EntityArgument.getPlayers(context, "targets")
+                        )))))
+            .then(Commands.literal("shipping_stats")
+                .then(Commands.literal("reset")
+                    .executes(context -> resetShippingStats(
+                        context.getSource(),
+                        List.of(context.getSource().getPlayerOrException())
+                    ))
+                    .then(Commands.argument("targets", EntityArgument.players())
+                        .executes(context -> resetShippingStats(
+                            context.getSource(),
+                            EntityArgument.getPlayers(context, "targets")
                         ))))));
     }
 
@@ -51,6 +63,27 @@ public final class CaroverseCommands {
         } else {
             source.sendSuccess(
                 () -> Component.translatable("command.cargoverse.license.reset.multiple", targets.size()),
+                true
+            );
+        }
+        return targets.size();
+    }
+
+    private static int resetShippingStats(CommandSourceStack source, Collection<ServerPlayer> targets) {
+        PlayerShippingStatsSavedData data = PlayerShippingStatsSavedData.get(source.getLevel());
+        for (ServerPlayer player : targets) {
+            data.reset(player.getUUID());
+        }
+
+        if (targets.size() == 1) {
+            ServerPlayer player = targets.iterator().next();
+            source.sendSuccess(
+                () -> Component.translatable("command.cargoverse.shipping_stats.reset.success", player.getDisplayName()),
+                true
+            );
+        } else {
+            source.sendSuccess(
+                () -> Component.translatable("command.cargoverse.shipping_stats.reset.multiple", targets.size()),
                 true
             );
         }
