@@ -46,6 +46,7 @@ public record ShopDefinition(
 
     public record Commodity(
         String itemId,
+        String displayName,
         int count,
         int price,
         String currencyId,
@@ -56,6 +57,7 @@ public record ShopDefinition(
         public static Commodity fromJson(JsonObject json) {
             return new Commodity(
                 string(json, "item", ""),
+                string(json, "display_name", ""),
                 nonNegativeInt(json, "count", 1, 1),
                 nonNegativeInt(json, "price", 0, 0),
                 string(json, "currency_id", "minecraft:emerald"),

@@ -269,7 +269,9 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
                 y + 12,
                 0xFFE8D36A,
                 false);
-            renderCommodityIcon(graphics, entry, LIST_X + LIST_W - PANEL_INSET - 22, y + 6);
+            int iconX = LIST_X + LIST_W - PANEL_INSET - 38;
+            renderCommodityIcon(graphics, entry, iconX, y + 6);
+            graphics.drawString(this.font, Component.literal("x " + entry.count()), iconX + 19, y + 10, 0xFFFFFFFF, false);
         }
     }
 
@@ -338,6 +340,9 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     }
 
     private Component itemName(ShopTerminalMenu.CommodityEntry entry) {
+        if (entry.displayName() != null && !entry.displayName().isBlank()) {
+            return Component.literal(entry.displayName());
+        }
         return itemName(entry.itemId());
     }
 
