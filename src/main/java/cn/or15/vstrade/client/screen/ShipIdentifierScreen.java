@@ -201,7 +201,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void loadEditStateFromMenu() {
         this.editCargoDefinitionIds.clear();
         this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getCargoDefinitionIdsRaw()));
-        loadPriceMultipliers(this.menu.getBuyTypeMultipliersRaw());
+        this.priceMultiplierEntries.clear();
         rebuildTaskPoolEntries();
     }
 
@@ -325,8 +325,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         boolean editing = this.configMode && canEdit();
         this.addTaskBox.visible = editing;
         this.marketIdBox.visible = editing;
-        this.priceTypeBox.visible = editing;
-        this.priceMultiplierBox.visible = editing;
+        this.priceTypeBox.visible = false;
+        this.priceMultiplierBox.visible = false;
         this.scanOffsetXBox.visible = editing;
         this.scanOffsetYBox.visible = editing;
         this.scanOffsetZBox.visible = editing;
@@ -337,8 +337,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.removeButton.visible = editing;
         this.exitEditButton.visible = editing;
         this.previewButton.visible = editing;
-        this.addPriceMultiplierButton.visible = editing;
-        this.removePriceMultiplierButton.visible = editing;
+        this.addPriceMultiplierButton.visible = false;
+        this.removePriceMultiplierButton.visible = false;
         this.scanButton.visible = !editing;
         this.buybackButton.visible = !editing;
         this.modeButton.visible = canEdit() && !editing;
@@ -418,7 +418,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int widthX = parseBox(this.widthXBox, sensor.getScanWidthX());
         int widthY = parseBox(this.widthYBox, sensor.getScanWidthY());
         int widthZ = parseBox(this.widthZBox, sensor.getScanWidthZ());
-        String buyTypeMultipliersRaw = serializePriceMultipliers();
+        String buyTypeMultipliersRaw = "";
         String marketId = parseText(this.marketIdBox, sensor.getMarketId(), 64);
         int scanOffsetX = parseOffsetBox(this.scanOffsetXBox, sensor.getScanOffsetX());
         int scanOffsetY = parseOffsetBox(this.scanOffsetYBox, sensor.getScanOffsetY());
@@ -461,16 +461,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
                 }
                 return true;
             }
-            relX = (int) mouseX - this.leftPos - PREFERENCE_LIST_X;
-            relY = (int) mouseY - this.topPos - PREFERENCE_LIST_Y;
-            if (relX >= 0 && relX < PREFERENCE_LIST_W && relY >= 0 && relY < PREFERENCE_LIST_H) {
-                if (scrollY > 0) {
-                    setPriceMultiplierScrollOffset(this.priceMultiplierScrollOffset - 1);
-                } else if (scrollY < 0) {
-                    setPriceMultiplierScrollOffset(this.priceMultiplierScrollOffset + 1);
-                }
-                return true;
-            }
         } else if (this.previewEntries.size() > USE_ROWS_VISIBLE) {
             Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
             int relX = (int) mouseX - this.leftPos - list.x();
@@ -498,19 +488,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
                 int index = this.taskPoolScrollOffset + row;
                 if (index >= 0 && index < this.taskPoolEntries.size()) {
                     this.selectedTaskPoolIndex = index;
-                    return true;
-                }
-            }
-            relX = (int) mouseX - this.leftPos - PREFERENCE_LIST_X;
-            relY = (int) mouseY - this.topPos - PREFERENCE_LIST_Y;
-            if (relX >= 0 && relX < PREFERENCE_LIST_W && relY >= 0 && relY < PREFERENCE_LIST_H) {
-                int row = relY / PREFERENCE_ROW_H;
-                int index = this.priceMultiplierScrollOffset + row;
-                if (index >= 0 && index < this.priceMultiplierEntries.size()) {
-                    this.selectedPriceMultiplierIndex = index;
-                    PriceMultiplierEntry entry = this.priceMultiplierEntries.get(index);
-                    this.priceTypeBox.setValue(entry.cargoType());
-                    this.priceMultiplierBox.setValue(entry.multiplier());
                     return true;
                 }
             }
@@ -554,7 +531,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             graphics.fill(this.leftPos + MODEL_X, this.topPos + MODEL_Y, this.leftPos + MODEL_X + MODEL_W, this.topPos + MODEL_Y + MODEL_H, 0xFF050505);
             graphics.fill(this.leftPos + INFO_X, this.topPos + INFO_Y, this.leftPos + INFO_X + INFO_W, this.topPos + INFO_Y + INFO_H, 0xFFF6F6F6);
             graphics.fill(this.leftPos + EDIT_LIST_X, this.topPos + EDIT_LIST_Y, this.leftPos + EDIT_LIST_X + EDIT_LIST_W, this.topPos + EDIT_LIST_Y + EDIT_LIST_H, 0xFFF6F6F6);
-            graphics.fill(this.leftPos + PREFERENCE_LIST_X, this.topPos + PREFERENCE_LIST_Y, this.leftPos + PREFERENCE_LIST_X + PREFERENCE_LIST_W, this.topPos + PREFERENCE_LIST_Y + PREFERENCE_LIST_H, 0xFFF6F6F6);
         } else {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
@@ -583,14 +559,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             graphics.drawString(this.font, text("label.width_x"), MODEL_X, WIDTH_LABEL_Y, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.width_y"), MODEL_X + 56, WIDTH_LABEL_Y, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.width_z"), MODEL_X + 112, WIDTH_LABEL_Y, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.buy_type_multipliers"), BUY_TYPE_X, BUY_TYPE_Y - 14, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.price_multiplier"), PRICE_MULTIPLIER_X, PRICE_MULTIPLIER_Y - 14, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.market_id"), MARKET_ID_X, MARKET_ID_Y - 14, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.buy_preference_ids"), PREFERENCE_LIST_X, PREFERENCE_LIST_Y - 12, 0xFFFFFF, false);
             drawTaskPool(graphics);
             drawCargoModel(graphics);
             drawCargoInfo(graphics);
-            drawPriceMultiplierList(graphics);
         } else {
             graphics.drawString(this.font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
@@ -751,8 +723,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         for (int i = 0; i < previewLines.size(); i++) {
             lines.add(new InfoLine(previewLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
         }
-        lines.add(new InfoLine("", 0));
-        lines.add(new InfoLine(text("footer.buy_type_multipliers", safe(this.menu.getBuyTypeMultipliersRaw())), 0x75C9FF));
         lines.add(new InfoLine(text("footer.market_id", effectiveMarketLabel()), 0x75C9FF));
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
@@ -768,10 +738,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void drawTerminalDetails(GuiGraphics graphics, int startY) {
         Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = startY;
-        List<String> lines = List.of(
-            text("footer.buy_type_multipliers", safe(this.menu.getBuyTypeMultipliersRaw())),
-            text("footer.market_id", effectiveMarketLabel())
-        );
+        List<String> lines = List.of(text("footer.market_id", effectiveMarketLabel()));
         for (String line : lines) {
             graphics.drawString(this.font, trim(line, detail.width()), detail.x(), y, 0xF2F2F2, false);
             y += 12;

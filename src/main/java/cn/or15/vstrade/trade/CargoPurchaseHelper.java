@@ -113,7 +113,7 @@ public final class CargoPurchaseHelper {
             spawner.getBlockPos().getY(),
             spawner.getBlockPos().getZ()
         );
-        MarketEconomyHelper.recordPurchase(level, effectiveMarketId(spawner), safeCargoDefinitionId);
+        MarketEconomyHelper.recordPurchase(level, effectiveMarketId(spawner), safeCargoDefinitionId, price);
         FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
 
         return PurchaseResult.success(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
@@ -155,9 +155,8 @@ public final class CargoPurchaseHelper {
     }
 
     private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String cargoDefinitionId, CargoDefinition definition) {
-        double multiplier = CargoTypePriceMultipliers.multiplierFor(spawner.getSellTypeMultipliersRaw(), definition.cargoType());
         double marketMultiplier = MarketEconomyHelper.currentBuyModifier(level, effectiveMarketId(spawner), cargoDefinitionId);
-        return Math.max(0, (int) Math.round(definition.baseBuyPrice() * multiplier * marketMultiplier));
+        return Math.max(0, (int) Math.round(definition.baseBuyPrice() * marketMultiplier));
     }
 
     private static boolean requiresPayment(String paymentItemId, int price) {

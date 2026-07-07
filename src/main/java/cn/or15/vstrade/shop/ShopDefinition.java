@@ -46,6 +46,7 @@ public record ShopDefinition(
 
     public record Commodity(
         String itemId,
+        String cargoType,
         String displayName,
         int count,
         int price,
@@ -57,6 +58,7 @@ public record ShopDefinition(
         public static Commodity fromJson(JsonObject json) {
             return new Commodity(
                 string(json, "item", ""),
+                string(json, "cargo_type", ""),
                 string(json, "display_name", ""),
                 nonNegativeInt(json, "count", 1, 1),
                 nonNegativeInt(json, "price", 0, 0),

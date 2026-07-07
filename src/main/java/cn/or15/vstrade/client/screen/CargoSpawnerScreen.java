@@ -200,7 +200,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.editWeights.clear();
         this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(initialCargoDefinitionIdsRaw()));
         this.editWeights.putAll(CargoDefinitionSelection.parseCargoDefinitionWeights(initialWeightsRaw()));
-        loadPriceMultipliers(initialSellTypeMultipliersRaw());
+        this.priceMultiplierEntries.clear();
         this.displayCountBox.setValue(String.valueOf(initialDisplayCount()));
         rebuildTaskPoolEntries();
     }
@@ -401,7 +401,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.displayCountBox.setValue(String.valueOf(displayCount));
         PacketDistributor.sendToServer(new UpdateCargoSpawnerConfigPacket(
             this.menu.getBlockPos(),
-            serializePriceMultipliers(),
+            "",
             value(this.marketIdBox),
             CargoDefinitionSelection.serializeCargoDefinitionIds(this.editCargoDefinitionIds),
             displayCount,
@@ -422,16 +422,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                     setTaskPoolScrollOffset(this.taskPoolScrollOffset - 1);
                 } else if (scrollY < 0) {
                     setTaskPoolScrollOffset(this.taskPoolScrollOffset + 1);
-                }
-                return true;
-            }
-            relX = (int) mouseX - this.leftPos - PRICE_LIST_X;
-            relY = (int) mouseY - this.topPos - PRICE_LIST_Y;
-            if (relX >= 0 && relX < PRICE_LIST_W && relY >= 0 && relY < PRICE_LIST_H) {
-                if (scrollY > 0) {
-                    setPriceMultiplierScrollOffset(this.priceMultiplierScrollOffset - 1);
-                } else if (scrollY < 0) {
-                    setPriceMultiplierScrollOffset(this.priceMultiplierScrollOffset + 1);
                 }
                 return true;
             }
@@ -463,19 +453,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 if (index >= 0 && index < this.taskPoolEntries.size()) {
                     this.selectedTaskPoolIndex = index;
                     updateSelectedWeightBox();
-                    return true;
-                }
-            }
-            relX = (int) mouseX - this.leftPos - PRICE_LIST_X;
-            relY = (int) mouseY - this.topPos - PRICE_LIST_Y;
-            if (relX >= 0 && relX < PRICE_LIST_W && relY >= 0 && relY < PRICE_LIST_H) {
-                int row = relY / PRICE_ROW_H;
-                int index = this.priceMultiplierScrollOffset + row;
-                if (index >= 0 && index < this.priceMultiplierEntries.size()) {
-                    this.selectedPriceMultiplierIndex = index;
-                    PriceMultiplierEntry entry = this.priceMultiplierEntries.get(index);
-                    this.priceTypeBox.setValue(entry.cargoType());
-                    this.priceMultiplierBox.setValue(entry.multiplier());
                     return true;
                 }
             }
@@ -519,7 +496,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             graphics.fill(this.leftPos + MODEL_X, this.topPos + MODEL_Y, this.leftPos + MODEL_X + MODEL_W, this.topPos + MODEL_Y + MODEL_H, 0xFF050505);
             graphics.fill(this.leftPos + INFO_X, this.topPos + INFO_Y, this.leftPos + INFO_X + INFO_W, this.topPos + INFO_Y + INFO_H, 0xFFF6F6F6);
             graphics.fill(this.leftPos + EDIT_LIST_X, this.topPos + EDIT_LIST_Y, this.leftPos + EDIT_LIST_X + EDIT_LIST_W, this.topPos + EDIT_LIST_Y + EDIT_LIST_H, 0xFFF6F6F6);
-            graphics.fill(this.leftPos + PRICE_LIST_X, this.topPos + PRICE_LIST_Y, this.leftPos + PRICE_LIST_X + PRICE_LIST_W, this.topPos + PRICE_LIST_Y + PRICE_LIST_H, 0xFFF6F6F6);
         } else {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
@@ -545,16 +521,12 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             graphics.drawString(this.font, text("axis.x"), MODEL_X, OFFSET_Y - 12, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.y"), MODEL_X + 56, OFFSET_Y - 12, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.z"), MODEL_X + 112, OFFSET_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.sell_type_multipliers"), 313, 252, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.price_multiplier"), PRICE_MULTIPLIER_X, 285, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.market_id"), MARKET_ID_X, 285, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.sell_preference_ids"), PRICE_LIST_X, PRICE_LIST_Y - 12, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.weight"), EDIT_LIST_X, WEIGHT_LABEL_Y, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.display_count"), EDIT_LIST_X, DISPLAY_LABEL_Y, 0xFFFFFF, false);
             drawCargoModel(graphics);
             drawCargoInfo(graphics);
             drawTaskPool(graphics);
-            drawPriceMultiplierList(graphics);
         } else {
             graphics.drawString(this.font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
@@ -744,11 +716,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.pricePreview())), 0xFFD166));
         lines.add(new InfoLine(text("detail.yesterday", yesterdayText(selected.pricePreview())), 0xE7C77A));
         lines.add(new InfoLine("", 0));
-        CargoSpawnerBlockEntity spawner = getSpawner();
         String marketId = initialMarketId();
-        String sellPreference = spawner == null ? "" : safeString(spawner.getSellTypeMultipliersRaw());
         lines.add(new InfoLine(text("detail.market_id", marketId.isBlank() ? "-" : marketId), 0x75C9FF));
-        lines.add(new InfoLine(text("detail.sell_preference", sellPreference.isBlank() ? "-" : sellPreference), 0x75C9FF));
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
                 graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), y, line.color(), false);
@@ -797,11 +766,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void addTerminalDetailLines(List<String> lines) {
-        CargoSpawnerBlockEntity spawner = getSpawner();
         String marketId = initialMarketId();
-        String sellPreference = spawner == null ? "" : safeString(spawner.getSellTypeMultipliersRaw());
         lines.add(text("detail.market_id", marketId.isBlank() ? "-" : marketId));
-        lines.add(text("detail.sell_preference", sellPreference.isBlank() ? "-" : sellPreference));
     }
 
     private void updateModeVisibility() {
@@ -818,13 +784,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.spawnOffsetYBox.visible = showConfig;
         this.spawnOffsetZBox.visible = showConfig;
         this.marketIdBox.visible = showConfig;
-        this.priceTypeBox.visible = showConfig;
-        this.priceMultiplierBox.visible = showConfig;
+        this.priceTypeBox.visible = false;
+        this.priceMultiplierBox.visible = false;
         this.addButton.visible = showConfig;
         this.saveWeightButton.visible = showConfig;
         this.removeButton.visible = showConfig;
-        this.addPriceMultiplierButton.visible = showConfig;
-        this.removePriceMultiplierButton.visible = showConfig;
+        this.addPriceMultiplierButton.visible = false;
+        this.removePriceMultiplierButton.visible = false;
         this.exitEditButton.visible = showConfig;
         this.taskPoolSlider.visible = showConfig && this.taskPoolEntries.size() > EDIT_ROWS_VISIBLE;
         this.buyButton.visible = !showConfig;

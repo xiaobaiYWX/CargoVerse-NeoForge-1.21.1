@@ -3,6 +3,7 @@ package cn.or15.vstrade.shop;
 import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
+import cn.or15.vstrade.trade.MarketEconomyHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -41,6 +42,8 @@ public final class ShopCheckoutHelper {
             CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID())
         ).currentLevel();
         Map<Item, Integer> paymentTotals = new LinkedHashMap<>();
+        Map<String, Integer> tradeValueByCargoType = new LinkedHashMap<>();
+        Map<String, Integer> unitsByCargoType = new LinkedHashMap<>();
         List<ItemStack> output = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
@@ -67,9 +70,12 @@ public final class ShopCheckoutHelper {
             if (commodity.price() > 0 && currency == null) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_currency", commodity.currencyId()));
             }
-            if (commodity.price() > 0) {
-                paymentTotals.merge(currency, commodity.price() * units, Integer::sum);
+            int price = terminal.resolvedPrice(index, definition);
+            if (price > 0) {
+                paymentTotals.merge(currency, price * units, Integer::sum);
             }
+            tradeValueByCargoType.merge(commodity.cargoType(), price * units, Integer::sum);
+            unitsByCargoType.merge(commodity.cargoType(), units, Integer::sum);
             addOutputStacks(output, item, commodity.count() * units);
         }
 
@@ -88,6 +94,9 @@ public final class ShopCheckoutHelper {
             removeItem(player.getInventory(), payment.getKey(), payment.getValue());
         }
         terminal.setPendingOutput(output);
+        for (Map.Entry<String, Integer> entry : tradeValueByCargoType.entrySet()) {
+            MarketEconomyHelper.recordShopSale(player.serverLevel(), terminal.effectiveMarketId(), entry.getKey(), entry.getValue(), unitsByCargoType.getOrDefault(entry.getKey(), 0));
+        }
         return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));
     }
 

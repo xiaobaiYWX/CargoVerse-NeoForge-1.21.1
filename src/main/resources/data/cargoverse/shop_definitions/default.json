@@ -4,6 +4,7 @@
   "commodity": [
     {
       "item": "cargoverse:cargo_docking_connector",
+      "cargo_type": "utility",
       "display_name": "",
       "count": 1,
       "price": 32,
@@ -14,6 +15,7 @@
     },
     {
       "item": "minecraft:iron_ingot",
+      "cargo_type": "metal",
       "display_name": "",
       "count": 3,
       "price": 64,

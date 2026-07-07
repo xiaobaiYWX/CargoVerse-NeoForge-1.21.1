@@ -1,0 +1,263 @@
+package cn.or15.vstrade.trade;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class TradePointEconomySavedData extends SavedData {
+    private static final String DATA_NAME = "cargoverse_trade_point_economy";
+
+    private final Map<String, TradePointState> tradePoints = new LinkedHashMap<>();
+
+    public static TradePointEconomySavedData get(Level level) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        MinecraftServer server = serverLevel.getServer();
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(TradePointEconomySavedData::new, TradePointEconomySavedData::load), DATA_NAME);
+    }
+
+    public static TradePointEconomySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+        TradePointEconomySavedData data = new TradePointEconomySavedData();
+        ListTag list = tag.getList("TradePoints", Tag.TAG_COMPOUND);
+        for (Tag element : list) {
+            if (element instanceof CompoundTag row) {
+                TradePointState state = TradePointState.fromTag(row);
+                data.tradePoints.put(safe(state.marketId()), state);
+            }
+        }
+        return data;
+    }
+
+    public TradePointState getOrCreate(String marketId, long gameTime, MarketEconomyConfig config, TradePointDefinition definition) {
+        String safeMarketId = safe(marketId);
+        TradePointState state = this.tradePoints.get(safeMarketId);
+        if (state == null) {
+            state = TradePointState.initial(safeMarketId, gameTime, config, definition);
+            this.tradePoints.put(safeMarketId, state);
+            setDirty();
+        }
+        return state;
+    }
+
+    public void put(TradePointState state) {
+        if (state == null) {
+            return;
+        }
+        this.tradePoints.put(safe(state.marketId()), state);
+        setDirty();
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag list = new ListTag();
+        for (TradePointState state : this.tradePoints.values()) {
+            list.add(state.toTag());
+        }
+        tag.put("TradePoints", list);
+        return tag;
+    }
+
+    static long dayIndex(long gameTime, long ticksPerDay) {
+        return Math.max(0L, gameTime / Math.max(1L, ticksPerDay));
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    public record TradePointState(
+        String marketId,
+        double prosperity,
+        double activity,
+        long totalTradeValue,
+        int totalCargoBought,
+        int totalCargoSold,
+        long lastTradeGameTime,
+        int inactiveDays,
+        long pendingTradeValue,
+        int pendingCargoBought,
+        int pendingCargoSold,
+        long lastProcessedDay,
+        Map<String, CargoTypeStats> cargoTypeStats,
+        Map<String, CargoDefinitionStats> cargoDefinitionStats
+    ) {
+        static TradePointState initial(String marketId, long gameTime, MarketEconomyConfig config, TradePointDefinition definition) {
+            return new TradePointState(
+                safe(marketId),
+                definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY : definition.initialProsperity(),
+                definition == null ? TradePointDefinition.DEFAULT_INITIAL_ACTIVITY : definition.initialActivity(),
+                0L,
+                0,
+                0,
+                0L,
+                0,
+                0L,
+                0,
+                0,
+                dayIndex(gameTime, config.ticksPerDay()),
+                Map.of(),
+                Map.of()
+            );
+        }
+
+        static TradePointState fromTag(CompoundTag tag) {
+            Map<String, CargoTypeStats> cargoTypes = new LinkedHashMap<>();
+            ListTag typeList = tag.getList("CargoTypeStats", Tag.TAG_COMPOUND);
+            for (Tag element : typeList) {
+                if (element instanceof CompoundTag row) {
+                    CargoTypeStats stats = CargoTypeStats.fromTag(row);
+                    cargoTypes.put(safe(stats.cargoType()), stats);
+                }
+            }
+
+            Map<String, CargoDefinitionStats> cargoDefinitions = new LinkedHashMap<>();
+            ListTag definitionList = tag.getList("CargoDefinitionStats", Tag.TAG_COMPOUND);
+            for (Tag element : definitionList) {
+                if (element instanceof CompoundTag row) {
+                    CargoDefinitionStats stats = CargoDefinitionStats.fromTag(row);
+                    cargoDefinitions.put(safe(stats.cargoDefinitionId()), stats);
+                }
+            }
+
+            return new TradePointState(
+                tag.getString("MarketId"),
+                tag.contains("Prosperity", Tag.TAG_DOUBLE) ? tag.getDouble("Prosperity") : 1.0D,
+                tag.contains("Activity", Tag.TAG_DOUBLE) ? tag.getDouble("Activity") : 0.0D,
+                tag.getLong("TotalTradeValue"),
+                tag.getInt("TotalCargoBought"),
+                tag.getInt("TotalCargoSold"),
+                tag.getLong("LastTradeGameTime"),
+                tag.getInt("InactiveDays"),
+                tag.getLong("PendingTradeValue"),
+                tag.getInt("PendingCargoBought"),
+                tag.getInt("PendingCargoSold"),
+                tag.getLong("LastProcessedDay"),
+                Map.copyOf(cargoTypes),
+                Map.copyOf(cargoDefinitions)
+            );
+        }
+
+        CompoundTag toTag() {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("MarketId", safe(this.marketId));
+            tag.putDouble("Prosperity", this.prosperity);
+            tag.putDouble("Activity", this.activity);
+            tag.putLong("TotalTradeValue", this.totalTradeValue);
+            tag.putInt("TotalCargoBought", this.totalCargoBought);
+            tag.putInt("TotalCargoSold", this.totalCargoSold);
+            tag.putLong("LastTradeGameTime", this.lastTradeGameTime);
+            tag.putInt("InactiveDays", this.inactiveDays);
+            tag.putLong("PendingTradeValue", this.pendingTradeValue);
+            tag.putInt("PendingCargoBought", this.pendingCargoBought);
+            tag.putInt("PendingCargoSold", this.pendingCargoSold);
+            tag.putLong("LastProcessedDay", this.lastProcessedDay);
+
+            ListTag typeList = new ListTag();
+            for (CargoTypeStats stats : this.cargoTypeStats.values()) {
+                typeList.add(stats.toTag());
+            }
+            tag.put("CargoTypeStats", typeList);
+
+            ListTag definitionList = new ListTag();
+            for (CargoDefinitionStats stats : this.cargoDefinitionStats.values()) {
+                definitionList.add(stats.toTag());
+            }
+            tag.put("CargoDefinitionStats", definitionList);
+            return tag;
+        }
+    }
+
+    public record CargoTypeStats(
+        String cargoType,
+        int boughtCount,
+        int soldCount,
+        long tradeValue,
+        long lastTradeGameTime
+    ) {
+        static CargoTypeStats empty(String cargoType) {
+            return new CargoTypeStats(safe(cargoType), 0, 0, 0L, 0L);
+        }
+
+        static CargoTypeStats fromTag(CompoundTag tag) {
+            return new CargoTypeStats(
+                tag.getString("CargoType"),
+                tag.getInt("BoughtCount"),
+                tag.getInt("SoldCount"),
+                tag.getLong("TradeValue"),
+                tag.getLong("LastTradeGameTime")
+            );
+        }
+
+        CompoundTag toTag() {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("CargoType", safe(this.cargoType));
+            tag.putInt("BoughtCount", this.boughtCount);
+            tag.putInt("SoldCount", this.soldCount);
+            tag.putLong("TradeValue", this.tradeValue);
+            tag.putLong("LastTradeGameTime", this.lastTradeGameTime);
+            return tag;
+        }
+    }
+
+    public record CargoDefinitionStats(
+        String cargoDefinitionId,
+        String cargoType,
+        double buyModifier,
+        double sellModifier,
+        double previousBuyModifier,
+        double previousSellModifier,
+        int pendingBuyTrades,
+        int pendingSellTrades,
+        int boughtCount,
+        int soldCount,
+        long tradeValue,
+        long lastTradeGameTime
+    ) {
+        static CargoDefinitionStats empty(String cargoDefinitionId, String cargoType) {
+            return new CargoDefinitionStats(safe(cargoDefinitionId), safe(cargoType), 1.0D, 1.0D, 1.0D, 1.0D, 0, 0, 0, 0, 0L, 0L);
+        }
+
+        static CargoDefinitionStats fromTag(CompoundTag tag) {
+            return new CargoDefinitionStats(
+                tag.getString("CargoDefinitionId"),
+                tag.getString("CargoType"),
+                tag.contains("BuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("BuyModifier") : 1.0D,
+                tag.contains("SellModifier", Tag.TAG_DOUBLE) ? tag.getDouble("SellModifier") : 1.0D,
+                tag.contains("PreviousBuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("PreviousBuyModifier") : 1.0D,
+                tag.contains("PreviousSellModifier", Tag.TAG_DOUBLE) ? tag.getDouble("PreviousSellModifier") : 1.0D,
+                tag.getInt("PendingBuyTrades"),
+                tag.getInt("PendingSellTrades"),
+                tag.getInt("BoughtCount"),
+                tag.getInt("SoldCount"),
+                tag.getLong("TradeValue"),
+                tag.getLong("LastTradeGameTime")
+            );
+        }
+
+        CompoundTag toTag() {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("CargoDefinitionId", safe(this.cargoDefinitionId));
+            tag.putString("CargoType", safe(this.cargoType));
+            tag.putDouble("BuyModifier", this.buyModifier);
+            tag.putDouble("SellModifier", this.sellModifier);
+            tag.putDouble("PreviousBuyModifier", this.previousBuyModifier);
+            tag.putDouble("PreviousSellModifier", this.previousSellModifier);
+            tag.putInt("PendingBuyTrades", this.pendingBuyTrades);
+            tag.putInt("PendingSellTrades", this.pendingSellTrades);
+            tag.putInt("BoughtCount", this.boughtCount);
+            tag.putInt("SoldCount", this.soldCount);
+            tag.putLong("TradeValue", this.tradeValue);
+            tag.putLong("LastTradeGameTime", this.lastTradeGameTime);
+            return tag;
+        }
+    }
+}

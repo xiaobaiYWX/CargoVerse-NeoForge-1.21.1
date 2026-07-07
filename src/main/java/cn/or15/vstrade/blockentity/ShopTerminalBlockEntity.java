@@ -8,6 +8,7 @@ import cn.or15.vstrade.shop.ShopDefinition;
 import cn.or15.vstrade.shop.ShopDefinitionReloadListener;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
+import cn.or15.vstrade.trade.MarketEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +19,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -35,7 +37,9 @@ import java.util.Random;
 public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String shopDefinitionId = "";
+    private String marketId = "";
     private String stockedDefinitionId = "";
+    private String stockedMarketId = "";
     private int stockedRefreshTime = 0;
     private int stockedListCount = -1;
     private int stockedCommoditySignature = 0;
@@ -58,11 +62,13 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             buf,
             this.worldPosition,
             this.shopDefinitionId,
+            effectiveMarketId(),
             definition,
             this.visibleCommodityIndices,
             adminMode,
             licenseLevel,
-            index -> definition == null ? 0 : remainingStock(index)
+            index -> definition == null ? 0 : remainingStock(index),
+            index -> definition == null ? 0 : resolvedPrice(index, definition)
         ));
     }
 
@@ -92,9 +98,26 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void setShopDefinitionId(String shopDefinitionId) {
+        setConfig(shopDefinitionId, this.marketId);
+    }
+
+    public String getMarketId() {
+        return this.marketId;
+    }
+
+    public String effectiveMarketId() {
+        return this.marketId.isBlank() ? pointKey() : this.marketId;
+    }
+
+    public void setConfig(String shopDefinitionId, String marketId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
+        this.marketId = normalize(marketId, 64);
         clearVisibleCommodities();
         markUpdated();
+    }
+
+    public String pointKey() {
+        return this.worldPosition.getX() + "," + this.worldPosition.getY() + "," + this.worldPosition.getZ();
     }
 
     public List<Integer> currentVisibleCommodityIndices(ShopDefinition definition) {
@@ -167,7 +190,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("ShopDefinitionId", this.shopDefinitionId);
+        tag.putString("MarketId", this.marketId);
         tag.putString("StockedDefinitionId", this.stockedDefinitionId);
+        tag.putString("StockedMarketId", this.stockedMarketId);
         tag.putInt("StockedRefreshTime", this.stockedRefreshTime);
         tag.putInt("StockedListCount", this.stockedListCount);
         tag.putInt("StockedCommoditySignature", this.stockedCommoditySignature);
@@ -187,7 +212,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.shopDefinitionId = normalize(tag.getString("ShopDefinitionId"), 256);
+        this.marketId = normalize(tag.getString("MarketId"), 64);
         this.stockedDefinitionId = normalize(tag.getString("StockedDefinitionId"), 256);
+        this.stockedMarketId = normalize(tag.getString("StockedMarketId"), 64);
         this.stockedRefreshTime = tag.getInt("StockedRefreshTime");
         this.stockedListCount = tag.getInt("StockedListCount");
         this.stockedCommoditySignature = tag.getInt("StockedCommoditySignature");
@@ -225,7 +252,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new ShopTerminalMenu(containerId, inventory, this.worldPosition, this.shopDefinitionId, java.util.List.of());
+        return new ShopTerminalMenu(containerId, inventory, this.worldPosition, this.shopDefinitionId, effectiveMarketId(), java.util.List.of(), false, "S");
     }
 
     @Override
@@ -254,6 +281,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         long now = this.level == null ? 0L : this.level.getGameTime();
         String definitionId = definition.id().toString();
         if (definitionId.equals(this.stockedDefinitionId)
+            && effectiveMarketId().equals(this.stockedMarketId)
             && definition.refreshTime() == this.stockedRefreshTime
             && definition.listCount() == this.stockedListCount
             && commoditySignature(definition) == this.stockedCommoditySignature
@@ -291,13 +319,14 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             int selectedCandidate = pickWeightedCandidate(definition, candidates, random);
             int commodityIndex = candidates.remove(selectedCandidate).intValue();
             this.visibleCommodityIndices.add(commodityIndex);
-            this.visibleCommodityStock.add(Math.max(0, definition.commodities().get(commodityIndex).maxPurchase()));
+            this.visibleCommodityStock.add(resolvedStock(definition.commodities().get(commodityIndex)));
         }
         this.stockedDefinitionId = definition.id().toString();
+        this.stockedMarketId = effectiveMarketId();
         this.stockedRefreshTime = definition.refreshTime();
         this.stockedListCount = definition.listCount();
         this.stockedCommoditySignature = commoditySignature(definition);
-        this.nextRefreshGameTime = now + Math.max(1, definition.refreshTime());
+        this.nextRefreshGameTime = now + resolvedRefreshTime(definition);
         setChanged();
     }
 
@@ -305,6 +334,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         int hash = 1;
         for (ShopDefinition.Commodity commodity : definition.commodities()) {
             hash = 31 * hash + commodity.itemId().hashCode();
+            hash = 31 * hash + commodity.cargoType().hashCode();
             hash = 31 * hash + commodity.displayName().hashCode();
             hash = 31 * hash + commodity.count();
             hash = 31 * hash + commodity.price();
@@ -345,12 +375,39 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     private void clearVisibleCommodities() {
         this.stockedDefinitionId = "";
+        this.stockedMarketId = "";
         this.stockedRefreshTime = 0;
         this.stockedListCount = -1;
         this.stockedCommoditySignature = 0;
         this.nextRefreshGameTime = 0L;
         this.visibleCommodityIndices.clear();
         this.visibleCommodityStock.clear();
+    }
+
+    public int resolvedPrice(int commodityIndex, ShopDefinition definition) {
+        if (definition == null || commodityIndex < 0 || commodityIndex >= definition.commodities().size()) {
+            return 0;
+        }
+        ShopDefinition.Commodity commodity = definition.commodities().get(commodityIndex);
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return commodity.price();
+        }
+        return Math.max(0, (int) Math.round(commodity.price() * MarketEconomyHelper.shopPriceModifier(serverLevel, effectiveMarketId(), commodity.cargoType())));
+    }
+
+    private int resolvedStock(ShopDefinition.Commodity commodity) {
+        int baseStock = Math.max(0, commodity.maxPurchase());
+        if (baseStock <= 0 || !(this.level instanceof ServerLevel serverLevel)) {
+            return baseStock;
+        }
+        return Math.max(1, (int) Math.round(baseStock * MarketEconomyHelper.shopStockModifier(serverLevel, effectiveMarketId(), commodity.cargoType())));
+    }
+
+    private int resolvedRefreshTime(ShopDefinition definition) {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return Math.max(1, definition.refreshTime());
+        }
+        return Math.max(1, (int) Math.round(definition.refreshTime() * MarketEconomyHelper.shopRefreshModifier(serverLevel, effectiveMarketId())));
     }
 
     private void syncOutputState() {

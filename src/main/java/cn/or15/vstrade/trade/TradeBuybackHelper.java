@@ -104,7 +104,7 @@ public final class TradeBuybackHelper {
         CargoRemovalHelper.remove(level, match.runtimeEntry().shipId());
         clearSpawnerIfMatched(level, match.runtimeEntry());
         runtimeData.clearByShipId(ownerId, match.runtimeEntry().shipId());
-        MarketEconomyHelper.recordSale(level, effectiveMarketId(sensor), match.runtimeEntry().cargoDefinitionId());
+        MarketEconomyHelper.recordSale(level, effectiveMarketId(sensor), match.runtimeEntry().cargoDefinitionId(), payout);
         int licenseExperience = CargoIntegrityReward.apply(
             match.definition().licenseExperience(),
             match.runtimeEntry().integrityRatio()
@@ -237,13 +237,12 @@ public final class TradeBuybackHelper {
                                      ShipIdentifierBlockEntity sensor,
                                      CargoDefinition definition,
                                      CargoRuntimeSavedData.Entry runtimeEntry) {
-        double multiplier = CargoTypePriceMultipliers.multiplierFor(sensor.getBuyTypeMultipliersRaw(), definition.cargoType());
         String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
         double marketMultiplier = level == null
             ? 1.0D
             : MarketEconomyHelper.currentSellModifier(level, effectiveMarketId(sensor), cargoDefinitionId);
         return applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * multiplier * marketMultiplier)),
+            Math.max(0, (int) Math.round(definition.baseSellPrice() * marketMultiplier)),
             runtimeEntry
         );
     }
@@ -252,17 +251,16 @@ public final class TradeBuybackHelper {
                                                        ShipIdentifierBlockEntity sensor,
                                                        CargoDefinition definition,
                                                        CargoRuntimeSavedData.Entry runtimeEntry) {
-        double multiplier = CargoTypePriceMultipliers.multiplierFor(sensor.getBuyTypeMultipliersRaw(), definition.cargoType());
         String marketId = effectiveMarketId(sensor);
         String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
         double currentMarketMultiplier = MarketEconomyHelper.currentSellModifier(level, marketId, cargoDefinitionId);
         double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdaySellModifier(level, marketId, cargoDefinitionId);
         int currentPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * multiplier * currentMarketMultiplier)),
+            Math.max(0, (int) Math.round(definition.baseSellPrice() * currentMarketMultiplier)),
             runtimeEntry
         );
         int yesterdayPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * multiplier * yesterdayMarketMultiplier)),
+            Math.max(0, (int) Math.round(definition.baseSellPrice() * yesterdayMarketMultiplier)),
             runtimeEntry
         );
         int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);

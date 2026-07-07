@@ -314,6 +314,8 @@
   "screen.cargoverse.shop.label.preview": "购物车",
   "screen.cargoverse.shop.label.info": "商品信息",
   "screen.cargoverse.shop.label.shop_definition_id": "商店定义ID",
+  "screen.cargoverse.shop.label.market_id": "市场ID",
+  "screen.cargoverse.shop.market_id": "市场ID",
   "screen.cargoverse.shop.placeholder.empty_list": "商品数据暂未接入",
   "screen.cargoverse.shop.placeholder.preview": "未选择商品",
   "screen.cargoverse.shop.feedback.not_connected": "商店逻辑暂未接入",

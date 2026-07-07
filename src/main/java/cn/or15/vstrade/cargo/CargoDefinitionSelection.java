@@ -3,7 +3,6 @@ package cn.or15.vstrade.cargo;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.menu.CargoPricePreview;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
-import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import cn.or15.vstrade.trade.MarketEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -139,9 +138,8 @@ public final class CargoDefinitionSelection {
 
     private static CargoPricePreview pricePreview(ServerLevel level, CargoSpawnerBlockEntity spawner, String id, CargoDefinition definition) {
         String marketId = safe(spawner.getMarketId()).isBlank() ? spawner.pointKey() : safe(spawner.getMarketId());
-        double typeMultiplier = CargoTypePriceMultipliers.multiplierFor(spawner.getSellTypeMultipliersRaw(), definition.cargoType());
-        int current = Math.max(0, (int) Math.round(definition.baseBuyPrice() * typeMultiplier * MarketEconomyHelper.currentBuyModifier(level, marketId, id)));
-        int yesterday = Math.max(0, (int) Math.round(definition.baseBuyPrice() * typeMultiplier * MarketEconomyHelper.yesterdayBuyModifier(level, marketId, id)));
+        int current = Math.max(0, (int) Math.round(definition.baseBuyPrice() * MarketEconomyHelper.currentBuyModifier(level, marketId, id)));
+        int yesterday = Math.max(0, (int) Math.round(definition.baseBuyPrice() * MarketEconomyHelper.yesterdayBuyModifier(level, marketId, id)));
         int delta = yesterday <= 0 ? 0 : MarketEconomyHelper.deltaPercent(current, yesterday);
         return new CargoPricePreview(definition.currencyId(), current, yesterday, delta, 1.0D, true, "");
     }

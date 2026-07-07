@@ -15,30 +15,32 @@ import java.util.List;
 public class ShopTerminalMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
     private final String shopDefinitionId;
+    private final String marketId;
     private final List<CommodityEntry> commodities;
     private final boolean adminMode;
     private final String licenseLevel;
 
     public ShopTerminalMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
-        this(containerId, inventory, buf.readBlockPos(), buf.readUtf(256), readCommodities(buf), buf.readBoolean(), buf.readUtf(16));
+        this(containerId, inventory, buf.readBlockPos(), buf.readUtf(256), buf.readUtf(64), readCommodities(buf), buf.readBoolean(), buf.readUtf(16));
     }
 
     public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", List.of(), false, "S");
+        this(containerId, inventory, blockPos, "", "", List.of(), false, "S");
     }
 
     public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, List<CommodityEntry> commodities) {
-        this(containerId, inventory, blockPos, shopDefinitionId, commodities, false, "S");
+        this(containerId, inventory, blockPos, shopDefinitionId, "", commodities, false, "S");
     }
 
     public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, List<CommodityEntry> commodities, boolean adminMode) {
-        this(containerId, inventory, blockPos, shopDefinitionId, commodities, adminMode, "S");
+        this(containerId, inventory, blockPos, shopDefinitionId, "", commodities, adminMode, "S");
     }
 
-    public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, List<CommodityEntry> commodities, boolean adminMode, String licenseLevel) {
+    public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, String marketId, List<CommodityEntry> commodities, boolean adminMode, String licenseLevel) {
         super(ModMenus.SHOP_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.shopDefinitionId = shopDefinitionId == null ? "" : shopDefinitionId;
+        this.marketId = marketId == null ? "" : marketId;
         this.commodities = commodities == null ? List.of() : List.copyOf(commodities);
         this.adminMode = adminMode;
         this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
@@ -50,6 +52,10 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
 
     public String getShopDefinitionId() {
         return this.shopDefinitionId;
+    }
+
+    public String getMarketId() {
+        return this.marketId;
     }
 
     public List<CommodityEntry> getCommodities() {
@@ -74,15 +80,18 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, ShopDefinition definition, List<Integer> visibleCommodityIndices, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator stockRemainingProvider) {
+    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, String marketId, ShopDefinition definition, List<Integer> visibleCommodityIndices, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator stockRemainingProvider, java.util.function.IntUnaryOperator priceProvider) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(shopDefinitionId == null ? "" : shopDefinitionId, 256);
+        buf.writeUtf(marketId == null ? "" : marketId, 64);
         List<CommodityEntry> entries = new ArrayList<>();
         if (definition != null) {
             List<Integer> indices = visibleCommodityIndices == null ? List.of() : visibleCommodityIndices;
             for (int index : indices) {
                 if (index >= 0 && index < definition.commodities().size()) {
-                    entries.add(CommodityEntry.fromCommodity(definition.commodities().get(index), index, stockRemainingProvider == null ? 0 : stockRemainingProvider.applyAsInt(index)));
+                    int stockRemaining = stockRemainingProvider == null ? 0 : stockRemainingProvider.applyAsInt(index);
+                    int price = priceProvider == null ? definition.commodities().get(index).price() : priceProvider.applyAsInt(index);
+                    entries.add(CommodityEntry.fromCommodity(definition.commodities().get(index), index, stockRemaining, price));
                 }
             }
         }
@@ -96,6 +105,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         buf.writeVarInt(safe.size());
         for (CommodityEntry entry : safe) {
             buf.writeUtf(entry.itemId(), 128);
+            buf.writeUtf(entry.cargoType(), 64);
             buf.writeUtf(entry.displayName(), 128);
             buf.writeVarInt(Math.max(1, entry.count()));
             buf.writeVarInt(Math.max(0, entry.price()));
@@ -114,6 +124,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         for (int i = 0; i < size; i++) {
             entries.add(new CommodityEntry(
                 buf.readUtf(128),
+                buf.readUtf(64),
                 buf.readUtf(128),
                 buf.readVarInt(),
                 buf.readVarInt(),
@@ -130,6 +141,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
 
     public record CommodityEntry(
         String itemId,
+        String cargoType,
         String displayName,
         int count,
         int price,
@@ -140,12 +152,13 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         int index,
         int stockRemaining
     ) {
-        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity, int index, int stockRemaining) {
+        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity, int index, int stockRemaining, int price) {
             return new CommodityEntry(
                 commodity.itemId(),
+                commodity.cargoType(),
                 commodity.displayName(),
                 commodity.count(),
-                commodity.price(),
+                price,
                 commodity.currencyId(),
                 commodity.requiredLicense(),
                 commodity.maxPurchase(),

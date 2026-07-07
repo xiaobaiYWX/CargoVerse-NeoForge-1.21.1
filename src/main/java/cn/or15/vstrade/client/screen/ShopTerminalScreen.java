@@ -53,8 +53,10 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int BUTTON_H = 20;
     private static final int SHOP_ID_X = LIST_X;
     private static final int SHOP_ID_Y = LIST_Y + LIST_H + 20;
-    private static final int SHOP_ID_W = LIST_W;
+    private static final int SHOP_ID_W = 76;
     private static final int SHOP_ID_H = 18;
+    private static final int MARKET_ID_X = SHOP_ID_X + SHOP_ID_W + 8;
+    private static final int MARKET_ID_W = LIST_W - SHOP_ID_W - 8;
     private static final int ENTRY_X = LIST_X + 8;
     private static final int ENTRY_Y = LIST_Y + 26;
     private static final int ENTRY_H = 34;
@@ -69,6 +71,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
     private EditBox quantityBox;
     private EditBox shopDefinitionBox;
+    private EditBox marketIdBox;
     private int selectedIndex = -1;
     private Component feedback = Component.empty();
     private final Map<Integer, Integer> cart = new LinkedHashMap<>();
@@ -95,6 +98,10 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             this.shopDefinitionBox.setValue(this.menu.getShopDefinitionId());
             this.shopDefinitionBox.setMaxLength(256);
             this.addRenderableWidget(this.shopDefinitionBox);
+            this.marketIdBox = new EditBox(this.font, this.leftPos + MARKET_ID_X, this.topPos + SHOP_ID_Y, MARKET_ID_W, SHOP_ID_H, Component.translatable("screen.cargoverse.shop.market_id"));
+            this.marketIdBox.setValue(this.menu.getMarketId());
+            this.marketIdBox.setMaxLength(64);
+            this.addRenderableWidget(this.marketIdBox);
         }
 
         this.addRenderableWidget(Button.builder(Component.literal("-"), button -> adjustQuantity(-1))
@@ -155,6 +162,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         graphics.drawString(this.font, this.feedback, QTY_X, BUTTON_Y + BUTTON_H + 8, 0xFF9BE087, false);
         if (this.menu.isAdminMode()) {
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.shop_definition_id"), SHOP_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.market_id"), MARKET_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
         }
     }
 
@@ -234,7 +242,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
                 return true;
             }
         }
-        if (this.shopDefinitionBox != null && this.shopDefinitionBox.isFocused() && (keyCode == 257 || keyCode == 335)) {
+        if (((this.shopDefinitionBox != null && this.shopDefinitionBox.isFocused()) || (this.marketIdBox != null && this.marketIdBox.isFocused())) && (keyCode == 257 || keyCode == 335)) {
             saveShopDefinitionId();
             this.feedback = Component.translatable("screen.cargoverse.shop.feedback.saved");
             return true;
@@ -266,8 +274,9 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             return;
         }
         String value = this.shopDefinitionBox.getValue() == null ? "" : this.shopDefinitionBox.getValue().trim();
-        if (!value.equals(this.menu.getShopDefinitionId())) {
-            PacketDistributor.sendToServer(new UpdateShopTerminalConfigPacket(this.menu.getBlockPos(), value));
+        String marketId = this.marketIdBox == null || this.marketIdBox.getValue() == null ? "" : this.marketIdBox.getValue().trim();
+        if (!value.equals(this.menu.getShopDefinitionId()) || !marketId.equals(this.menu.getMarketId())) {
+            PacketDistributor.sendToServer(new UpdateShopTerminalConfigPacket(this.menu.getBlockPos(), value, marketId));
         }
     }
 

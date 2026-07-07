@@ -1,0 +1,10 @@
+{
+  "display_name": "Default Trade Point",
+  "initial_prosperity": 1.0,
+  "initial_activity": 0.0,
+  "target_daily_trade_value": 1000,
+  "prosperity_gain_per_target": 0.08,
+  "prosperity_decay_per_inactive_day": 0.03,
+  "high_sensitivity_cargo_type": {},
+  "low_sensitivity_cargo_type": {}
+}
