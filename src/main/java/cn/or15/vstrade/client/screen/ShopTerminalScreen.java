@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
@@ -37,9 +38,6 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int INFO_Y = 213;
     private static final int INFO_W = 220;
     private static final int INFO_H = 70;
-    private static final int RESULT_X = 258;
-    private static final int RESULT_Y = 90;
-    private static final int RESULT_SIZE = 70;
     private static final int QTY_X = 183;
     private static final int QTY_Y = 288;
     private static final int QTY_W = 45;
@@ -59,6 +57,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int ENTRY_X = LIST_X + 8;
     private static final int ENTRY_Y = LIST_Y + 26;
     private static final int ENTRY_H = 34;
+    private static final int PANEL_INSET = UiSkin.CAROVERSE_PANEL_BORDER;
 
     private EditBox quantityBox;
     private EditBox shopDefinitionBox;
@@ -124,13 +123,11 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         UiSkin.drawCaroversePanel(graphics, x + LIST_X, y + LIST_Y, LIST_W, LIST_H);
         UiSkin.drawCaroversePanel(graphics, x + PREVIEW_X, y + PREVIEW_Y, PREVIEW_W, PREVIEW_H);
         UiSkin.drawCaroversePanel(graphics, x + INFO_X, y + INFO_Y, INFO_W, INFO_H);
-        UiSkin.drawCaroversePanel(graphics, x + RESULT_X, y + RESULT_Y, RESULT_SIZE, RESULT_SIZE);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         drawLabel(graphics, "screen.cargoverse.shop.label.trade_list", LIST_X + 8, LIST_Y + 8, 0xFFE8D7B2);
-        drawLabel(graphics, "screen.cargoverse.shop.label.result", RESULT_X + 9, RESULT_Y - 13, 0xFFE8D7B2);
         drawLabel(graphics, "screen.cargoverse.shop.label.preview", PREVIEW_X + 8, PREVIEW_Y + 8, 0xFFE8D7B2);
         drawLabel(graphics, "screen.cargoverse.shop.label.info", INFO_X + 8, INFO_Y + 8, 0xFFE8D7B2);
 
@@ -145,7 +142,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         renderCart(graphics);
 
-        graphics.drawString(this.font, this.feedback, RESULT_X - 42, RESULT_Y + RESULT_SIZE + 10, 0xFF9BE087, false);
+        graphics.drawString(this.font, this.feedback, PREVIEW_X + 12, PREVIEW_Y + PREVIEW_H - 18, 0xFF9BE087, false);
         if (this.menu.isAdminMode()) {
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.shop_definition_id"), SHOP_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
         }
@@ -257,11 +254,13 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
         int listBottom = LIST_Y + LIST_H - 8;
         int maxRows = Math.max(0, (listBottom - ENTRY_Y) / ENTRY_H);
+        int entryFillLeft = LIST_X + PANEL_INSET;
+        int entryFillRight = LIST_X + LIST_W - PANEL_INSET;
         for (int i = 0; i < Math.min(entries.size(), maxRows); i++) {
             ShopTerminalMenu.CommodityEntry entry = entries.get(i);
             int y = ENTRY_Y + i * ENTRY_H;
             if (i == this.selectedIndex) {
-                graphics.fill(ENTRY_X - 3, y - 2, LIST_X + LIST_W - 8, y + ENTRY_H - 4, 0x99446EA6);
+                graphics.fill(entryFillLeft, y - 2, entryFillRight, y + ENTRY_H - 4, 0x99446EA6);
             }
             graphics.drawString(this.font, itemName(entry), ENTRY_X, y, 0xFFFFFFFF, false);
             graphics.drawString(this.font,
@@ -270,12 +269,13 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
                 y + 12,
                 0xFFE8D36A,
                 false);
+            renderCommodityIcon(graphics, entry, LIST_X + LIST_W - PANEL_INSET - 22, y + 6);
         }
     }
 
     private void renderCommodityInfo(GuiGraphics graphics, ShopTerminalMenu.CommodityEntry entry) {
         int x = INFO_X + 8;
-        int y = INFO_Y + 18;
+        int y = INFO_Y + 25;
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.item_count", entry.count()), x, y, 0xFFB9C9D9, false);
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_license", entry.requiredLicense()), x, y + 14, 0xFFB9C9D9, false);
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.max_purchase", entry.maxPurchase() <= 0 ? Component.translatable("screen.cargoverse.shop.value.unlimited") : Component.literal(Integer.toString(entry.maxPurchase()))), x, y + 28, 0xFFB9C9D9, false);
@@ -283,10 +283,9 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
     private void renderCart(GuiGraphics graphics) {
         int x = PREVIEW_X + 12;
-        int y = PREVIEW_Y + 36;
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.cart.title"), x, y, 0xFFE8D7B2, false);
+        int y = PREVIEW_Y + 30;
         if (this.cart.isEmpty()) {
-            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.cart.empty"), x, y + 16, 0xFFB9C9D9, false);
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.cart.empty"), x, y, 0xFFB9C9D9, false);
             return;
         }
         int row = 0;
@@ -295,7 +294,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             if (commodity == null) {
                 continue;
             }
-            int lineY = y + 16 + row * 12;
+            int lineY = y + row * 12;
             if (lineY > PREVIEW_Y + PREVIEW_H - 18) {
                 graphics.drawString(this.font, Component.literal("..."), x, lineY, 0xFFB9C9D9, false);
                 break;
@@ -340,6 +339,25 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
     private Component itemName(ShopTerminalMenu.CommodityEntry entry) {
         return itemName(entry.itemId());
+    }
+
+    private void renderCommodityIcon(GuiGraphics graphics, ShopTerminalMenu.CommodityEntry entry, int x, int y) {
+        ItemStack stack = itemStack(entry.itemId());
+        if (!stack.isEmpty()) {
+            graphics.renderItem(stack, x, y);
+        }
+    }
+
+    private ItemStack itemStack(String itemId) {
+        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        if (id == null) {
+            return ItemStack.EMPTY;
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        if (item == null || item == net.minecraft.world.item.Items.AIR) {
+            return ItemStack.EMPTY;
+        }
+        return new ItemStack(item);
     }
 
     private Component itemName(String itemId) {

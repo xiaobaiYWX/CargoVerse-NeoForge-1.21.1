@@ -1,5 +1,6 @@
 package cn.or15.vstrade.blockentity;
 
+import cn.or15.vstrade.block.ShopTerminalBlock;
 import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.menu.ShopTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
@@ -23,8 +24,10 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,6 +106,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     public void markUpdated() {
         setChanged();
         if (this.level != null) {
+            syncOutputState();
             this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(), 3);
         }
     }
@@ -132,6 +136,13 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
                 ItemStack.parse(registries, stackTag).ifPresent(this.pendingOutput::add);
             }
         }
+        syncOutputState();
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        syncOutputState();
     }
 
     @Override
@@ -160,5 +171,27 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         String trimmed = value.trim();
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
+    }
+
+    private void syncOutputState() {
+        if (this.level == null || this.level.isClientSide) {
+            return;
+        }
+        BlockState state = this.level.getBlockState(this.worldPosition);
+        if (!state.hasProperty(ShopTerminalBlock.HAS_OUTPUT)) {
+            return;
+        }
+        boolean hasOutput = hasPendingOutput();
+        if (state.getValue(ShopTerminalBlock.HAS_OUTPUT) != hasOutput) {
+            this.level.setBlock(this.worldPosition, state.setValue(ShopTerminalBlock.HAS_OUTPUT, hasOutput), Block.UPDATE_CLIENTS);
+        }
+        BlockPos extensionPos = this.worldPosition.relative(state.getValue(ShopTerminalBlock.FACING).getClockWise());
+        BlockState extensionState = this.level.getBlockState(extensionPos);
+        if (extensionState.hasProperty(ShopTerminalBlock.EXTENSION)
+            && extensionState.getValue(ShopTerminalBlock.EXTENSION)
+            && extensionState.hasProperty(ShopTerminalBlock.HAS_OUTPUT)
+            && extensionState.getValue(ShopTerminalBlock.HAS_OUTPUT) != hasOutput) {
+            this.level.setBlock(extensionPos, extensionState.setValue(ShopTerminalBlock.HAS_OUTPUT, hasOutput), Block.UPDATE_CLIENTS);
+        }
     }
 }

@@ -29,6 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ShopTerminalBlock extends BaseEntityBlock {
     public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty EXTENSION = BooleanProperty.create("extension");
+    public static final BooleanProperty HAS_OUTPUT = BooleanProperty.create("has_output");
     private static final VoxelShape BLOCK_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
 
     public ShopTerminalBlock() {
@@ -39,7 +40,8 @@ public class ShopTerminalBlock extends BaseEntityBlock {
             .pushReaction(PushReaction.BLOCK));
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
-            .setValue(EXTENSION, false));
+            .setValue(EXTENSION, false)
+            .setValue(HAS_OUTPUT, false));
     }
 
     @Override
@@ -96,14 +98,15 @@ public class ShopTerminalBlock extends BaseEntityBlock {
         }
         return this.defaultBlockState()
             .setValue(FACING, facing)
-            .setValue(EXTENSION, false);
+            .setValue(EXTENSION, false)
+            .setValue(HAS_OUTPUT, false);
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
         if (!level.isClientSide && !state.getValue(EXTENSION)) {
             BlockPos extensionPos = pos.relative(extensionDirection(state));
-            level.setBlock(extensionPos, state.setValue(EXTENSION, true), Block.UPDATE_ALL);
+            level.setBlock(extensionPos, state.setValue(EXTENSION, true).setValue(HAS_OUTPUT, false), Block.UPDATE_ALL);
         }
     }
 
@@ -133,7 +136,7 @@ public class ShopTerminalBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, EXTENSION);
+        builder.add(FACING, EXTENSION, HAS_OUTPUT);
     }
 
     @Override
