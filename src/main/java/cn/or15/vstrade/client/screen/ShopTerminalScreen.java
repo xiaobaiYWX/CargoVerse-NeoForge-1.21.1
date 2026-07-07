@@ -59,11 +59,11 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int ENTRY_Y = LIST_Y + 26;
     private static final int ENTRY_H = 34;
     private static final int PANEL_INSET = UiSkin.CAROVERSE_PANEL_BORDER;
-    private static final int CART_PILE_CENTER_X = PREVIEW_X + PREVIEW_W - 62;
+    private static final int CART_PILE_CENTER_X = PREVIEW_X + PREVIEW_W - 66;
     private static final int CART_PILE_CENTER_Y = PREVIEW_Y + 77;
-    private static final int CART_PILE_RADIUS = 45;
-    private static final int MAX_CART_PILE_ICONS = 48;
-    private static final float CART_PILE_ICON_SCALE = 1.9F;
+    private static final int CART_PILE_RADIUS = 70;
+    private static final int MAX_CART_PILE_ICONS = 32;
+    private static final float CART_PILE_ICON_SCALE = 1.7F;
 
     private EditBox quantityBox;
     private EditBox shopDefinitionBox;
@@ -337,7 +337,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
                 if (drawnIcons >= MAX_CART_PILE_ICONS) {
                     break outer;
                 }
-                drawCartPileIcon(graphics, stack, commodity.index(), i, drawnIcons);
+                drawCartPileIcon(graphics, stack, drawnIcons);
                 drawnIcons++;
             }
         }
@@ -354,18 +354,18 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
     }
 
-    private void drawCartPileIcon(GuiGraphics graphics, ItemStack stack, int commodityIndex, int unitIndex, int drawIndex) {
-        int seed = commodityIndex * 1009 + unitIndex;
+    private void drawCartPileIcon(GuiGraphics graphics, ItemStack stack, int drawIndex) {
+        int seed = drawIndex;
         double angle = seed * 2.399963229728653D;
-        double normalized = Math.min(1.0D, unitIndex / (double) Math.max(1, MAX_CART_PILE_ICONS - 1));
-        double radius = Math.sqrt(normalized) * CART_PILE_RADIUS * 0.68D;
-        double jitterRadius = (noise(seed, 17) - 0.5D) * 10.0D;
+        double normalized = Math.min(1.0D, drawIndex / (double) Math.max(1, MAX_CART_PILE_ICONS - 1));
+        double radius = (0.36D + Math.sqrt(normalized) * 0.64D) * CART_PILE_RADIUS * 0.78D;
+        double jitterRadius = (noise(seed, 17) - 0.5D) * 14.0D;
         double x = CART_PILE_CENTER_X + Math.cos(angle) * (radius + jitterRadius);
         double y = CART_PILE_CENTER_Y + Math.sin(angle) * (radius + jitterRadius);
-        float rotation = (float) (noise(seed, 43) * 44.0D - 22.0D);
+        float rotation = (float) (noise(seed, 43) * 24.0D - 12.0D);
 
         graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 120.0D + drawIndex * 0.01D);
+        graphics.pose().translate(x, y, 160.0D + drawIndex * 8.0D);
         graphics.pose().mulPose(Axis.ZP.rotationDegrees(rotation));
         graphics.pose().scale(CART_PILE_ICON_SCALE, CART_PILE_ICON_SCALE, 1.0F);
         graphics.renderItem(stack, -8, -8);
