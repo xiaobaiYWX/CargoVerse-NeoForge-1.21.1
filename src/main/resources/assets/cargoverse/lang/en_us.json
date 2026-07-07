@@ -179,5 +179,6 @@
   "ftbquests.task.cargoverse.cargo_sale": "Sell Cargo",
   "ftbquests.task.cargoverse.cargo_sale.title": "Sell %s x%s",
   "ftbquests.task.cargoverse.cargo_trade.cargo_definition_id": "Cargo Definition ID",
-  "ftbquests.task.cargoverse.cargo_trade.required_count": "Required Count"
+  "ftbquests.task.cargoverse.cargo_trade.required_count": "Required Count",
+  "screen.cargoverse.shop.cart.total": "Total: %s"
 }

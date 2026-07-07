@@ -65,6 +65,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int MAX_CART_PILE_ICONS = 32;
     private static final int MAX_TRACKED_CART_ICONS = 128;
     private static final float CART_PILE_ICON_SCALE = 1.7F;
+    private static final int CART_REMOVE_HIT_W = 10;
+    private static final int CART_REMOVE_HIT_H = 10;
 
     private EditBox quantityBox;
     private EditBox shopDefinitionBox;
@@ -245,6 +247,11 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         if (button == 0) {
             int localX = (int) mouseX - this.leftPos;
             int localY = (int) mouseY - this.topPos;
+            int removeCartIndex = cartRemoveIndexAt(localX, localY);
+            if (removeCartIndex >= 0) {
+                removeCartLine(removeCartIndex);
+                return true;
+            }
             int index = commodityIndexAt(localX, localY);
             if (index >= 0) {
                 this.selectedIndex = index;
@@ -311,6 +318,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.cart.empty"), x, y, 0xFFB9C9D9, false);
             return;
         }
+        drawCartTotal(graphics);
         int row = 0;
         for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
             ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
@@ -326,6 +334,25 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
                 .append(itemName(commodity))
                 .append(Component.literal(" x" + (commodity.count() * cartEntry.getValue())));
             graphics.drawString(this.font, line, x, lineY, 0xFFFFFFFF, false);
+            graphics.drawString(this.font, Component.literal("-"), x + this.font.width(line) + 8, lineY, 0xFFFF9A8A, false);
+            row++;
+        }
+    }
+
+    private void drawCartTotal(GuiGraphics graphics) {
+        Map<String, Integer> totals = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
+            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+            if (commodity == null) {
+                continue;
+            }
+            totals.merge(commodity.currencyId(), commodity.price() * cartEntry.getValue(), Integer::sum);
+        }
+        int row = 0;
+        int y = PREVIEW_Y + PREVIEW_H - 32;
+        for (Map.Entry<String, Integer> total : totals.entrySet()) {
+            Component line = Component.translatable("screen.cargoverse.shop.cart.total", priceText(total.getKey(), total.getValue()));
+            graphics.drawString(this.font, line, PREVIEW_X + PREVIEW_W - PANEL_INSET - this.font.width(line), y + row * 12, 0xFFE8D36A, false);
             row++;
         }
     }
@@ -393,6 +420,42 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         int index = (localY - ENTRY_Y) / ENTRY_H;
         return index >= 0 && index < this.menu.getCommodities().size() ? index : -1;
+    }
+
+    private int cartRemoveIndexAt(int localX, int localY) {
+        if (this.cart.isEmpty()) {
+            return -1;
+        }
+        int x = PREVIEW_X + 12;
+        int y = PREVIEW_Y + 30;
+        int row = 0;
+        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
+            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+            if (commodity == null) {
+                continue;
+            }
+            int lineY = y + row * 12;
+            if (lineY > PREVIEW_Y + PREVIEW_H - 18) {
+                break;
+            }
+            Component line = Component.literal("")
+                .append(itemName(commodity))
+                .append(Component.literal(" x" + (commodity.count() * cartEntry.getValue())));
+            int removeX = x + this.font.width(line) + 8;
+            if (localX >= removeX && localX < removeX + CART_REMOVE_HIT_W && localY >= lineY && localY < lineY + CART_REMOVE_HIT_H) {
+                return cartEntry.getKey();
+            }
+            row++;
+        }
+        return -1;
+    }
+
+    private void removeCartLine(int commodityIndex) {
+        if (this.cart.remove(commodityIndex) == null) {
+            return;
+        }
+        this.visualCartIcons.removeIf(icon -> icon.commodityIndex() == commodityIndex);
+        this.feedback = Component.empty();
     }
 
     private ShopTerminalMenu.CommodityEntry selectedEntry() {

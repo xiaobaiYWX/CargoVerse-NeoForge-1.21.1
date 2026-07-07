@@ -327,6 +327,7 @@
   "screen.cargoverse.shop.shop_definition_id": "商店定义ID",
   "screen.cargoverse.shop.list.price": "价格: %s",
   "screen.cargoverse.shop.cart.empty": "购物车为空",
+  "screen.cargoverse.shop.cart.total": "总计: %s",
   "screen.cargoverse.shop.info.item_count": "获得数量: %s",
   "screen.cargoverse.shop.info.required_license": "许可等级: %s",
   "screen.cargoverse.shop.info.max_purchase": "限购数量: %s",
