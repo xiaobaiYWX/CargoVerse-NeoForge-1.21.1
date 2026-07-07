@@ -5,6 +5,7 @@ import cn.or15.vstrade.network.TriggerShopCheckoutPacket;
 import cn.or15.vstrade.network.UpdateShopTerminalConfigPacket;
 import cn.or15.vstrade.shop.ShopCheckoutHelper;
 import cn.or15.vstrade.trade.CargoShippingLicense;
+import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.GuiGraphics;
@@ -58,6 +59,11 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int ENTRY_Y = LIST_Y + 26;
     private static final int ENTRY_H = 34;
     private static final int PANEL_INSET = UiSkin.CAROVERSE_PANEL_BORDER;
+    private static final int CART_PILE_CENTER_X = PREVIEW_X + PREVIEW_W - 62;
+    private static final int CART_PILE_CENTER_Y = PREVIEW_Y + 77;
+    private static final int CART_PILE_RADIUS = 45;
+    private static final int MAX_CART_PILE_ICONS = 48;
+    private static final float CART_PILE_ICON_SCALE = 1.9F;
 
     private EditBox quantityBox;
     private EditBox shopDefinitionBox;
@@ -286,6 +292,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private void renderCart(GuiGraphics graphics) {
         int x = PREVIEW_X + 12;
         int y = PREVIEW_Y + 30;
+        renderCartPile(graphics);
         if (this.cart.isEmpty()) {
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.cart.empty"), x, y, 0xFFB9C9D9, false);
             return;
@@ -307,6 +314,68 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             graphics.drawString(this.font, line, x, lineY, 0xFFFFFFFF, false);
             row++;
         }
+    }
+
+    private void renderCartPile(GuiGraphics graphics) {
+        drawCartPileArea(graphics, CART_PILE_CENTER_X, CART_PILE_CENTER_Y, CART_PILE_RADIUS);
+        if (this.cart.isEmpty()) {
+            return;
+        }
+        int drawnIcons = 0;
+        outer:
+        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
+            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+            if (commodity == null) {
+                continue;
+            }
+            ItemStack stack = itemStack(commodity.itemId());
+            if (stack.isEmpty()) {
+                continue;
+            }
+            int iconCount = Math.max(0, commodity.count() * cartEntry.getValue());
+            for (int i = 0; i < iconCount; i++) {
+                if (drawnIcons >= MAX_CART_PILE_ICONS) {
+                    break outer;
+                }
+                drawCartPileIcon(graphics, stack, commodity.index(), i, drawnIcons);
+                drawnIcons++;
+            }
+        }
+    }
+
+    private void drawCartPileArea(GuiGraphics graphics, int centerX, int centerY, int radius) {
+        for (int dy = -radius; dy <= radius; dy += 2) {
+            int halfWidth = (int) Math.sqrt(radius * radius - dy * dy);
+            graphics.fill(centerX - halfWidth, centerY + dy, centerX + halfWidth, centerY + dy + 2, 0x2230180C);
+        }
+        for (int dy = -radius; dy <= radius; dy += 4) {
+            int halfWidth = (int) Math.sqrt(radius * radius - dy * dy);
+            graphics.fill(centerX - halfWidth, centerY + dy, centerX + halfWidth, centerY + dy + 1, 0x183A2A18);
+        }
+    }
+
+    private void drawCartPileIcon(GuiGraphics graphics, ItemStack stack, int commodityIndex, int unitIndex, int drawIndex) {
+        int seed = commodityIndex * 1009 + unitIndex;
+        double angle = seed * 2.399963229728653D;
+        double normalized = Math.min(1.0D, unitIndex / (double) Math.max(1, MAX_CART_PILE_ICONS - 1));
+        double radius = Math.sqrt(normalized) * CART_PILE_RADIUS * 0.68D;
+        double jitterRadius = (noise(seed, 17) - 0.5D) * 10.0D;
+        double x = CART_PILE_CENTER_X + Math.cos(angle) * (radius + jitterRadius);
+        double y = CART_PILE_CENTER_Y + Math.sin(angle) * (radius + jitterRadius);
+        float rotation = (float) (noise(seed, 43) * 44.0D - 22.0D);
+
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 120.0D + drawIndex * 0.01D);
+        graphics.pose().mulPose(Axis.ZP.rotationDegrees(rotation));
+        graphics.pose().scale(CART_PILE_ICON_SCALE, CART_PILE_ICON_SCALE, 1.0F);
+        graphics.renderItem(stack, -8, -8);
+        graphics.pose().popPose();
+    }
+
+    private static double noise(int index, int salt) {
+        int value = index * 1103515245 + salt * 12345;
+        value ^= value >>> 16;
+        return (value & 0x7fffffff) / (double) 0x7fffffff;
     }
 
     private int commodityIndexAt(int localX, int localY) {
