@@ -13,9 +13,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class ShopCheckoutHelper {
     private ShopCheckoutHelper() {
@@ -34,18 +36,17 @@ public final class ShopCheckoutHelper {
             return Result.failure(Component.translatable("message.cargoverse.shop.checkout.empty_cart"));
         }
 
-        int visibleCount = Math.min(Math.max(0, definition.listCount()), definition.commodities().size());
+        Set<Integer> visibleIndices = new HashSet<>(terminal.currentVisibleCommodityIndices(definition));
         String licenseLevel = CargoShippingLicense.progress(
             CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID())
         ).currentLevel();
-        ShopPurchaseSavedData purchases = ShopPurchaseSavedData.get(player.serverLevel());
         Map<Item, Integer> paymentTotals = new LinkedHashMap<>();
         List<ItemStack> output = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
             int index = cartEntry.getKey();
             int units = cartEntry.getValue();
-            if (index < 0 || index >= visibleCount) {
+            if (index < 0 || index >= definition.commodities().size() || !visibleIndices.contains(index)) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
 
@@ -53,8 +54,8 @@ public final class ShopCheckoutHelper {
             if (!CargoShippingLicense.canPurchase(licenseLevel, commodity.requiredLicense())) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.license_locked", commodity.requiredLicense(), licenseLevel));
             }
-            int maxPurchase = Math.max(0, commodity.maxPurchase());
-            if (maxPurchase > 0 && purchases.getPurchased(player.getUUID(), definition.id(), index) + units > maxPurchase) {
+            int stockLimit = Math.max(0, commodity.maxPurchase());
+            if (stockLimit > 0 && units > terminal.remainingStock(index)) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
             }
 
@@ -78,11 +79,13 @@ public final class ShopCheckoutHelper {
             }
         }
 
+        for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
+            if (!terminal.consumeStock(cartEntry.getKey(), cartEntry.getValue())) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
+            }
+        }
         for (Map.Entry<Item, Integer> payment : paymentTotals.entrySet()) {
             removeItem(player.getInventory(), payment.getKey(), payment.getValue());
-        }
-        for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
-            purchases.addPurchased(player.getUUID(), definition.id(), cartEntry.getKey(), cartEntry.getValue());
         }
         terminal.setPendingOutput(output);
         return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));

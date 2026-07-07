@@ -153,7 +153,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         renderCart(graphics);
 
-        graphics.drawString(this.font, this.feedback, PREVIEW_X + 12, PREVIEW_Y + PREVIEW_H - 18, 0xFF9BE087, false);
+        graphics.drawString(this.font, this.feedback, QTY_X, BUTTON_Y + BUTTON_H + 8, 0xFF9BE087, false);
         if (this.menu.isAdminMode()) {
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.shop_definition_id"), SHOP_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
         }
@@ -195,7 +195,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         int addUnits = quantity();
         int existingUnits = this.cart.getOrDefault(selected.index(), 0);
         int maxPurchase = Math.max(0, selected.maxPurchase());
-        if (maxPurchase > 0 && selected.purchasedCount() + existingUnits + addUnits > maxPurchase) {
+        if (maxPurchase > 0 && existingUnits + addUnits > selected.stockRemaining()) {
             this.feedback = Component.translatable("screen.cargoverse.shop.feedback.purchase_limit");
             return;
         }
@@ -307,7 +307,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         int y = INFO_Y + 25;
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.item_count", entry.count()), x, y, 0xFFB9C9D9, false);
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_license", entry.requiredLicense()), x, y + 14, 0xFFB9C9D9, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.max_purchase", entry.maxPurchase() <= 0 ? Component.translatable("screen.cargoverse.shop.value.unlimited") : Component.literal(Integer.toString(entry.maxPurchase()))), x, y + 28, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.max_purchase", entry.maxPurchase() <= 0 ? Component.translatable("screen.cargoverse.shop.value.unlimited") : Component.literal(Integer.toString(entry.stockRemaining()))), x, y + 28, 0xFFB9C9D9, false);
     }
 
     private void renderCart(GuiGraphics graphics) {
@@ -352,7 +352,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         int y = PREVIEW_Y + PREVIEW_H - 32;
         for (Map.Entry<String, Integer> total : totals.entrySet()) {
             Component line = Component.translatable("screen.cargoverse.shop.cart.total", priceText(total.getKey(), total.getValue()));
-            graphics.drawString(this.font, line, PREVIEW_X + PREVIEW_W - PANEL_INSET - this.font.width(line), y + row * 12, 0xFFE8D36A, false);
+            graphics.drawString(this.font, line, PREVIEW_X + 12, y + row * 12, 0xFFE8D36A, false);
             row++;
         }
     }

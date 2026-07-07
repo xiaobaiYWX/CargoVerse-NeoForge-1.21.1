@@ -6,7 +6,6 @@ import cn.or15.vstrade.menu.ShopTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.shop.ShopDefinition;
 import cn.or15.vstrade.shop.ShopDefinitionReloadListener;
-import cn.or15.vstrade.shop.ShopPurchaseSavedData;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import net.minecraft.core.BlockPos;
@@ -31,10 +30,18 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String shopDefinitionId = "";
+    private String stockedDefinitionId = "";
+    private int stockedRefreshTime = 0;
+    private int stockedListCount = -1;
+    private int stockedCommoditySignature = 0;
+    private long nextRefreshGameTime = 0L;
+    private final List<Integer> visibleCommodityIndices = new ArrayList<>();
+    private final List<Integer> visibleCommodityStock = new ArrayList<>();
     private final List<ItemStack> pendingOutput = new ArrayList<>();
 
     public ShopTerminalBlockEntity(BlockPos pos, BlockState blockState) {
@@ -43,18 +50,19 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     public void open(ServerPlayer player) {
         ShopDefinition definition = ShopDefinitionReloadListener.INSTANCE.get(this.shopDefinitionId);
+        ensureVisibleCommodities(definition);
         boolean adminMode = CaroverseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
         int licenseExperience = CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID());
         String licenseLevel = CargoShippingLicense.progress(licenseExperience).currentLevel();
-        ShopPurchaseSavedData purchases = ShopPurchaseSavedData.get(player.serverLevel());
         player.openMenu(this, buf -> ShopTerminalMenu.writeSnapshot(
             buf,
             this.worldPosition,
             this.shopDefinitionId,
             definition,
+            this.visibleCommodityIndices,
             adminMode,
             licenseLevel,
-            index -> definition == null ? 0 : purchases.getPurchased(player.getUUID(), definition.id(), index)
+            index -> definition == null ? 0 : remainingStock(index)
         ));
     }
 
@@ -85,7 +93,50 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     public void setShopDefinitionId(String shopDefinitionId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
+        clearVisibleCommodities();
         markUpdated();
+    }
+
+    public List<Integer> currentVisibleCommodityIndices(ShopDefinition definition) {
+        if (definition == null || definition.commodities().isEmpty()) {
+            clearVisibleCommodities();
+        } else if (!definition.id().toString().equals(this.stockedDefinitionId)
+            || definition.refreshTime() != this.stockedRefreshTime
+            || definition.listCount() != this.stockedListCount
+            || commoditySignature(definition) != this.stockedCommoditySignature
+            || this.visibleCommodityIndices.isEmpty()
+            || !visibleIndicesStillValid(definition)) {
+            ensureVisibleCommodities(definition);
+        }
+        return List.copyOf(this.visibleCommodityIndices);
+    }
+
+    public int remainingStock(int commodityIndex) {
+        int listIndex = this.visibleCommodityIndices.indexOf(commodityIndex);
+        if (listIndex < 0 || listIndex >= this.visibleCommodityStock.size()) {
+            return 0;
+        }
+        return Math.max(0, this.visibleCommodityStock.get(listIndex));
+    }
+
+    public boolean consumeStock(int commodityIndex, int units) {
+        if (units <= 0) {
+            return true;
+        }
+        int listIndex = this.visibleCommodityIndices.indexOf(commodityIndex);
+        if (listIndex < 0 || listIndex >= this.visibleCommodityStock.size()) {
+            return false;
+        }
+        int stock = Math.max(0, this.visibleCommodityStock.get(listIndex));
+        if (stock <= 0) {
+            return true;
+        }
+        if (units > stock) {
+            return false;
+        }
+        this.visibleCommodityStock.set(listIndex, stock - units);
+        setChanged();
+        return true;
     }
 
     public boolean hasPendingOutput() {
@@ -116,6 +167,13 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("ShopDefinitionId", this.shopDefinitionId);
+        tag.putString("StockedDefinitionId", this.stockedDefinitionId);
+        tag.putInt("StockedRefreshTime", this.stockedRefreshTime);
+        tag.putInt("StockedListCount", this.stockedListCount);
+        tag.putInt("StockedCommoditySignature", this.stockedCommoditySignature);
+        tag.putLong("NextRefreshGameTime", this.nextRefreshGameTime);
+        tag.putIntArray("VisibleCommodityIndices", this.visibleCommodityIndices.stream().mapToInt(Integer::intValue).toArray());
+        tag.putIntArray("VisibleCommodityStock", this.visibleCommodityStock.stream().mapToInt(Integer::intValue).toArray());
         ListTag outputTag = new ListTag();
         for (ItemStack stack : this.pendingOutput) {
             if (!stack.isEmpty()) {
@@ -129,6 +187,21 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.shopDefinitionId = normalize(tag.getString("ShopDefinitionId"), 256);
+        this.stockedDefinitionId = normalize(tag.getString("StockedDefinitionId"), 256);
+        this.stockedRefreshTime = tag.getInt("StockedRefreshTime");
+        this.stockedListCount = tag.getInt("StockedListCount");
+        this.stockedCommoditySignature = tag.getInt("StockedCommoditySignature");
+        this.nextRefreshGameTime = tag.getLong("NextRefreshGameTime");
+        this.visibleCommodityIndices.clear();
+        for (int index : tag.getIntArray("VisibleCommodityIndices")) {
+            if (index >= 0) {
+                this.visibleCommodityIndices.add(index);
+            }
+        }
+        this.visibleCommodityStock.clear();
+        for (int stock : tag.getIntArray("VisibleCommodityStock")) {
+            this.visibleCommodityStock.add(Math.max(0, stock));
+        }
         this.pendingOutput.clear();
         ListTag outputTag = tag.getList("PendingOutput", Tag.TAG_COMPOUND);
         for (Tag element : outputTag) {
@@ -171,6 +244,113 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         String trimmed = value.trim();
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
+    }
+
+    private void ensureVisibleCommodities(ShopDefinition definition) {
+        if (definition == null || definition.commodities().isEmpty()) {
+            clearVisibleCommodities();
+            return;
+        }
+        long now = this.level == null ? 0L : this.level.getGameTime();
+        String definitionId = definition.id().toString();
+        if (definitionId.equals(this.stockedDefinitionId)
+            && definition.refreshTime() == this.stockedRefreshTime
+            && definition.listCount() == this.stockedListCount
+            && commoditySignature(definition) == this.stockedCommoditySignature
+            && !this.visibleCommodityIndices.isEmpty()
+            && now < this.nextRefreshGameTime
+            && visibleIndicesStillValid(definition)) {
+            return;
+        }
+        refreshVisibleCommodities(definition, now);
+    }
+
+    private boolean visibleIndicesStillValid(ShopDefinition definition) {
+        if (this.visibleCommodityIndices.size() != this.visibleCommodityStock.size()) {
+            return false;
+        }
+        int size = definition.commodities().size();
+        for (int index : this.visibleCommodityIndices) {
+            if (index < 0 || index >= size) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void refreshVisibleCommodities(ShopDefinition definition, long now) {
+        this.visibleCommodityIndices.clear();
+        this.visibleCommodityStock.clear();
+        int count = Math.min(Math.max(0, definition.listCount()), definition.commodities().size());
+        List<Integer> candidates = new ArrayList<>();
+        for (int i = 0; i < definition.commodities().size(); i++) {
+            candidates.add(i);
+        }
+        Random random = new Random(refreshSeed(definition, now));
+        while (this.visibleCommodityIndices.size() < count && !candidates.isEmpty()) {
+            int selectedCandidate = pickWeightedCandidate(definition, candidates, random);
+            int commodityIndex = candidates.remove(selectedCandidate).intValue();
+            this.visibleCommodityIndices.add(commodityIndex);
+            this.visibleCommodityStock.add(Math.max(0, definition.commodities().get(commodityIndex).maxPurchase()));
+        }
+        this.stockedDefinitionId = definition.id().toString();
+        this.stockedRefreshTime = definition.refreshTime();
+        this.stockedListCount = definition.listCount();
+        this.stockedCommoditySignature = commoditySignature(definition);
+        this.nextRefreshGameTime = now + Math.max(1, definition.refreshTime());
+        setChanged();
+    }
+
+    private int commoditySignature(ShopDefinition definition) {
+        int hash = 1;
+        for (ShopDefinition.Commodity commodity : definition.commodities()) {
+            hash = 31 * hash + commodity.itemId().hashCode();
+            hash = 31 * hash + commodity.displayName().hashCode();
+            hash = 31 * hash + commodity.count();
+            hash = 31 * hash + commodity.price();
+            hash = 31 * hash + commodity.currencyId().hashCode();
+            hash = 31 * hash + commodity.requiredLicense().hashCode();
+            hash = 31 * hash + commodity.maxPurchase();
+            hash = 31 * hash + commodity.weight();
+        }
+        return hash;
+    }
+
+    private long refreshSeed(ShopDefinition definition, long now) {
+        long refreshIndex = now / Math.max(1, definition.refreshTime());
+        long seed = this.worldPosition.asLong();
+        seed = seed * 31L + definition.id().hashCode();
+        seed = seed * 31L + refreshIndex;
+        return seed;
+    }
+
+    private int pickWeightedCandidate(ShopDefinition definition, List<Integer> candidates, Random random) {
+        int totalWeight = 0;
+        for (int index : candidates) {
+            totalWeight += appearanceTickets(definition.commodities().get(index).weight());
+        }
+        int roll = random.nextInt(Math.max(1, totalWeight));
+        for (int i = 0; i < candidates.size(); i++) {
+            roll -= appearanceTickets(definition.commodities().get(candidates.get(i)).weight());
+            if (roll < 0) {
+                return i;
+            }
+        }
+        return candidates.size() - 1;
+    }
+
+    private int appearanceTickets(int weight) {
+        return Math.max(1, 1000 / Math.max(1, weight));
+    }
+
+    private void clearVisibleCommodities() {
+        this.stockedDefinitionId = "";
+        this.stockedRefreshTime = 0;
+        this.stockedListCount = -1;
+        this.stockedCommoditySignature = 0;
+        this.nextRefreshGameTime = 0L;
+        this.visibleCommodityIndices.clear();
+        this.visibleCommodityStock.clear();
     }
 
     private void syncOutputState() {

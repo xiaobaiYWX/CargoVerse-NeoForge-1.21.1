@@ -74,14 +74,16 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, ShopDefinition definition, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator purchasedCountProvider) {
+    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, ShopDefinition definition, List<Integer> visibleCommodityIndices, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator stockRemainingProvider) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(shopDefinitionId == null ? "" : shopDefinitionId, 256);
         List<CommodityEntry> entries = new ArrayList<>();
         if (definition != null) {
-            int count = Math.min(Math.max(0, definition.listCount()), definition.commodities().size());
-            for (int i = 0; i < count; i++) {
-                entries.add(CommodityEntry.fromCommodity(definition.commodities().get(i), i, purchasedCountProvider == null ? 0 : purchasedCountProvider.applyAsInt(i)));
+            List<Integer> indices = visibleCommodityIndices == null ? List.of() : visibleCommodityIndices;
+            for (int index : indices) {
+                if (index >= 0 && index < definition.commodities().size()) {
+                    entries.add(CommodityEntry.fromCommodity(definition.commodities().get(index), index, stockRemainingProvider == null ? 0 : stockRemainingProvider.applyAsInt(index)));
+                }
             }
         }
         writeCommodities(buf, entries);
@@ -102,7 +104,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             buf.writeVarInt(Math.max(0, entry.maxPurchase()));
             buf.writeVarInt(Math.max(1, entry.weight()));
             buf.writeVarInt(Math.max(0, entry.index()));
-            buf.writeVarInt(Math.max(0, entry.purchasedCount()));
+            buf.writeVarInt(Math.max(0, entry.stockRemaining()));
         }
     }
 
@@ -136,9 +138,9 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         int maxPurchase,
         int weight,
         int index,
-        int purchasedCount
+        int stockRemaining
     ) {
-        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity, int index, int purchasedCount) {
+        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity, int index, int stockRemaining) {
             return new CommodityEntry(
                 commodity.itemId(),
                 commodity.displayName(),
@@ -149,7 +151,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 commodity.maxPurchase(),
                 commodity.weight(),
                 index,
-                purchasedCount
+                stockRemaining
             );
         }
     }
