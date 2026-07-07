@@ -63,7 +63,6 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int CART_PILE_CENTER_Y = PREVIEW_Y + 77;
     private static final int CART_PILE_RADIUS = 52;
     private static final int MAX_CART_PILE_ICONS = 32;
-    private static final int MAX_TRACKED_CART_ICONS = 128;
     private static final float CART_PILE_ICON_SCALE = 1.7F;
     private static final int CART_REMOVE_HIT_W = 10;
     private static final int CART_REMOVE_HIT_H = 10;
@@ -205,12 +204,13 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     }
 
     private void addVisualCartIcons(ShopTerminalMenu.CommodityEntry entry, int units) {
-        int iconCount = Math.min(MAX_TRACKED_CART_ICONS, Math.max(0, entry.count() * units));
+        int remainingSlots = MAX_CART_PILE_ICONS - this.visualCartIcons.size();
+        if (remainingSlots <= 0) {
+            return;
+        }
+        int iconCount = Math.min(remainingSlots, Math.max(0, entry.count() * units));
         for (int i = 0; i < iconCount; i++) {
             this.visualCartIcons.add(new VisualCartIcon(entry.index(), this.nextVisualCartSlot++));
-        }
-        while (this.visualCartIcons.size() > MAX_TRACKED_CART_ICONS) {
-            this.visualCartIcons.removeFirst();
         }
     }
 
@@ -363,8 +363,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             this.visualCartIcons.clear();
             return;
         }
-        int firstIcon = Math.max(0, this.visualCartIcons.size() - MAX_CART_PILE_ICONS);
-        for (int i = firstIcon; i < this.visualCartIcons.size(); i++) {
+        for (int i = 0; i < this.visualCartIcons.size(); i++) {
             VisualCartIcon icon = this.visualCartIcons.get(i);
             ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(icon.commodityIndex());
             if (commodity == null) {
@@ -374,7 +373,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             if (stack.isEmpty()) {
                 continue;
             }
-            drawCartPileIcon(graphics, stack, icon.slot(), i - firstIcon);
+            drawCartPileIcon(graphics, stack, icon.slot(), i);
         }
     }
 
