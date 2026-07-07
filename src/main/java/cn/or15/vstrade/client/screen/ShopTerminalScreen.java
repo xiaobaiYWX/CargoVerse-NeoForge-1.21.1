@@ -61,8 +61,9 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int PANEL_INSET = UiSkin.CAROVERSE_PANEL_BORDER;
     private static final int CART_PILE_CENTER_X = PREVIEW_X + PREVIEW_W - 66;
     private static final int CART_PILE_CENTER_Y = PREVIEW_Y + 77;
-    private static final int CART_PILE_RADIUS = 70;
+    private static final int CART_PILE_RADIUS = 52;
     private static final int MAX_CART_PILE_ICONS = 32;
+    private static final int MAX_TRACKED_CART_ICONS = 128;
     private static final float CART_PILE_ICON_SCALE = 1.7F;
 
     private EditBox quantityBox;
@@ -70,6 +71,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private int selectedIndex = -1;
     private Component feedback = Component.empty();
     private final Map<Integer, Integer> cart = new LinkedHashMap<>();
+    private final List<VisualCartIcon> visualCartIcons = new ArrayList<>();
+    private int nextVisualCartSlot = 0;
 
     public ShopTerminalScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -195,7 +198,18 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             return;
         }
         this.cart.put(selected.index(), existingUnits + addUnits);
+        addVisualCartIcons(selected, addUnits);
         this.feedback = Component.translatable("screen.cargoverse.shop.feedback.added_to_cart");
+    }
+
+    private void addVisualCartIcons(ShopTerminalMenu.CommodityEntry entry, int units) {
+        int iconCount = Math.min(MAX_TRACKED_CART_ICONS, Math.max(0, entry.count() * units));
+        for (int i = 0; i < iconCount; i++) {
+            this.visualCartIcons.add(new VisualCartIcon(entry.index(), this.nextVisualCartSlot++));
+        }
+        while (this.visualCartIcons.size() > MAX_TRACKED_CART_ICONS) {
+            this.visualCartIcons.removeFirst();
+        }
     }
 
     private void checkout() {
@@ -319,12 +333,13 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private void renderCartPile(GuiGraphics graphics) {
         drawCartPileArea(graphics, CART_PILE_CENTER_X, CART_PILE_CENTER_Y, CART_PILE_RADIUS);
         if (this.cart.isEmpty()) {
+            this.visualCartIcons.clear();
             return;
         }
-        int drawnIcons = 0;
-        outer:
-        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
-            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+        int firstIcon = Math.max(0, this.visualCartIcons.size() - MAX_CART_PILE_ICONS);
+        for (int i = firstIcon; i < this.visualCartIcons.size(); i++) {
+            VisualCartIcon icon = this.visualCartIcons.get(i);
+            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(icon.commodityIndex());
             if (commodity == null) {
                 continue;
             }
@@ -332,14 +347,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             if (stack.isEmpty()) {
                 continue;
             }
-            int iconCount = Math.max(0, commodity.count() * cartEntry.getValue());
-            for (int i = 0; i < iconCount; i++) {
-                if (drawnIcons >= MAX_CART_PILE_ICONS) {
-                    break outer;
-                }
-                drawCartPileIcon(graphics, stack, drawnIcons);
-                drawnIcons++;
-            }
+            drawCartPileIcon(graphics, stack, icon.slot(), i - firstIcon);
         }
     }
 
@@ -354,11 +362,12 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
     }
 
-    private void drawCartPileIcon(GuiGraphics graphics, ItemStack stack, int drawIndex) {
-        int seed = drawIndex;
+    private void drawCartPileIcon(GuiGraphics graphics, ItemStack stack, int slot, int drawIndex) {
+        int seed = slot;
         double angle = seed * 2.399963229728653D;
-        double normalized = Math.min(1.0D, drawIndex / (double) Math.max(1, MAX_CART_PILE_ICONS - 1));
-        double radius = (0.36D + Math.sqrt(normalized) * 0.64D) * CART_PILE_RADIUS * 0.78D;
+        int densityIndex = Math.floorMod(slot, MAX_CART_PILE_ICONS);
+        double normalized = Math.min(1.0D, densityIndex / (double) Math.max(1, MAX_CART_PILE_ICONS - 1));
+        double radius = (0.26D + Math.sqrt(normalized) * 0.74D) * CART_PILE_RADIUS * 0.78D;
         double jitterRadius = (noise(seed, 17) - 0.5D) * 14.0D;
         double x = CART_PILE_CENTER_X + Math.cos(angle) * (radius + jitterRadius);
         double y = CART_PILE_CENTER_Y + Math.sin(angle) * (radius + jitterRadius);
@@ -405,6 +414,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             .withStyle(success ? ChatFormatting.GREEN : ChatFormatting.RED);
         if (success) {
             this.cart.clear();
+            this.visualCartIcons.clear();
         }
     }
 
@@ -450,5 +460,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         return Component.literal("")
             .append(itemName(currencyId))
             .append(Component.literal(" x" + price));
+    }
+
+    private record VisualCartIcon(int commodityIndex, int slot) {
     }
 }
