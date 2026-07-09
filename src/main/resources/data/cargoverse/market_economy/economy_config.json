@@ -1,7 +1,0 @@
-{
-  "min_modifier": 0.7,
-  "max_modifier": 1.3,
-  "trade_step": 0.03,
-  "daily_recovery_step": 0.05,
-  "ticks_per_day": 24000
-}

@@ -15,6 +15,11 @@ public record TradePointDefinition(
     long targetDailyTradeValue,
     double prosperityGainPerTarget,
     double prosperityDecayPerInactiveDay,
+    double minPriceModifier,
+    double maxPriceModifier,
+    double tradePriceStep,
+    double dailyPriceRecoveryStep,
+    long ticksPerDay,
     Map<String, CargoTypeSensitivity> highSensitivityCargoTypes,
     Map<String, CargoTypeSensitivity> lowSensitivityCargoTypes
 ) {
@@ -23,8 +28,20 @@ public record TradePointDefinition(
     public static final long DEFAULT_TARGET_DAILY_TRADE_VALUE = 1000L;
     public static final double DEFAULT_PROSPERITY_GAIN_PER_TARGET = 0.08D;
     public static final double DEFAULT_PROSPERITY_DECAY_PER_INACTIVE_DAY = 0.03D;
+    public static final double DEFAULT_MIN_PRICE_MODIFIER = 0.70D;
+    public static final double DEFAULT_MAX_PRICE_MODIFIER = 1.30D;
+    public static final double DEFAULT_TRADE_PRICE_STEP = 0.03D;
+    public static final double DEFAULT_DAILY_PRICE_RECOVERY_STEP = 0.05D;
+    public static final long DEFAULT_TICKS_PER_DAY = 24000L;
 
     public static TradePointDefinition fromJson(ResourceLocation id, JsonObject json) {
+        double minPriceModifier = doubleValue(json, "min_price_modifier", DEFAULT_MIN_PRICE_MODIFIER);
+        double maxPriceModifier = doubleValue(json, "max_price_modifier", DEFAULT_MAX_PRICE_MODIFIER);
+        if (maxPriceModifier < minPriceModifier) {
+            double swap = minPriceModifier;
+            minPriceModifier = maxPriceModifier;
+            maxPriceModifier = swap;
+        }
         return new TradePointDefinition(
             id,
             string(json, "display_name", id.toString()),
@@ -33,6 +50,11 @@ public record TradePointDefinition(
             Math.max(1L, longValue(json, "target_daily_trade_value", DEFAULT_TARGET_DAILY_TRADE_VALUE)),
             Math.max(0.0D, doubleValue(json, "prosperity_gain_per_target", DEFAULT_PROSPERITY_GAIN_PER_TARGET)),
             Math.max(0.0D, doubleValue(json, "prosperity_decay_per_inactive_day", DEFAULT_PROSPERITY_DECAY_PER_INACTIVE_DAY)),
+            minPriceModifier,
+            maxPriceModifier,
+            Math.max(0.0D, doubleValue(json, "trade_price_step", DEFAULT_TRADE_PRICE_STEP)),
+            Math.max(0.0D, doubleValue(json, "daily_price_recovery_step", DEFAULT_DAILY_PRICE_RECOVERY_STEP)),
+            Math.max(1L, longValue(json, "ticks_per_day", DEFAULT_TICKS_PER_DAY)),
             sensitivityMap(json, "high_sensitivity_cargo_type", "HighSensitivityCargoType"),
             sensitivityMap(json, "low_sensitivity_cargo_type", "LowSensitivityCargoType")
         );
@@ -47,6 +69,11 @@ public record TradePointDefinition(
             DEFAULT_TARGET_DAILY_TRADE_VALUE,
             DEFAULT_PROSPERITY_GAIN_PER_TARGET,
             DEFAULT_PROSPERITY_DECAY_PER_INACTIVE_DAY,
+            DEFAULT_MIN_PRICE_MODIFIER,
+            DEFAULT_MAX_PRICE_MODIFIER,
+            DEFAULT_TRADE_PRICE_STEP,
+            DEFAULT_DAILY_PRICE_RECOVERY_STEP,
+            DEFAULT_TICKS_PER_DAY,
             Map.of(),
             Map.of()
         );

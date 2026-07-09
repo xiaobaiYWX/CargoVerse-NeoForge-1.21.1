@@ -5,6 +5,11 @@
   "target_daily_trade_value": 1000,
   "prosperity_gain_per_target": 0.08,
   "prosperity_decay_per_inactive_day": 0.03,
+  "min_price_modifier": 0.7,
+  "max_price_modifier": 1.3,
+  "trade_price_step": 0.03,
+  "daily_price_recovery_step": 0.05,
+  "ticks_per_day": 24000,
   "high_sensitivity_cargo_type": {},
   "low_sensitivity_cargo_type": {}
 }

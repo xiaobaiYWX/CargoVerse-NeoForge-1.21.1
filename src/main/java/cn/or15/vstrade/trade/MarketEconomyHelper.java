@@ -14,25 +14,25 @@ public final class MarketEconomyHelper {
     public static double currentBuyModifier(ServerLevel level, String marketId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, marketId, cargoDefinitionId);
         TradePointDefinition definition = tradePointDefinition(marketId);
-        return clamp(stats.buyModifier(), config()) * definition.sensitivityFor(stats.cargoType()).sellPriceModifier();
+        return clamp(stats.buyModifier(), definition) * definition.sensitivityFor(stats.cargoType()).sellPriceModifier();
     }
 
     public static double yesterdayBuyModifier(ServerLevel level, String marketId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, marketId, cargoDefinitionId);
         TradePointDefinition definition = tradePointDefinition(marketId);
-        return clamp(stats.previousBuyModifier(), config()) * definition.sensitivityFor(stats.cargoType()).sellPriceModifier();
+        return clamp(stats.previousBuyModifier(), definition) * definition.sensitivityFor(stats.cargoType()).sellPriceModifier();
     }
 
     public static double currentSellModifier(ServerLevel level, String marketId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, marketId, cargoDefinitionId);
         TradePointDefinition definition = tradePointDefinition(marketId);
-        return clamp(stats.sellModifier(), config()) * definition.sensitivityFor(stats.cargoType()).buyPriceModifier();
+        return clamp(stats.sellModifier(), definition) * definition.sensitivityFor(stats.cargoType()).buyPriceModifier();
     }
 
     public static double yesterdaySellModifier(ServerLevel level, String marketId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, marketId, cargoDefinitionId);
         TradePointDefinition definition = tradePointDefinition(marketId);
-        return clamp(stats.previousSellModifier(), config()) * definition.sensitivityFor(stats.cargoType()).buyPriceModifier();
+        return clamp(stats.previousSellModifier(), definition) * definition.sensitivityFor(stats.cargoType()).buyPriceModifier();
     }
 
     public static double shopPriceModifier(ServerLevel level, String marketId, String cargoType) {
@@ -73,13 +73,11 @@ public final class MarketEconomyHelper {
         if (data == null) {
             return;
         }
-        MarketEconomyConfig config = config();
         TradePointDefinition definition = tradePointDefinition(marketId);
         long gameTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
-            data.getOrCreate(effectiveMarketId(marketId, cargoType), gameTime, config, definition),
+            data.getOrCreate(effectiveMarketId(marketId), gameTime, definition),
             gameTime,
-            config,
             definition
         );
         String safeCargoType = safe(cargoType);
@@ -120,13 +118,11 @@ public final class MarketEconomyHelper {
         if (data == null) {
             return;
         }
-        MarketEconomyConfig config = config();
         TradePointDefinition definition = tradePointDefinition(marketId);
         long gameTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
-            data.getOrCreate(effectiveMarketId(marketId, cargoDefinitionId), gameTime, config, definition),
+            data.getOrCreate(effectiveMarketId(marketId), gameTime, definition),
             gameTime,
-            config,
             definition
         );
         String safeCargoDefinitionId = safe(cargoDefinitionId);
@@ -192,15 +188,13 @@ public final class MarketEconomyHelper {
     private static TradePointEconomySavedData.TradePointState recoveredState(ServerLevel level, String marketId, String fallback) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) {
-            return TradePointEconomySavedData.TradePointState.initial(effectiveMarketId(marketId, fallback), 0L, config(), tradePointDefinition(marketId));
+            return TradePointEconomySavedData.TradePointState.initial(effectiveMarketId(marketId), 0L, tradePointDefinition(marketId));
         }
-        MarketEconomyConfig config = config();
         TradePointDefinition definition = tradePointDefinition(marketId);
         long gameTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
-            data.getOrCreate(effectiveMarketId(marketId, fallback), gameTime, config, definition),
+            data.getOrCreate(effectiveMarketId(marketId), gameTime, definition),
             gameTime,
-            config,
             definition
         );
         data.put(state);
@@ -209,9 +203,8 @@ public final class MarketEconomyHelper {
 
     private static TradePointEconomySavedData.TradePointState recover(TradePointEconomySavedData.TradePointState state,
                                                                       long gameTime,
-                                                                      MarketEconomyConfig config,
                                                                       TradePointDefinition definition) {
-        long currentDay = TradePointEconomySavedData.dayIndex(gameTime, config.ticksPerDay());
+        long currentDay = TradePointEconomySavedData.dayIndex(gameTime, definition.ticksPerDay());
         long elapsedDays = Math.max(0L, currentDay - state.lastProcessedDay());
         if (elapsedDays <= 0L) {
             return state;
@@ -234,15 +227,15 @@ public final class MarketEconomyHelper {
                 inactiveDays++;
                 prosperity -= definition.prosperityDecayPerInactiveDay();
             }
-            prosperity = clamp(prosperity, config);
+            prosperity = Math.max(definition.minPriceModifier(), Math.min(definition.maxPriceModifier(), prosperity));
 
             Map<String, TradePointEconomySavedData.CargoDefinitionStats> updated = new LinkedHashMap<>();
             for (Map.Entry<String, TradePointEconomySavedData.CargoDefinitionStats> entry : cargoDefinitions.entrySet()) {
                 TradePointEconomySavedData.CargoDefinitionStats stats = entry.getValue();
                 double previousBuy = stats.buyModifier();
                 double previousSell = stats.sellModifier();
-                double buy = clamp(moveTowardOne(stats.buyModifier(), config.dailyRecoveryStep()) + stats.pendingBuyTrades() * config.tradeStep(), config);
-                double sell = clamp(moveTowardOne(stats.sellModifier(), config.dailyRecoveryStep()) - stats.pendingSellTrades() * config.tradeStep(), config);
+                double buy = clamp(moveTowardOne(stats.buyModifier(), definition.dailyPriceRecoveryStep()) + stats.pendingBuyTrades() * definition.tradePriceStep(), definition);
+                double sell = clamp(moveTowardOne(stats.sellModifier(), definition.dailyPriceRecoveryStep()) - stats.pendingSellTrades() * definition.tradePriceStep(), definition);
                 updated.put(entry.getKey(), new TradePointEconomySavedData.CargoDefinitionStats(
                     stats.cargoDefinitionId(),
                     stats.cargoType(),
@@ -299,12 +292,8 @@ public final class MarketEconomyHelper {
         return value;
     }
 
-    private static double clamp(double value, MarketEconomyConfig config) {
-        return Math.max(config.minModifier(), Math.min(config.maxModifier(), value));
-    }
-
-    private static MarketEconomyConfig config() {
-        return MarketEconomyConfigReloadListener.INSTANCE.get();
+    private static double clamp(double value, TradePointDefinition definition) {
+        return Math.max(definition.minPriceModifier(), Math.min(definition.maxPriceModifier(), value));
     }
 
     private static TradePointDefinition tradePointDefinition(String marketId) {
@@ -316,9 +305,9 @@ public final class MarketEconomyHelper {
         return definition == null ? "" : safe(definition.cargoType());
     }
 
-    private static String effectiveMarketId(String marketId, String fallback) {
+    private static String effectiveMarketId(String marketId) {
         String safeMarketId = safe(marketId);
-        return safeMarketId.isBlank() ? safe(fallback) : safeMarketId;
+        return safeMarketId.isBlank() ? "cargoverse:default" : safeMarketId;
     }
 
     private static String safe(String value) {

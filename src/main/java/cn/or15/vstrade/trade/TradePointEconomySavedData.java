@@ -37,11 +37,11 @@ public class TradePointEconomySavedData extends SavedData {
         return data;
     }
 
-    public TradePointState getOrCreate(String marketId, long gameTime, MarketEconomyConfig config, TradePointDefinition definition) {
+    public TradePointState getOrCreate(String marketId, long gameTime, TradePointDefinition definition) {
         String safeMarketId = safe(marketId);
         TradePointState state = this.tradePoints.get(safeMarketId);
         if (state == null) {
-            state = TradePointState.initial(safeMarketId, gameTime, config, definition);
+            state = TradePointState.initial(safeMarketId, gameTime, definition);
             this.tradePoints.put(safeMarketId, state);
             setDirty();
         }
@@ -90,7 +90,7 @@ public class TradePointEconomySavedData extends SavedData {
         Map<String, CargoTypeStats> cargoTypeStats,
         Map<String, CargoDefinitionStats> cargoDefinitionStats
     ) {
-        static TradePointState initial(String marketId, long gameTime, MarketEconomyConfig config, TradePointDefinition definition) {
+        static TradePointState initial(String marketId, long gameTime, TradePointDefinition definition) {
             return new TradePointState(
                 safe(marketId),
                 definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY : definition.initialProsperity(),
@@ -103,7 +103,7 @@ public class TradePointEconomySavedData extends SavedData {
                 0L,
                 0,
                 0,
-                dayIndex(gameTime, config.ticksPerDay()),
+                dayIndex(gameTime, definition == null ? TradePointDefinition.DEFAULT_TICKS_PER_DAY : definition.ticksPerDay()),
                 Map.of(),
                 Map.of()
             );
