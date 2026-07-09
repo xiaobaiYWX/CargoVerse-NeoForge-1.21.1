@@ -14,8 +14,8 @@ import java.util.Map;
 
 public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
-    private final String sellTypeMultipliersRaw;
     private final String marketId;
+    private final String terminalDefinitionId;
     private final String cargoDefinitionIdsRaw;
     private final int displayCount;
     private final String weightsRaw;
@@ -32,8 +32,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             containerId,
             inventory,
             buf.readBlockPos(),
-            buf.readUtf(512),
             buf.readUtf(64),
+            buf.readUtf(256),
             buf.readUtf(4096),
             buf.readVarInt(),
             buf.readUtf(4096),
@@ -54,8 +54,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     public CargoSpawnerMenu(int containerId,
                             Inventory inventory,
                             BlockPos blockPos,
-                            String sellTypeMultipliersRaw,
                             String marketId,
+                            String terminalDefinitionId,
                             String cargoDefinitionIdsRaw,
                             int displayCount,
                             String weightsRaw,
@@ -68,8 +68,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             boolean adminMode) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
-        this.sellTypeMultipliersRaw = sellTypeMultipliersRaw == null ? "" : sellTypeMultipliersRaw;
         this.marketId = marketId == null ? "" : marketId;
+        this.terminalDefinitionId = terminalDefinitionId == null ? "" : terminalDefinitionId;
         this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
         this.displayCount = Math.max(1, Math.min(16, displayCount));
         this.weightsRaw = weightsRaw == null ? "" : weightsRaw;
@@ -86,12 +86,12 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return blockPos;
     }
 
-    public String getSellTypeMultipliersRaw() {
-        return sellTypeMultipliersRaw;
-    }
-
     public String getMarketId() {
         return marketId;
+    }
+
+    public String getTerminalDefinitionId() {
+        return this.terminalDefinitionId;
     }
 
     public String getCargoDefinitionIdsRaw() {

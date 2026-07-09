@@ -16,9 +16,8 @@ import java.util.Map;
 
 public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
-    private final String buyTypeMultipliersRaw;
     private final String marketId;
-    private final String cargoDefinitionIdsRaw;
+    private final String terminalDefinitionId;
     private final int scanOffsetX;
     private final int scanOffsetY;
     private final int scanOffsetZ;
@@ -34,9 +33,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             containerId,
             inventory,
             buf.readBlockPos(),
-            buf.readUtf(512),
             buf.readUtf(64),
-            buf.readUtf(4096),
+            buf.readUtf(256),
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
@@ -50,15 +48,14 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     }
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", 0, 0, 0, 5, 5, 5, List.of(), Map.of(), false);
+        this(containerId, inventory, blockPos, "", "", 0, 0, 0, 5, 5, 5, List.of(), Map.of(), false);
     }
 
     public ShipIdentifierMenu(int containerId,
                               Inventory inventory,
                               BlockPos blockPos,
-                              String buyTypeMultipliersRaw,
                               String marketId,
-                              String cargoDefinitionIdsRaw,
+                              String terminalDefinitionId,
                               int scanOffsetX,
                               int scanOffsetY,
                               int scanOffsetZ,
@@ -70,9 +67,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               boolean adminMode) {
         super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
-        this.buyTypeMultipliersRaw = buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw;
         this.marketId = marketId == null ? "" : marketId;
-        this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
+        this.terminalDefinitionId = terminalDefinitionId == null ? "" : terminalDefinitionId;
         this.scanOffsetX = Mth.clamp(scanOffsetX, -64, 64);
         this.scanOffsetY = Mth.clamp(scanOffsetY, -64, 64);
         this.scanOffsetZ = Mth.clamp(scanOffsetZ, -64, 64);
@@ -88,16 +84,12 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.blockPos;
     }
 
-    public String getBuyTypeMultipliersRaw() {
-        return this.buyTypeMultipliersRaw;
-    }
-
     public String getMarketId() {
         return this.marketId;
     }
 
-    public String getCargoDefinitionIdsRaw() {
-        return this.cargoDefinitionIdsRaw;
+    public String getTerminalDefinitionId() {
+        return this.terminalDefinitionId;
     }
 
     public int getRadius() {
@@ -156,9 +148,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
 
     public static void writeSnapshot(FriendlyByteBuf buf,
                                      BlockPos blockPos,
-                                     String buyTypeMultipliersRaw,
                                      String marketId,
-                                     String cargoDefinitionIdsRaw,
+                                     String terminalDefinitionId,
                                      int scanOffsetX,
                                      int scanOffsetY,
                                      int scanOffsetZ,
@@ -169,9 +160,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      Map<String, CargoStructurePreviewSnapshot> structurePreviews,
                                      boolean adminMode) {
         buf.writeBlockPos(blockPos);
-        buf.writeUtf(buyTypeMultipliersRaw == null ? "" : buyTypeMultipliersRaw, 512);
         buf.writeUtf(marketId == null ? "" : marketId, 64);
-        buf.writeUtf(cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw, 4096);
+        buf.writeUtf(terminalDefinitionId == null ? "" : terminalDefinitionId, 256);
         buf.writeVarInt(Mth.clamp(scanOffsetX, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetY, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetZ, -64, 64));

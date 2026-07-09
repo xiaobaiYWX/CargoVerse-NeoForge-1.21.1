@@ -14,6 +14,8 @@ import cn.or15.vstrade.registry.ModItems;
 import cn.or15.vstrade.registry.ModMenus;
 import cn.or15.vstrade.shop.ShopDefinitionReloadListener;
 import cn.or15.vstrade.trade.ShippingStatsConfigReloadListener;
+import cn.or15.vstrade.trade.CargoBuybackDefinitionReloadListener;
+import cn.or15.vstrade.trade.CargoSaleDefinitionReloadListener;
 import cn.or15.vstrade.trade.TradePointDefinitionReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -38,6 +40,8 @@ public class VsKubeBridgeMod {
         ModMenus.MENUS.register(modBus);
         modBus.addListener(VsBridgeNetwork::register);
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(CargoSaleDefinitionReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(CargoBuybackDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShippingStatsConfigReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShopDefinitionReloadListener::onAddReloadListeners);

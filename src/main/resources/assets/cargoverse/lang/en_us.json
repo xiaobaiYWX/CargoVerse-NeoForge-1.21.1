@@ -182,5 +182,8 @@
   "ftbquests.task.cargoverse.cargo_trade.required_count": "Required Count",
   "screen.cargoverse.shop.cart.total": "Total: %s",
   "screen.cargoverse.shop.label.market_id": "Market ID",
-  "screen.cargoverse.shop.market_id": "Market ID"
+  "screen.cargoverse.shop.market_id": "Market ID",
+  "screen.cargoverse.buy_terminal.label.terminal_definition_id": "Sale Definition ID",
+  "screen.cargoverse.sell_terminal.label.terminal_definition_id": "Buyback Definition ID",
+  "message.cargoverse.shop.checkout.prosperity_locked": "This commodity has not reached its trade point prosperity requirement"
 }

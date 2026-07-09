@@ -88,6 +88,15 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int PRICE_LIST_H = 73;
     private static final int PRICE_ROW_H = 13;
     private static final int PRICE_ROWS_VISIBLE = 5;
+    private static final int ADMIN_PANEL_X = 128;
+    private static final int ADMIN_PANEL_Y = 58;
+    private static final int ADMIN_PANEL_W = 364;
+    private static final int ADMIN_PANEL_H = 246;
+    private static final int ADMIN_FIELD_X = 158;
+    private static final int ADMIN_FIELD_W = 304;
+    private static final int ADMIN_DEFINITION_Y = 102;
+    private static final int ADMIN_MARKET_Y = 154;
+    private static final int ADMIN_OFFSET_Y = 218;
 
     private boolean configMode;
 
@@ -142,11 +151,11 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
         this.configMode = false;
 
-        this.spawnOffsetXBox = makeOffsetField(left + MODEL_X, top + OFFSET_Y, initialSpawnOffsetX());
-        this.spawnOffsetYBox = makeOffsetField(left + MODEL_X + 56, top + OFFSET_Y, initialSpawnOffsetY());
-        this.spawnOffsetZBox = makeOffsetField(left + MODEL_X + 112, top + OFFSET_Y, initialSpawnOffsetZ());
-        this.marketIdBox = makeField(left + MARKET_ID_X, top + MARKET_ID_Y, 50, initialMarketId(), 64);
-        this.addTaskBox = makeField(left + EDIT_LIST_X + 1, top + 235, 150, "", 2048);
+        this.spawnOffsetXBox = makeOffsetField(left + ADMIN_FIELD_X, top + ADMIN_OFFSET_Y, initialSpawnOffsetX());
+        this.spawnOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 104, top + ADMIN_OFFSET_Y, initialSpawnOffsetY());
+        this.spawnOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 208, top + ADMIN_OFFSET_Y, initialSpawnOffsetZ());
+        this.marketIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_MARKET_Y, ADMIN_FIELD_W, initialMarketId(), 64);
+        this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, this.menu.getTerminalDefinitionId(), 256);
 
         this.displayCountBox = makeField(left + EDIT_LIST_X + 1, top + DISPLAY_BOX_Y, 72, String.valueOf(initialDisplayCount()), 2);
         this.displayCountBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,2}"));
@@ -172,7 +181,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.removePriceMultiplierButton = this.addRenderableWidget(Button.builder(tr("button.remove_multiplier"), button -> removeSelectedPriceMultiplier())
             .pos(left + 369, top + 320).size(56, 16).build());
         this.exitEditButton = this.addRenderableWidget(Button.builder(tr("button.exit_edit"), button -> exitEditMode())
-            .pos(left + 524, top + 315).size(76, 20).build());
+            .pos(left + ADMIN_FIELD_X + 208, top + 270).size(96, 20).build());
 
         this.taskPoolSlider = this.addRenderableWidget(new ScrollSlider(left + EDIT_LIST_X + EDIT_LIST_W + 2, top + EDIT_LIST_Y, 10, EDIT_LIST_H, this::setTaskPoolScrollOffset));
 
@@ -397,15 +406,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void applySettings() {
-        int displayCount = parseDisplayCount();
-        this.displayCountBox.setValue(String.valueOf(displayCount));
         PacketDistributor.sendToServer(new UpdateCargoSpawnerConfigPacket(
             this.menu.getBlockPos(),
-            "",
             value(this.marketIdBox),
-            CargoDefinitionSelection.serializeCargoDefinitionIds(this.editCargoDefinitionIds),
-            displayCount,
-            CargoDefinitionSelection.serializeCargoDefinitionWeights(this.editWeights),
+            value(this.addTaskBox),
             parseSpawnOffsetX(),
             parseSpawnOffsetY(),
             parseSpawnOffsetZ()
@@ -493,9 +497,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (this.configMode) {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
-            graphics.fill(this.leftPos + MODEL_X, this.topPos + MODEL_Y, this.leftPos + MODEL_X + MODEL_W, this.topPos + MODEL_Y + MODEL_H, 0xFF050505);
-            graphics.fill(this.leftPos + INFO_X, this.topPos + INFO_Y, this.leftPos + INFO_X + INFO_W, this.topPos + INFO_Y + INFO_H, 0xFFF6F6F6);
-            graphics.fill(this.leftPos + EDIT_LIST_X, this.topPos + EDIT_LIST_Y, this.leftPos + EDIT_LIST_X + EDIT_LIST_W, this.topPos + EDIT_LIST_Y + EDIT_LIST_H, 0xFFF6F6F6);
+            blitPanel(graphics, ADMIN_PANEL_X, ADMIN_PANEL_Y, ADMIN_PANEL_W, ADMIN_PANEL_H);
         } else {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
@@ -514,19 +516,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode) {
-            graphics.drawString(this.font, text("label.cargo_model"), MODEL_X, MODEL_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.cargo_info"), INFO_X, INFO_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.pool"), EDIT_LIST_X, EDIT_LIST_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.template_id"), EDIT_LIST_X, 222, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.x"), MODEL_X, OFFSET_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.y"), MODEL_X + 56, OFFSET_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.z"), MODEL_X + 112, OFFSET_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.market_id"), MARKET_ID_X, 285, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.weight"), EDIT_LIST_X, WEIGHT_LABEL_Y, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.display_count"), EDIT_LIST_X, DISPLAY_LABEL_Y, 0xFFFFFF, false);
-            drawCargoModel(graphics);
-            drawCargoInfo(graphics);
-            drawTaskPool(graphics);
+            graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 72, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.terminal_definition_id"), ADMIN_FIELD_X, ADMIN_DEFINITION_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.market_id"), ADMIN_FIELD_X, ADMIN_MARKET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.spawn_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 104, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.z"), ADMIN_FIELD_X + 208, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
         } else {
             graphics.drawString(this.font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
@@ -778,21 +774,21 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
 
         this.addTaskBox.visible = showConfig;
-        this.displayCountBox.visible = showConfig;
-        this.selectedWeightBox.visible = showConfig;
+        this.displayCountBox.visible = false;
+        this.selectedWeightBox.visible = false;
         this.spawnOffsetXBox.visible = showConfig;
         this.spawnOffsetYBox.visible = showConfig;
         this.spawnOffsetZBox.visible = showConfig;
         this.marketIdBox.visible = showConfig;
         this.priceTypeBox.visible = false;
         this.priceMultiplierBox.visible = false;
-        this.addButton.visible = showConfig;
-        this.saveWeightButton.visible = showConfig;
-        this.removeButton.visible = showConfig;
+        this.addButton.visible = false;
+        this.saveWeightButton.visible = false;
+        this.removeButton.visible = false;
         this.addPriceMultiplierButton.visible = false;
         this.removePriceMultiplierButton.visible = false;
         this.exitEditButton.visible = showConfig;
-        this.taskPoolSlider.visible = showConfig && this.taskPoolEntries.size() > EDIT_ROWS_VISIBLE;
+        this.taskPoolSlider.visible = false;
         this.buyButton.visible = !showConfig;
         updateBuyButtonState();
     }
@@ -935,11 +931,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
         BlockEntity be = this.minecraft.level.getBlockEntity(this.menu.getBlockPos());
         return be instanceof CargoSpawnerBlockEntity spawner ? spawner : null;
-    }
-
-    private String initialSellTypeMultipliersRaw() {
-        CargoSpawnerBlockEntity spawner = getSpawner();
-        return spawner != null ? safeString(spawner.getSellTypeMultipliersRaw()) : safeString(this.menu.getSellTypeMultipliersRaw());
     }
 
     private String initialMarketId() {

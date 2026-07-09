@@ -44,12 +44,20 @@ public final class MarketEconomyHelper {
     public static double shopStockModifier(ServerLevel level, String marketId, String cargoType) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, marketId);
         TradePointDefinition definition = tradePointDefinition(marketId);
-        return Math.max(0.0D, state.prosperity() * definition.sensitivityFor(cargoType).activityModifier());
+        return Math.max(0.25D, state.activity()) * definition.sensitivityFor(cargoType).activityModifier();
     }
 
     public static double shopRefreshModifier(ServerLevel level, String marketId) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, marketId);
-        return 1.0D / Math.max(0.1D, state.prosperity());
+        return 1.0D / Math.max(0.1D, state.activity());
+    }
+
+    public static double currentProsperity(ServerLevel level, String marketId) {
+        return recoveredState(level, marketId).prosperity();
+    }
+
+    public static double currentActivity(ServerLevel level, String marketId) {
+        return recoveredState(level, marketId).activity();
     }
 
     public static void recordPurchase(ServerLevel level, String marketId, String cargoDefinitionId) {
@@ -219,23 +227,22 @@ public final class MarketEconomyHelper {
         Map<String, TradePointEconomySavedData.CargoDefinitionStats> cargoDefinitions = new LinkedHashMap<>(state.cargoDefinitionStats());
 
         for (long i = 0; i < elapsedDays; i++) {
-            activity = Math.min(4.0D, pendingTradeValue / (double) Math.max(1L, definition.targetDailyTradeValue()));
             if (pendingCargoBought > 0 || pendingCargoSold > 0 || pendingTradeValue > 0L) {
+                activity = Math.min(4.0D, pendingTradeValue / (double) Math.max(1L, definition.targetDailyTradeValue()));
                 inactiveDays = 0;
                 prosperity += activity * definition.prosperityGainPerTarget();
             } else {
                 inactiveDays++;
-                prosperity -= definition.prosperityDecayPerInactiveDay();
+                activity = Math.max(0.0D, activity - definition.activityDecayPerInactiveDay());
             }
-            prosperity = Math.max(definition.minPriceModifier(), Math.min(definition.maxPriceModifier(), prosperity));
 
             Map<String, TradePointEconomySavedData.CargoDefinitionStats> updated = new LinkedHashMap<>();
             for (Map.Entry<String, TradePointEconomySavedData.CargoDefinitionStats> entry : cargoDefinitions.entrySet()) {
                 TradePointEconomySavedData.CargoDefinitionStats stats = entry.getValue();
                 double previousBuy = stats.buyModifier();
                 double previousSell = stats.sellModifier();
-                double buy = clamp(moveTowardOne(stats.buyModifier(), definition.dailyPriceRecoveryStep()) + stats.pendingBuyTrades() * definition.tradePriceStep(), definition);
-                double sell = clamp(moveTowardOne(stats.sellModifier(), definition.dailyPriceRecoveryStep()) - stats.pendingSellTrades() * definition.tradePriceStep(), definition);
+                double buy = clamp(moveTowardOne(stats.buyModifier(), definition.dailyPriceRecoveryStep()) + stats.pendingBuyTrades() * definition.tradePriceStep() * activity, definition);
+                double sell = clamp(moveTowardOne(stats.sellModifier(), definition.dailyPriceRecoveryStep()) - stats.pendingSellTrades() * definition.tradePriceStep() * activity, definition);
                 updated.put(entry.getKey(), new TradePointEconomySavedData.CargoDefinitionStats(
                     stats.cargoDefinitionId(),
                     stats.cargoType(),

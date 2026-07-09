@@ -3,7 +3,9 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
-import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
+import cn.or15.vstrade.trade.CargoSaleDefinition;
+import cn.or15.vstrade.trade.CargoSaleDefinitionReloadListener;
+import cn.or15.vstrade.trade.MarketEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -24,11 +26,8 @@ import java.util.Map;
 public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
 
-    private String sellTypeMultipliersRaw = "";
     private String marketId = "";
-    private String cargoDefinitionIdsRaw = "";
-    private int displayCount = 3;
-    private String weightsRaw = "";
+    private String terminalDefinitionId = "";
     private int spawnOffsetX = 0;
     private int spawnOffsetY = 1;
     private int spawnOffsetZ = 0;
@@ -39,19 +38,13 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         super(ModBlockEntities.BUY_TERMINAL.get(), pos, blockState);
     }
 
-    public void setConfig(String sellTypeMultipliersRaw,
-                          String marketId,
-                          String cargoDefinitionIdsRaw,
-                          int displayCount,
-                          String weightsRaw,
-                          int spawnOffsetX,
-                          int spawnOffsetY,
-                          int spawnOffsetZ) {
-        this.sellTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(sellTypeMultipliersRaw, 512);
+    public void setTerminalConfig(String terminalDefinitionId,
+                                  String marketId,
+                                  int spawnOffsetX,
+                                  int spawnOffsetY,
+                                  int spawnOffsetZ) {
+        this.terminalDefinitionId = normalize(terminalDefinitionId, 256);
         this.marketId = normalize(marketId, 64);
-        this.cargoDefinitionIdsRaw = normalize(cargoDefinitionIdsRaw, 4096);
-        this.displayCount = Math.max(1, Math.min(16, displayCount));
-        this.weightsRaw = normalize(weightsRaw, 4096);
         this.spawnOffsetX = clampOffset(spawnOffsetX);
         this.spawnOffsetY = clampOffset(spawnOffsetY);
         this.spawnOffsetZ = clampOffset(spawnOffsetZ);
@@ -81,24 +74,45 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return result;
     }
 
-    public String getSellTypeMultipliersRaw() {
-        return sellTypeMultipliersRaw;
-    }
-
     public String getMarketId() {
         return marketId;
     }
 
+    public String getTerminalDefinitionId() {
+        return this.terminalDefinitionId;
+    }
+
     public String getCargoDefinitionIdsRaw() {
-        return cargoDefinitionIdsRaw;
+        CargoSaleDefinition definition = terminalDefinition();
+        if (definition == null) {
+            return "";
+        }
+        double prosperity = currentProsperity();
+        return definition.cargo().stream()
+            .filter(entry -> prosperity >= entry.requiredProsperity())
+            .map(CargoSaleDefinition.CargoEntry::cargoDefinitionId)
+            .distinct()
+            .collect(java.util.stream.Collectors.joining(", "));
     }
 
     public int getDisplayCount() {
-        return displayCount;
+        CargoSaleDefinition definition = terminalDefinition();
+        if (definition != null) {
+            return definition.displayCount();
+        }
+        return 3;
     }
 
     public String getWeightsRaw() {
-        return weightsRaw;
+        CargoSaleDefinition definition = terminalDefinition();
+        if (definition != null) {
+            double prosperity = currentProsperity();
+            return definition.cargo().stream()
+                .filter(entry -> prosperity >= entry.requiredProsperity())
+                .map(entry -> entry.cargoDefinitionId() + "=" + entry.weight())
+                .collect(java.util.stream.Collectors.joining(", "));
+        }
+        return "";
     }
 
     public int getSpawnOffsetX() {
@@ -148,11 +162,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
-        tag.putString("SellTypeMultipliersRaw", this.sellTypeMultipliersRaw);
         tag.putString("MarketId", this.marketId);
-        tag.putString("CargoDefinitionIdsRaw", this.cargoDefinitionIdsRaw);
-        tag.putInt("DisplayCount", this.displayCount);
-        tag.putString("WeightsRaw", this.weightsRaw);
+        tag.putString("TerminalDefinitionId", this.terminalDefinitionId);
         tag.putInt("SpawnOffsetX", this.spawnOffsetX);
         tag.putInt("SpawnOffsetY", this.spawnOffsetY);
         tag.putInt("SpawnOffsetZ", this.spawnOffsetZ);
@@ -163,11 +174,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.sellTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("SellTypeMultipliersRaw"), 512);
         this.marketId = tag.getString("MarketId");
-        this.cargoDefinitionIdsRaw = tag.getString("CargoDefinitionIdsRaw");
-        this.displayCount = tag.contains("DisplayCount") ? Math.max(1, Math.min(16, tag.getInt("DisplayCount"))) : 3;
-        this.weightsRaw = tag.getString("WeightsRaw");
+        this.terminalDefinitionId = normalize(tag.getString("TerminalDefinitionId"), 256);
         this.spawnOffsetX = tag.contains("SpawnOffsetX") ? clampOffset(tag.getInt("SpawnOffsetX")) : 0;
         this.spawnOffsetY = tag.contains("SpawnOffsetY") ? clampOffset(tag.getInt("SpawnOffsetY")) : 1;
         this.spawnOffsetZ = tag.contains("SpawnOffsetZ") ? clampOffset(tag.getInt("SpawnOffsetZ")) : 0;
@@ -182,7 +190,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.sellTypeMultipliersRaw, this.marketId, this.cargoDefinitionIdsRaw, this.displayCount, this.weightsRaw, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ, "S", Map.of(), Map.of(), false);
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.marketId, this.terminalDefinitionId, getCargoDefinitionIdsRaw(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", Map.of(), Map.of(), false);
     }
 
     @Override
@@ -205,6 +213,18 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     private static int clampOffset(int value) {
         return Math.max(-64, Math.min(64, value));
+    }
+
+    private CargoSaleDefinition terminalDefinition() {
+        return CargoSaleDefinitionReloadListener.INSTANCE.get(this.terminalDefinitionId);
+    }
+
+    private double currentProsperity() {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return 0.0D;
+        }
+        String effectiveMarketId = this.marketId.isBlank() ? pointKey() : this.marketId;
+        return MarketEconomyHelper.currentProsperity(serverLevel, effectiveMarketId);
     }
 }
 

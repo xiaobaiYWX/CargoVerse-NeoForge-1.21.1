@@ -63,8 +63,8 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
         if (blockEntity instanceof CargoSpawnerBlockEntity spawner && player instanceof ServerPlayer serverPlayer) {
             serverPlayer.openMenu(spawner, buf -> {
                 buf.writeBlockPos(pos);
-                buf.writeUtf(spawner.getSellTypeMultipliersRaw(), 512);
                 buf.writeUtf(spawner.getMarketId(), 64);
+                buf.writeUtf(spawner.getTerminalDefinitionId(), 256);
 
                 List<String> allCargoDefinitionIds = level instanceof ServerLevel serverLevel
                     ? CargoDefinitionSelection.findPurchasableCargoDefinitionIds(serverLevel, pos, spawner)

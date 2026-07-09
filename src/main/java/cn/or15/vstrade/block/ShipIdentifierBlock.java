@@ -90,9 +90,8 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
         serverPlayer.openMenu(sensor, buf -> ShipIdentifierMenu.writeSnapshot(
             buf,
             sensor.getBlockPos(),
-            sensor.getBuyTypeMultipliersRaw(),
             sensor.getMarketId(),
-            sensor.getCargoDefinitionIdsRaw(),
+            sensor.getTerminalDefinitionId(),
             sensor.getScanOffsetX(),
             sensor.getScanOffsetY(),
             sensor.getScanOffsetZ(),

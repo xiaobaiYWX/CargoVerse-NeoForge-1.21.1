@@ -52,6 +52,7 @@ public record ShopDefinition(
         int price,
         String currencyId,
         String requiredLicense,
+        double requiredProsperity,
         int maxPurchase,
         int weight
     ) {
@@ -64,6 +65,7 @@ public record ShopDefinition(
                 nonNegativeInt(json, "price", 0, 0),
                 string(json, "currency_id", "minecraft:emerald"),
                 string(json, "required_license", "S"),
+                nonNegativeDouble(json, "required_prosperity", 0.0D),
                 nonNegativeInt(json, "max_purchase", 0, 0),
                 nonNegativeInt(json, "weight", 1, 1)
             );
@@ -87,6 +89,17 @@ public record ShopDefinition(
             }
             try {
                 return Math.max(min, json.get(key).getAsInt());
+            } catch (RuntimeException ignored) {
+                return fallback;
+            }
+        }
+
+        private static double nonNegativeDouble(JsonObject json, String key, double fallback) {
+            if (json == null || !json.has(key) || !json.get(key).isJsonPrimitive()) {
+                return fallback;
+            }
+            try {
+                return Math.max(0.0D, json.get(key).getAsDouble());
             } catch (RuntimeException ignored) {
                 return fallback;
             }

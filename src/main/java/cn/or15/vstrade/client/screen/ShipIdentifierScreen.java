@@ -89,6 +89,16 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int PRICE_MULTIPLIER_Y = 299;
     private static final int MARKET_ID_X = 371;
     private static final int MARKET_ID_Y = 299;
+    private static final int ADMIN_PANEL_X = 108;
+    private static final int ADMIN_PANEL_Y = 38;
+    private static final int ADMIN_PANEL_W = 404;
+    private static final int ADMIN_PANEL_H = 286;
+    private static final int ADMIN_FIELD_X = 138;
+    private static final int ADMIN_FIELD_W = 344;
+    private static final int ADMIN_DEFINITION_Y = 78;
+    private static final int ADMIN_MARKET_Y = 128;
+    private static final int ADMIN_OFFSET_Y = 192;
+    private static final int ADMIN_SIZE_Y = 246;
 
     private boolean configMode;
 
@@ -142,17 +152,17 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         this.configMode = false;
 
-        this.addTaskBox = makeField(left + EDIT_LIST_X + 1, top + 235, 150, "", 2048);
-        this.marketIdBox = makeField(left + MARKET_ID_X, top + MARKET_ID_Y, 50, this.menu.getMarketId(), 64);
+        this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, this.menu.getTerminalDefinitionId(), 256);
+        this.marketIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_MARKET_Y, ADMIN_FIELD_W, this.menu.getMarketId(), 64);
         this.priceTypeBox = makeField(left + BUY_TYPE_X, top + BUY_TYPE_Y, 105, "", 128);
         this.priceMultiplierBox = makeField(left + PRICE_MULTIPLIER_X, top + PRICE_MULTIPLIER_Y, 50, "1.0", 16);
         this.priceMultiplierBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,4}(\\.\\d{0,4})?"));
-        this.scanOffsetXBox = makeOffsetField(left + MODEL_X, top + OFFSET_BOX_Y, this.menu.getScanOffsetX());
-        this.scanOffsetYBox = makeOffsetField(left + MODEL_X + 56, top + OFFSET_BOX_Y, this.menu.getScanOffsetY());
-        this.scanOffsetZBox = makeOffsetField(left + MODEL_X + 112, top + OFFSET_BOX_Y, this.menu.getScanOffsetZ());
-        this.widthXBox = makeNumericField(left + MODEL_X, top + WIDTH_BOX_Y, this.menu.getWidthX());
-        this.widthYBox = makeNumericField(left + MODEL_X + 56, top + WIDTH_BOX_Y, this.menu.getWidthY());
-        this.widthZBox = makeNumericField(left + MODEL_X + 112, top + WIDTH_BOX_Y, this.menu.getWidthZ());
+        this.scanOffsetXBox = makeOffsetField(left + ADMIN_FIELD_X, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetX());
+        this.scanOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 116, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetY());
+        this.scanOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 232, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetZ());
+        this.widthXBox = makeNumericField(left + ADMIN_FIELD_X, top + ADMIN_SIZE_Y, this.menu.getWidthX());
+        this.widthYBox = makeNumericField(left + ADMIN_FIELD_X + 116, top + ADMIN_SIZE_Y, this.menu.getWidthY());
+        this.widthZBox = makeNumericField(left + ADMIN_FIELD_X + 232, top + ADMIN_SIZE_Y, this.menu.getWidthZ());
 
         this.modeButton = this.addRenderableWidget(Button.builder(tr("button.config"), button -> toggleMode())
             .pos(left + USE_CONFIG_BUTTON_X, top + USE_CONFIG_BUTTON_Y).size(72, 20).build());
@@ -165,9 +175,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.buybackButton = this.addRenderableWidget(Button.builder(tr("button.buyback"), button -> buybackSelected())
             .pos(left + USE_BUYBACK_BUTTON_X, top + USE_BUYBACK_BUTTON_Y).size(148, 20).build());
         this.exitEditButton = this.addRenderableWidget(Button.builder(tr("button.exit_edit"), button -> exitEditMode())
-            .pos(left + 524, top + APPLY_BUTTON_Y).size(76, 20).build());
+            .pos(left + ADMIN_FIELD_X + 232, top + 290).size(112, 20).build());
         this.previewButton = this.addRenderableWidget(Button.builder(previewButtonLabel(), button -> togglePreview())
-            .pos(left + 130, top + PREVIEW_BUTTON_Y).size(54, 19).build());
+            .pos(left + ADMIN_FIELD_X, top + 290).size(112, 20).build());
         this.addPriceMultiplierButton = this.addRenderableWidget(Button.builder(tr("button.add_multiplier"), button -> addPriceMultiplier())
             .pos(left + 313, top + 320).size(52, 16).build());
         this.removePriceMultiplierButton = this.addRenderableWidget(Button.builder(tr("button.remove_multiplier"), button -> removeSelectedPriceMultiplier())
@@ -200,7 +210,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private void loadEditStateFromMenu() {
         this.editCargoDefinitionIds.clear();
-        this.editCargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getCargoDefinitionIdsRaw()));
         this.priceMultiplierEntries.clear();
         rebuildTaskPoolEntries();
     }
@@ -333,8 +342,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.widthXBox.visible = editing;
         this.widthYBox.visible = editing;
         this.widthZBox.visible = editing;
-        this.addButton.visible = editing;
-        this.removeButton.visible = editing;
+        this.addButton.visible = false;
+        this.removeButton.visible = false;
         this.exitEditButton.visible = editing;
         this.previewButton.visible = editing;
         this.addPriceMultiplierButton.visible = false;
@@ -418,12 +427,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int widthX = parseBox(this.widthXBox, sensor.getScanWidthX());
         int widthY = parseBox(this.widthYBox, sensor.getScanWidthY());
         int widthZ = parseBox(this.widthZBox, sensor.getScanWidthZ());
-        String buyTypeMultipliersRaw = "";
         String marketId = parseText(this.marketIdBox, sensor.getMarketId(), 64);
         int scanOffsetX = parseOffsetBox(this.scanOffsetXBox, sensor.getScanOffsetX());
         int scanOffsetY = parseOffsetBox(this.scanOffsetYBox, sensor.getScanOffsetY());
         int scanOffsetZ = parseOffsetBox(this.scanOffsetZBox, sensor.getScanOffsetZ());
-        String cargoDefinitionIdsRaw = CargoDefinitionSelection.serializeCargoDefinitionIds(this.editCargoDefinitionIds);
 
         this.marketIdBox.setValue(marketId);
         this.scanOffsetXBox.setValue(String.valueOf(scanOffsetX));
@@ -435,9 +442,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         PacketDistributor.sendToServer(new UpdateShipIdentifierConfigPacket(
             this.menu.getBlockPos(),
-            buyTypeMultipliersRaw,
             marketId,
-            cargoDefinitionIdsRaw,
+            parseText(this.addTaskBox, this.menu.getTerminalDefinitionId(), 256),
             scanOffsetX,
             scanOffsetY,
             scanOffsetZ,
@@ -528,9 +534,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (this.configMode) {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
-            graphics.fill(this.leftPos + MODEL_X, this.topPos + MODEL_Y, this.leftPos + MODEL_X + MODEL_W, this.topPos + MODEL_Y + MODEL_H, 0xFF050505);
-            graphics.fill(this.leftPos + INFO_X, this.topPos + INFO_Y, this.leftPos + INFO_X + INFO_W, this.topPos + INFO_Y + INFO_H, 0xFFF6F6F6);
-            graphics.fill(this.leftPos + EDIT_LIST_X, this.topPos + EDIT_LIST_Y, this.leftPos + EDIT_LIST_X + EDIT_LIST_W, this.topPos + EDIT_LIST_Y + EDIT_LIST_H, 0xFFF6F6F6);
+            blitPanel(graphics, ADMIN_PANEL_X, ADMIN_PANEL_Y, ADMIN_PANEL_W, ADMIN_PANEL_H);
         } else {
             graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
@@ -549,20 +553,17 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode && canEdit()) {
-            graphics.drawString(this.font, text("label.cargo_model"), MODEL_X, MODEL_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.cargo_info"), INFO_X, INFO_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.buyback_list"), EDIT_LIST_X, EDIT_LIST_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.add_cargo_definition"), EDIT_LIST_X, 222, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.x"), MODEL_X, OFFSET_BOX_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.y"), MODEL_X + 56, OFFSET_BOX_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.z"), MODEL_X + 112, OFFSET_BOX_Y - 12, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.width_x"), MODEL_X, WIDTH_LABEL_Y, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.width_y"), MODEL_X + 56, WIDTH_LABEL_Y, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.width_z"), MODEL_X + 112, WIDTH_LABEL_Y, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.market_id"), MARKET_ID_X, MARKET_ID_Y - 14, 0xFFFFFF, false);
-            drawTaskPool(graphics);
-            drawCargoModel(graphics);
-            drawCargoInfo(graphics);
+            graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 52, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.terminal_definition_id"), ADMIN_FIELD_X, ADMIN_DEFINITION_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.market_id"), ADMIN_FIELD_X, ADMIN_MARKET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.scan_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.scan_size"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 27, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
         } else {
             graphics.drawString(this.font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);

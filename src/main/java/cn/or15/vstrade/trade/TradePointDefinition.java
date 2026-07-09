@@ -14,7 +14,7 @@ public record TradePointDefinition(
     double initialActivity,
     long targetDailyTradeValue,
     double prosperityGainPerTarget,
-    double prosperityDecayPerInactiveDay,
+    double activityDecayPerInactiveDay,
     double minPriceModifier,
     double maxPriceModifier,
     double tradePriceStep,
@@ -24,10 +24,10 @@ public record TradePointDefinition(
     Map<String, CargoTypeSensitivity> lowSensitivityCargoTypes
 ) {
     public static final double DEFAULT_INITIAL_PROSPERITY = 1.0D;
-    public static final double DEFAULT_INITIAL_ACTIVITY = 0.0D;
+    public static final double DEFAULT_INITIAL_ACTIVITY = 1.0D;
     public static final long DEFAULT_TARGET_DAILY_TRADE_VALUE = 1000L;
     public static final double DEFAULT_PROSPERITY_GAIN_PER_TARGET = 0.08D;
-    public static final double DEFAULT_PROSPERITY_DECAY_PER_INACTIVE_DAY = 0.03D;
+    public static final double DEFAULT_ACTIVITY_DECAY_PER_INACTIVE_DAY = 0.25D;
     public static final double DEFAULT_MIN_PRICE_MODIFIER = 0.70D;
     public static final double DEFAULT_MAX_PRICE_MODIFIER = 1.30D;
     public static final double DEFAULT_TRADE_PRICE_STEP = 0.03D;
@@ -49,7 +49,8 @@ public record TradePointDefinition(
             Math.max(0.0D, doubleValue(json, "initial_activity", DEFAULT_INITIAL_ACTIVITY)),
             Math.max(1L, longValue(json, "target_daily_trade_value", DEFAULT_TARGET_DAILY_TRADE_VALUE)),
             Math.max(0.0D, doubleValue(json, "prosperity_gain_per_target", DEFAULT_PROSPERITY_GAIN_PER_TARGET)),
-            Math.max(0.0D, doubleValue(json, "prosperity_decay_per_inactive_day", DEFAULT_PROSPERITY_DECAY_PER_INACTIVE_DAY)),
+            Math.max(0.0D, doubleValue(json, "activity_decay_per_inactive_day",
+                doubleValue(json, "prosperity_decay_per_inactive_day", DEFAULT_ACTIVITY_DECAY_PER_INACTIVE_DAY))),
             minPriceModifier,
             maxPriceModifier,
             Math.max(0.0D, doubleValue(json, "trade_price_step", DEFAULT_TRADE_PRICE_STEP)),
@@ -68,7 +69,7 @@ public record TradePointDefinition(
             DEFAULT_INITIAL_ACTIVITY,
             DEFAULT_TARGET_DAILY_TRADE_VALUE,
             DEFAULT_PROSPERITY_GAIN_PER_TARGET,
-            DEFAULT_PROSPERITY_DECAY_PER_INACTIVE_DAY,
+            DEFAULT_ACTIVITY_DECAY_PER_INACTIVE_DAY,
             DEFAULT_MIN_PRICE_MODIFIER,
             DEFAULT_MAX_PRICE_MODIFIER,
             DEFAULT_TRADE_PRICE_STEP,

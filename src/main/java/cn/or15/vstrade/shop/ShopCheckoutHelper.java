@@ -54,6 +54,9 @@ public final class ShopCheckoutHelper {
             }
 
             ShopDefinition.Commodity commodity = definition.commodities().get(index);
+            if (!terminal.isProsperityUnlocked(commodity)) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.prosperity_locked"));
+            }
             if (!CargoShippingLicense.canPurchase(licenseLevel, commodity.requiredLicense())) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.license_locked", commodity.requiredLicense(), licenseLevel));
             }

@@ -14,11 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
-                                             String sellTypeMultipliersRaw,
                                              String marketId,
-                                             String cargoDefinitionIdsRaw,
-                                             int displayCount,
-                                             String weightsRaw,
+                                             String terminalDefinitionId,
                                              int spawnOffsetX,
                                              int spawnOffsetY,
                                              int spawnOffsetZ) implements CustomPacketPayload {
@@ -34,11 +31,8 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
 
     public static void encode(UpdateCargoSpawnerConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.sellTypeMultipliersRaw(), 512);
         buf.writeUtf(packet.marketId(), 64);
-        buf.writeUtf(packet.cargoDefinitionIdsRaw(), 4096);
-        buf.writeVarInt(packet.displayCount());
-        buf.writeUtf(packet.weightsRaw(), 4096);
+        buf.writeUtf(packet.terminalDefinitionId(), 256);
         buf.writeVarInt(packet.spawnOffsetX());
         buf.writeVarInt(packet.spawnOffsetY());
         buf.writeVarInt(packet.spawnOffsetZ());
@@ -47,11 +41,8 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
     public static UpdateCargoSpawnerConfigPacket decode(FriendlyByteBuf buf) {
         return new UpdateCargoSpawnerConfigPacket(
             buf.readBlockPos(),
-            buf.readUtf(512),
             buf.readUtf(64),
-            buf.readUtf(4096),
-            buf.readVarInt(),
-            buf.readUtf(4096),
+            buf.readUtf(256),
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt()
@@ -68,12 +59,9 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
                 return;
             }
             if (level.getBlockEntity(packet.pos()) instanceof CargoSpawnerBlockEntity spawner) {
-                spawner.setConfig(
-                    packet.sellTypeMultipliersRaw(),
+                spawner.setTerminalConfig(
+                    packet.terminalDefinitionId(),
                     packet.marketId(),
-                    packet.cargoDefinitionIdsRaw(),
-                    packet.displayCount(),
-                    packet.weightsRaw(),
                     packet.spawnOffsetX(),
                     packet.spawnOffsetY(),
                     packet.spawnOffsetZ()

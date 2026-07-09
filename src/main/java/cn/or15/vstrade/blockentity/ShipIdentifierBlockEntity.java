@@ -2,6 +2,9 @@ package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
+import cn.or15.vstrade.trade.CargoBuybackDefinition;
+import cn.or15.vstrade.trade.CargoBuybackDefinitionReloadListener;
+import cn.or15.vstrade.trade.MarketEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +19,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private static final int DEFAULT_SCAN_WIDTH = 5;
 
-    private String cargoDefinitionIdsRaw = "";
+    private String terminalDefinitionId = "";
 
     public ShipIdentifierBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.SELL_TERMINAL.get(), pos, blockState);
@@ -57,20 +60,20 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     public String getCargoDefinitionIdsRaw() {
-        return this.cargoDefinitionIdsRaw;
+        CargoBuybackDefinition definition = terminalDefinition();
+        if (definition != null) {
+            double prosperity = currentProsperity();
+            return definition.cargo().stream()
+                .filter(entry -> prosperity >= entry.requiredProsperity())
+                .map(CargoBuybackDefinition.CargoEntry::cargoDefinitionId)
+                .distinct()
+                .collect(java.util.stream.Collectors.joining(", "));
+        }
+        return "";
     }
 
-    public void setCargoDefinitionIdsRaw(String cargoDefinitionIdsRaw) {
-        if (cargoDefinitionIdsRaw == null) {
-            this.cargoDefinitionIdsRaw = "";
-            return;
-        }
-
-        String normalized = cargoDefinitionIdsRaw.trim();
-        if (normalized.length() > 4096) {
-            normalized = normalized.substring(0, 4096);
-        }
-        this.cargoDefinitionIdsRaw = normalized;
+    public String getTerminalDefinitionId() {
+        return this.terminalDefinitionId;
     }
 
     public String pointKey() {
@@ -78,18 +81,16 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     public void setTradeConfig(ServerLevel level,
-                               String buyTypeMultipliersRaw,
+                               String terminalDefinitionId,
                                String marketId,
-                               String cargoDefinitionIdsRaw,
                                int scanOffsetX,
                                int scanOffsetY,
                                int scanOffsetZ,
                                int widthX,
                                int widthY,
                                int widthZ) {
-        setBuyTypeMultipliersRaw(buyTypeMultipliersRaw);
+        this.terminalDefinitionId = normalize(terminalDefinitionId, 256);
         setMarketId(marketId);
-        setCargoDefinitionIdsRaw(cargoDefinitionIdsRaw);
         setScanOffsetX(scanOffsetX);
         setScanOffsetY(scanOffsetY);
         setScanOffsetZ(scanOffsetZ);
@@ -101,18 +102,35 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
-        tag.putString("CargoDefinitionIdsRaw", this.cargoDefinitionIdsRaw);
+        tag.putString("TerminalDefinitionId", this.terminalDefinitionId);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.cargoDefinitionIdsRaw = tag.getString("CargoDefinitionIdsRaw");
+        this.terminalDefinitionId = normalize(tag.getString("TerminalDefinitionId"), 256);
     }
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
         return new ShipIdentifierMenu(containerId, inventory, this.worldPosition);
+    }
+
+    private CargoBuybackDefinition terminalDefinition() {
+        return CargoBuybackDefinitionReloadListener.INSTANCE.get(this.terminalDefinitionId);
+    }
+
+    private double currentProsperity() {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return 0.0D;
+        }
+        String effectiveMarketId = getMarketId().isBlank() ? pointKey() : getMarketId();
+        return MarketEconomyHelper.currentProsperity(serverLevel, effectiveMarketId);
+    }
+
+    private static String normalize(String value, int maxLength) {
+        String safe = value == null ? "" : value.trim();
+        return safe.length() > maxLength ? safe.substring(0, maxLength) : safe;
     }
 }
 
