@@ -6,6 +6,7 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
+import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
@@ -103,6 +104,8 @@ public final class CargoDefinitionSpawner {
         String resolvedCargoType = normalize(cargoTypeOverride);
         if (resolvedCargoType.isBlank()) {
             resolvedCargoType = definition.cargoType();
+        } else {
+            resolvedCargoType = CargoType.normalize(resolvedCargoType);
         }
 
         CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
@@ -113,7 +116,7 @@ public final class CargoDefinitionSpawner {
                 normalize(ownerId),
                 definition.id().toString(),
                 resolvedName,
-                normalize(resolvedCargoType),
+                CargoType.normalize(resolvedCargoType),
                 definition.cargoLevel(),
                 CargoAffixHelper.serializeAffixIds(CargoAffixHelper.parseAffixIds(affixIdsRaw)),
                 "active",
@@ -146,7 +149,7 @@ public final class CargoDefinitionSpawner {
             cargoBoxId,
             blockCount,
             resolvedName,
-            normalize(resolvedCargoType),
+            CargoType.normalize(resolvedCargoType),
             definition.cargoLevel()
         );
     }

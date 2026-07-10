@@ -40,11 +40,13 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     private String marketId = "";
     private String stockedDefinitionId = "";
     private String stockedMarketId = "";
-    private int stockedRefreshTime = 0;
+    private int stockedListRefreshTime = 0;
+    private int stockedRestockTime = 0;
     private int stockedListCount = -1;
     private int stockedCommoditySignature = 0;
     private int stockedProsperityUnlockSignature = 0;
-    private long nextRefreshGameTime = 0L;
+    private long nextListRefreshGameTime = 0L;
+    private long nextRestockGameTime = 0L;
     private final List<Integer> visibleCommodityIndices = new ArrayList<>();
     private final List<Integer> visibleCommodityStock = new ArrayList<>();
     private final List<ItemStack> pendingOutput = new ArrayList<>();
@@ -185,11 +187,13 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         tag.putString("MarketId", this.marketId);
         tag.putString("StockedDefinitionId", this.stockedDefinitionId);
         tag.putString("StockedMarketId", this.stockedMarketId);
-        tag.putInt("StockedRefreshTime", this.stockedRefreshTime);
+        tag.putInt("StockedListRefreshTime", this.stockedListRefreshTime);
+        tag.putInt("StockedRestockTime", this.stockedRestockTime);
         tag.putInt("StockedListCount", this.stockedListCount);
         tag.putInt("StockedCommoditySignature", this.stockedCommoditySignature);
         tag.putInt("StockedProsperityUnlockSignature", this.stockedProsperityUnlockSignature);
-        tag.putLong("NextRefreshGameTime", this.nextRefreshGameTime);
+        tag.putLong("NextListRefreshGameTime", this.nextListRefreshGameTime);
+        tag.putLong("NextRestockGameTime", this.nextRestockGameTime);
         tag.putIntArray("VisibleCommodityIndices", this.visibleCommodityIndices.stream().mapToInt(Integer::intValue).toArray());
         tag.putIntArray("VisibleCommodityStock", this.visibleCommodityStock.stream().mapToInt(Integer::intValue).toArray());
         ListTag outputTag = new ListTag();
@@ -208,11 +212,13 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         this.marketId = normalize(tag.getString("MarketId"), 64);
         this.stockedDefinitionId = normalize(tag.getString("StockedDefinitionId"), 256);
         this.stockedMarketId = normalize(tag.getString("StockedMarketId"), 64);
-        this.stockedRefreshTime = tag.getInt("StockedRefreshTime");
+        this.stockedListRefreshTime = tag.getInt("StockedListRefreshTime");
+        this.stockedRestockTime = tag.getInt("StockedRestockTime");
         this.stockedListCount = tag.getInt("StockedListCount");
         this.stockedCommoditySignature = tag.getInt("StockedCommoditySignature");
         this.stockedProsperityUnlockSignature = tag.getInt("StockedProsperityUnlockSignature");
-        this.nextRefreshGameTime = tag.getLong("NextRefreshGameTime");
+        this.nextListRefreshGameTime = tag.getLong("NextListRefreshGameTime");
+        this.nextRestockGameTime = tag.getLong("NextRestockGameTime");
         this.visibleCommodityIndices.clear();
         for (int index : tag.getIntArray("VisibleCommodityIndices")) {
             if (index >= 0) {
@@ -277,13 +283,18 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         String definitionId = definition.id().toString();
         if (definitionId.equals(this.stockedDefinitionId)
             && effectiveMarketId().equals(this.stockedMarketId)
-            && definition.refreshTime() == this.stockedRefreshTime
+            && definition.listRefreshTime() == this.stockedListRefreshTime
+            && definition.restockTime() == this.stockedRestockTime
             && definition.listCount() == this.stockedListCount
             && commoditySignature(definition) == this.stockedCommoditySignature
             && prosperityUnlockSignature(definition, prosperity) == this.stockedProsperityUnlockSignature
             && !this.visibleCommodityIndices.isEmpty()
-            && now < this.nextRefreshGameTime
             && visibleIndicesStillValid(definition, prosperity)) {
+            if (now >= this.nextListRefreshGameTime) {
+                refreshVisibleCommodities(definition, now, prosperity);
+            } else if (now >= this.nextRestockGameTime) {
+                restockVisibleCommodities(definition, now);
+            }
             return;
         }
         refreshVisibleCommodities(definition, now, prosperity);
@@ -308,13 +319,15 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     private void refreshVisibleCommodities(ShopDefinition definition, long now, double prosperity) {
         this.visibleCommodityIndices.clear();
         this.visibleCommodityStock.clear();
-        int count = Math.min(Math.max(0, definition.listCount()), definition.commodities().size());
         List<Integer> candidates = new ArrayList<>();
+        List<String> candidateCargoTypes = new ArrayList<>();
         for (int i = 0; i < definition.commodities().size(); i++) {
             if (isProsperityUnlocked(definition.commodities().get(i), prosperity)) {
                 candidates.add(i);
+                candidateCargoTypes.add(definition.commodities().get(i).cargoType());
             }
         }
+        int count = Math.min(Math.max(0, definition.listCount()) + resolvedDisplayCountBonus(candidateCargoTypes), candidates.size());
         Random random = new Random(refreshSeed(definition, now));
         while (this.visibleCommodityIndices.size() < count && !candidates.isEmpty()) {
             int selectedCandidate = pickWeightedCandidate(definition, candidates, random);
@@ -324,11 +337,27 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         this.stockedDefinitionId = definition.id().toString();
         this.stockedMarketId = effectiveMarketId();
-        this.stockedRefreshTime = definition.refreshTime();
+        this.stockedListRefreshTime = definition.listRefreshTime();
+        this.stockedRestockTime = definition.restockTime();
         this.stockedListCount = definition.listCount();
         this.stockedCommoditySignature = commoditySignature(definition);
         this.stockedProsperityUnlockSignature = prosperityUnlockSignature(definition, prosperity);
-        this.nextRefreshGameTime = now + resolvedRefreshTime(definition);
+        this.nextListRefreshGameTime = now + resolvedListRefreshTime(definition);
+        this.nextRestockGameTime = now + resolvedRestockTime(definition);
+        setChanged();
+    }
+
+    private void restockVisibleCommodities(ShopDefinition definition, long now) {
+        for (int i = 0; i < this.visibleCommodityIndices.size(); i++) {
+            int commodityIndex = this.visibleCommodityIndices.get(i);
+            if (commodityIndex < 0 || commodityIndex >= definition.commodities().size()) {
+                refreshVisibleCommodities(definition, now, currentProsperity());
+                return;
+            }
+            this.visibleCommodityStock.set(i, resolvedStock(definition.commodities().get(commodityIndex)));
+        }
+        this.stockedRestockTime = definition.restockTime();
+        this.nextRestockGameTime = now + resolvedRestockTime(definition);
         setChanged();
     }
 
@@ -358,7 +387,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private long refreshSeed(ShopDefinition definition, long now) {
-        long refreshIndex = now / Math.max(1, definition.refreshTime());
+        long refreshIndex = now / Math.max(1, definition.listRefreshTime());
         long seed = this.worldPosition.asLong();
         seed = seed * 31L + definition.id().hashCode();
         seed = seed * 31L + refreshIndex;
@@ -387,11 +416,13 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     private void clearVisibleCommodities() {
         this.stockedDefinitionId = "";
         this.stockedMarketId = "";
-        this.stockedRefreshTime = 0;
+        this.stockedListRefreshTime = 0;
+        this.stockedRestockTime = 0;
         this.stockedListCount = -1;
         this.stockedCommoditySignature = 0;
         this.stockedProsperityUnlockSignature = 0;
-        this.nextRefreshGameTime = 0L;
+        this.nextListRefreshGameTime = 0L;
+        this.nextRestockGameTime = 0L;
         this.visibleCommodityIndices.clear();
         this.visibleCommodityStock.clear();
     }
@@ -415,11 +446,22 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         return Math.max(1, (int) Math.round(baseStock * MarketEconomyHelper.shopStockModifier(serverLevel, effectiveMarketId(), commodity.cargoType())));
     }
 
-    private int resolvedRefreshTime(ShopDefinition definition) {
+    private int resolvedListRefreshTime(ShopDefinition definition) {
+        return Math.max(1, definition.listRefreshTime());
+    }
+
+    private int resolvedRestockTime(ShopDefinition definition) {
         if (!(this.level instanceof ServerLevel serverLevel)) {
-            return Math.max(1, definition.refreshTime());
+            return Math.max(1, definition.restockTime());
         }
-        return Math.max(1, (int) Math.round(definition.refreshTime() * MarketEconomyHelper.shopRefreshModifier(serverLevel, effectiveMarketId())));
+        return Math.max(1, (int) Math.round(definition.restockTime() * MarketEconomyHelper.shopRefreshModifier(serverLevel, effectiveMarketId())));
+    }
+
+    private int resolvedDisplayCountBonus(List<String> cargoTypes) {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return 0;
+        }
+        return MarketEconomyHelper.displayCountBonus(serverLevel, effectiveMarketId(), cargoTypes);
     }
 
     public boolean isProsperityUnlocked(ShopDefinition.Commodity commodity) {

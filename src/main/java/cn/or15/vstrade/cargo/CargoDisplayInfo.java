@@ -2,6 +2,7 @@ package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.trade.CargoIntegrityReward;
+import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -46,7 +47,7 @@ public record CargoDisplayInfo(
             -1L,
             definition.id().toString(),
             safe(definition.displayName()).isBlank() ? definition.id().toString() : safe(definition.displayName()),
-            safe(definition.cargoType()),
+            CargoType.normalize(definition.cargoType()),
             CargoLevel.normalize(definition.cargoLevel()),
             List.copyOf(definition.affixes()),
             affixNameKeys(definition, definition.affixes()),
@@ -90,7 +91,7 @@ public record CargoDisplayInfo(
             definition == null ? "" : definition.id().toString()
         );
         String title = resolveTitle(definition, boxEntry, runtimeEntry, definitionId);
-        String cargoType = firstNonBlank(definition == null ? "" : definition.cargoType(), boxEntry == null ? "" : boxEntry.cargoType());
+        String cargoType = CargoType.normalize(firstNonBlank(definition == null ? "" : definition.cargoType(), boxEntry == null ? "" : boxEntry.cargoType()));
         String cargoLevel = CargoLevel.normalize(firstNonBlank(
             runtimeEntry == null ? "" : runtimeEntry.cargoLevel(),
             boxEntry == null ? "" : boxEntry.cargoLevel(),
@@ -131,7 +132,7 @@ public record CargoDisplayInfo(
     }
 
     public static CargoDisplayInfo empty() {
-        return new CargoDisplayInfo(-1L, "", "", "", CargoLevel.DEFAULT, List.of(), List.of(), 0, 0, 0, "", 1, 100.0D, 100.0D, 1.0D, "active", "", "", 0, 0.0D, 0L, "");
+        return new CargoDisplayInfo(-1L, "", "", CargoType.NONE.id(), CargoLevel.DEFAULT, List.of(), List.of(), 0, 0, 0, "", 1, 100.0D, 100.0D, 1.0D, "active", "", "", 0, 0.0D, 0L, "");
     }
 
     public static CargoDisplayInfo fromSnapshot(long cargoBoxId,
@@ -153,7 +154,7 @@ public record CargoDisplayInfo(
             cargoBoxId,
             safe(cargoDefinitionId),
             safe(title).isBlank() ? safe(cargoDefinitionId) : safe(title),
-            safe(cargoType),
+            CargoType.normalize(cargoType),
             CargoLevel.normalize(cargoLevel),
             List.of(),
             List.of(),

@@ -1,5 +1,6 @@
 package cn.or15.vstrade.shop;
 
+import cn.or15.vstrade.trade.CargoType;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -10,12 +11,14 @@ import java.util.List;
 
 public record ShopDefinition(
     ResourceLocation id,
-    int refreshTime,
+    int listRefreshTime,
+    int restockTime,
     int listCount,
     List<Commodity> commodities
 ) {
     public static ShopDefinition fromJson(ResourceLocation id, JsonObject json) {
-        int refreshTime = positiveInt(json, "refresh_time", 24000);
+        int listRefreshTime = positiveInt(json, "list_refresh_time", 24000);
+        int restockTime = positiveInt(json, "restock_time", 24000);
         int listCount = positiveInt(json, "list_count", 5);
         List<Commodity> commodities = new ArrayList<>();
         if (json != null && json.has("commodity") && json.get("commodity").isJsonArray()) {
@@ -29,7 +32,7 @@ public record ShopDefinition(
                 }
             }
         }
-        return new ShopDefinition(id, refreshTime, listCount, List.copyOf(commodities));
+        return new ShopDefinition(id, listRefreshTime, restockTime, listCount, List.copyOf(commodities));
     }
 
     private static int positiveInt(JsonObject json, String key, int fallback) {
@@ -59,7 +62,7 @@ public record ShopDefinition(
         public static Commodity fromJson(JsonObject json) {
             return new Commodity(
                 string(json, "item", ""),
-                string(json, "cargo_type", ""),
+                CargoType.normalize(string(json, "cargo_type", "")),
                 string(json, "display_name", ""),
                 nonNegativeInt(json, "count", 1, 1),
                 nonNegativeInt(json, "price", 0, 0),

@@ -5,8 +5,8 @@ public final class CargoTypePriceMultipliers {
     }
 
     public static double multiplierFor(String raw, String cargoType) {
-        String key = safe(cargoType);
-        if (key.isBlank()) {
+        String key = CargoType.normalize(cargoType);
+        if (CargoType.NONE.id().equals(key)) {
             return 1.0D;
         }
 
@@ -16,7 +16,7 @@ public final class CargoTypePriceMultipliers {
                 continue;
             }
             String[] pieces = part.split("[:=]", 2);
-            if (pieces.length != 2 || !key.equals(pieces[0].trim())) {
+            if (pieces.length != 2 || !key.equals(CargoType.normalize(pieces[0]))) {
                 continue;
             }
             try {

@@ -1,5 +1,6 @@
 package cn.or15.vstrade.cargo;
 
+import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -238,7 +239,7 @@ public class CargoBoxSavedData extends SavedData {
                 tag.getString("OwnerId"),
                 tag.getString("PresetId"),
                 tag.getString("CustomName"),
-                tag.getString("CargoType"),
+                CargoType.normalize(tag.getString("CargoType")),
                 CargoLevel.normalize(tag.getString("CargoLevel")),
                 tag.getString("AffixIdsRaw"),
                 tag.getString("Status"),
@@ -266,7 +267,7 @@ public class CargoBoxSavedData extends SavedData {
             tag.putString("OwnerId", safe(this.ownerId));
             tag.putString("PresetId", safe(this.presetId));
             tag.putString("CustomName", safe(this.customName));
-            tag.putString("CargoType", safe(this.cargoType));
+            tag.putString("CargoType", CargoType.normalize(this.cargoType));
             tag.putString("CargoLevel", CargoLevel.normalize(this.cargoLevel));
             tag.putString("AffixIdsRaw", safe(this.affixIdsRaw));
             tag.putString("Status", safe(this.status));

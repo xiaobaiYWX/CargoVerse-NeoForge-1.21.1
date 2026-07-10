@@ -2,8 +2,11 @@ package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoLevel;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.Collection;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -44,12 +47,26 @@ public final class MarketEconomyHelper {
     public static double shopStockModifier(ServerLevel level, String marketId, String cargoType) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, marketId);
         TradePointDefinition definition = tradePointDefinition(marketId);
-        return Math.max(0.25D, state.activity()) * definition.sensitivityFor(cargoType).activityModifier();
+        return stockModifier(state, definition, cargoType);
     }
 
     public static double shopRefreshModifier(ServerLevel level, String marketId) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, marketId);
-        return 1.0D / Math.max(0.1D, state.activity());
+        TradePointDefinition definition = tradePointDefinition(marketId);
+        return restockTimeModifier(state, definition);
+    }
+
+    public static int displayCountBonus(ServerLevel level, String marketId, Collection<String> cargoTypes) {
+        TradePointEconomySavedData.TradePointState state = recoveredState(level, marketId);
+        TradePointDefinition definition = tradePointDefinition(marketId);
+        double supply = maxSupply(state, cargoTypes);
+        return (int) Math.floor(supply * definition.extraDisplayCount());
+    }
+
+    public static double cargoStockModifier(ServerLevel level, String marketId, String cargoDefinitionId) {
+        TradePointEconomySavedData.TradePointState state = recoveredState(level, marketId);
+        TradePointDefinition definition = tradePointDefinition(marketId);
+        return stockModifier(state, definition, cargoType(cargoDefinitionId));
     }
 
     public static double currentProsperity(ServerLevel level, String marketId) {
@@ -88,7 +105,7 @@ public final class MarketEconomyHelper {
             gameTime,
             definition
         );
-        String safeCargoType = safe(cargoType);
+        String safeCargoType = CargoType.normalize(cargoType);
         int safeUnits = Math.max(0, units);
         int safeTradeValue = Math.max(0, tradeValue);
         long weightedTradeValue = Math.round(safeTradeValue * definition.sensitivityFor(safeCargoType).activityModifier());
@@ -105,7 +122,8 @@ public final class MarketEconomyHelper {
 
         data.put(new TradePointEconomySavedData.TradePointState(
             state.marketId(),
-            state.prosperity(),
+            state.prosperityLevel(),
+            state.prosperityExperience(),
             state.activity(),
             state.totalTradeValue() + safeTradeValue,
             state.totalCargoBought(),
@@ -113,9 +131,13 @@ public final class MarketEconomyHelper {
             gameTime,
             state.inactiveDays(),
             state.pendingTradeValue() + weightedTradeValue,
+            state.pendingTradeCount() + safeUnits,
+            state.pendingProsperityExperience(),
             state.pendingCargoBought(),
             state.pendingCargoSold() + safeUnits,
             state.lastProcessedDay(),
+            state.recentDailyTradeCounts(),
+            state.supplyByCargoType(),
             Map.copyOf(cargoTypes),
             state.cargoDefinitionStats()
         ));
@@ -137,6 +159,8 @@ public final class MarketEconomyHelper {
         String cargoType = cargoType(safeCargoDefinitionId);
         TradePointDefinition.CargoTypeSensitivity sensitivity = definition.sensitivityFor(cargoType);
         long weightedTradeValue = Math.round(tradeValue * sensitivity.activityModifier());
+        CargoDefinition cargoDefinition = CargoDefinitionReloadListener.INSTANCE.get(safeCargoDefinitionId);
+        double prosperityExperience = cargoDefinition == null ? 0.0D : cargoDefinition.tradePointExperience() * sensitivity.prosperityExperienceModifier();
 
         Map<String, TradePointEconomySavedData.CargoTypeStats> cargoTypes = new LinkedHashMap<>(state.cargoTypeStats());
         TradePointEconomySavedData.CargoTypeStats typeStats = cargoTypes.getOrDefault(cargoType, TradePointEconomySavedData.CargoTypeStats.empty(cargoType));
@@ -165,9 +189,19 @@ public final class MarketEconomyHelper {
             gameTime
         ));
 
+        Map<String, Double> supplyByCargoType = new LinkedHashMap<>(state.supplyByCargoType());
+        if (!tradePointSoldCargo && definition.highSensitivityCargoTypes().containsKey(cargoType)) {
+            double currentSupply = supplyByCargoType.getOrDefault(cargoType, 0.0D);
+            double supplyGain = cargoSizeCoefficient(cargoDefinition == null ? CargoLevel.DEFAULT : cargoDefinition.cargoLevel())
+                * definition.supplyGrowthMultiplier()
+                * sensitivity.supplyModifier();
+            supplyByCargoType.put(cargoType, clamp01(currentSupply + supplyGain));
+        }
+
         data.put(new TradePointEconomySavedData.TradePointState(
             state.marketId(),
-            state.prosperity(),
+            state.prosperityLevel(),
+            state.prosperityExperience(),
             state.activity(),
             state.totalTradeValue() + tradeValue,
             state.totalCargoBought() + (tradePointSoldCargo ? 0 : 1),
@@ -175,9 +209,13 @@ public final class MarketEconomyHelper {
             gameTime,
             state.inactiveDays(),
             state.pendingTradeValue() + weightedTradeValue,
+            state.pendingTradeCount() + 1,
+            state.pendingProsperityExperience() + prosperityExperience,
             state.pendingCargoBought() + (tradePointSoldCargo ? 0 : 1),
             state.pendingCargoSold() + (tradePointSoldCargo ? 1 : 0),
             state.lastProcessedDay(),
+            state.recentDailyTradeCounts(),
+            Map.copyOf(supplyByCargoType),
             Map.copyOf(cargoTypes),
             Map.copyOf(cargoDefinitions)
         ));
@@ -218,23 +256,34 @@ public final class MarketEconomyHelper {
             return state;
         }
 
-        double prosperity = state.prosperity();
+        int prosperityLevel = state.prosperityLevel();
+        double prosperityExperience = state.prosperityExperience();
         double activity = state.activity();
         int inactiveDays = state.inactiveDays();
         long pendingTradeValue = state.pendingTradeValue();
+        int pendingTradeCount = state.pendingTradeCount();
+        double pendingProsperityExperience = state.pendingProsperityExperience();
         int pendingCargoBought = state.pendingCargoBought();
         int pendingCargoSold = state.pendingCargoSold();
+        int[] recentDailyTradeCounts = normalizedRecentTradeCounts(state.recentDailyTradeCounts(), definition.activityWindowDays());
+        Map<String, Double> supplyByCargoType = new LinkedHashMap<>(state.supplyByCargoType());
         Map<String, TradePointEconomySavedData.CargoDefinitionStats> cargoDefinitions = new LinkedHashMap<>(state.cargoDefinitionStats());
 
         for (long i = 0; i < elapsedDays; i++) {
-            if (pendingCargoBought > 0 || pendingCargoSold > 0 || pendingTradeValue > 0L) {
-                activity = Math.min(4.0D, pendingTradeValue / (double) Math.max(1L, definition.targetDailyTradeValue()));
+            int dayTrades = i == 0L ? Math.max(0, pendingTradeCount) : 0;
+            recentDailyTradeCounts = appendDailyTradeCount(recentDailyTradeCounts, dayTrades);
+            double actual = clamp01(Arrays.stream(recentDailyTradeCounts).sum() / (double) Math.max(1, definition.expectedDailyTrades() * definition.activityWindowDays()));
+            activity = clamp01(activity + definition.activityStep() * (actual - activity));
+
+            if (pendingCargoBought > 0 || pendingCargoSold > 0 || pendingTradeValue > 0L || dayTrades > 0) {
                 inactiveDays = 0;
-                prosperity += activity * definition.prosperityGainPerTarget();
+                ProsperityProgress progress = addProsperityExperience(definition, prosperityLevel, prosperityExperience, pendingProsperityExperience);
+                prosperityLevel = progress.level();
+                prosperityExperience = progress.experience();
             } else {
                 inactiveDays++;
-                activity = Math.max(0.0D, activity - definition.activityDecayPerInactiveDay());
             }
+            supplyByCargoType.replaceAll((type, supply) -> clamp01(supply * (1.0D - definition.supplyDailyDecay())));
 
             Map<String, TradePointEconomySavedData.CargoDefinitionStats> updated = new LinkedHashMap<>();
             for (Map.Entry<String, TradePointEconomySavedData.CargoDefinitionStats> entry : cargoDefinitions.entrySet()) {
@@ -260,13 +309,16 @@ public final class MarketEconomyHelper {
             }
             cargoDefinitions = updated;
             pendingTradeValue = 0L;
+            pendingTradeCount = 0;
+            pendingProsperityExperience = 0.0D;
             pendingCargoBought = 0;
             pendingCargoSold = 0;
         }
 
         return new TradePointEconomySavedData.TradePointState(
             state.marketId(),
-            prosperity,
+            prosperityLevel,
+            prosperityExperience,
             activity,
             state.totalTradeValue(),
             state.totalCargoBought(),
@@ -274,9 +326,13 @@ public final class MarketEconomyHelper {
             state.lastTradeGameTime(),
             inactiveDays,
             pendingTradeValue,
+            pendingTradeCount,
+            pendingProsperityExperience,
             pendingCargoBought,
             pendingCargoSold,
             currentDay,
+            recentDailyTradeCounts,
+            Map.copyOf(supplyByCargoType),
             state.cargoTypeStats(),
             Map.copyOf(cargoDefinitions)
         );
@@ -303,13 +359,93 @@ public final class MarketEconomyHelper {
         return Math.max(definition.minPriceModifier(), Math.min(definition.maxPriceModifier(), value));
     }
 
+    private static double stockModifier(TradePointEconomySavedData.TradePointState state, TradePointDefinition definition, String cargoType) {
+        double supply = supplyFor(state, cargoType);
+        return Math.max(0.0D, 1.0D + supply * definition.maxStockBonus());
+    }
+
+    private static double restockTimeModifier(TradePointEconomySavedData.TradePointState state, TradePointDefinition definition) {
+        double activity = clamp01(state.activity());
+        return Math.max(0.0D, 1.0D - activity * (1.0D - definition.restockMinMultiplier()));
+    }
+
+    private static double supplyFor(TradePointEconomySavedData.TradePointState state, String cargoType) {
+        if (state == null || state.supplyByCargoType() == null) {
+            return 0.0D;
+        }
+        return clamp01(state.supplyByCargoType().getOrDefault(CargoType.normalize(cargoType), 0.0D));
+    }
+
+    private static double maxSupply(TradePointEconomySavedData.TradePointState state, Collection<String> cargoTypes) {
+        if (cargoTypes == null || cargoTypes.isEmpty()) {
+            return 0.0D;
+        }
+        double max = 0.0D;
+        for (String cargoType : cargoTypes) {
+            max = Math.max(max, supplyFor(state, cargoType));
+        }
+        return max;
+    }
+
+    private static ProsperityProgress addProsperityExperience(TradePointDefinition definition, int level, double experience, double addedExperience) {
+        int currentLevel = Math.max(0, Math.min(definition.maxProsperityLevel(), level));
+        double currentExperience = Math.max(0.0D, experience) + Math.max(0.0D, addedExperience);
+        while (currentLevel < definition.maxProsperityLevel()) {
+            int required = definition.prosperityRequirementForNextLevel(currentLevel);
+            if (required == Integer.MAX_VALUE || currentExperience < required) {
+                break;
+            }
+            currentExperience -= required;
+            currentLevel++;
+        }
+        if (currentLevel >= definition.maxProsperityLevel()) {
+            currentExperience = 0.0D;
+        }
+        return new ProsperityProgress(currentLevel, currentExperience);
+    }
+
+    private static int[] normalizedRecentTradeCounts(int[] source, int windowDays) {
+        int size = Math.max(1, windowDays);
+        int[] out = new int[size];
+        if (source == null || source.length == 0) {
+            return out;
+        }
+        int copy = Math.min(source.length, out.length);
+        System.arraycopy(source, source.length - copy, out, out.length - copy, copy);
+        return out;
+    }
+
+    private static int[] appendDailyTradeCount(int[] source, int count) {
+        int[] out = source == null || source.length == 0 ? new int[1] : source.clone();
+        if (out.length > 1) {
+            System.arraycopy(out, 1, out, 0, out.length - 1);
+        }
+        out[out.length - 1] = Math.max(0, count);
+        return out;
+    }
+
+    private static double cargoSizeCoefficient(String cargoLevel) {
+        return switch (CargoLevel.normalize(cargoLevel)) {
+            case "S" -> 0.05D;
+            case "M" -> 0.08D;
+            case "L" -> 0.15D;
+            case "X" -> 0.25D;
+            case "XL" -> 0.4D;
+            default -> 0.08D;
+        };
+    }
+
+    private static double clamp01(double value) {
+        return Math.max(0.0D, Math.min(1.0D, value));
+    }
+
     private static TradePointDefinition tradePointDefinition(String marketId) {
         return TradePointDefinitionReloadListener.INSTANCE.get(marketId);
     }
 
     private static String cargoType(String cargoDefinitionId) {
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(safe(cargoDefinitionId));
-        return definition == null ? "" : safe(definition.cargoType());
+        return definition == null ? CargoType.NONE.id() : CargoType.normalize(definition.cargoType());
     }
 
     private static String effectiveMarketId(String marketId) {
@@ -319,5 +455,8 @@ public final class MarketEconomyHelper {
 
     private static String safe(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private record ProsperityProgress(int level, double experience) {
     }
 }

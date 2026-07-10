@@ -76,7 +76,8 @@ public class TradePointEconomySavedData extends SavedData {
 
     public record TradePointState(
         String marketId,
-        double prosperity,
+        int prosperityLevel,
+        double prosperityExperience,
         double activity,
         long totalTradeValue,
         int totalCargoBought,
@@ -84,16 +85,21 @@ public class TradePointEconomySavedData extends SavedData {
         long lastTradeGameTime,
         int inactiveDays,
         long pendingTradeValue,
+        int pendingTradeCount,
+        double pendingProsperityExperience,
         int pendingCargoBought,
         int pendingCargoSold,
         long lastProcessedDay,
+        int[] recentDailyTradeCounts,
+        Map<String, Double> supplyByCargoType,
         Map<String, CargoTypeStats> cargoTypeStats,
         Map<String, CargoDefinitionStats> cargoDefinitionStats
     ) {
         static TradePointState initial(String marketId, long gameTime, TradePointDefinition definition) {
             return new TradePointState(
                 safe(marketId),
-                definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY : definition.initialProsperity(),
+                definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY_LEVEL : definition.initialProsperityLevel(),
+                definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY_EXPERIENCE : definition.initialProsperityExperience(),
                 definition == null ? TradePointDefinition.DEFAULT_INITIAL_ACTIVITY : definition.initialActivity(),
                 0L,
                 0,
@@ -102,8 +108,12 @@ public class TradePointEconomySavedData extends SavedData {
                 0,
                 0L,
                 0,
+                0.0D,
+                0,
                 0,
                 dayIndex(gameTime, definition == null ? TradePointDefinition.DEFAULT_TICKS_PER_DAY : definition.ticksPerDay()),
+                new int[Math.max(1, definition == null ? TradePointDefinition.DEFAULT_ACTIVITY_WINDOW_DAYS : definition.activityWindowDays())],
+                Map.of(),
                 Map.of(),
                 Map.of()
             );
@@ -115,7 +125,7 @@ public class TradePointEconomySavedData extends SavedData {
             for (Tag element : typeList) {
                 if (element instanceof CompoundTag row) {
                     CargoTypeStats stats = CargoTypeStats.fromTag(row);
-                    cargoTypes.put(safe(stats.cargoType()), stats);
+                    cargoTypes.put(CargoType.normalize(stats.cargoType()), stats);
                 }
             }
 
@@ -128,9 +138,23 @@ public class TradePointEconomySavedData extends SavedData {
                 }
             }
 
+            Map<String, Double> supplyByCargoType = new LinkedHashMap<>();
+            ListTag supplyList = tag.getList("SupplyStats", Tag.TAG_COMPOUND);
+            for (Tag element : supplyList) {
+                if (element instanceof CompoundTag row) {
+                    String cargoType = CargoType.normalize(row.getString("CargoType"));
+                    supplyByCargoType.put(cargoType, Math.max(0.0D, Math.min(1.0D, row.getDouble("Supply"))));
+                }
+            }
+
+            int prosperityLevel = tag.contains("ProsperityLevel", Tag.TAG_INT)
+                ? tag.getInt("ProsperityLevel")
+                : (int) Math.floor(tag.contains("Prosperity", Tag.TAG_DOUBLE) ? tag.getDouble("Prosperity") : 0.0D);
+
             return new TradePointState(
                 tag.getString("MarketId"),
-                tag.contains("Prosperity", Tag.TAG_DOUBLE) ? tag.getDouble("Prosperity") : 1.0D,
+                Math.max(0, Math.min(5, prosperityLevel)),
+                tag.contains("ProsperityExperience", Tag.TAG_DOUBLE) ? Math.max(0.0D, tag.getDouble("ProsperityExperience")) : 0.0D,
                 tag.contains("Activity", Tag.TAG_DOUBLE) ? tag.getDouble("Activity") : 0.0D,
                 tag.getLong("TotalTradeValue"),
                 tag.getInt("TotalCargoBought"),
@@ -138,9 +162,13 @@ public class TradePointEconomySavedData extends SavedData {
                 tag.getLong("LastTradeGameTime"),
                 tag.getInt("InactiveDays"),
                 tag.getLong("PendingTradeValue"),
+                tag.getInt("PendingTradeCount"),
+                tag.contains("PendingProsperityExperience", Tag.TAG_DOUBLE) ? Math.max(0.0D, tag.getDouble("PendingProsperityExperience")) : 0.0D,
                 tag.getInt("PendingCargoBought"),
                 tag.getInt("PendingCargoSold"),
                 tag.getLong("LastProcessedDay"),
+                tag.getIntArray("RecentDailyTradeCounts"),
+                Map.copyOf(supplyByCargoType),
                 Map.copyOf(cargoTypes),
                 Map.copyOf(cargoDefinitions)
             );
@@ -149,7 +177,8 @@ public class TradePointEconomySavedData extends SavedData {
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
             tag.putString("MarketId", safe(this.marketId));
-            tag.putDouble("Prosperity", this.prosperity);
+            tag.putInt("ProsperityLevel", Math.max(0, Math.min(5, this.prosperityLevel)));
+            tag.putDouble("ProsperityExperience", Math.max(0.0D, this.prosperityExperience));
             tag.putDouble("Activity", this.activity);
             tag.putLong("TotalTradeValue", this.totalTradeValue);
             tag.putInt("TotalCargoBought", this.totalCargoBought);
@@ -157,9 +186,21 @@ public class TradePointEconomySavedData extends SavedData {
             tag.putLong("LastTradeGameTime", this.lastTradeGameTime);
             tag.putInt("InactiveDays", this.inactiveDays);
             tag.putLong("PendingTradeValue", this.pendingTradeValue);
+            tag.putInt("PendingTradeCount", this.pendingTradeCount);
+            tag.putDouble("PendingProsperityExperience", Math.max(0.0D, this.pendingProsperityExperience));
             tag.putInt("PendingCargoBought", this.pendingCargoBought);
             tag.putInt("PendingCargoSold", this.pendingCargoSold);
             tag.putLong("LastProcessedDay", this.lastProcessedDay);
+            tag.putIntArray("RecentDailyTradeCounts", this.recentDailyTradeCounts == null ? new int[0] : this.recentDailyTradeCounts);
+
+            ListTag supplyList = new ListTag();
+            for (Map.Entry<String, Double> entry : this.supplyByCargoType.values().isEmpty() ? Map.<String, Double>of().entrySet() : this.supplyByCargoType.entrySet()) {
+                CompoundTag row = new CompoundTag();
+                row.putString("CargoType", CargoType.normalize(entry.getKey()));
+                row.putDouble("Supply", Math.max(0.0D, Math.min(1.0D, entry.getValue())));
+                supplyList.add(row);
+            }
+            tag.put("SupplyStats", supplyList);
 
             ListTag typeList = new ListTag();
             for (CargoTypeStats stats : this.cargoTypeStats.values()) {
@@ -174,6 +215,10 @@ public class TradePointEconomySavedData extends SavedData {
             tag.put("CargoDefinitionStats", definitionList);
             return tag;
         }
+
+        public double prosperity() {
+            return this.prosperityLevel;
+        }
     }
 
     public record CargoTypeStats(
@@ -184,12 +229,12 @@ public class TradePointEconomySavedData extends SavedData {
         long lastTradeGameTime
     ) {
         static CargoTypeStats empty(String cargoType) {
-            return new CargoTypeStats(safe(cargoType), 0, 0, 0L, 0L);
+            return new CargoTypeStats(CargoType.normalize(cargoType), 0, 0, 0L, 0L);
         }
 
         static CargoTypeStats fromTag(CompoundTag tag) {
             return new CargoTypeStats(
-                tag.getString("CargoType"),
+                CargoType.normalize(tag.getString("CargoType")),
                 tag.getInt("BoughtCount"),
                 tag.getInt("SoldCount"),
                 tag.getLong("TradeValue"),
@@ -199,7 +244,7 @@ public class TradePointEconomySavedData extends SavedData {
 
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
-            tag.putString("CargoType", safe(this.cargoType));
+            tag.putString("CargoType", CargoType.normalize(this.cargoType));
             tag.putInt("BoughtCount", this.boughtCount);
             tag.putInt("SoldCount", this.soldCount);
             tag.putLong("TradeValue", this.tradeValue);
@@ -223,13 +268,13 @@ public class TradePointEconomySavedData extends SavedData {
         long lastTradeGameTime
     ) {
         static CargoDefinitionStats empty(String cargoDefinitionId, String cargoType) {
-            return new CargoDefinitionStats(safe(cargoDefinitionId), safe(cargoType), 1.0D, 1.0D, 1.0D, 1.0D, 0, 0, 0, 0, 0L, 0L);
+            return new CargoDefinitionStats(safe(cargoDefinitionId), CargoType.normalize(cargoType), 1.0D, 1.0D, 1.0D, 1.0D, 0, 0, 0, 0, 0L, 0L);
         }
 
         static CargoDefinitionStats fromTag(CompoundTag tag) {
             return new CargoDefinitionStats(
                 tag.getString("CargoDefinitionId"),
-                tag.getString("CargoType"),
+                CargoType.normalize(tag.getString("CargoType")),
                 tag.contains("BuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("BuyModifier") : 1.0D,
                 tag.contains("SellModifier", Tag.TAG_DOUBLE) ? tag.getDouble("SellModifier") : 1.0D,
                 tag.contains("PreviousBuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("PreviousBuyModifier") : 1.0D,
@@ -246,7 +291,7 @@ public class TradePointEconomySavedData extends SavedData {
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
             tag.putString("CargoDefinitionId", safe(this.cargoDefinitionId));
-            tag.putString("CargoType", safe(this.cargoType));
+            tag.putString("CargoType", CargoType.normalize(this.cargoType));
             tag.putDouble("BuyModifier", this.buyModifier);
             tag.putDouble("SellModifier", this.sellModifier);
             tag.putDouble("PreviousBuyModifier", this.previousBuyModifier);

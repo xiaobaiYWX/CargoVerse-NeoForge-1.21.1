@@ -3,6 +3,7 @@ package cn.or15.vstrade.cargo;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ public record CargoDefinition(
     int baseBuyPrice,
     int baseSellPrice,
     int licenseExperience,
+    int tradePointExperience,
     String currencyId,
     int maxOwned,
     int maxIntegrity,
@@ -33,13 +35,14 @@ public record CargoDefinition(
             id,
             template,
             optionalString(json, "display_name", optionalString(json, "default_name", id.getPath())),
-            optionalString(json, "cargo_type", ""),
+            CargoType.normalize(optionalString(json, "cargo_type", "")),
             CargoLevel.normalize(optionalString(json, "cargo_level", optionalString(json, "level", CargoLevel.DEFAULT))),
             parseAffixIds(json.getAsJsonArray("affixes")),
             parseInlineAffixes(id, json.getAsJsonArray("affixes")),
             Math.max(0, optionalInt(json, "base_buy_price", optionalInt(json, "base_price", 0))),
             Math.max(0, optionalInt(json, "base_sell_price", optionalInt(json, "buy_base_price", 0))),
             Math.max(0, optionalInt(json, "license_experience", optionalInt(json, "experience", 0))),
+            Math.max(0, optionalInt(json, "trade_point_experience", 10)),
             optionalString(json, "currency_id", optionalString(json, "payment_item_id", "")),
             Math.max(1, optionalInt(json, "max_owned", 1)),
             Math.max(1, optionalInt(json, "max_integrity", 100)),

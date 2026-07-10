@@ -8,9 +8,15 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 
-public record CargoSaleDefinition(ResourceLocation id, int displayCount, List<CargoEntry> cargo) {
+public record CargoSaleDefinition(ResourceLocation id, int listRefreshTime, int restockTime, int displayCount, List<CargoEntry> cargo) {
     public static CargoSaleDefinition fromJson(ResourceLocation id, JsonObject json) {
-        return new CargoSaleDefinition(id, integer(json, "display_count", 3, 1, 16), entries(json));
+        return new CargoSaleDefinition(
+            id,
+            integer(json, "list_refresh_time", 24000, 1, Integer.MAX_VALUE),
+            integer(json, "restock_time", 24000, 1, Integer.MAX_VALUE),
+            integer(json, "display_count", 3, 1, 16),
+            entries(json)
+        );
     }
 
     private static List<CargoEntry> entries(JsonObject json) {
@@ -28,6 +34,7 @@ public record CargoSaleDefinition(ResourceLocation id, int displayCount, List<Ca
                 out.add(new CargoEntry(
                     cargoDefinitionId,
                     integer(row, "weight", 1, 1, Integer.MAX_VALUE),
+                    integer(row, "stock", 0, 0, Integer.MAX_VALUE),
                     nonNegativeDouble(row, "required_prosperity", 0.0D)
                 ));
             }
@@ -68,6 +75,6 @@ public record CargoSaleDefinition(ResourceLocation id, int displayCount, List<Ca
         }
     }
 
-    public record CargoEntry(String cargoDefinitionId, int weight, double requiredProsperity) {
+    public record CargoEntry(String cargoDefinitionId, int weight, int stock, double requiredProsperity) {
     }
 }

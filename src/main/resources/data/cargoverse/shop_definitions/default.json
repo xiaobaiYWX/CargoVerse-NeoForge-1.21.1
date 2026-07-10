@@ -1,10 +1,11 @@
 {
-  "refresh_time": 24000,
+  "list_refresh_time": 24000,
+  "restock_time": 24000,
   "list_count": 5,
   "commodity": [
     {
       "item": "cargoverse:cargo_docking_connector",
-      "cargo_type": "utility",
+      "cargo_type": "COMPONENT",
       "display_name": "",
       "count": 1,
       "price": 32,
@@ -16,7 +17,7 @@
     },
     {
       "item": "minecraft:iron_ingot",
-      "cargo_type": "metal",
+      "cargo_type": "ORE",
       "display_name": "",
       "count": 3,
       "price": 64,

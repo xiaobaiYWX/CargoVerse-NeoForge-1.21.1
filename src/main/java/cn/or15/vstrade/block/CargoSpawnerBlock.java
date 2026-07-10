@@ -66,11 +66,8 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                 buf.writeUtf(spawner.getMarketId(), 64);
                 buf.writeUtf(spawner.getTerminalDefinitionId(), 256);
 
-                List<String> allCargoDefinitionIds = level instanceof ServerLevel serverLevel
-                    ? CargoDefinitionSelection.findPurchasableCargoDefinitionIds(serverLevel, pos, spawner)
-                    : List.of();
                 List<String> displayedCargoDefinitionIds = level instanceof ServerLevel serverLevel
-                    ? CargoDefinitionSelection.pickDailyDisplayedCargoDefinitionIds(spawner, allCargoDefinitionIds, serverLevel.getDayTime() / 24000L)
+                    ? spawner.currentDisplayedCargoDefinitionIds()
                     : List.of();
                 String displayedCargoDefinitionIdsRaw = CargoDefinitionSelection.serializeCargoDefinitionIds(displayedCargoDefinitionIds);
                 buf.writeUtf(displayedCargoDefinitionIdsRaw, 4096);

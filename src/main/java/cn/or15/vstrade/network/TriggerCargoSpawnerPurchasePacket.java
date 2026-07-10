@@ -49,18 +49,20 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
                 return;
             }
 
-            List<String> configuredCargoDefinitionIds = CargoDefinitionSelection.findPurchasableCargoDefinitionIds(level, packet.pos(), spawner);
-            List<String> displayedCargoDefinitionIds = CargoDefinitionSelection.pickDailyDisplayedCargoDefinitionIds(
-                spawner,
-                configuredCargoDefinitionIds,
-                level.getDayTime() / 24000L
-            );
+            List<String> displayedCargoDefinitionIds = spawner.currentDisplayedCargoDefinitionIds();
             if (!displayedCargoDefinitionIds.contains(packet.cargoDefinitionId())) {
                 sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.not_in_list"));
                 return;
             }
+            if (!spawner.hasStock(packet.cargoDefinitionId())) {
+                sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.out_of_stock"));
+                return;
+            }
 
             CargoPurchaseHelper.PurchaseResult result = CargoPurchaseHelper.purchase(player, spawner, packet.cargoDefinitionId());
+            if (result.success()) {
+                spawner.consumeStock(packet.cargoDefinitionId());
+            }
             sendFeedback(player, result.success(), result.message());
         });
     }
