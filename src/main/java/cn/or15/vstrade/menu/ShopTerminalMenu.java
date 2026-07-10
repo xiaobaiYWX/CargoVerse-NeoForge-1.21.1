@@ -15,7 +15,7 @@ import java.util.List;
 public class ShopTerminalMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
     private final String shopDefinitionId;
-    private final String marketId;
+    private final String tradePointId;
     private final List<CommodityEntry> commodities;
     private final boolean adminMode;
     private final String licenseLevel;
@@ -36,11 +36,11 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         this(containerId, inventory, blockPos, shopDefinitionId, "", commodities, adminMode, "S");
     }
 
-    public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, String marketId, List<CommodityEntry> commodities, boolean adminMode, String licenseLevel) {
+    public ShopTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String shopDefinitionId, String tradePointId, List<CommodityEntry> commodities, boolean adminMode, String licenseLevel) {
         super(ModMenus.SHOP_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.shopDefinitionId = shopDefinitionId == null ? "" : shopDefinitionId;
-        this.marketId = marketId == null ? "" : marketId;
+        this.tradePointId = tradePointId == null ? "" : tradePointId;
         this.commodities = commodities == null ? List.of() : List.copyOf(commodities);
         this.adminMode = adminMode;
         this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
@@ -54,8 +54,8 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         return this.shopDefinitionId;
     }
 
-    public String getMarketId() {
-        return this.marketId;
+    public String getTradePointId() {
+        return this.tradePointId;
     }
 
     public List<CommodityEntry> getCommodities() {
@@ -80,10 +80,10 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, String marketId, ShopDefinition definition, List<Integer> visibleCommodityIndices, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator stockRemainingProvider, java.util.function.IntUnaryOperator priceProvider) {
+    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, String tradePointId, ShopDefinition definition, List<Integer> visibleCommodityIndices, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator stockRemainingProvider, java.util.function.IntUnaryOperator priceProvider) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(shopDefinitionId == null ? "" : shopDefinitionId, 256);
-        buf.writeUtf(marketId == null ? "" : marketId, 64);
+        buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
         List<CommodityEntry> entries = new ArrayList<>();
         if (definition != null) {
             List<Integer> indices = visibleCommodityIndices == null ? List.of() : visibleCommodityIndices;

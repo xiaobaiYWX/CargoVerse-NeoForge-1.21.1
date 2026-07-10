@@ -18,6 +18,7 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.BUY_TERMINAL.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.BUY_TERMINAL.get());
+                output.accept(ModItems.TRADE_POINT_TERMINAL.get());
                 output.accept(ModItems.SELL_TERMINAL.get());
                 output.accept(ModItems.SHIPPING_TERMINAL.get());
                 output.accept(ModItems.SHOP_TERMINAL.get());

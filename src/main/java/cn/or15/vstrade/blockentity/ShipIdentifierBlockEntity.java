@@ -4,7 +4,7 @@ import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.trade.CargoBuybackDefinition;
 import cn.or15.vstrade.trade.CargoBuybackDefinitionReloadListener;
-import cn.or15.vstrade.trade.MarketEconomyHelper;
+import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -82,7 +82,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
 
     public void setTradeConfig(ServerLevel level,
                                String terminalDefinitionId,
-                               String marketId,
+                               String tradePointId,
                                int scanOffsetX,
                                int scanOffsetY,
                                int scanOffsetZ,
@@ -90,7 +90,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
                                int widthY,
                                int widthZ) {
         this.terminalDefinitionId = normalize(terminalDefinitionId, 256);
-        setMarketId(marketId);
+        setTradePointId(tradePointId);
         setScanOffsetX(scanOffsetX);
         setScanOffsetY(scanOffsetY);
         setScanOffsetZ(scanOffsetZ);
@@ -124,8 +124,8 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0.0D;
         }
-        String effectiveMarketId = getMarketId().isBlank() ? pointKey() : getMarketId();
-        return MarketEconomyHelper.currentProsperity(serverLevel, effectiveMarketId);
+        String effectiveTradePointId = getTradePointId().isBlank() ? pointKey() : getTradePointId();
+        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId);
     }
 
     private static String normalize(String value, int maxLength) {

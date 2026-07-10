@@ -87,8 +87,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int BUY_TYPE_Y = 266;
     private static final int PRICE_MULTIPLIER_X = 315;
     private static final int PRICE_MULTIPLIER_Y = 299;
-    private static final int MARKET_ID_X = 371;
-    private static final int MARKET_ID_Y = 299;
+    private static final int TRADE_POINT_ID_X = 371;
+    private static final int TRADE_POINT_ID_Y = 299;
     private static final int ADMIN_PANEL_X = 108;
     private static final int ADMIN_PANEL_Y = 38;
     private static final int ADMIN_PANEL_W = 404;
@@ -96,14 +96,14 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int ADMIN_FIELD_X = 138;
     private static final int ADMIN_FIELD_W = 344;
     private static final int ADMIN_DEFINITION_Y = 78;
-    private static final int ADMIN_MARKET_Y = 128;
+    private static final int ADMIN_TRADE_POINT_Y = 128;
     private static final int ADMIN_OFFSET_Y = 192;
     private static final int ADMIN_SIZE_Y = 246;
 
     private boolean configMode;
 
     private EditBox addTaskBox;
-    private EditBox marketIdBox;
+    private EditBox tradePointIdBox;
     private EditBox priceTypeBox;
     private EditBox priceMultiplierBox;
     private EditBox scanOffsetXBox;
@@ -153,7 +153,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.configMode = false;
 
         this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, this.menu.getTerminalDefinitionId(), 256);
-        this.marketIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_MARKET_Y, ADMIN_FIELD_W, this.menu.getMarketId(), 64);
+        this.tradePointIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_TRADE_POINT_Y, ADMIN_FIELD_W, this.menu.getTradePointId(), 64);
         this.priceTypeBox = makeField(left + BUY_TYPE_X, top + BUY_TYPE_Y, 105, "", 128);
         this.priceMultiplierBox = makeField(left + PRICE_MULTIPLIER_X, top + PRICE_MULTIPLIER_Y, 50, "1.0", 16);
         this.priceMultiplierBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,4}(\\.\\d{0,4})?"));
@@ -305,7 +305,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
             String title = entry.title();
             if (title == null || title.isBlank()) {
-                title = definition == null ? ("货柜 " + entry.shipId()) : definition.displayName();
+                title = definition == null ? ("璐ф煖 " + entry.shipId()) : definition.displayName();
             }
             out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoLevel(), title, entry.pricePreview()));
         }
@@ -333,7 +333,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void updateModeVisibility() {
         boolean editing = this.configMode && canEdit();
         this.addTaskBox.visible = editing;
-        this.marketIdBox.visible = editing;
+        this.tradePointIdBox.visible = editing;
         this.priceTypeBox.visible = false;
         this.priceMultiplierBox.visible = false;
         this.scanOffsetXBox.visible = editing;
@@ -427,12 +427,12 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int widthX = parseBox(this.widthXBox, sensor.getScanWidthX());
         int widthY = parseBox(this.widthYBox, sensor.getScanWidthY());
         int widthZ = parseBox(this.widthZBox, sensor.getScanWidthZ());
-        String marketId = parseText(this.marketIdBox, sensor.getMarketId(), 64);
+        String tradePointId = parseText(this.tradePointIdBox, sensor.getTradePointId(), 64);
         int scanOffsetX = parseOffsetBox(this.scanOffsetXBox, sensor.getScanOffsetX());
         int scanOffsetY = parseOffsetBox(this.scanOffsetYBox, sensor.getScanOffsetY());
         int scanOffsetZ = parseOffsetBox(this.scanOffsetZBox, sensor.getScanOffsetZ());
 
-        this.marketIdBox.setValue(marketId);
+        this.tradePointIdBox.setValue(tradePointId);
         this.scanOffsetXBox.setValue(String.valueOf(scanOffsetX));
         this.scanOffsetYBox.setValue(String.valueOf(scanOffsetY));
         this.scanOffsetZBox.setValue(String.valueOf(scanOffsetZ));
@@ -442,7 +442,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         PacketDistributor.sendToServer(new UpdateShipIdentifierConfigPacket(
             this.menu.getBlockPos(),
-            marketId,
+            tradePointId,
             parseText(this.addTaskBox, this.menu.getTerminalDefinitionId(), 256),
             scanOffsetX,
             scanOffsetY,
@@ -555,7 +555,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         if (this.configMode && canEdit()) {
             graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 52, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.terminal_definition_id"), ADMIN_FIELD_X, ADMIN_DEFINITION_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.market_id"), ADMIN_FIELD_X, ADMIN_MARKET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.scan_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
@@ -724,7 +724,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         for (int i = 0; i < previewLines.size(); i++) {
             lines.add(new InfoLine(previewLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
         }
-        lines.add(new InfoLine(text("footer.market_id", effectiveMarketLabel()), 0x75C9FF));
+        lines.add(new InfoLine(text("footer.tradePointId", effectiveTradePointLabel()), 0x75C9FF));
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
                 graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), y, line.color(), false);
@@ -739,7 +739,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void drawTerminalDetails(GuiGraphics graphics, int startY) {
         Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = startY;
-        List<String> lines = List.of(text("footer.market_id", effectiveMarketLabel()));
+        List<String> lines = List.of(text("footer.tradePointId", effectiveTradePointLabel()));
         for (String line : lines) {
             graphics.drawString(this.font, trim(line, detail.width()), detail.x(), y, 0xF2F2F2, false);
             y += 12;
@@ -789,10 +789,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         }
     }
 
-    private String effectiveMarketLabel() {
-        String marketId = safe(this.menu.getMarketId());
-        if (!marketId.isBlank()) {
-            return marketId;
+    private String effectiveTradePointLabel() {
+        String tradePointId = safe(this.menu.getTradePointId());
+        if (!tradePointId.isBlank()) {
+            return tradePointId;
         }
         return this.menu.getBlockPos().getX() + "," + this.menu.getBlockPos().getY() + "," + this.menu.getBlockPos().getZ();
     }

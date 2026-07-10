@@ -8,7 +8,7 @@ import cn.or15.vstrade.shop.ShopDefinition;
 import cn.or15.vstrade.shop.ShopDefinitionReloadListener;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
-import cn.or15.vstrade.trade.MarketEconomyHelper;
+import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -37,9 +37,9 @@ import java.util.Random;
 public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String shopDefinitionId = "";
-    private String marketId = "";
+    private String tradePointId = "";
     private String stockedDefinitionId = "";
-    private String stockedMarketId = "";
+    private String stockedTradePointId = "";
     private int stockedListRefreshTime = 0;
     private int stockedRestockTime = 0;
     private int stockedListCount = -1;
@@ -65,7 +65,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             buf,
             this.worldPosition,
             this.shopDefinitionId,
-            effectiveMarketId(),
+            effectiveTradePointId(),
             definition,
             this.visibleCommodityIndices,
             adminMode,
@@ -101,20 +101,20 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void setShopDefinitionId(String shopDefinitionId) {
-        setConfig(shopDefinitionId, this.marketId);
+        setConfig(shopDefinitionId, this.tradePointId);
     }
 
-    public String getMarketId() {
-        return this.marketId;
+    public String getTradePointId() {
+        return this.tradePointId;
     }
 
-    public String effectiveMarketId() {
-        return this.marketId.isBlank() ? pointKey() : this.marketId;
+    public String effectiveTradePointId() {
+        return this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
     }
 
-    public void setConfig(String shopDefinitionId, String marketId) {
+    public void setConfig(String shopDefinitionId, String tradePointId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
-        this.marketId = normalize(marketId, 64);
+        this.tradePointId = normalize(tradePointId, 64);
         clearVisibleCommodities();
         markUpdated();
     }
@@ -184,9 +184,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("ShopDefinitionId", this.shopDefinitionId);
-        tag.putString("MarketId", this.marketId);
+        tag.putString("TradePointId", this.tradePointId);
         tag.putString("StockedDefinitionId", this.stockedDefinitionId);
-        tag.putString("StockedMarketId", this.stockedMarketId);
+        tag.putString("StockedTradePointId", this.stockedTradePointId);
         tag.putInt("StockedListRefreshTime", this.stockedListRefreshTime);
         tag.putInt("StockedRestockTime", this.stockedRestockTime);
         tag.putInt("StockedListCount", this.stockedListCount);
@@ -209,9 +209,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.shopDefinitionId = normalize(tag.getString("ShopDefinitionId"), 256);
-        this.marketId = normalize(tag.getString("MarketId"), 64);
+        this.tradePointId = normalize(tag.getString("TradePointId"), 64);
         this.stockedDefinitionId = normalize(tag.getString("StockedDefinitionId"), 256);
-        this.stockedMarketId = normalize(tag.getString("StockedMarketId"), 64);
+        this.stockedTradePointId = normalize(tag.getString("StockedTradePointId"), 64);
         this.stockedListRefreshTime = tag.getInt("StockedListRefreshTime");
         this.stockedRestockTime = tag.getInt("StockedRestockTime");
         this.stockedListCount = tag.getInt("StockedListCount");
@@ -252,7 +252,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new ShopTerminalMenu(containerId, inventory, this.worldPosition, this.shopDefinitionId, effectiveMarketId(), java.util.List.of(), false, "S");
+        return new ShopTerminalMenu(containerId, inventory, this.worldPosition, this.shopDefinitionId, effectiveTradePointId(), java.util.List.of(), false, "S");
     }
 
     @Override
@@ -282,7 +282,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         double prosperity = currentProsperity();
         String definitionId = definition.id().toString();
         if (definitionId.equals(this.stockedDefinitionId)
-            && effectiveMarketId().equals(this.stockedMarketId)
+            && effectiveTradePointId().equals(this.stockedTradePointId)
             && definition.listRefreshTime() == this.stockedListRefreshTime
             && definition.restockTime() == this.stockedRestockTime
             && definition.listCount() == this.stockedListCount
@@ -336,7 +336,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             this.visibleCommodityStock.add(resolvedStock(definition.commodities().get(commodityIndex)));
         }
         this.stockedDefinitionId = definition.id().toString();
-        this.stockedMarketId = effectiveMarketId();
+        this.stockedTradePointId = effectiveTradePointId();
         this.stockedListRefreshTime = definition.listRefreshTime();
         this.stockedRestockTime = definition.restockTime();
         this.stockedListCount = definition.listCount();
@@ -415,7 +415,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     private void clearVisibleCommodities() {
         this.stockedDefinitionId = "";
-        this.stockedMarketId = "";
+        this.stockedTradePointId = "";
         this.stockedListRefreshTime = 0;
         this.stockedRestockTime = 0;
         this.stockedListCount = -1;
@@ -435,7 +435,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return commodity.price();
         }
-        return Math.max(0, (int) Math.round(commodity.price() * MarketEconomyHelper.shopPriceModifier(serverLevel, effectiveMarketId(), commodity.cargoType())));
+        return Math.max(0, (int) Math.round(commodity.price() * TradePointEconomyHelper.shopPriceModifier(serverLevel, effectiveTradePointId(), commodity.cargoType())));
     }
 
     private int resolvedStock(ShopDefinition.Commodity commodity) {
@@ -443,7 +443,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (baseStock <= 0 || !(this.level instanceof ServerLevel serverLevel)) {
             return baseStock;
         }
-        return Math.max(1, (int) Math.round(baseStock * MarketEconomyHelper.shopStockModifier(serverLevel, effectiveMarketId(), commodity.cargoType())));
+        return Math.max(1, (int) Math.round(baseStock * TradePointEconomyHelper.shopStockModifier(serverLevel, effectiveTradePointId(), commodity.cargoType())));
     }
 
     private int resolvedListRefreshTime(ShopDefinition definition) {
@@ -454,14 +454,14 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return Math.max(1, definition.restockTime());
         }
-        return Math.max(1, (int) Math.round(definition.restockTime() * MarketEconomyHelper.shopRefreshModifier(serverLevel, effectiveMarketId())));
+        return Math.max(1, (int) Math.round(definition.restockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
     }
 
     private int resolvedDisplayCountBonus(List<String> cargoTypes) {
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0;
         }
-        return MarketEconomyHelper.displayCountBonus(serverLevel, effectiveMarketId(), cargoTypes);
+        return TradePointEconomyHelper.displayCountBonus(serverLevel, effectiveTradePointId(), cargoTypes);
     }
 
     public boolean isProsperityUnlocked(ShopDefinition.Commodity commodity) {
@@ -476,7 +476,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0.0D;
         }
-        return MarketEconomyHelper.currentProsperity(serverLevel, effectiveMarketId());
+        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
     }
 
     private void syncOutputState() {

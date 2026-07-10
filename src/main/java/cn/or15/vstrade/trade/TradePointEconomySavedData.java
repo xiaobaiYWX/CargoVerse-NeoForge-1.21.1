@@ -31,18 +31,18 @@ public class TradePointEconomySavedData extends SavedData {
         for (Tag element : list) {
             if (element instanceof CompoundTag row) {
                 TradePointState state = TradePointState.fromTag(row);
-                data.tradePoints.put(safe(state.marketId()), state);
+                data.tradePoints.put(safe(state.tradePointId()), state);
             }
         }
         return data;
     }
 
-    public TradePointState getOrCreate(String marketId, long gameTime, TradePointDefinition definition) {
-        String safeMarketId = safe(marketId);
-        TradePointState state = this.tradePoints.get(safeMarketId);
+    public TradePointState getOrCreate(String tradePointId, long gameTime, TradePointDefinition definition) {
+        String safeTradePointId = safe(tradePointId);
+        TradePointState state = this.tradePoints.get(safeTradePointId);
         if (state == null) {
-            state = TradePointState.initial(safeMarketId, gameTime, definition);
-            this.tradePoints.put(safeMarketId, state);
+            state = TradePointState.initial(safeTradePointId, gameTime, definition);
+            this.tradePoints.put(safeTradePointId, state);
             setDirty();
         }
         return state;
@@ -52,7 +52,7 @@ public class TradePointEconomySavedData extends SavedData {
         if (state == null) {
             return;
         }
-        this.tradePoints.put(safe(state.marketId()), state);
+        this.tradePoints.put(safe(state.tradePointId()), state);
         setDirty();
     }
 
@@ -75,7 +75,7 @@ public class TradePointEconomySavedData extends SavedData {
     }
 
     public record TradePointState(
-        String marketId,
+        String tradePointId,
         int prosperityLevel,
         double prosperityExperience,
         double activity,
@@ -95,9 +95,9 @@ public class TradePointEconomySavedData extends SavedData {
         Map<String, CargoTypeStats> cargoTypeStats,
         Map<String, CargoDefinitionStats> cargoDefinitionStats
     ) {
-        static TradePointState initial(String marketId, long gameTime, TradePointDefinition definition) {
+        static TradePointState initial(String tradePointId, long gameTime, TradePointDefinition definition) {
             return new TradePointState(
-                safe(marketId),
+                safe(tradePointId),
                 definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY_LEVEL : definition.initialProsperityLevel(),
                 definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY_EXPERIENCE : definition.initialProsperityExperience(),
                 definition == null ? TradePointDefinition.DEFAULT_INITIAL_ACTIVITY : definition.initialActivity(),
@@ -152,7 +152,7 @@ public class TradePointEconomySavedData extends SavedData {
                 : (int) Math.floor(tag.contains("Prosperity", Tag.TAG_DOUBLE) ? tag.getDouble("Prosperity") : 0.0D);
 
             return new TradePointState(
-                tag.getString("MarketId"),
+                tag.getString("TradePointId"),
                 Math.max(0, Math.min(5, prosperityLevel)),
                 tag.contains("ProsperityExperience", Tag.TAG_DOUBLE) ? Math.max(0.0D, tag.getDouble("ProsperityExperience")) : 0.0D,
                 tag.contains("Activity", Tag.TAG_DOUBLE) ? tag.getDouble("Activity") : 0.0D,
@@ -176,7 +176,7 @@ public class TradePointEconomySavedData extends SavedData {
 
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
-            tag.putString("MarketId", safe(this.marketId));
+            tag.putString("TradePointId", safe(this.tradePointId));
             tag.putInt("ProsperityLevel", Math.max(0, Math.min(5, this.prosperityLevel)));
             tag.putDouble("ProsperityExperience", Math.max(0.0D, this.prosperityExperience));
             tag.putDouble("Activity", this.activity);

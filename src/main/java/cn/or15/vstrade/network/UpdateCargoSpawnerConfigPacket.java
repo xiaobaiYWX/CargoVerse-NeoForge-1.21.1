@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
-                                             String marketId,
+                                             String tradePointId,
                                              String terminalDefinitionId,
                                              int spawnOffsetX,
                                              int spawnOffsetY,
@@ -31,7 +31,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
 
     public static void encode(UpdateCargoSpawnerConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.marketId(), 64);
+        buf.writeUtf(packet.tradePointId(), 64);
         buf.writeUtf(packet.terminalDefinitionId(), 256);
         buf.writeVarInt(packet.spawnOffsetX());
         buf.writeVarInt(packet.spawnOffsetY());
@@ -61,7 +61,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
             if (level.getBlockEntity(packet.pos()) instanceof CargoSpawnerBlockEntity spawner) {
                 spawner.setTerminalConfig(
                     packet.terminalDefinitionId(),
-                    packet.marketId(),
+                    packet.tradePointId(),
                     packet.spawnOffsetX(),
                     packet.spawnOffsetY(),
                     packet.spawnOffsetZ()

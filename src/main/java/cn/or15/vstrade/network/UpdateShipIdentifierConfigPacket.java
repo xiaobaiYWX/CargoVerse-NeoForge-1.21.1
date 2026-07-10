@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateShipIdentifierConfigPacket(BlockPos pos,
-                                               String marketId,
+                                               String tradePointId,
                                                String terminalDefinitionId,
                                                int scanOffsetX,
                                                int scanOffsetY,
@@ -34,7 +34,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
 
     public static void encode(UpdateShipIdentifierConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.marketId(), 64);
+        buf.writeUtf(packet.tradePointId(), 64);
         buf.writeUtf(packet.terminalDefinitionId(), 256);
         buf.writeVarInt(packet.scanOffsetX());
         buf.writeVarInt(packet.scanOffsetY());
@@ -71,7 +71,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                 sensor.setTradeConfig(
                     level,
                     packet.terminalDefinitionId(),
-                    packet.marketId(),
+                    packet.tradePointId(),
                     packet.scanOffsetX(),
                     packet.scanOffsetY(),
                     packet.scanOffsetZ(),

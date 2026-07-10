@@ -41,7 +41,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected int scanOffsetZ = 0;
     protected String sensorId = "";
     protected String buyTypeMultipliersRaw = "";
-    protected String marketId = "";
+    protected String tradePointId = "";
     protected long lastScanGameTime = -1L;
     protected long primaryShipId = -1L;
     protected int shipCount = 0;
@@ -153,23 +153,23 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(newBuyTypeMultipliersRaw, 512);
     }
 
-    public String getMarketId() {
-        return this.marketId;
+    public String getTradePointId() {
+        return this.tradePointId;
     }
 
-    public void setMarketId(String newMarketId) {
-        if (newMarketId == null) {
-            this.marketId = "";
+    public void setTradePointId(String newTradePointId) {
+        if (newTradePointId == null) {
+            this.tradePointId = "";
             return;
         }
-        String normalized = newMarketId.trim();
-        this.marketId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
+        String normalized = newTradePointId.trim();
+        this.tradePointId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
     }
 
-    public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newBuyTypeMultipliersRaw, String newMarketId, int newRadius, int newHeight) {
+    public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newBuyTypeMultipliersRaw, String newTradePointId, int newRadius, int newHeight) {
         setSensorId(newSensorId);
         setBuyTypeMultipliersRaw(newBuyTypeMultipliersRaw);
-        setMarketId(newMarketId);
+        setTradePointId(newTradePointId);
         setScanRadius(newRadius);
         setScanHeight(newHeight);
         scanNearbyShips(level);
@@ -185,7 +185,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         super.saveAdditional(tag, registries);
         tag.putString("SensorId", this.sensorId);
         tag.putString("BuyTypeMultipliersRaw", this.buyTypeMultipliersRaw);
-        tag.putString("MarketId", this.marketId);
+        tag.putString("TradePointId", this.tradePointId);
         tag.putInt("ScanWidthX", this.scanWidthX);
         tag.putInt("ScanWidthY", this.scanWidthY);
         tag.putInt("ScanWidthZ", this.scanWidthZ);
@@ -209,7 +209,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         super.loadAdditional(tag, registries);
         this.sensorId = tag.getString("SensorId");
         this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("BuyTypeMultipliersRaw"), 512);
-        this.marketId = tag.getString("MarketId");
+        this.tradePointId = tag.getString("TradePointId");
         this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : defaultScanWidth());
         this.scanWidthY = clampScanWidth(tag.contains("ScanWidthY", Tag.TAG_INT) ? tag.getInt("ScanWidthY") : defaultScanWidth());
         this.scanWidthZ = clampScanWidth(tag.contains("ScanWidthZ", Tag.TAG_INT) ? tag.getInt("ScanWidthZ") : defaultScanHeight());

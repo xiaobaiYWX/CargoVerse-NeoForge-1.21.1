@@ -9,6 +9,7 @@ import cn.or15.vstrade.block.ShipIdentifierBlock;
 import cn.or15.vstrade.block.ShipVelocityBlock;
 import cn.or15.vstrade.block.ShopTerminalBlock;
 import cn.or15.vstrade.block.ShippingTerminalBlock;
+import cn.or15.vstrade.block.TradePointTerminalBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
@@ -21,6 +22,9 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> BUY_TERMINAL =
         BLOCKS.register("buy_terminal", CargoSpawnerBlock::new);
+
+    public static final DeferredHolder<Block, Block> TRADE_POINT_TERMINAL =
+        BLOCKS.register("trade_point_terminal", TradePointTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> SELL_TERMINAL =
         BLOCKS.register("sell_terminal", ShipIdentifierBlock::new);

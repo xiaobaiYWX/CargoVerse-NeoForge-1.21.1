@@ -38,14 +38,14 @@ public final class TradePointDefinitionReloadListener extends SimpleJsonResource
         this.definitions = Map.copyOf(loaded);
     }
 
-    public TradePointDefinition get(String marketId) {
-        ResourceLocation id = resolveId(marketId);
+    public TradePointDefinition get(String tradePointId) {
+        ResourceLocation id = resolveId(tradePointId);
         TradePointDefinition definition = this.definitions.get(id);
         return definition == null ? TradePointDefinition.fallback(id) : definition;
     }
 
-    private static ResourceLocation resolveId(String marketId) {
-        String safe = marketId == null ? "" : marketId.trim();
+    private static ResourceLocation resolveId(String tradePointId) {
+        String safe = tradePointId == null ? "" : tradePointId.trim();
         if (safe.isBlank()) {
             return ResourceLocation.fromNamespaceAndPath("cargoverse", "default");
         }

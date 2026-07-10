@@ -80,8 +80,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int PRICE_TYPE_Y = 266;
     private static final int PRICE_MULTIPLIER_X = 315;
     private static final int PRICE_MULTIPLIER_Y = 299;
-    private static final int MARKET_ID_X = 371;
-    private static final int MARKET_ID_Y = 299;
+    private static final int TRADE_POINT_ID_X = 371;
+    private static final int TRADE_POINT_ID_Y = 299;
     private static final int PRICE_LIST_X = 188;
     private static final int PRICE_LIST_Y = 262;
     private static final int PRICE_LIST_W = 122;
@@ -95,12 +95,12 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int ADMIN_FIELD_X = 158;
     private static final int ADMIN_FIELD_W = 304;
     private static final int ADMIN_DEFINITION_Y = 102;
-    private static final int ADMIN_MARKET_Y = 154;
+    private static final int ADMIN_TRADE_POINT_Y = 154;
     private static final int ADMIN_OFFSET_Y = 218;
 
     private boolean configMode;
 
-    private EditBox marketIdBox;
+    private EditBox tradePointIdBox;
     private EditBox spawnOffsetXBox;
     private EditBox spawnOffsetYBox;
     private EditBox spawnOffsetZBox;
@@ -154,7 +154,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.spawnOffsetXBox = makeOffsetField(left + ADMIN_FIELD_X, top + ADMIN_OFFSET_Y, initialSpawnOffsetX());
         this.spawnOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 104, top + ADMIN_OFFSET_Y, initialSpawnOffsetY());
         this.spawnOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 208, top + ADMIN_OFFSET_Y, initialSpawnOffsetZ());
-        this.marketIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_MARKET_Y, ADMIN_FIELD_W, initialMarketId(), 64);
+        this.tradePointIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_TRADE_POINT_Y, ADMIN_FIELD_W, initialTradePointId(), 64);
         this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, this.menu.getTerminalDefinitionId(), 256);
 
         this.displayCountBox = makeField(left + EDIT_LIST_X + 1, top + DISPLAY_BOX_Y, 72, String.valueOf(initialDisplayCount()), 2);
@@ -408,7 +408,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void applySettings() {
         PacketDistributor.sendToServer(new UpdateCargoSpawnerConfigPacket(
             this.menu.getBlockPos(),
-            value(this.marketIdBox),
+            value(this.tradePointIdBox),
             value(this.addTaskBox),
             parseSpawnOffsetX(),
             parseSpawnOffsetY(),
@@ -518,7 +518,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (this.configMode) {
             graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 72, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.terminal_definition_id"), ADMIN_FIELD_X, ADMIN_DEFINITION_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.market_id"), ADMIN_FIELD_X, ADMIN_MARKET_Y - 13, 0xFFFFFF, false);
+            graphics.drawString(this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.spawn_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 104, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
@@ -712,8 +712,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.pricePreview())), 0xFFD166));
         lines.add(new InfoLine(text("detail.yesterday", yesterdayText(selected.pricePreview())), 0xE7C77A));
         lines.add(new InfoLine("", 0));
-        String marketId = initialMarketId();
-        lines.add(new InfoLine(text("detail.market_id", marketId.isBlank() ? "-" : marketId), 0x75C9FF));
+        String tradePointId = initialTradePointId();
+        lines.add(new InfoLine(text("detail.tradePointId", tradePointId.isBlank() ? "-" : tradePointId), 0x75C9FF));
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
                 graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), y, line.color(), false);
@@ -762,8 +762,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void addTerminalDetailLines(List<String> lines) {
-        String marketId = initialMarketId();
-        lines.add(text("detail.market_id", marketId.isBlank() ? "-" : marketId));
+        String tradePointId = initialTradePointId();
+        lines.add(text("detail.tradePointId", tradePointId.isBlank() ? "-" : tradePointId));
     }
 
     private void updateModeVisibility() {
@@ -779,7 +779,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.spawnOffsetXBox.visible = showConfig;
         this.spawnOffsetYBox.visible = showConfig;
         this.spawnOffsetZBox.visible = showConfig;
-        this.marketIdBox.visible = showConfig;
+        this.tradePointIdBox.visible = showConfig;
         this.priceTypeBox.visible = false;
         this.priceMultiplierBox.visible = false;
         this.addButton.visible = false;
@@ -933,9 +933,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return be instanceof CargoSpawnerBlockEntity spawner ? spawner : null;
     }
 
-    private String initialMarketId() {
+    private String initialTradePointId() {
         CargoSpawnerBlockEntity spawner = getSpawner();
-        return spawner != null ? safeString(spawner.getMarketId()) : safeString(this.menu.getMarketId());
+        return spawner != null ? safeString(spawner.getTradePointId()) : safeString(this.menu.getTradePointId());
     }
 
     private int initialSpawnOffsetX() {

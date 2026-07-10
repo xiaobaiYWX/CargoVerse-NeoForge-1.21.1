@@ -6,6 +6,7 @@ import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.menu.ShopTerminalMenu;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
+import cn.or15.vstrade.menu.TradePointTerminalMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -24,6 +25,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<CargoSpawnerMenu>> BUY_TERMINAL =
         MENUS.register("buy_terminal", () -> IMenuTypeExtension.create(CargoSpawnerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<TradePointTerminalMenu>> TRADE_POINT_TERMINAL =
+        MENUS.register("trade_point_terminal", () -> IMenuTypeExtension.create(TradePointTerminalMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ShippingTerminalMenu>> SHIPPING_TERMINAL =
         MENUS.register("shipping_terminal", () -> IMenuTypeExtension.create(ShippingTerminalMenu::new));

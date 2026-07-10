@@ -113,7 +113,7 @@ public final class CargoPurchaseHelper {
             spawner.getBlockPos().getY(),
             spawner.getBlockPos().getZ()
         );
-        MarketEconomyHelper.recordPurchase(level, effectiveMarketId(spawner), safeCargoDefinitionId, price);
+        TradePointEconomyHelper.recordPurchase(level, effectiveTradePointId(spawner), safeCargoDefinitionId, price);
         FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
 
         return PurchaseResult.success(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
@@ -155,8 +155,8 @@ public final class CargoPurchaseHelper {
     }
 
     private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String cargoDefinitionId, CargoDefinition definition) {
-        double marketMultiplier = MarketEconomyHelper.currentBuyModifier(level, effectiveMarketId(spawner), cargoDefinitionId);
-        return Math.max(0, (int) Math.round(definition.baseBuyPrice() * marketMultiplier));
+        double tradePointMultiplier = TradePointEconomyHelper.currentBuyModifier(level, effectiveTradePointId(spawner), cargoDefinitionId);
+        return Math.max(0, (int) Math.round(definition.baseBuyPrice() * tradePointMultiplier));
     }
 
     private static boolean requiresPayment(String paymentItemId, int price) {
@@ -250,9 +250,9 @@ public final class CargoPurchaseHelper {
         return name + " x" + price;
     }
 
-    private static String effectiveMarketId(CargoSpawnerBlockEntity spawner) {
-        String marketId = safe(spawner.getMarketId());
-        return marketId.isBlank() ? spawner.pointKey() : marketId;
+    private static String effectiveTradePointId(CargoSpawnerBlockEntity spawner) {
+        String tradePointId = safe(spawner.getTradePointId());
+        return tradePointId.isBlank() ? spawner.pointKey() : tradePointId;
     }
 
     private static String safe(String value) {

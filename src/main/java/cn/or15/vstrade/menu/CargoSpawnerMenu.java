@@ -14,7 +14,7 @@ import java.util.Map;
 
 public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
-    private final String marketId;
+    private final String tradePointId;
     private final String terminalDefinitionId;
     private final String cargoDefinitionIdsRaw;
     private final int displayCount;
@@ -54,7 +54,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     public CargoSpawnerMenu(int containerId,
                             Inventory inventory,
                             BlockPos blockPos,
-                            String marketId,
+                            String tradePointId,
                             String terminalDefinitionId,
                             String cargoDefinitionIdsRaw,
                             int displayCount,
@@ -68,7 +68,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             boolean adminMode) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
-        this.marketId = marketId == null ? "" : marketId;
+        this.tradePointId = tradePointId == null ? "" : tradePointId;
         this.terminalDefinitionId = terminalDefinitionId == null ? "" : terminalDefinitionId;
         this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
         this.displayCount = Math.max(1, Math.min(16, displayCount));
@@ -86,8 +86,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return blockPos;
     }
 
-    public String getMarketId() {
-        return marketId;
+    public String getTradePointId() {
+        return tradePointId;
     }
 
     public String getTerminalDefinitionId() {

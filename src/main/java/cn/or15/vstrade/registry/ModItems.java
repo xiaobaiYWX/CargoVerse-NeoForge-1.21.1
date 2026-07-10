@@ -16,6 +16,9 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> BUY_TERMINAL =
         registerBlockItem("buy_terminal", ModBlocks.BUY_TERMINAL);
 
+    public static final DeferredHolder<Item, Item> TRADE_POINT_TERMINAL =
+        registerBlockItem("trade_point_terminal", ModBlocks.TRADE_POINT_TERMINAL);
+
     public static final DeferredHolder<Item, Item> SELL_TERMINAL =
         registerBlockItem("sell_terminal", ModBlocks.SELL_TERMINAL);
 

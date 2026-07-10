@@ -104,7 +104,7 @@ public final class TradeBuybackHelper {
         CargoRemovalHelper.remove(level, match.runtimeEntry().shipId());
         clearSpawnerIfMatched(level, match.runtimeEntry());
         runtimeData.clearByShipId(ownerId, match.runtimeEntry().shipId());
-        MarketEconomyHelper.recordSale(level, effectiveMarketId(sensor), match.runtimeEntry().cargoDefinitionId(), payout);
+        TradePointEconomyHelper.recordSale(level, effectiveTradePointId(sensor), match.runtimeEntry().cargoDefinitionId(), payout);
         int licenseExperience = CargoIntegrityReward.apply(
             match.definition().licenseExperience(),
             match.runtimeEntry().integrityRatio()
@@ -238,11 +238,11 @@ public final class TradeBuybackHelper {
                                      CargoDefinition definition,
                                      CargoRuntimeSavedData.Entry runtimeEntry) {
         String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
-        double marketMultiplier = level == null
+        double tradePointMultiplier = level == null
             ? 1.0D
-            : MarketEconomyHelper.currentSellModifier(level, effectiveMarketId(sensor), cargoDefinitionId);
+            : TradePointEconomyHelper.currentSellModifier(level, effectiveTradePointId(sensor), cargoDefinitionId);
         return applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * marketMultiplier)),
+            Math.max(0, (int) Math.round(definition.baseSellPrice() * tradePointMultiplier)),
             runtimeEntry
         );
     }
@@ -251,19 +251,19 @@ public final class TradeBuybackHelper {
                                                        ShipIdentifierBlockEntity sensor,
                                                        CargoDefinition definition,
                                                        CargoRuntimeSavedData.Entry runtimeEntry) {
-        String marketId = effectiveMarketId(sensor);
+        String tradePointId = effectiveTradePointId(sensor);
         String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
-        double currentMarketMultiplier = MarketEconomyHelper.currentSellModifier(level, marketId, cargoDefinitionId);
-        double yesterdayMarketMultiplier = MarketEconomyHelper.yesterdaySellModifier(level, marketId, cargoDefinitionId);
+        double currentTradePointMultiplier = TradePointEconomyHelper.currentSellModifier(level, tradePointId, cargoDefinitionId);
+        double yesterdayTradePointMultiplier = TradePointEconomyHelper.yesterdaySellModifier(level, tradePointId, cargoDefinitionId);
         int currentPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * currentMarketMultiplier)),
+            Math.max(0, (int) Math.round(definition.baseSellPrice() * currentTradePointMultiplier)),
             runtimeEntry
         );
         int yesterdayPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * yesterdayMarketMultiplier)),
+            Math.max(0, (int) Math.round(definition.baseSellPrice() * yesterdayTradePointMultiplier)),
             runtimeEntry
         );
-        int deltaPercent = yesterdayPrice <= 0 ? 0 : MarketEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
+        int deltaPercent = yesterdayPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
         String invalidReason = runtimeEntry == null || !runtimeEntry.isInvalid() ? "" : safe(runtimeEntry.invalidReason());
         return new CargoPricePreview(
             resolvedPayoutItemId(definition),
@@ -324,12 +324,12 @@ public final class TradeBuybackHelper {
         }
     }
 
-    private static String effectiveMarketId(ShipIdentifierBlockEntity sensor) {
+    private static String effectiveTradePointId(ShipIdentifierBlockEntity sensor) {
         if (sensor == null) {
             return "";
         }
-        String marketId = safe(sensor.getMarketId());
-        return marketId.isBlank() ? sensor.pointKey() : marketId;
+        String tradePointId = safe(sensor.getTradePointId());
+        return tradePointId.isBlank() ? sensor.pointKey() : tradePointId;
     }
 
     private static String payoutItemName(String itemId) {

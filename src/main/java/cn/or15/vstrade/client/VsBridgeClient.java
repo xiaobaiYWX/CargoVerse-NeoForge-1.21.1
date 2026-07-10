@@ -6,6 +6,7 @@ import cn.or15.vstrade.client.screen.ShipIdentifierScreen;
 import cn.or15.vstrade.client.screen.ShipSensorScreen;
 import cn.or15.vstrade.client.screen.ShopTerminalScreen;
 import cn.or15.vstrade.client.screen.ShippingTerminalScreen;
+import cn.or15.vstrade.client.screen.TradePointTerminalScreen;
 import cn.or15.vstrade.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +21,7 @@ public final class VsBridgeClient {
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
         event.register(ModMenus.SELL_TERMINAL.get(), ShipIdentifierScreen::new);
         event.register(ModMenus.BUY_TERMINAL.get(), CargoSpawnerScreen::new);
+        event.register(ModMenus.TRADE_POINT_TERMINAL.get(), TradePointTerminalScreen::new);
         event.register(ModMenus.SHIPPING_TERMINAL.get(), ShippingTerminalScreen::new);
         event.register(ModMenus.SHOP_TERMINAL.get(), ShopTerminalScreen::new);
     }

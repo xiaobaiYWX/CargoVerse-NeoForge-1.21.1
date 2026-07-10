@@ -16,7 +16,7 @@ import java.util.Map;
 
 public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
-    private final String marketId;
+    private final String tradePointId;
     private final String terminalDefinitionId;
     private final int scanOffsetX;
     private final int scanOffsetY;
@@ -54,7 +54,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     public ShipIdentifierMenu(int containerId,
                               Inventory inventory,
                               BlockPos blockPos,
-                              String marketId,
+                              String tradePointId,
                               String terminalDefinitionId,
                               int scanOffsetX,
                               int scanOffsetY,
@@ -67,7 +67,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               boolean adminMode) {
         super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
-        this.marketId = marketId == null ? "" : marketId;
+        this.tradePointId = tradePointId == null ? "" : tradePointId;
         this.terminalDefinitionId = terminalDefinitionId == null ? "" : terminalDefinitionId;
         this.scanOffsetX = Mth.clamp(scanOffsetX, -64, 64);
         this.scanOffsetY = Mth.clamp(scanOffsetY, -64, 64);
@@ -84,8 +84,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.blockPos;
     }
 
-    public String getMarketId() {
-        return this.marketId;
+    public String getTradePointId() {
+        return this.tradePointId;
     }
 
     public String getTerminalDefinitionId() {
@@ -148,7 +148,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
 
     public static void writeSnapshot(FriendlyByteBuf buf,
                                      BlockPos blockPos,
-                                     String marketId,
+                                     String tradePointId,
                                      String terminalDefinitionId,
                                      int scanOffsetX,
                                      int scanOffsetY,
@@ -160,7 +160,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      Map<String, CargoStructurePreviewSnapshot> structurePreviews,
                                      boolean adminMode) {
         buf.writeBlockPos(blockPos);
-        buf.writeUtf(marketId == null ? "" : marketId, 64);
+        buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
         buf.writeUtf(terminalDefinitionId == null ? "" : terminalDefinitionId, 256);
         buf.writeVarInt(Mth.clamp(scanOffsetX, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetY, -64, 64));

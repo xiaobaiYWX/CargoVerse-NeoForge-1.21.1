@@ -2,7 +2,7 @@
 
 NeoForge 1.21.1 cargo trading module for the Skylands pack.
 
-This project uses datapack cargo definitions as the single source of truth. FTB Quests is optional; when installed, it provides purchase-cargo and sell-cargo count tasks that reference a cargo definition ID. Cargo templates, prices, ownership limits, integrity and affixes are maintained in JSON files under `data/<namespace>/cargo_definitions`.
+This project uses datapacks as the source of truth for cargo definitions, trade points, shop definitions, sale definitions, and buyback definitions. FTB Quests is optional; when installed, it provides purchase-cargo and sell-cargo count tasks that reference a cargo definition ID.
 
 ## Datapack Layout
 
@@ -12,35 +12,44 @@ Cargo definitions:
 data/<namespace>/cargo_definitions/<path>.json
 ```
 
+Trade point definitions:
+
+```text
+data/<namespace>/trade_points/<path>.json
+```
+
+Buy terminal sale definitions:
+
+```text
+data/<namespace>/cargo_sale_definitions/<path>.json
+```
+
+Sell terminal buyback definitions:
+
+```text
+data/<namespace>/cargo_buyback_definitions/<path>.json
+```
+
+Shop terminal definitions:
+
+```text
+data/<namespace>/shop_definitions/<path>.json
+```
+
 Structure templates:
 
 ```text
 data/<namespace>/structures/<path>.nbt
 ```
 
-Market economy data remains separate:
+The old standalone paths have been removed:
 
 ```text
-data/<namespace>/market_economy/<path>.json
-```
-
-Cargo-type price multipliers are configured directly on sell and buy terminals. Currency, base prices, integrity and affixes come from the cargo definition and runtime cargo instance.
-
-Terminal multiplier format:
-
-```text
-general=1.0, cold_chain=1.2, fragile=0.8
-```
-
-Each key matches a cargo definition `cargo_type`. Missing cargo types use multiplier `1.0`.
-
-The old standalone affix datapack path has been removed:
-
-```text
+data/<namespace>/market_economy
 data/<namespace>/cargo_affixes
 ```
 
-Do not add new files there. Affixes are defined inline inside each cargo definition.
+Do not add new files there. Trade point economy is configured in `trade_points`, and affixes are defined inline inside each cargo definition.
 
 ## Cargo Definition
 
@@ -49,10 +58,13 @@ Example:
 ```json
 {
   "template": "cargoverse:cargo/example_small",
-  "display_name": "示例货柜",
-  "cargo_type": "general",
+  "display_name": "Example Cargo",
+  "cargo_type": "AGRICULTURE",
+  "cargo_level": "S",
   "base_buy_price": 16,
   "base_sell_price": 12,
+  "license_experience": 25,
+  "trade_point_experience": 10,
   "currency_id": "minecraft:emerald",
   "max_owned": 1,
   "max_integrity": 100,
@@ -60,17 +72,8 @@ Example:
     {
       "id": "time_limit",
       "time_tick": 24000
-    },
-    {
-      "id": "moisture_proof",
-      "damage_per_second": 1.0
     }
   ],
-  "offset": {
-    "x": 0,
-    "y": 1,
-    "z": 0
-  },
   "tags": [
     "cargo"
   ]
@@ -81,165 +84,80 @@ Fields:
 
 - `template`: required structure template ID.
 - `display_name`: cargo display name.
-- `cargo_type`: free-form category string for UI/filtering.
+- `cargo_type`: fixed cargo type such as `AGRICULTURE`, `ORE`, `COMPONENT`, or `none`.
+- `cargo_level`: cargo size/grade: `S`, `M`, `L`, `X`, `XL`, or `SP`.
 - `base_buy_price`: price paid by players when buying this cargo.
 - `base_sell_price`: base buyback price paid to players when selling this cargo.
+- `license_experience`: shipping permit experience awarded on sale.
+- `trade_point_experience`: prosperity experience awarded to the trade point on sale. Defaults to `10`.
 - `currency_id`: item ID used as currency.
 - `max_owned`: max active instances per player/team. Defaults to `1`.
 - `max_integrity`: maximum cargo integrity. Defaults to `100`.
 - `affixes`: inline affix definitions.
-- `offset`: structure placement offset from the terminal spawn point.
 - `tags`: optional cargo tags.
+
+## Trade Points
+
+Terminals bind to trade points through `marketId`. Terminals with the same `marketId` share prosperity, activity, supply state, trade stats, and price fluctuations.
+
+Key systems:
+
+- Prosperity uses levels `0~5` and unlocks cargo or shop items through `required_prosperity`.
+- Activity uses recent trade counts and modifies restock time.
+- Supply is stored per `cargo_type` and modifies display count and stock.
+- High/low sensitivity cargo types modify prices, prosperity experience, and supply growth.
+
+## Terminals
+
+Buy terminals use:
+
+```text
+data/<namespace>/cargo_sale_definitions/<path>.json
+```
+
+Sell terminals use:
+
+```text
+data/<namespace>/cargo_buyback_definitions/<path>.json
+```
+
+Shop terminals use:
+
+```text
+data/<namespace>/shop_definitions/<path>.json
+```
+
+Only local tuning such as spawn offset and scan range remains in terminal admin GUIs. Cargo pools, display counts, stock, weights, and prosperity gates live in datapack definitions.
 
 ## Integrity
 
-Each spawned cargo instance stores:
+Each spawned cargo instance stores shared integrity. Continuous or cumulative affixes reduce shared integrity instead of keeping separate damage counters. When integrity reaches `0`, the cargo is marked invalid and is removed from further active affix checks.
 
-- `Integrity`
-- `MaxIntegrity`
+Buyback payout is scaled by integrity after normal buyback price is calculated from base sell price, dynamic market modifier, cargo type modifier, and integrity reward rules.
 
-Continuous or cumulative affixes reduce shared integrity instead of keeping their own damage counters. When integrity reaches `0`, the cargo is marked invalid and is removed from further active affix checks.
+## Supported Inline Affixes
 
-Buyback payout is scaled by integrity:
-
-```text
-final buyback = normal buyback * current integrity / max integrity
-```
-
-The normal buyback value is calculated from base sell price, terminal cargo-type multiplier and market multiplier before integrity scaling.
-
-## Supported Affixes
-
-### time_limit
-
-Marks the cargo invalid after a fixed time.
-
-```json
-{
-  "id": "time_limit",
-  "time_tick": 24000
-}
-```
-
-Parameters:
-
-- `time_tick`: lifetime in game ticks.
-
-Invalid reason:
+Current inline affix IDs:
 
 - `time_limit`
+- `moisture_proof`
+- `cold_proof`
+- `keep_upright`
+- `fragile`
 
-### moisture_proof
-
-Water immediately destroys the cargo. Rain exposure reduces integrity over time.
-
-```json
-{
-  "id": "moisture_proof",
-  "damage_per_second": 1.0
-}
-```
-
-Rain exposure checks the cargo center plus bounding box corners. The cargo is exposed if the center is raining, or if at least two sampled corners are raining.
-
-Parameters:
-
-- `damage_per_second`: integrity lost per second while exposed to rain.
-
-Invalid reasons:
-
-- `water_damage`
-- `rain_damage`
-
-### cold_proof
-
-Reduces integrity while the cargo is in a biome cold enough for snow.
-
-```json
-{
-  "id": "cold_proof",
-  "damage_per_second": 1.0
-}
-```
-
-Parameters:
-
-- `damage_per_second`: integrity lost per second in snow-temperature biomes.
-
-Invalid reason:
-
-- `cold_damage`
-
-### keep_upright
-
-Reduces integrity while the cargo is tipped or upside down.
-
-```json
-{
-  "id": "keep_upright",
-  "damage_per_second": 1.0
-}
-```
-
-Optional tuning:
-
-```json
-{
-  "id": "keep_upright",
-  "damage_per_second": 1.0,
-  "min_up_dot": 0.5
-}
-```
-
-Parameters:
-
-- `damage_per_second`: integrity lost per second while tipped.
-- `min_up_dot`: minimum allowed dot product between cargo up and world up. Defaults to `0.5`.
-
-Invalid reason:
-
-- `tipped_damage`
-
-### fragile
-
-Reduces integrity when cargo velocity changes too sharply between checks.
-
-```json
-{
-  "id": "fragile",
-  "speed_delta_threshold": 3.0,
-  "damage_amount": 5.0
-}
-```
-
-Parameters:
-
-- `speed_delta_threshold`: minimum velocity delta required to trigger damage.
-- `damage_amount`: integrity lost each time the threshold is reached.
-
-Invalid reason:
-
-- `impact_damage`
+Keep affix text in language files, not cargo definition JSON.
 
 ## Runtime Inspection
 
-Use the `货运清单` item on a cargo instance to inspect runtime data. It shows:
-
-- cargo ID and definition ID
-- template ID
-- owner/team
-- integrity
-- position and physics provider
-- affixes and key affix state summaries
+Use the cargo info item on a cargo instance to inspect runtime data. It shows cargo ID, definition ID, owner, integrity, position, physics provider, affixes, and short affix state summaries.
 
 The HUD intentionally sends short summaries instead of raw NBT so packet encoding remains safe.
 
 ## Maintenance Notes
 
-- Add new cargo by creating a new JSON file in `data/<namespace>/cargo_definitions`.
+- Add new cargo by creating a JSON file in `data/<namespace>/cargo_definitions`.
+- Add cargo to buy terminals through `cargo_sale_definitions`.
+- Add cargo to sell terminals through `cargo_buyback_definitions`.
+- Bind related terminals with the same complete `marketId`, for example `cargoverse:default`.
 - Add new affix behavior by implementing a `CargoAffixHandler`, registering it in `CargoAffixHandlers`, and adding an inline parse branch in `CargoDefinition`.
-- Keep affix text in language files, not cargo definition JSON.
-- Do not reintroduce `data/<namespace>/cargo_affixes`; that was the old standalone affix system.
-- Continuous affixes should remove themselves from practical work by marking cargo invalid as soon as shared integrity reaches `0`.
 - Prefer short, stable affix state summaries for the cargo info HUD. Do not send full NBT through `CargoInfoResponsePacket`.
-

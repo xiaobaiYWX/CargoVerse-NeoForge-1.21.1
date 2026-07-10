@@ -11,6 +11,7 @@ public final class VsBridgeNetwork {
         registrar.playToServer(UpdateShipSensorRadiusPacket.TYPE, UpdateShipSensorRadiusPacket.STREAM_CODEC, UpdateShipSensorRadiusPacket::handle);
         registrar.playToServer(UpdateCargoSpawnerConfigPacket.TYPE, UpdateCargoSpawnerConfigPacket.STREAM_CODEC, UpdateCargoSpawnerConfigPacket::handle);
         registrar.playToServer(UpdateShopTerminalConfigPacket.TYPE, UpdateShopTerminalConfigPacket.STREAM_CODEC, UpdateShopTerminalConfigPacket::handle);
+        registrar.playToServer(UpdateTradePointTerminalConfigPacket.TYPE, UpdateTradePointTerminalConfigPacket.STREAM_CODEC, UpdateTradePointTerminalConfigPacket::handle);
         registrar.playToServer(TriggerShopCheckoutPacket.TYPE, TriggerShopCheckoutPacket.STREAM_CODEC, TriggerShopCheckoutPacket::handle);
         registrar.playToServer(TriggerCargoSpawnerPurchasePacket.TYPE, TriggerCargoSpawnerPurchasePacket.STREAM_CODEC, TriggerCargoSpawnerPurchasePacket::handle);
         registrar.playToServer(TriggerShipIdentifierBuybackPacket.TYPE, TriggerShipIdentifierBuybackPacket.STREAM_CODEC, TriggerShipIdentifierBuybackPacket::handle);

@@ -26,7 +26,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
     private static final int FIELD_HEIGHT = 18;
     private EditBox sensorIdBox;
     private EditBox buyTypeMultipliersBox;
-    private EditBox marketIdBox;
+    private EditBox tradePointIdBox;
     private EditBox radiusBox;
     private EditBox heightBox;
     private Button previewButton;
@@ -47,7 +47,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         AbstractShipSensorBlockEntity sensor = getSensor();
         String sensorIdText = sensor == null ? "" : sensor.getSensorId();
         String buyTypeMultipliersText = sensor == null ? "" : sensor.getBuyTypeMultipliersRaw();
-        String marketIdText = sensor == null ? "" : sensor.getMarketId();
+        String tradePointIdText = sensor == null ? "" : sensor.getTradePointId();
         String radiusText = sensor == null ? "64" : String.valueOf(sensor.getScanRadius());
         String heightText = sensor == null ? "64" : String.valueOf(sensor.getScanHeight());
 
@@ -61,10 +61,10 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         this.buyTypeMultipliersBox.setMaxLength(512);
         this.addRenderableWidget(this.buyTypeMultipliersBox);
 
-        this.marketIdBox = new EditBox(this.font, left + 70, top + 62, 166, FIELD_HEIGHT, tr("narration.market_id"));
-        this.marketIdBox.setValue(marketIdText);
-        this.marketIdBox.setMaxLength(64);
-        this.addRenderableWidget(this.marketIdBox);
+        this.tradePointIdBox = new EditBox(this.font, left + 70, top + 62, 166, FIELD_HEIGHT, tr("narration.tradePointId"));
+        this.tradePointIdBox.setValue(tradePointIdText);
+        this.tradePointIdBox.setMaxLength(64);
+        this.addRenderableWidget(this.tradePointIdBox);
 
         this.radiusBox = new EditBox(this.font, left + 70, top + 84, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.radius"));
         this.radiusBox.setValue(radiusText);
@@ -93,13 +93,13 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         int height = parseBox(this.heightBox, sensor.getScanHeight());
         String sensorId = parseSensorId(this.sensorIdBox, sensor.getSensorId());
         String buyTypeMultipliersRaw = parseTemplateId(this.buyTypeMultipliersBox, sensor.getBuyTypeMultipliersRaw());
-        String marketId = parseMarketId(this.marketIdBox, sensor.getMarketId());
+        String tradePointId = parseTradePointId(this.tradePointIdBox, sensor.getTradePointId());
         this.sensorIdBox.setValue(sensorId);
         this.buyTypeMultipliersBox.setValue(buyTypeMultipliersRaw);
-        this.marketIdBox.setValue(marketId);
+        this.tradePointIdBox.setValue(tradePointId);
         this.radiusBox.setValue(String.valueOf(radius));
         this.heightBox.setValue(String.valueOf(height));
-        PacketDistributor.sendToServer(new UpdateShipSensorRadiusPacket(this.menu.getBlockPos(), sensorId, buyTypeMultipliersRaw, marketId, radius, height));
+        PacketDistributor.sendToServer(new UpdateShipSensorRadiusPacket(this.menu.getBlockPos(), sensorId, buyTypeMultipliersRaw, tradePointId, radius, height));
         updatePreview(radius, height);
     }
 
@@ -131,7 +131,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
 
         graphics.drawString(this.font, text("label.delivery_point_id"), 12, 24, 0xC8D6F0, false);
         graphics.drawString(this.font, text("label.buy_type_multipliers"), 12, 46, 0xC8D6F0, false);
-        graphics.drawString(this.font, text("label.market_id"), 12, 68, 0xC8D6F0, false);
+        graphics.drawString(this.font, text("label.tradePointId"), 12, 68, 0xC8D6F0, false);
         graphics.drawString(this.font, text("label.radius"), 12, 88, 0xC8D6F0, false);
         graphics.drawString(this.font, text("label.height"), 146, 88, 0xC8D6F0, false);
         graphics.drawString(this.font, text("label.preview"), 156, 188, 0xC8D6F0, false);
@@ -259,7 +259,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         return value;
     }
 
-    private String parseMarketId(EditBox box, String fallback) {
+    private String parseTradePointId(EditBox box, String fallback) {
         if (box == null) {
             return fallback == null ? "" : fallback;
         }

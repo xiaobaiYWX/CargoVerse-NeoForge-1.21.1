@@ -3,7 +3,7 @@ package cn.or15.vstrade.shop;
 import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
-import cn.or15.vstrade.trade.MarketEconomyHelper;
+import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -98,7 +98,7 @@ public final class ShopCheckoutHelper {
         }
         terminal.setPendingOutput(output);
         for (Map.Entry<String, Integer> entry : tradeValueByCargoType.entrySet()) {
-            MarketEconomyHelper.recordShopSale(player.serverLevel(), terminal.effectiveMarketId(), entry.getKey(), entry.getValue(), unitsByCargoType.getOrDefault(entry.getKey(), 0));
+            TradePointEconomyHelper.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), entry.getValue(), unitsByCargoType.getOrDefault(entry.getKey(), 0));
         }
         return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));
     }
