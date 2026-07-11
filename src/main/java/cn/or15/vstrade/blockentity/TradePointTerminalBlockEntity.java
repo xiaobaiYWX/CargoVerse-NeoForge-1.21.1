@@ -25,7 +25,7 @@ import java.util.UUID;
 public class TradePointTerminalBlockEntity extends BlockEntity implements MenuProvider {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String instanceId = "";
-    private String tradePointId = "cargoverse:default";
+    private String tradePointId = "";
     private String tradePointDefinitionId = "cargoverse:default";
 
     public TradePointTerminalBlockEntity(BlockPos pos, BlockState state) {
@@ -33,7 +33,8 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
     }
 
     public void open(ServerPlayer player) {
-        ensureInstanceId();
+        ensureIds();
+        registerDefinition();
         boolean adminMode = CaroverseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
         int resolvedProsperityLevel = 0;
         double resolvedActivity = 0.0D;
@@ -55,15 +56,13 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         ));
     }
 
-    public void setConfig(String tradePointId, String tradePointDefinitionId) {
-        this.tradePointId = normalize(tradePointId, 64);
+    public void setConfig(String tradePointDefinitionId) {
+        ensureIds();
         this.tradePointDefinitionId = normalize(tradePointDefinitionId, 256);
-        if (this.tradePointId.isBlank()) {
-            this.tradePointId = this.tradePointDefinitionId.isBlank() ? "cargoverse:default" : this.tradePointDefinitionId;
-        }
         if (this.tradePointDefinitionId.isBlank()) {
-            this.tradePointDefinitionId = this.tradePointId;
+            this.tradePointDefinitionId = "cargoverse:default";
         }
+        registerDefinition();
         markUpdated();
     }
 
@@ -79,9 +78,17 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        ensureIds();
+        registerDefinition();
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        ensureInstanceId();
+        ensureIds();
+        registerDefinition();
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("InstanceId", this.instanceId);
         tag.putString("TradePointId", this.tradePointId);
@@ -92,15 +99,15 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.instanceId = normalize(tag.getString("InstanceId"), 64);
-        this.tradePointId = normalize(tag.getString("TradePointId"), 64);
+        this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
         this.tradePointDefinitionId = normalize(tag.getString("TradePointDefinitionId"), 256);
         if (this.tradePointId.isBlank()) {
-            this.tradePointId = "cargoverse:default";
+            this.tradePointId = generatedTradePointId(this.instanceId);
         }
         if (this.tradePointDefinitionId.isBlank()) {
-            this.tradePointDefinitionId = this.tradePointId;
+            this.tradePointDefinitionId = "cargoverse:default";
         }
-        ensureInstanceId();
+        ensureIds();
     }
 
     @Override
@@ -123,11 +130,35 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private void ensureInstanceId() {
+    private void ensureIds() {
         if (this.instanceId == null || this.instanceId.isBlank()) {
             this.instanceId = UUID.randomUUID().toString();
             setChanged();
         }
+        if (this.tradePointId == null || this.tradePointId.isBlank()) {
+            this.tradePointId = generatedTradePointId(this.instanceId);
+            setChanged();
+        }
+    }
+
+    private void registerDefinition() {
+        if (this.level instanceof ServerLevel serverLevel) {
+            TradePointEconomyHelper.registerDefinition(serverLevel, effectiveTradePointId(), this.tradePointDefinitionId);
+        }
+    }
+
+    private static String generatedTradePointId(String instanceId) {
+        String safeInstanceId = normalize(instanceId, 36).toLowerCase(java.util.Locale.ROOT);
+        return safeInstanceId.isBlank() ? UUID.randomUUID().toString() : safeInstanceId;
+    }
+
+    private static String normalizeTradePointId(String value) {
+        String normalized = normalize(value, 64);
+        String oldGeneratedPrefix = "cargoverse:trade_point/";
+        if (normalized.startsWith(oldGeneratedPrefix)) {
+            return normalize(normalized.substring(oldGeneratedPrefix.length()), 64);
+        }
+        return normalized;
     }
 
     private static String normalize(String value, int maxLength) {

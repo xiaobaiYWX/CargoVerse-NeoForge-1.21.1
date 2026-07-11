@@ -38,6 +38,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String shopDefinitionId = "";
     private String tradePointId = "";
+    private String cachedTradePointDefinitionId = "";
     private String stockedDefinitionId = "";
     private String stockedTradePointId = "";
     private int stockedListRefreshTime = 0;
@@ -57,6 +58,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     public void open(ServerPlayer player) {
         ShopDefinition definition = ShopDefinitionReloadListener.INSTANCE.get(this.shopDefinitionId);
+        syncTradePointDefinitionCache(player.serverLevel());
         ensureVisibleCommodities(definition);
         boolean adminMode = CaroverseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
         int licenseExperience = CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID());
@@ -114,7 +116,8 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     public void setConfig(String shopDefinitionId, String tradePointId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
-        this.tradePointId = normalize(tradePointId, 64);
+        this.tradePointId = normalizeTradePointId(tradePointId);
+        syncTradePointDefinitionCache();
         clearVisibleCommodities();
         markUpdated();
     }
@@ -185,6 +188,8 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("ShopDefinitionId", this.shopDefinitionId);
         tag.putString("TradePointId", this.tradePointId);
+        syncTradePointDefinitionCache();
+        tag.putString("CachedTradePointDefinitionId", this.cachedTradePointDefinitionId);
         tag.putString("StockedDefinitionId", this.stockedDefinitionId);
         tag.putString("StockedTradePointId", this.stockedTradePointId);
         tag.putInt("StockedListRefreshTime", this.stockedListRefreshTime);
@@ -209,9 +214,10 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.shopDefinitionId = normalize(tag.getString("ShopDefinitionId"), 256);
-        this.tradePointId = normalize(tag.getString("TradePointId"), 64);
+        this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
+        this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
         this.stockedDefinitionId = normalize(tag.getString("StockedDefinitionId"), 256);
-        this.stockedTradePointId = normalize(tag.getString("StockedTradePointId"), 64);
+        this.stockedTradePointId = normalizeTradePointId(tag.getString("StockedTradePointId"));
         this.stockedListRefreshTime = tag.getInt("StockedListRefreshTime");
         this.stockedRestockTime = tag.getInt("StockedRestockTime");
         this.stockedListCount = tag.getInt("StockedListCount");
@@ -271,6 +277,15 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         String trimmed = value.trim();
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
+    }
+
+    private static String normalizeTradePointId(String value) {
+        String normalized = normalize(value, 64);
+        String oldGeneratedPrefix = "cargoverse:trade_point/";
+        if (normalized.startsWith(oldGeneratedPrefix)) {
+            return normalize(normalized.substring(oldGeneratedPrefix.length()), 64);
+        }
+        return normalized;
     }
 
     private void ensureVisibleCommodities(ShopDefinition definition) {
@@ -435,6 +450,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return commodity.price();
         }
+        syncTradePointDefinitionCache(serverLevel);
         return Math.max(0, (int) Math.round(commodity.price() * TradePointEconomyHelper.shopPriceModifier(serverLevel, effectiveTradePointId(), commodity.cargoType())));
     }
 
@@ -443,6 +459,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (baseStock <= 0 || !(this.level instanceof ServerLevel serverLevel)) {
             return baseStock;
         }
+        syncTradePointDefinitionCache(serverLevel);
         return Math.max(1, (int) Math.round(baseStock * TradePointEconomyHelper.shopStockModifier(serverLevel, effectiveTradePointId(), commodity.cargoType())));
     }
 
@@ -454,6 +471,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return Math.max(1, definition.restockTime());
         }
+        syncTradePointDefinitionCache(serverLevel);
         return Math.max(1, (int) Math.round(definition.restockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
     }
 
@@ -461,6 +479,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0;
         }
+        syncTradePointDefinitionCache(serverLevel);
         return TradePointEconomyHelper.displayCountBonus(serverLevel, effectiveTradePointId(), cargoTypes);
     }
 
@@ -476,7 +495,22 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0.0D;
         }
+        syncTradePointDefinitionCache(serverLevel);
         return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
+    }
+
+    private void syncTradePointDefinitionCache() {
+        if (this.level instanceof ServerLevel serverLevel) {
+            syncTradePointDefinitionCache(serverLevel);
+        }
+    }
+
+    private void syncTradePointDefinitionCache(ServerLevel serverLevel) {
+        String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
+        if (!resolved.equals(this.cachedTradePointDefinitionId)) {
+            this.cachedTradePointDefinitionId = resolved;
+            setChanged();
+        }
     }
 
     private void syncOutputState() {

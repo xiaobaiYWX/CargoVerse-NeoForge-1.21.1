@@ -36,6 +36,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
 
     private String tradePointId = "";
+    private String cachedTradePointDefinitionId = "";
     private String terminalDefinitionId = "";
     private int spawnOffsetX = 0;
     private int spawnOffsetY = 1;
@@ -60,11 +61,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                                   int spawnOffsetY,
                                   int spawnOffsetZ) {
         String normalizedDefinitionId = normalize(terminalDefinitionId, 256);
-        String normalizedTradePointId = normalize(tradePointId, 64);
+        String normalizedTradePointId = normalizeTradePointId(tradePointId);
         boolean bindingChanged = !normalizedDefinitionId.equals(this.terminalDefinitionId)
             || !normalizedTradePointId.equals(this.tradePointId);
         this.terminalDefinitionId = normalizedDefinitionId;
         this.tradePointId = normalizedTradePointId;
+        syncTradePointDefinitionCache();
         this.spawnOffsetX = clampOffset(spawnOffsetX);
         this.spawnOffsetY = clampOffset(spawnOffsetY);
         this.spawnOffsetZ = clampOffset(spawnOffsetZ);
@@ -218,6 +220,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("TradePointId", this.tradePointId);
+        syncTradePointDefinitionCache();
+        tag.putString("CachedTradePointDefinitionId", this.cachedTradePointDefinitionId);
         tag.putString("TerminalDefinitionId", this.terminalDefinitionId);
         tag.putInt("SpawnOffsetX", this.spawnOffsetX);
         tag.putInt("SpawnOffsetY", this.spawnOffsetY);
@@ -244,7 +248,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.tradePointId = tag.getString("TradePointId");
+        this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
+        this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
         this.terminalDefinitionId = normalize(tag.getString("TerminalDefinitionId"), 256);
         this.spawnOffsetX = tag.contains("SpawnOffsetX") ? clampOffset(tag.getInt("SpawnOffsetX")) : 0;
         this.spawnOffsetY = tag.contains("SpawnOffsetY") ? clampOffset(tag.getInt("SpawnOffsetY")) : 1;
@@ -299,6 +304,15 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
     }
 
+    private static String normalizeTradePointId(String value) {
+        String normalized = normalize(value, 64);
+        String oldGeneratedPrefix = "cargoverse:trade_point/";
+        if (normalized.startsWith(oldGeneratedPrefix)) {
+            return normalize(normalized.substring(oldGeneratedPrefix.length()), 64);
+        }
+        return normalized;
+    }
+
     private static int clampOffset(int value) {
         return Math.max(-64, Math.min(64, value));
     }
@@ -311,6 +325,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0.0D;
         }
+        syncTradePointDefinitionCache(serverLevel);
         String effectiveTradePointId = this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
         return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId);
     }
@@ -410,6 +425,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         if (safeStock <= 0 || !(this.level instanceof ServerLevel serverLevel)) {
             return safeStock;
         }
+        syncTradePointDefinitionCache(serverLevel);
         return Math.max(1, (int) Math.round(safeStock * TradePointEconomyHelper.cargoStockModifier(serverLevel, effectiveTradePointId(), cargoDefinitionId)));
     }
 
@@ -417,6 +433,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return Math.max(1, definition.restockTime());
         }
+        syncTradePointDefinitionCache(serverLevel);
         return Math.max(1L, Math.round(definition.restockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
     }
 
@@ -424,6 +441,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel) || definition == null) {
             return 0;
         }
+        syncTradePointDefinitionCache(serverLevel);
         double prosperity = currentProsperity();
         List<String> cargoTypes = definition.cargo().stream()
             .filter(entry -> prosperity >= entry.requiredProsperity())
@@ -437,6 +455,20 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     private String effectiveTradePointId() {
         return this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
+    }
+
+    private void syncTradePointDefinitionCache() {
+        if (this.level instanceof ServerLevel serverLevel) {
+            syncTradePointDefinitionCache(serverLevel);
+        }
+    }
+
+    private void syncTradePointDefinitionCache(ServerLevel serverLevel) {
+        String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
+        if (!resolved.equals(this.cachedTradePointDefinitionId)) {
+            this.cachedTradePointDefinitionId = resolved;
+            setChanged();
+        }
     }
 
     private void clearSaleRound() {

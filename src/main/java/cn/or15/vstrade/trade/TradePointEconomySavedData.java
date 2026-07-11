@@ -16,6 +16,7 @@ public class TradePointEconomySavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_economy";
 
     private final Map<String, TradePointState> tradePoints = new LinkedHashMap<>();
+    private final Map<String, String> definitionIdsByTradePoint = new LinkedHashMap<>();
 
     public static TradePointEconomySavedData get(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -32,6 +33,16 @@ public class TradePointEconomySavedData extends SavedData {
             if (element instanceof CompoundTag row) {
                 TradePointState state = TradePointState.fromTag(row);
                 data.tradePoints.put(safe(state.tradePointId()), state);
+            }
+        }
+        ListTag definitionList = tag.getList("TradePointDefinitions", Tag.TAG_COMPOUND);
+        for (Tag element : definitionList) {
+            if (element instanceof CompoundTag row) {
+                String tradePointId = safe(row.getString("TradePointId"));
+                String definitionId = safe(row.getString("DefinitionId"));
+                if (!tradePointId.isBlank() && !definitionId.isBlank()) {
+                    data.definitionIdsByTradePoint.put(tradePointId, definitionId);
+                }
             }
         }
         return data;
@@ -56,6 +67,22 @@ public class TradePointEconomySavedData extends SavedData {
         setDirty();
     }
 
+    public String definitionIdFor(String tradePointId) {
+        return this.definitionIdsByTradePoint.getOrDefault(safe(tradePointId), "");
+    }
+
+    public void setDefinitionId(String tradePointId, String definitionId) {
+        String safeTradePointId = safe(tradePointId);
+        String safeDefinitionId = safe(definitionId);
+        if (safeTradePointId.isBlank() || safeDefinitionId.isBlank()) {
+            return;
+        }
+        String previous = this.definitionIdsByTradePoint.put(safeTradePointId, safeDefinitionId);
+        if (!safeDefinitionId.equals(previous)) {
+            setDirty();
+        }
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
@@ -63,6 +90,14 @@ public class TradePointEconomySavedData extends SavedData {
             list.add(state.toTag());
         }
         tag.put("TradePoints", list);
+        ListTag definitionList = new ListTag();
+        for (Map.Entry<String, String> entry : this.definitionIdsByTradePoint.entrySet()) {
+            CompoundTag row = new CompoundTag();
+            row.putString("TradePointId", safe(entry.getKey()));
+            row.putString("DefinitionId", safe(entry.getValue()));
+            definitionList.add(row);
+        }
+        tag.put("TradePointDefinitions", definitionList);
         return tag;
     }
 

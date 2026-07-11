@@ -21,7 +21,6 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     private static final int INPUT_W = 150;
     private static final int INPUT_H = 18;
 
-    private EditBox tradePointIdBox;
     private EditBox definitionIdBox;
     private Component feedback = Component.empty();
 
@@ -39,11 +38,6 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         if (!this.menu.isAdminMode()) {
             return;
         }
-        this.tradePointIdBox = new EditBox(this.font, this.leftPos + INPUT_X, this.topPos + 78, INPUT_W, INPUT_H, Component.translatable("screen.cargoverse.trade_point.tradePointId"));
-        this.tradePointIdBox.setMaxLength(64);
-        this.tradePointIdBox.setValue(this.menu.getTradePointId());
-        this.addRenderableWidget(this.tradePointIdBox);
-
         this.definitionIdBox = new EditBox(this.font, this.leftPos + INPUT_X, this.topPos + 104, INPUT_W, INPUT_H, Component.translatable("screen.cargoverse.trade_point.definition_id"));
         this.definitionIdBox.setMaxLength(256);
         this.definitionIdBox.setValue(this.menu.getTradePointDefinitionId());
@@ -62,16 +56,14 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(this.font, this.title, TEXT_X, 14, 0xFFEBD8B5, false);
-        drawLabel(graphics, "screen.cargoverse.trade_point.instance_id", shortId(this.menu.getInstanceId()), 34, 0xFFD8D8D8);
+        drawLabel(graphics, "screen.cargoverse.trade_point.tradePointId", this.menu.getTradePointId(), 34, 0xFFD8D8D8);
         drawLabel(graphics, "screen.cargoverse.trade_point.prosperity", String.valueOf(this.menu.getProsperityLevel()), 52, 0xFFE6D65A);
         drawLabel(graphics, "screen.cargoverse.trade_point.activity", String.format(Locale.ROOT, "%.2f", this.menu.getActivity()), 66, 0xFF87D37C);
 
         if (this.menu.isAdminMode()) {
-            graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.tradePointId"), TEXT_X, 83, 0xFFEBD8B5, false);
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.definition_id"), TEXT_X, 109, 0xFFEBD8B5, false);
             graphics.drawString(this.font, this.feedback, INPUT_X, 158, 0xFF87D37C, false);
         } else {
-            drawLabel(graphics, "screen.cargoverse.trade_point.tradePointId", this.menu.getTradePointId(), 86, 0xFFD8D8D8);
             drawLabel(graphics, "screen.cargoverse.trade_point.definition_id", this.menu.getTradePointDefinitionId(), 104, 0xFFD8D8D8);
             graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.read_only").withStyle(ChatFormatting.GRAY), TEXT_X, 136, 0xFFA0A0A0, false);
         }
@@ -94,12 +86,11 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     }
 
     private void save() {
-        if (this.tradePointIdBox == null || this.definitionIdBox == null) {
+        if (this.definitionIdBox == null) {
             return;
         }
         PacketDistributor.sendToServer(new UpdateTradePointTerminalConfigPacket(
             this.menu.getBlockPos(),
-            this.tradePointIdBox.getValue(),
             this.definitionIdBox.getValue()
         ));
         this.feedback = Component.translatable("screen.cargoverse.trade_point.saved");
@@ -110,10 +101,4 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         graphics.drawString(this.font, text, TEXT_X, y, color, false);
     }
 
-    private static String shortId(String value) {
-        if (value == null || value.length() <= 8) {
-            return value == null ? "" : value;
-        }
-        return value.substring(0, 8);
-    }
 }

@@ -16,56 +16,56 @@ public final class TradePointEconomyHelper {
 
     public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, tradePointId, cargoDefinitionId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         return clamp(stats.buyModifier(), definition) * definition.sensitivityFor(stats.cargoType()).sellPriceModifier();
     }
 
     public static double yesterdayBuyModifier(ServerLevel level, String tradePointId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, tradePointId, cargoDefinitionId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         return clamp(stats.previousBuyModifier(), definition) * definition.sensitivityFor(stats.cargoType()).sellPriceModifier();
     }
 
     public static double currentSellModifier(ServerLevel level, String tradePointId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, tradePointId, cargoDefinitionId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         return clamp(stats.sellModifier(), definition) * definition.sensitivityFor(stats.cargoType()).buyPriceModifier();
     }
 
     public static double yesterdaySellModifier(ServerLevel level, String tradePointId, String cargoDefinitionId) {
         TradePointEconomySavedData.CargoDefinitionStats stats = recoveredStats(level, tradePointId, cargoDefinitionId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         return clamp(stats.previousSellModifier(), definition) * definition.sensitivityFor(stats.cargoType()).buyPriceModifier();
     }
 
     public static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoType) {
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         TradePointDefinition.CargoTypeSensitivity sensitivity = definition.sensitivityFor(cargoType);
         return sensitivity.sellPriceModifier();
     }
 
     public static double shopStockModifier(ServerLevel level, String tradePointId, String cargoType) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         return stockModifier(state, definition, cargoType);
     }
 
     public static double shopRefreshModifier(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         return restockTimeModifier(state, definition);
     }
 
     public static int displayCountBonus(ServerLevel level, String tradePointId, Collection<String> cargoTypes) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         double supply = maxSupply(state, cargoTypes);
         return (int) Math.floor(supply * definition.extraDisplayCount());
     }
 
     public static double cargoStockModifier(ServerLevel level, String tradePointId, String cargoDefinitionId) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         return stockModifier(state, definition, cargoType(cargoDefinitionId));
     }
 
@@ -75,6 +75,30 @@ public final class TradePointEconomyHelper {
 
     public static double currentActivity(ServerLevel level, String tradePointId) {
         return recoveredState(level, tradePointId).activity();
+    }
+
+    public static void registerDefinition(ServerLevel level, String tradePointId, String tradePointDefinitionId) {
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data != null) {
+            data.setDefinitionId(effectiveTradePointId(tradePointId), tradePointDefinitionId);
+        }
+    }
+
+    public static String ensureDefinitionRegistered(ServerLevel level, String tradePointId, String cachedTradePointDefinitionId) {
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null) {
+            return safe(cachedTradePointDefinitionId);
+        }
+        String effectiveTradePointId = effectiveTradePointId(tradePointId);
+        String registeredDefinitionId = data.definitionIdFor(effectiveTradePointId);
+        if (!registeredDefinitionId.isBlank()) {
+            return registeredDefinitionId;
+        }
+        String cachedDefinitionId = safe(cachedTradePointDefinitionId);
+        if (!cachedDefinitionId.isBlank()) {
+            data.setDefinitionId(effectiveTradePointId, cachedDefinitionId);
+        }
+        return cachedDefinitionId;
     }
 
     public static void recordPurchase(ServerLevel level, String tradePointId, String cargoDefinitionId) {
@@ -98,7 +122,7 @@ public final class TradePointEconomyHelper {
         if (data == null) {
             return;
         }
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         long gameTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
             data.getOrCreate(effectiveTradePointId(tradePointId), gameTime, definition),
@@ -148,7 +172,7 @@ public final class TradePointEconomyHelper {
         if (data == null) {
             return;
         }
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         long gameTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
             data.getOrCreate(effectiveTradePointId(tradePointId), gameTime, definition),
@@ -234,9 +258,9 @@ public final class TradePointEconomyHelper {
     private static TradePointEconomySavedData.TradePointState recoveredState(ServerLevel level, String tradePointId, String fallback) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) {
-            return TradePointEconomySavedData.TradePointState.initial(effectiveTradePointId(tradePointId), 0L, tradePointDefinition(tradePointId));
+            return TradePointEconomySavedData.TradePointState.initial(effectiveTradePointId(tradePointId), 0L, tradePointDefinition(level, tradePointId));
         }
-        TradePointDefinition definition = tradePointDefinition(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         long gameTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
             data.getOrCreate(effectiveTradePointId(tradePointId), gameTime, definition),
@@ -439,8 +463,13 @@ public final class TradePointEconomyHelper {
         return Math.max(0.0D, Math.min(1.0D, value));
     }
 
-    private static TradePointDefinition tradePointDefinition(String tradePointId) {
-        return TradePointDefinitionReloadListener.INSTANCE.get(tradePointId);
+    private static TradePointDefinition tradePointDefinition(ServerLevel level, String tradePointId) {
+        String definitionId = "";
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data != null) {
+            definitionId = data.definitionIdFor(effectiveTradePointId(tradePointId));
+        }
+        return TradePointDefinitionReloadListener.INSTANCE.get(definitionId.isBlank() ? tradePointId : definitionId);
     }
 
     private static String cargoType(String cargoDefinitionId) {

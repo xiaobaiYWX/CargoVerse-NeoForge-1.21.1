@@ -76,10 +76,6 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         return this.terminalDefinitionId;
     }
 
-    public String pointKey() {
-        return this.worldPosition.getX() + "," + this.worldPosition.getY() + "," + this.worldPosition.getZ();
-    }
-
     public void setTradeConfig(ServerLevel level,
                                String terminalDefinitionId,
                                String tradePointId,
@@ -91,6 +87,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
                                int widthZ) {
         this.terminalDefinitionId = normalize(terminalDefinitionId, 256);
         setTradePointId(tradePointId);
+        syncTradePointDefinitionCache(level);
         setScanOffsetX(scanOffsetX);
         setScanOffsetY(scanOffsetY);
         setScanOffsetZ(scanOffsetZ);
@@ -124,8 +121,8 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0.0D;
         }
-        String effectiveTradePointId = getTradePointId().isBlank() ? pointKey() : getTradePointId();
-        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId);
+        syncTradePointDefinitionCache(serverLevel);
+        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
     }
 
     private static String normalize(String value, int maxLength) {

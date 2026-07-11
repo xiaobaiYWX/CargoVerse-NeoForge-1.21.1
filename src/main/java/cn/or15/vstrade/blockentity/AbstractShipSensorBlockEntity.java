@@ -5,6 +5,7 @@ import cn.or15.vstrade.cargo.CargoSpatialIndex;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
+import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -42,6 +43,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected String sensorId = "";
     protected String buyTypeMultipliersRaw = "";
     protected String tradePointId = "";
+    protected String cachedTradePointDefinitionId = "";
     protected long lastScanGameTime = -1L;
     protected long primaryShipId = -1L;
     protected int shipCount = 0;
@@ -158,18 +160,14 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     public void setTradePointId(String newTradePointId) {
-        if (newTradePointId == null) {
-            this.tradePointId = "";
-            return;
-        }
-        String normalized = newTradePointId.trim();
-        this.tradePointId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
+        this.tradePointId = normalizeTradePointId(newTradePointId);
     }
 
     public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newBuyTypeMultipliersRaw, String newTradePointId, int newRadius, int newHeight) {
         setSensorId(newSensorId);
         setBuyTypeMultipliersRaw(newBuyTypeMultipliersRaw);
         setTradePointId(newTradePointId);
+        syncTradePointDefinitionCache(level);
         setScanRadius(newRadius);
         setScanHeight(newHeight);
         scanNearbyShips(level);
@@ -186,6 +184,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         tag.putString("SensorId", this.sensorId);
         tag.putString("BuyTypeMultipliersRaw", this.buyTypeMultipliersRaw);
         tag.putString("TradePointId", this.tradePointId);
+        syncTradePointDefinitionCache();
+        tag.putString("CachedTradePointDefinitionId", this.cachedTradePointDefinitionId);
         tag.putInt("ScanWidthX", this.scanWidthX);
         tag.putInt("ScanWidthY", this.scanWidthY);
         tag.putInt("ScanWidthZ", this.scanWidthZ);
@@ -209,7 +209,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         super.loadAdditional(tag, registries);
         this.sensorId = tag.getString("SensorId");
         this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("BuyTypeMultipliersRaw"), 512);
-        this.tradePointId = tag.getString("TradePointId");
+        this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
+        this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
         this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : defaultScanWidth());
         this.scanWidthY = clampScanWidth(tag.contains("ScanWidthY", Tag.TAG_INT) ? tag.getInt("ScanWidthY") : defaultScanWidth());
         this.scanWidthZ = clampScanWidth(tag.contains("ScanWidthZ", Tag.TAG_INT) ? tag.getInt("ScanWidthZ") : defaultScanHeight());
@@ -379,6 +380,54 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
 
     private static int clampScanWidth(int value) {
         return Math.max(MIN_SCAN_WIDTH, Math.min(MAX_SCAN_WIDTH, value));
+    }
+
+    protected String effectiveTradePointId() {
+        return this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
+    }
+
+    public String pointKey() {
+        return this.worldPosition.getX() + "," + this.worldPosition.getY() + "," + this.worldPosition.getZ();
+    }
+
+    protected void syncTradePointDefinitionCache() {
+        if (this.level instanceof ServerLevel serverLevel) {
+            syncTradePointDefinitionCache(serverLevel);
+        }
+    }
+
+    protected void syncTradePointDefinitionCache(ServerLevel serverLevel) {
+        String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
+        if (!resolved.equals(this.cachedTradePointDefinitionId)) {
+            this.cachedTradePointDefinitionId = resolved;
+            setChanged();
+        }
+    }
+
+    private static String normalizeTradePointId(String value) {
+        if (value == null) {
+            return "";
+        }
+        String normalized = value.trim();
+        if (normalized.length() > 64) {
+            normalized = normalized.substring(0, 64);
+        }
+        String oldGeneratedPrefix = "cargoverse:trade_point/";
+        if (normalized.startsWith(oldGeneratedPrefix)) {
+            normalized = normalized.substring(oldGeneratedPrefix.length()).trim();
+            if (normalized.length() > 64) {
+                normalized = normalized.substring(0, 64);
+            }
+        }
+        return normalized;
+    }
+
+    private static String normalize(String value, int maxLength) {
+        if (value == null) {
+            return "";
+        }
+        String trimmed = value.trim();
+        return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
     }
 
     private static boolean isInside(ScannedShip scanned, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {

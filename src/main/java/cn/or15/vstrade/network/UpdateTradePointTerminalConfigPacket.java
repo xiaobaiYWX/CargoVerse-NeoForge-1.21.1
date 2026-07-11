@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record UpdateTradePointTerminalConfigPacket(BlockPos pos, String tradePointId, String tradePointDefinitionId) implements CustomPacketPayload {
+public record UpdateTradePointTerminalConfigPacket(BlockPos pos, String tradePointDefinitionId) implements CustomPacketPayload {
     public static final Type<UpdateTradePointTerminalConfigPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "update_trade_point_terminal_config"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateTradePointTerminalConfigPacket> STREAM_CODEC =
@@ -26,12 +26,11 @@ public record UpdateTradePointTerminalConfigPacket(BlockPos pos, String tradePoi
 
     public static void encode(UpdateTradePointTerminalConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.tradePointId() == null ? "" : packet.tradePointId(), 64);
         buf.writeUtf(packet.tradePointDefinitionId() == null ? "" : packet.tradePointDefinitionId(), 256);
     }
 
     public static UpdateTradePointTerminalConfigPacket decode(FriendlyByteBuf buf) {
-        return new UpdateTradePointTerminalConfigPacket(buf.readBlockPos(), buf.readUtf(64), buf.readUtf(256));
+        return new UpdateTradePointTerminalConfigPacket(buf.readBlockPos(), buf.readUtf(256));
     }
 
     public static void handle(UpdateTradePointTerminalConfigPacket packet, IPayloadContext context) {
@@ -44,7 +43,7 @@ public record UpdateTradePointTerminalConfigPacket(BlockPos pos, String tradePoi
                 return;
             }
             if (level.getBlockEntity(packet.pos()) instanceof TradePointTerminalBlockEntity terminal) {
-                terminal.setConfig(packet.tradePointId(), packet.tradePointDefinitionId());
+                terminal.setConfig(packet.tradePointDefinitionId());
             }
         });
     }
