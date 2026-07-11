@@ -185,6 +185,7 @@
   },
   "active": "fb1a03e49f1cde44",
   "lastOpenFiles": [
+    "build/resources/main/cargoverse.mixins.json",
     "build/classes/java/main/cn/or15/vstrade/trade/TradeBuybackHelper$CandidateMatch.class",
     "build/classes/java/main/cn/or15/vstrade/trade/TradeBuybackHelper$BuybackResult.class",
     "build/classes/java/main/cn/or15/vstrade/trade/ShippingTerminalCargoDeleteHelper.class",
@@ -195,7 +196,6 @@
     "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$ScrollSlider.class",
     "build/classes/java/main/cn/or15/vstrade/client/screen/CargoSpawnerScreen$Rect.class",
     "build/classes/java/main/cn/or15/vstrade/blockentity/TradePointTerminalBlockEntity.class",
-    "build/classes/java/main/cn/or15/vstrade/blockentity/ShippingTerminalBlockEntity.class",
     "build/resources/main/assets/cargoverse/textures/gui/panel/panel_top.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_xl.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_x.png",

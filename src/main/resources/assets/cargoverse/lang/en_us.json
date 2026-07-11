@@ -204,6 +204,7 @@
   "screen.cargoverse.trade_point.activity": "Activity",
   "screen.cargoverse.trade_point.save": "Save",
   "screen.cargoverse.trade_point.saved": "Saved",
+  "screen.cargoverse.trade_point.copied": "tradePointId copied",
   "screen.cargoverse.trade_point.read_only": "Enable admin mode to edit",
   "block.cargoverse.shop_terminal": "Shop Terminal",
   "item.cargoverse.shop_terminal": "Shop Terminal",
