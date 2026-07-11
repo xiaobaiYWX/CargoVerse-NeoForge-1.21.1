@@ -39,6 +39,9 @@ public final class TradeBuybackHelper {
         if (player == null || sensor == null || !(player.level() instanceof ServerLevel level)) {
             return List.of();
         }
+        if (safe(sensor.getTradePointId()).isBlank()) {
+            return List.of();
+        }
 
         ConfiguredCargoFilters configured = ConfiguredCargoFilters.parse(sensor.getCargoDefinitionIdsRaw());
         UUID ownerId = player.getUUID();
@@ -70,6 +73,9 @@ public final class TradeBuybackHelper {
     public static BuybackResult tryBuyback(ServerPlayer player, ShipIdentifierBlockEntity sensor, long selectedShipId) {
         if (player == null || sensor == null || selectedShipId <= 0L || !(player.level() instanceof ServerLevel level)) {
             return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
+        }
+        if (safe(sensor.getTradePointId()).isBlank()) {
+            return BuybackResult.failure(Component.translatable("message.cargoverse.trade_point.unbound"));
         }
 
         UUID ownerId = player.getUUID();
@@ -329,7 +335,7 @@ public final class TradeBuybackHelper {
             return "";
         }
         String tradePointId = safe(sensor.getTradePointId());
-        return tradePointId.isBlank() ? sensor.pointKey() : tradePointId;
+        return tradePointId;
     }
 
     private static String payoutItemName(String itemId) {

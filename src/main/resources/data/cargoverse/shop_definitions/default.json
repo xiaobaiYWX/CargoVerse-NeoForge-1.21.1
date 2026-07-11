@@ -1,7 +1,4 @@
 {
-  "list_refresh_time": 24000,
-  "restock_time": 24000,
-  "list_count": 5,
   "commodity": [
     {
       "item": "cargoverse:cargo_docking_connector",

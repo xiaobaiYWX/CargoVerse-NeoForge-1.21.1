@@ -60,6 +60,9 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     public String getCargoDefinitionIdsRaw() {
+        if (getTradePointId().isBlank()) {
+            return "";
+        }
         CargoBuybackDefinition definition = terminalDefinition();
         if (definition != null) {
             double prosperity = currentProsperity();

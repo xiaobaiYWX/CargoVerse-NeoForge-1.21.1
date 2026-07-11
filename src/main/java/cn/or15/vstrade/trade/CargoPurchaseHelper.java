@@ -31,6 +31,9 @@ public final class CargoPurchaseHelper {
         if (player == null || spawner == null || !(player.level() instanceof ServerLevel level)) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.spawner_missing"));
         }
+        if (safe(spawner.getTradePointId()).isBlank()) {
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.trade_point.unbound"));
+        }
 
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(safeCargoDefinitionId);
@@ -252,7 +255,7 @@ public final class CargoPurchaseHelper {
 
     private static String effectiveTradePointId(CargoSpawnerBlockEntity spawner) {
         String tradePointId = safe(spawner.getTradePointId());
-        return tradePointId.isBlank() ? spawner.pointKey() : tradePointId;
+        return tradePointId;
     }
 
     private static String safe(String value) {

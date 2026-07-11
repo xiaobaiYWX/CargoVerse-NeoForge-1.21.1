@@ -383,7 +383,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     protected String effectiveTradePointId() {
-        return this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
+        return this.tradePointId;
     }
 
     public String pointKey() {
@@ -397,6 +397,9 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     protected void syncTradePointDefinitionCache(ServerLevel serverLevel) {
+        if (this.tradePointId.isBlank()) {
+            return;
+        }
         String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
         if (!resolved.equals(this.cachedTradePointDefinitionId)) {
             this.cachedTradePointDefinitionId = resolved;

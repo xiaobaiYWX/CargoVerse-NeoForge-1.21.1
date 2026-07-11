@@ -18,6 +18,8 @@ public record TradePointDefinition(
     int expectedDailyTrades,
     double activityStep,
     double restockMinMultiplier,
+    int initialRestockTime,
+    int initialListCount,
     double supplyGrowthMultiplier,
     double supplyDailyDecay,
     int extraDisplayCount,
@@ -37,6 +39,8 @@ public record TradePointDefinition(
     public static final int DEFAULT_EXPECTED_DAILY_TRADES = 10;
     public static final double DEFAULT_ACTIVITY_STEP = 0.15D;
     public static final double DEFAULT_RESTOCK_MIN_MULTIPLIER = 0.4D;
+    public static final int DEFAULT_INITIAL_RESTOCK_TIME = 24000;
+    public static final int DEFAULT_INITIAL_LIST_COUNT = 5;
     public static final double DEFAULT_SUPPLY_GROWTH_MULTIPLIER = 1.0D;
     public static final double DEFAULT_SUPPLY_DAILY_DECAY = 0.05D;
     public static final int DEFAULT_EXTRA_DISPLAY_COUNT = 5;
@@ -69,6 +73,8 @@ public record TradePointDefinition(
             Math.max(1, intValue(json, "expected_daily_trades", DEFAULT_EXPECTED_DAILY_TRADES)),
             clamp(doubleValue(json, "activity_step", DEFAULT_ACTIVITY_STEP), 0.0D, 1.0D),
             clamp(doubleValue(json, "restock_min_multiplier", DEFAULT_RESTOCK_MIN_MULTIPLIER), 0.0D, 1.0D),
+            Math.max(1, intValue(json, "initial_restock_time", DEFAULT_INITIAL_RESTOCK_TIME)),
+            Math.max(1, intValue(json, "initial_list_count", DEFAULT_INITIAL_LIST_COUNT)),
             Math.max(0.0D, doubleValue(json, "supply_growth_multiplier", DEFAULT_SUPPLY_GROWTH_MULTIPLIER)),
             clamp(doubleValue(json, "supply_daily_decay", DEFAULT_SUPPLY_DAILY_DECAY), 0.0D, 1.0D),
             Math.max(0, intValue(json, "extra_display_count", DEFAULT_EXTRA_DISPLAY_COUNT)),
@@ -94,6 +100,8 @@ public record TradePointDefinition(
             DEFAULT_EXPECTED_DAILY_TRADES,
             DEFAULT_ACTIVITY_STEP,
             DEFAULT_RESTOCK_MIN_MULTIPLIER,
+            DEFAULT_INITIAL_RESTOCK_TIME,
+            DEFAULT_INITIAL_LIST_COUNT,
             DEFAULT_SUPPLY_GROWTH_MULTIPLIER,
             DEFAULT_SUPPLY_DAILY_DECAY,
             DEFAULT_EXTRA_DISPLAY_COUNT,

@@ -158,6 +158,7 @@
   "message.cargoverse.cargo_spawn.spawn_area_occupied": "Cargo spawn area already contains a physics structure",
   "message.cargoverse.cargo_spawn.purchased": "Purchased cargo: %s (CargoBoxId=%s)",
   "message.cargoverse.purchase.out_of_stock": "This cargo is out of stock for the current sale round",
+  "message.cargoverse.trade_point.unbound": "This terminal is not bound to a tradePointId",
   "message.cargoverse.buyback.no_valid_cargo": "No valid cargo nearby can be sold",
   "message.cargoverse.buyback.invalid_cargo": "This cargo is invalid and cannot be sold (%s)",
   "message.cargoverse.buyback.missing_currency": "Cargo definition has no valid payout currency",

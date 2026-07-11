@@ -9,6 +9,7 @@ import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import cn.or15.vstrade.trade.CargoSaleDefinition;
 import cn.or15.vstrade.trade.CargoSaleDefinitionReloadListener;
 import cn.or15.vstrade.trade.CargoType;
+import cn.or15.vstrade.trade.TradePointDefinition;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -108,6 +109,9 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public String getCargoDefinitionIdsRaw() {
+        if (!hasBoundTradePoint()) {
+            return "";
+        }
         CargoSaleDefinition definition = terminalDefinition();
         if (definition == null) {
             return "";
@@ -121,14 +125,20 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public int getDisplayCount() {
+        if (!hasBoundTradePoint()) {
+            return 0;
+        }
         CargoSaleDefinition definition = terminalDefinition();
         if (definition != null) {
-            return definition.displayCount() + resolvedDisplayCountBonus(definition);
+            return resolvedBaseDisplayCount() + resolvedDisplayCountBonus(definition);
         }
-        return 3;
+        return 0;
     }
 
     public String getWeightsRaw() {
+        if (!hasBoundTradePoint()) {
+            return "";
+        }
         CargoSaleDefinition definition = terminalDefinition();
         if (definition != null) {
             double prosperity = currentProsperity();
@@ -325,12 +335,18 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0.0D;
         }
+        if (!hasBoundTradePoint()) {
+            return 0.0D;
+        }
         syncTradePointDefinitionCache(serverLevel);
-        String effectiveTradePointId = this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
-        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId);
+        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
     }
 
     private void ensureSaleRound() {
+        if (!hasBoundTradePoint()) {
+            clearSaleRound();
+            return;
+        }
         CargoSaleDefinition definition = terminalDefinition();
         if (definition == null) {
             clearSaleRound();
@@ -371,7 +387,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             .map(CargoSaleDefinition.CargoEntry::cargoDefinitionId)
             .distinct()
             .toList();
-        long refreshIndex = now / Math.max(1, definition.listRefreshTime());
+        long refreshIndex = now / Math.max(1L, resolvedListRefreshTime());
         List<String> displayed = CargoDefinitionSelection.pickDailyDisplayedCargoDefinitionIds(this, eligible, refreshIndex);
         this.visibleCargoDefinitionIds.clear();
         this.visibleCargoDefinitionIds.addAll(displayed);
@@ -379,7 +395,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         this.stockedDefinitionId = definition.id().toString();
         this.stockedDefinitionSignature = definitionSignature;
         this.stockedUnlockSignature = unlockSignature;
-        this.nextListRefreshGameTime = now + Math.max(1, definition.listRefreshTime());
+        this.nextListRefreshGameTime = now + resolvedListRefreshTime();
         this.nextRestockGameTime = now + resolvedRestockTime(definition);
         setChanged();
     }
@@ -404,8 +420,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private int definitionSignature(CargoSaleDefinition definition) {
-        int hash = 31 * definition.listRefreshTime() + definition.restockTime();
-        hash = 31 * hash + definition.displayCount();
+        int hash = 31 * Long.hashCode(resolvedListRefreshTime()) + resolvedBaseRestockTime();
+        hash = 31 * hash + resolvedBaseDisplayCount();
         for (CargoSaleDefinition.CargoEntry entry : definition.cargo()) {
             hash = 31 * hash + entry.hashCode();
         }
@@ -431,10 +447,10 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     private long resolvedRestockTime(CargoSaleDefinition definition) {
         if (!(this.level instanceof ServerLevel serverLevel)) {
-            return Math.max(1, definition.restockTime());
+            return resolvedBaseRestockTime();
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(1L, Math.round(definition.restockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
+        return Math.max(1L, Math.round(resolvedBaseRestockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
     }
 
     private int resolvedDisplayCountBonus(CargoSaleDefinition definition) {
@@ -454,7 +470,35 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private String effectiveTradePointId() {
-        return this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
+        return this.tradePointId;
+    }
+
+    private boolean hasBoundTradePoint() {
+        return !this.tradePointId.isBlank();
+    }
+
+    private long resolvedListRefreshTime() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+            return TradePointDefinition.DEFAULT_TICKS_PER_DAY;
+        }
+        syncTradePointDefinitionCache(serverLevel);
+        return Math.max(1L, TradePointEconomyHelper.listRefreshTime(serverLevel, effectiveTradePointId()));
+    }
+
+    private int resolvedBaseRestockTime() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+            return TradePointDefinition.DEFAULT_INITIAL_RESTOCK_TIME;
+        }
+        syncTradePointDefinitionCache(serverLevel);
+        return Math.max(1, TradePointEconomyHelper.initialRestockTime(serverLevel, effectiveTradePointId()));
+    }
+
+    private int resolvedBaseDisplayCount() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+            return 0;
+        }
+        syncTradePointDefinitionCache(serverLevel);
+        return Math.max(0, TradePointEconomyHelper.initialListCount(serverLevel, effectiveTradePointId()));
     }
 
     private void syncTradePointDefinitionCache() {
@@ -464,6 +508,9 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void syncTradePointDefinitionCache(ServerLevel serverLevel) {
+        if (!hasBoundTradePoint()) {
+            return;
+        }
         String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
         if (!resolved.equals(this.cachedTradePointDefinitionId)) {
             this.cachedTradePointDefinitionId = resolved;

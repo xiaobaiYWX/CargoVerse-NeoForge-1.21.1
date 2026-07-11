@@ -8,13 +8,10 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 
-public record CargoSaleDefinition(ResourceLocation id, int listRefreshTime, int restockTime, int displayCount, List<CargoEntry> cargo) {
+public record CargoSaleDefinition(ResourceLocation id, List<CargoEntry> cargo) {
     public static CargoSaleDefinition fromJson(ResourceLocation id, JsonObject json) {
         return new CargoSaleDefinition(
             id,
-            integer(json, "list_refresh_time", 24000, 1, Integer.MAX_VALUE),
-            integer(json, "restock_time", 24000, 1, Integer.MAX_VALUE),
-            integer(json, "display_count", 3, 1, 16),
             entries(json)
         );
     }

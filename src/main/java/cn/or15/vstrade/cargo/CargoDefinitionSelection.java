@@ -137,7 +137,10 @@ public final class CargoDefinitionSelection {
     }
 
     private static CargoPricePreview pricePreview(ServerLevel level, CargoSpawnerBlockEntity spawner, String id, CargoDefinition definition) {
-        String tradePointId = safe(spawner.getTradePointId()).isBlank() ? spawner.pointKey() : safe(spawner.getTradePointId());
+        String tradePointId = safe(spawner.getTradePointId());
+        if (tradePointId.isBlank()) {
+            return CargoPricePreview.EMPTY;
+        }
         int current = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id)));
         int yesterday = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.yesterdayBuyModifier(level, tradePointId, id)));
         int delta = yesterday <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(current, yesterday);

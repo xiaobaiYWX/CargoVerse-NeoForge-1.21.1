@@ -11,15 +11,9 @@ import java.util.List;
 
 public record ShopDefinition(
     ResourceLocation id,
-    int listRefreshTime,
-    int restockTime,
-    int listCount,
     List<Commodity> commodities
 ) {
     public static ShopDefinition fromJson(ResourceLocation id, JsonObject json) {
-        int listRefreshTime = positiveInt(json, "list_refresh_time", 24000);
-        int restockTime = positiveInt(json, "restock_time", 24000);
-        int listCount = positiveInt(json, "list_count", 5);
         List<Commodity> commodities = new ArrayList<>();
         if (json != null && json.has("commodity") && json.get("commodity").isJsonArray()) {
             JsonArray array = json.getAsJsonArray("commodity");
@@ -32,19 +26,7 @@ public record ShopDefinition(
                 }
             }
         }
-        return new ShopDefinition(id, listRefreshTime, restockTime, listCount, List.copyOf(commodities));
-    }
-
-    private static int positiveInt(JsonObject json, String key, int fallback) {
-        if (json == null || !json.has(key) || !json.get(key).isJsonPrimitive()) {
-            return fallback;
-        }
-        try {
-            int value = json.get(key).getAsInt();
-            return value > 0 ? value : fallback;
-        } catch (RuntimeException ignored) {
-            return fallback;
-        }
+        return new ShopDefinition(id, List.copyOf(commodities));
     }
 
     public record Commodity(

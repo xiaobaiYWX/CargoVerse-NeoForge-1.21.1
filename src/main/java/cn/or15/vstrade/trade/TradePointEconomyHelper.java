@@ -77,6 +77,18 @@ public final class TradePointEconomyHelper {
         return recoveredState(level, tradePointId).activity();
     }
 
+    public static long listRefreshTime(ServerLevel level, String tradePointId) {
+        return tradePointDefinition(level, tradePointId).ticksPerDay();
+    }
+
+    public static int initialRestockTime(ServerLevel level, String tradePointId) {
+        return tradePointDefinition(level, tradePointId).initialRestockTime();
+    }
+
+    public static int initialListCount(ServerLevel level, String tradePointId) {
+        return tradePointDefinition(level, tradePointId).initialListCount();
+    }
+
     public static void registerDefinition(ServerLevel level, String tradePointId, String tradePointDefinitionId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data != null) {

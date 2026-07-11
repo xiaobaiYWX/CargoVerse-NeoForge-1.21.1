@@ -8,6 +8,7 @@ import cn.or15.vstrade.shop.ShopDefinition;
 import cn.or15.vstrade.shop.ShopDefinitionReloadListener;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
+import cn.or15.vstrade.trade.TradePointDefinition;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -111,7 +112,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public String effectiveTradePointId() {
-        return this.tradePointId.isBlank() ? pointKey() : this.tradePointId;
+        return this.tradePointId;
     }
 
     public void setConfig(String shopDefinitionId, String tradePointId) {
@@ -127,6 +128,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public List<Integer> currentVisibleCommodityIndices(ShopDefinition definition) {
+        if (!hasBoundTradePoint()) {
+            return List.of();
+        }
         ensureVisibleCommodities(definition);
         return List.copyOf(this.visibleCommodityIndices);
     }
@@ -289,7 +293,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void ensureVisibleCommodities(ShopDefinition definition) {
-        if (definition == null || definition.commodities().isEmpty()) {
+        if (!hasBoundTradePoint() || definition == null || definition.commodities().isEmpty()) {
             clearVisibleCommodities();
             return;
         }
@@ -298,9 +302,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         String definitionId = definition.id().toString();
         if (definitionId.equals(this.stockedDefinitionId)
             && effectiveTradePointId().equals(this.stockedTradePointId)
-            && definition.listRefreshTime() == this.stockedListRefreshTime
-            && definition.restockTime() == this.stockedRestockTime
-            && definition.listCount() == this.stockedListCount
+            && resolvedListRefreshTime() == this.stockedListRefreshTime
+            && resolvedBaseRestockTime() == this.stockedRestockTime
+            && resolvedBaseListCount() == this.stockedListCount
             && commoditySignature(definition) == this.stockedCommoditySignature
             && prosperityUnlockSignature(definition, prosperity) == this.stockedProsperityUnlockSignature
             && !this.visibleCommodityIndices.isEmpty()
@@ -342,7 +346,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
                 candidateCargoTypes.add(definition.commodities().get(i).cargoType());
             }
         }
-        int count = Math.min(Math.max(0, definition.listCount()) + resolvedDisplayCountBonus(candidateCargoTypes), candidates.size());
+        int count = Math.min(resolvedBaseListCount() + resolvedDisplayCountBonus(candidateCargoTypes), candidates.size());
         Random random = new Random(refreshSeed(definition, now));
         while (this.visibleCommodityIndices.size() < count && !candidates.isEmpty()) {
             int selectedCandidate = pickWeightedCandidate(definition, candidates, random);
@@ -352,9 +356,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         this.stockedDefinitionId = definition.id().toString();
         this.stockedTradePointId = effectiveTradePointId();
-        this.stockedListRefreshTime = definition.listRefreshTime();
-        this.stockedRestockTime = definition.restockTime();
-        this.stockedListCount = definition.listCount();
+        this.stockedListRefreshTime = (int) Math.min(Integer.MAX_VALUE, resolvedListRefreshTime());
+        this.stockedRestockTime = resolvedBaseRestockTime();
+        this.stockedListCount = resolvedBaseListCount();
         this.stockedCommoditySignature = commoditySignature(definition);
         this.stockedProsperityUnlockSignature = prosperityUnlockSignature(definition, prosperity);
         this.nextListRefreshGameTime = now + resolvedListRefreshTime(definition);
@@ -371,7 +375,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             }
             this.visibleCommodityStock.set(i, resolvedStock(definition.commodities().get(commodityIndex)));
         }
-        this.stockedRestockTime = definition.restockTime();
+        this.stockedRestockTime = resolvedBaseRestockTime();
         this.nextRestockGameTime = now + resolvedRestockTime(definition);
         setChanged();
     }
@@ -402,7 +406,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private long refreshSeed(ShopDefinition definition, long now) {
-        long refreshIndex = now / Math.max(1, definition.listRefreshTime());
+        long refreshIndex = now / Math.max(1L, resolvedListRefreshTime());
         long seed = this.worldPosition.asLong();
         seed = seed * 31L + definition.id().hashCode();
         seed = seed * 31L + refreshIndex;
@@ -464,15 +468,15 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private int resolvedListRefreshTime(ShopDefinition definition) {
-        return Math.max(1, definition.listRefreshTime());
+        return (int) Math.min(Integer.MAX_VALUE, resolvedListRefreshTime());
     }
 
     private int resolvedRestockTime(ShopDefinition definition) {
         if (!(this.level instanceof ServerLevel serverLevel)) {
-            return Math.max(1, definition.restockTime());
+            return resolvedBaseRestockTime();
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(1, (int) Math.round(definition.restockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
+        return Math.max(1, (int) Math.round(resolvedBaseRestockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
     }
 
     private int resolvedDisplayCountBonus(List<String> cargoTypes) {
@@ -495,8 +499,39 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return 0.0D;
         }
+        if (!hasBoundTradePoint()) {
+            return 0.0D;
+        }
         syncTradePointDefinitionCache(serverLevel);
         return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
+    }
+
+    private boolean hasBoundTradePoint() {
+        return !this.tradePointId.isBlank();
+    }
+
+    private long resolvedListRefreshTime() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+            return TradePointDefinition.DEFAULT_TICKS_PER_DAY;
+        }
+        syncTradePointDefinitionCache(serverLevel);
+        return Math.max(1L, TradePointEconomyHelper.listRefreshTime(serverLevel, effectiveTradePointId()));
+    }
+
+    private int resolvedBaseRestockTime() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+            return TradePointDefinition.DEFAULT_INITIAL_RESTOCK_TIME;
+        }
+        syncTradePointDefinitionCache(serverLevel);
+        return Math.max(1, TradePointEconomyHelper.initialRestockTime(serverLevel, effectiveTradePointId()));
+    }
+
+    private int resolvedBaseListCount() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+            return 0;
+        }
+        syncTradePointDefinitionCache(serverLevel);
+        return Math.max(0, TradePointEconomyHelper.initialListCount(serverLevel, effectiveTradePointId()));
     }
 
     private void syncTradePointDefinitionCache() {
@@ -506,6 +541,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void syncTradePointDefinitionCache(ServerLevel serverLevel) {
+        if (!hasBoundTradePoint()) {
+            return;
+        }
         String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
         if (!resolved.equals(this.cachedTradePointDefinitionId)) {
             this.cachedTradePointDefinitionId = resolved;
