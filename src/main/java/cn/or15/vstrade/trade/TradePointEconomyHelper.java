@@ -96,6 +96,7 @@ public final class TradePointEconomyHelper {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
         int nextRequirement = definition.prosperityRequirementForNextLevel(state.prosperityLevel());
         double overallSupply = overallSupply(state, definition);
+        int recentTradeCount = Arrays.stream(state.recentDailyTradeCounts()).sum();
         long ticksPerDay = Math.max(1L, definition.ticksPerDay());
         long dayProgress = Math.floorMod(level.getDayTime(), ticksPerDay);
         long ticksToNextDay = dayProgress == 0L ? ticksPerDay : ticksPerDay - dayProgress;
@@ -111,6 +112,7 @@ public final class TradePointEconomyHelper {
             state.prosperityExperience(),
             nextRequirement,
             state.activity(),
+            recentTradeCount,
             ticksToNextDay,
             definition.initialRestockTime(),
             restockTimeModifier(state, definition),
@@ -178,7 +180,6 @@ public final class TradePointEconomyHelper {
         String safeCargoType = CargoType.normalize(cargoType);
         int safeUnits = Math.max(0, units);
         int safeTradeValue = Math.max(0, tradeValue);
-        long weightedTradeValue = Math.round(safeTradeValue * definition.sensitivityFor(safeCargoType).activityModifier());
 
         Map<String, TradePointEconomySavedData.CargoTypeStats> cargoTypes = new LinkedHashMap<>(state.cargoTypeStats());
         TradePointEconomySavedData.CargoTypeStats typeStats = cargoTypes.getOrDefault(safeCargoType, TradePointEconomySavedData.CargoTypeStats.empty(safeCargoType));
@@ -200,11 +201,11 @@ public final class TradePointEconomyHelper {
             state.totalCargoSold() + safeUnits,
             gameTime,
             state.inactiveDays(),
-            state.pendingTradeValue() + weightedTradeValue,
-            state.pendingTradeCount() + safeUnits,
-            state.pendingProsperityExperience(),
+            state.pendingTradeValue(),
+            state.pendingTradeCount(),
+            0.0D,
             state.pendingCargoBought(),
-            state.pendingCargoSold() + safeUnits,
+            state.pendingCargoSold(),
             state.lastProcessedDay(),
             state.recentDailyTradeCounts(),
             state.supplyByCargoType(),
@@ -228,9 +229,9 @@ public final class TradePointEconomyHelper {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         String cargoType = cargoType(safeCargoDefinitionId);
         TradePointDefinition.CargoTypeSensitivity sensitivity = definition.sensitivityFor(cargoType);
-        long weightedTradeValue = Math.round(tradeValue * sensitivity.activityModifier());
         CargoDefinition cargoDefinition = CargoDefinitionReloadListener.INSTANCE.get(safeCargoDefinitionId);
         double prosperityExperience = cargoDefinition == null ? 0.0D : cargoDefinition.tradePointExperience() * sensitivity.prosperityExperienceModifier();
+        ProsperityProgress prosperityProgress = addProsperityExperience(definition, state.prosperityLevel(), state.prosperityExperience(), prosperityExperience);
 
         Map<String, TradePointEconomySavedData.CargoTypeStats> cargoTypes = new LinkedHashMap<>(state.cargoTypeStats());
         TradePointEconomySavedData.CargoTypeStats typeStats = cargoTypes.getOrDefault(cargoType, TradePointEconomySavedData.CargoTypeStats.empty(cargoType));
@@ -270,17 +271,17 @@ public final class TradePointEconomyHelper {
 
         data.put(new TradePointEconomySavedData.TradePointState(
             state.tradePointId(),
-            state.prosperityLevel(),
-            state.prosperityExperience(),
+            prosperityProgress.level(),
+            prosperityProgress.experience(),
             state.activity(),
             state.totalTradeValue() + tradeValue,
             state.totalCargoBought() + (tradePointSoldCargo ? 0 : 1),
             state.totalCargoSold() + (tradePointSoldCargo ? 1 : 0),
             gameTime,
             state.inactiveDays(),
-            state.pendingTradeValue() + weightedTradeValue,
+            state.pendingTradeValue() + tradeValue,
             state.pendingTradeCount() + 1,
-            state.pendingProsperityExperience() + prosperityExperience,
+            0.0D,
             state.pendingCargoBought() + (tradePointSoldCargo ? 0 : 1),
             state.pendingCargoSold() + (tradePointSoldCargo ? 1 : 0),
             state.lastProcessedDay(),
@@ -332,7 +333,6 @@ public final class TradePointEconomyHelper {
         int inactiveDays = state.inactiveDays();
         long pendingTradeValue = state.pendingTradeValue();
         int pendingTradeCount = state.pendingTradeCount();
-        double pendingProsperityExperience = state.pendingProsperityExperience();
         int pendingCargoBought = state.pendingCargoBought();
         int pendingCargoSold = state.pendingCargoSold();
         int[] recentDailyTradeCounts = normalizedRecentTradeCounts(state.recentDailyTradeCounts(), definition.activityWindowDays());
@@ -347,9 +347,6 @@ public final class TradePointEconomyHelper {
 
             if (pendingCargoBought > 0 || pendingCargoSold > 0 || pendingTradeValue > 0L || dayTrades > 0) {
                 inactiveDays = 0;
-                ProsperityProgress progress = addProsperityExperience(definition, prosperityLevel, prosperityExperience, pendingProsperityExperience);
-                prosperityLevel = progress.level();
-                prosperityExperience = progress.experience();
             } else {
                 inactiveDays++;
             }
@@ -380,7 +377,6 @@ public final class TradePointEconomyHelper {
             cargoDefinitions = updated;
             pendingTradeValue = 0L;
             pendingTradeCount = 0;
-            pendingProsperityExperience = 0.0D;
             pendingCargoBought = 0;
             pendingCargoSold = 0;
         }
@@ -397,7 +393,7 @@ public final class TradePointEconomyHelper {
             inactiveDays,
             pendingTradeValue,
             pendingTradeCount,
-            pendingProsperityExperience,
+            0.0D,
             pendingCargoBought,
             pendingCargoSold,
             currentDay,
@@ -548,6 +544,7 @@ public final class TradePointEconomyHelper {
         double prosperityExperience,
         int nextProsperityExperience,
         double activity,
+        int recentTradeCount,
         long ticksToNextDay,
         int initialRestockTime,
         double restockTimeModifier,
@@ -565,6 +562,7 @@ public final class TradePointEconomyHelper {
                 0.0D,
                 Integer.MAX_VALUE,
                 Math.max(0.0D, activity),
+                0,
                 0L,
                 TradePointDefinition.DEFAULT_INITIAL_RESTOCK_TIME,
                 1.0D,

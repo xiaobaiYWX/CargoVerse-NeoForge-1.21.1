@@ -12,6 +12,7 @@ import cn.or15.vstrade.menu.CargoPricePreview;
 import cn.or15.vstrade.network.TriggerCargoSpawnerPurchasePacket;
 import cn.or15.vstrade.network.UpdateCargoSpawnerConfigPacket;
 import cn.or15.vstrade.trade.CargoShippingLicense;
+import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -585,7 +586,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             new InfoLine(text("info.id", info.cargoDefinitionId()), 0x5B421F),
             new InfoLine(text("info.name", info.title()), 0x8A5A12),
             new InfoLine(text("info.template", definition.template()), 0x4A6173),
-            new InfoLine(text("info.type", safeString(info.cargoType()).isBlank() ? "-" : info.cargoType()), 0x356B82),
+            new InfoLine(text("info.type", cargoTypeName(info.cargoType())), 0x356B82),
             new InfoLine(text("info.level", info.cargoLevel()), 0x356B82),
             new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
             new InfoLine(text("info.base_buy_price", info.baseBuyPrice()), 0x8A6812),
@@ -700,7 +701,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
         List<InfoLine> lines = new ArrayList<>();
         lines.add(new InfoLine(text("detail.name", info.title().isBlank() ? selected.title() : info.title()), 0xFFDFAF));
-        lines.add(new InfoLine(text("detail.cargo_type", safeString(info.cargoType()).isBlank() ? "-" : info.cargoType()), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.cargo_type", cargoTypeName(info.cargoType())), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.cargo_level", info.cargoLevel()), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.max_owned", info.maxOwned()), 0xC7D7E5));
@@ -1006,6 +1007,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private static String safeString(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private static String cargoTypeName(String cargoType) {
+        return safeString(cargoType).isBlank() ? "-" : Component.translatable(CargoType.translationKey(cargoType)).getString();
     }
 
     private static String formatMultiplier(double value) {

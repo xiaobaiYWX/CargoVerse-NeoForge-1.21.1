@@ -19,33 +19,36 @@ import java.util.List;
 import java.util.Locale;
 
 public class TradePointTerminalScreen extends AbstractContainerScreen<TradePointTerminalMenu> {
-    private static final int WIDTH = 760;
-    private static final int HEIGHT = 430;
-    private static final int GAP = 10;
-    private static final int TOP_X = 10;
-    private static final int TOP_Y = 8;
-    private static final int TOP_W = 740;
-    private static final int TOP_H = 116;
-    private static final int SUPPLY_X = 10;
-    private static final int SUPPLY_Y = 134;
-    private static final int SUPPLY_W = 350;
-    private static final int SUPPLY_H = 244;
-    private static final int INFO_X = 370;
-    private static final int INFO_Y = 134;
-    private static final int INFO_W = 190;
-    private static final int INFO_H = 244;
-    private static final int SENSITIVITY_X = 570;
-    private static final int SENSITIVITY_Y = 134;
-    private static final int SENSITIVITY_W = 180;
-    private static final int SENSITIVITY_H = 244;
-    private static final int ADMIN_Y = 396;
-    private static final int INPUT_W = 250;
+    private static final int WIDTH = 620;
+    private static final int HEIGHT = 350;
+    private static final int PANEL_INSET = 6;
+    private static final int TOP_X = 8;
+    private static final int TOP_Y = 14;
+    private static final int TOP_W = 604;
+    private static final int TOP_H = 98;
+    private static final int SUPPLY_X = 8;
+    private static final int SUPPLY_Y = 120;
+    private static final int SUPPLY_W = 300;
+    private static final int SUPPLY_H = 190;
+    private static final int INFO_X = 316;
+    private static final int INFO_Y = 120;
+    private static final int INFO_W = 158;
+    private static final int INFO_H = 190;
+    private static final int SENSITIVITY_X = 482;
+    private static final int SENSITIVITY_Y = 120;
+    private static final int SENSITIVITY_W = 130;
+    private static final int SENSITIVITY_H = 190;
+    private static final int FOOTER_Y = 320;
+    private static final int INPUT_W = 154;
     private static final int INPUT_H = 18;
-    private static final int PROSPERITY_ICON_SIZE = 52;
-    private static final int CARGO_ICON_SIZE = 24;
-    private static final int SENSITIVITY_ICON_SIZE = 30;
+    private static final int PROSPERITY_ICON_SIZE = 42;
+    private static final int CARGO_ICON_SIZE = 20;
+    private static final int SENSITIVITY_ICON_SIZE = 16;
+    private static final int SUPPLY_BOX_SIZE = 18;
+    private static final int SUPPLY_BOX_STEP = 17;
     private static final int[] PROSPERITY_SOURCE_W = {99, 112, 157, 153, 155, 178};
     private static final int[] PROSPERITY_SOURCE_H = {81, 101, 109, 126, 150, 173};
+    private static final ResourceLocation SUPPLY_BOX = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/trade_point/supply_box.png");
 
     private EditBox definitionIdBox;
     private Component feedback = Component.empty();
@@ -64,13 +67,14 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         if (!this.menu.isAdminMode()) {
             return;
         }
-        this.definitionIdBox = new EditBox(this.font, this.leftPos + 300, this.topPos + ADMIN_Y, INPUT_W, INPUT_H, Component.translatable("screen.cargoverse.trade_point.definition_id"));
+        this.definitionIdBox = new EditBox(this.font, this.leftPos + 374, this.topPos + FOOTER_Y - 4, INPUT_W, INPUT_H, Component.translatable("screen.cargoverse.trade_point.definition_id"));
         this.definitionIdBox.setMaxLength(256);
-        this.definitionIdBox.setValue(this.menu.getTradePointDefinitionId());
+        this.definitionIdBox.setHint(Component.translatable("screen.cargoverse.trade_point.definition_id"));
+        this.definitionIdBox.setValue("");
         this.addRenderableWidget(this.definitionIdBox);
 
         this.addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.trade_point.save"), button -> save())
-            .bounds(this.leftPos + 560, this.topPos + ADMIN_Y - 1, 82, 20)
+            .bounds(this.leftPos + 536, this.topPos + FOOTER_Y - 5, 64, 20)
             .build());
     }
 
@@ -120,94 +124,101 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     private void renderProsperity(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
         int level = Math.max(0, Math.min(5, snapshot.prosperityLevel()));
         for (int i = 0; i <= 5; i++) {
-            int x = TOP_X + 38 + i * 115;
-            int y = TOP_Y + 14;
+            int x = TOP_X + 34 + i * 92;
+            int y = TOP_Y + 10;
             blitProsperityIcon(graphics, i, x, y, PROSPERITY_ICON_SIZE, i <= level);
             Component levelName = Component.translatable("screen.cargoverse.trade_point.prosperity.level." + i);
-            drawCentered(graphics, levelName, x + PROSPERITY_ICON_SIZE / 2, y + 60, i <= level ? 0xFFEBD8B5 : 0xFF5D5147);
+            drawCentered(graphics, trim(levelName, 82), x + PROSPERITY_ICON_SIZE / 2, y + 48, i <= level ? 0xFFEBD8B5 : 0xFF5D5147);
         }
 
-        int barX = TOP_X + 125;
-        int barY = TOP_Y + 90;
-        int barW = 510;
-        int barH = 14;
+        int barX = TOP_X + 112;
+        int barY = TOP_Y + 78;
+        int barW = 380;
+        int barH = 12;
         double required = snapshot.nextProsperityExperience();
         double progress = required <= 0.0D || required == Integer.MAX_VALUE ? 1.0D : Math.max(0.0D, Math.min(1.0D, snapshot.prosperityExperience() / required));
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.prosperity.level_label", level), TOP_X + 24, barY + 2, 0xFFE6D65A, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.prosperity.level_label", level), TOP_X + 18, barY + 2, 0xFFE6D65A, false);
         graphics.fill(barX, barY, barX + barW, barY + barH, 0xFF9FB7D9);
         graphics.fill(barX, barY, barX + (int) Math.round(barW * progress), barY + barH, 0xFF4E91F2);
-        graphics.drawString(this.font, prosperityXpText(snapshot), barX + barW + 10, barY + 2, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, prosperityXpText(snapshot), barX + barW + 8, barY + 2, 0xFFEFEFEF, false);
     }
 
     private void renderSupply(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.supply"), SUPPLY_X + 14, SUPPLY_Y + 12, 0xFFEBD8B5, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.supply"), SUPPLY_X + PANEL_INSET, SUPPLY_Y + PANEL_INSET, 0xFFEBD8B5, false);
         List<TradePointEconomyHelper.SupplyEntry> entries = snapshot.supplyEntries();
         if (entries.isEmpty()) {
-            graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.supply.empty").withStyle(ChatFormatting.GRAY), SUPPLY_X + 16, SUPPLY_Y + 50, 0xFFA0A0A0, false);
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.supply.empty").withStyle(ChatFormatting.GRAY), SUPPLY_X + PANEL_INSET, SUPPLY_Y + 42, 0xFFA0A0A0, false);
             return;
         }
-        int rowY = SUPPLY_Y + 36;
+        int rowY = SUPPLY_Y + 30;
         for (int i = 0; i < Math.min(8, entries.size()); i++) {
             TradePointEconomyHelper.SupplyEntry entry = entries.get(i);
-            int y = rowY + i * 25;
-            blitCargoIcon(graphics, entry.cargoType(), SUPPLY_X + 16, y - 5, CARGO_ICON_SIZE);
-            graphics.drawString(this.font, trim(Component.translatable(CargoType.translationKey(entry.cargoType())), 94), SUPPLY_X + 48, y + 2, 0xFFEFEFEF, false);
-            drawSupplyBar(graphics, SUPPLY_X + 148, y + 4, 128, 7, entry.supply());
-            graphics.drawString(this.font, Component.literal(percent(entry.supply())), SUPPLY_X + 288, y + 1, 0xFFEFEFEF, false);
+            int y = rowY + i * 19;
+            blitCargoIcon(graphics, entry.cargoType(), SUPPLY_X + PANEL_INSET, y - 4, CARGO_ICON_SIZE);
+            graphics.drawString(this.font, trim(Component.translatable(CargoType.translationKey(entry.cargoType())), 82), SUPPLY_X + 31, y + 1, 0xFFEFEFEF, false);
+            drawSupplyBoxes(graphics, SUPPLY_X + 99, y, entry.supply());
+            graphics.drawString(this.font, Component.literal(percent(entry.supply())), SUPPLY_X + 272, y + 4, 0xFFEFEFEF, false);
         }
     }
 
     private void renderInfo(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
-        drawCentered(graphics, Component.translatable("screen.cargoverse.trade_point.name"), INFO_X + INFO_W / 2, INFO_Y + 18, 0xFFEBD8B5);
-        drawCentered(graphics, trim(Component.literal(snapshot.displayName()), INFO_W - 28), INFO_X + INFO_W / 2, INFO_Y + 42, 0xFFFFFFFF);
+        drawCentered(graphics, trim(Component.literal(snapshot.displayName()), INFO_W - PANEL_INSET * 2), INFO_X + INFO_W / 2, INFO_Y + 18, 0xFFFFFFFF);
 
-        int activityBoxX = INFO_X + 42;
-        int activityBoxY = INFO_Y + 76;
-        graphics.fill(activityBoxX, activityBoxY, activityBoxX + 106, activityBoxY + 52, 0xFF2A2A2A);
-        drawCentered(graphics, Component.literal(percent(snapshot.activity())), INFO_X + INFO_W / 2, activityBoxY + 15, 0xFFFFFFFF);
-        drawCentered(graphics, Component.translatable("screen.cargoverse.trade_point.activity"), INFO_X + INFO_W / 2, activityBoxY + 62, 0xFFEFEFEF);
+        int activityBoxX = INFO_X + 34;
+        int activityBoxY = INFO_Y + 48;
+        graphics.fill(activityBoxX, activityBoxY - 9, activityBoxX + 90, activityBoxY + 28, 0xFF2A160B);
+        drawCenteredScaled(graphics, Component.literal(percent(snapshot.activity())), INFO_X + INFO_W / 2, activityBoxY + 2, 2.0F, 0xFFFFFFFF);
+        drawCentered(graphics, Component.translatable("screen.cargoverse.trade_point.activity"), INFO_X + INFO_W / 2, activityBoxY + 34, 0xFFEFEFEF);
 
-        int y = INFO_Y + 164;
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.info.supply_bonus", percent(snapshot.overallSupply())), INFO_X + 16, y, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.info.restock_time", formatTicks(Math.round(snapshot.initialRestockTime() * snapshot.restockTimeModifier()))), INFO_X + 16, y + 16, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), INFO_X + 16, y + 32, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.info.next_day", formatTicks(snapshot.ticksToNextDay())), INFO_X + 16, y + 66, 0xFFEFEFEF, false);
+        int y = INFO_Y + 106;
+        int x = INFO_X + PANEL_INSET;
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.recent_trades", snapshot.recentTradeCount()), INFO_W - PANEL_INSET * 2), x, y, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.supply_bonus", percent(snapshot.overallSupply())), INFO_W - PANEL_INSET * 2), x, y + 14, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.restock_time", formatTicks(Math.round(snapshot.initialRestockTime() * snapshot.restockTimeModifier()))), INFO_W - PANEL_INSET * 2), x, y + 28, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), INFO_W - PANEL_INSET * 2), x, y + 42, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.next_day", formatTicks(snapshot.ticksToNextDay())), INFO_W - PANEL_INSET * 2), x, y + 56, 0xFFEFEFEF, false);
     }
 
     private void renderSensitivity(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.high_sensitivity"), SENSITIVITY_X + 14, SENSITIVITY_Y + 18, 0xFFEBD8B5, false);
-        drawCargoTypeGrid(graphics, snapshot.highSensitivityCargoTypes(), SENSITIVITY_X + 16, SENSITIVITY_Y + 42);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.low_sensitivity"), SENSITIVITY_X + 14, SENSITIVITY_Y + 132, 0xFFEBD8B5, false);
-        drawCargoTypeGrid(graphics, snapshot.lowSensitivityCargoTypes(), SENSITIVITY_X + 16, SENSITIVITY_Y + 156);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.high_sensitivity"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + PANEL_INSET, 0xFFEBD8B5, false);
+        drawCargoTypeGrid(graphics, snapshot.highSensitivityCargoTypes(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 20);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.low_sensitivity"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 102, 0xFFEBD8B5, false);
+        drawCargoTypeGrid(graphics, snapshot.lowSensitivityCargoTypes(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 118);
     }
 
     private void renderFooter(GuiGraphics graphics) {
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.tradePointId"), SUPPLY_X + 8, INFO_Y + INFO_H + 16, 0xFFEBD8B5, false);
-        graphics.drawString(this.font, Component.literal(this.menu.getTradePointId()), SUPPLY_X + 92, INFO_Y + INFO_H + 16, 0xFFFFFFFF, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.definition_id"), INFO_X + 260, INFO_Y + INFO_H + 16, 0xFFEBD8B5, false);
-        graphics.drawString(this.font, trim(Component.literal(this.menu.getTradePointDefinitionId()), 168), INFO_X + 374, INFO_Y + INFO_H + 16, 0xFFFFFFFF, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.tradePointId"), SUPPLY_X + PANEL_INSET, FOOTER_Y, 0xFFEBD8B5, false);
+        graphics.drawString(this.font, trim(Component.literal(this.menu.getTradePointId()), 180), SUPPLY_X + 86, FOOTER_Y, 0xFFFFFFFF, false);
 
-        if (this.menu.isAdminMode()) {
-            graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.definition_id"), 220, ADMIN_Y + 5, 0xFFEBD8B5, false);
-        } else {
-            graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.read_only").withStyle(ChatFormatting.GRAY), 220, ADMIN_Y + 5, 0xFFA0A0A0, false);
+        if (!this.menu.isAdminMode()) {
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.read_only").withStyle(ChatFormatting.GRAY), 374, FOOTER_Y, 0xFFA0A0A0, false);
         }
         if (!this.feedback.getString().isBlank()) {
-            graphics.drawString(this.font, this.feedback, 650, ADMIN_Y + 5, 0xFF87D37C, false);
+            Component trimmed = trim(this.feedback, 72);
+            graphics.drawString(this.font, trimmed, 602 - this.font.width(trimmed), FOOTER_Y - 14, 0xFF87D37C, false);
         }
     }
 
-    private void drawSupplyBar(GuiGraphics graphics, int x, int y, int width, int height, double value) {
-        double clamped = Math.max(0.0D, Math.min(1.0D, value));
-        graphics.fill(x, y, x + width, y + height, 0xFF1E1E1E);
-        graphics.fill(x, y, x + (int) Math.round(width * clamped), y + height, 0xFFD7AA4D);
+    private void drawSupplyBoxes(GuiGraphics graphics, int x, int y, double value) {
+        int filled = (int) Math.round(Math.max(0.0D, Math.min(1.0D, value)) * 10.0D);
+        for (int i = 0; i < 10; i++) {
+            if (i >= filled) {
+                RenderSystem.enableBlend();
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.24F);
+            }
+            graphics.blit(SUPPLY_BOX, x + i * SUPPLY_BOX_STEP, y - 1, SUPPLY_BOX_SIZE, SUPPLY_BOX_SIZE, 0.0F, 0.0F, 36, 30, 36, 30);
+            if (i >= filled) {
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            }
+        }
     }
 
     private void drawCargoTypeGrid(GuiGraphics graphics, List<String> cargoTypes, int x, int y) {
-        for (int i = 0; i < Math.min(12, cargoTypes.size()); i++) {
-            int col = i % 4;
+        for (int i = 0; i < Math.min(8, cargoTypes.size()); i++) {
+            int col = i % 3;
             int row = i / 4;
-            blitCargoIcon(graphics, cargoTypes.get(i), x + col * 36, y + row * 36, SENSITIVITY_ICON_SIZE);
+            row = i / 3;
+            blitCargoIcon(graphics, cargoTypes.get(i), x + col * 22, y + row * 20, SENSITIVITY_ICON_SIZE);
         }
     }
 
@@ -268,9 +279,9 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     }
 
     private boolean isOverTradePointId(double mouseX, double mouseY) {
-        int x = this.leftPos + SUPPLY_X + 92;
-        int y = this.topPos + INFO_Y + INFO_H + 16;
-        int w = this.font.width(this.menu.getTradePointId());
+        int x = this.leftPos + SUPPLY_X + 86;
+        int y = this.topPos + FOOTER_Y;
+        int w = Math.min(180, this.font.width(this.menu.getTradePointId()));
         return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + this.font.lineHeight;
     }
 
@@ -285,6 +296,15 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
 
     private void drawCentered(GuiGraphics graphics, Component text, int centerX, int y, int color) {
         graphics.drawString(this.font, text, centerX - this.font.width(text) / 2, y, color, false);
+    }
+
+    private void drawCenteredScaled(GuiGraphics graphics, Component text, int centerX, int y, float scale, int color) {
+        graphics.pose().pushPose();
+        graphics.pose().scale(scale, scale, 1.0F);
+        int scaledX = Math.round((centerX - this.font.width(text) * scale / 2.0F) / scale);
+        int scaledY = Math.round(y / scale);
+        graphics.drawString(this.font, text, scaledX, scaledY, color, false);
+        graphics.pose().popPose();
     }
 
     private Component trim(Component component, int maxWidth) {

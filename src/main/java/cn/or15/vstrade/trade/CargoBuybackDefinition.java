@@ -21,7 +21,7 @@ public record CargoBuybackDefinition(ResourceLocation id, List<CargoEntry> cargo
             JsonObject row = element.getAsJsonObject();
             String cargoDefinitionId = string(row, "cargo_definition");
             if (ResourceLocation.tryParse(cargoDefinitionId) != null) {
-                cargo.add(new CargoEntry(cargoDefinitionId, nonNegativeDouble(row, "required_prosperity", 0.0D)));
+                cargo.add(new CargoEntry(cargoDefinitionId, Math.floor(nonNegativeDouble(row, "required_prosperity", 0.0D))));
             }
         }
         return new CargoBuybackDefinition(id, List.copyOf(cargo));

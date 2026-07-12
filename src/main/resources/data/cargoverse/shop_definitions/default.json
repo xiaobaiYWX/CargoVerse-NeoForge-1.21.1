@@ -2,7 +2,7 @@
   "commodity": [
     {
       "item": "cargoverse:cargo_docking_connector",
-      "cargo_type": "COMPONENT",
+      "cargo_type": "component",
       "display_name": "",
       "count": 1,
       "price": 32,
@@ -14,7 +14,7 @@
     },
     {
       "item": "minecraft:iron_ingot",
-      "cargo_type": "ORE",
+      "cargo_type": "ore",
       "display_name": "",
       "count": 3,
       "price": 64,

@@ -32,7 +32,7 @@ public record CargoSaleDefinition(ResourceLocation id, List<CargoEntry> cargo) {
                     cargoDefinitionId,
                     integer(row, "weight", 1, 1, Integer.MAX_VALUE),
                     integer(row, "stock", 0, 0, Integer.MAX_VALUE),
-                    nonNegativeDouble(row, "required_prosperity", 0.0D)
+                    Math.floor(nonNegativeDouble(row, "required_prosperity", 0.0D))
                 ));
             }
         }

@@ -50,7 +50,7 @@ public record ShopDefinition(
                 nonNegativeInt(json, "price", 0, 0),
                 string(json, "currency_id", "minecraft:emerald"),
                 string(json, "required_license", "S"),
-                nonNegativeDouble(json, "required_prosperity", 0.0D),
+                Math.floor(nonNegativeDouble(json, "required_prosperity", 0.0D)),
                 nonNegativeInt(json, "max_purchase", 0, 0),
                 nonNegativeInt(json, "weight", 1, 1)
             );

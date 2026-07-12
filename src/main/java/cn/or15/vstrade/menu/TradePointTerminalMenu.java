@@ -70,6 +70,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         buf.writeDouble(Math.max(0.0D, snapshot.prosperityExperience()));
         buf.writeVarInt(Math.max(0, snapshot.nextProsperityExperience()));
         buf.writeDouble(Math.max(0.0D, snapshot.activity()));
+        buf.writeVarInt(Math.max(0, snapshot.recentTradeCount()));
         buf.writeVarLong(Math.max(0L, snapshot.ticksToNextDay()));
         buf.writeVarInt(Math.max(1, snapshot.initialRestockTime()));
         buf.writeDouble(Math.max(0.0D, snapshot.restockTimeModifier()));
@@ -87,6 +88,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         double prosperityExperience = buf.readDouble();
         int nextProsperityExperience = buf.readVarInt();
         double activity = buf.readDouble();
+        int recentTradeCount = buf.readVarInt();
         long ticksToNextDay = buf.readVarLong();
         int initialRestockTime = buf.readVarInt();
         double restockTimeModifier = buf.readDouble();
@@ -102,6 +104,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
             prosperityExperience,
             nextProsperityExperience,
             activity,
+            recentTradeCount,
             ticksToNextDay,
             initialRestockTime,
             restockTimeModifier,

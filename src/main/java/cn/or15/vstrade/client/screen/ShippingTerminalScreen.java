@@ -8,6 +8,7 @@ import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.network.TriggerShippingTerminalDeletePacket;
 import cn.or15.vstrade.trade.CargoShippingLicense;
+import cn.or15.vstrade.trade.CargoType;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
 import cn.or15.vstrade.trade.ShippingStatsConfig;
 import net.minecraft.client.gui.GuiGraphics;
@@ -330,7 +331,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             text("info.name", info.title()),
             text("info.definition", info.cargoDefinitionId()),
             text("info.level", info.cargoLevel()),
-            text("info.type", info.cargoType().isBlank() ? "-" : info.cargoType()),
+            text("info.type", cargoTypeName(info.cargoType())),
             text("info.weight", CargoMassFormatter.format(info.mass())),
             text("info.integrity", Math.round(info.integrityRatio() * 100.0D)),
             text("info.purchase_price", purchaseText(info)),
@@ -569,6 +570,11 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
 
     private static String text(String key, Object... args) {
         return tr(key, args).getString();
+    }
+
+    private static String cargoTypeName(String cargoType) {
+        String safeCargoType = cargoType == null ? "" : cargoType.trim();
+        return safeCargoType.isBlank() ? "-" : Component.translatable(CargoType.translationKey(safeCargoType)).getString();
     }
 
     private enum SortMode {

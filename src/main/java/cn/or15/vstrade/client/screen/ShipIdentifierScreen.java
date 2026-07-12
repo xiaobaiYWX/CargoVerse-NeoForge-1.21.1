@@ -13,6 +13,7 @@ import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.network.TriggerShipIdentifierBuybackPacket;
 import cn.or15.vstrade.network.TriggerShipIdentifierScanPacket;
 import cn.or15.vstrade.network.UpdateShipIdentifierConfigPacket;
+import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -622,7 +623,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             new InfoLine(text("info.id", info.cargoDefinitionId()), 0x5B421F),
             new InfoLine(text("info.name", info.title()), 0x8A5A12),
             new InfoLine(text("info.template", definition.template()), 0x4A6173),
-            new InfoLine(text("info.type", safe(info.cargoType()).isBlank() ? "-" : info.cargoType()), 0x356B82),
+            new InfoLine(text("info.type", cargoTypeName(info.cargoType())), 0x356B82),
             new InfoLine(text("info.level", info.cargoLevel()), 0x356B82),
             new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
             new InfoLine(text("info.base_buy_price", info.baseBuyPrice()), 0x8A6812),
@@ -972,6 +973,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private String safe(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private static String cargoTypeName(String cargoType) {
+        String safeCargoType = cargoType == null ? "" : cargoType.trim();
+        return safeCargoType.isBlank() ? "-" : Component.translatable(CargoType.translationKey(safeCargoType)).getString();
     }
 
     private static String formatMultiplier(double value) {

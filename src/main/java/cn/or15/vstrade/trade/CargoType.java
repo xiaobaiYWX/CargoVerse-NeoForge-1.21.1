@@ -1,29 +1,27 @@
 package cn.or15.vstrade.trade;
 
-import java.util.Locale;
-
 public enum CargoType {
     NONE("none"),
-    AGRICULTURE("AGRICULTURE"),
-    LIVESTOCK("LIVESTOCK"),
-    ORE("ORE"),
-    WOOD("WOOD"),
-    STONE("STONE"),
-    FUEL_RESOURCE("FUEL_RESOURCE"),
-    TEXTILE("TEXTILE"),
-    SECURITY("SECURITY"),
-    COMPONENT("COMPONENT"),
-    MACHINERY("MACHINERY"),
-    ELECTRONICS("ELECTRONICS"),
-    CHEMICAL("CHEMICAL"),
-    CONSTRUCTION("CONSTRUCTION"),
-    STRUCTURAL_MODULE("STRUCTURAL_MODULE"),
-    SUPPLIES("SUPPLIES"),
-    MEDICAL("MEDICAL"),
-    LUXURY("LUXURY"),
-    RESEARCH_SAMPLE("RESEARCH_SAMPLE"),
-    DATA("DATA"),
-    EXPERIMENTAL("EXPERIMENTAL");
+    AGRICULTURE("agriculture"),
+    LIVESTOCK("livestock"),
+    ORE("ore"),
+    WOOD("wood"),
+    STONE("stone"),
+    FUEL_RESOURCE("fuel_resource"),
+    TEXTILE("textile"),
+    SECURITY("security"),
+    COMPONENT("component"),
+    MACHINERY("machinery"),
+    ELECTRONICS("electronics"),
+    CHEMICAL("chemical"),
+    CONSTRUCTION("construction"),
+    STRUCTURAL_MODULE("structural_module"),
+    SUPPLIES("supplies"),
+    MEDICAL("medical"),
+    LUXURY("luxury"),
+    RESEARCH_SAMPLE("research_sample"),
+    DATA("data"),
+    EXPERIMENTAL("experimental");
 
     private final String id;
 
@@ -53,9 +51,8 @@ public enum CargoType {
         if (value.isBlank()) {
             return NONE;
         }
-        String normalized = value.toUpperCase(Locale.ROOT);
         for (CargoType type : values()) {
-            if (type.name().equals(normalized) || type.id.toUpperCase(Locale.ROOT).equals(normalized)) {
+            if (type.id.equals(value)) {
                 return type;
             }
         }
