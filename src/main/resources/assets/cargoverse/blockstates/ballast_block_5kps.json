@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "cargoverse:block/ballast_block_5kps" }
+  }
+}

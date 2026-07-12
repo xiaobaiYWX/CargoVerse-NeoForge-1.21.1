@@ -12,10 +12,14 @@ import net.minecraft.world.level.material.PushReaction;
 
 public class CargoTemplateBlock extends Block {
     public CargoTemplateBlock(MapColor mapColor) {
+        this(mapColor, SoundType.METAL);
+    }
+
+    public CargoTemplateBlock(MapColor mapColor, SoundType soundType) {
         super(BlockBehaviour.Properties.of()
             .mapColor(mapColor)
             .strength(-1.0F, 3600000.0F)
-            .sound(SoundType.METAL)
+            .sound(soundType)
             .noLootTable()
             .pushReaction(PushReaction.BLOCK));
     }

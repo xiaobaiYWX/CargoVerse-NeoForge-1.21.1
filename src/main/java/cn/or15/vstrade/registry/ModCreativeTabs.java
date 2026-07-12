@@ -34,16 +34,11 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CARGO_BLOCK_GREEN.get());
                 output.accept(ModItems.CARGO_BLOCK_BLUE.get());
                 output.accept(ModItems.CARGO_BLOCK_LIGHT_BLUE.get());
-                output.accept(ModItems.BALLAST_BLOCK_1PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_2PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_3PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_4PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_5PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_6PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_7PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_8PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_9PK.get());
-                output.accept(ModItems.BALLAST_BLOCK_10PK.get());
+                output.accept(ModItems.BALLAST_BLOCK_5KPS.get());
+                output.accept(ModItems.BALLAST_BLOCK_10KPS.get());
+                output.accept(ModItems.BALLAST_BLOCK_15KPS.get());
+                output.accept(ModItems.BALLAST_BLOCK_20KPS.get());
+                output.accept(ModItems.BALLAST_BLOCK_25KPS.get());
                 output.accept(ModItems.CARGO_INFO.get());
             })
             .build());
