@@ -1,9 +1,12 @@
 package cn.or15.vstrade.trade;
 
+import cn.or15.vstrade.blockentity.TradePointTerminalBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Collection;
 import java.util.Arrays;
@@ -125,28 +128,64 @@ public final class TradePointEconomyHelper {
         );
     }
 
-    public static void registerDefinition(ServerLevel level, String tradePointId, String tradePointDefinitionId) {
+    public static void registerDefinition(ServerLevel level, String tradePointId, String tradePointDefinitionId, BlockPos pos) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data != null) {
-            data.setDefinitionId(effectiveTradePointId(tradePointId), tradePointDefinitionId);
+            data.registerTradePoint(
+                effectiveTradePointId(tradePointId),
+                tradePointDefinitionId,
+                level.dimension().location().toString(),
+                pos
+            );
+        }
+    }
+
+    public static void unregisterDefinition(ServerLevel level, String tradePointId, BlockPos pos) {
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data != null) {
+            data.unregisterTradePoint(effectiveTradePointId(tradePointId), level.dimension().location().toString(), pos);
         }
     }
 
     public static String ensureDefinitionRegistered(ServerLevel level, String tradePointId, String cachedTradePointDefinitionId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) {
-            return safe(cachedTradePointDefinitionId);
+            return "";
         }
         String effectiveTradePointId = effectiveTradePointId(tradePointId);
-        String registeredDefinitionId = data.definitionIdFor(effectiveTradePointId);
+        String registeredDefinitionId = isTradePointActive(level, effectiveTradePointId)
+            ? data.definitionIdFor(effectiveTradePointId)
+            : "";
         if (!registeredDefinitionId.isBlank()) {
             return registeredDefinitionId;
         }
-        String cachedDefinitionId = safe(cachedTradePointDefinitionId);
-        if (!cachedDefinitionId.isBlank()) {
-            data.setDefinitionId(effectiveTradePointId, cachedDefinitionId);
+        return "";
+    }
+
+    public static boolean isTradePointActive(ServerLevel level, String tradePointId) {
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null) {
+            return false;
         }
-        return cachedDefinitionId;
+        String effectiveTradePointId = effectiveTradePointId(tradePointId);
+        TradePointEconomySavedData.TradePointRegistration registration = data.registrationFor(effectiveTradePointId);
+        if (registration == null || registration.definitionId().isBlank()) {
+            return false;
+        }
+        if (!level.dimension().location().toString().equals(registration.dimensionId())) {
+            return false;
+        }
+        BlockPos pos = registration.pos();
+        if (pos == null || !level.isLoaded(pos)) {
+            return true;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof TradePointTerminalBlockEntity terminal
+            && effectiveTradePointId.equals(terminal.effectiveTradePointId())) {
+            return true;
+        }
+        data.unregisterTradePoint(effectiveTradePointId, registration.dimensionId(), pos);
+        return false;
     }
 
     public static void recordPurchase(ServerLevel level, String tradePointId, String cargoDefinitionId) {
@@ -166,6 +205,9 @@ public final class TradePointEconomyHelper {
     }
 
     public static void recordShopSale(ServerLevel level, String tradePointId, String cargoType, int tradeValue, int units) {
+        if (!isTradePointActive(level, tradePointId)) {
+            return;
+        }
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) {
             return;
@@ -215,6 +257,9 @@ public final class TradePointEconomyHelper {
     }
 
     private static void recordTrade(ServerLevel level, String tradePointId, String cargoDefinitionId, int tradeValue, boolean tradePointSoldCargo) {
+        if (!isTradePointActive(level, tradePointId)) {
+            return;
+        }
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) {
             return;
@@ -512,7 +557,7 @@ public final class TradePointEconomyHelper {
     private static TradePointDefinition tradePointDefinition(ServerLevel level, String tradePointId) {
         String definitionId = "";
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data != null) {
+        if (data != null && isTradePointActive(level, tradePointId)) {
             definitionId = data.definitionIdFor(effectiveTradePointId(tradePointId));
         }
         return TradePointDefinitionReloadListener.INSTANCE.get(definitionId.isBlank() ? tradePointId : definitionId);

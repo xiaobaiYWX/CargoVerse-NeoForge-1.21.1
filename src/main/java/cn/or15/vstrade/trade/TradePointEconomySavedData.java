@@ -1,6 +1,7 @@
 package cn.or15.vstrade.trade;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -16,7 +17,7 @@ public class TradePointEconomySavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_economy";
 
     private final Map<String, TradePointState> tradePoints = new LinkedHashMap<>();
-    private final Map<String, String> definitionIdsByTradePoint = new LinkedHashMap<>();
+    private final Map<String, TradePointRegistration> registrationsByTradePoint = new LinkedHashMap<>();
 
     public static TradePointEconomySavedData get(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -40,8 +41,10 @@ public class TradePointEconomySavedData extends SavedData {
             if (element instanceof CompoundTag row) {
                 String tradePointId = safe(row.getString("TradePointId"));
                 String definitionId = safe(row.getString("DefinitionId"));
-                if (!tradePointId.isBlank() && !definitionId.isBlank()) {
-                    data.definitionIdsByTradePoint.put(tradePointId, definitionId);
+                String dimensionId = safe(row.getString("DimensionId"));
+                BlockPos pos = row.contains("Pos", Tag.TAG_LONG) ? BlockPos.of(row.getLong("Pos")) : null;
+                if (!tradePointId.isBlank() && !definitionId.isBlank() && !dimensionId.isBlank() && pos != null) {
+                    data.registrationsByTradePoint.put(tradePointId, new TradePointRegistration(definitionId, dimensionId, pos));
                 }
             }
         }
@@ -68,17 +71,38 @@ public class TradePointEconomySavedData extends SavedData {
     }
 
     public String definitionIdFor(String tradePointId) {
-        return this.definitionIdsByTradePoint.getOrDefault(safe(tradePointId), "");
+        TradePointRegistration registration = this.registrationsByTradePoint.get(safe(tradePointId));
+        return registration == null ? "" : registration.definitionId();
     }
 
-    public void setDefinitionId(String tradePointId, String definitionId) {
+    public TradePointRegistration registrationFor(String tradePointId) {
+        return this.registrationsByTradePoint.get(safe(tradePointId));
+    }
+
+    public void registerTradePoint(String tradePointId, String definitionId, String dimensionId, BlockPos pos) {
         String safeTradePointId = safe(tradePointId);
         String safeDefinitionId = safe(definitionId);
-        if (safeTradePointId.isBlank() || safeDefinitionId.isBlank()) {
+        String safeDimensionId = safe(dimensionId);
+        if (safeTradePointId.isBlank() || safeDefinitionId.isBlank() || safeDimensionId.isBlank() || pos == null) {
             return;
         }
-        String previous = this.definitionIdsByTradePoint.put(safeTradePointId, safeDefinitionId);
-        if (!safeDefinitionId.equals(previous)) {
+        TradePointRegistration registration = new TradePointRegistration(safeDefinitionId, safeDimensionId, pos.immutable());
+        TradePointRegistration previous = this.registrationsByTradePoint.put(safeTradePointId, registration);
+        if (!registration.equals(previous)) {
+            setDirty();
+        }
+    }
+
+    public void unregisterTradePoint(String tradePointId, String dimensionId, BlockPos pos) {
+        String safeTradePointId = safe(tradePointId);
+        TradePointRegistration current = this.registrationsByTradePoint.get(safeTradePointId);
+        if (current == null) {
+            return;
+        }
+        boolean sameDimension = safe(dimensionId).equals(current.dimensionId());
+        boolean samePos = pos != null && pos.equals(current.pos());
+        if (sameDimension && samePos) {
+            this.registrationsByTradePoint.remove(safeTradePointId);
             setDirty();
         }
     }
@@ -91,10 +115,12 @@ public class TradePointEconomySavedData extends SavedData {
         }
         tag.put("TradePoints", list);
         ListTag definitionList = new ListTag();
-        for (Map.Entry<String, String> entry : this.definitionIdsByTradePoint.entrySet()) {
+        for (Map.Entry<String, TradePointRegistration> entry : this.registrationsByTradePoint.entrySet()) {
             CompoundTag row = new CompoundTag();
             row.putString("TradePointId", safe(entry.getKey()));
-            row.putString("DefinitionId", safe(entry.getValue()));
+            row.putString("DefinitionId", safe(entry.getValue().definitionId()));
+            row.putString("DimensionId", safe(entry.getValue().dimensionId()));
+            row.putLong("Pos", entry.getValue().pos().asLong());
             definitionList.add(row);
         }
         tag.put("TradePointDefinitions", definitionList);
@@ -107,6 +133,9 @@ public class TradePointEconomySavedData extends SavedData {
 
     private static String safe(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    public record TradePointRegistration(String definitionId, String dimensionId, BlockPos pos) {
     }
 
     public record TradePointState(

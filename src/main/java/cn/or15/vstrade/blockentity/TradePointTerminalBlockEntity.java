@@ -66,6 +66,10 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         return this.tradePointId.isBlank() ? "cargoverse:default" : this.tradePointId;
     }
 
+    public String getTradePointDefinitionId() {
+        return this.tradePointDefinitionId;
+    }
+
     public void markUpdated() {
         setChanged();
         if (this.level != null) {
@@ -139,7 +143,14 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
 
     private void registerDefinition() {
         if (this.level instanceof ServerLevel serverLevel) {
-            TradePointEconomyHelper.registerDefinition(serverLevel, effectiveTradePointId(), this.tradePointDefinitionId);
+            TradePointEconomyHelper.registerDefinition(serverLevel, effectiveTradePointId(), this.tradePointDefinitionId, this.worldPosition);
+        }
+    }
+
+    public void unregisterDefinition() {
+        ensureIds();
+        if (this.level instanceof ServerLevel serverLevel) {
+            TradePointEconomyHelper.unregisterDefinition(serverLevel, effectiveTradePointId(), this.worldPosition);
         }
     }
 

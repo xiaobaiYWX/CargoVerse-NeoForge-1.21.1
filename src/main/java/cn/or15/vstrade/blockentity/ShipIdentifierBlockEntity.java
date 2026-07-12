@@ -60,7 +60,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     public String getCargoDefinitionIdsRaw() {
-        if (getTradePointId().isBlank()) {
+        if (!isTradePointBound()) {
             return "";
         }
         CargoBuybackDefinition definition = terminalDefinition();
@@ -122,6 +122,9 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
 
     private double currentProsperity() {
         if (!(this.level instanceof ServerLevel serverLevel)) {
+            return 0.0D;
+        }
+        if (!isTradePointBound()) {
             return 0.0D;
         }
         syncTradePointDefinitionCache(serverLevel);

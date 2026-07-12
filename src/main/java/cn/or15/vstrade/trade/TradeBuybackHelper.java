@@ -39,7 +39,7 @@ public final class TradeBuybackHelper {
         if (player == null || sensor == null || !(player.level() instanceof ServerLevel level)) {
             return List.of();
         }
-        if (safe(sensor.getTradePointId()).isBlank()) {
+        if (!sensor.isTradePointBound()) {
             return List.of();
         }
 
@@ -74,7 +74,7 @@ public final class TradeBuybackHelper {
         if (player == null || sensor == null || selectedShipId <= 0L || !(player.level() instanceof ServerLevel level)) {
             return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
         }
-        if (safe(sensor.getTradePointId()).isBlank()) {
+        if (!sensor.isTradePointBound()) {
             return BuybackResult.failure(Component.translatable("message.cargoverse.trade_point.unbound"));
         }
 

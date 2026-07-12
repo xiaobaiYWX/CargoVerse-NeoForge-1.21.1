@@ -28,7 +28,7 @@ public final class ShopCheckoutHelper {
         if (terminal.hasPendingOutput()) {
             return Result.failure(Component.translatable("message.cargoverse.shop.checkout.output_blocked"));
         }
-        if (terminal.effectiveTradePointId().isBlank()) {
+        if (!terminal.isTradePointBound()) {
             return Result.failure(Component.translatable("message.cargoverse.trade_point.unbound"));
         }
         ShopDefinition definition = ShopDefinitionReloadListener.INSTANCE.get(terminal.getShopDefinitionId());

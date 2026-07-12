@@ -595,13 +595,16 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawCargoModel(GuiGraphics graphics) {
+        Rect model = contentArea(MODEL_X, MODEL_Y, MODEL_W, MODEL_H, 5, 5);
         TaskListEntry selected = selectedTaskPoolEntry();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), MODEL_X + 12, MODEL_Y + 98, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xA9B7C6, false);
             return;
         }
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), MODEL_X + 8, MODEL_Y + 14, MODEL_W - 16, 144, 0xA9B7C6, text("label.preview_unavailable"));
-        graphics.drawString(this.font, trim(selected.title(), MODEL_W - 24), MODEL_X + 12, MODEL_Y + 130, 0xFFFFFF, false);
+        int titleY = model.y() + model.height() - 12;
+        int previewHeight = Math.max(80, titleY - model.y() - 4);
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"));
+        graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), titleY, 0xFFFFFF, false);
     }
 
     private void drawCargoInfo(GuiGraphics graphics) {
@@ -666,19 +669,23 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawUseCargoModel(GuiGraphics graphics) {
-        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 8, 10);
+        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         PreviewEntry selected = selectedPreviewEntry();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x() + 4, model.y() + 122, 0xD0D0D0, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xD0D0D0, false);
             drawTerminalFeedback(graphics);
             return;
         }
 
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), 150, 0xD0D0D0, text("label.preview_unavailable"));
-        graphics.drawString(this.font, trim(selected.title(), model.width() - 8), model.x() + 4, model.y() + 156, 0xF2F2F2, false);
-        int y = model.y() + 170;
-        for (String line : previewLines(selected.pricePreview())) {
-            graphics.drawString(this.font, trim(line, model.width() - 8), model.x() + 4, y, 0xD8B85C, false);
+        List<String> previewLines = previewLines(selected.pricePreview());
+        int infoLineCount = 1 + previewLines.size();
+        int infoY = model.y() + model.height() - infoLineCount * 12;
+        int previewHeight = Math.max(90, infoY - model.y() - 6);
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"));
+        graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), infoY, 0xF2F2F2, false);
+        int y = infoY + 12;
+        for (String line : previewLines) {
+            graphics.drawString(this.font, trim(line, model.width()), model.x(), y, 0xD8B85C, false);
             y += 12;
         }
         drawTerminalFeedback(graphics);
@@ -688,7 +695,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         if (this.feedbackMessage.isBlank()) {
             return;
         }
-        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 12, 12);
+        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         int x = model.x();
         int y = model.y() + model.height() - 58;
         int width = model.width();
@@ -717,14 +724,22 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         List<InfoLine> lines = new ArrayList<>();
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
         CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
-        lines.add(new InfoLine(text("info.name", selected.title().isBlank() ? info.title() : selected.title()), 0xFFDFAF));
-        lines.add(new InfoLine(text("info.level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
-        lines.add(new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
-        lines.add(new InfoLine(text("info.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
+        lines.add(new InfoLine(text("detail.name", selected.title().isBlank() ? info.title() : selected.title()), 0xFFDFAF));
+        lines.add(new InfoLine(text("detail.cargo_type", cargoTypeName(info.cargoType())), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.max_owned", info.maxOwned()), 0xC7D7E5));
+        lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
+        List<String> affixLines = new ArrayList<>();
+        appendWrappedLines(affixLines, text("detail.affixes", info.affixDisplayText(text("detail.none"), text("detail.affix_separator"))), USE_DETAIL_W - 12);
+        affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
+        lines.add(new InfoLine("", 0));
         List<String> previewLines = previewLines(selected.pricePreview());
         for (int i = 0; i < previewLines.size(); i++) {
             lines.add(new InfoLine(previewLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
         }
+        lines.add(new InfoLine("", 0));
+        lines.add(new InfoLine(text("detail.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
         lines.add(new InfoLine(text("footer.tradePointId", effectiveTradePointLabel()), 0x75C9FF));
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
@@ -808,6 +823,22 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             lines.add(text("preview.invalid", safe.invalidReason()));
         }
         return lines;
+    }
+
+    private void appendWrappedLines(List<String> lines, String text, int width) {
+        String remaining = safe(text);
+        if (remaining.isBlank()) {
+            lines.add("");
+            return;
+        }
+        while (!remaining.isBlank()) {
+            String part = this.font.plainSubstrByWidth(remaining, width);
+            if (part.isBlank()) {
+                break;
+            }
+            lines.add(part);
+            remaining = remaining.substring(part.length()).trim();
+        }
     }
 
     private String priceText(String currencyId, int price) {

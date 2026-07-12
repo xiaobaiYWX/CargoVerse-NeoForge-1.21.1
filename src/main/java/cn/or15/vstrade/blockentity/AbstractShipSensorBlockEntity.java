@@ -386,6 +386,13 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         return this.tradePointId;
     }
 
+    public boolean isTradePointBound() {
+        if (this.tradePointId.isBlank() || !(this.level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        return TradePointEconomyHelper.isTradePointActive(serverLevel, effectiveTradePointId());
+    }
+
     public String pointKey() {
         return this.worldPosition.getX() + "," + this.worldPosition.getY() + "," + this.worldPosition.getZ();
     }

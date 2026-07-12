@@ -558,13 +558,16 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void drawCargoModel(GuiGraphics graphics) {
+        Rect model = contentArea(MODEL_X, MODEL_Y, MODEL_W, MODEL_H, 5, 5);
         TaskListEntry selected = selectedTaskPoolEntry();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), MODEL_X + 12, MODEL_Y + 98, 0xA9B7C6, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xA9B7C6, false);
             return;
         }
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), MODEL_X + 8, MODEL_Y + 14, MODEL_W - 16, 144, 0xA9B7C6, text("label.preview_unavailable"));
-        graphics.drawString(this.font, trim(selected.title(), MODEL_W - 24), MODEL_X + 12, MODEL_Y + 130, 0xFFFFFF, false);
+        int titleY = model.y() + model.height() - 12;
+        int previewHeight = Math.max(80, titleY - model.y() - 4);
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"));
+        graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), titleY, 0xFFFFFF, false);
     }
 
     private void drawCargoInfo(GuiGraphics graphics) {
@@ -649,19 +652,23 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void drawUseCargoModel(GuiGraphics graphics) {
-        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 8, 10);
+        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         TaskListEntry selected = selectedDisplayedTask();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x() + 4, model.y() + 122, 0xD0D0D0, false);
+            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xD0D0D0, false);
             drawTerminalFeedback(graphics);
             return;
         }
 
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), 150, 0xD0D0D0, text("label.preview_unavailable"));
-        graphics.drawString(this.font, trim(selected.title(), model.width() - 8), model.x() + 4, model.y() + 156, 0xF2F2F2, false);
-        int y = model.y() + 170;
-        for (String line : previewLines(selected.pricePreview())) {
-            graphics.drawString(this.font, trim(line, model.width() - 8), model.x() + 4, y, 0xD8B85C, false);
+        List<String> previewLines = previewLines(selected.pricePreview());
+        int infoLineCount = 1 + previewLines.size();
+        int infoY = model.y() + model.height() - infoLineCount * 12;
+        int previewHeight = Math.max(90, infoY - model.y() - 6);
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"));
+        graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), infoY, 0xF2F2F2, false);
+        int y = infoY + 12;
+        for (String line : previewLines) {
+            graphics.drawString(this.font, trim(line, model.width()), model.x(), y, 0xD8B85C, false);
             y += 12;
         }
         drawTerminalFeedback(graphics);
@@ -671,7 +678,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (this.feedbackMessage.isBlank()) {
             return;
         }
-        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 12, 12);
+        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         int x = model.x();
         int y = model.y() + model.height() - 58;
         int width = model.width();

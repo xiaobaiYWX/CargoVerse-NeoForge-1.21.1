@@ -115,6 +115,10 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         return this.tradePointId;
     }
 
+    public boolean isTradePointBound() {
+        return hasBoundTradePoint();
+    }
+
     public void setConfig(String shopDefinitionId, String tradePointId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
         this.tradePointId = normalizeTradePointId(tradePointId);
@@ -507,7 +511,10 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private boolean hasBoundTradePoint() {
-        return !this.tradePointId.isBlank();
+        if (this.tradePointId.isBlank() || !(this.level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        return TradePointEconomyHelper.isTradePointActive(serverLevel, effectiveTradePointId());
     }
 
     private long resolvedListRefreshTime() {
@@ -541,7 +548,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void syncTradePointDefinitionCache(ServerLevel serverLevel) {
-        if (!hasBoundTradePoint()) {
+        if (this.tradePointId.isBlank()) {
             return;
         }
         String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);

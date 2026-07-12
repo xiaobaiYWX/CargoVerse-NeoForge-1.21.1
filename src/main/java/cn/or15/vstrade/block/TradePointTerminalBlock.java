@@ -95,6 +95,10 @@ public class TradePointTerminalBlock extends BaseEntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
+            if (!level.isClientSide && !state.getValue(EXTENSION)
+                && level.getBlockEntity(pos) instanceof TradePointTerminalBlockEntity terminal) {
+                terminal.unregisterDefinition();
+            }
             BlockPos otherPos = state.getValue(EXTENSION)
                 ? pos.relative(extensionDirection(state).getOpposite())
                 : pos.relative(extensionDirection(state));
