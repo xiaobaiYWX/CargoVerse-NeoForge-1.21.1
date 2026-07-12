@@ -36,22 +36,18 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         ensureIds();
         registerDefinition();
         boolean adminMode = CaroverseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
-        int resolvedProsperityLevel = 0;
-        double resolvedActivity = 0.0D;
+        TradePointEconomyHelper.TradePointSnapshot snapshot = TradePointEconomyHelper.TradePointSnapshot.empty(this.tradePointDefinitionId, 0, 0.0D);
         if (this.level instanceof ServerLevel serverLevel) {
-            resolvedProsperityLevel = (int) Math.floor(TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId()));
-            resolvedActivity = TradePointEconomyHelper.currentActivity(serverLevel, effectiveTradePointId());
+            snapshot = TradePointEconomyHelper.snapshot(serverLevel, effectiveTradePointId());
         }
-        final int prosperityLevel = resolvedProsperityLevel;
-        final double activity = resolvedActivity;
+        final TradePointEconomyHelper.TradePointSnapshot finalSnapshot = snapshot;
         player.openMenu(this, buf -> TradePointTerminalMenu.writeSnapshot(
             buf,
             this.worldPosition,
             this.instanceId,
             this.tradePointId,
             this.tradePointDefinitionId,
-            prosperityLevel,
-            activity,
+            finalSnapshot,
             adminMode
         ));
     }

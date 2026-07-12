@@ -7,7 +7,9 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.Collection;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class TradePointEconomyHelper {
@@ -87,6 +89,38 @@ public final class TradePointEconomyHelper {
 
     public static int initialListCount(ServerLevel level, String tradePointId) {
         return tradePointDefinition(level, tradePointId).initialListCount();
+    }
+
+    public static TradePointSnapshot snapshot(ServerLevel level, String tradePointId) {
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
+        TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
+        int nextRequirement = definition.prosperityRequirementForNextLevel(state.prosperityLevel());
+        double overallSupply = overallSupply(state, definition);
+        long ticksPerDay = Math.max(1L, definition.ticksPerDay());
+        long dayProgress = Math.floorMod(level.getDayTime(), ticksPerDay);
+        long ticksToNextDay = dayProgress == 0L ? ticksPerDay : ticksPerDay - dayProgress;
+
+        List<SupplyEntry> supplies = new ArrayList<>();
+        for (String cargoType : definition.supplyCargoTypes().keySet()) {
+            supplies.add(new SupplyEntry(cargoType, supplyFor(state, cargoType)));
+        }
+
+        return new TradePointSnapshot(
+            definition.displayName(),
+            state.prosperityLevel(),
+            state.prosperityExperience(),
+            nextRequirement,
+            state.activity(),
+            ticksToNextDay,
+            definition.initialRestockTime(),
+            restockTimeModifier(state, definition),
+            definition.initialListCount(),
+            definition.initialListCount() + (int) Math.floor(overallSupply * definition.initialListCount()),
+            overallSupply,
+            List.copyOf(supplies),
+            List.copyOf(definition.highSensitivityCargoTypes().keySet()),
+            List.copyOf(definition.lowSensitivityCargoTypes().keySet())
+        );
     }
 
     public static void registerDefinition(ServerLevel level, String tradePointId, String tradePointDefinitionId) {
@@ -503,5 +537,44 @@ public final class TradePointEconomyHelper {
     }
 
     private record ProsperityProgress(int level, double experience) {
+    }
+
+    public record SupplyEntry(String cargoType, double supply) {
+    }
+
+    public record TradePointSnapshot(
+        String displayName,
+        int prosperityLevel,
+        double prosperityExperience,
+        int nextProsperityExperience,
+        double activity,
+        long ticksToNextDay,
+        int initialRestockTime,
+        double restockTimeModifier,
+        int initialListCount,
+        int displayCount,
+        double overallSupply,
+        List<SupplyEntry> supplyEntries,
+        List<String> highSensitivityCargoTypes,
+        List<String> lowSensitivityCargoTypes
+    ) {
+        public static TradePointSnapshot empty(String displayName, int prosperityLevel, double activity) {
+            return new TradePointSnapshot(
+                displayName == null ? "" : displayName,
+                Math.max(0, prosperityLevel),
+                0.0D,
+                Integer.MAX_VALUE,
+                Math.max(0.0D, activity),
+                0L,
+                TradePointDefinition.DEFAULT_INITIAL_RESTOCK_TIME,
+                1.0D,
+                TradePointDefinition.DEFAULT_INITIAL_LIST_COUNT,
+                TradePointDefinition.DEFAULT_INITIAL_LIST_COUNT,
+                0.0D,
+                List.of(),
+                List.of(),
+                List.of()
+            );
+        }
     }
 }
