@@ -1,23 +1,56 @@
 {
   "display_name": "Default Trade Point",
-  "initial_prosperity_level": 0,
-  "initial_prosperity_experience": 0.0,
-  "initial_activity": 1.0,
-  "activity_window_days": 7,
-  "expected_daily_trades": 10,
-  "activity_step": 0.15,
-  "restock_min_multiplier": 0.4,
-  "initial_restock_time": 24000,
-  "initial_list_count": 5,
-  "supply_growth_multiplier": 1.0,
-  "supply_daily_decay": 0.05,
-  "extra_display_count": 5,
-  "max_stock_bonus": 1.0,
-  "min_price_modifier": 0.7,
-  "max_price_modifier": 1.3,
-  "trade_price_step": 0.03,
-  "daily_price_recovery_step": 0.05,
   "ticks_per_day": 24000,
-  "high_sensitivity_cargo_type": {},
-  "low_sensitivity_cargo_type": {}
+  "prosperity": {
+    "initial_level": 0,
+    "initial_experience": 0.0,
+    "upgrade_experience": [30, 80, 180, 400, 800]
+  },
+  "activity": {
+    "initial_activity": 1.0,
+    "activity_window_days": 7,
+    "expected_daily_trades": 10,
+    "activity_step": 0.15,
+    "restock_min_multiplier": 0.4,
+    "initial_restock_time": 24000
+  },
+  "cargo_supply": {
+    "initial_list_count": 5,
+    "supply_cargo_type": {
+      "ORE": {
+        "supply_growth_multiplier": 1.0,
+        "supply_daily_decay": 0.05
+      },
+      "WOOD": {
+        "supply_growth_multiplier": 1.2,
+        "supply_daily_decay": 0.05
+      },
+      "AGRICULTURE": {
+        "supply_growth_multiplier": 1.5,
+        "supply_daily_decay": 0.08
+      }
+    }
+  },
+  "dynamic_economy": {
+    "min_price_modifier": 0.7,
+    "max_price_modifier": 1.3,
+    "trade_price_step": 0.03,
+    "daily_price_recovery_step": 0.05
+  },
+  "high_sensitivity_cargo_type": {
+    "AGRICULTURE": {
+      "buy_price_modifier": 1.2,
+      "sell_price_modifier": 1.15,
+      "activity_modifier": 1.0,
+      "prosperity_experience_modifier": 1.25
+    }
+  },
+  "low_sensitivity_cargo_type": {
+    "ORE": {
+      "buy_price_modifier": 0.8,
+      "sell_price_modifier": 0.85,
+      "activity_modifier": 1.0,
+      "prosperity_experience_modifier": 0.75
+    }
+  }
 }
