@@ -172,6 +172,16 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return Math.max(0, this.visibleCargoStock.getOrDefault(normalize(cargoDefinitionId, 256), 0));
     }
 
+    public int displayRemainingStock(String cargoDefinitionId) {
+        ensureSaleRound();
+        String id = normalize(cargoDefinitionId, 256);
+        if (!this.visibleCargoDefinitionIds.contains(id)) {
+            return 0;
+        }
+        Integer stock = this.visibleCargoStock.get(id);
+        return stock == null ? -1 : Math.max(0, stock);
+    }
+
     public boolean hasStock(String cargoDefinitionId) {
         ensureSaleRound();
         String id = normalize(cargoDefinitionId, 256);
@@ -293,7 +303,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, this.terminalDefinitionId, getCargoDefinitionIdsRaw(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", Map.of(), Map.of(), false);
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, this.terminalDefinitionId, getCargoDefinitionIdsRaw(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", Map.of(), Map.of(), Map.of(), false);
     }
 
     @Override

@@ -18,27 +18,35 @@ public final class CargoStructurePreview {
     }
 
     public static void draw(GuiGraphics graphics, Font font, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, int textColor, String unavailableText) {
+        draw(graphics, font, snapshot, x, y, width, height, textColor, unavailableText, 1.0F);
+    }
+
+    public static void draw(GuiGraphics graphics, Font font, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, int textColor, String unavailableText, float scaleMultiplier) {
+        draw(graphics, font, snapshot, x, y, width, height, textColor, unavailableText, scaleMultiplier, x, y);
+    }
+
+    public static void draw(GuiGraphics graphics, Font font, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, int textColor, String unavailableText, float scaleMultiplier, int scissorX, int scissorY) {
         if (snapshot == null || snapshot.isEmpty()) {
             drawUnavailable(graphics, font, x, y, width, height, textColor, unavailableText);
             return;
         }
 
-        drawSnapshot(graphics, snapshot, x, y, width, height);
+        drawSnapshot(graphics, snapshot, x, y, width, height, scaleMultiplier, scissorX, scissorY);
     }
 
-    private static void drawSnapshot(GuiGraphics graphics, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height) {
+    private static void drawSnapshot(GuiGraphics graphics, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, float scaleMultiplier, int scissorX, int scissorY) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null) {
             return;
         }
 
         PoseStack pose = graphics.pose();
-        float scale = fitScale(snapshot, width, height);
+        float scale = fitScale(snapshot, width, height) * Math.max(0.1F, scaleMultiplier);
         float centerX = snapshot.sizeX() / 2.0F;
         float centerY = snapshot.sizeY() / 2.0F;
         float centerZ = snapshot.sizeZ() / 2.0F;
 
-        graphics.enableScissor(x, y, x + width, y + height);
+        graphics.enableScissor(scissorX, scissorY, scissorX + width, scissorY + height);
         try {
             pose.pushPose();
             pose.translate(x + width / 2.0F, y + height * 0.60F, 240.0F);

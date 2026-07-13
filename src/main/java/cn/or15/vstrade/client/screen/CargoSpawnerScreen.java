@@ -35,6 +35,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int BG_WIDTH = 620;
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.buy_terminal.";
+    private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int DISPLAY_LABEL_Y = 303;
@@ -220,10 +221,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         for (String cargoDefinitionId : CargoDefinitionSelection.parseCargoDefinitionIds(this.menu.getCargoDefinitionIdsRaw())) {
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
             if (definition == null) {
-                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), CargoPricePreview.EMPTY, 1));
+                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), CargoPricePreview.EMPTY, 1, 0));
                 continue;
             }
-            entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), this.menu.getSalePreview(cargoDefinitionId), 1));
+            entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), this.menu.getSalePreview(cargoDefinitionId), 1, this.menu.getRemainingStock(cargoDefinitionId)));
         }
         this.displayedTasks = entries;
         this.selectedIndex = entries.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, entries.size() - 1);
@@ -236,9 +237,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
             int weight = Math.max(1, this.editWeights.getOrDefault(cargoDefinitionId, 1));
             if (definition == null) {
-                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), CargoPricePreview.EMPTY, weight));
+                entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), CargoPricePreview.EMPTY, weight, 0));
             } else {
-                entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), CargoPricePreview.EMPTY, weight));
+                entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName(), CargoPricePreview.EMPTY, weight, 0));
             }
         }
         this.taskPoolEntries = entries;
@@ -566,7 +567,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
         int titleY = model.y() + model.height() - 12;
         int previewHeight = Math.max(80, titleY - model.y() - 4);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"));
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
         graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), titleY, 0xFFFFFF, false);
     }
 
@@ -660,11 +661,11 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             return;
         }
 
-        List<String> previewLines = previewLines(selected.pricePreview());
+        List<String> previewLines = previewLines(selected);
         int infoLineCount = 1 + previewLines.size();
         int infoY = model.y() + model.height() - infoLineCount * 12;
         int previewHeight = Math.max(90, infoY - model.y() - 6);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"));
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
         graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), infoY, 0xF2F2F2, false);
         int y = infoY + 12;
         for (String line : previewLines) {
@@ -718,7 +719,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.pricePreview())), 0xFFD166));
-        lines.add(new InfoLine(text("detail.yesterday", yesterdayText(selected.pricePreview())), 0xE7C77A));
+        lines.add(new InfoLine(text("detail.stock_remaining", stockRemainingText(selected.remainingStock())), 0xE7C77A));
         lines.add(new InfoLine("", 0));
         String tradePointId = initialTradePointId();
         lines.add(new InfoLine(text("detail.tradePointId", tradePointId.isBlank() ? "-" : tradePointId), 0x75C9FF));
@@ -846,12 +847,16 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return this.displayedTasks.get(this.selectedIndex);
     }
 
-    private List<String> previewLines(CargoPricePreview preview) {
-        CargoPricePreview safe = preview == null ? CargoPricePreview.EMPTY : preview;
+    private List<String> previewLines(TaskListEntry selected) {
+        CargoPricePreview safe = selected == null || selected.pricePreview() == null ? CargoPricePreview.EMPTY : selected.pricePreview();
         return List.of(
             text("detail.current_sell_price", currentSaleText(safe)),
-            text("detail.yesterday", yesterdayText(safe))
+            text("detail.stock_remaining", stockRemainingText(selected == null ? 0 : selected.remainingStock()))
         );
+    }
+
+    private String stockRemainingText(int remainingStock) {
+        return remainingStock < 0 ? text("value.infinite") : String.valueOf(Math.max(0, remainingStock));
     }
 
     private String useListSummary(TaskListEntry entry) {
@@ -1039,7 +1044,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return tr(key, args).getString();
     }
 
-    private record TaskListEntry(String cargoDefinitionId, String title, CargoPricePreview pricePreview, int weight) {
+    private record TaskListEntry(String cargoDefinitionId, String title, CargoPricePreview pricePreview, int weight, int remainingStock) {
     }
 
     private record PriceMultiplierEntry(String cargoType, String multiplier) {

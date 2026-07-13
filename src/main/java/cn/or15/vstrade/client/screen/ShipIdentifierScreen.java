@@ -33,6 +33,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int BG_WIDTH = 620;
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.sell_terminal.";
+    private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int REMOVE_BUTTON_Y = 255;
@@ -603,7 +604,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         }
         int titleY = model.y() + model.height() - 12;
         int previewHeight = Math.max(80, titleY - model.y() - 4);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"));
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
         graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), titleY, 0xFFFFFF, false);
     }
 
@@ -681,7 +682,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int infoLineCount = 1 + previewLines.size();
         int infoY = model.y() + model.height() - infoLineCount * 12;
         int previewHeight = Math.max(90, infoY - model.y() - 6);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"));
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
         graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), infoY, 0xF2F2F2, false);
         int y = infoY + 12;
         for (String line : previewLines) {

@@ -24,6 +24,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final int spawnOffsetZ;
     private final String licenseLevel;
     private final Map<String, CargoPricePreview> salePreviews;
+    private final Map<String, Integer> remainingStocks;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
     private final boolean adminMode;
 
@@ -42,13 +43,14 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readUtf(16),
             readPricePreviewMap(buf),
+            readStockMap(buf),
             readPreviewMap(buf),
             buf.readBoolean()
         );
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), false);
+        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), Map.of(), false);
     }
 
     public CargoSpawnerMenu(int containerId,
@@ -64,6 +66,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetZ,
                             String licenseLevel,
                             Map<String, CargoPricePreview> salePreviews,
+                            Map<String, Integer> remainingStocks,
                             Map<String, CargoStructurePreviewSnapshot> structurePreviews,
                             boolean adminMode) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
@@ -78,6 +81,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.spawnOffsetZ = Mth.clamp(spawnOffsetZ, -64, 64);
         this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
         this.salePreviews = salePreviews == null ? Map.of() : Map.copyOf(salePreviews);
+        this.remainingStocks = remainingStocks == null ? Map.of() : Map.copyOf(remainingStocks);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
         this.adminMode = adminMode;
     }
@@ -130,6 +134,10 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return this.salePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoPricePreview.EMPTY);
     }
 
+    public int getRemainingStock(String cargoDefinitionId) {
+        return Math.max(-1, this.remainingStocks.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, 0));
+    }
+
     public CargoStructurePreviewSnapshot getStructurePreview(String cargoDefinitionId) {
         return this.structurePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoStructurePreviewSnapshot.EMPTY);
     }
@@ -161,6 +169,28 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             CargoPricePreview preview = CargoPricePreview.read(buf);
             if (!cargoDefinitionId.isBlank()) {
                 out.put(cargoDefinitionId, preview);
+            }
+        }
+        return out;
+    }
+
+    public static void writeStockMap(FriendlyByteBuf buf, Map<String, Integer> stocks) {
+        Map<String, Integer> safe = stocks == null ? Map.of() : stocks;
+        buf.writeVarInt(safe.size());
+        for (Map.Entry<String, Integer> entry : safe.entrySet()) {
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
+            buf.writeVarInt(Math.max(-1, entry.getValue() == null ? 0 : entry.getValue()));
+        }
+    }
+
+    private static Map<String, Integer> readStockMap(FriendlyByteBuf buf) {
+        int size = Math.max(0, buf.readVarInt());
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (int i = 0; i < size; i++) {
+            String cargoDefinitionId = buf.readUtf(256);
+            int stock = Math.max(-1, buf.readVarInt());
+            if (!cargoDefinitionId.isBlank()) {
+                out.put(cargoDefinitionId, stock);
             }
         }
         return out;

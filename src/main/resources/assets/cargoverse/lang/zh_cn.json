@@ -267,6 +267,8 @@
   "screen.cargoverse.buy_terminal.detail.affixes": "词条：%s",
   "screen.cargoverse.buy_terminal.detail.current_sell_price": "当前价格：%s",
   "screen.cargoverse.buy_terminal.detail.yesterday": "较昨日：%s",
+  "screen.cargoverse.buy_terminal.detail.stock_remaining": "库存剩余：%s",
+  "screen.cargoverse.buy_terminal.value.infinite": "无限",
   "screen.cargoverse.buy_terminal.detail.none": "无",
   "screen.cargoverse.buy_terminal.detail.affix_separator": "，",
   "screen.cargoverse.buy_terminal.missing_cargo_definition": "找不到货柜定义：%s",

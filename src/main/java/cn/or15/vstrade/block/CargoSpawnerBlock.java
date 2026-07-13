@@ -31,6 +31,8 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class CargoSpawnerBlock extends BaseEntityBlock {
     public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -86,6 +88,11 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                         ? CargoDefinitionSelection.buildCargoDefinitionPricePreviews(serverLevel, spawner, displayedCargoDefinitionIdsRaw)
                         : java.util.Map.of()
                 );
+                Map<String, Integer> remainingStocks = new LinkedHashMap<>();
+                for (String cargoDefinitionId : displayedCargoDefinitionIds) {
+                    remainingStocks.put(cargoDefinitionId, spawner.displayRemainingStock(cargoDefinitionId));
+                }
+                CargoSpawnerMenu.writeStockMap(buf, remainingStocks);
                 CargoSpawnerMenu.writePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel

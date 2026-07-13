@@ -4,21 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "2c7466d60cf31720",
+        "id": "ceb575ed264224a5",
         "type": "tabs",
         "children": [
           {
-            "id": "fb1a03e49f1cde44",
+            "id": "b7c48d532d86f0be",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "架构文档/02动态经济/05_动态经济与价格计算.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "05_动态经济与价格计算"
+              "title": "新标签页"
             }
           }
         ]
@@ -183,19 +179,21 @@
       "bases:新建数据库": false
     }
   },
-  "active": "fb1a03e49f1cde44",
+  "active": "10bf1b55c57e6f61",
   "lastOpenFiles": [
-    "build/resources/main/assets/cargoverse/models/block/ballast_block_5kps.json",
-    "build/resources/main/assets/cargoverse/models/block/ballast_block_25kps.json",
-    "build/resources/main/assets/cargoverse/models/block/ballast_block_20kps.json",
-    "build/resources/main/assets/cargoverse/blockstates/ballast_block_5kps.json",
-    "build/resources/main/assets/cargoverse/blockstates/ballast_block_25kps.json",
-    "build/resources/main/assets/cargoverse/blockstates/ballast_block_20kps.json",
-    "build/resources/main/assets/cargoverse/blockstates/ballast_block_15kps.json",
-    "build/resources/main/assets/cargoverse/blockstates/ballast_block_10kps.json",
-    "src/main/resources/data/cargoverse/physics_block_properties/ballast_block_25kps.json",
-    "src/main/resources/data/cargoverse/physics_block_properties/ballast_block_20kps.json",
-    "src/main/resources/data/cargoverse/physics_block_properties/ballast_block_15kps.json",
+    "build/resources/main/assets/cargoverse/models/block/ballast_block_15kps.json",
+    "build/classes/java/main/cn/or15/vstrade/client/VsBridgeClient.class",
+    "build/classes/java/main/cn/or15/vstrade/client/screen/TerminalFeedbackClient.class",
+    "build/classes/java/main/cn/or15/vstrade/client/screen/ShippingTerminalScreen.class",
+    "build/classes/java/main/cn/or15/vstrade/client/screen/ShippingTerminalScreen$SortMode.class",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$ScrollSlider.class.uniqueId5",
+    "build/tmp/compileJava/compileTransaction/stash-dir/VsBridgeClient.class.uniqueId4",
+    "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen$PriceMultiplierEntry.class.uniqueId3",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShippingTerminalScreen.class.uniqueId2",
+    "build/tmp/compileJava/compileTransaction/stash-dir/TerminalFeedbackClient.class.uniqueId1",
+    "build/tmp/compileJava/compileTransaction/stash-dir/ShippingTerminalScreen$SortMode.class.uniqueId0",
+    "架构文档/02动态经济/05_贸易点.md",
+    "架构文档/02动态经济/05_动态经济与价格计算.md",
     "build/resources/main/assets/cargoverse/textures/block/trade_point_terminal.png",
     "src/main/resources/assets/cargoverse/textures/block/trade_point_terminal.png",
     "src/main/resources/assets/cargoverse/textures/gui/cargo_type/wood.png",
@@ -207,7 +205,6 @@
     "src/main/resources/assets/cargoverse/textures/gui/cargo_type/research_sample.png",
     "src/main/resources/assets/cargoverse/textures/gui/cargo_type/ore.png",
     "架构文档/02动态经济/货物类型词条.md",
-    "架构文档/02动态经济/05_动态经济与价格计算.md",
     "架构文档/03功能性方块/06_出售终端与收购终端.md",
     "架构文档/01货柜定义/02_货柜定义系统.md",
     "架构文档/01货柜定义/03_货柜结构模板.md",
