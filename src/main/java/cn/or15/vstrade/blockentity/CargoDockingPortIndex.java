@@ -8,6 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -76,6 +77,38 @@ final class CargoDockingPortIndex {
                 port.notifyUpdate();
             }
         }
+    }
+
+    static boolean hasDockBetween(ServerLevel level, CargoDockingPortBlockEntity first, CargoDockingPortBlockEntity second) {
+        LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
+        index.refresh(level);
+        SubLevel firstSubLevel = first.getLatestSubLevel();
+        SubLevel secondSubLevel = second.getLatestSubLevel();
+        if (firstSubLevel == null
+            || secondSubLevel == null
+            || CargoDockingPortBlockEntity.sameSubLevel(firstSubLevel, secondSubLevel)) {
+            return false;
+        }
+
+        for (BlockPos pos : List.copyOf(index.positions)) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (!(blockEntity instanceof CargoDockingPortBlockEntity port) || !port.hasOtherPort()) {
+                continue;
+            }
+            CargoDockingPortBlockEntity other = port.getOtherPort();
+            if (other == null) {
+                continue;
+            }
+            SubLevel portSubLevel = port.getLatestSubLevel();
+            SubLevel otherSubLevel = other.getLatestSubLevel();
+            if ((CargoDockingPortBlockEntity.sameSubLevel(portSubLevel, firstSubLevel)
+                && CargoDockingPortBlockEntity.sameSubLevel(otherSubLevel, secondSubLevel))
+                || (CargoDockingPortBlockEntity.sameSubLevel(portSubLevel, secondSubLevel)
+                && CargoDockingPortBlockEntity.sameSubLevel(otherSubLevel, firstSubLevel))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Vec3 globalPosition(ServerLevel level, CargoDockingPortBlockEntity port) {

@@ -40,6 +40,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.buy_terminal.";
     private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
+    private static final int CARGO_PREVIEW_Y_OFFSET = -10;
     private static final ResourceLocation CARGO_STOCK_ICON = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/cargo_stock/cargo_icon.png");
     private static final int CARGO_STOCK_ICON_SOURCE_SIZE = 209;
     private static final int CARGO_STOCK_ICON_SIZE = 20;
@@ -517,7 +518,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
         int titleY = model.y() + model.height() - 12;
         int previewHeight = Math.max(80, titleY - model.y() - 4);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
+        int previewY = model.y() + CARGO_PREVIEW_Y_OFFSET;
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), previewY, model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + previewY);
         graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), titleY, 0xFFFFFF, false);
     }
 
@@ -597,7 +599,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         int infoLineCount = 1 + previewLines.size();
         int infoY = model.y() + model.height() - infoLineCount * 12;
         int previewHeight = Math.max(90, infoY - model.y() - 6);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
+        int previewY = model.y() + CARGO_PREVIEW_Y_OFFSET;
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), previewY, model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + previewY);
         graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), infoY, 0xF2F2F2, false);
         int y = infoY + 12;
         for (String line : previewLines) {

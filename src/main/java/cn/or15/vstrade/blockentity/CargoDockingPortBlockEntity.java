@@ -24,17 +24,20 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 import java.util.List;
+import java.util.UUID;
 
 public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private static final double LOCK_DISTANCE = 0.20D;
     private static final double MAGNET_PAIR_DISTANCE = 5.0D;
     private static final double FACING_DOT_TOLERANCE = -0.96D;
     private static final long PORT_SEARCH_INTERVAL_TICKS = 5L;
+    private static final int ALIGNMENT_TICKS = 12;
 
     private BlockPos otherPortPos;
     private FixedConstraintHandle constraintHandle;
     private BlockPos magnetTargetPos;
     private boolean magnetPoweredLastTick;
+    private int alignmentTicksRemaining;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -79,6 +82,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         if (this.hasOtherPort()) {
             if (!this.isDockStillValid()) {
                 this.unDock();
+            } else {
+                this.alignDockConstraint(serverLevel);
             }
             return;
         }
@@ -141,7 +146,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         }
         SubLevel selfSubLevel = this.getLatestSubLevel();
         SubLevel otherSubLevel = other.getLatestSubLevel();
-        if (selfSubLevel == null || otherSubLevel == null || selfSubLevel == otherSubLevel) {
+        if (selfSubLevel == null || otherSubLevel == null || sameSubLevel(selfSubLevel, otherSubLevel)) {
             return false;
         }
         return this.getFacing().getOpposite() == other.getFacing();
@@ -162,9 +167,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
         this.constraintHandle = handle;
         this.otherPortPos = other.worldPosition;
+        this.alignmentTicksRemaining = ALIGNMENT_TICKS;
 
         other.constraintHandle = handle;
         other.otherPortPos = this.worldPosition;
+        other.alignmentTicksRemaining = 0;
 
         this.notifyUpdate();
         other.notifyUpdate();
@@ -206,6 +213,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.constraintHandle = null;
         this.otherPortPos = null;
         this.magnetTargetPos = null;
+        this.alignmentTicksRemaining = 0;
         return changed;
     }
 
@@ -214,6 +222,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         double nearestDistance = Double.MAX_VALUE;
         for (CargoDockingPortBlockEntity other : CargoDockingPortIndex.nearby(serverLevel, this, MAGNET_PAIR_DISTANCE)) {
             if (!this.canPairWith(other)) {
+                continue;
+            }
+            if (CargoDockingPortIndex.hasDockBetween(serverLevel, this, other)) {
                 continue;
             }
             if (globalDirectionsOpposed(serverLevel, this, other) && globalTipsCloseEnough(serverLevel, this, other)) {
@@ -240,6 +251,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             this.magnetTargetPos = null;
             return false;
         }
+        if (CargoDockingPortIndex.hasDockBetween(serverLevel, this, other)) {
+            this.magnetTargetPos = null;
+            return false;
+        }
         if (globalDirectionsOpposed(serverLevel, this, other) && globalTipsCloseEnough(serverLevel, this, other)) {
             this.setDock(other);
             this.magnetTargetPos = null;
@@ -262,7 +277,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         SubLevel otherSubLevel = other.getLatestSubLevel();
         if (!(selfSubLevel instanceof ServerSubLevel selfServerSubLevel)
             || !(otherSubLevel instanceof ServerSubLevel otherServerSubLevel)
-            || selfServerSubLevel == otherServerSubLevel) {
+            || sameSubLevel(selfServerSubLevel, otherServerSubLevel)) {
             return null;
         }
 
@@ -276,6 +291,65 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             selfServerSubLevel,
             otherServerSubLevel,
             new FixedConstraintConfiguration(selfTip, otherTip, relativeOrientation)
+        );
+    }
+
+    private void alignDockConstraint(ServerLevel serverLevel) {
+        if (!this.isActiveConnector() || this.alignmentTicksRemaining <= 0) {
+            return;
+        }
+        CargoDockingPortBlockEntity other = this.getOtherPort();
+        if (other == null) {
+            this.alignmentTicksRemaining = 0;
+            return;
+        }
+
+        double progress = 1.0D - (this.alignmentTicksRemaining - 1.0D) / ALIGNMENT_TICKS;
+        FixedConstraintHandle handle = this.createAlignedDockConstraint(other, progress);
+        if (handle == null) {
+            this.alignmentTicksRemaining = 0;
+            return;
+        }
+
+        FixedConstraintHandle previousHandle = this.constraintHandle;
+        if (previousHandle != null && previousHandle.isValid()) {
+            previousHandle.remove();
+        }
+        this.constraintHandle = handle;
+        other.constraintHandle = handle;
+        this.alignmentTicksRemaining--;
+        if (this.alignmentTicksRemaining == 0) {
+            this.notifyUpdate();
+            other.notifyUpdate();
+        }
+    }
+
+    private FixedConstraintHandle createAlignedDockConstraint(CargoDockingPortBlockEntity other, double progress) {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+
+        SubLevel selfSubLevel = this.getLatestSubLevel();
+        SubLevel otherSubLevel = other.getLatestSubLevel();
+        if (!(selfSubLevel instanceof ServerSubLevel selfServerSubLevel)
+            || !(otherSubLevel instanceof ServerSubLevel otherServerSubLevel)
+            || sameSubLevel(selfServerSubLevel, otherServerSubLevel)) {
+            return null;
+        }
+
+        Vector3d selfTip = toVector(this.getDockingSurfacePosition());
+        Vector3d otherTip = toVector(other.getDockingSurfacePosition());
+        Vector3d midpoint = new Vector3d(selfTip).add(otherTip).mul(0.5D);
+        Vector3d selfAnchor = new Vector3d(selfTip).lerp(midpoint, progress);
+        Vector3d otherAnchor = new Vector3d(otherTip).lerp(midpoint, progress);
+        Quaterniond relativeOrientation = new Quaterniond(selfServerSubLevel.logicalPose().orientation()).invert()
+            .mul(otherServerSubLevel.logicalPose().orientation());
+
+        PhysicsPipeline pipeline = SubLevelContainer.getContainer(serverLevel).physicsSystem().getPipeline();
+        return pipeline.addConstraint(
+            selfServerSubLevel,
+            otherServerSubLevel,
+            new FixedConstraintConfiguration(selfAnchor, otherAnchor, relativeOrientation)
         );
     }
 
@@ -369,5 +443,17 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return null;
         }
         return Sable.HELPER.getContaining(this.level, this.worldPosition);
+    }
+
+    static boolean sameSubLevel(SubLevel first, SubLevel second) {
+        if (first == second) {
+            return true;
+        }
+        if (first == null || second == null) {
+            return false;
+        }
+        UUID firstId = first.getUniqueId();
+        UUID secondId = second.getUniqueId();
+        return firstId != null && firstId.equals(secondId);
     }
 }
