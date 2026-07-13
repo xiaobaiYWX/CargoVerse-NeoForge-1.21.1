@@ -24,8 +24,8 @@ import java.util.List;
 
 @EventBusSubscriber(modid = VsKubeBridgeMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoInfoHud {
-    private static final int DISPLAY_TTL_TICKS = 30;
-    private static final int QUERY_INTERVAL_TICKS = 20;
+    private static final int DISPLAY_TTL_TICKS = 80;
+    private static final int QUERY_INTERVAL_TICKS = 60;
 
     private static List<HudLine> lines = List.of();
     private static int displayTicks = 0;
@@ -42,7 +42,7 @@ public final class CargoInfoHud {
         }
         lines = new ArrayList<>();
         for (String line : newLines) {
-            lines.add(new HudLine(resolveLine(line), colorFor(line)));
+            lines.add(new HudLine(line, new ClientTerminalClock(), colorFor(line)));
         }
         displayTicks = DISPLAY_TTL_TICKS;
     }
@@ -144,6 +144,12 @@ public final class CargoInfoHud {
     }
 
     private static String resolveLine(String line) {
+        if (CargoInfoResponsePacket.isTranslationTicksLine(line)) {
+            String key = CargoInfoResponsePacket.translationKey(line);
+            long syncedTicks = CargoInfoResponsePacket.translationTicks(line);
+            String text = syncedTicks < 0L ? "-" : ClientTerminalClock.formatTicks(syncedTicks);
+            return I18n.get(key, text);
+        }
         if (CargoInfoResponsePacket.isTranslationListLine(line)) {
             String key = CargoInfoResponsePacket.translationKey(line);
             List<String> translatedItems = new ArrayList<>();
@@ -169,7 +175,7 @@ public final class CargoInfoHud {
     }
 
     private static int colorFor(String line) {
-        if (!CargoInfoResponsePacket.isTranslationLine(line) && !CargoInfoResponsePacket.isTranslationListLine(line)) {
+        if (!CargoInfoResponsePacket.isTranslationLine(line) && !CargoInfoResponsePacket.isTranslationListLine(line) && !CargoInfoResponsePacket.isTranslationTicksLine(line)) {
             return 0xFFE7E7E7;
         }
         return switch (CargoInfoResponsePacket.translationKey(line)) {
@@ -184,7 +190,16 @@ public final class CargoInfoHud {
         };
     }
 
-    private record HudLine(String text, int color) {
+    private record HudLine(String rawLine, ClientTerminalClock clock, int color) {
+        private String text() {
+            if (CargoInfoResponsePacket.isTranslationTicksLine(this.rawLine)) {
+                String key = CargoInfoResponsePacket.translationKey(this.rawLine);
+                long syncedTicks = CargoInfoResponsePacket.translationTicks(this.rawLine);
+                String text = syncedTicks < 0L ? "-" : ClientTerminalClock.formatTicks(this.clock.remainingTicks(syncedTicks));
+                return I18n.get(key, text);
+            }
+            return resolveLine(this.rawLine);
+        }
     }
 }
 

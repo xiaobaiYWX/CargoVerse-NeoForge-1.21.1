@@ -207,6 +207,14 @@ public record CargoDisplayInfo(
         return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);
     }
 
+    public long remainingTimeTicks(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
+        long deadline = timeLimitDeadline(definition, boxEntry, runtimeEntry);
+        if (deadline <= 0L || level == null) {
+            return -1L;
+        }
+        return Math.max(0L, deadline - level.getGameTime());
+    }
+
     public String statusArg() {
         if (!"invalid".equalsIgnoreCase(this.status)) {
             return CargoInfoTextArg.key("item.cargoverse.cargo_info.status.active");

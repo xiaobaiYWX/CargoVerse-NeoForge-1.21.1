@@ -81,9 +81,16 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
 
     public ShippingTerminalScreen(ShippingTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        CaroverseGuiScaleGuard.acquire(BG_WIDTH, BG_HEIGHT);
         this.imageWidth = BG_WIDTH;
         this.imageHeight = BG_HEIGHT;
         this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        CaroverseGuiScaleGuard.release();
     }
 
     @Override

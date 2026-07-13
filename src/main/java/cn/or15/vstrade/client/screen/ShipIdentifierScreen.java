@@ -141,9 +141,16 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     public ShipIdentifierScreen(ShipIdentifierMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        CaroverseGuiScaleGuard.acquire(BG_WIDTH, BG_HEIGHT);
         this.imageWidth = BG_WIDTH;
         this.imageHeight = BG_HEIGHT;
         this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        CaroverseGuiScaleGuard.release();
     }
 
     @Override
@@ -535,10 +542,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (this.configMode) {
-            graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, ADMIN_PANEL_X, ADMIN_PANEL_Y, ADMIN_PANEL_W, ADMIN_PANEL_H);
         } else {
-            graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
             blitPanel(graphics, USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H);
             blitPanel(graphics, USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);

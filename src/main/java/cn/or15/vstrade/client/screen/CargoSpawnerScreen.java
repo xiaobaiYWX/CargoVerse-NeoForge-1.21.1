@@ -13,12 +13,14 @@ import cn.or15.vstrade.network.TriggerCargoSpawnerPurchasePacket;
 import cn.or15.vstrade.network.UpdateCargoSpawnerConfigPacket;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoType;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,6 +38,14 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.buy_terminal.";
     private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
+    private static final ResourceLocation CARGO_STOCK_ICON = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/cargo_stock/cargo_icon.png");
+    private static final int CARGO_STOCK_ICON_SOURCE_SIZE = 209;
+    private static final int CARGO_STOCK_ICON_SIZE = 16;
+    private static final int CARGO_STOCK_ICON_STEP_X = 21;
+    private static final int CARGO_STOCK_ICON_STEP_Y = 20;
+    private static final int CARGO_STOCK_ICON_COLUMNS = 6;
+    private static final int CARGO_STOCK_ICON_ROWS = 4;
+    private static final int CARGO_STOCK_ICON_MAX = CARGO_STOCK_ICON_COLUMNS * CARGO_STOCK_ICON_ROWS;
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int DISPLAY_LABEL_Y = 303;
@@ -140,9 +150,16 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     public CargoSpawnerScreen(CargoSpawnerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        CaroverseGuiScaleGuard.acquire(BG_WIDTH, BG_HEIGHT);
         this.imageWidth = BG_WIDTH;
         this.imageHeight = BG_HEIGHT;
         this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        CaroverseGuiScaleGuard.release();
     }
 
     @Override
@@ -498,10 +515,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (this.configMode) {
-            graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, ADMIN_PANEL_X, ADMIN_PANEL_Y, ADMIN_PANEL_W, ADMIN_PANEL_H);
         } else {
-            graphics.fill(this.leftPos, this.topPos, this.leftPos + this.imageWidth, this.topPos + this.imageHeight, 0xCC161616);
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
             blitPanel(graphics, USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H);
             blitPanel(graphics, USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
@@ -720,9 +735,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.pricePreview())), 0xFFD166));
         lines.add(new InfoLine(text("detail.stock_remaining", stockRemainingText(selected.remainingStock())), 0xE7C77A));
-        lines.add(new InfoLine("", 0));
         String tradePointId = initialTradePointId();
-        lines.add(new InfoLine(text("detail.tradePointId", tradePointId.isBlank() ? "-" : tradePointId), 0x75C9FF));
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
                 graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), y, line.color(), false);
@@ -730,6 +743,44 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             y += 12;
             if (y > detail.y() + detail.height() - 9) {
                 break;
+            }
+        }
+        drawStockIcons(graphics, selected.remainingStock(), detail.x() + 4, y + 2);
+        graphics.drawString(
+            this.font,
+            trim(text("detail.tradePointId", tradePointId.isBlank() ? "-" : tradePointId), detail.width()),
+            detail.x(),
+            detail.y() + detail.height() - 10,
+            0x75C9FF,
+            false
+        );
+    }
+
+    private void drawStockIcons(GuiGraphics graphics, int remainingStock, int x, int y) {
+        int filled = remainingStock < 0 ? CARGO_STOCK_ICON_MAX : Math.max(0, Math.min(CARGO_STOCK_ICON_MAX, remainingStock));
+        for (int i = 0; i < CARGO_STOCK_ICON_MAX; i++) {
+            boolean active = i < filled;
+            if (!active) {
+                RenderSystem.enableBlend();
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.24F);
+            }
+            int col = i % CARGO_STOCK_ICON_COLUMNS;
+            int row = i / CARGO_STOCK_ICON_COLUMNS;
+            graphics.blit(
+                CARGO_STOCK_ICON,
+                x + col * CARGO_STOCK_ICON_STEP_X,
+                y + row * CARGO_STOCK_ICON_STEP_Y,
+                CARGO_STOCK_ICON_SIZE,
+                CARGO_STOCK_ICON_SIZE,
+                0.0F,
+                0.0F,
+                CARGO_STOCK_ICON_SOURCE_SIZE,
+                CARGO_STOCK_ICON_SOURCE_SIZE,
+                CARGO_STOCK_ICON_SOURCE_SIZE,
+                CARGO_STOCK_ICON_SOURCE_SIZE
+            );
+            if (!active) {
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             }
         }
     }

@@ -80,6 +80,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
     public ShopTerminalScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        CaroverseGuiScaleGuard.acquire(WIDTH, HEIGHT);
         this.imageWidth = WIDTH;
         this.imageHeight = HEIGHT;
         this.inventoryLabelY = 10000;
@@ -124,6 +125,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             saveShopDefinitionId();
         }
         super.removed();
+        CaroverseGuiScaleGuard.release();
     }
 
     @Override

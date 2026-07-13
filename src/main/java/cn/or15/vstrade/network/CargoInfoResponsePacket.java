@@ -19,6 +19,7 @@ import java.util.List;
 public record CargoInfoResponsePacket(boolean found, List<String> lines) implements CustomPacketPayload {
     private static final String TRANSLATION_PREFIX = "\u001FTR\u001F";
     private static final String TRANSLATION_LIST_PREFIX = "\u001FTL\u001F";
+    private static final String TRANSLATION_TICKS_PREFIX = "\u001FTT\u001F";
     private static final String SEPARATOR = "\u001F";
     private static final String TRANSLATABLE_ARG_PREFIX = "@@";
 
@@ -47,6 +48,14 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
         return out.toString();
     }
 
+    public static String trTicks(String key, long remainingTicks) {
+        return new StringBuilder(TRANSLATION_TICKS_PREFIX)
+            .append(encodePart(key))
+            .append(SEPARATOR)
+            .append(encodePart(String.valueOf(remainingTicks)))
+            .toString();
+    }
+
     public static String argKey(String key) {
         return TRANSLATABLE_ARG_PREFIX + key;
     }
@@ -67,6 +76,10 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
         return line != null && line.startsWith(TRANSLATION_LIST_PREFIX);
     }
 
+    public static boolean isTranslationTicksLine(String line) {
+        return line != null && line.startsWith(TRANSLATION_TICKS_PREFIX);
+    }
+
     public static String translationKey(String line) {
         List<String> parts = translationParts(line);
         return parts.isEmpty() ? "" : parts.get(0);
@@ -75,6 +88,18 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
     public static List<String> translationArgs(String line) {
         List<String> parts = translationParts(line);
         return parts.size() <= 1 ? List.of() : parts.subList(1, parts.size());
+    }
+
+    public static long translationTicks(String line) {
+        List<String> args = translationArgs(line);
+        if (args.isEmpty()) {
+            return -1L;
+        }
+        try {
+            return Long.parseLong(args.getFirst());
+        } catch (NumberFormatException ignored) {
+            return -1L;
+        }
     }
 
     @Override
@@ -127,10 +152,13 @@ public record CargoInfoResponsePacket(boolean found, List<String> lines) impleme
     }
 
     private static List<String> translationParts(String line) {
-        if (!isTranslationLine(line) && !isTranslationListLine(line)) {
+        if (!isTranslationLine(line) && !isTranslationListLine(line) && !isTranslationTicksLine(line)) {
             return List.of();
         }
-        String payload = line.substring(isTranslationLine(line) ? TRANSLATION_PREFIX.length() : TRANSLATION_LIST_PREFIX.length());
+        int prefixLength = isTranslationLine(line)
+            ? TRANSLATION_PREFIX.length()
+            : isTranslationListLine(line) ? TRANSLATION_LIST_PREFIX.length() : TRANSLATION_TICKS_PREFIX.length();
+        String payload = line.substring(prefixLength);
         String[] rawParts = payload.split(SEPARATOR, -1);
         List<String> out = new ArrayList<>();
         for (String rawPart : rawParts) {

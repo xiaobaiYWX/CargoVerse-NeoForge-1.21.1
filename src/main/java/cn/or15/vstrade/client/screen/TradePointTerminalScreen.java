@@ -1,15 +1,19 @@
 package cn.or15.vstrade.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import cn.or15.vstrade.client.ClientTerminalClock;
 import cn.or15.vstrade.menu.TradePointTerminalMenu;
+import cn.or15.vstrade.network.RequestTradePointClockSyncPacket;
 import cn.or15.vstrade.network.UpdateTradePointTerminalConfigPacket;
 import cn.or15.vstrade.trade.CargoType;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -52,13 +56,24 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
 
     private EditBox definitionIdBox;
     private Component feedback = Component.empty();
+    private final ClientTerminalClock clock = new ClientTerminalClock();
+    private long syncedTicksToNextDay;
+    private int clockSyncTicks;
 
     public TradePointTerminalScreen(TradePointTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        CaroverseGuiScaleGuard.acquire(WIDTH, HEIGHT);
         this.imageWidth = WIDTH;
         this.imageHeight = HEIGHT;
         this.inventoryLabelY = 10000;
         this.titleLabelY = 10000;
+        this.syncedTicksToNextDay = Math.max(0L, menu.getSnapshot().ticksToNextDay());
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        CaroverseGuiScaleGuard.release();
     }
 
     @Override
@@ -76,6 +91,17 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         this.addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.trade_point.save"), button -> save())
             .bounds(this.leftPos + 536, this.topPos + FOOTER_Y - 5, 64, 20)
             .build());
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (this.clockSyncTicks > 0) {
+            this.clockSyncTicks--;
+        }
+        if (this.clockSyncTicks <= 0) {
+            requestClockSync();
+        }
     }
 
     @Override
@@ -176,7 +202,7 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.supply_bonus", percent(snapshot.overallSupply())), INFO_W - PANEL_INSET * 2), x, y + 14, 0xFFEFEFEF, false);
         graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.restock_time", formatTicks(Math.round(snapshot.initialRestockTime() * snapshot.restockTimeModifier()))), INFO_W - PANEL_INSET * 2), x, y + 28, 0xFFEFEFEF, false);
         graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), INFO_W - PANEL_INSET * 2), x, y + 42, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.next_day", formatTicks(snapshot.ticksToNextDay())), INFO_W - PANEL_INSET * 2), x, y + 56, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.next_day", formatTicks(this.clock.remainingTicks(this.syncedTicksToNextDay))), INFO_W - PANEL_INSET * 2), x, y + 56, 0xFFEFEFEF, false);
     }
 
     private void renderSensitivity(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
@@ -294,6 +320,23 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         this.feedback = Component.translatable("screen.cargoverse.trade_point.copied");
     }
 
+    public static void handleClockSync(BlockPos pos, long ticksToNextDay) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof TradePointTerminalScreen screen && screen.menu.getBlockPos().equals(pos)) {
+            screen.applyClockSync(ticksToNextDay);
+        }
+    }
+
+    private void requestClockSync() {
+        this.clockSyncTicks = 60;
+        PacketDistributor.sendToServer(new RequestTradePointClockSyncPacket(this.menu.getBlockPos()));
+    }
+
+    private void applyClockSync(long ticksToNextDay) {
+        this.syncedTicksToNextDay = Math.max(0L, ticksToNextDay);
+        this.clock.sync();
+    }
+
     private void drawCentered(GuiGraphics graphics, Component text, int centerX, int y, int color) {
         graphics.drawString(this.font, text, centerX - this.font.width(text) / 2, y, color, false);
     }
@@ -323,10 +366,6 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     }
 
     private static String formatTicks(long ticks) {
-        long safeTicks = Math.max(0L, ticks);
-        long seconds = safeTicks / 20L;
-        long minutes = seconds / 60L;
-        long remainingSeconds = seconds % 60L;
-        return String.format(Locale.ROOT, "%02d:%02d", minutes, remainingSeconds);
+        return ClientTerminalClock.formatTicks(ticks);
     }
 }
