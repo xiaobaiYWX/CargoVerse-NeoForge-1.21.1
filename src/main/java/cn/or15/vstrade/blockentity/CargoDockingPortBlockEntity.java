@@ -402,6 +402,55 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         return new Vector3d(direction.x, direction.y, direction.z).normalize();
     }
 
+    private static Vector3d globalUp(ServerLevel level, CargoDockingPortBlockEntity port) {
+        Vec3 center = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(port.worldPosition));
+        Vec3 up = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(port.worldPosition).add(localUp(port.getFacing())));
+        Vec3 direction = up.subtract(center);
+        if (direction.lengthSqr() < 1.0E-6D) {
+            direction = localUp(port.getFacing());
+        }
+        return new Vector3d(direction.x, direction.y, direction.z).normalize();
+    }
+
+    private static Vec3 localUp(Direction facing) {
+        Direction up = facing.getAxis() == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
+        return Vec3.atLowerCornerOf(up.getNormal());
+    }
+
+    private static Vector3d projectedOntoPlane(Vector3d vector, Vector3d normal) {
+        return vector.sub(new Vector3d(normal).mul(vector.dot(normal)));
+    }
+
+    private static Quaterniond targetRelativeOrientation(ServerLevel level,
+                                                         CargoDockingPortBlockEntity first,
+                                                         CargoDockingPortBlockEntity second,
+                                                         ServerSubLevel firstServerSubLevel,
+                                                         ServerSubLevel secondServerSubLevel) {
+        Vector3d firstNormal = globalDirection(level, first);
+        Vector3d secondNormal = globalDirection(level, second);
+        Vector3d targetNormal = new Vector3d(firstNormal).negate();
+
+        Quaterniond normalDelta = new Quaterniond().rotationTo(secondNormal, targetNormal);
+        Vector3d targetUp = projectedOntoPlane(globalUp(level, first), targetNormal);
+        Vector3d rotatedSecondUp = normalDelta.transform(globalUp(level, second), new Vector3d());
+        rotatedSecondUp = projectedOntoPlane(rotatedSecondUp, targetNormal);
+        if (targetUp.lengthSquared() > 1.0E-6D && rotatedSecondUp.lengthSquared() > 1.0E-6D) {
+            targetUp.normalize();
+            rotatedSecondUp.normalize();
+            double angle = Math.acos(Math.max(-1.0D, Math.min(1.0D, rotatedSecondUp.dot(targetUp))));
+            Vector3d cross = new Vector3d(rotatedSecondUp).cross(targetUp);
+            if (cross.dot(targetNormal) < 0.0D) {
+                angle = -angle;
+            }
+            Quaterniond twist = new Quaterniond().rotateAxis(angle, targetNormal.x, targetNormal.y, targetNormal.z);
+            normalDelta = new Quaterniond(twist).mul(normalDelta);
+        }
+
+        return new Quaterniond(firstServerSubLevel.logicalPose().orientation()).invert()
+            .mul(normalDelta)
+            .mul(secondServerSubLevel.logicalPose().orientation());
+    }
+
     private static Vector3d toVector(Vec3 vec) {
         return new Vector3d(vec.x, vec.y, vec.z);
     }
@@ -427,12 +476,16 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
     private static final class DockConstraintSmoother {
         private final Vector3d initialRelativePosition;
-        private final Quaterniond relativeOrientation;
+        private final Quaterniond initialRelativeOrientation;
+        private final Quaterniond targetRelativeOrientation;
         private int ticksRemaining = ALIGNMENT_TICKS;
 
-        private DockConstraintSmoother(Vector3d initialRelativePosition, Quaterniond relativeOrientation) {
+        private DockConstraintSmoother(Vector3d initialRelativePosition,
+                                       Quaterniond initialRelativeOrientation,
+                                       Quaterniond targetRelativeOrientation) {
             this.initialRelativePosition = initialRelativePosition;
-            this.relativeOrientation = relativeOrientation;
+            this.initialRelativeOrientation = initialRelativeOrientation;
+            this.targetRelativeOrientation = targetRelativeOrientation;
         }
 
         static DockConstraintSmoother create(ServerLevel level,
@@ -453,9 +506,16 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
                 firstTip.y - secondTip.y,
                 firstTip.z - secondTip.z
             );
-            Quaterniond relativeOrientation = new Quaterniond(firstServerSubLevel.logicalPose().orientation()).invert()
+            Quaterniond initialRelativeOrientation = new Quaterniond(firstServerSubLevel.logicalPose().orientation()).invert()
                 .mul(secondServerSubLevel.logicalPose().orientation());
-            return new DockConstraintSmoother(initialRelativePosition, relativeOrientation);
+            Quaterniond targetRelativeOrientation = targetRelativeOrientation(
+                level,
+                first,
+                second,
+                firstServerSubLevel,
+                secondServerSubLevel
+            );
+            return new DockConstraintSmoother(initialRelativePosition, initialRelativeOrientation, targetRelativeOrientation);
         }
 
         FixedConstraintHandle step(ServerLevel level,
@@ -470,15 +530,18 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             }
 
             double progress = 1.0D - (this.ticksRemaining - 1.0D) / ALIGNMENT_TICKS;
+            double rotationProgress = Math.max(0.0D, Math.min(1.0D, progress * 2.0D));
             Vector3d firstTip = toVector(first.getDockingSurfacePosition());
             Vector3d secondTip = toVector(second.getDockingSurfacePosition());
             Vector3d secondAnchor = new Vector3d(secondTip).fma(1.0D - progress, this.initialRelativePosition);
+            Quaterniond relativeOrientation = new Quaterniond(this.initialRelativeOrientation)
+                .slerp(this.targetRelativeOrientation, rotationProgress);
 
             PhysicsPipeline pipeline = SubLevelContainer.getContainer(level).physicsSystem().getPipeline();
             FixedConstraintHandle handle = pipeline.addConstraint(
                 firstServerSubLevel,
                 secondServerSubLevel,
-                new FixedConstraintConfiguration(firstTip, secondAnchor, this.relativeOrientation)
+                new FixedConstraintConfiguration(firstTip, secondAnchor, relativeOrientation)
             );
             this.ticksRemaining--;
             return handle;
