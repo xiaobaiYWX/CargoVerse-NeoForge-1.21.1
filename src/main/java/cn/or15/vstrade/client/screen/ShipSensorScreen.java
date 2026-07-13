@@ -25,7 +25,6 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
     private static final int FIELD_WIDTH = 70;
     private static final int FIELD_HEIGHT = 18;
     private EditBox sensorIdBox;
-    private EditBox buyTypeMultipliersBox;
     private EditBox tradePointIdBox;
     private EditBox radiusBox;
     private EditBox heightBox;
@@ -46,7 +45,6 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
 
         AbstractShipSensorBlockEntity sensor = getSensor();
         String sensorIdText = sensor == null ? "" : sensor.getSensorId();
-        String buyTypeMultipliersText = sensor == null ? "" : sensor.getBuyTypeMultipliersRaw();
         String tradePointIdText = sensor == null ? "" : sensor.getTradePointId();
         String radiusText = sensor == null ? "64" : String.valueOf(sensor.getScanRadius());
         String heightText = sensor == null ? "64" : String.valueOf(sensor.getScanHeight());
@@ -56,22 +54,17 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         this.sensorIdBox.setMaxLength(64);
         this.addRenderableWidget(this.sensorIdBox);
 
-        this.buyTypeMultipliersBox = new EditBox(this.font, left + 94, top + 40, 142, FIELD_HEIGHT, tr("narration.buy_type_multipliers"));
-        this.buyTypeMultipliersBox.setValue(buyTypeMultipliersText);
-        this.buyTypeMultipliersBox.setMaxLength(512);
-        this.addRenderableWidget(this.buyTypeMultipliersBox);
-
-        this.tradePointIdBox = new EditBox(this.font, left + 70, top + 62, 166, FIELD_HEIGHT, tr("narration.tradePointId"));
+        this.tradePointIdBox = new EditBox(this.font, left + 70, top + 40, 166, FIELD_HEIGHT, tr("narration.tradePointId"));
         this.tradePointIdBox.setValue(tradePointIdText);
         this.tradePointIdBox.setMaxLength(64);
         this.addRenderableWidget(this.tradePointIdBox);
 
-        this.radiusBox = new EditBox(this.font, left + 70, top + 84, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.radius"));
+        this.radiusBox = new EditBox(this.font, left + 70, top + 64, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.radius"));
         this.radiusBox.setValue(radiusText);
         this.radiusBox.setFilter(this::isNumeric);
         this.addRenderableWidget(this.radiusBox);
 
-        this.heightBox = new EditBox(this.font, left + 166, top + 84, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.height"));
+        this.heightBox = new EditBox(this.font, left + 166, top + 64, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.height"));
         this.heightBox.setValue(heightText);
         this.heightBox.setFilter(this::isNumeric);
         this.addRenderableWidget(this.heightBox);
@@ -92,14 +85,12 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         int radius = parseBox(this.radiusBox, sensor.getScanRadius());
         int height = parseBox(this.heightBox, sensor.getScanHeight());
         String sensorId = parseSensorId(this.sensorIdBox, sensor.getSensorId());
-        String buyTypeMultipliersRaw = parseTemplateId(this.buyTypeMultipliersBox, sensor.getBuyTypeMultipliersRaw());
         String tradePointId = parseTradePointId(this.tradePointIdBox, sensor.getTradePointId());
         this.sensorIdBox.setValue(sensorId);
-        this.buyTypeMultipliersBox.setValue(buyTypeMultipliersRaw);
         this.tradePointIdBox.setValue(tradePointId);
         this.radiusBox.setValue(String.valueOf(radius));
         this.heightBox.setValue(String.valueOf(height));
-        PacketDistributor.sendToServer(new UpdateShipSensorRadiusPacket(this.menu.getBlockPos(), sensorId, buyTypeMultipliersRaw, tradePointId, radius, height));
+        PacketDistributor.sendToServer(new UpdateShipSensorRadiusPacket(this.menu.getBlockPos(), sensorId, tradePointId, radius, height));
         updatePreview(radius, height);
     }
 
@@ -114,7 +105,6 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         if (this.sensorIdBox != null) this.sensorIdBox.render(graphics, mouseX, mouseY, partialTick);
-        if (this.buyTypeMultipliersBox != null) this.buyTypeMultipliersBox.render(graphics, mouseX, mouseY, partialTick);
         if (this.radiusBox != null) this.radiusBox.render(graphics, mouseX, mouseY, partialTick);
         if (this.heightBox != null) this.heightBox.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
@@ -130,10 +120,9 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         }
 
         graphics.drawString(this.font, text("label.delivery_point_id"), 12, 24, 0xC8D6F0, false);
-        graphics.drawString(this.font, text("label.buy_type_multipliers"), 12, 46, 0xC8D6F0, false);
-        graphics.drawString(this.font, text("label.tradePointId"), 12, 68, 0xC8D6F0, false);
-        graphics.drawString(this.font, text("label.radius"), 12, 88, 0xC8D6F0, false);
-        graphics.drawString(this.font, text("label.height"), 146, 88, 0xC8D6F0, false);
+        graphics.drawString(this.font, text("label.tradePointId"), 12, 46, 0xC8D6F0, false);
+        graphics.drawString(this.font, text("label.radius"), 12, 68, 0xC8D6F0, false);
+        graphics.drawString(this.font, text("label.height"), 146, 68, 0xC8D6F0, false);
         graphics.drawString(this.font, text("label.preview"), 156, 188, 0xC8D6F0, false);
         graphics.drawString(this.font, trim(text("label.ships", sensor.getShipCount())), 10, 112, 0xC8D6F0, false);
         String primaryLabel = primaryLabel(sensor.getPrimaryData(), sensor.getPrimaryShipId());
@@ -238,23 +227,6 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         value = value.trim();
         if (value.length() > 64) {
             value = value.substring(0, 64);
-        }
-        return value;
-    }
-
-    private String parseTemplateId(EditBox box, String fallback) {
-        if (box == null) {
-            return fallback == null ? "" : fallback;
-        }
-
-        String value = box.getValue();
-        if (value == null) {
-            return fallback == null ? "" : fallback;
-        }
-
-        value = value.trim();
-        if (value.length() > 128) {
-            value = value.substring(0, 128);
         }
         return value;
     }

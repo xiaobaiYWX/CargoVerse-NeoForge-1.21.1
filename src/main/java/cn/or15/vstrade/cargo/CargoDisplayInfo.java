@@ -195,18 +195,6 @@ public record CargoDisplayInfo(
         return String.format(java.util.Locale.ROOT, "%.0f%% (%.0f / %.0f)", this.integrityRatio * 100.0D, this.integrity, this.maxIntegrity);
     }
 
-    public String remainingTimeText(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
-        long deadline = timeLimitDeadline(definition, boxEntry, runtimeEntry);
-        if (deadline <= 0L || level == null) {
-            return "∞";
-        }
-        long remainingTicks = Math.max(0L, deadline - level.getGameTime());
-        long totalSeconds = remainingTicks / 20L;
-        long minutes = totalSeconds / 60L;
-        long seconds = totalSeconds % 60L;
-        return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);
-    }
-
     public long remainingTimeTicks(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
         long deadline = timeLimitDeadline(definition, boxEntry, runtimeEntry);
         if (deadline <= 0L || level == null) {

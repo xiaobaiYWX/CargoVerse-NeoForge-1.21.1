@@ -17,6 +17,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefinitionId) implements CustomPacketPayload {
     public static final Type<TriggerCargoSpawnerPurchasePacket> TYPE =
@@ -62,9 +64,18 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
             CargoPurchaseHelper.PurchaseResult result = CargoPurchaseHelper.purchase(player, spawner, packet.cargoDefinitionId());
             if (result.success()) {
                 spawner.consumeStock(packet.cargoDefinitionId());
+                sendStockUpdate(player, spawner);
             }
             sendFeedback(player, result.success(), result.message());
         });
+    }
+
+    private static void sendStockUpdate(ServerPlayer player, CargoSpawnerBlockEntity spawner) {
+        Map<String, Integer> remainingStocks = new LinkedHashMap<>();
+        for (String cargoDefinitionId : spawner.currentDisplayedCargoDefinitionIds()) {
+            remainingStocks.put(cargoDefinitionId, spawner.displayRemainingStock(cargoDefinitionId));
+        }
+        PacketDistributor.sendToPlayer(player, new CargoSpawnerStockUpdatePacket(spawner.getBlockPos(), remainingStocks));
     }
 
     private static void sendFeedback(ServerPlayer player, boolean success, Component message) {

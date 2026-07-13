@@ -4,7 +4,6 @@ import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoSpatialIndex;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
-import cn.or15.vstrade.trade.CargoTypePriceMultipliers;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -41,7 +40,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected int scanOffsetY = 0;
     protected int scanOffsetZ = 0;
     protected String sensorId = "";
-    protected String buyTypeMultipliersRaw = "";
     protected String tradePointId = "";
     protected String cachedTradePointDefinitionId = "";
     protected long lastScanGameTime = -1L;
@@ -147,14 +145,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.sensorId = normalized.length() > 64 ? normalized.substring(0, 64) : normalized;
     }
 
-    public String getBuyTypeMultipliersRaw() {
-        return this.buyTypeMultipliersRaw;
-    }
-
-    public void setBuyTypeMultipliersRaw(String newBuyTypeMultipliersRaw) {
-        this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(newBuyTypeMultipliersRaw, 512);
-    }
-
     public String getTradePointId() {
         return this.tradePointId;
     }
@@ -163,9 +153,8 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         this.tradePointId = normalizeTradePointId(newTradePointId);
     }
 
-    public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newBuyTypeMultipliersRaw, String newTradePointId, int newRadius, int newHeight) {
+    public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newTradePointId, int newRadius, int newHeight) {
         setSensorId(newSensorId);
-        setBuyTypeMultipliersRaw(newBuyTypeMultipliersRaw);
         setTradePointId(newTradePointId);
         syncTradePointDefinitionCache(level);
         setScanRadius(newRadius);
@@ -182,7 +171,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("SensorId", this.sensorId);
-        tag.putString("BuyTypeMultipliersRaw", this.buyTypeMultipliersRaw);
         tag.putString("TradePointId", this.tradePointId);
         syncTradePointDefinitionCache();
         tag.putString("CachedTradePointDefinitionId", this.cachedTradePointDefinitionId);
@@ -208,7 +196,6 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.sensorId = tag.getString("SensorId");
-        this.buyTypeMultipliersRaw = CargoTypePriceMultipliers.normalize(tag.getString("BuyTypeMultipliersRaw"), 512);
         this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
         this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
         this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : defaultScanWidth());
