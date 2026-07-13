@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -150,7 +151,6 @@ public class TradePointEconomySavedData extends SavedData {
         int inactiveDays,
         long pendingTradeValue,
         int pendingTradeCount,
-        double pendingProsperityExperience,
         int pendingCargoBought,
         int pendingCargoSold,
         long lastProcessedDay,
@@ -159,6 +159,26 @@ public class TradePointEconomySavedData extends SavedData {
         Map<String, CargoTypeStats> cargoTypeStats,
         Map<String, CargoDefinitionStats> cargoDefinitionStats
     ) {
+        public TradePointState {
+            tradePointId = safe(tradePointId);
+            prosperityLevel = Math.max(0, Math.min(5, prosperityLevel));
+            prosperityExperience = Math.max(0.0D, prosperityExperience);
+            activity = Math.max(0.0D, Math.min(1.0D, activity));
+            totalTradeValue = Math.max(0L, totalTradeValue);
+            totalCargoBought = Math.max(0, totalCargoBought);
+            totalCargoSold = Math.max(0, totalCargoSold);
+            inactiveDays = Math.max(0, inactiveDays);
+            pendingTradeValue = Math.max(0L, pendingTradeValue);
+            pendingTradeCount = Math.max(0, pendingTradeCount);
+            pendingCargoBought = Math.max(0, pendingCargoBought);
+            pendingCargoSold = Math.max(0, pendingCargoSold);
+            lastProcessedDay = Math.max(0L, lastProcessedDay);
+            recentDailyTradeCounts = recentDailyTradeCounts == null ? new int[0] : Arrays.copyOf(recentDailyTradeCounts, recentDailyTradeCounts.length);
+            supplyByCargoType = immutableSupplyMap(supplyByCargoType);
+            cargoTypeStats = cargoTypeStats == null ? Map.of() : Map.copyOf(cargoTypeStats);
+            cargoDefinitionStats = cargoDefinitionStats == null ? Map.of() : Map.copyOf(cargoDefinitionStats);
+        }
+
         static TradePointState initial(String tradePointId, long gameTime, TradePointDefinition definition) {
             return new TradePointState(
                 safe(tradePointId),
@@ -172,7 +192,6 @@ public class TradePointEconomySavedData extends SavedData {
                 0,
                 0L,
                 0,
-                0.0D,
                 0,
                 0,
                 dayIndex(gameTime, definition == null ? TradePointDefinition.DEFAULT_TICKS_PER_DAY : definition.ticksPerDay()),
@@ -213,11 +232,11 @@ public class TradePointEconomySavedData extends SavedData {
 
             int prosperityLevel = tag.contains("ProsperityLevel", Tag.TAG_INT)
                 ? tag.getInt("ProsperityLevel")
-                : (int) Math.floor(tag.contains("Prosperity", Tag.TAG_DOUBLE) ? tag.getDouble("Prosperity") : 0.0D);
+                : 0;
 
             return new TradePointState(
                 tag.getString("TradePointId"),
-                Math.max(0, Math.min(5, prosperityLevel)),
+                prosperityLevel,
                 tag.contains("ProsperityExperience", Tag.TAG_DOUBLE) ? Math.max(0.0D, tag.getDouble("ProsperityExperience")) : 0.0D,
                 tag.contains("Activity", Tag.TAG_DOUBLE) ? tag.getDouble("Activity") : 0.0D,
                 tag.getLong("TotalTradeValue"),
@@ -227,7 +246,6 @@ public class TradePointEconomySavedData extends SavedData {
                 tag.getInt("InactiveDays"),
                 tag.getLong("PendingTradeValue"),
                 tag.getInt("PendingTradeCount"),
-                tag.contains("PendingProsperityExperience", Tag.TAG_DOUBLE) ? Math.max(0.0D, tag.getDouble("PendingProsperityExperience")) : 0.0D,
                 tag.getInt("PendingCargoBought"),
                 tag.getInt("PendingCargoSold"),
                 tag.getLong("LastProcessedDay"),
@@ -251,14 +269,13 @@ public class TradePointEconomySavedData extends SavedData {
             tag.putInt("InactiveDays", this.inactiveDays);
             tag.putLong("PendingTradeValue", this.pendingTradeValue);
             tag.putInt("PendingTradeCount", this.pendingTradeCount);
-            tag.putDouble("PendingProsperityExperience", Math.max(0.0D, this.pendingProsperityExperience));
             tag.putInt("PendingCargoBought", this.pendingCargoBought);
             tag.putInt("PendingCargoSold", this.pendingCargoSold);
             tag.putLong("LastProcessedDay", this.lastProcessedDay);
             tag.putIntArray("RecentDailyTradeCounts", this.recentDailyTradeCounts == null ? new int[0] : this.recentDailyTradeCounts);
 
             ListTag supplyList = new ListTag();
-            for (Map.Entry<String, Double> entry : this.supplyByCargoType.values().isEmpty() ? Map.<String, Double>of().entrySet() : this.supplyByCargoType.entrySet()) {
+            for (Map.Entry<String, Double> entry : this.supplyByCargoType.entrySet()) {
                 CompoundTag row = new CompoundTag();
                 row.putString("CargoType", CargoType.normalize(entry.getKey()));
                 row.putDouble("Supply", Math.max(0.0D, Math.min(1.0D, entry.getValue())));
@@ -282,6 +299,17 @@ public class TradePointEconomySavedData extends SavedData {
 
         public double prosperity() {
             return this.prosperityLevel;
+        }
+
+        private static Map<String, Double> immutableSupplyMap(Map<String, Double> source) {
+            if (source == null || source.isEmpty()) {
+                return Map.of();
+            }
+            Map<String, Double> out = new LinkedHashMap<>();
+            for (Map.Entry<String, Double> entry : source.entrySet()) {
+                out.put(CargoType.normalize(entry.getKey()), Math.max(0.0D, Math.min(1.0D, entry.getValue() == null ? 0.0D : entry.getValue())));
+            }
+            return Map.copyOf(out);
         }
     }
 

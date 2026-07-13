@@ -10,6 +10,7 @@ import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import cn.or15.vstrade.trade.TradePointDefinition;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
+import cn.or15.vstrade.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -121,7 +122,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     public void setConfig(String shopDefinitionId, String tradePointId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
-        this.tradePointId = normalizeTradePointId(tradePointId);
+        this.tradePointId = TradePointIds.normalize(tradePointId);
         syncTradePointDefinitionCache();
         clearVisibleCommodities();
         markUpdated();
@@ -222,10 +223,10 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.shopDefinitionId = normalize(tag.getString("ShopDefinitionId"), 256);
-        this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
+        this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
         this.stockedDefinitionId = normalize(tag.getString("StockedDefinitionId"), 256);
-        this.stockedTradePointId = normalizeTradePointId(tag.getString("StockedTradePointId"));
+        this.stockedTradePointId = TradePointIds.normalize(tag.getString("StockedTradePointId"));
         this.stockedListRefreshTime = tag.getInt("StockedListRefreshTime");
         this.stockedRestockTime = tag.getInt("StockedRestockTime");
         this.stockedListCount = tag.getInt("StockedListCount");
@@ -285,15 +286,6 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         String trimmed = value.trim();
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
-    }
-
-    private static String normalizeTradePointId(String value) {
-        String normalized = normalize(value, 64);
-        String oldGeneratedPrefix = "cargoverse:trade_point/";
-        if (normalized.startsWith(oldGeneratedPrefix)) {
-            return normalize(normalized.substring(oldGeneratedPrefix.length()), 64);
-        }
-        return normalized;
     }
 
     private void ensureVisibleCommodities(ShopDefinition definition) {
@@ -551,7 +543,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         if (this.tradePointId.isBlank()) {
             return;
         }
-        String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
+        String resolved = TradePointEconomyHelper.registeredDefinitionId(serverLevel, effectiveTradePointId());
         if (!resolved.equals(this.cachedTradePointDefinitionId)) {
             this.cachedTradePointDefinitionId = resolved;
             setChanged();

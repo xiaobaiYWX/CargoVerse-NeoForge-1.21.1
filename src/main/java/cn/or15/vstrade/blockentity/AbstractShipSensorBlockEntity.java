@@ -5,6 +5,7 @@ import cn.or15.vstrade.cargo.CargoSpatialIndex;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
+import cn.or15.vstrade.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -150,7 +151,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     }
 
     public void setTradePointId(String newTradePointId) {
-        this.tradePointId = normalizeTradePointId(newTradePointId);
+        this.tradePointId = TradePointIds.normalize(newTradePointId);
     }
 
     public void setScanParametersAndRescan(ServerLevel level, String newSensorId, String newTradePointId, int newRadius, int newHeight) {
@@ -196,7 +197,7 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.sensorId = tag.getString("SensorId");
-        this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
+        this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
         this.scanWidthX = clampScanWidth(tag.contains("ScanWidthX", Tag.TAG_INT) ? tag.getInt("ScanWidthX") : defaultScanWidth());
         this.scanWidthY = clampScanWidth(tag.contains("ScanWidthY", Tag.TAG_INT) ? tag.getInt("ScanWidthY") : defaultScanWidth());
@@ -394,29 +395,11 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         if (this.tradePointId.isBlank()) {
             return;
         }
-        String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
+        String resolved = TradePointEconomyHelper.registeredDefinitionId(serverLevel, effectiveTradePointId());
         if (!resolved.equals(this.cachedTradePointDefinitionId)) {
             this.cachedTradePointDefinitionId = resolved;
             setChanged();
         }
-    }
-
-    private static String normalizeTradePointId(String value) {
-        if (value == null) {
-            return "";
-        }
-        String normalized = value.trim();
-        if (normalized.length() > 64) {
-            normalized = normalized.substring(0, 64);
-        }
-        String oldGeneratedPrefix = "cargoverse:trade_point/";
-        if (normalized.startsWith(oldGeneratedPrefix)) {
-            normalized = normalized.substring(oldGeneratedPrefix.length()).trim();
-            if (normalized.length() > 64) {
-                normalized = normalized.substring(0, 64);
-            }
-        }
-        return normalized;
     }
 
     private static String normalize(String value, int maxLength) {

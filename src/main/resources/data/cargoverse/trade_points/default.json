@@ -41,7 +41,6 @@
     "agriculture": {
       "buy_price_modifier": 1.2,
       "sell_price_modifier": 1.15,
-      "activity_modifier": 1.0,
       "prosperity_experience_modifier": 1.25
     }
   },
@@ -49,7 +48,6 @@
     "ore": {
       "buy_price_modifier": 0.8,
       "sell_price_modifier": 0.85,
-      "activity_modifier": 1.0,
       "prosperity_experience_modifier": 0.75
     }
   }

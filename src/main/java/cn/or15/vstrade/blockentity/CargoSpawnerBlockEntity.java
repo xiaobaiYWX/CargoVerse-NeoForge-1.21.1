@@ -11,6 +11,7 @@ import cn.or15.vstrade.trade.CargoSaleDefinitionReloadListener;
 import cn.or15.vstrade.trade.CargoType;
 import cn.or15.vstrade.trade.TradePointDefinition;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
+import cn.or15.vstrade.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -62,7 +63,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                                   int spawnOffsetY,
                                   int spawnOffsetZ) {
         String normalizedDefinitionId = normalize(terminalDefinitionId, 256);
-        String normalizedTradePointId = normalizeTradePointId(tradePointId);
+        String normalizedTradePointId = TradePointIds.normalize(tradePointId);
         boolean bindingChanged = !normalizedDefinitionId.equals(this.terminalDefinitionId)
             || !normalizedTradePointId.equals(this.tradePointId);
         this.terminalDefinitionId = normalizedDefinitionId;
@@ -268,7 +269,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.tradePointId = normalizeTradePointId(tag.getString("TradePointId"));
+        this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
         this.terminalDefinitionId = normalize(tag.getString("TerminalDefinitionId"), 256);
         this.spawnOffsetX = tag.contains("SpawnOffsetX") ? clampOffset(tag.getInt("SpawnOffsetX")) : 0;
@@ -322,15 +323,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         }
         String trimmed = value.trim();
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
-    }
-
-    private static String normalizeTradePointId(String value) {
-        String normalized = normalize(value, 64);
-        String oldGeneratedPrefix = "cargoverse:trade_point/";
-        if (normalized.startsWith(oldGeneratedPrefix)) {
-            return normalize(normalized.substring(oldGeneratedPrefix.length()), 64);
-        }
-        return normalized;
     }
 
     private static int clampOffset(int value) {
@@ -524,7 +516,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         if (this.tradePointId.isBlank()) {
             return;
         }
-        String resolved = TradePointEconomyHelper.ensureDefinitionRegistered(serverLevel, effectiveTradePointId(), this.cachedTradePointDefinitionId);
+        String resolved = TradePointEconomyHelper.registeredDefinitionId(serverLevel, effectiveTradePointId());
         if (!resolved.equals(this.cachedTradePointDefinitionId)) {
             this.cachedTradePointDefinitionId = resolved;
             setChanged();

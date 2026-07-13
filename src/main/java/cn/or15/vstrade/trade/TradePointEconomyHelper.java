@@ -147,7 +147,7 @@ public final class TradePointEconomyHelper {
         }
     }
 
-    public static String ensureDefinitionRegistered(ServerLevel level, String tradePointId, String cachedTradePointDefinitionId) {
+    public static String registeredDefinitionId(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) {
             return "";
@@ -245,7 +245,6 @@ public final class TradePointEconomyHelper {
             state.inactiveDays(),
             state.pendingTradeValue(),
             state.pendingTradeCount(),
-            0.0D,
             state.pendingCargoBought(),
             state.pendingCargoSold(),
             state.lastProcessedDay(),
@@ -326,7 +325,6 @@ public final class TradePointEconomyHelper {
             state.inactiveDays(),
             state.pendingTradeValue() + tradeValue,
             state.pendingTradeCount() + 1,
-            0.0D,
             state.pendingCargoBought() + (tradePointSoldCargo ? 0 : 1),
             state.pendingCargoSold() + (tradePointSoldCargo ? 1 : 0),
             state.lastProcessedDay(),
@@ -338,16 +336,12 @@ public final class TradePointEconomyHelper {
     }
 
     private static TradePointEconomySavedData.CargoDefinitionStats recoveredStats(ServerLevel level, String tradePointId, String cargoDefinitionId) {
-        TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId, cargoDefinitionId);
+        TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         return state.cargoDefinitionStats().getOrDefault(safeCargoDefinitionId, TradePointEconomySavedData.CargoDefinitionStats.empty(safeCargoDefinitionId, cargoType(safeCargoDefinitionId)));
     }
 
     private static TradePointEconomySavedData.TradePointState recoveredState(ServerLevel level, String tradePointId) {
-        return recoveredState(level, tradePointId, tradePointId);
-    }
-
-    private static TradePointEconomySavedData.TradePointState recoveredState(ServerLevel level, String tradePointId, String fallback) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) {
             return TradePointEconomySavedData.TradePointState.initial(effectiveTradePointId(tradePointId), 0L, tradePointDefinition(level, tradePointId));
@@ -438,7 +432,6 @@ public final class TradePointEconomyHelper {
             inactiveDays,
             pendingTradeValue,
             pendingTradeCount,
-            0.0D,
             pendingCargoBought,
             pendingCargoSold,
             currentDay,
@@ -569,8 +562,7 @@ public final class TradePointEconomyHelper {
     }
 
     private static String effectiveTradePointId(String tradePointId) {
-        String safeTradePointId = safe(tradePointId);
-        return safeTradePointId.isBlank() ? "cargoverse:default" : safeTradePointId;
+        return TradePointIds.effective(tradePointId);
     }
 
     private static String safe(String value) {

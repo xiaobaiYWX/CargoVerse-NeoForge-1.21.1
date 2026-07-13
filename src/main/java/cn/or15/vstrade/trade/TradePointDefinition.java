@@ -280,16 +280,14 @@ public record TradePointDefinition(
     public record CargoTypeSensitivity(
         double buyPriceModifier,
         double sellPriceModifier,
-        double activityModifier,
         double prosperityExperienceModifier
     ) {
-        public static final CargoTypeSensitivity DEFAULT = new CargoTypeSensitivity(1.0D, 1.0D, 1.0D, 1.0D);
+        public static final CargoTypeSensitivity DEFAULT = new CargoTypeSensitivity(1.0D, 1.0D, 1.0D);
 
         static CargoTypeSensitivity fromJson(JsonObject json, double defaultProsperityExperienceModifier) {
             return new CargoTypeSensitivity(
                 positiveModifier(json, "buy_price_modifier", DEFAULT.buyPriceModifier),
                 positiveModifier(json, "sell_price_modifier", DEFAULT.sellPriceModifier),
-                positiveModifier(json, "activity_modifier", DEFAULT.activityModifier),
                 positiveModifier(json, "prosperity_experience_modifier", defaultProsperityExperienceModifier)
             );
         }
