@@ -185,6 +185,7 @@
   },
   "active": "b7c48d532d86f0be",
   "lastOpenFiles": [
+    "build/tmp/compileJava/compileTransaction/stash-dir/TerminalFeedbackClient.class.uniqueId0",
     "build/resources/main/assets/cargoverse/textures/gui/cargo_stock/cargo_icon.png",
     "build/resources/main/assets/cargoverse/textures/gui/cargo_stock",
     "build/tmp/compileJava/compileTransaction/stash-dir/CargoSpawnerScreen.class.uniqueId2",
@@ -208,7 +209,6 @@
     "src/main/resources/assets/cargoverse/textures/gui/cargo_type/structural_module.png",
     "src/main/resources/assets/cargoverse/textures/gui/cargo_type/stone.png",
     "src/main/resources/assets/cargoverse/textures/gui/cargo_type/security.png",
-    "src/main/resources/assets/cargoverse/textures/gui/cargo_type/research_sample.png",
     "架构文档/02动态经济/货物类型词条.md",
     "架构文档/03功能性方块/06_出售终端与收购终端.md",
     "架构文档/01货柜定义/02_货柜定义系统.md",

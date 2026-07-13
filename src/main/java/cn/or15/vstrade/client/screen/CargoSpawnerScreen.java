@@ -40,8 +40,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
     private static final ResourceLocation CARGO_STOCK_ICON = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/cargo_stock/cargo_icon.png");
     private static final int CARGO_STOCK_ICON_SOURCE_SIZE = 209;
-    private static final int CARGO_STOCK_ICON_SIZE = 16;
-    private static final int CARGO_STOCK_ICON_STEP_X = 21;
+    private static final int CARGO_STOCK_ICON_SIZE = 18;
+    private static final int CARGO_STOCK_ICON_STEP_X = 19;
     private static final int CARGO_STOCK_ICON_STEP_Y = 20;
     private static final int CARGO_STOCK_ICON_COLUMNS = 6;
     private static final int CARGO_STOCK_ICON_ROWS = 4;
