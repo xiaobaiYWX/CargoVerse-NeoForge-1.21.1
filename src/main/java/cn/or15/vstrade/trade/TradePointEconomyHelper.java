@@ -378,47 +378,24 @@ public final class TradePointEconomyHelper {
         Map<String, Double> supplyByCargoType = new LinkedHashMap<>(state.supplyByCargoType());
         Map<String, TradePointEconomySavedData.CargoDefinitionStats> cargoDefinitions = new LinkedHashMap<>(state.cargoDefinitionStats());
 
-        for (long i = 0; i < elapsedDays; i++) {
-            int dayTrades = i == 0L ? Math.max(0, pendingTradeCount) : 0;
-            recentDailyTradeCounts = appendDailyTradeCount(recentDailyTradeCounts, dayTrades);
-            double actual = clamp01(Arrays.stream(recentDailyTradeCounts).sum() / (double) Math.max(1, definition.expectedDailyTrades() * definition.activityWindowDays()));
-            activity = clamp01(activity + definition.activityStep() * (actual - activity));
+        ActivityRecovery activityRecovery = recoverActivity(
+            activity,
+            recentDailyTradeCounts,
+            elapsedDays,
+            pendingTradeCount,
+            definition
+        );
+        activity = activityRecovery.activity();
+        recentDailyTradeCounts = activityRecovery.recentDailyTradeCounts();
 
-            if (pendingCargoBought > 0 || pendingCargoSold > 0 || pendingTradeValue > 0L || dayTrades > 0) {
-                inactiveDays = 0;
-            } else {
-                inactiveDays++;
-            }
-            supplyByCargoType.replaceAll((type, supply) -> clamp01(supply * (1.0D - supplyDailyDecay(definition, type))));
-
-            Map<String, TradePointEconomySavedData.CargoDefinitionStats> updated = new LinkedHashMap<>();
-            for (Map.Entry<String, TradePointEconomySavedData.CargoDefinitionStats> entry : cargoDefinitions.entrySet()) {
-                TradePointEconomySavedData.CargoDefinitionStats stats = entry.getValue();
-                double previousBuy = stats.buyModifier();
-                double previousSell = stats.sellModifier();
-                double buy = clamp(moveTowardOne(stats.buyModifier(), definition.dailyPriceRecoveryStep()) + stats.pendingBuyTrades() * definition.tradePriceStep() * activity, definition);
-                double sell = clamp(moveTowardOne(stats.sellModifier(), definition.dailyPriceRecoveryStep()) - stats.pendingSellTrades() * definition.tradePriceStep() * activity, definition);
-                updated.put(entry.getKey(), new TradePointEconomySavedData.CargoDefinitionStats(
-                    stats.cargoDefinitionId(),
-                    stats.cargoType(),
-                    buy,
-                    sell,
-                    previousBuy,
-                    previousSell,
-                    0,
-                    0,
-                    stats.boughtCount(),
-                    stats.soldCount(),
-                    stats.tradeValue(),
-                    stats.lastTradeGameTime()
-                ));
-            }
-            cargoDefinitions = updated;
-            pendingTradeValue = 0L;
-            pendingTradeCount = 0;
-            pendingCargoBought = 0;
-            pendingCargoSold = 0;
-        }
+        boolean hadTrade = pendingCargoBought > 0 || pendingCargoSold > 0 || pendingTradeValue > 0L || pendingTradeCount > 0;
+        inactiveDays = hadTrade ? clampIntAdd(0, elapsedDays - 1L) : clampIntAdd(inactiveDays, elapsedDays);
+        collapseSupplyDecay(supplyByCargoType, definition, elapsedDays);
+        cargoDefinitions = recoverPrices(cargoDefinitions, definition, elapsedDays, activityRecovery.firstDayActivity());
+        pendingTradeValue = 0L;
+        pendingTradeCount = 0;
+        pendingCargoBought = 0;
+        pendingCargoSold = 0;
 
         return new TradePointEconomySavedData.TradePointState(
             state.tradePointId(),
@@ -440,6 +417,147 @@ public final class TradePointEconomyHelper {
             state.cargoTypeStats(),
             Map.copyOf(cargoDefinitions)
         );
+    }
+
+    private static ActivityRecovery recoverActivity(double activity,
+                                                    int[] recentDailyTradeCounts,
+                                                    long elapsedDays,
+                                                    int pendingTradeCount,
+                                                    TradePointDefinition definition) {
+        int[] recoveredCounts = appendDailyTradeCounts(recentDailyTradeCounts, elapsedDays, pendingTradeCount);
+        int windowDays = Math.max(1, recoveredCounts.length);
+        int capacity = Math.max(1, definition.expectedDailyTrades() * windowDays);
+        long firstDayTradeCount = Math.max(0, pendingTradeCount);
+        for (int i = 1; i < recentDailyTradeCounts.length; i++) {
+            firstDayTradeCount += Math.max(0, recentDailyTradeCounts[i]);
+        }
+        double firstDayActual = clamp01(firstDayTradeCount / (double) capacity);
+        double firstDayActivity = stepActivity(activity, firstDayActual, definition.activityStep());
+        double recoveredActivity = activityAfterDays(
+            activity,
+            recentDailyTradeCounts,
+            elapsedDays,
+            firstDayTradeCount,
+            capacity,
+            definition.activityStep()
+        );
+        return new ActivityRecovery(recoveredActivity, firstDayActivity, recoveredCounts);
+    }
+
+    private static double activityAfterDays(double activity,
+                                            int[] recentDailyTradeCounts,
+                                            long elapsedDays,
+                                            long firstDayTradeCount,
+                                            int capacity,
+                                            double step) {
+        if (elapsedDays <= 0L) {
+            return clamp01(activity);
+        }
+        double safeStep = clamp01(step);
+        double retain = 1.0D - safeStep;
+        double recovered = Math.pow(retain, elapsedDays) * clamp01(activity);
+        int windowDays = Math.max(1, recentDailyTradeCounts.length);
+        int activeWindowDays = (int) Math.min(elapsedDays, windowDays);
+        long rollingTradeCount = Math.max(0L, firstDayTradeCount);
+
+        // Only the fixed activity window contributes non-zero targets. All later
+        // inactive days are folded into the retain^elapsedDays term above.
+        for (int windowDay = 1; windowDay <= activeWindowDays; windowDay++) {
+            double actual = clamp01(rollingTradeCount / (double) Math.max(1, capacity));
+            recovered += safeStep * Math.pow(retain, elapsedDays - windowDay) * actual;
+            if (windowDay < windowDays) {
+                rollingTradeCount -= Math.max(0, recentDailyTradeCounts[windowDay]);
+            }
+        }
+        return clamp01(recovered);
+    }
+
+    private static int[] appendDailyTradeCounts(int[] source, long days, int firstDayCount) {
+        int[] out = source == null || source.length == 0 ? new int[1] : source.clone();
+        long safeDays = Math.max(0L, days);
+        if (safeDays <= 0L) {
+            return out;
+        }
+        int shift = (int) Math.min(safeDays, out.length);
+        if (shift >= out.length) {
+            Arrays.fill(out, 0);
+        } else {
+            System.arraycopy(out, shift, out, 0, out.length - shift);
+            Arrays.fill(out, out.length - shift, out.length, 0);
+        }
+        long firstDayIndex = safeDays - 1L;
+        if (firstDayIndex < out.length) {
+            out[out.length - 1 - (int) firstDayIndex] = Math.max(0, firstDayCount);
+        }
+        return out;
+    }
+
+    private static double stepActivity(double activity, double actual, double step) {
+        double safeStep = clamp01(step);
+        return clamp01(activity + safeStep * (clamp01(actual) - activity));
+    }
+
+    private static int clampIntAdd(int value, long added) {
+        if (added <= 0L) {
+            return Math.max(0, value);
+        }
+        long result = Math.max(0L, value) + added;
+        return result >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) result;
+    }
+
+    private static void collapseSupplyDecay(Map<String, Double> supplyByCargoType,
+                                            TradePointDefinition definition,
+                                            long days) {
+        supplyByCargoType.replaceAll((type, supply) -> {
+            double decay = clamp01(supplyDailyDecay(definition, type));
+            return clamp01(supply * Math.pow(1.0D - decay, days));
+        });
+    }
+
+    private static Map<String, TradePointEconomySavedData.CargoDefinitionStats> recoverPrices(
+        Map<String, TradePointEconomySavedData.CargoDefinitionStats> cargoDefinitions,
+        TradePointDefinition definition,
+        long days,
+        double firstDayActivity
+    ) {
+        if (days <= 0L || cargoDefinitions.isEmpty()) {
+            return cargoDefinitions;
+        }
+        Map<String, TradePointEconomySavedData.CargoDefinitionStats> updated = new LinkedHashMap<>();
+        for (Map.Entry<String, TradePointEconomySavedData.CargoDefinitionStats> entry : cargoDefinitions.entrySet()) {
+            TradePointEconomySavedData.CargoDefinitionStats stats = entry.getValue();
+            double previousBuy = stats.buyModifier();
+            double previousSell = stats.sellModifier();
+            double firstDayBuy = clamp(
+                moveTowardOne(stats.buyModifier(), definition.dailyPriceRecoveryStep())
+                    + stats.pendingBuyTrades() * definition.tradePriceStep() * firstDayActivity,
+                definition
+            );
+            double firstDaySell = clamp(
+                moveTowardOne(stats.sellModifier(), definition.dailyPriceRecoveryStep())
+                    - stats.pendingSellTrades() * definition.tradePriceStep() * firstDayActivity,
+                definition
+            );
+            double remainingRecovery = Math.max(0.0D, definition.dailyPriceRecoveryStep()) * Math.max(0L, days - 1L);
+            updated.put(entry.getKey(), new TradePointEconomySavedData.CargoDefinitionStats(
+                stats.cargoDefinitionId(),
+                stats.cargoType(),
+                clamp(moveTowardOne(firstDayBuy, remainingRecovery), definition),
+                clamp(moveTowardOne(firstDaySell, remainingRecovery), definition),
+                previousBuy,
+                previousSell,
+                0,
+                0,
+                stats.boughtCount(),
+                stats.soldCount(),
+                stats.tradeValue(),
+                stats.lastTradeGameTime()
+            ));
+        }
+        return updated;
+    }
+
+    private record ActivityRecovery(double activity, double firstDayActivity, int[] recentDailyTradeCounts) {
     }
 
     public static int deltaPercent(double current, double previous) {
@@ -520,15 +638,6 @@ public final class TradePointEconomyHelper {
         }
         int copy = Math.min(source.length, out.length);
         System.arraycopy(source, source.length - copy, out, out.length - copy, copy);
-        return out;
-    }
-
-    private static int[] appendDailyTradeCount(int[] source, int count) {
-        int[] out = source == null || source.length == 0 ? new int[1] : source.clone();
-        if (out.length > 1) {
-            System.arraycopy(out, 1, out, 0, out.length - 1);
-        }
-        out[out.length - 1] = Math.max(0, count);
         return out;
     }
 
