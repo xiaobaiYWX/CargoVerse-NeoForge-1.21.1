@@ -8,13 +8,19 @@ import net.minecraft.tags.FluidTags;
 
 public final class MoistureProofAffixHandler implements CargoAffixHandler {
     @Override
+    public CargoAffixCategory category() {
+        return CargoAffixCategory.ENVIRONMENT;
+    }
+
+    @Override
     public void tick(ServerLevel level,
                      CargoBoxSavedData.CargoBoxEntry cargoBox,
                      CargoRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime,
-                     CargoPhysicsAdapter.CargoPhysicsState physicsState) {
+                     CargoPhysicsAdapter.CargoPhysicsState physicsState,
+                     int elapsedTicks) {
         BlockPos pos = samplePosition(cargoBox, physicsState);
 
         if (isInWater(level, pos)) {
@@ -24,7 +30,7 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
 
         if (isExposedToRain(level, cargoBox, physicsState)) {
             double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damagePerSecond, "rain_damage");
+            runtime.damageIntegrity(damagePerSecond * elapsedTicks / 20.0D, "rain_damage");
         }
     }
 

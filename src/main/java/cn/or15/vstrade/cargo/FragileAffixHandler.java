@@ -6,13 +6,19 @@ import net.minecraft.server.level.ServerLevel;
 
 public final class FragileAffixHandler implements CargoAffixHandler {
     @Override
+    public CargoAffixCategory category() {
+        return CargoAffixCategory.PHYSICS;
+    }
+
+    @Override
     public void tick(ServerLevel level,
                      CargoBoxSavedData.CargoBoxEntry cargoBox,
                      CargoRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime,
-                     CargoPhysicsAdapter.CargoPhysicsState physicsState) {
+                     CargoPhysicsAdapter.CargoPhysicsState physicsState,
+                     int elapsedTicks) {
         if (physicsState == null) {
             return;
         }
@@ -23,7 +29,10 @@ public final class FragileAffixHandler implements CargoAffixHandler {
         double threshold = Math.max(0.0D, definition.paramAsDouble("speed_delta_threshold", definition.paramAsDouble("delta_threshold", 3.0D)));
         double damageAmount = Math.max(0.0D, definition.paramAsDouble("damage_amount", 5.0D));
 
-        boolean initialized = affixState.getBoolean("initialized");
+        long lastSampleGameTime = affixState.getLong("lastSampleGameTime");
+        boolean initialized = affixState.getBoolean("initialized")
+            && lastSampleGameTime > 0L
+            && level.getGameTime() - lastSampleGameTime <= Math.max(1, elapsedTicks) * 2L;
         if (initialized) {
             double lastVelX = affixState.getDouble("lastVelX");
             double lastVelY = affixState.getDouble("lastVelY");
@@ -38,6 +47,7 @@ public final class FragileAffixHandler implements CargoAffixHandler {
         affixState.putDouble("lastVelX", velX);
         affixState.putDouble("lastVelY", velY);
         affixState.putDouble("lastVelZ", velZ);
+        affixState.putLong("lastSampleGameTime", level.getGameTime());
         runtime.setAffixState(definition.id().toString(), affixState);
     }
 

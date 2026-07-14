@@ -22,6 +22,7 @@ public final class CargoDefinitionReloadListener extends SimpleJsonResourceReloa
     public static final CargoDefinitionReloadListener INSTANCE = new CargoDefinitionReloadListener();
 
     private volatile Map<ResourceLocation, CargoDefinition> definitions = Collections.emptyMap();
+    private volatile long revision;
 
     private CargoDefinitionReloadListener() {
         super(GSON, "cargo_definitions");
@@ -43,6 +44,7 @@ public final class CargoDefinitionReloadListener extends SimpleJsonResourceReloa
             loaded.put(entry.getKey(), definition);
         }
         this.definitions = Collections.unmodifiableMap(loaded);
+        this.revision++;
     }
 
     public CargoDefinition get(ResourceLocation id) {
@@ -65,6 +67,10 @@ public final class CargoDefinitionReloadListener extends SimpleJsonResourceReloa
 
     public Collection<CargoDefinition> all() {
         return this.definitions.values();
+    }
+
+    public long revision() {
+        return this.revision;
     }
 
     public List<String> ids() {

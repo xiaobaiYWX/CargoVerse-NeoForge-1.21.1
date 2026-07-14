@@ -24,6 +24,7 @@ public class CargoBoxSavedData extends SavedData {
 
     private final Map<Long, CargoBoxEntry> entries = new HashMap<>();
     private final Map<Long, Set<Long>> cargoIdsByChunk = new HashMap<>();
+    private final Map<Long, Long> orphanedSinceGameTime = new HashMap<>();
     private long nextCargoBoxId = 1L;
 
     public static CargoBoxSavedData get(Level level) {
@@ -51,6 +52,15 @@ public class CargoBoxSavedData extends SavedData {
             data.index(cargoBoxId, data.entries.get(cargoBoxId));
             data.nextCargoBoxId = Math.max(data.nextCargoBoxId, cargoBoxId + 1L);
         }
+        ListTag orphanList = tag.getList("OrphanedEntries", Tag.TAG_COMPOUND);
+        for (Tag element : orphanList) {
+            if (element instanceof CompoundTag row) {
+                long cargoBoxId = row.getLong("CargoBoxId");
+                if (cargoBoxId > 0L && data.entries.containsKey(cargoBoxId)) {
+                    data.orphanedSinceGameTime.put(cargoBoxId, Math.max(0L, row.getLong("SinceGameTime")));
+                }
+            }
+        }
         return data;
     }
 
@@ -62,6 +72,14 @@ public class CargoBoxSavedData extends SavedData {
             list.add(entry.getValue().toTag(entry.getKey()));
         }
         tag.put("Entries", list);
+        ListTag orphanList = new ListTag();
+        for (Map.Entry<Long, Long> entry : orphanedSinceGameTime.entrySet()) {
+            CompoundTag row = new CompoundTag();
+            row.putLong("CargoBoxId", entry.getKey());
+            row.putLong("SinceGameTime", Math.max(0L, entry.getValue()));
+            orphanList.add(row);
+        }
+        tag.put("OrphanedEntries", orphanList);
         return tag;
     }
 
@@ -82,6 +100,7 @@ public class CargoBoxSavedData extends SavedData {
         }
         if (entry == null) {
             this.entries.remove(cargoBoxId);
+            this.orphanedSinceGameTime.remove(cargoBoxId);
         } else {
             this.entries.put(cargoBoxId, entry);
             index(cargoBoxId, entry);
@@ -92,6 +111,7 @@ public class CargoBoxSavedData extends SavedData {
     public void clear(long cargoBoxId) {
         CargoBoxEntry removed = this.entries.remove(cargoBoxId);
         if (removed != null) {
+            this.orphanedSinceGameTime.remove(cargoBoxId);
             unindex(cargoBoxId, removed);
             setDirty();
         }
@@ -99,6 +119,44 @@ public class CargoBoxSavedData extends SavedData {
 
     public List<Map.Entry<Long, CargoBoxEntry>> entriesSnapshot() {
         return new ArrayList<>(this.entries.entrySet());
+    }
+
+    public Set<Long> cargoBoxIdsSnapshot() {
+        return new HashSet<>(this.entries.keySet());
+    }
+
+    public int cleanupOrphans(Set<Long> runtimeShipIds, long gameTime, long retentionTicks) {
+        if (retentionTicks <= 0L) {
+            return 0;
+        }
+        Set<Long> validIds = runtimeShipIds == null ? Set.of() : runtimeShipIds;
+        int removed = 0;
+        boolean changed = false;
+        var iterator = this.entries.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Long, CargoBoxEntry> candidate = iterator.next();
+            if (validIds.contains(candidate.getKey())) {
+                changed |= orphanedSinceGameTime.remove(candidate.getKey()) != null;
+                continue;
+            }
+            Long orphanedSince = orphanedSinceGameTime.get(candidate.getKey());
+            if (orphanedSince == null) {
+                orphanedSince = Math.max(0L, gameTime);
+                orphanedSinceGameTime.put(candidate.getKey(), orphanedSince);
+                changed = true;
+            }
+            if (!expired(gameTime, orphanedSince, retentionTicks)) {
+                continue;
+            }
+            unindex(candidate.getKey(), candidate.getValue());
+            iterator.remove();
+            orphanedSinceGameTime.remove(candidate.getKey());
+            removed++;
+        }
+        if (changed || removed > 0) {
+            setDirty();
+        }
+        return removed;
     }
 
     public List<Map.Entry<Long, CargoBoxEntry>> entriesInBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
@@ -175,6 +233,10 @@ public class CargoBoxSavedData extends SavedData {
                 consumer.accept(ChunkPos.asLong(chunkX, chunkZ));
             }
         }
+    }
+
+    private static boolean expired(long gameTime, long sinceGameTime, long retentionTicks) {
+        return gameTime >= sinceGameTime && gameTime - sinceGameTime >= retentionTicks;
     }
 
     public void updateRuntimeState(long cargoBoxId, String affixIdsRaw, String status, String invalidReason) {

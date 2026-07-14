@@ -8,19 +8,25 @@ import net.minecraft.world.level.biome.Biome;
 
 public final class ColdProofAffixHandler implements CargoAffixHandler {
     @Override
+    public CargoAffixCategory category() {
+        return CargoAffixCategory.ENVIRONMENT;
+    }
+
+    @Override
     public void tick(ServerLevel level,
                      CargoBoxSavedData.CargoBoxEntry cargoBox,
                      CargoRuntimeSavedData.Entry entry,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime,
-                     CargoPhysicsAdapter.CargoPhysicsState physicsState) {
+                     CargoPhysicsAdapter.CargoPhysicsState physicsState,
+                     int elapsedTicks) {
         BlockPos pos = samplePosition(cargoBox, physicsState);
         boolean cold = isColdEnoughToSnow(level, pos);
 
         if (cold) {
             double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damagePerSecond, "cold_damage");
+            runtime.damageIntegrity(damagePerSecond * elapsedTicks / 20.0D, "cold_damage");
         }
     }
 

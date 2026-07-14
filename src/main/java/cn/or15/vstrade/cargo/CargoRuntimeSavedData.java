@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class CargoRuntimeSavedData extends SavedData {
@@ -19,6 +21,9 @@ public class CargoRuntimeSavedData extends SavedData {
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Map<Long, Entry> entriesByShipId = new LinkedHashMap<>();
+    private final Map<Long, Entry> scheduledAffixEntries = new LinkedHashMap<>();
+    private final Map<String, Long> orphanedSinceGameTime = new LinkedHashMap<>();
+    private long affixScheduleVersion;
 
     public static CargoRuntimeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
@@ -37,6 +42,15 @@ public class CargoRuntimeSavedData extends SavedData {
             }
             Entry entry = Entry.fromTag(entryTag);
             data.putInternal(entry);
+        }
+        ListTag orphanList = tag.getList("OrphanedEntries", Tag.TAG_COMPOUND);
+        for (Tag element : orphanList) {
+            if (element instanceof CompoundTag row) {
+                String entryKey = safe(row.getString("EntryKey"));
+                if (!entryKey.isBlank() && data.entries.containsKey(entryKey)) {
+                    data.orphanedSinceGameTime.put(entryKey, Math.max(0L, row.getLong("SinceGameTime")));
+                }
+            }
         }
         return data;
     }
@@ -129,13 +143,71 @@ public class CargoRuntimeSavedData extends SavedData {
         return new ArrayList<>(entries.values());
     }
 
+    public List<Entry> scheduledAffixEntries() {
+        return new ArrayList<>(scheduledAffixEntries.values());
+    }
+
+    public long affixScheduleVersion() {
+        return affixScheduleVersion;
+    }
+
+    public Set<Long> shipIdsSnapshot() {
+        return new HashSet<>(entriesByShipId.keySet());
+    }
+
+    public int cleanupOrphans(Set<Long> validCargoBoxIds, long gameTime, long retentionTicks) {
+        if (retentionTicks <= 0L) {
+            return 0;
+        }
+        Set<Long> validIds = validCargoBoxIds == null ? Set.of() : validCargoBoxIds;
+        int removed = 0;
+        boolean changed = false;
+        var iterator = entries.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Entry> candidate = iterator.next();
+            Entry entry = candidate.getValue();
+            boolean missingMetadata = entry.shipId() > 0L && !validIds.contains(entry.shipId());
+            boolean detachedInactive = entry.shipId() <= 0L && !entry.isActive();
+            if (!missingMetadata && !detachedInactive) {
+                changed |= orphanedSinceGameTime.remove(candidate.getKey()) != null;
+                continue;
+            }
+            Long orphanedSince = orphanedSinceGameTime.get(candidate.getKey());
+            if (orphanedSince == null) {
+                orphanedSince = Math.max(0L, gameTime);
+                orphanedSinceGameTime.put(candidate.getKey(), orphanedSince);
+                changed = true;
+            }
+            if (!expired(gameTime, orphanedSince, retentionTicks)) {
+                continue;
+            }
+            iterator.remove();
+            orphanedSinceGameTime.remove(candidate.getKey());
+            if (entry.shipId() > 0L) {
+                entriesByShipId.remove(entry.shipId(), entry);
+                if (scheduledAffixEntries.remove(entry.shipId()) != null) {
+                    affixScheduleVersion++;
+                }
+            }
+            removed++;
+        }
+        if (changed || removed > 0) {
+            setDirty();
+        }
+        return removed;
+    }
+
     public void clearByShipId(UUID ownerId, long shipId) {
         Entry entry = findByShipId(ownerId, shipId);
         if (entry == null) {
             return;
         }
         if (entries.remove(key(entry.ownerId(), entry.entryId())) != null) {
+            orphanedSinceGameTime.remove(key(entry.ownerId(), entry.entryId()));
             entriesByShipId.remove(shipId);
+            if (scheduledAffixEntries.remove(shipId) != null) {
+                affixScheduleVersion++;
+            }
             setDirty();
         }
     }
@@ -147,6 +219,14 @@ public class CargoRuntimeSavedData extends SavedData {
             list.add(entry.toTag());
         }
         tag.put("Entries", list);
+        ListTag orphanList = new ListTag();
+        for (Map.Entry<String, Long> entry : orphanedSinceGameTime.entrySet()) {
+            CompoundTag row = new CompoundTag();
+            row.putString("EntryKey", entry.getKey());
+            row.putLong("SinceGameTime", Math.max(0L, entry.getValue()));
+            orphanList.add(row);
+        }
+        tag.put("OrphanedEntries", orphanList);
         return tag;
     }
 
@@ -163,10 +243,43 @@ public class CargoRuntimeSavedData extends SavedData {
         if (entry.shipId() > 0L) {
             entriesByShipId.put(entry.shipId(), entry);
         }
+        updateAffixScheduleIndex(previous, entry);
+    }
+
+    private void updateAffixScheduleIndex(Entry previous, Entry current) {
+        boolean previousScheduled = isAffixScheduled(previous);
+        boolean currentScheduled = isAffixScheduled(current);
+        boolean identityChanged = previousScheduled != currentScheduled
+            || (previousScheduled && currentScheduled && (
+                previous.shipId() != current.shipId()
+                    || !Objects.equals(previous.cargoDefinitionId(), current.cargoDefinitionId())
+                    || !Objects.equals(previous.affixIdsRaw(), current.affixIdsRaw())
+            ));
+
+        if (previousScheduled && (identityChanged || !currentScheduled)) {
+            scheduledAffixEntries.remove(previous.shipId());
+        }
+        if (currentScheduled) {
+            scheduledAffixEntries.put(current.shipId(), current);
+        }
+        if (identityChanged) {
+            affixScheduleVersion++;
+        }
+    }
+
+    private static boolean isAffixScheduled(Entry entry) {
+        return entry != null
+            && entry.shipId() > 0L
+            && entry.isActive()
+            && !entry.affixIdsRaw().isBlank();
     }
 
     private static String safe(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private static boolean expired(long gameTime, long sinceGameTime, long retentionTicks) {
+        return gameTime >= sinceGameTime && gameTime - sinceGameTime >= retentionTicks;
     }
 
     public record Entry(

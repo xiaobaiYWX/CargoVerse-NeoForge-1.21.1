@@ -143,7 +143,11 @@ public final class TradePointEconomyHelper {
     public static void unregisterDefinition(ServerLevel level, String tradePointId, BlockPos pos) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data != null) {
-            data.unregisterTradePoint(effectiveTradePointId(tradePointId), level.dimension().location().toString(), pos);
+            data.unregisterTradePoint(
+                effectiveTradePointId(tradePointId),
+                level.dimension().location().toString(),
+                pos
+            );
         }
     }
 

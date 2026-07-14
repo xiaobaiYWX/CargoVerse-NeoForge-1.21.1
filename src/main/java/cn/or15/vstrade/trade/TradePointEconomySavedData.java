@@ -104,8 +104,46 @@ public class TradePointEconomySavedData extends SavedData {
         boolean samePos = pos != null && pos.equals(current.pos());
         if (sameDimension && samePos) {
             this.registrationsByTradePoint.remove(safeTradePointId);
+            this.tradePoints.remove(safeTradePointId);
             setDirty();
         }
+    }
+
+    public CleanupResult cleanup(long gameTime, long cargoStatsRetentionTicks) {
+        int removedTradePoints = 0;
+        int removedCargoStats = 0;
+        var pointIterator = this.tradePoints.entrySet().iterator();
+        while (pointIterator.hasNext()) {
+            Map.Entry<String, TradePointState> point = pointIterator.next();
+            if (!this.registrationsByTradePoint.containsKey(point.getKey())) {
+                pointIterator.remove();
+                removedTradePoints++;
+            }
+        }
+
+        if (cargoStatsRetentionTicks > 0L) {
+            for (Map.Entry<String, TradePointState> point : new LinkedHashMap<>(this.tradePoints).entrySet()) {
+                TradePointState state = point.getValue();
+                Map<String, CargoDefinitionStats> retained = new LinkedHashMap<>();
+                for (Map.Entry<String, CargoDefinitionStats> cargo : state.cargoDefinitionStats().entrySet()) {
+                    CargoDefinitionStats stats = cargo.getValue();
+                    boolean pending = stats.pendingBuyTrades() > 0 || stats.pendingSellTrades() > 0;
+                    if (!pending && expired(gameTime, stats.lastTradeGameTime(), cargoStatsRetentionTicks)) {
+                        removedCargoStats++;
+                    } else {
+                        retained.put(cargo.getKey(), stats);
+                    }
+                }
+                if (retained.size() != state.cargoDefinitionStats().size()) {
+                    this.tradePoints.put(point.getKey(), state.withCargoDefinitionStats(retained));
+                }
+            }
+        }
+
+        if (removedTradePoints > 0 || removedCargoStats > 0) {
+            setDirty();
+        }
+        return new CleanupResult(removedTradePoints, removedCargoStats);
     }
 
     @Override
@@ -136,7 +174,14 @@ public class TradePointEconomySavedData extends SavedData {
         return value == null ? "" : value.trim();
     }
 
+    private static boolean expired(long gameTime, long sinceGameTime, long retentionTicks) {
+        return gameTime >= sinceGameTime && gameTime - sinceGameTime >= retentionTicks;
+    }
+
     public record TradePointRegistration(String definitionId, String dimensionId, BlockPos pos) {
+    }
+
+    public record CleanupResult(int removedTradePoints, int removedCargoDefinitionStats) {
     }
 
     public record TradePointState(
@@ -299,6 +344,29 @@ public class TradePointEconomySavedData extends SavedData {
 
         public double prosperity() {
             return this.prosperityLevel;
+        }
+
+        public TradePointState withCargoDefinitionStats(Map<String, CargoDefinitionStats> cargoDefinitionStats) {
+            return new TradePointState(
+                tradePointId,
+                prosperityLevel,
+                prosperityExperience,
+                activity,
+                totalTradeValue,
+                totalCargoBought,
+                totalCargoSold,
+                lastTradeGameTime,
+                inactiveDays,
+                pendingTradeValue,
+                pendingTradeCount,
+                pendingCargoBought,
+                pendingCargoSold,
+                lastProcessedDay,
+                recentDailyTradeCounts,
+                supplyByCargoType,
+                cargoTypeStats,
+                cargoDefinitionStats
+            );
         }
 
         private static Map<String, Double> immutableSupplyMap(Map<String, Double> source) {

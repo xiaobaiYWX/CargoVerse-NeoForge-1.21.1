@@ -17,6 +17,9 @@ public final class VsBridgeConfig {
     public static final ModConfigSpec.BooleanValue vanillaTargetingConditionsDistance;
     public static final ModConfigSpec.BooleanValue allowCreativePlayersForNaturalSpawning;
     public static final ModConfigSpec.BooleanValue guardAlexEntityCollideUnloadedChunks;
+    public static final ModConfigSpec.IntValue savedDataCleanupIntervalTicks;
+    public static final ModConfigSpec.IntValue tradePointCargoStatsRetentionDays;
+    public static final ModConfigSpec.IntValue cargoOrphanRetentionDays;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -61,6 +64,18 @@ public final class VsBridgeConfig {
         guardAlexEntityCollideUnloadedChunks = builder
             .comment("When Alex Caves ac_collide would touch unloaded chunks during player movement, short-circuit that collision step to avoid server stalls while chunk generation catches up.")
             .define("guardAlexEntityCollideUnloadedChunks", true);
+        builder.pop();
+
+        builder.push("savedDataCleanup");
+        savedDataCleanupIntervalTicks = builder
+            .comment("Interval between SavedData orphan cleanup passes. Default: 12000 ticks (10 minutes).")
+            .defineInRange("cleanupIntervalTicks", 12000, 1200, 240000);
+        tradePointCargoStatsRetentionDays = builder
+            .comment("Days to retain inactive per-cargo-definition economy statistics. Set to 0 to disable this cleanup.")
+            .defineInRange("tradePointCargoStatsRetentionDays", 90, 0, 36500);
+        cargoOrphanRetentionDays = builder
+            .comment("Days to retain unmatched cargo runtime or metadata records before deleting them. Set to 0 to disable automatic deletion.")
+            .defineInRange("cargoOrphanRetentionDays", 7, 0, 36500);
         builder.pop();
 
         SPEC = builder.build();
@@ -115,5 +130,17 @@ public final class VsBridgeConfig {
 
     public static boolean guardAlexEntityCollideUnloadedChunks() {
         return guardAlexEntityCollideUnloadedChunks.get();
+    }
+
+    public static int savedDataCleanupIntervalTicks() {
+        return savedDataCleanupIntervalTicks.get();
+    }
+
+    public static int tradePointCargoStatsRetentionDays() {
+        return tradePointCargoStatsRetentionDays.get();
+    }
+
+    public static int cargoOrphanRetentionDays() {
+        return cargoOrphanRetentionDays.get();
     }
 }

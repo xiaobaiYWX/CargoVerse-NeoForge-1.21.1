@@ -1,11 +1,12 @@
 package cn.or15.vstrade;
 
-import cn.or15.vstrade.cargo.CargoAffixTicker;
+import cn.or15.vstrade.cargo.CargoAffixScheduler;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoProtectionHandler;
 import cn.or15.vstrade.command.CaroverseCommands;
 import cn.or15.vstrade.config.VsBridgeConfig;
 import cn.or15.vstrade.compat.FtbQuestCompat;
+import cn.or15.vstrade.maintenance.SavedDataCleanupManager;
 import cn.or15.vstrade.network.VsBridgeNetwork;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.registry.ModBlocks;
@@ -55,7 +56,8 @@ public class VsKubeBridgeMod {
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {
-        CargoAffixTicker.tick(event.getServer());
+        CargoAffixScheduler.tick(event.getServer());
+        SavedDataCleanupManager.tick(event.getServer());
     }
 }
 
