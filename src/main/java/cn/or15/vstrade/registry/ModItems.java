@@ -8,6 +8,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
@@ -79,11 +81,19 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> BALLAST_BLOCK_25KPS =
         registerBlockItem("ballast_block_25kps", ModBlocks.BALLAST_BLOCK_25KPS);
 
+    public static final Map<String, DeferredHolder<Item, Item>> DECALS = registerDecalItems();
+
     public static final DeferredHolder<Item, Item> CARGO_INFO =
         ITEMS.register("cargo_info", () -> new CargoInfoItem(new Item.Properties().stacksTo(1)));
 
     private static DeferredHolder<Item, Item> registerBlockItem(String id, DeferredHolder<Block, Block> block) {
         return ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()));
+    }
+
+    private static Map<String, DeferredHolder<Item, Item>> registerDecalItems() {
+        Map<String, DeferredHolder<Item, Item>> decals = new LinkedHashMap<>();
+        ModBlocks.DECALS.forEach((type, block) -> decals.put(type, registerBlockItem("decal_" + type, block)));
+        return Map.copyOf(decals);
     }
 
     private ModItems() {

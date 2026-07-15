@@ -10,12 +10,16 @@ import cn.or15.vstrade.block.ShipVelocityBlock;
 import cn.or15.vstrade.block.ShopTerminalBlock;
 import cn.or15.vstrade.block.ShippingTerminalBlock;
 import cn.or15.vstrade.block.TradePointTerminalBlock;
+import cn.or15.vstrade.block.StaticDecalBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
@@ -87,12 +91,25 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> BALLAST_BLOCK_25KPS =
         registerTemplate("ballast_block_25kps", MapColor.COLOR_BLACK);
 
+    public static final List<String> DECAL_TYPES = List.of(
+        "none", "agriculture", "livestock", "ore", "wood", "stone", "fuel_resource", "textile",
+        "security", "component", "machinery", "electronics", "chemical", "construction",
+        "structural_module", "supplies", "medical", "luxury", "research_sample", "data", "experimental"
+    );
+    public static final Map<String, DeferredHolder<Block, Block>> DECALS = registerDecals();
+
     private static DeferredHolder<Block, Block> registerCargoBlock(String id, MapColor mapColor) {
         return BLOCKS.register(id, () -> new CargoTemplateBlock(mapColor, SoundType.COPPER));
     }
 
     private static DeferredHolder<Block, Block> registerTemplate(String id, MapColor mapColor) {
         return BLOCKS.register(id, () -> new CargoTemplateBlock(mapColor));
+    }
+
+    private static Map<String, DeferredHolder<Block, Block>> registerDecals() {
+        Map<String, DeferredHolder<Block, Block>> decals = new LinkedHashMap<>();
+        for (String type : DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
+        return Map.copyOf(decals);
     }
 
     private ModBlocks() {
