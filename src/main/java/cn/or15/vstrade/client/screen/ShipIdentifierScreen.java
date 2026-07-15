@@ -34,6 +34,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.sell_terminal.";
     private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
+    private static final int CARGO_PREVIEW_Y_OFFSET = -10;
 
     private static final int ADD_BUTTON_Y = 255;
     private static final int REMOVE_BUTTON_Y = 255;
@@ -128,6 +129,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private List<PreviewEntry> previewEntries = List.of();
     private int selectedIndex = -1;
     private int scrollOffset = 0;
+    private int descriptionScrollOffset = 0;
     private String feedbackMessage = "";
     private boolean feedbackSuccess = true;
 
@@ -465,6 +467,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (!this.configMode && isDescriptionArea(mouseX, mouseY)) {
+            scrollDescription(scrollY, selectedPreviewEntry());
+            return true;
+        }
         if (this.configMode) {
             int relX = (int) mouseX - this.leftPos - EDIT_LIST_X;
             int relY = (int) mouseY - this.topPos - EDIT_LIST_Y;
@@ -515,6 +521,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
                 int index = this.scrollOffset + row;
                 if (index >= 0 && index < this.previewEntries.size()) {
                     this.selectedIndex = index;
+                    this.descriptionScrollOffset = 0;
                     refreshBuybackButton();
                     return true;
                 }
@@ -537,6 +544,15 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (button == 0 && !this.configMode && isDescriptionArea(mouseX, mouseY) && Math.abs(dragY) >= 1.0D) {
+            scrollDescription(dragY > 0 ? 1.0D : -1.0D, selectedPreviewEntry());
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
@@ -683,18 +699,38 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             return;
         }
 
-        List<String> previewLines = previewLines(selected.pricePreview());
-        int infoLineCount = 1 + previewLines.size();
-        int infoY = model.y() + model.height() - infoLineCount * 12;
-        int previewHeight = Math.max(90, infoY - model.y() - 6);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
-        graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), infoY, 0xF2F2F2, false);
-        int y = infoY + 12;
-        for (String line : previewLines) {
-            graphics.drawString(this.font, trim(line, model.width()), model.x(), y, 0xD8B85C, false);
-            y += 12;
-        }
+        int infoY = model.y() + model.height() - 72;
+        int previewHeight = Math.max(90, infoY - model.y() - 8);
+        int previewY = model.y() + CARGO_PREVIEW_Y_OFFSET;
+        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), previewY, model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + previewY);
+        drawDescriptionPanel(graphics, model, infoY, cargoDefinitionFor(selected.cargoDefinitionId()));
         drawTerminalFeedback(graphics);
+    }
+
+    private void drawDescriptionPanel(GuiGraphics graphics, Rect model, int infoY, CargoDefinition definition) {
+        graphics.drawString(this.font, text("label.custom_cargo_info"), model.x(), infoY, 0xF2F2F2, false);
+        String description = definition == null ? "" : definition.cargoDescription();
+        List<FormattedCharSequence> lines = this.font.split(Component.literal(description == null ? "" : description), model.width() - 8);
+        int visible = 4;
+        this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset, 0, Math.max(0, lines.size() - visible));
+        for (int i = 0; i < visible && this.descriptionScrollOffset + i < lines.size(); i++) {
+            graphics.drawString(this.font, lines.get(this.descriptionScrollOffset + i), model.x(), infoY + 13 + i * 11, 0xD8B85C, false);
+        }
+        if (lines.size() > visible) graphics.drawString(this.font, "↕", model.x() + model.width() - 7, infoY, 0xA9B7C6, false);
+    }
+
+    private boolean isDescriptionArea(double mouseX, double mouseY) {
+        int x = (int) mouseX - this.leftPos;
+        int y = (int) mouseY - this.topPos;
+        return x >= USE_MODEL_X && x < USE_MODEL_X + USE_MODEL_W && y >= USE_MODEL_Y + USE_MODEL_H - 78 && y < USE_MODEL_Y + USE_MODEL_H;
+    }
+
+    private void scrollDescription(double scrollY, PreviewEntry selected) {
+        if (selected == null) return;
+        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
+        String description = definition == null ? "" : definition.cargoDescription();
+        int count = this.font.split(Component.literal(description == null ? "" : description), USE_MODEL_W - 18).size();
+        this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset + (scrollY < 0 ? 1 : -1), 0, Math.max(0, count - 4));
     }
 
     private void drawTerminalFeedback(GuiGraphics graphics) {

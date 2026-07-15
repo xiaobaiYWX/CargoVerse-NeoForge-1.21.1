@@ -17,6 +17,7 @@ import java.util.Map;
 
 public class TradePointEconomySavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_economy";
+    private static final int ECONOMY_DATA_VERSION = 2;
 
     private final Map<String, TradePointState> tradePoints = new LinkedHashMap<>();
     private final Map<String, TradePointRegistration> registrationsByTradePoint = new LinkedHashMap<>();
@@ -31,11 +32,13 @@ public class TradePointEconomySavedData extends SavedData {
 
     public static TradePointEconomySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         TradePointEconomySavedData data = new TradePointEconomySavedData();
+        int dataVersion = tag.getInt("DataVersion");
         ListTag list = tag.getList("TradePoints", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
             Tag element = list.get(i);
             if (element instanceof CompoundTag row) {
                 TradePointState state = TradePointState.fromTag(row);
+                if (dataVersion < ECONOMY_DATA_VERSION) state = state.withCargoDefinitionStats(Map.of());
                 data.tradePoints.put(safe(state.tradePointId()), state);
             }
         }
@@ -155,7 +158,7 @@ public class TradePointEconomySavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
+        tag.putInt("DataVersion", ECONOMY_DATA_VERSION);
         ListTag list = new ListTag();
         for (TradePointState state : this.tradePoints.values()) {
             if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;

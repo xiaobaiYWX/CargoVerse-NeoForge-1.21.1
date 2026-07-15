@@ -292,9 +292,9 @@ public final class TradePointEconomyHelper {
         ));
 
         Map<String, TradePointEconomySavedData.CargoDefinitionStats> cargoDefinitions = new LinkedHashMap<>(state.cargoDefinitionStats());
-        TradePointEconomySavedData.CargoDefinitionStats stats = cargoDefinitions.getOrDefault(safeCargoDefinitionId, TradePointEconomySavedData.CargoDefinitionStats.empty(safeCargoDefinitionId, cargoType));
-        cargoDefinitions.put(safeCargoDefinitionId, new TradePointEconomySavedData.CargoDefinitionStats(
-            safeCargoDefinitionId,
+        TradePointEconomySavedData.CargoDefinitionStats stats = cargoDefinitions.getOrDefault(cargoType, TradePointEconomySavedData.CargoDefinitionStats.empty(cargoType, cargoType));
+        cargoDefinitions.put(cargoType, new TradePointEconomySavedData.CargoDefinitionStats(
+            cargoType,
             cargoType,
             stats.buyModifier(),
             stats.sellModifier(),
@@ -341,8 +341,8 @@ public final class TradePointEconomyHelper {
 
     private static TradePointEconomySavedData.CargoDefinitionStats recoveredStats(ServerLevel level, String tradePointId, String cargoDefinitionId) {
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
-        String safeCargoDefinitionId = safe(cargoDefinitionId);
-        return state.cargoDefinitionStats().getOrDefault(safeCargoDefinitionId, TradePointEconomySavedData.CargoDefinitionStats.empty(safeCargoDefinitionId, cargoType(safeCargoDefinitionId)));
+        String type = cargoType(cargoDefinitionId);
+        return state.cargoDefinitionStats().getOrDefault(type, TradePointEconomySavedData.CargoDefinitionStats.empty(type, type));
     }
 
     private static TradePointEconomySavedData.TradePointState recoveredState(ServerLevel level, String tradePointId) {
@@ -422,6 +422,7 @@ public final class TradePointEconomyHelper {
             Map.copyOf(cargoDefinitions)
         );
     }
+
 
     private static ActivityRecovery recoverActivity(double activity,
                                                     int[] recentDailyTradeCounts,
