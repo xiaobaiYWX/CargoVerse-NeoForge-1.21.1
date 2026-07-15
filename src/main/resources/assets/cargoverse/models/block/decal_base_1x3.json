@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"#decal"},"elements":[{"from":[-16,0,15.98],"to":[32,16,15.99],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

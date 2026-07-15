@@ -34,6 +34,10 @@ public class StaticDecalBlock extends Block {
     public static final EnumProperty<DecalSize> SIZE = EnumProperty.create("size", DecalSize.class);
 
     public StaticDecalBlock() {
+        this(DecalSize.ONE);
+    }
+
+    protected StaticDecalBlock(DecalSize defaultSize) {
         super(Properties.of()
             .mapColor(MapColor.NONE)
             .strength(0.2F)
@@ -41,7 +45,7 @@ public class StaticDecalBlock extends Block {
             .noCollission()
             .noOcclusion()
             .pushReaction(PushReaction.DESTROY));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIZE, DecalSize.ONE));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIZE, defaultSize));
     }
 
     @Override
@@ -53,7 +57,7 @@ public class StaticDecalBlock extends Block {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
         return face.getAxis().isHorizontal()
-            ? defaultBlockState().setValue(FACING, face).setValue(SIZE, DecalSize.ONE)
+            ? defaultBlockState().setValue(FACING, face)
             : null;
     }
 
@@ -61,9 +65,11 @@ public class StaticDecalBlock extends Block {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, InteractionHand hand, BlockHitResult hit) {
         if (!isWrench(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide) level.setBlock(pos, state.setValue(SIZE, state.getValue(SIZE).next()), Block.UPDATE_CLIENTS);
+        if (!level.isClientSide) level.setBlock(pos, state.setValue(SIZE, nextSize(state.getValue(SIZE))), Block.UPDATE_CLIENTS);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
+
+    protected DecalSize nextSize(DecalSize current) { return current.nextSquare(); }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
@@ -90,10 +96,10 @@ public class StaticDecalBlock extends Block {
     }
 
     public enum DecalSize implements StringRepresentable {
-        ONE("1x1"), TWO("2x2"), THREE("3x3");
+        ONE("1x1"), TWO("2x2"), THREE("3x3"), WIDE_ONE("1x3"), WIDE_TWO("2x6");
         private final String name;
         DecalSize(String name) { this.name = name; }
-        public DecalSize next() { return values()[(ordinal() + 1) % values().length]; }
+        public DecalSize nextSquare() { return this == ONE ? TWO : this == TWO ? THREE : ONE; }
         @Override public String getSerializedName() { return name; }
     }
 }

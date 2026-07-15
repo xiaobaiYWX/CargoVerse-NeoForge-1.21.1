@@ -40,6 +40,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.BALLAST_BLOCK_20KPS.get());
                 output.accept(ModItems.BALLAST_BLOCK_25KPS.get());
                 ModBlocks.DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
+                ModBlocks.MANUFACTURER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
+                ModBlocks.MANUFACTURER_LETTER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 output.accept(ModItems.CARGO_INFO.get());
             })
             .build());

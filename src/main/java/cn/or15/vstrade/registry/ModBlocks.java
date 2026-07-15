@@ -11,6 +11,7 @@ import cn.or15.vstrade.block.ShopTerminalBlock;
 import cn.or15.vstrade.block.ShippingTerminalBlock;
 import cn.or15.vstrade.block.TradePointTerminalBlock;
 import cn.or15.vstrade.block.StaticDecalBlock;
+import cn.or15.vstrade.block.WideStaticDecalBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -96,6 +97,14 @@ public final class ModBlocks {
         "security", "component", "machinery", "electronics", "chemical", "construction",
         "structural_module", "supplies", "medical", "luxury", "research_sample", "data", "experimental"
     );
+    public static final List<String> MANUFACTURER_DECAL_TYPES = List.of(
+        "manufacturer_aether_union", "manufacturer_skyport", "manufacturer_deepcore", "manufacturer_verdant",
+        "manufacturer_helios", "manufacturer_horizon", "manufacturer_bastion", "manufacturer_remnant"
+    );
+    public static final List<String> MANUFACTURER_LETTER_DECAL_TYPES = List.of(
+        "letter_aether_union", "letter_skyport", "letter_deepcore", "letter_verdant",
+        "letter_helios", "letter_horizon", "letter_bastion", "letter_remnant"
+    );
     public static final Map<String, DeferredHolder<Block, Block>> DECALS = registerDecals();
 
     private static DeferredHolder<Block, Block> registerCargoBlock(String id, MapColor mapColor) {
@@ -109,6 +118,8 @@ public final class ModBlocks {
     private static Map<String, DeferredHolder<Block, Block>> registerDecals() {
         Map<String, DeferredHolder<Block, Block>> decals = new LinkedHashMap<>();
         for (String type : DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
+        for (String type : MANUFACTURER_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
+        for (String type : MANUFACTURER_LETTER_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, WideStaticDecalBlock::new));
         return Map.copyOf(decals);
     }
 

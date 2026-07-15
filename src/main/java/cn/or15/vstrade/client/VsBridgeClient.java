@@ -29,6 +29,7 @@ public final class VsBridgeClient {
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CargoBlockConnectedTextures.replaceBakedModels(event);
+        WideDecalModels.replaceBakedModels(event);
     }
 
     private VsBridgeClient() {
