@@ -3,6 +3,7 @@ package cn.or15.vstrade.network;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
+import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -64,6 +65,7 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), ShipIdentifierMenu.class)) return;
             if (!CaroverseAdminModeSavedData.get(level).isEnabled(player.getUUID())) {
                 return;
             }

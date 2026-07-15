@@ -3,6 +3,7 @@ package cn.or15.vstrade.network;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.block.ShipIdentifierBlock;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
+import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -38,6 +39,7 @@ public record TriggerShipIdentifierScanPacket(BlockPos pos) implements CustomPac
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), ShipIdentifierMenu.class)) return;
             if (level.getBlockEntity(packet.pos()) instanceof ShipIdentifierBlockEntity sensor) {
                 sensor.scanNearbyShips(level);
                 sensor.markUpdated();

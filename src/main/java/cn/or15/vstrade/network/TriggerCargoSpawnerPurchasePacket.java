@@ -4,6 +4,7 @@ import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.trade.CargoPurchaseHelper;
+import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -47,6 +48,7 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
             }
 
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), CargoSpawnerMenu.class)) return;
             if (!(level.getBlockEntity(packet.pos()) instanceof CargoSpawnerBlockEntity spawner)) {
                 return;
             }

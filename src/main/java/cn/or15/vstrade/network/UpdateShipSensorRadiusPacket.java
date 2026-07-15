@@ -2,6 +2,7 @@ package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.AbstractShipSensorBlockEntity;
+import cn.or15.vstrade.menu.ShipSensorMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -41,6 +42,7 @@ public record UpdateShipSensorRadiusPacket(BlockPos pos, String sensorId, String
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), ShipSensorMenu.class)) return;
             if (level.getBlockEntity(packet.pos()) instanceof AbstractShipSensorBlockEntity sensor) {
                 sensor.setScanParametersAndRescan(level, packet.sensorId(), packet.tradePointId(), packet.radius(), packet.height());
             }

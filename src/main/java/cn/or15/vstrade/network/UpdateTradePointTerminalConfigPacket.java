@@ -3,6 +3,7 @@ package cn.or15.vstrade.network;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.TradePointTerminalBlockEntity;
+import cn.or15.vstrade.menu.TradePointTerminalMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -39,6 +40,7 @@ public record UpdateTradePointTerminalConfigPacket(BlockPos pos, String tradePoi
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), TradePointTerminalMenu.class)) return;
             if (!CaroverseAdminModeSavedData.get(level).isEnabled(player.getUUID())) {
                 return;
             }

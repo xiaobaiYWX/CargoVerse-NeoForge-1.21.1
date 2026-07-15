@@ -6,6 +6,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import cn.or15.vstrade.maintenance.SavedDataLimits;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,7 +31,8 @@ public class CargoShippingLicenseSavedData extends SavedData {
     public static CargoShippingLicenseSavedData load(CompoundTag tag) {
         CargoShippingLicenseSavedData data = new CargoShippingLicenseSavedData();
         ListTag list = tag.getList("Players", Tag.TAG_COMPOUND);
-        for (Tag element : list) {
+        for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            Tag element = list.get(i);
             if (!(element instanceof CompoundTag playerTag) || !playerTag.hasUUID("PlayerId")) {
                 continue;
             }
@@ -41,8 +43,10 @@ public class CargoShippingLicenseSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
         ListTag list = new ListTag();
         for (Map.Entry<UUID, Integer> entry : this.experienceByPlayer.entrySet()) {
+            if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
             CompoundTag playerTag = new CompoundTag();
             playerTag.putUUID("PlayerId", entry.getKey());
             playerTag.putInt("Experience", Math.max(0, entry.getValue()));
@@ -60,7 +64,7 @@ public class CargoShippingLicenseSavedData extends SavedData {
         if (playerId == null || amount <= 0) {
             return;
         }
-        this.experienceByPlayer.put(playerId, getExperience(playerId) + amount);
+        this.experienceByPlayer.put(playerId, (int) Math.min(Integer.MAX_VALUE, (long) getExperience(playerId) + amount));
         setDirty();
     }
 

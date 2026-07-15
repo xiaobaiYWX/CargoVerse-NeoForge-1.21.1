@@ -6,6 +6,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import cn.or15.vstrade.maintenance.SavedDataLimits;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -26,7 +27,8 @@ public class CaroverseAdminModeSavedData extends SavedData {
     public static CaroverseAdminModeSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         CaroverseAdminModeSavedData data = new CaroverseAdminModeSavedData();
         ListTag list = tag.getList("Players", Tag.TAG_COMPOUND);
-        for (Tag element : list) {
+        for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            Tag element = list.get(i);
             if (element instanceof CompoundTag playerTag && playerTag.hasUUID("PlayerId")) {
                 data.enabledPlayers.add(playerTag.getUUID("PlayerId"));
             }
@@ -36,8 +38,10 @@ public class CaroverseAdminModeSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
         ListTag list = new ListTag();
         for (UUID playerId : this.enabledPlayers) {
+            if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
             CompoundTag playerTag = new CompoundTag();
             playerTag.putUUID("PlayerId", playerId);
             list.add(playerTag);

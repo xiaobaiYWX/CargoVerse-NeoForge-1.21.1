@@ -6,6 +6,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import cn.or15.vstrade.maintenance.SavedDataLimits;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -30,7 +31,8 @@ public class PlayerShippingStatsSavedData extends SavedData {
     public static PlayerShippingStatsSavedData load(CompoundTag tag) {
         PlayerShippingStatsSavedData data = new PlayerShippingStatsSavedData();
         ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
-        for (Tag element : list) {
+        for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            Tag element = list.get(i);
             if (!(element instanceof CompoundTag entryTag)) {
                 continue;
             }
@@ -87,8 +89,10 @@ public class PlayerShippingStatsSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
         ListTag list = new ListTag();
         for (Map.Entry<UUID, Entry> mapEntry : this.entries.entrySet()) {
+            if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
             CompoundTag entryTag = mapEntry.getValue().toTag();
             entryTag.putUUID("PlayerId", mapEntry.getKey());
             list.add(entryTag);

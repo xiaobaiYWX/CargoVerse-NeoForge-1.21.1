@@ -1,6 +1,7 @@
 package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.trade.CargoType;
+import cn.or15.vstrade.maintenance.SavedDataLimits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -43,7 +44,8 @@ public class CargoBoxSavedData extends SavedData {
         CargoBoxSavedData data = new CargoBoxSavedData();
         data.nextCargoBoxId = Math.max(1L, tag.getLong("NextCargoBoxId"));
         ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
-        for (Tag entry : list) {
+        for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            Tag entry = list.get(i);
             if (!(entry instanceof CompoundTag compound)) {
                 continue;
             }
@@ -53,7 +55,8 @@ public class CargoBoxSavedData extends SavedData {
             data.nextCargoBoxId = Math.max(data.nextCargoBoxId, cargoBoxId + 1L);
         }
         ListTag orphanList = tag.getList("OrphanedEntries", Tag.TAG_COMPOUND);
-        for (Tag element : orphanList) {
+        for (int i = 0; i < Math.min(orphanList.size(), SavedDataLimits.MAX_ORPHANS); i++) {
+            Tag element = orphanList.get(i);
             if (element instanceof CompoundTag row) {
                 long cargoBoxId = row.getLong("CargoBoxId");
                 if (cargoBoxId > 0L && data.entries.containsKey(cargoBoxId)) {
@@ -66,14 +69,17 @@ public class CargoBoxSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
         tag.putLong("NextCargoBoxId", this.nextCargoBoxId);
         ListTag list = new ListTag();
         for (Map.Entry<Long, CargoBoxEntry> entry : this.entries.entrySet()) {
+            if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
             list.add(entry.getValue().toTag(entry.getKey()));
         }
         tag.put("Entries", list);
         ListTag orphanList = new ListTag();
         for (Map.Entry<Long, Long> entry : orphanedSinceGameTime.entrySet()) {
+            if (orphanList.size() >= SavedDataLimits.MAX_ORPHANS) break;
             CompoundTag row = new CompoundTag();
             row.putLong("CargoBoxId", entry.getKey());
             row.putLong("SinceGameTime", Math.max(0L, entry.getValue()));
@@ -95,6 +101,7 @@ public class CargoBoxSavedData extends SavedData {
 
     public void put(long cargoBoxId, CargoBoxEntry entry) {
         CargoBoxEntry previous = this.entries.get(cargoBoxId);
+        if (previous == null && entry != null && this.entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         if (previous != null) {
             unindex(cargoBoxId, previous);
         }
@@ -297,26 +304,19 @@ public class CargoBoxSavedData extends SavedData {
     ) {
         public static CargoBoxEntry fromTag(CompoundTag tag) {
             return new CargoBoxEntry(
-                tag.getString("RuntimeId"),
-                tag.getString("OwnerId"),
-                tag.getString("PresetId"),
-                tag.getString("CustomName"),
-                CargoType.normalize(tag.getString("CargoType")),
-                CargoLevel.normalize(tag.getString("CargoLevel")),
-                tag.getString("AffixIdsRaw"),
-                tag.getString("Status"),
-                tag.getString("InvalidReason"),
-                tag.getString("PhysicsProvider"),
-                tag.getString("PhysicsId"),
+                SavedDataLimits.string(tag, "RuntimeId"), SavedDataLimits.string(tag, "OwnerId"), SavedDataLimits.string(tag, "PresetId"),
+                SavedDataLimits.string(tag, "CustomName"), CargoType.normalize(SavedDataLimits.string(tag, "CargoType")),
+                CargoLevel.normalize(SavedDataLimits.string(tag, "CargoLevel")), SavedDataLimits.string(tag, "AffixIdsRaw"),
+                SavedDataLimits.string(tag, "Status"), SavedDataLimits.string(tag, "InvalidReason"), SavedDataLimits.string(tag, "PhysicsProvider"), SavedDataLimits.string(tag, "PhysicsId"),
                 tag.getInt("PhysicsRuntimeId"),
-                tag.getString("TemplateId"),
+                SavedDataLimits.string(tag, "TemplateId"),
                 new BlockPos(tag.getInt("OriginX"), tag.getInt("OriginY"), tag.getInt("OriginZ")),
                 tag.getInt("SizeX"),
                 tag.getInt("SizeY"),
                 tag.getInt("SizeZ"),
                 tag.getInt("BlockCount"),
                 tag.getLong("CreatedGameTime"),
-                tag.getString("PurchaseCurrencyId"),
+                SavedDataLimits.string(tag, "PurchaseCurrencyId"),
                 tag.getInt("PurchasePrice")
             );
         }

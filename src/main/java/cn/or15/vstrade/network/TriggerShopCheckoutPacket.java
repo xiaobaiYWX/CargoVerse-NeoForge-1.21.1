@@ -3,6 +3,7 @@ package cn.or15.vstrade.network;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
 import cn.or15.vstrade.shop.ShopCheckoutHelper;
+import cn.or15.vstrade.menu.ShopTerminalMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,6 +55,7 @@ public record TriggerShopCheckoutPacket(BlockPos pos, List<ShopCheckoutHelper.Ca
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), ShopTerminalMenu.class)) return;
             if (!(level.getBlockEntity(packet.pos()) instanceof ShopTerminalBlockEntity terminal)) {
                 return;
             }

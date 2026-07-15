@@ -2,6 +2,7 @@ package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
+import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.trade.TradeBuybackHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -41,6 +42,7 @@ public record TriggerShipIdentifierBuybackPacket(BlockPos pos, long shipId) impl
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), ShipIdentifierMenu.class)) return;
             if (level.getBlockEntity(packet.pos()) instanceof ShipIdentifierBlockEntity sensor) {
                 TradeBuybackHelper.BuybackResult result = TradeBuybackHelper.tryBuyback(player, sensor, packet.shipId());
                 sendFeedback(player, result.success(), result.message());

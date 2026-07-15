@@ -9,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import cn.or15.vstrade.maintenance.SavedDataLimits;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -31,14 +32,16 @@ public class TradePointEconomySavedData extends SavedData {
     public static TradePointEconomySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         TradePointEconomySavedData data = new TradePointEconomySavedData();
         ListTag list = tag.getList("TradePoints", Tag.TAG_COMPOUND);
-        for (Tag element : list) {
+        for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            Tag element = list.get(i);
             if (element instanceof CompoundTag row) {
                 TradePointState state = TradePointState.fromTag(row);
                 data.tradePoints.put(safe(state.tradePointId()), state);
             }
         }
         ListTag definitionList = tag.getList("TradePointDefinitions", Tag.TAG_COMPOUND);
-        for (Tag element : definitionList) {
+        for (int i = 0; i < Math.min(definitionList.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            Tag element = definitionList.get(i);
             if (element instanceof CompoundTag row) {
                 String tradePointId = safe(row.getString("TradePointId"));
                 String definitionId = safe(row.getString("DefinitionId"));
@@ -56,6 +59,7 @@ public class TradePointEconomySavedData extends SavedData {
         String safeTradePointId = safe(tradePointId);
         TradePointState state = this.tradePoints.get(safeTradePointId);
         if (state == null) {
+            if (this.tradePoints.size() >= SavedDataLimits.MAX_ENTRIES) return TradePointState.initial(safeTradePointId, gameTime, definition);
             state = TradePointState.initial(safeTradePointId, gameTime, definition);
             this.tradePoints.put(safeTradePointId, state);
             setDirty();
@@ -67,7 +71,9 @@ public class TradePointEconomySavedData extends SavedData {
         if (state == null) {
             return;
         }
-        this.tradePoints.put(safe(state.tradePointId()), state);
+        String key = safe(state.tradePointId());
+        if (!this.tradePoints.containsKey(key) && this.tradePoints.size() >= SavedDataLimits.MAX_ENTRIES) return;
+        this.tradePoints.put(key, state);
         setDirty();
     }
 
@@ -88,6 +94,7 @@ public class TradePointEconomySavedData extends SavedData {
             return;
         }
         TradePointRegistration registration = new TradePointRegistration(safeDefinitionId, safeDimensionId, pos.immutable());
+        if (!this.registrationsByTradePoint.containsKey(safeTradePointId) && this.registrationsByTradePoint.size() >= SavedDataLimits.MAX_ENTRIES) return;
         TradePointRegistration previous = this.registrationsByTradePoint.put(safeTradePointId, registration);
         if (!registration.equals(previous)) {
             setDirty();
@@ -148,13 +155,16 @@ public class TradePointEconomySavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
         ListTag list = new ListTag();
         for (TradePointState state : this.tradePoints.values()) {
+            if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
             list.add(state.toTag());
         }
         tag.put("TradePoints", list);
         ListTag definitionList = new ListTag();
         for (Map.Entry<String, TradePointRegistration> entry : this.registrationsByTradePoint.entrySet()) {
+            if (definitionList.size() >= SavedDataLimits.MAX_ENTRIES) break;
             CompoundTag row = new CompoundTag();
             row.putString("TradePointId", safe(entry.getKey()));
             row.putString("DefinitionId", safe(entry.getValue().definitionId()));
@@ -171,7 +181,8 @@ public class TradePointEconomySavedData extends SavedData {
     }
 
     private static String safe(String value) {
-        return value == null ? "" : value.trim();
+        String result = value == null ? "" : value.trim();
+        return result.length() <= SavedDataLimits.MAX_STRING_LENGTH ? result : result.substring(0, SavedDataLimits.MAX_STRING_LENGTH);
     }
 
     private static boolean expired(long gameTime, long sinceGameTime, long retentionTicks) {

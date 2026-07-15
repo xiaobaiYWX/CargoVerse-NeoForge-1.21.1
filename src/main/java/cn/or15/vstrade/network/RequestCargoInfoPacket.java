@@ -41,6 +41,7 @@ public record RequestCargoInfoPacket(BlockPos pos) implements CustomPacketPayloa
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.loaded(player, packet.pos())) return;
             CargoInfoItem.sendForBlock(level, player, packet.pos(), false);
         });
     }

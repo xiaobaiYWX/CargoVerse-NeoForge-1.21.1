@@ -2,6 +2,7 @@ package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.TradePointTerminalBlockEntity;
+import cn.or15.vstrade.menu.TradePointTerminalMenu;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -40,6 +41,7 @@ public record RequestTradePointClockSyncPacket(BlockPos pos) implements CustomPa
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), TradePointTerminalMenu.class)) return;
             if (!level.isLoaded(packet.pos())) {
                 return;
             }

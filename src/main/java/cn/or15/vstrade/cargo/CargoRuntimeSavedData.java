@@ -6,6 +6,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import cn.or15.vstrade.maintenance.SavedDataLimits;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -36,7 +37,8 @@ public class CargoRuntimeSavedData extends SavedData {
     public static CargoRuntimeSavedData load(CompoundTag tag) {
         CargoRuntimeSavedData data = new CargoRuntimeSavedData();
         ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
-        for (Tag element : list) {
+        for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            Tag element = list.get(i);
             if (!(element instanceof CompoundTag entryTag)) {
                 continue;
             }
@@ -44,7 +46,8 @@ public class CargoRuntimeSavedData extends SavedData {
             data.putInternal(entry);
         }
         ListTag orphanList = tag.getList("OrphanedEntries", Tag.TAG_COMPOUND);
-        for (Tag element : orphanList) {
+        for (int i = 0; i < Math.min(orphanList.size(), SavedDataLimits.MAX_ORPHANS); i++) {
+            Tag element = orphanList.get(i);
             if (element instanceof CompoundTag row) {
                 String entryKey = safe(row.getString("EntryKey"));
                 if (!entryKey.isBlank() && data.entries.containsKey(entryKey)) {
@@ -214,13 +217,16 @@ public class CargoRuntimeSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
         ListTag list = new ListTag();
         for (Entry entry : entries.values()) {
+            if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
             list.add(entry.toTag());
         }
         tag.put("Entries", list);
         ListTag orphanList = new ListTag();
         for (Map.Entry<String, Long> entry : orphanedSinceGameTime.entrySet()) {
+            if (orphanList.size() >= SavedDataLimits.MAX_ORPHANS) break;
             CompoundTag row = new CompoundTag();
             row.putString("EntryKey", entry.getKey());
             row.putLong("SinceGameTime", Math.max(0L, entry.getValue()));
@@ -236,6 +242,7 @@ public class CargoRuntimeSavedData extends SavedData {
 
     private void putInternal(Entry entry) {
         String key = key(entry.ownerId(), entry.entryId());
+        if (!entries.containsKey(key) && entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         Entry previous = entries.put(key, entry);
         if (previous != null && previous.shipId() > 0L && previous.shipId() != entry.shipId()) {
             entriesByShipId.remove(previous.shipId(), previous);
@@ -361,17 +368,13 @@ public class CargoRuntimeSavedData extends SavedData {
             return new Entry(
                 tag.getUUID("OwnerId"),
                 tag.getLong("EntryId"),
-                safe(tag.getString("RuntimeId")),
-                safe(tag.getString("CargoDefinitionId")),
-                cn.or15.vstrade.cargo.CargoLevel.normalize(tag.getString("CargoLevel")),
-                safe(tag.getString("CargoPresetId")),
-                safe(tag.getString("AffixIdsRaw")),
+                safe(SavedDataLimits.string(tag, "RuntimeId")), safe(SavedDataLimits.string(tag, "CargoDefinitionId")),
+                cn.or15.vstrade.cargo.CargoLevel.normalize(SavedDataLimits.string(tag, "CargoLevel")),
+                safe(SavedDataLimits.string(tag, "CargoPresetId")), safe(SavedDataLimits.string(tag, "AffixIdsRaw")),
                 tag.getLong("ShipId"),
-                safe(tag.getString("SpawnedCargoName")),
-                safe(tag.getString("Status")),
-                safe(tag.getString("InvalidReason")),
+                safe(SavedDataLimits.string(tag, "SpawnedCargoName")), safe(SavedDataLimits.string(tag, "Status")), safe(SavedDataLimits.string(tag, "InvalidReason")),
                 tag.getLong("SpawnGameTime"),
-                tag.contains("AffixState", Tag.TAG_COMPOUND) ? tag.getCompound("AffixState").copy() : new CompoundTag(),
+                SavedDataLimits.compound(tag, "AffixState"),
                 integrity,
                 maxIntegrity,
                 tag.getInt("SpawnerX"),

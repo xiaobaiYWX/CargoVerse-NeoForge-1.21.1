@@ -393,7 +393,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         }
         this.pendingDeleteCargoBoxId = selected.cargoBoxId();
         setFeedback(text("feedback.delete_processing"), true);
-        PacketDistributor.sendToServer(new TriggerShippingTerminalDeletePacket(selected.cargoBoxId()));
+        PacketDistributor.sendToServer(new TriggerShippingTerminalDeletePacket(this.menu.getBlockPos(), selected.cargoBoxId()));
     }
 
     public void setFeedback(String message, boolean success) {

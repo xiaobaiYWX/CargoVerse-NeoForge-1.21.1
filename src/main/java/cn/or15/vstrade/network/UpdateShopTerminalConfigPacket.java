@@ -3,6 +3,7 @@ package cn.or15.vstrade.network;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
+import cn.or15.vstrade.menu.ShopTerminalMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -40,6 +41,7 @@ public record UpdateShopTerminalConfigPacket(BlockPos pos, String shopDefinition
                 return;
             }
             ServerLevel level = player.serverLevel();
+            if (!ServerPacketValidation.menu(player, packet.pos(), ShopTerminalMenu.class)) return;
             if (!CaroverseAdminModeSavedData.get(level).isEnabled(player.getUUID())) {
                 return;
             }

@@ -21,6 +21,8 @@ import java.util.Map;
 import java.util.Set;
 
 public final class ShopCheckoutHelper {
+    private static final long MAX_TRANSACTION_VALUE = 1_000_000_000L;
+    private static final long MAX_OUTPUT_ITEMS = 1_000_000L;
     private ShopCheckoutHelper() {
     }
 
@@ -44,9 +46,9 @@ public final class ShopCheckoutHelper {
         String licenseLevel = CargoShippingLicense.progress(
             CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID())
         ).currentLevel();
-        Map<Item, Integer> paymentTotals = new LinkedHashMap<>();
-        Map<String, Integer> tradeValueByCargoType = new LinkedHashMap<>();
-        Map<String, Integer> unitsByCargoType = new LinkedHashMap<>();
+        Map<Item, Long> paymentTotals = new LinkedHashMap<>();
+        Map<String, Long> tradeValueByCargoType = new LinkedHashMap<>();
+        Map<String, Long> unitsByCargoType = new LinkedHashMap<>();
         List<ItemStack> output = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
@@ -77,15 +79,20 @@ public final class ShopCheckoutHelper {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_currency", commodity.currencyId()));
             }
             int price = terminal.resolvedPrice(index, definition);
-            if (price > 0) {
-                paymentTotals.merge(currency, price * units, Integer::sum);
+            long linePrice = boundedMultiply(price, units, MAX_TRANSACTION_VALUE);
+            long lineOutput = boundedMultiply(commodity.count(), units, MAX_OUTPUT_ITEMS);
+            if (linePrice < 0L || lineOutput < 0L) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
-            tradeValueByCargoType.merge(commodity.cargoType(), price * units, Integer::sum);
-            unitsByCargoType.merge(commodity.cargoType(), units, Integer::sum);
-            addOutputStacks(output, item, commodity.count() * units);
+            if (price > 0) {
+                if (!boundedMerge(paymentTotals, currency, linePrice, MAX_TRANSACTION_VALUE)) return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
+            }
+            if (!boundedMerge(tradeValueByCargoType, commodity.cargoType(), linePrice, MAX_TRANSACTION_VALUE)
+                || !boundedMerge(unitsByCargoType, commodity.cargoType(), units, MAX_OUTPUT_ITEMS)) return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
+            addOutputStacks(output, item, lineOutput);
         }
 
-        for (Map.Entry<Item, Integer> payment : paymentTotals.entrySet()) {
+        for (Map.Entry<Item, Long> payment : paymentTotals.entrySet()) {
             if (countItem(player.getInventory(), payment.getKey()) < payment.getValue()) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.not_enough_payment", payment.getKey().getDescription().getString() + " x" + payment.getValue()));
             }
@@ -96,12 +103,12 @@ public final class ShopCheckoutHelper {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
             }
         }
-        for (Map.Entry<Item, Integer> payment : paymentTotals.entrySet()) {
+        for (Map.Entry<Item, Long> payment : paymentTotals.entrySet()) {
             removeItem(player.getInventory(), payment.getKey(), payment.getValue());
         }
         terminal.setPendingOutput(output);
-        for (Map.Entry<String, Integer> entry : tradeValueByCargoType.entrySet()) {
-            TradePointEconomyHelper.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), entry.getValue(), unitsByCargoType.getOrDefault(entry.getKey(), 0));
+        for (Map.Entry<String, Long> entry : tradeValueByCargoType.entrySet()) {
+            TradePointEconomyHelper.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), Math.toIntExact(entry.getValue()), Math.toIntExact(unitsByCargoType.getOrDefault(entry.getKey(), 0L)));
         }
         return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));
     }
@@ -129,17 +136,17 @@ public final class ShopCheckoutHelper {
         return item == null || item == Items.AIR ? null : item;
     }
 
-    private static void addOutputStacks(List<ItemStack> output, Item item, int count) {
-        int remaining = Math.max(0, count);
+    private static void addOutputStacks(List<ItemStack> output, Item item, long count) {
+        long remaining = Math.max(0L, count);
         while (remaining > 0) {
-            int size = Math.min(remaining, new ItemStack(item).getMaxStackSize());
+            int size = (int) Math.min(remaining, new ItemStack(item).getMaxStackSize());
             output.add(new ItemStack(item, size));
             remaining -= size;
         }
     }
 
-    private static int countItem(Inventory inventory, Item item) {
-        int total = 0;
+    private static long countItem(Inventory inventory, Item item) {
+        long total = 0L;
         for (ItemStack stack : inventory.items) {
             if (stack.is(item)) {
                 total += stack.getCount();
@@ -153,15 +160,15 @@ public final class ShopCheckoutHelper {
         return total;
     }
 
-    private static void removeItem(Inventory inventory, Item item, int count) {
-        int remaining = count;
+    private static void removeItem(Inventory inventory, Item item, long count) {
+        long remaining = count;
         remaining = removeFromList(inventory.items, item, remaining);
         if (remaining > 0) {
             removeFromList(inventory.offhand, item, remaining);
         }
     }
 
-    private static int removeFromList(List<ItemStack> stacks, Item item, int remaining) {
+    private static long removeFromList(List<ItemStack> stacks, Item item, long remaining) {
         for (ItemStack stack : stacks) {
             if (remaining <= 0) {
                 break;
@@ -169,11 +176,32 @@ public final class ShopCheckoutHelper {
             if (!stack.is(item) || stack.isEmpty()) {
                 continue;
             }
-            int taken = Math.min(remaining, stack.getCount());
+            int taken = (int) Math.min(remaining, stack.getCount());
             stack.shrink(taken);
             remaining -= taken;
         }
         return remaining;
+    }
+
+    private static long boundedMultiply(long left, long right, long limit) {
+        if (left < 0L || right < 0L) return -1L;
+        try {
+            long result = Math.multiplyExact(left, right);
+            return result <= limit ? result : -1L;
+        } catch (ArithmeticException ignored) {
+            return -1L;
+        }
+    }
+
+    private static <K> boolean boundedMerge(Map<K, Long> values, K key, long amount, long limit) {
+        try {
+            long result = Math.addExact(values.getOrDefault(key, 0L), amount);
+            if (result > limit) return false;
+            values.put(key, result);
+            return true;
+        } catch (ArithmeticException ignored) {
+            return false;
+        }
     }
 
     public record CartLine(int commodityIndex, int quantity) {
