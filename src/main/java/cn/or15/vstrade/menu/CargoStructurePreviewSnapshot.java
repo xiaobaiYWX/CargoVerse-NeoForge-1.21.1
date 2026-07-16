@@ -1,6 +1,7 @@
 package cn.or15.vstrade.menu;
 
 import cn.or15.vstrade.cargo.CargoDefinition;
+import cn.or15.vstrade.cargo.CargoDecalMarkerResolver;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -81,6 +82,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompound(i);
                 BlockState state = blockState(level, palette, block.getInt("state"));
+                state = CargoDecalMarkerResolver.resolve(state, definition.cargoType(), definition.affixes());
                 if (isHiddenBlock(state)) {
                     continue;
                 }

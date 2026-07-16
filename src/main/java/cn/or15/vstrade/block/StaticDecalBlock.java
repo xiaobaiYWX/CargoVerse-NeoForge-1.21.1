@@ -90,7 +90,7 @@ public class StaticDecalBlock extends Block {
         builder.add(FACING, SIZE);
     }
 
-    private static boolean isWrench(ItemStack stack) {
+    protected static boolean isWrench(ItemStack stack) {
         ResourceLocation id = stack.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(stack.getItem());
         return ResourceLocation.fromNamespaceAndPath("create", "wrench").equals(id);
     }

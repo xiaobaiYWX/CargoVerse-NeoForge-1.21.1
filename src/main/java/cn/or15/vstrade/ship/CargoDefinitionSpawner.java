@@ -4,6 +4,7 @@ import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoDecalMarkerResolver;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import cn.or15.vstrade.trade.CargoType;
@@ -83,12 +84,18 @@ public final class CargoDefinitionSpawner {
 
         StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
 
+        String resolvedCargoType = normalize(cargoTypeOverride);
+        if (resolvedCargoType.isBlank()) resolvedCargoType = definition.cargoType();
+        resolvedCargoType = CargoType.normalize(resolvedCargoType);
+        List<String> resolvedAffixes = CargoAffixHelper.parseAffixIds(affixIdsRaw);
+
         boolean placed = template.placeInWorld(level, origin, origin, settings, level.random, Block.UPDATE_ALL);
         if (!placed) {
             return SpawnResult.failure("Template placement failed: " + templateId);
         }
 
         sanitizeTemplatePlacedBlocks(level, origin, size);
+        resolveDecalMarkers(level, origin, size, resolvedCargoType, resolvedAffixes);
 
         List<BlockPos> placedBlocks = collectPlacedBlocks(level, origin, size);
         int blockCount = placedBlocks.size();
@@ -99,13 +106,6 @@ public final class CargoDefinitionSpawner {
         String resolvedName = normalize(customName);
         if (resolvedName.isBlank()) {
             resolvedName = definition.displayName();
-        }
-
-        String resolvedCargoType = normalize(cargoTypeOverride);
-        if (resolvedCargoType.isBlank()) {
-            resolvedCargoType = definition.cargoType();
-        } else {
-            resolvedCargoType = CargoType.normalize(resolvedCargoType);
         }
 
         CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
@@ -238,5 +238,18 @@ public final class CargoDefinitionSpawner {
             );
         }
 
+    }
+
+    private static void resolveDecalMarkers(ServerLevel level, BlockPos origin, Vec3i size, String cargoType, List<String> affixIds) {
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    BlockState current = level.getBlockState(pos);
+                    BlockState resolved = CargoDecalMarkerResolver.resolve(current, cargoType, affixIds);
+                    if (resolved != current) level.setBlock(pos, resolved, Block.UPDATE_ALL);
+                }
+            }
+        }
     }
 }

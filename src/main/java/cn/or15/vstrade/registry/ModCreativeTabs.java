@@ -42,6 +42,9 @@ public final class ModCreativeTabs {
                 ModBlocks.DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 ModBlocks.MANUFACTURER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 ModBlocks.MANUFACTURER_LETTER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
+                ModBlocks.WARNING_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
+                output.accept(ModItems.CARGO_TYPE_DECAL_MARKER.get());
+                output.accept(ModItems.AFFIX_DECAL_MARKER.get());
                 output.accept(ModItems.CARGO_INFO.get());
             })
             .build());

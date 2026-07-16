@@ -82,6 +82,8 @@ public final class ModItems {
         registerBlockItem("ballast_block_25kps", ModBlocks.BALLAST_BLOCK_25KPS);
 
     public static final Map<String, DeferredHolder<Item, Item>> DECALS = registerDecalItems();
+    public static final DeferredHolder<Item, Item> CARGO_TYPE_DECAL_MARKER = registerBlockItem("cargo_type_decal_marker", ModBlocks.CARGO_TYPE_DECAL_MARKER);
+    public static final DeferredHolder<Item, Item> AFFIX_DECAL_MARKER = registerBlockItem("affix_decal_marker", ModBlocks.AFFIX_DECAL_MARKER);
 
     public static final DeferredHolder<Item, Item> CARGO_INFO =
         ITEMS.register("cargo_info", () -> new CargoInfoItem(new Item.Properties().stacksTo(1)));

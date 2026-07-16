@@ -12,6 +12,8 @@ import cn.or15.vstrade.block.ShippingTerminalBlock;
 import cn.or15.vstrade.block.TradePointTerminalBlock;
 import cn.or15.vstrade.block.StaticDecalBlock;
 import cn.or15.vstrade.block.WideStaticDecalBlock;
+import cn.or15.vstrade.block.CargoTypeDecalMarkerBlock;
+import cn.or15.vstrade.block.AffixDecalMarkerBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -105,7 +107,13 @@ public final class ModBlocks {
         "letter_aether_union", "letter_skyport", "letter_deepcore", "letter_verdant",
         "letter_helios", "letter_horizon", "letter_bastion", "letter_remnant"
     );
+    public static final List<String> WARNING_DECAL_TYPES = List.of(
+        "warning_time_limit", "warning_moisture_proof", "warning_cold_proof",
+        "warning_keep_upright", "warning_fragile"
+    );
     public static final Map<String, DeferredHolder<Block, Block>> DECALS = registerDecals();
+    public static final DeferredHolder<Block, Block> CARGO_TYPE_DECAL_MARKER = BLOCKS.register("cargo_type_decal_marker", CargoTypeDecalMarkerBlock::new);
+    public static final DeferredHolder<Block, Block> AFFIX_DECAL_MARKER = BLOCKS.register("affix_decal_marker", AffixDecalMarkerBlock::new);
 
     private static DeferredHolder<Block, Block> registerCargoBlock(String id, MapColor mapColor) {
         return BLOCKS.register(id, () -> new CargoTemplateBlock(mapColor, SoundType.COPPER));
@@ -120,6 +128,7 @@ public final class ModBlocks {
         for (String type : DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
         for (String type : MANUFACTURER_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
         for (String type : MANUFACTURER_LETTER_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, WideStaticDecalBlock::new));
+        for (String type : WARNING_DECAL_TYPES) decals.put(type, BLOCKS.register("decal_" + type, StaticDecalBlock::new));
         return Map.copyOf(decals);
     }
 

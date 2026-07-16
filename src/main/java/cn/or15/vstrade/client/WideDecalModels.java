@@ -24,23 +24,26 @@ public final class WideDecalModels {
 
     public static void replaceBakedModels(ModelEvent.ModifyBakingResult event) {
         Map<ModelResourceLocation, BakedModel> models = event.getModels();
-        for (String id : ModBlocks.MANUFACTURER_LETTER_DECAL_TYPES) {
+        for (String id : ModBlocks.DECALS.keySet()) {
             Block block = ModBlocks.DECALS.get(id).get();
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                if (state.getValue(StaticDecalBlock.SIZE) != StaticDecalBlock.DecalSize.WIDE_TWO) continue;
+                StaticDecalBlock.DecalSize size = state.getValue(StaticDecalBlock.SIZE);
+                if (size == StaticDecalBlock.DecalSize.ONE) continue;
                 ModelResourceLocation location = BlockModelShaper.stateToModelLocation(ModBlocks.DECALS.get(id).getId(), state);
                 BakedModel original = models.get(location);
-                if (original != null) models.put(location, new ScaledWideModel(original, state.getValue(StaticDecalBlock.FACING)));
+                if (original != null) models.put(location, new AnchoredDecalModel(original, state.getValue(StaticDecalBlock.FACING), size));
             }
         }
     }
 
-    private static final class ScaledWideModel extends BakedModelWrapper<BakedModel> {
+    private static final class AnchoredDecalModel extends BakedModelWrapper<BakedModel> {
         private final Direction facing;
+        private final StaticDecalBlock.DecalSize size;
 
-        private ScaledWideModel(BakedModel original, Direction facing) {
+        private AnchoredDecalModel(BakedModel original, Direction facing, StaticDecalBlock.DecalSize size) {
             super(original);
             this.facing = facing;
+            this.size = size;
         }
 
         @Override
@@ -65,9 +68,19 @@ public final class WideDecalModels {
                     float x = Float.intBitsToFloat(vertices[base]);
                     float y = Float.intBitsToFloat(vertices[base + 1]);
                     float z = Float.intBitsToFloat(vertices[base + 2]);
-                    y = 0.5F + (y - 0.5F) * 2.0F;
-                    if (facing.getAxis() == Direction.Axis.Z) x = 0.5F + (x - 0.5F) * 2.0F;
-                    else z = 0.5F + (z - 0.5F) * 2.0F;
+                    float horizontal = facing.getAxis() == Direction.Axis.Z ? x : z;
+                    switch (size) {
+                        case TWO -> { horizontal += 0.5F; y -= 0.5F; }
+                        case THREE -> { horizontal += 1.0F; y -= 1.0F; }
+                        case WIDE_ONE -> horizontal += 1.0F;
+                        case WIDE_TWO -> {
+                            horizontal = (horizontal + 1.0F) * 2.0F;
+                            y = 1.0F + (y - 1.0F) * 2.0F;
+                        }
+                        default -> { }
+                    }
+                    if (facing.getAxis() == Direction.Axis.Z) x = horizontal;
+                    else z = horizontal;
                     vertices[base] = Float.floatToRawIntBits(x);
                     vertices[base + 1] = Float.floatToRawIntBits(y);
                     vertices[base + 2] = Float.floatToRawIntBits(z);
