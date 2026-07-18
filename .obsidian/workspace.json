@@ -13,12 +13,32 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "架构文档/01货柜定义/02货柜模板/制造商.md",
+                "file": "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/Atlas系列货箱.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "制造商"
+              "title": "Atlas系列货箱"
+            }
+          }
+        ]
+      },
+      {
+        "id": "5642da5c687b7385",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "25b1c462a59ce0e8",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "架构文档/01货柜定义/01货柜定义/05货物类型词条.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "05货物类型词条"
             }
           }
         ]
@@ -185,20 +205,6 @@
   },
   "active": "027c5c0f3be7d460",
   "lastOpenFiles": [
-    "架构文档/01货柜定义/02货柜模板/货柜命名规则.md",
-    "架构文档/01货柜定义/02货柜模板/制造商.md",
-    "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/AUI-300-S标准货箱.md",
-    "架构文档/01货柜定义/01货柜定义/01_项目概览.md",
-    "架构文档/01货柜定义/01货柜定义/02_货柜定义系统.md",
-    "架构文档/12_数据包维护流程.md",
-    "架构文档/13_服务器性能评估.md",
-    "架构文档/14_UI信息显示与数据入口.md",
-    "架构文档/01货柜定义/01货柜定义/05货物类型词条.md",
-    "架构文档/01货柜定义/01货柜定义/04_词条与完整度系统.md",
-    "架构文档/01货柜定义/02货柜模板",
-    "架构文档/01货柜定义/01货柜定义/03_货柜结构模板.md",
-    "架构文档/07货柜模板/1.天穹联合工业-Aether Union Industries/未命名.canvas",
-    "架构文档/03功能性方块/17_贴花系统.md",
     "build/reports/problems/problems-report.html",
     "build/reports/problems",
     "build/reports",
@@ -208,16 +214,33 @@
     "build/tmp/jar",
     "build/resources/main/META-INF/neoforge.mods.toml",
     "build/resources/main/META-INF",
-    "build/resources/main/assets/cargoverse/textures/block/decal/slot/2.png",
-    "build/resources/main/assets/cargoverse/textures/block/decal/slot/1.png",
+    "build/resources/main/pack.mcmeta",
+    "build/resources/main/data/minecraft/tags/blocks/mineable/pickaxe.json",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/4.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/3.png",
+    "build/resources/main/assets/cargoverse/textures/block/decal/slot/2.png",
+    "build/resources/main/assets/cargoverse/textures/block/decal/slot/1.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/0.png",
     "build/resources/main/assets/cargoverse/textures/gui/trade_point/supply_box.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_xl.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_x.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_s.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_m.png",
+    "架构文档/01货柜定义/01货柜定义/05货物类型词条.md",
+    "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/Atlas系列货箱.md",
+    "架构文档/01货柜定义/02货柜模板/货柜命名规则.md",
+    "架构文档/03功能性方块/17_贴花系统.md",
+    "架构文档/03功能性方块/09_航运终端.md",
+    "架构文档/03功能性方块/08_装饰性货柜方块.md",
+    "架构文档/01货柜定义/01货柜定义/04_词条与完整度系统.md",
+    "架构文档/01货柜定义/01货柜定义/02_货柜定义系统.md",
+    "架构文档/01货柜定义/02货柜模板/制造商.md",
+    "架构文档/01货柜定义/01货柜定义/01_项目概览.md",
+    "架构文档/12_数据包维护流程.md",
+    "架构文档/13_服务器性能评估.md",
+    "架构文档/14_UI信息显示与数据入口.md",
+    "架构文档/01货柜定义/01货柜定义/03_货柜结构模板.md",
+    "架构文档/07货柜模板/1.天穹联合工业-Aether Union Industries/未命名.canvas",
     "架构文档/03功能性方块/15_航运统计与雷达图.md",
     "架构文档/07货柜模板/未命名 1/未命名.md",
     "架构文档/07货柜模板/3.深岩矿业集团/未命名.md",
@@ -227,11 +250,8 @@
     "架构文档/02动态经济/16_商店体系.md",
     "架构文档/02动态经济/05_动态经济与价格计算.md",
     "架构文档/03功能性方块/06_出售终端与收购终端.md",
-    "架构文档/03功能性方块/08_装饰性货柜方块.md",
     "架构文档/03功能性方块/07_货柜连接器与货柜接口.md",
-    "架构文档/03功能性方块/09_航运终端.md",
     "架构文档/06贸易点结构/云田农庄.md",
-    "架构文档/04物品/09_货运清单.md",
-    "架构文档/05兼容/12_FTB任务兼容.md"
+    "架构文档/04物品/09_货运清单.md"
   ]
 }

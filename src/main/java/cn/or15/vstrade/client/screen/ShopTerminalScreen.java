@@ -96,12 +96,12 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         this.addRenderableWidget(this.quantityBox);
         if (this.menu.isAdminMode()) {
             this.shopDefinitionBox = new EditBox(this.font, this.leftPos + SHOP_ID_X, this.topPos + SHOP_ID_Y, SHOP_ID_W, SHOP_ID_H, Component.translatable("screen.cargoverse.shop.shop_definition_id"));
-            this.shopDefinitionBox.setValue(this.menu.getShopDefinitionId());
             this.shopDefinitionBox.setMaxLength(256);
+            this.shopDefinitionBox.setValue(this.menu.getShopDefinitionId());
             this.addRenderableWidget(this.shopDefinitionBox);
             this.tradePointIdBox = new EditBox(this.font, this.leftPos + TRADE_POINT_ID_X, this.topPos + SHOP_ID_Y, TRADE_POINT_ID_W, SHOP_ID_H, Component.translatable("screen.cargoverse.shop.tradePointId"));
-            this.tradePointIdBox.setValue(this.menu.getTradePointId());
             this.tradePointIdBox.setMaxLength(64);
+            this.tradePointIdBox.setValue(this.menu.getTradePointId());
             this.addRenderableWidget(this.tradePointIdBox);
         }
 

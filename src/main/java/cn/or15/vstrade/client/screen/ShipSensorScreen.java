@@ -50,13 +50,13 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         String heightText = sensor == null ? "64" : String.valueOf(sensor.getScanHeight());
 
         this.sensorIdBox = new EditBox(this.font, left + 58, top + 18, 128, FIELD_HEIGHT, tr("narration.delivery_point_id"));
-        this.sensorIdBox.setValue(sensorIdText);
         this.sensorIdBox.setMaxLength(64);
+        this.sensorIdBox.setValue(sensorIdText);
         this.addRenderableWidget(this.sensorIdBox);
 
         this.tradePointIdBox = new EditBox(this.font, left + 70, top + 40, 166, FIELD_HEIGHT, tr("narration.tradePointId"));
-        this.tradePointIdBox.setValue(tradePointIdText);
         this.tradePointIdBox.setMaxLength(64);
+        this.tradePointIdBox.setValue(tradePointIdText);
         this.addRenderableWidget(this.tradePointIdBox);
 
         this.radiusBox = new EditBox(this.font, left + 70, top + 64, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.radius"));

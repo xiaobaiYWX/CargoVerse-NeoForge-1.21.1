@@ -5,6 +5,7 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoMassFormatter;
+import cn.or15.vstrade.client.CargoDescriptionText;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
@@ -191,8 +192,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private EditBox makeField(int x, int y, int width, String value, int maxLength) {
         EditBox box = new EditBox(this.font, x, y, width, 18, Component.empty());
-        box.setValue(value);
         box.setMaxLength(maxLength);
+        box.setValue(value);
         this.addRenderableWidget(box);
         return box;
     }
@@ -621,8 +622,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void drawDescriptionPanel(GuiGraphics graphics, Rect model, int infoY, CargoDefinition definition) {
         graphics.drawString(this.font, text("label.custom_cargo_info"), model.x(), infoY, 0xF2F2F2, false);
         String description = definition == null ? "" : definition.cargoDescription();
-        List<FormattedCharSequence> lines = this.font.split(Component.literal(description == null ? "" : description), model.width() - 8);
-        int visible = 4;
+        List<FormattedCharSequence> lines = CargoDescriptionText.split(this.font, description, model.width() - 8);
+        int visible = 5;
         this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset, 0, Math.max(0, lines.size() - visible));
         for (int i = 0; i < visible && this.descriptionScrollOffset + i < lines.size(); i++) {
             graphics.drawString(this.font, lines.get(this.descriptionScrollOffset + i), model.x(), infoY + 13 + i * 11, 0xD8B85C, false);
@@ -640,8 +641,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (selected == null) return;
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
         String description = definition == null ? "" : definition.cargoDescription();
-        int count = this.font.split(Component.literal(description == null ? "" : description), USE_MODEL_W - 18).size();
-        this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset + (scrollY < 0 ? 1 : -1), 0, Math.max(0, count - 4));
+        int count = CargoDescriptionText.split(this.font, description, USE_MODEL_W - 18).size();
+        this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset + (scrollY < 0 ? 1 : -1), 0, Math.max(0, count - 5));
     }
 
     private void drawTerminalFeedback(GuiGraphics graphics) {
@@ -650,8 +651,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
         Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         int x = model.x();
-        int y = model.y() + model.height() - 58;
-        int width = model.width();
+        int y = model.y() + 4;
+        int width = model.width() - 12;
         int color = this.feedbackSuccess ? 0x8ED081 : 0xFF8A8A;
         int lineCount = 0;
         for (FormattedCharSequence line : this.font.split(Component.literal(this.feedbackMessage), width)) {

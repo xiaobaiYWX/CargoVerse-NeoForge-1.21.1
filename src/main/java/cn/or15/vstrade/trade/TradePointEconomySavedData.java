@@ -98,6 +98,10 @@ public class TradePointEconomySavedData extends SavedData {
         }
         TradePointRegistration registration = new TradePointRegistration(safeDefinitionId, safeDimensionId, pos.immutable());
         if (!this.registrationsByTradePoint.containsKey(safeTradePointId) && this.registrationsByTradePoint.size() >= SavedDataLimits.MAX_ENTRIES) return;
+        TradePointRegistration current = this.registrationsByTradePoint.get(safeTradePointId);
+        if (current != null && !current.definitionId().equals(safeDefinitionId)) {
+            this.tradePoints.remove(safeTradePointId);
+        }
         TradePointRegistration previous = this.registrationsByTradePoint.put(safeTradePointId, registration);
         if (!registration.equals(previous)) {
             setDirty();
