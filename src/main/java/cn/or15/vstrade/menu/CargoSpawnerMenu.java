@@ -15,7 +15,6 @@ import java.util.Map;
 public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
     private final String tradePointId;
-    private final String terminalDefinitionId;
     private final String cargoDefinitionIdsRaw;
     private final int displayCount;
     private final String weightsRaw;
@@ -24,6 +23,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final int spawnOffsetZ;
     private final String licenseLevel;
     private final Map<String, CargoPricePreview> salePreviews;
+    private final Map<String, String> cargoTypes;
     private final Map<String, Integer> remainingStocks;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
     private final boolean adminMode;
@@ -34,7 +34,6 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             inventory,
             buf.readBlockPos(),
             buf.readUtf(64),
-            buf.readUtf(256),
             buf.readUtf(4096),
             buf.readVarInt(),
             buf.readUtf(4096),
@@ -43,6 +42,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readUtf(16),
             readPricePreviewMap(buf),
+            readCargoTypeMap(buf),
             readStockMap(buf),
             readPreviewMap(buf),
             buf.readBoolean()
@@ -50,14 +50,13 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), Map.of(), false);
+        this(containerId, inventory, blockPos, "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), Map.of(), Map.of(), false);
     }
 
     public CargoSpawnerMenu(int containerId,
                             Inventory inventory,
                             BlockPos blockPos,
                             String tradePointId,
-                            String terminalDefinitionId,
                             String cargoDefinitionIdsRaw,
                             int displayCount,
                             String weightsRaw,
@@ -66,13 +65,13 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             int spawnOffsetZ,
                             String licenseLevel,
                             Map<String, CargoPricePreview> salePreviews,
+                            Map<String, String> cargoTypes,
                             Map<String, Integer> remainingStocks,
                             Map<String, CargoStructurePreviewSnapshot> structurePreviews,
                             boolean adminMode) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.tradePointId = tradePointId == null ? "" : tradePointId;
-        this.terminalDefinitionId = terminalDefinitionId == null ? "" : terminalDefinitionId;
         this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
         this.displayCount = Math.max(1, Math.min(16, displayCount));
         this.weightsRaw = weightsRaw == null ? "" : weightsRaw;
@@ -81,6 +80,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.spawnOffsetZ = Mth.clamp(spawnOffsetZ, -64, 64);
         this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
         this.salePreviews = salePreviews == null ? Map.of() : Map.copyOf(salePreviews);
+        this.cargoTypes = cargoTypes == null ? Map.of() : Map.copyOf(cargoTypes);
         this.remainingStocks = remainingStocks == null ? Map.of() : Map.copyOf(remainingStocks);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
         this.adminMode = adminMode;
@@ -92,10 +92,6 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
 
     public String getTradePointId() {
         return tradePointId;
-    }
-
-    public String getTerminalDefinitionId() {
-        return this.terminalDefinitionId;
     }
 
     public String getCargoDefinitionIdsRaw() {
@@ -132,6 +128,26 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
 
     public CargoPricePreview getSalePreview(String cargoDefinitionId) {
         return this.salePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoPricePreview.EMPTY);
+    }
+
+    public String getCargoType(String cargoDefinitionId) {
+        return this.cargoTypes.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, "none");
+    }
+
+    public static void writeCargoTypeMap(FriendlyByteBuf buf, Map<String, String> cargoTypes) {
+        Map<String, String> safe = cargoTypes == null ? Map.of() : cargoTypes;
+        buf.writeVarInt(safe.size());
+        for (Map.Entry<String, String> entry : safe.entrySet()) {
+            buf.writeUtf(entry.getKey(), 256);
+            buf.writeUtf(entry.getValue(), 64);
+        }
+    }
+
+    private static Map<String, String> readCargoTypeMap(FriendlyByteBuf buf) {
+        int size = Math.max(0, Math.min(256, buf.readVarInt()));
+        Map<String, String> out = new LinkedHashMap<>();
+        for (int i = 0; i < size; i++) out.put(buf.readUtf(256), buf.readUtf(64));
+        return out;
     }
 
     public int getRemainingStock(String cargoDefinitionId) {

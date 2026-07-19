@@ -122,7 +122,7 @@ public final class CargoDefinitionSelection {
         return out;
     }
 
-    public static Map<String, CargoStructurePreviewSnapshot> buildCargoDefinitionStructurePreviews(ServerLevel level, List<String> ids) {
+    public static Map<String, CargoStructurePreviewSnapshot> buildCargoDefinitionStructurePreviews(ServerLevel level, List<String> ids, Map<String, String> cargoTypes) {
         Map<String, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
         if (level == null || ids == null) {
             return out;
@@ -130,10 +130,14 @@ public final class CargoDefinitionSelection {
         for (String id : ids) {
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(id);
             if (definition != null) {
-                out.put(id, CargoStructurePreviewSnapshot.read(level, definition));
+                out.put(id, CargoStructurePreviewSnapshot.read(level, definition, cargoTypes == null ? definition.cargoType() : cargoTypes.getOrDefault(id, definition.cargoType())));
             }
         }
         return out;
+    }
+
+    public static Map<String, CargoStructurePreviewSnapshot> buildCargoDefinitionStructurePreviews(ServerLevel level, List<String> ids) {
+        return buildCargoDefinitionStructurePreviews(level, ids, Map.of());
     }
 
     private static CargoPricePreview pricePreview(ServerLevel level, CargoSpawnerBlockEntity spawner, String id, CargoDefinition definition) {
@@ -141,8 +145,9 @@ public final class CargoDefinitionSelection {
         if (tradePointId.isBlank()) {
             return CargoPricePreview.EMPTY;
         }
-        int current = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id)));
-        int yesterday = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.yesterdayBuyModifier(level, tradePointId, id)));
+        String cargoType = spawner.displayedCargoType(id);
+        int current = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id, cargoType)));
+        int yesterday = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.yesterdayBuyModifier(level, tradePointId, id, cargoType)));
         int delta = yesterday <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(current, yesterday);
         return new CargoPricePreview(definition.currencyId(), current, yesterday, delta, 1.0D, true, "");
     }

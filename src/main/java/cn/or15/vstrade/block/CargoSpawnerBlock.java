@@ -66,8 +66,6 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
             serverPlayer.openMenu(spawner, buf -> {
                 buf.writeBlockPos(pos);
                 buf.writeUtf(spawner.getTradePointId(), 64);
-                buf.writeUtf(spawner.getTerminalDefinitionId(), 256);
-
                 List<String> displayedCargoDefinitionIds = level instanceof ServerLevel serverLevel
                     ? spawner.currentDisplayedCargoDefinitionIds()
                     : List.of();
@@ -88,6 +86,7 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                         ? CargoDefinitionSelection.buildCargoDefinitionPricePreviews(serverLevel, spawner, displayedCargoDefinitionIdsRaw)
                         : java.util.Map.of()
                 );
+                CargoSpawnerMenu.writeCargoTypeMap(buf, spawner.currentDisplayedCargoTypes());
                 Map<String, Integer> remainingStocks = new LinkedHashMap<>();
                 for (String cargoDefinitionId : displayedCargoDefinitionIds) {
                     remainingStocks.put(cargoDefinitionId, spawner.displayRemainingStock(cargoDefinitionId));
@@ -96,7 +95,7 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                 CargoSpawnerMenu.writePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel
-                        ? CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(serverLevel, displayedCargoDefinitionIds)
+                        ? CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(serverLevel, displayedCargoDefinitionIds, spawner.currentDisplayedCargoTypes())
                         : java.util.Map.of()
                 );
                 buf.writeBoolean(level instanceof ServerLevel serverLevel

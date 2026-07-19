@@ -206,10 +206,10 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     }
 
     private void renderSensitivity(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.high_sensitivity"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + PANEL_INSET, 0xFFEBD8B5, false);
-        drawCargoTypeGrid(graphics, snapshot.highSensitivityCargoTypes(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 20);
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.low_sensitivity"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 102, 0xFFEBD8B5, false);
-        drawCargoTypeGrid(graphics, snapshot.lowSensitivityCargoTypes(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 118);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.output_resources"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + PANEL_INSET, 0xFFEBD8B5, false);
+        drawCargoTypeGrid(graphics, snapshot.outputResources(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 20);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.consumed_resources"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 102, 0xFFEBD8B5, false);
+        drawCargoTypeGrid(graphics, snapshot.consumedResources(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 118);
     }
 
     private void renderFooter(GuiGraphics graphics) {

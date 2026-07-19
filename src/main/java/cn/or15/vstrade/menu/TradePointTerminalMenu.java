@@ -78,8 +78,8 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         buf.writeVarInt(Math.max(0, snapshot.displayCount()));
         buf.writeDouble(Math.max(0.0D, snapshot.overallSupply()));
         writeSupplyEntries(buf, snapshot.supplyEntries());
-        writeStrings(buf, snapshot.highSensitivityCargoTypes(), 32);
-        writeStrings(buf, snapshot.lowSensitivityCargoTypes(), 32);
+        writeStrings(buf, snapshot.outputResources(), 32);
+        writeStrings(buf, snapshot.consumedResources(), 32);
     }
 
     private static TradePointEconomyHelper.TradePointSnapshot readSnapshot(FriendlyByteBuf buf) {
@@ -96,8 +96,8 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         int displayCount = buf.readVarInt();
         double overallSupply = buf.readDouble();
         List<TradePointEconomyHelper.SupplyEntry> supplyEntries = readSupplyEntries(buf);
-        List<String> highSensitivityCargoTypes = readStrings(buf);
-        List<String> lowSensitivityCargoTypes = readStrings(buf);
+        List<String> outputResources = readStrings(buf);
+        List<String> consumedResources = readStrings(buf);
         return new TradePointEconomyHelper.TradePointSnapshot(
             displayName,
             prosperityLevel,
@@ -112,8 +112,8 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
             displayCount,
             overallSupply,
             supplyEntries,
-            highSensitivityCargoTypes,
-            lowSensitivityCargoTypes
+            outputResources,
+            consumedResources
         );
     }
 

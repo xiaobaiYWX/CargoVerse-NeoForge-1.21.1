@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:ballast_block_marker",
+  "properties": {
+    "sable:mass": 0
+  }
+}

@@ -163,7 +163,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.spawnOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 104, top + ADMIN_OFFSET_Y, initialSpawnOffsetY());
         this.spawnOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 208, top + ADMIN_OFFSET_Y, initialSpawnOffsetZ());
         this.tradePointIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_TRADE_POINT_Y, ADMIN_FIELD_W, initialTradePointId(), 64);
-        this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, this.menu.getTerminalDefinitionId(), 256);
+        this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, "", 256);
 
         this.displayCountBox = makeField(left + EDIT_LIST_X + 1, top + DISPLAY_BOX_Y, 72, String.valueOf(initialDisplayCount()), 2);
         this.displayCountBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,2}"));
@@ -366,7 +366,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         PacketDistributor.sendToServer(new UpdateCargoSpawnerConfigPacket(
             this.menu.getBlockPos(),
             value(this.tradePointIdBox),
-            value(this.addTaskBox),
             parseSpawnOffsetX(),
             parseSpawnOffsetY(),
             parseSpawnOffsetZ()
@@ -486,7 +485,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode) {
             graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 72, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.terminal_definition_id"), ADMIN_FIELD_X, ADMIN_DEFINITION_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.spawn_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
@@ -676,7 +674,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
 
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
+        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()), this.menu.getCargoType(selected.cargoDefinitionId()));
         List<InfoLine> lines = new ArrayList<>();
         lines.add(new InfoLine(text("detail.name", info.title().isBlank() ? selected.title() : info.title()), 0xFFDFAF));
         lines.add(new InfoLine(text("detail.cargo_type", cargoTypeName(info.cargoType())), 0x9ED9E8));
@@ -789,7 +787,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             this.modeButton.setMessage(showConfig ? tr("button.buy") : tr("button.config"));
         }
 
-        this.addTaskBox.visible = showConfig;
+        this.addTaskBox.visible = false;
         this.displayCountBox.visible = false;
         this.selectedWeightBox.visible = false;
         this.spawnOffsetXBox.visible = showConfig;

@@ -16,7 +16,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                                                String tradePointId,
-                                               String terminalDefinitionId,
                                                int scanOffsetX,
                                                int scanOffsetY,
                                                int scanOffsetZ,
@@ -36,7 +35,6 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
     public static void encode(UpdateShipIdentifierConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
         buf.writeUtf(packet.tradePointId(), 64);
-        buf.writeUtf(packet.terminalDefinitionId(), 256);
         buf.writeVarInt(packet.scanOffsetX());
         buf.writeVarInt(packet.scanOffsetY());
         buf.writeVarInt(packet.scanOffsetZ());
@@ -49,7 +47,6 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
         return new UpdateShipIdentifierConfigPacket(
             buf.readBlockPos(),
             buf.readUtf(64),
-            buf.readUtf(256),
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
@@ -72,7 +69,6 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
             if (level.getBlockEntity(packet.pos()) instanceof ShipIdentifierBlockEntity sensor) {
                 sensor.setTradeConfig(
                     level,
-                    packet.terminalDefinitionId(),
                     packet.tradePointId(),
                     packet.scanOffsetX(),
                     packet.scanOffsetY(),

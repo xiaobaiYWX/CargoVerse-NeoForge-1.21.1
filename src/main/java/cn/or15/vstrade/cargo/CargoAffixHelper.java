@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Set;
 
 public final class CargoAffixHelper {
+    public static final int MAX_AFFIXES = 5;
+
     private CargoAffixHelper() {
     }
 
@@ -19,6 +21,7 @@ public final class CargoAffixHelper {
             String id = token == null ? "" : token.trim();
             if (!id.isBlank()) {
                 ids.add(id);
+                if (ids.size() >= MAX_AFFIXES) break;
             }
         }
         return new ArrayList<>(ids);
@@ -33,6 +36,7 @@ public final class CargoAffixHelper {
             String id = affixId == null ? "" : affixId.trim();
             if (!id.isBlank()) {
                 ordered.add(id);
+                if (ordered.size() >= MAX_AFFIXES) break;
             }
         }
         return String.join(",", ordered);

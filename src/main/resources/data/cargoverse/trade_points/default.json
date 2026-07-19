@@ -37,18 +37,24 @@
     "trade_price_step": 0.03,
     "daily_price_recovery_step": 0.05
   },
-  "high_sensitivity_cargo_type": {
+  "output_resources": {
     "agriculture": {
       "buy_price_modifier": 1.2,
       "sell_price_modifier": 1.15,
       "prosperity_experience_modifier": 1.25
     }
   },
-  "low_sensitivity_cargo_type": {
+  "consumed_resources": {
     "ore": {
       "buy_price_modifier": 0.8,
       "sell_price_modifier": 0.85,
       "prosperity_experience_modifier": 0.75
     }
+  },
+  "cargo_sale": {
+    "cargo": []
+  },
+  "cargo_buyback": {
+    "cargo": []
   }
 }

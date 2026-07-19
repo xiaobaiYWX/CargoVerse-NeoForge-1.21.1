@@ -91,7 +91,6 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             buf,
             sensor.getBlockPos(),
             sensor.getTradePointId(),
-            sensor.getTerminalDefinitionId(),
             sensor.getScanOffsetX(),
             sensor.getScanOffsetY(),
             sensor.getScanOffsetZ(),
@@ -101,7 +100,13 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
             previewEntries,
             CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(
                 serverPlayer.serverLevel(),
-                previewEntries.stream().map(ShipIdentifierMenu.BuybackPreviewEntry::cargoDefinitionId).toList()
+                previewEntries.stream().map(ShipIdentifierMenu.BuybackPreviewEntry::cargoDefinitionId).toList(),
+                previewEntries.stream().collect(java.util.stream.Collectors.toMap(
+                    ShipIdentifierMenu.BuybackPreviewEntry::cargoDefinitionId,
+                    ShipIdentifierMenu.BuybackPreviewEntry::cargoType,
+                    (first, ignored) -> first,
+                    java.util.LinkedHashMap::new
+                ))
             ),
             CaroverseAdminModeSavedData.get(serverPlayer.serverLevel()).isEnabled(serverPlayer.getUUID())
         ));

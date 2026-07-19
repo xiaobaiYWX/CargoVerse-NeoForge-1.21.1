@@ -17,7 +17,6 @@ import java.util.Map;
 public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
     private final String tradePointId;
-    private final String terminalDefinitionId;
     private final int scanOffsetX;
     private final int scanOffsetY;
     private final int scanOffsetZ;
@@ -34,7 +33,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             inventory,
             buf.readBlockPos(),
             buf.readUtf(64),
-            buf.readUtf(256),
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt(),
@@ -48,14 +46,13 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     }
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", 0, 0, 0, 5, 5, 5, List.of(), Map.of(), false);
+        this(containerId, inventory, blockPos, "", 0, 0, 0, 5, 5, 5, List.of(), Map.of(), false);
     }
 
     public ShipIdentifierMenu(int containerId,
                               Inventory inventory,
                               BlockPos blockPos,
                               String tradePointId,
-                              String terminalDefinitionId,
                               int scanOffsetX,
                               int scanOffsetY,
                               int scanOffsetZ,
@@ -68,7 +65,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.tradePointId = tradePointId == null ? "" : tradePointId;
-        this.terminalDefinitionId = terminalDefinitionId == null ? "" : terminalDefinitionId;
         this.scanOffsetX = Mth.clamp(scanOffsetX, -64, 64);
         this.scanOffsetY = Mth.clamp(scanOffsetY, -64, 64);
         this.scanOffsetZ = Mth.clamp(scanOffsetZ, -64, 64);
@@ -86,10 +82,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
 
     public String getTradePointId() {
         return this.tradePointId;
-    }
-
-    public String getTerminalDefinitionId() {
-        return this.terminalDefinitionId;
     }
 
     public int getRadius() {
@@ -149,7 +141,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     public static void writeSnapshot(FriendlyByteBuf buf,
                                      BlockPos blockPos,
                                      String tradePointId,
-                                     String terminalDefinitionId,
                                      int scanOffsetX,
                                      int scanOffsetY,
                                      int scanOffsetZ,
@@ -161,7 +152,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      boolean adminMode) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
-        buf.writeUtf(terminalDefinitionId == null ? "" : terminalDefinitionId, 256);
         buf.writeVarInt(Mth.clamp(scanOffsetX, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetY, -64, 64));
         buf.writeVarInt(Mth.clamp(scanOffsetZ, -64, 64));
@@ -179,6 +169,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         for (BuybackPreviewEntry entry : safe) {
             buf.writeLong(entry.shipId());
             buf.writeUtf(entry.cargoDefinitionId() == null ? "" : entry.cargoDefinitionId(), 256);
+            buf.writeUtf(entry.cargoType() == null ? "" : entry.cargoType(), 64);
             buf.writeUtf(entry.cargoLevel() == null ? "" : entry.cargoLevel(), 16);
             buf.writeUtf(entry.title() == null ? "" : entry.title(), 256);
             CargoPricePreview.write(buf, entry.pricePreview());
@@ -192,6 +183,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             out.add(new BuybackPreviewEntry(
                 buf.readLong(),
                 buf.readUtf(256),
+                buf.readUtf(64),
                 buf.readUtf(16),
                 buf.readUtf(256),
                 CargoPricePreview.read(buf)
@@ -222,7 +214,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return out;
     }
 
-    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, CargoPricePreview pricePreview) {
+    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoType, String cargoLevel, String title, CargoPricePreview pricePreview) {
     }
 }
 

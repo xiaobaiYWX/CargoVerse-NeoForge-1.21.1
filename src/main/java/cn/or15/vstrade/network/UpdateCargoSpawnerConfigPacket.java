@@ -16,7 +16,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
                                              String tradePointId,
-                                             String terminalDefinitionId,
                                              int spawnOffsetX,
                                              int spawnOffsetY,
                                              int spawnOffsetZ) implements CustomPacketPayload {
@@ -33,7 +32,6 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
     public static void encode(UpdateCargoSpawnerConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
         buf.writeUtf(packet.tradePointId(), 64);
-        buf.writeUtf(packet.terminalDefinitionId(), 256);
         buf.writeVarInt(packet.spawnOffsetX());
         buf.writeVarInt(packet.spawnOffsetY());
         buf.writeVarInt(packet.spawnOffsetZ());
@@ -43,7 +41,6 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
         return new UpdateCargoSpawnerConfigPacket(
             buf.readBlockPos(),
             buf.readUtf(64),
-            buf.readUtf(256),
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readVarInt()
@@ -62,7 +59,6 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
             }
             if (level.getBlockEntity(packet.pos()) instanceof CargoSpawnerBlockEntity spawner) {
                 spawner.setTerminalConfig(
-                    packet.terminalDefinitionId(),
                     packet.tradePointId(),
                     packet.spawnOffsetX(),
                     packet.spawnOffsetY(),

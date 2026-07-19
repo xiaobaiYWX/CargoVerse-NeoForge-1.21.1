@@ -8,6 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 public record TradePointDefinition(
     ResourceLocation id,
@@ -28,8 +30,10 @@ public record TradePointDefinition(
     double tradePriceStep,
     double dailyPriceRecoveryStep,
     long ticksPerDay,
-    Map<String, CargoTypeSensitivity> highSensitivityCargoTypes,
-    Map<String, CargoTypeSensitivity> lowSensitivityCargoTypes
+    Map<String, CargoTypeSensitivity> outputResources,
+    Map<String, CargoTypeSensitivity> consumedResources,
+    List<CargoSaleDefinition.CargoEntry> saleCargo,
+    List<CargoBuybackDefinition.CargoEntry> buybackCargo
 ) {
     public static final int DEFAULT_INITIAL_PROSPERITY_LEVEL = 0;
     public static final double DEFAULT_INITIAL_PROSPERITY_EXPERIENCE = 0.0D;
@@ -56,8 +60,10 @@ public record TradePointDefinition(
             ? Arrays.copyOf(DEFAULT_PROSPERITY_REQUIREMENTS, DEFAULT_PROSPERITY_REQUIREMENTS.length)
             : Arrays.copyOf(upgradeRequirements, upgradeRequirements.length);
         supplyCargoTypes = supplyCargoTypes == null ? Map.of() : Map.copyOf(supplyCargoTypes);
-        highSensitivityCargoTypes = highSensitivityCargoTypes == null ? Map.of() : Map.copyOf(highSensitivityCargoTypes);
-        lowSensitivityCargoTypes = lowSensitivityCargoTypes == null ? Map.of() : Map.copyOf(lowSensitivityCargoTypes);
+        outputResources = outputResources == null ? Map.of() : Map.copyOf(outputResources);
+        consumedResources = consumedResources == null ? Map.of() : Map.copyOf(consumedResources);
+        saleCargo = saleCargo == null ? List.of() : List.copyOf(saleCargo);
+        buybackCargo = buybackCargo == null ? List.of() : List.copyOf(buybackCargo);
     }
 
     public static TradePointDefinition fromJson(ResourceLocation id, JsonObject json) {
@@ -92,8 +98,10 @@ public record TradePointDefinition(
             Math.max(0.0D, doubleValue(dynamicEconomy, "trade_price_step", DEFAULT_TRADE_PRICE_STEP)),
             Math.max(0.0D, doubleValue(dynamicEconomy, "daily_price_recovery_step", DEFAULT_DAILY_PRICE_RECOVERY_STEP)),
             Math.max(1L, longValue(json, "ticks_per_day", DEFAULT_TICKS_PER_DAY)),
-            sensitivityMap(json, "high_sensitivity_cargo_type", DEFAULT_HIGH_SENSITIVITY_PROSPERITY_EXPERIENCE_MODIFIER),
-            sensitivityMap(json, "low_sensitivity_cargo_type", DEFAULT_LOW_SENSITIVITY_PROSPERITY_EXPERIENCE_MODIFIER)
+            sensitivityMap(json, "output_resources", DEFAULT_HIGH_SENSITIVITY_PROSPERITY_EXPERIENCE_MODIFIER),
+            sensitivityMap(json, "consumed_resources", DEFAULT_LOW_SENSITIVITY_PROSPERITY_EXPERIENCE_MODIFIER),
+            saleCargo(json),
+            buybackCargo(json)
         );
     }
 
@@ -118,7 +126,9 @@ public record TradePointDefinition(
             DEFAULT_DAILY_PRICE_RECOVERY_STEP,
             DEFAULT_TICKS_PER_DAY,
             Map.of(),
-            Map.of()
+            Map.of(),
+            List.of(),
+            List.of()
         );
     }
 
@@ -138,12 +148,51 @@ public record TradePointDefinition(
 
     public CargoTypeSensitivity sensitivityFor(String cargoType) {
         String key = CargoType.normalize(cargoType);
-        CargoTypeSensitivity high = this.highSensitivityCargoTypes.get(key);
-        if (high != null) {
-            return high;
+        CargoTypeSensitivity output = this.outputResources.get(key);
+        if (output != null) {
+            return output;
         }
-        CargoTypeSensitivity low = this.lowSensitivityCargoTypes.get(key);
-        return low == null ? CargoTypeSensitivity.DEFAULT : low;
+        CargoTypeSensitivity consumed = this.consumedResources.get(key);
+        return consumed == null ? CargoTypeSensitivity.DEFAULT : consumed;
+    }
+
+    private static List<CargoSaleDefinition.CargoEntry> saleCargo(JsonObject json) {
+        JsonObject section = object(json, "cargo_sale");
+        JsonArray array = array(section, "cargo");
+        if (array == null) return List.of();
+        List<CargoSaleDefinition.CargoEntry> out = new ArrayList<>();
+        for (JsonElement element : array) {
+            if (element == null || !element.isJsonObject()) continue;
+            JsonObject row = element.getAsJsonObject();
+            String id = string(row, "cargo_definition", "");
+            if (ResourceLocation.tryParse(id) == null) continue;
+            out.add(new CargoSaleDefinition.CargoEntry(
+                id,
+                Math.max(1, intValue(row, "weight", 1)),
+                Math.max(0, intValue(row, "stock", 0)),
+                Math.floor(Math.max(0.0D, doubleValue(row, "required_prosperity", 0.0D)))
+            ));
+        }
+        return List.copyOf(out);
+    }
+
+    private static List<CargoBuybackDefinition.CargoEntry> buybackCargo(JsonObject json) {
+        JsonObject section = object(json, "cargo_buyback");
+        JsonArray array = array(section, "cargo");
+        if (array == null) return List.of();
+        List<CargoBuybackDefinition.CargoEntry> out = new ArrayList<>();
+        for (JsonElement element : array) {
+            if (element == null || !element.isJsonObject()) continue;
+            JsonObject row = element.getAsJsonObject();
+            String id = string(row, "cargo_definition", "");
+            if (ResourceLocation.tryParse(id) == null) continue;
+            out.add(new CargoBuybackDefinition.CargoEntry(
+                id,
+                Math.max(1, intValue(row, "weight", 1)),
+                Math.floor(Math.max(0.0D, doubleValue(row, "required_prosperity", 0.0D)))
+            ));
+        }
+        return List.copyOf(out);
     }
 
     private static Map<String, CargoTypeSensitivity> sensitivityMap(JsonObject json, String key, double defaultProsperityExperienceModifier) {

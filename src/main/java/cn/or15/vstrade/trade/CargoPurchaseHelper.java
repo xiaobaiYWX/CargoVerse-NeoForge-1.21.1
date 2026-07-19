@@ -40,6 +40,8 @@ public final class CargoPurchaseHelper {
         if (definition == null) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.definition_missing", safeCargoDefinitionId));
         }
+        String cargoType = spawner.displayedCargoType(safeCargoDefinitionId);
+        CargoDefinition.CargoTypeVariant variant = definition.variant(cargoType);
 
         int licenseExperience = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         String licenseLevel = CargoShippingLicense.progress(licenseExperience).currentLevel();
@@ -51,7 +53,7 @@ public final class CargoPurchaseHelper {
             ));
         }
 
-        List<String> invalidAffixes = invalidAffixes(definition);
+        List<String> invalidAffixes = invalidAffixes(definition, cargoType);
         if (!invalidAffixes.isEmpty()) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));
         }
@@ -78,10 +80,10 @@ public final class CargoPurchaseHelper {
             level,
             safeCargoDefinitionId,
             "",
-            definition.cargoType(),
+            cargoType,
             runtimeId,
             ownerId.toString(),
-            mergedAffixes(definition),
+            mergedAffixes(variant),
             new net.minecraft.core.BlockPos(spawner.getSpawnOffsetX(), spawner.getSpawnOffsetY(), spawner.getSpawnOffsetZ())
         );
 
@@ -103,7 +105,7 @@ public final class CargoPurchaseHelper {
             safeCargoDefinitionId,
             definition.cargoLevel(),
             safeCargoDefinitionId,
-            mergedAffixes(definition),
+            mergedAffixes(variant),
             result.shipId(),
             result.customName(),
             "active",
@@ -116,7 +118,7 @@ public final class CargoPurchaseHelper {
             spawner.getBlockPos().getY(),
             spawner.getBlockPos().getZ()
         );
-        TradePointEconomyHelper.recordPurchase(level, effectiveTradePointId(spawner), safeCargoDefinitionId, price);
+        TradePointEconomyHelper.recordPurchase(level, effectiveTradePointId(spawner), safeCargoDefinitionId, cargoType, price);
         FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
 
         return PurchaseResult.success(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
@@ -147,18 +149,18 @@ public final class CargoPurchaseHelper {
         }
     }
 
-    private static String mergedAffixes(CargoDefinition definition) {
-        return CargoAffixHelper.serializeAffixIds(definition.affixes());
+    private static String mergedAffixes(CargoDefinition.CargoTypeVariant variant) {
+        return CargoAffixHelper.serializeAffixIds(variant.affixes());
     }
 
-    private static List<String> invalidAffixes(CargoDefinition definition) {
-        return CargoAffixHelper.parseAffixIds(mergedAffixes(definition)).stream()
-            .filter(affixId -> definition.inlineAffix(affixId) == null)
+    private static List<String> invalidAffixes(CargoDefinition definition, String cargoType) {
+        return CargoAffixHelper.parseAffixIds(mergedAffixes(definition.variant(cargoType))).stream()
+            .filter(affixId -> definition.inlineAffix(cargoType, affixId) == null)
             .toList();
     }
 
     private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String cargoDefinitionId, CargoDefinition definition) {
-        double tradePointMultiplier = TradePointEconomyHelper.currentBuyModifier(level, effectiveTradePointId(spawner), cargoDefinitionId);
+        double tradePointMultiplier = TradePointEconomyHelper.currentBuyModifier(level, effectiveTradePointId(spawner), cargoDefinitionId, spawner.displayedCargoType(cargoDefinitionId));
         return Math.max(0, (int) Math.round(definition.baseBuyPrice() * tradePointMultiplier));
     }
 

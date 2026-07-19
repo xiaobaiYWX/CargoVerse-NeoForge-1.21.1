@@ -20,7 +20,7 @@ public final class CargoDecalMarkerResolver {
         }
         if (templateState.is(ModBlocks.AFFIX_DECAL_MARKER.get())) {
             int slot = templateState.getValue(AffixDecalMarkerBlock.SLOT);
-            if (affixIds == null || slot < 0 || slot >= affixIds.size()) return Blocks.AIR.defaultBlockState();
+            if (affixIds == null || slot < 0 || slot >= CargoAffixHelper.MAX_AFFIXES || slot >= affixIds.size()) return Blocks.AIR.defaultBlockState();
             String affixId = normalizeAffixId(affixIds.get(slot));
             var decal = ModBlocks.DECALS.get("warning_" + affixId);
             return decal == null ? Blocks.AIR.defaultBlockState() : copyAppearance(templateState, decal.get().defaultBlockState());

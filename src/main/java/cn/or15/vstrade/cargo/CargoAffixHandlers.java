@@ -12,6 +12,10 @@ public final class CargoAffixHandlers {
         register("cold_proof", new ColdProofAffixHandler());
         register("keep_upright", new KeepUprightAffixHandler());
         register("fragile", new FragileAffixHandler());
+        register("cold_chain", new ColdChainAffixHandler());
+        register("height_limit", new HeightLimitAffixHandler());
+        register("light_sensitive", new LightSensitiveAffixHandler());
+        register("radioactive", new RadioactiveAffixHandler());
     }
 
     private CargoAffixHandlers() {

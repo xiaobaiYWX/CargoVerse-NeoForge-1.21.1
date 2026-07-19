@@ -34,6 +34,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CARGO_BLOCK_GREEN.get());
                 output.accept(ModItems.CARGO_BLOCK_BLUE.get());
                 output.accept(ModItems.CARGO_BLOCK_LIGHT_BLUE.get());
+                output.accept(ModItems.BALLAST_BLOCK_MARKER.get());
                 output.accept(ModItems.BALLAST_BLOCK_5KPS.get());
                 output.accept(ModItems.BALLAST_BLOCK_10KPS.get());
                 output.accept(ModItems.BALLAST_BLOCK_15KPS.get());

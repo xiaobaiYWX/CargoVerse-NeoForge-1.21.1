@@ -1,6 +1,7 @@
 package cn.or15.vstrade.menu;
 
 import cn.or15.vstrade.cargo.CargoDefinition;
+import cn.or15.vstrade.cargo.CargoBallastMarkerResolver;
 import cn.or15.vstrade.cargo.CargoDecalMarkerResolver;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -29,21 +30,26 @@ import java.util.Optional;
 public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, double mass, List<PreviewBlock> blocks) {
     public static final CargoStructurePreviewSnapshot EMPTY = new CargoStructurePreviewSnapshot(1, 1, 1, 0.0D, List.of());
     private static final int MAX_PREVIEW_BLOCKS = 2048;
-    private static final Map<ResourceLocation, CargoStructurePreviewSnapshot> CACHE = new LinkedHashMap<>();
+    private static final Map<String, CargoStructurePreviewSnapshot> CACHE = new LinkedHashMap<>();
 
     public static CargoStructurePreviewSnapshot read(ServerLevel level, CargoDefinition definition) {
+        return read(level, definition, definition == null ? "none" : definition.cargoType());
+    }
+
+    public static CargoStructurePreviewSnapshot read(ServerLevel level, CargoDefinition definition, String cargoType) {
         if (level == null || definition == null || definition.id() == null) {
             return EMPTY;
         }
+        String key = definition.id() + "|" + cargoType;
         synchronized (CACHE) {
-            CargoStructurePreviewSnapshot cached = CACHE.get(definition.id());
+            CargoStructurePreviewSnapshot cached = CACHE.get(key);
             if (cached != null) {
                 return cached;
             }
         }
-        CargoStructurePreviewSnapshot loaded = load(level, definition);
+        CargoStructurePreviewSnapshot loaded = load(level, definition, cargoType);
         synchronized (CACHE) {
-            CACHE.put(definition.id(), loaded);
+            CACHE.put(key, loaded);
         }
         return loaded;
     }
@@ -54,7 +60,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
         }
     }
 
-    private static CargoStructurePreviewSnapshot load(ServerLevel level, CargoDefinition definition) {
+    private static CargoStructurePreviewSnapshot load(ServerLevel level, CargoDefinition definition, String cargoType) {
         if (level == null || definition == null || definition.template() == null) {
             return EMPTY;
         }
@@ -82,7 +88,8 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompound(i);
                 BlockState state = blockState(level, palette, block.getInt("state"));
-                state = CargoDecalMarkerResolver.resolve(state, definition.cargoType(), definition.affixes());
+                state = CargoDecalMarkerResolver.resolve(state, cargoType, definition.variant(cargoType).affixes());
+                state = CargoBallastMarkerResolver.resolve(state, definition.variant(cargoType).extraMass());
                 if (isHiddenBlock(state)) {
                     continue;
                 }

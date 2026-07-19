@@ -37,7 +37,7 @@ public final class CargoAffixScheduler {
         long definitionRevision = CargoDefinitionReloadListener.INSTANCE.revision();
         if (schedule.runtimeVersion != runtimeData.affixScheduleVersion()
             || schedule.definitionRevision != definitionRevision) {
-            schedule.rebuild(runtimeData, definitionRevision);
+            schedule.rebuild(runtimeData, metadataData, definitionRevision);
         }
 
         long gameTime = level.getGameTime();
@@ -67,17 +67,19 @@ public final class CargoAffixScheduler {
         private final List<List<ScheduledCargo>> environmentBuckets = buckets(ENVIRONMENT_INTERVAL_TICKS);
         private final List<List<ScheduledCargo>> physicsBuckets = buckets(PHYSICS_INTERVAL_TICKS);
 
-        private void rebuild(CargoRuntimeSavedData runtimeData, long nextDefinitionRevision) {
+        private void rebuild(CargoRuntimeSavedData runtimeData, CargoBoxSavedData metadataData, long nextDefinitionRevision) {
             durationTasks.clear();
             clearBuckets(environmentBuckets);
             clearBuckets(physicsBuckets);
 
             for (CargoRuntimeSavedData.Entry entry : runtimeData.scheduledAffixEntries()) {
+                CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData.get(entry.shipId());
+                String cargoType = cargoBox == null ? "none" : cargoBox.cargoType();
                 List<CompiledAffix> environment = new ArrayList<>();
                 List<CompiledAffix> physics = new ArrayList<>();
                 for (String affixId : CargoAffixHelper.parseAffixIds(entry.affixIdsRaw())) {
                     CargoAffixDefinition definition = CargoDefinitionReloadListener.INSTANCE
-                        .getInlineAffix(entry.cargoDefinitionId(), affixId);
+                        .getInlineAffix(entry.cargoDefinitionId(), cargoType, affixId);
                     if (definition == null) {
                         continue;
                     }

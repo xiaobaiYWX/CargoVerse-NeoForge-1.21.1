@@ -1,6 +1,7 @@
 package cn.or15.vstrade.ship;
 
 import cn.or15.vstrade.cargo.CargoAffixHelper;
+import cn.or15.vstrade.cargo.CargoBallastMarkerResolver;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
@@ -96,6 +97,7 @@ public final class CargoDefinitionSpawner {
 
         sanitizeTemplatePlacedBlocks(level, origin, size);
         resolveDecalMarkers(level, origin, size, resolvedCargoType, resolvedAffixes);
+        resolveBallastMarkers(level, origin, size, definition.variant(resolvedCargoType).extraMass());
 
         List<BlockPos> placedBlocks = collectPlacedBlocks(level, origin, size);
         int blockCount = placedBlocks.size();
@@ -247,6 +249,19 @@ public final class CargoDefinitionSpawner {
                     BlockPos pos = origin.offset(x, y, z);
                     BlockState current = level.getBlockState(pos);
                     BlockState resolved = CargoDecalMarkerResolver.resolve(current, cargoType, affixIds);
+                    if (resolved != current) level.setBlock(pos, resolved, Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
+    private static void resolveBallastMarkers(ServerLevel level, BlockPos origin, Vec3i size, double extraMass) {
+        for (int x = 0; x < size.getX(); x++) {
+            for (int y = 0; y < size.getY(); y++) {
+                for (int z = 0; z < size.getZ(); z++) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    BlockState current = level.getBlockState(pos);
+                    BlockState resolved = CargoBallastMarkerResolver.resolve(current, extraMass);
                     if (resolved != current) level.setBlock(pos, resolved, Block.UPDATE_ALL);
                 }
             }

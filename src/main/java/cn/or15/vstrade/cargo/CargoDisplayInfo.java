@@ -39,6 +39,10 @@ public record CargoDisplayInfo(
     String ownerId
 ) {
     public static CargoDisplayInfo fromDefinition(CargoDefinition definition, CargoStructurePreviewSnapshot preview) {
+        return fromDefinition(definition, preview, definition == null ? CargoType.NONE.id() : definition.cargoType());
+    }
+
+    public static CargoDisplayInfo fromDefinition(CargoDefinition definition, CargoStructurePreviewSnapshot preview, String cargoType) {
         CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
         if (definition == null) {
             return empty();
@@ -47,13 +51,13 @@ public record CargoDisplayInfo(
             -1L,
             definition.id().toString(),
             safe(definition.displayName()).isBlank() ? definition.id().toString() : safe(definition.displayName()),
-            CargoType.normalize(definition.cargoType()),
+            CargoType.normalize(cargoType),
             CargoLevel.normalize(definition.cargoLevel()),
-            List.copyOf(definition.affixes()),
-            affixNameKeys(definition, definition.affixes()),
+            List.copyOf(definition.variant(cargoType).affixes()),
+            affixNameKeys(definition, definition.variant(cargoType).affixes()),
             definition.baseBuyPrice(),
             definition.baseSellPrice(),
-            definition.licenseExperience(),
+            definition.variant(cargoType).licenseExperience(),
             safe(definition.currencyId()),
             definition.maxOwned(),
             definition.maxIntegrity(),
@@ -91,7 +95,7 @@ public record CargoDisplayInfo(
             definition == null ? "" : definition.id().toString()
         );
         String title = resolveTitle(definition, boxEntry, runtimeEntry, definitionId);
-        String cargoType = CargoType.normalize(firstNonBlank(definition == null ? "" : definition.cargoType(), boxEntry == null ? "" : boxEntry.cargoType()));
+        String cargoType = CargoType.normalize(firstNonBlank(boxEntry == null ? "" : boxEntry.cargoType(), definition == null ? "" : definition.cargoType()));
         String cargoLevel = CargoLevel.normalize(firstNonBlank(
             runtimeEntry == null ? "" : runtimeEntry.cargoLevel(),
             boxEntry == null ? "" : boxEntry.cargoLevel(),
@@ -115,7 +119,7 @@ public record CargoDisplayInfo(
             affixNameKeys(definition, affixIds),
             definition == null ? 0 : definition.baseBuyPrice(),
             definition == null ? 0 : definition.baseSellPrice(),
-            definition == null ? 0 : definition.licenseExperience(),
+            definition == null ? 0 : definition.variant(cargoType).licenseExperience(),
             definition == null ? "" : safe(definition.currencyId()),
             definition == null ? 1 : definition.maxOwned(),
             integrity,
@@ -261,6 +265,9 @@ public record CargoDisplayInfo(
             case "cold_damage" -> "item.cargoverse.cargo_info.invalid_reason.cold_damage";
             case "tipped_damage" -> "item.cargoverse.cargo_info.invalid_reason.tipped_damage";
             case "impact_damage" -> "item.cargoverse.cargo_info.invalid_reason.impact_damage";
+            case "cold_chain_damage" -> "item.cargoverse.cargo_info.invalid_reason.cold_chain_damage";
+            case "height_limit_damage" -> "item.cargoverse.cargo_info.invalid_reason.height_limit_damage";
+            case "light_damage" -> "item.cargoverse.cargo_info.invalid_reason.light_damage";
             default -> null;
         };
     }
@@ -287,6 +294,10 @@ public record CargoDisplayInfo(
             case "cold_proof" -> "affix.cargoverse.cold_proof.name";
             case "keep_upright" -> "affix.cargoverse.keep_upright.name";
             case "fragile" -> "affix.cargoverse.fragile.name";
+            case "cold_chain" -> "affix.cargoverse.cold_chain.name";
+            case "height_limit" -> "affix.cargoverse.height_limit.name";
+            case "light_sensitive" -> "affix.cargoverse.light_sensitive.name";
+            case "radioactive" -> "affix.cargoverse.radioactive.name";
             default -> safe(affixId);
         };
     }

@@ -164,7 +164,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         this.configMode = false;
 
-        this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, this.menu.getTerminalDefinitionId(), 256);
+        this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, "", 256);
         this.tradePointIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_TRADE_POINT_Y, ADMIN_FIELD_W, this.menu.getTradePointId(), 64);
         this.priceTypeBox = makeField(left + BUY_TYPE_X, top + BUY_TYPE_Y, 105, "", 128);
         this.priceMultiplierBox = makeField(left + PRICE_MULTIPLIER_X, top + PRICE_MULTIPLIER_Y, 50, "1.0", 16);
@@ -319,7 +319,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             if (title == null || title.isBlank()) {
                 title = definition == null ? ("璐ф煖 " + entry.shipId()) : definition.displayName();
             }
-            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoLevel(), title, entry.pricePreview()));
+            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoType(), entry.cargoLevel(), title, entry.pricePreview()));
         }
         this.previewEntries = out;
         this.selectedIndex = out.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, out.size() - 1);
@@ -344,7 +344,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private void updateModeVisibility() {
         boolean editing = this.configMode && canEdit();
-        this.addTaskBox.visible = editing;
+        this.addTaskBox.visible = false;
         this.tradePointIdBox.visible = editing;
         this.priceTypeBox.visible = false;
         this.priceMultiplierBox.visible = false;
@@ -455,7 +455,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         PacketDistributor.sendToServer(new UpdateShipIdentifierConfigPacket(
             this.menu.getBlockPos(),
             tradePointId,
-            parseText(this.addTaskBox, this.menu.getTerminalDefinitionId(), 256),
             scanOffsetX,
             scanOffsetY,
             scanOffsetZ,
@@ -578,7 +577,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode && canEdit()) {
             graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 52, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.terminal_definition_id"), ADMIN_FIELD_X, ADMIN_DEFINITION_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.scan_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
             graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
@@ -766,7 +764,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         List<InfoLine> lines = new ArrayList<>();
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
+        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()), selected.cargoType());
         lines.add(new InfoLine(text("detail.name", selected.title().isBlank() ? info.title() : selected.title()), 0xFFDFAF));
         lines.add(new InfoLine(text("detail.cargo_type", cargoTypeName(info.cargoType())), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
@@ -1073,7 +1071,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         return tr(key, args).getString();
     }
 
-    private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoLevel, String title, CargoPricePreview pricePreview) {
+    private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoType, String cargoLevel, String title, CargoPricePreview pricePreview) {
         boolean isAvailable() {
             return this.shipId > 0L && (this.pricePreview == null || this.pricePreview.available());
         }
