@@ -23,6 +23,7 @@ public class CargoRuntimeSavedData extends SavedData {
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Map<Long, Entry> entriesByShipId = new LinkedHashMap<>();
     private final Map<Long, Entry> scheduledAffixEntries = new LinkedHashMap<>();
+    private final Map<Long, Entry> invalidEntries = new LinkedHashMap<>();
     private final Map<String, Long> orphanedSinceGameTime = new LinkedHashMap<>();
     private long affixScheduleVersion;
 
@@ -150,6 +151,10 @@ public class CargoRuntimeSavedData extends SavedData {
         return new ArrayList<>(scheduledAffixEntries.values());
     }
 
+    public List<Entry> invalidEntries() {
+        return new ArrayList<>(invalidEntries.values());
+    }
+
     public long affixScheduleVersion() {
         return affixScheduleVersion;
     }
@@ -188,6 +193,7 @@ public class CargoRuntimeSavedData extends SavedData {
             orphanedSinceGameTime.remove(candidate.getKey());
             if (entry.shipId() > 0L) {
                 entriesByShipId.remove(entry.shipId(), entry);
+                invalidEntries.remove(entry.shipId(), entry);
                 if (scheduledAffixEntries.remove(entry.shipId()) != null) {
                     affixScheduleVersion++;
                 }
@@ -208,6 +214,7 @@ public class CargoRuntimeSavedData extends SavedData {
         if (entries.remove(key(entry.ownerId(), entry.entryId())) != null) {
             orphanedSinceGameTime.remove(key(entry.ownerId(), entry.entryId()));
             entriesByShipId.remove(shipId);
+            invalidEntries.remove(shipId);
             if (scheduledAffixEntries.remove(shipId) != null) {
                 affixScheduleVersion++;
             }
@@ -246,9 +253,15 @@ public class CargoRuntimeSavedData extends SavedData {
         Entry previous = entries.put(key, entry);
         if (previous != null && previous.shipId() > 0L && previous.shipId() != entry.shipId()) {
             entriesByShipId.remove(previous.shipId(), previous);
+            invalidEntries.remove(previous.shipId(), previous);
         }
         if (entry.shipId() > 0L) {
             entriesByShipId.put(entry.shipId(), entry);
+            if (entry.isInvalid()) {
+                invalidEntries.put(entry.shipId(), entry);
+            } else {
+                invalidEntries.remove(entry.shipId());
+            }
         }
         updateAffixScheduleIndex(previous, entry);
     }

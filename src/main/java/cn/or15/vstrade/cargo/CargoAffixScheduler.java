@@ -113,8 +113,9 @@ public final class CargoAffixScheduler {
                     continue;
                 }
                 CargoAffixRuntime runtime = new CargoAffixRuntime(entry);
-                runAffix(level, metadataData == null ? null : metadataData.get(entry.shipId()), runtime, task.affix(), null, 1);
-                persist(runtimeData, metadataData, runtime);
+                CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData == null ? null : metadataData.get(entry.shipId());
+                runAffix(level, cargoBox, runtime, task.affix(), null, 1);
+                persist(level, runtimeData, metadataData, cargoBox, entry.integrity(), runtime);
             }
         }
 
@@ -151,7 +152,7 @@ public final class CargoAffixScheduler {
                         break;
                     }
                 }
-                persist(runtimeData, metadataData, runtime);
+                persist(level, runtimeData, metadataData, cargoBox, entry.integrity(), runtime);
             }
         }
     }
@@ -166,8 +167,11 @@ public final class CargoAffixScheduler {
         affix.handler().tick(level, cargoBox, runtime.entry(), affix.definition(), state, runtime, physicsState, elapsedTicks);
     }
 
-    private static void persist(CargoRuntimeSavedData runtimeData,
+    private static void persist(ServerLevel level,
+                                CargoRuntimeSavedData runtimeData,
                                 CargoBoxSavedData metadataData,
+                                CargoBoxSavedData.CargoBoxEntry cargoBox,
+                                double previousIntegrity,
                                 CargoAffixRuntime runtime) {
         if (!runtime.changed()) {
             return;
@@ -176,6 +180,10 @@ public final class CargoAffixScheduler {
         runtimeData.putEntry(entry);
         if (metadataData != null) {
             metadataData.updateRuntimeState(entry.shipId(), entry.affixIdsRaw(), entry.status(), entry.invalidReason());
+        }
+        if (entry.integrity() < previousIntegrity && cargoBox != null) {
+            CargoPhysicsSnapshotCache.get(level, entry.shipId(), cargoBox)
+                .ifPresent(state -> CargoVisualEffects.flashDamage(level, entry.shipId(), cargoBox, state));
         }
     }
 

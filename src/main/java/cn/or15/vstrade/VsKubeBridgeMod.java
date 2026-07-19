@@ -3,6 +3,7 @@ package cn.or15.vstrade;
 import cn.or15.vstrade.cargo.CargoAffixScheduler;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoProtectionHandler;
+import cn.or15.vstrade.cargo.CargoVisualEffects;
 import cn.or15.vstrade.block.DecalInteractionHandler;
 import cn.or15.vstrade.command.CaroverseCommands;
 import cn.or15.vstrade.config.VsBridgeConfig;
@@ -55,6 +56,7 @@ public class VsKubeBridgeMod {
 
     private void onServerTickPost(ServerTickEvent.Post event) {
         CargoAffixScheduler.tick(event.getServer());
+        CargoVisualEffects.tick(event.getServer());
         SavedDataCleanupManager.tick(event.getServer());
     }
 }
