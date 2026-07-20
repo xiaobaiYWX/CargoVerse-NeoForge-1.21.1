@@ -26,9 +26,15 @@ import java.util.Map;
 
 @EventBusSubscriber(modid = VsKubeBridgeMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoDamageFlashRenderer {
-    private static final long DURATION_MILLIS = 900L;
-    private static final long FLASH_HALF_PERIOD_MILLIS = 110L;
+    private static final int FLASH_COUNT = 3;
+    private static final long FLASH_CYCLE_MILLIS = 600L;
+    private static final long FADE_OUT_MILLIS = 450L;
+    private static final long FINAL_FADE_MILLIS = 450L;
+    private static final long FULL_FLASH_DURATION_MILLIS = FLASH_COUNT * FLASH_CYCLE_MILLIS;
+    private static final long DURATION_MILLIS = FULL_FLASH_DURATION_MILLIS + FINAL_FADE_MILLIS;
+    private static final long COOLDOWN_MILLIS = 2000L;
     private static final Map<Long, Flash> ACTIVE = new HashMap<>();
+    private static final Map<Long, Long> NEXT_ALLOWED_AT = new HashMap<>();
 
     private CargoDamageFlashRenderer() {
     }
@@ -38,7 +44,12 @@ public final class CargoDamageFlashRenderer {
         if (minecraft.level == null) {
             return;
         }
-        ACTIVE.put(packet.shipId(), new Flash(packet, System.currentTimeMillis()));
+        long now = System.currentTimeMillis();
+        if (now < NEXT_ALLOWED_AT.getOrDefault(packet.shipId(), 0L)) {
+            return;
+        }
+        ACTIVE.put(packet.shipId(), new Flash(packet, now));
+        NEXT_ALLOWED_AT.put(packet.shipId(), now + DURATION_MILLIS + COOLDOWN_MILLIS);
     }
 
     @SubscribeEvent
@@ -49,10 +60,12 @@ public final class CargoDamageFlashRenderer {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             ACTIVE.clear();
+            NEXT_ALLOWED_AT.clear();
             return;
         }
 
         long now = System.currentTimeMillis();
+        NEXT_ALLOWED_AT.entrySet().removeIf(entry -> now >= entry.getValue());
         Vec3 camera = event.getCamera().getPosition();
         Iterator<Flash> iterator = ACTIVE.values().iterator();
         while (iterator.hasNext()) {
@@ -62,17 +75,32 @@ public final class CargoDamageFlashRenderer {
                 iterator.remove();
                 continue;
             }
-            if ((age / FLASH_HALF_PERIOD_MILLIS & 1L) != 0L) {
-                continue;
-            }
-            renderFlash(event.getPoseStack(), minecraft, camera, flash.packet());
+            renderFlash(event.getPoseStack(), minecraft, camera, flash.packet(), flashAlpha(age));
         }
+    }
+
+    private static float flashAlpha(long ageMillis) {
+        if (ageMillis >= FULL_FLASH_DURATION_MILLIS) {
+            float progress = (ageMillis - FULL_FLASH_DURATION_MILLIS) / (float) FINAL_FADE_MILLIS;
+            float eased = progress * progress * (3.0F - 2.0F * progress);
+            return Math.max(0.0F, 1.0F - eased);
+        }
+        long cycleAge = Math.floorMod(ageMillis, FLASH_CYCLE_MILLIS);
+        if (cycleAge < FADE_OUT_MILLIS) {
+            float progress = cycleAge / (float) FADE_OUT_MILLIS;
+            float eased = progress * progress * (3.0F - 2.0F * progress);
+            return 1.0F - 0.88F * eased;
+        }
+        float progress = (cycleAge - FADE_OUT_MILLIS) / (float) (FLASH_CYCLE_MILLIS - FADE_OUT_MILLIS);
+        float eased = 1.0F - (1.0F - progress) * (1.0F - progress);
+        return 0.12F + 0.88F * eased;
     }
 
     private static void renderFlash(PoseStack poseStack,
                                     Minecraft minecraft,
                                     Vec3 camera,
-                                    CargoDamageFlashPacket packet) {
+                                    CargoDamageFlashPacket packet,
+                                    float alpha) {
         ClientSubLevel subLevel = findSubLevel(minecraft, packet.physicsId());
         if (subLevel == null) {
             return;
@@ -96,11 +124,11 @@ public final class CargoDamageFlashRenderer {
         LevelRenderer.addChainedFilledBoxVertices(poseStack, fill,
             localBox.minX, localBox.minY, localBox.minZ,
             localBox.maxX, localBox.maxY, localBox.maxZ,
-            1.0F, 0.38F, 0.03F, 0.22F);
+            1.0F, 0.38F, 0.03F, 0.26F * alpha);
         minecraft.renderBuffers().bufferSource().endBatch(RenderType.debugFilledBox());
 
         VertexConsumer lines = minecraft.renderBuffers().bufferSource().getBuffer(RenderType.lines());
-        LevelRenderer.renderLineBox(poseStack, lines, localBox, 1.0F, 0.55F, 0.08F, 0.85F);
+        LevelRenderer.renderLineBox(poseStack, lines, localBox, 1.0F, 0.55F, 0.08F, 0.90F * alpha);
         minecraft.renderBuffers().bufferSource().endBatch(RenderType.lines());
         poseStack.popPose();
     }

@@ -8,9 +8,15 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public final class CargoVisualEffects {
     private static final int SMOKE_INTERVAL_TICKS = 10;
     private static final double DAMAGE_FLASH_RANGE_SQUARED = 96.0D * 96.0D;
+    private static final long DAMAGE_FLASH_SEQUENCE_AND_COOLDOWN_TICKS = 85L;
+    private static final Map<ServerLevel, Map<Long, Long>> DAMAGE_FLASH_COOLDOWNS = new WeakHashMap<>();
 
     private CargoVisualEffects() {
     }
@@ -65,6 +71,15 @@ public final class CargoVisualEffects {
                                    CargoPhysicsAdapter.CargoPhysicsState state) {
         if (level == null || cargoBox == null || state == null) {
             return;
+        }
+        long gameTime = level.getGameTime();
+        Map<Long, Long> cooldowns = DAMAGE_FLASH_COOLDOWNS.computeIfAbsent(level, ignored -> new HashMap<>());
+        if (gameTime < cooldowns.getOrDefault(shipId, 0L)) {
+            return;
+        }
+        cooldowns.put(shipId, gameTime + DAMAGE_FLASH_SEQUENCE_AND_COOLDOWN_TICKS);
+        if (cooldowns.size() > 256) {
+            cooldowns.entrySet().removeIf(entry -> gameTime >= entry.getValue());
         }
         CargoDamageFlashPacket packet = new CargoDamageFlashPacket(
             shipId,
