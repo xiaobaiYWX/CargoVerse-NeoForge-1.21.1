@@ -3,6 +3,7 @@ package cn.or15.vstrade.maintenance;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoRemovalHelper;
 import cn.or15.vstrade.config.VsBridgeConfig;
 import cn.or15.vstrade.trade.TradePointEconomySavedData;
 import net.minecraft.server.MinecraftServer;
@@ -46,8 +47,15 @@ public final class SavedDataCleanupManager {
         long cargoRetentionTicks = retentionTicks(VsBridgeConfig.cargoOrphanRetentionDays());
         Set<Long> runtimeShipIds = new HashSet<>();
         int removedRuntimeEntries = 0;
+        int removedExpiredCargo = 0;
         for (ServerLevel level : server.getAllLevels()) {
             CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
+            removedExpiredCargo += cleanupExpiredCargo(
+                level,
+                runtimeData,
+                retentionTicks(VsBridgeConfig.invalidCargoRetentionDays()),
+                retentionTicks(VsBridgeConfig.inactiveCargoRetentionDays())
+            );
             removedRuntimeEntries += runtimeData.cleanupOrphans(cargoBoxIds, level.getGameTime(), cargoRetentionTicks);
             runtimeShipIds.addAll(runtimeData.shipIdsSnapshot());
         }
@@ -57,16 +65,49 @@ public final class SavedDataCleanupManager {
 
         if (tradePointResult.removedTradePoints() > 0
             || tradePointResult.removedCargoDefinitionStats() > 0
+            || removedExpiredCargo > 0
             || removedRuntimeEntries > 0
             || removedCargoBoxes > 0) {
             VsKubeBridgeMod.LOGGER.info(
-                "[Caroverse] SavedData cleanup removed {} trade points, {} cargo economy stats, {} cargo runtime entries and {} cargo metadata entries",
+                "[Caroverse] SavedData cleanup removed {} trade points, {} cargo economy stats, {} expired cargo, {} cargo runtime entries and {} cargo metadata entries",
                 tradePointResult.removedTradePoints(),
                 tradePointResult.removedCargoDefinitionStats(),
+                removedExpiredCargo,
                 removedRuntimeEntries,
                 removedCargoBoxes
             );
         }
+    }
+
+    private static int cleanupExpiredCargo(ServerLevel level,
+                                           CargoRuntimeSavedData runtimeData,
+                                           long invalidRetentionTicks,
+                                           long inactiveRetentionTicks) {
+        long gameTime = level.getGameTime();
+        int removed = 0;
+        for (CargoRuntimeSavedData.Entry entry : runtimeData.allEntries()) {
+            long retentionTicks;
+            if (entry.isInvalid()) {
+                retentionTicks = invalidRetentionTicks;
+            } else if (!entry.isActive()) {
+                retentionTicks = inactiveRetentionTicks;
+            } else {
+                continue;
+            }
+            if (retentionTicks <= 0L
+                || gameTime < entry.statusSinceGameTime()
+                || gameTime - entry.statusSinceGameTime() < retentionTicks) {
+                continue;
+            }
+            if (entry.shipId() > 0L) {
+                if (!CargoRemovalHelper.remove(level, entry.shipId())) {
+                    continue;
+                }
+                runtimeData.clearByShipId(entry.ownerId(), entry.shipId());
+                removed++;
+            }
+        }
+        return removed;
     }
 
     private static long retentionTicks(int days) {

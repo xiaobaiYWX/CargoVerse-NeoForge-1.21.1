@@ -26,6 +26,10 @@ public final class CargoRemovalHelper {
             return true;
         }
 
+        if (entry.physicsProvider() != null && !entry.physicsProvider().isBlank()) {
+            return false;
+        }
+
         BlockPos origin = entry.origin() == null ? BlockPos.ZERO : entry.origin();
         for (int x = 0; x < Math.max(0, entry.sizeX()); x++) {
             for (int y = 0; y < Math.max(0, entry.sizeY()); y++) {

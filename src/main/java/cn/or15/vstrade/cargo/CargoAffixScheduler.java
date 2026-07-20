@@ -177,13 +177,19 @@ public final class CargoAffixScheduler {
             return;
         }
         CargoRuntimeSavedData.Entry entry = runtime.entry();
+        CargoRuntimeSavedData.Entry previous = runtimeData.findByShipId(entry.shipId());
+        if (previous != null && !previous.status().equalsIgnoreCase(entry.status())) {
+            entry = entry.withStatusSinceGameTime(level.getGameTime());
+            runtime.updateEntry(entry);
+        }
         runtimeData.putEntry(entry);
         if (metadataData != null) {
             metadataData.updateRuntimeState(entry.shipId(), entry.affixIdsRaw(), entry.status(), entry.invalidReason());
         }
         if (entry.integrity() < previousIntegrity && cargoBox != null) {
-            CargoPhysicsSnapshotCache.get(level, entry.shipId(), cargoBox)
-                .ifPresent(state -> CargoVisualEffects.flashDamage(level, entry.shipId(), cargoBox, state));
+            long shipId = entry.shipId();
+            CargoPhysicsSnapshotCache.get(level, shipId, cargoBox)
+                .ifPresent(state -> CargoVisualEffects.flashDamage(level, shipId, cargoBox, state));
         }
     }
 
