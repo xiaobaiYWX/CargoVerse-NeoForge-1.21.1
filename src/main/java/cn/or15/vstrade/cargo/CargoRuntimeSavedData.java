@@ -94,7 +94,7 @@ public class CargoRuntimeSavedData extends SavedData {
             System.currentTimeMillis(),
             affixState == null ? new CompoundTag() : affixState.copy(),
             Math.max(0.0D, integrity),
-            Math.max(1.0D, maxIntegrity),
+            Math.max(0.0D, maxIntegrity),
             spawnerX,
             spawnerY,
             spawnerZ
@@ -365,13 +365,13 @@ public class CargoRuntimeSavedData extends SavedData {
         }
 
         public Entry withIntegrity(double integrity, double maxIntegrity) {
-            double safeMax = Math.max(1.0D, maxIntegrity);
+            double safeMax = Math.max(0.0D, maxIntegrity);
             double safeIntegrity = Math.max(0.0D, Math.min(safeMax, integrity));
             return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, spawnerX, spawnerY, spawnerZ);
         }
 
         public double integrityRatio() {
-            return maxIntegrity <= 0.0D ? 0.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
+            return maxIntegrity <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
         }
 
         CompoundTag toTag() {
@@ -400,7 +400,7 @@ public class CargoRuntimeSavedData extends SavedData {
 
         static Entry fromTag(CompoundTag tag) {
             double maxIntegrity = tag.contains("MaxIntegrity", Tag.TAG_DOUBLE)
-                ? Math.max(1.0D, tag.getDouble("MaxIntegrity"))
+                ? Math.max(0.0D, tag.getDouble("MaxIntegrity"))
                 : 100.0D;
             double integrity = tag.contains("Integrity", Tag.TAG_DOUBLE)
                 ? Math.max(0.0D, Math.min(maxIntegrity, tag.getDouble("Integrity")))

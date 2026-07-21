@@ -98,6 +98,8 @@ public final class CargoPurchaseHelper {
         }
 
         long runtimeKey = runtimeKey(runtimeId);
+        boolean hasIntegrity = !variant.affixes().isEmpty();
+        double initialIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
         runtime.put(
             ownerId,
             runtimeKey,
@@ -112,8 +114,8 @@ public final class CargoPurchaseHelper {
             "",
             level.getGameTime(),
             new CompoundTag(),
-            definition.maxIntegrity(),
-            definition.maxIntegrity(),
+            initialIntegrity,
+            initialIntegrity,
             spawner.getBlockPos().getX(),
             spawner.getBlockPos().getY(),
             spawner.getBlockPos().getZ()

@@ -47,6 +47,8 @@ public record CargoDisplayInfo(
         if (definition == null) {
             return empty();
         }
+        boolean hasIntegrity = !definition.variant(cargoType).affixes().isEmpty();
+        double maxIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
         return new CargoDisplayInfo(
             -1L,
             definition.id().toString(),
@@ -60,9 +62,9 @@ public record CargoDisplayInfo(
             definition.variant(cargoType).licenseExperience(),
             safe(definition.currencyId()),
             definition.maxOwned(),
-            definition.maxIntegrity(),
-            definition.maxIntegrity(),
-            1.0D,
+            maxIntegrity,
+            maxIntegrity,
+            hasIntegrity ? 1.0D : -1.0D,
             "active",
             "",
             "",
@@ -103,10 +105,11 @@ public record CargoDisplayInfo(
         ));
         String affixRaw = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.affixIdsRaw(), boxEntry == null ? "" : boxEntry.affixIdsRaw());
         List<String> affixIds = CargoAffixHelper.parseAffixIds(affixRaw);
-        double fallbackMaxIntegrity = definition == null ? 100.0D : definition.maxIntegrity();
-        double maxIntegrity = runtimeEntry == null ? fallbackMaxIntegrity : runtimeEntry.maxIntegrity();
+        boolean hasIntegrity = !affixIds.isEmpty();
+        double fallbackMaxIntegrity = !hasIntegrity ? 0.0D : definition == null ? 100.0D : definition.maxIntegrity();
+        double maxIntegrity = !hasIntegrity ? 0.0D : runtimeEntry == null ? fallbackMaxIntegrity : runtimeEntry.maxIntegrity();
         double integrity = runtimeEntry == null ? maxIntegrity : runtimeEntry.integrity();
-        double ratio = maxIntegrity <= 0.0D ? 0.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
+        double ratio = maxIntegrity <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
         String status = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.status(), boxEntry == null ? "" : boxEntry.status(), "active");
         String invalidReason = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.invalidReason(), boxEntry == null ? "" : boxEntry.invalidReason());
         return new CargoDisplayInfo(
@@ -136,7 +139,7 @@ public record CargoDisplayInfo(
     }
 
     public static CargoDisplayInfo empty() {
-        return new CargoDisplayInfo(-1L, "", "", CargoType.NONE.id(), CargoLevel.DEFAULT, List.of(), List.of(), 0, 0, 0, "", 1, 100.0D, 100.0D, 1.0D, "active", "", "", 0, 0.0D, 0L, "");
+        return new CargoDisplayInfo(-1L, "", "", CargoType.NONE.id(), CargoLevel.DEFAULT, List.of(), List.of(), 0, 0, 0, "", 1, 0.0D, 0.0D, -1.0D, "active", "", "", 0, 0.0D, 0L, "");
     }
 
     public static CargoDisplayInfo fromSnapshot(long cargoBoxId,
@@ -169,7 +172,7 @@ public record CargoDisplayInfo(
             1,
             integrity,
             maxIntegrity,
-            Math.max(0.0D, Math.min(1.0D, integrityRatio)),
+            integrityRatio < 0.0D ? -1.0D : Math.min(1.0D, integrityRatio),
             safe(status).isBlank() ? "active" : safe(status),
             "",
             safe(purchaseCurrencyId),
@@ -196,7 +199,14 @@ public record CargoDisplayInfo(
     }
 
     public String integrityText() {
+        if (!hasIntegrity()) {
+            return "-";
+        }
         return String.format(java.util.Locale.ROOT, "%.0f%% (%.0f / %.0f)", this.integrityRatio * 100.0D, this.integrity, this.maxIntegrity);
+    }
+
+    public boolean hasIntegrity() {
+        return this.maxIntegrity > 0.0D && this.integrityRatio >= 0.0D;
     }
 
     public long remainingTimeTicks(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {

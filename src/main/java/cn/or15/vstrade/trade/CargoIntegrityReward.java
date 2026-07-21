@@ -9,6 +9,9 @@ public final class CargoIntegrityReward {
     }
 
     public static double multiplier(double integrityRatio) {
+        if (integrityRatio < 0.0D) {
+            return 1.0D;
+        }
         double ratio = Math.max(0.0D, Math.min(1.0D, integrityRatio));
         if (ratio >= 1.0D - PERFECT_EPSILON) {
             return PERFECT_INTEGRITY_BONUS;

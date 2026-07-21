@@ -103,6 +103,7 @@ public class PlayerShippingStatsSavedData extends SavedData {
 
     private record Entry(
         int shippingCount,
+        int integrityCount,
         long earnedAmount,
         double integrityTotal,
         double integrityScore,
@@ -110,16 +111,18 @@ public class PlayerShippingStatsSavedData extends SavedData {
         long carrierTicks,
         long lastCarrierUpdateTick
     ) {
-        private static final Entry EMPTY = new Entry(0, 0L, 0.0D, 0.0D, 0.0D, 0L, 0L);
+        private static final Entry EMPTY = new Entry(0, 0, 0L, 0.0D, 0.0D, 0.0D, 0L, 0L);
 
         Entry add(int earnedAmount, double integrityRatio, double weight, double integrityScoreStep) {
-            double safeIntegrity = Math.max(0.0D, Math.min(1.0D, integrityRatio));
+            boolean hasIntegrity = integrityRatio >= 0.0D;
+            double safeIntegrity = hasIntegrity ? Math.min(1.0D, integrityRatio) : 0.0D;
             double safeStep = Math.max(0.001D, Math.min(1.0D, integrityScoreStep));
             return new Entry(
                 this.shippingCount + 1,
+                this.integrityCount + (hasIntegrity ? 1 : 0),
                 this.earnedAmount + Math.max(0, earnedAmount),
-                this.integrityTotal + safeIntegrity,
-                this.integrityScore + safeStep * (safeIntegrity - this.integrityScore),
+                this.integrityTotal + (hasIntegrity ? safeIntegrity : 0.0D),
+                hasIntegrity ? this.integrityScore + safeStep * (safeIntegrity - this.integrityScore) : this.integrityScore,
                 this.weightTotal + Math.max(0.0D, weight),
                 this.carrierTicks,
                 this.lastCarrierUpdateTick
@@ -129,6 +132,7 @@ public class PlayerShippingStatsSavedData extends SavedData {
         Entry withCarrierTicks(long carrierTicks, long lastCarrierUpdateTick) {
             return new Entry(
                 this.shippingCount,
+                this.integrityCount,
                 this.earnedAmount,
                 this.integrityTotal,
                 this.integrityScore,
@@ -141,6 +145,7 @@ public class PlayerShippingStatsSavedData extends SavedData {
         Entry withLastCarrierUpdateTick(long lastCarrierUpdateTick) {
             return new Entry(
                 this.shippingCount,
+                this.integrityCount,
                 this.earnedAmount,
                 this.integrityTotal,
                 this.integrityScore,
@@ -157,7 +162,7 @@ public class PlayerShippingStatsSavedData extends SavedData {
             return new Snapshot(
                 this.shippingCount,
                 this.earnedAmount,
-                this.integrityTotal / this.shippingCount,
+                this.integrityCount <= 0 ? 0.0D : this.integrityTotal / this.integrityCount,
                 this.integrityScore,
                 this.weightTotal,
                 this.carrierTicks
@@ -167,6 +172,7 @@ public class PlayerShippingStatsSavedData extends SavedData {
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
             tag.putInt("ShippingCount", Math.max(0, this.shippingCount));
+            tag.putInt("IntegrityCount", Math.max(0, this.integrityCount));
             tag.putLong("EarnedAmount", Math.max(0L, this.earnedAmount));
             tag.putDouble("IntegrityTotal", Math.max(0.0D, this.integrityTotal));
             tag.putDouble("IntegrityScore", Math.max(0.0D, Math.min(1.0D, this.integrityScore)));
@@ -182,6 +188,9 @@ public class PlayerShippingStatsSavedData extends SavedData {
                 : Math.max(0L, tag.getLong("TravelTicksTotal"));
             return new Entry(
                 Math.max(0, tag.getInt("ShippingCount")),
+                tag.contains("IntegrityCount")
+                    ? Math.max(0, tag.getInt("IntegrityCount"))
+                    : Math.max(0, tag.getInt("ShippingCount")),
                 Math.max(0L, tag.getLong("EarnedAmount")),
                 Math.max(0.0D, tag.getDouble("IntegrityTotal")),
                 Math.max(0.0D, Math.min(1.0D, tag.getDouble("IntegrityScore"))),

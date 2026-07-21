@@ -681,7 +681,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         lines.add(new InfoLine(text("detail.cargo_level", info.cargoLevel()), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.max_owned", info.maxOwned()), 0xC7D7E5));
-        lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
+        if (info.hasIntegrity()) {
+            lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
+        }
         List<String> affixLines = new ArrayList<>();
         appendWrappedLines(affixLines, text("detail.affixes", info.affixDisplayText(text("detail.none"), text("detail.affix_separator"))), USE_DETAIL_W - 12);
         affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));

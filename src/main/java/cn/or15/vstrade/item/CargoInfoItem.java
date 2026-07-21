@@ -58,7 +58,9 @@ public class CargoInfoItem extends Item {
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.max_owned", info.maxOwned()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.weight", CargoMassFormatter.format(info.mass())));
         lines.add("");
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
+        if (info.hasIntegrity()) {
+            lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
+        }
         lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, definition, entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", info.statusArg()));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixKeys));

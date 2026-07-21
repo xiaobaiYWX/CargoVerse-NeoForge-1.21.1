@@ -770,7 +770,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         lines.add(new InfoLine(text("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.max_owned", info.maxOwned()), 0xC7D7E5));
-        lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
+        if (info.hasIntegrity()) {
+            lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
+        }
         List<String> affixLines = new ArrayList<>();
         appendWrappedLines(affixLines, text("detail.affixes", info.affixDisplayText(text("detail.none"), text("detail.affix_separator"))), USE_DETAIL_W - 12);
         affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
@@ -859,7 +861,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         List<String> lines = new ArrayList<>();
         lines.add(text("preview.current_price", priceText(safe.currencyId(), safe.currentPrice())));
         lines.add(text("preview.yesterday", deltaText(safe.deltaPercent())));
-        lines.add(text("preview.integrity", Math.round(safe.integrityRatio() * 100.0D)));
+        if (safe.integrityRatio() >= 0.0D) {
+            lines.add(text("preview.integrity", Math.round(safe.integrityRatio() * 100.0D)));
+        }
         if (safe.invalid()) {
             lines.add(text("preview.invalid", safe.invalidReason()));
         }

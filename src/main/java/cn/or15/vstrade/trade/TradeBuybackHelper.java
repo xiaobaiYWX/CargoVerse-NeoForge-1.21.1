@@ -2,6 +2,7 @@ package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
+import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
@@ -114,16 +115,17 @@ public final class TradeBuybackHelper {
         clearSpawnerIfMatched(level, match.runtimeEntry());
         runtimeData.clearByShipId(ownerId, match.runtimeEntry().shipId());
         TradePointEconomyHelper.recordSale(level, effectiveTradePointId(sensor), match.runtimeEntry().cargoDefinitionId(), match.cargoType(), payout);
+        double saleIntegrityRatio = integrityRatio(match.runtimeEntry());
         int licenseExperience = CargoIntegrityReward.apply(
             match.definition().variant(match.cargoType()).licenseExperience(),
-            match.runtimeEntry().integrityRatio()
+            saleIntegrityRatio
         );
         CargoShippingLicenseSavedData.get(level).addExperience(ownerId, licenseExperience);
         CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.read(level, match.definition(), match.cargoType());
         PlayerShippingStatsSavedData.get(level).recordSale(
             ownerId,
             payout,
-            match.runtimeEntry().integrityRatio(),
+            saleIntegrityRatio,
             preview.mass(),
             level.getGameTime(),
             match.runtimeEntry().spawnGameTime(),
@@ -302,7 +304,10 @@ public final class TradeBuybackHelper {
     }
 
     private static double integrityRatio(CargoRuntimeSavedData.Entry runtimeEntry) {
-        return runtimeEntry == null ? 1.0D : runtimeEntry.integrityRatio();
+        if (runtimeEntry == null || CargoAffixHelper.parseAffixIds(runtimeEntry.affixIdsRaw()).isEmpty()) {
+            return -1.0D;
+        }
+        return runtimeEntry.integrityRatio();
     }
 
     private static Item resolveItem(String itemId) {

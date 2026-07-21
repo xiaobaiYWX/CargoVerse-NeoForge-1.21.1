@@ -334,16 +334,17 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             return;
         }
         CargoDisplayInfo info = displayInfo(selected);
-        List<String> lines = List.of(
-            text("info.name", info.title()),
-            text("info.definition", info.cargoDefinitionId()),
-            text("info.level", info.cargoLevel()),
-            text("info.type", cargoTypeName(info.cargoType())),
-            text("info.weight", CargoMassFormatter.format(info.mass())),
-            text("info.integrity", Math.round(info.integrityRatio() * 100.0D)),
-            text("info.purchase_price", purchaseText(info)),
-            text("info.license_experience", info.expectedLicenseExperience())
-        );
+        List<String> lines = new ArrayList<>();
+        lines.add(text("info.name", info.title()));
+        lines.add(text("info.definition", info.cargoDefinitionId()));
+        lines.add(text("info.level", info.cargoLevel()));
+        lines.add(text("info.type", cargoTypeName(info.cargoType())));
+        lines.add(text("info.weight", CargoMassFormatter.format(info.mass())));
+        if (info.hasIntegrity()) {
+            lines.add(text("info.integrity", Math.round(info.integrityRatio() * 100.0D)));
+        }
+        lines.add(text("info.purchase_price", purchaseText(info)));
+        lines.add(text("info.license_experience", info.expectedLicenseExperience()));
         for (String line : lines) {
             graphics.drawString(this.font, trim(line, infoArea.width()), infoArea.x(), y, 0xE8E8E8, false);
             y += 11;
