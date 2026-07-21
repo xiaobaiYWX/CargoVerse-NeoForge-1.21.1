@@ -268,6 +268,7 @@ public record CargoDisplayInfo(
             case "cold_chain_damage" -> "item.cargoverse.cargo_info.invalid_reason.cold_chain_damage";
             case "height_limit_damage" -> "item.cargoverse.cargo_info.invalid_reason.height_limit_damage";
             case "light_damage" -> "item.cargoverse.cargo_info.invalid_reason.light_damage";
+            case "fire_damage" -> "item.cargoverse.cargo_info.invalid_reason.fire_damage";
             default -> null;
         };
     }
@@ -298,6 +299,7 @@ public record CargoDisplayInfo(
             case "height_limit" -> "affix.cargoverse.height_limit.name";
             case "light_sensitive" -> "affix.cargoverse.light_sensitive.name";
             case "radioactive" -> "affix.cargoverse.radioactive.name";
+            case "flammable" -> "affix.cargoverse.flammable.name";
             default -> safe(affixId);
         };
     }

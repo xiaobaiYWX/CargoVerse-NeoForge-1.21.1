@@ -25,10 +25,10 @@ public final class VsBridgeConfig {
             .comment("Days to retain unmatched cargo runtime or metadata records before deleting them. Set to 0 to disable automatic deletion.")
             .defineInRange("cargoOrphanRetentionDays", 7, 0, 36500);
         invalidCargoRetentionDays = builder
-            .comment("Days to retain invalid cargo before removing its physical structure and saved data. Set to 0 to disable this cleanup.")
+            .comment("Real-world days to retain invalid cargo before removing its physical structure and saved data. Set to 0 to disable this cleanup.")
             .defineInRange("invalidCargoRetentionDays", 7, 0, 36500);
         inactiveCargoRetentionDays = builder
-            .comment("Days to retain cargo in a non-active, non-invalid status before removing its physical structure and saved data. Set to 0 to disable this cleanup.")
+            .comment("Real-world days to retain cargo in a non-active, non-invalid status before removing its physical structure and saved data. Set to 0 to disable this cleanup.")
             .defineInRange("inactiveCargoRetentionDays", 14, 0, 36500);
         builder.pop();
 

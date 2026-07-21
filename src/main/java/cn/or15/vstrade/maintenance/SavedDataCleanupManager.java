@@ -14,6 +14,7 @@ import java.util.Set;
 
 public final class SavedDataCleanupManager {
     private static final long TICKS_PER_DAY = 24000L;
+    private static final long MILLIS_PER_DAY = 86_400_000L;
 
     private SavedDataCleanupManager() {
     }
@@ -53,8 +54,8 @@ public final class SavedDataCleanupManager {
             removedExpiredCargo += cleanupExpiredCargo(
                 level,
                 runtimeData,
-                retentionTicks(VsBridgeConfig.invalidCargoRetentionDays()),
-                retentionTicks(VsBridgeConfig.inactiveCargoRetentionDays())
+                retentionMillis(VsBridgeConfig.invalidCargoRetentionDays()),
+                retentionMillis(VsBridgeConfig.inactiveCargoRetentionDays())
             );
             removedRuntimeEntries += runtimeData.cleanupOrphans(cargoBoxIds, level.getGameTime(), cargoRetentionTicks);
             runtimeShipIds.addAll(runtimeData.shipIdsSnapshot());
@@ -81,22 +82,22 @@ public final class SavedDataCleanupManager {
 
     private static int cleanupExpiredCargo(ServerLevel level,
                                            CargoRuntimeSavedData runtimeData,
-                                           long invalidRetentionTicks,
-                                           long inactiveRetentionTicks) {
-        long gameTime = level.getGameTime();
+                                           long invalidRetentionMillis,
+                                           long inactiveRetentionMillis) {
+        long now = System.currentTimeMillis();
         int removed = 0;
         for (CargoRuntimeSavedData.Entry entry : runtimeData.allEntries()) {
-            long retentionTicks;
+            long retentionMillis;
             if (entry.isInvalid()) {
-                retentionTicks = invalidRetentionTicks;
+                retentionMillis = invalidRetentionMillis;
             } else if (!entry.isActive()) {
-                retentionTicks = inactiveRetentionTicks;
+                retentionMillis = inactiveRetentionMillis;
             } else {
                 continue;
             }
-            if (retentionTicks <= 0L
-                || gameTime < entry.statusSinceGameTime()
-                || gameTime - entry.statusSinceGameTime() < retentionTicks) {
+            if (retentionMillis <= 0L
+                || now < entry.statusSinceEpochMillis()
+                || now - entry.statusSinceEpochMillis() < retentionMillis) {
                 continue;
             }
             if (entry.shipId() > 0L) {
@@ -115,5 +116,12 @@ public final class SavedDataCleanupManager {
             return 0L;
         }
         return Math.multiplyExact((long) days, TICKS_PER_DAY);
+    }
+
+    private static long retentionMillis(int days) {
+        if (days <= 0) {
+            return 0L;
+        }
+        return Math.multiplyExact((long) days, MILLIS_PER_DAY);
     }
 }

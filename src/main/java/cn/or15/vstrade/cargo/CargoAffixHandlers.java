@@ -16,6 +16,7 @@ public final class CargoAffixHandlers {
         register("height_limit", new HeightLimitAffixHandler());
         register("light_sensitive", new LightSensitiveAffixHandler());
         register("radioactive", new RadioactiveAffixHandler());
+        register("flammable", new FlammableAffixHandler());
     }
 
     private CargoAffixHandlers() {

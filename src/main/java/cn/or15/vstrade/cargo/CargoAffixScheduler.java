@@ -179,7 +179,7 @@ public final class CargoAffixScheduler {
         CargoRuntimeSavedData.Entry entry = runtime.entry();
         CargoRuntimeSavedData.Entry previous = runtimeData.findByShipId(entry.shipId());
         if (previous != null && !previous.status().equalsIgnoreCase(entry.status())) {
-            entry = entry.withStatusSinceGameTime(level.getGameTime());
+            entry = entry.withStatusSinceEpochMillis(System.currentTimeMillis());
             runtime.updateEntry(entry);
         }
         runtimeData.putEntry(entry);

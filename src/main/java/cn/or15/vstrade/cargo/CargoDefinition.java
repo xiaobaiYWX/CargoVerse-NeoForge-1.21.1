@@ -297,6 +297,20 @@ public record CargoDefinition(
             return inlineDefinition("radioactive", params);
         }
 
+        if ("flammable".equals(id) || "cargoverse:flammable".equals(id)) {
+            JsonObject params = new JsonObject();
+            params.addProperty("ignition_temperature", range(optionalDouble(json, "ignition_temperature", 100.0D), 0.001D, 1_000_000.0D));
+            params.addProperty("sunlight_threshold", Math.max(0, Math.min(15, optionalInt(json, "sunlight_threshold", 12))));
+            params.addProperty("sunlight_heat_per_second", range(optionalDouble(json, "sunlight_heat_per_second", 1.0D), 0.0D, 100_000.0D));
+            params.addProperty("hot_biome_temperature_threshold", range(optionalDouble(json, "hot_biome_temperature_threshold", 1.5D), -10.0D, 10.0D));
+            params.addProperty("hot_biome_heat_per_second", range(optionalDouble(json, "hot_biome_heat_per_second", 1.0D), 0.0D, 100_000.0D));
+            params.addProperty("cold_biome_temperature_threshold", range(optionalDouble(json, "cold_biome_temperature_threshold", 0.15D), -10.0D, 10.0D));
+            params.addProperty("cold_biome_cooling_per_second", range(optionalDouble(json, "cold_biome_cooling_per_second", 1.0D), 0.0D, 100_000.0D));
+            params.addProperty("shade_cooling_per_second", range(optionalDouble(json, "shade_cooling_per_second", 0.5D), 0.0D, 100_000.0D));
+            params.addProperty("burning_damage_per_second", range(optionalDouble(json, "burning_damage_per_second", 2.0D), 0.0D, 100_000.0D));
+            return inlineDefinition("flammable", params);
+        }
+
         throw new IllegalArgumentException("Unknown inline affix id in cargo definition " + definitionId + ": " + id);
     }
 
@@ -308,6 +322,10 @@ public record CargoDefinition(
             id,
             params
         );
+    }
+
+    private static double range(double value, double min, double max) {
+        return Double.isFinite(value) ? Math.max(min, Math.min(max, value)) : min;
     }
 
     private static String parseAffixId(JsonElement element) {

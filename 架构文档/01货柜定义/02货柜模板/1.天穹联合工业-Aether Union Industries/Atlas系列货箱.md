@@ -2,6 +2,30 @@
 | 产品系列     | 规格      | 接口  | 定位     | 特点             |
 | -------- | ------- | --- | ------ | -------------- |
 | Atlas 系列 | S/M/L/X | SD  | 通用标准货柜 | 最普及；最低成本；最高兼容性 |
+#### 适用货物
+
+| 代码                  | 名称      | 是否可用 |  额外条件   |
+| ------------------- | ------- | :--: | :-----: |
+| `agriculture`       | 农业产品    |  √   |   限时    |
+| `livestock`         | 活体生物    |  ×   |         |
+| `ore`               | 矿石资源    |  √   |    无    |
+| `wood`              | 木材      |  √   |    无    |
+| `stone`             | 石材      |  √   |    无    |
+| `fuel_resource`     | 能源原料    |  √   |  防寒\避光  |
+| `textile`           | 纺织与轻工业品 |  √   |    无    |
+| `security`          | 安防与武装设备 |  √   |    无    |
+| `component`         | 工业零件    |  √   |    无    |
+| `machinery`         | 机械设备    |  ×   |         |
+| `electronics`       | 电子设备    |  √   |   防潮    |
+| `chemical`          | 化工材料    |  ×   |         |
+| `construction`      | 建筑材料    |  √   |    无    |
+| `structural_module` | 大型结构组件  |  ×   |         |
+| `supplies`          | 生活补给    |  √   |    无    |
+| `medical`           | 医疗物资    |  √   | 限时\冷链运输 |
+| `luxury`            | 贵重消费品   |  √   |   易碎品   |
+| `research_sample`   | 科研样本    |  ×   |         |
+| `data`              | 数据资源    |  ×   |         |
+| `experimental`      | 实验品     |  ×   |         |
 
 
 # AUI-Atlas-SD-S
@@ -33,10 +57,15 @@
 | `cargo_type`(货物类型) | `weight`(权重) | `extra_mass`(额外替换质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
 | ------------------ | ------------ | -------------------- | ---------------------------- | ---------------------------------- | ------------- |
 | `agriculture`      |              |                      |                              |                                    |               |
+| `ore`              |              |                      |                              |                                    |               |
+| `wood`             |              |                      |                              |                                    |               |
+| `stone`            |              |                      |                              |                                    |               |
+| `fuel_resource`    |              |                      |                              |                                    |               |
 | `textile`          |              |                      |                              |                                    |               |
 | `security`         |              |                      |                              |                                    |               |
 | `component`        |              |                      |                              |                                    |               |
 | `electronics`      |              |                      |                              |                                    |               |
+| `construction`     |              |                      |                              |                                    |               |
 | `supplies`         |              |                      |                              |                                    |               |
 | `medical`          |              |                      |                              |                                    |               |
 | `luxury`           |              |                      |                              |                                    |               |
@@ -60,7 +89,7 @@
 | ------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `template`          | 货柜结构ID       | `cargoverse:aui_atlas_sd_m                                                                                                                                                            |
 | `display_name`      | 显示名称         | `AUI Atlas 标准货柜 M 型`                                                                                                                                                                  |
-| `cargo_description` | 货柜描述         | `§lAUI Atlas 标准货柜 M 型\n§r§7Atlas 系列的主力型号，也是天穹联合工业销量最高的标准货柜。M 型货柜在容量、重量和通用性之间取得平衡，被广泛应用于商业运输、资源贸易以及工业补给任务。\n§r§l制造商：Aether Union Industries  \n§r§l系列：Atlas Series \n§r§l接口：SD 标准对接接口` |
+| `cargo_description` | 货柜描述         | `§lAUI Atlas 标准货柜 M 型\n§r§7[Atlas]系列的主力型号，也是天穹联合工业销量最高的标准货柜。M型货柜在容量、重量和通用性之间取得平衡，被广泛应用于商业运输、资源贸易以及工业补给任务。\n§r§l制造商：Aether Union Industries  \n§r§l系列：Atlas Series \n§r§l接口：SD 标准对接接口` |
 | `base_buy_price`    | 基础买入价        |                                                                                                                                                                                       |
 | `base_sell_price`   | 基础卖出价        |                                                                                                                                                                                       |
 | `currency_id`       | 交易物品ID       |                                                                                                                                                                                       |
