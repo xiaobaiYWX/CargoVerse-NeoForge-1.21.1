@@ -1,7 +1,6 @@
 package cn.or15.vstrade.menu;
 
 import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoBallastMarkerResolver;
 import cn.or15.vstrade.cargo.CargoDecalMarkerResolver;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -84,12 +83,11 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             ListTag palette = root.getList("palette", Tag.TAG_COMPOUND);
             ListTag blocks = root.getList("blocks", Tag.TAG_COMPOUND);
             List<PreviewBlock> out = new ArrayList<>();
-            double mass = 0.0D;
+            double structuralMass = 0.0D;
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompound(i);
                 BlockState state = blockState(level, palette, block.getInt("state"));
                 state = CargoDecalMarkerResolver.resolve(state, cargoType, definition.variant(cargoType).affixes());
-                state = CargoBallastMarkerResolver.resolve(state, definition.variant(cargoType).extraMass());
                 if (isHiddenBlock(state)) {
                     continue;
                 }
@@ -99,16 +97,18 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
                 }
                 BlockPos blockPos = new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2));
                 try {
-                    mass += Math.max(0.0D, PhysicsBlockPropertyHelper.getMass(level, blockPos, state));
+                    structuralMass += Math.max(0.0D, PhysicsBlockPropertyHelper.getMass(level, blockPos, state));
                 } catch (RuntimeException ignored) {
-                    mass += 1.0D;
+                    structuralMass += 1.0D;
                 }
                 if (out.size() < MAX_PREVIEW_BLOCKS) {
                     out.add(new PreviewBlock(blockPos.getX(), blockPos.getY(), blockPos.getZ(), Block.getId(state)));
                 }
             }
             out.sort(Comparator.comparingInt((PreviewBlock block) -> block.x() + block.z()).thenComparingInt(PreviewBlock::y));
-            return new CargoStructurePreviewSnapshot(Math.max(1, sizeX), Math.max(1, sizeY), Math.max(1, sizeZ), mass, List.copyOf(out));
+            double configuredMass = definition.variant(cargoType).mass();
+            double targetMass = configuredMass > 0.0D ? Math.max(configuredMass, structuralMass) : structuralMass;
+            return new CargoStructurePreviewSnapshot(Math.max(1, sizeX), Math.max(1, sizeY), Math.max(1, sizeZ), targetMass, List.copyOf(out));
         } catch (Exception ignored) {
             return EMPTY;
         }

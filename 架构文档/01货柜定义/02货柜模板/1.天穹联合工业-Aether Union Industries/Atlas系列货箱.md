@@ -2,6 +2,7 @@
 | 产品系列     | 规格      | 接口  | 定位     | 特点             |
 | -------- | ------- | --- | ------ | -------------- |
 | Atlas 系列 | S/M/L/X | SD  | 通用标准货柜 | 最普及；最低成本；最高兼容性 |
+
 #### 适用货物
 
 | 代码                  | 名称      | 是否可用 |  额外条件   |
@@ -11,10 +12,10 @@
 | `ore`               | 矿石资源    |  √   |    无    |
 | `wood`              | 木材      |  √   |    无    |
 | `stone`             | 石材      |  √   |    无    |
-| `fuel_resource`     | 能源原料    |  √   |  防寒\避光  |
+| `fuel_resource`     | 能源原料    |  √   |   易燃物   |
 | `textile`           | 纺织与轻工业品 |  √   |    无    |
 | `security`          | 安防与武装设备 |  √   |    无    |
-| `component`         | 工业零件    |  √   |    无    |
+| `component`         | 工业零件    |  √   |   易碎品   |
 | `machinery`         | 机械设备    |  ×   |         |
 | `electronics`       | 电子设备    |  √   |   防潮    |
 | `chemical`          | 化工材料    |  ×   |         |
@@ -54,7 +55,7 @@
 ##### 货柜类型参数
 > 以下为`cargo_type`中的不同货物类型的参数。
 
-| `cargo_type`(货物类型) | `weight`(权重) | `extra_mass`(额外替换质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
+| `cargo_type`(货物类型) | `weight`(权重) | `mass`(最终物理质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
 | ------------------ | ------------ | -------------------- | ---------------------------- | ---------------------------------- | ------------- |
 | `agriculture`      |              |                      |                              |                                    |               |
 | `ore`              |              |                      |                              |                                    |               |
@@ -69,7 +70,7 @@
 | `supplies`         |              |                      |                              |                                    |               |
 | `medical`          |              |                      |                              |                                    |               |
 | `luxury`           |              |                      |                              |                                    |               |
-| `research_sample`  |              |                      |                              |                                    |               |
+
 
 ---
 # AUI-Atlas-SD-M
@@ -100,7 +101,7 @@
 ##### 货柜类型参数
 > 以下为`cargo_type`中的不同货物类型的参数。
 
-| `cargo_type`(货物类型) | `weight`(权重) | `extra_mass`(额外替换质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
+| `cargo_type`(货物类型) | `weight`(权重) | `mass`(最终物理质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
 | ------------------ | ------------ | -------------------- | ---------------------------- | ---------------------------------- | ------------- |
 | `agriculture`      |              |                      |                              |                                    |               |
 | `textile`          |              |                      |                              |                                    |               |
@@ -141,7 +142,7 @@
 ##### 货柜类型参数
 > 以下为`cargo_type`中的不同货物类型的参数。
 
-| `cargo_type`(货物类型) | `weight`(权重) | `extra_mass`(额外替换质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
+| `cargo_type`(货物类型) | `weight`(权重) | `mass`(最终物理质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
 | ------------------ | ------------ | -------------------- | ---------------------------- | ---------------------------------- | ------------- |
 | `agriculture`      |              |                      |                              |                                    |               |
 | `textile`          |              |                      |                              |                                    |               |
@@ -182,7 +183,7 @@
 ##### 货柜类型参数
 > 以下为`cargo_type`中的不同货物类型的参数。
 
-| `cargo_type`(货物类型) | `weight`(权重) | `extra_mass`(额外替换质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
+| `cargo_type`(货物类型) | `weight`(权重) | `mass`(最终物理质量) | `license_experience`(航运许可经验) | `trade_point_experience`(贸易点繁荣度经验) | `affixes`(词条) |
 | ------------------ | ------------ | -------------------- | ---------------------------- | ---------------------------------- | ------------- |
 | `agriculture`      |              |                      |                              |                                    |               |
 | `textile`          |              |                      |                              |                                    |               |

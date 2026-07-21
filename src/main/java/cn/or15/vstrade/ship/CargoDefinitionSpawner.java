@@ -1,13 +1,13 @@
 package cn.or15.vstrade.ship;
 
 import cn.or15.vstrade.cargo.CargoAffixHelper;
-import cn.or15.vstrade.cargo.CargoBallastMarkerResolver;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDecalMarkerResolver;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
+import cn.or15.vstrade.physics.SableCargoMassOverride;
 import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -97,13 +97,16 @@ public final class CargoDefinitionSpawner {
 
         sanitizeTemplatePlacedBlocks(level, origin, size);
         resolveDecalMarkers(level, origin, size, resolvedCargoType, resolvedAffixes);
-        resolveBallastMarkers(level, origin, size, definition.variant(resolvedCargoType).extraMass());
 
         List<BlockPos> placedBlocks = collectPlacedBlocks(level, origin, size);
         int blockCount = placedBlocks.size();
         if (blockCount <= 0) {
             return SpawnResult.failure("No cargo blocks found after placement: " + templateId);
         }
+
+        double structuralMass = SableCargoMassOverride.measure(level, placedBlocks);
+        double configuredMass = definition.variant(resolvedCargoType).mass();
+        double targetMass = configuredMass > 0.0D ? Math.max(configuredMass, structuralMass) : structuralMass;
 
         String resolvedName = normalize(customName);
         if (resolvedName.isBlank()) {
@@ -138,7 +141,13 @@ public final class CargoDefinitionSpawner {
             );
             metadata.put(cargoBoxId, entry);
 
-            CargoPhysicsAdapter.AssemblyResult physicsResult = CargoPhysicsAdapters.current().assembleCargoBox(level, cargoBoxId, entry, placedBlocks);
+            CargoPhysicsAdapter.AssemblyResult physicsResult = CargoPhysicsAdapters.current().assembleCargoBox(
+                level,
+                cargoBoxId,
+                entry,
+                placedBlocks,
+                targetMass
+            );
             if (physicsResult.assembled()) {
                 metadata.put(cargoBoxId, entry.withPhysicsState(physicsResult.provider(), physicsResult.physicsId(), physicsResult.runtimeId()));
             }
@@ -255,16 +264,4 @@ public final class CargoDefinitionSpawner {
         }
     }
 
-    private static void resolveBallastMarkers(ServerLevel level, BlockPos origin, Vec3i size, double extraMass) {
-        for (int x = 0; x < size.getX(); x++) {
-            for (int y = 0; y < size.getY(); y++) {
-                for (int z = 0; z < size.getZ(); z++) {
-                    BlockPos pos = origin.offset(x, y, z);
-                    BlockState current = level.getBlockState(pos);
-                    BlockState resolved = CargoBallastMarkerResolver.resolve(current, extraMass);
-                    if (resolved != current) level.setBlock(pos, resolved, Block.UPDATE_ALL);
-                }
-            }
-        }
-    }
 }

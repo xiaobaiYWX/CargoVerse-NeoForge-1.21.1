@@ -80,7 +80,7 @@ public record CargoDefinition(
             JsonArray affixes = variant.has("affixes") && variant.get("affixes").isJsonArray() ? variant.getAsJsonArray("affixes") : null;
             out.put(cargoType, new CargoTypeVariant(
                 Math.max(1, optionalInt(variant, "weight", 1)),
-                parseExtraMass(definitionId, cargoType, variant),
+                parseMass(definitionId, cargoType, variant),
                 Math.max(0, optionalInt(variant, "license_experience", 0)),
                 Math.max(0, optionalInt(variant, "trade_point_experience", 10)),
                 List.copyOf(parseAffixIds(affixes)),
@@ -119,16 +119,15 @@ public record CargoDefinition(
         return json.get(key).getAsDouble();
     }
 
-    private static double parseExtraMass(ResourceLocation definitionId, String cargoType, JsonObject variant) {
-        double value = optionalDouble(variant, "extra_mass", 0.0D);
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("extra_mass must be finite for cargo type " + cargoType + " in " + definitionId);
+    private static double parseMass(ResourceLocation definitionId, String cargoType, JsonObject variant) {
+        if (variant == null || !variant.has("mass") || !variant.get("mass").isJsonPrimitive()) {
+            return 0.0D;
         }
-        int rounded = (int) Math.round(value);
-        if (Math.abs(value - rounded) > 0.0001D || (rounded != 0 && rounded != 5 && rounded != 10 && rounded != 15 && rounded != 20 && rounded != 25)) {
-            throw new IllegalArgumentException("extra_mass must be one of 0, 5, 10, 15, 20, 25 for cargo type " + cargoType + " in " + definitionId + ": " + value);
+        double value = optionalDouble(variant, "mass", 0.0D);
+        if (!Double.isFinite(value) || value <= 0.0D || value > 1_000_000.0D) {
+            throw new IllegalArgumentException("mass must be finite and in (0, 1000000] for cargo type " + cargoType + " in " + definitionId + ": " + value);
         }
-        return rounded;
+        return value;
     }
 
     private static ResourceLocation parseId(String value, String field, ResourceLocation definitionId) {
@@ -344,7 +343,7 @@ public record CargoDefinition(
 
     public record CargoTypeVariant(
         int weight,
-        double extraMass,
+        double mass,
         int licenseExperience,
         int tradePointExperience,
         List<String> affixes,
@@ -354,7 +353,7 @@ public record CargoDefinition(
 
         public CargoTypeVariant {
             weight = Math.max(1, weight);
-            extraMass = Math.max(0.0D, extraMass);
+            mass = Math.max(0.0D, Math.min(1_000_000.0D, mass));
             licenseExperience = Math.max(0, licenseExperience);
             tradePointExperience = Math.max(0, tradePointExperience);
             affixes = affixes == null ? List.of() : List.copyOf(affixes);
