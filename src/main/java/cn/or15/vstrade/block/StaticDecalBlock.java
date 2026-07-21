@@ -1,5 +1,6 @@
 package cn.or15.vstrade.block;
 
+import cn.or15.vstrade.cargo.CargoProtectionHandler;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -65,6 +66,9 @@ public class StaticDecalBlock extends Block {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, InteractionHand hand, BlockHitResult hit) {
         if (!isWrench(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && CargoProtectionHandler.isCargoBlock(level, pos)) {
+            return ItemInteractionResult.FAIL;
+        }
         if (!level.isClientSide) level.setBlock(pos, state.setValue(SIZE, nextSize(state.getValue(SIZE))), Block.UPDATE_CLIENTS);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

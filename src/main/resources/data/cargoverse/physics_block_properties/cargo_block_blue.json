@@ -1,7 +1,7 @@
 {
   "selector": "cargoverse:cargo_block_blue",
   "properties": {
-    "sable:mass": 0.25
+    "sable:mass": 0
   }
 }
 
