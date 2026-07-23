@@ -44,11 +44,11 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int CARGO_PREVIEW_Y_OFFSET = -10;
     private static final ResourceLocation CARGO_STOCK_ICON = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/cargo_stock/cargo_icon.png");
     private static final int CARGO_STOCK_ICON_SOURCE_SIZE = 209;
-    private static final int CARGO_STOCK_ICON_SIZE = 20;
-    private static final int CARGO_STOCK_ICON_STEP_X = 19;
-    private static final int CARGO_STOCK_ICON_STEP_Y = 17;
-    private static final int CARGO_STOCK_ICON_COLUMNS = 6;
-    private static final int CARGO_STOCK_ICON_ROWS = 4;
+    private static final int CARGO_STOCK_ICON_SIZE = 25;
+    private static final int CARGO_STOCK_ICON_STEP_X = 25;
+    private static final int CARGO_STOCK_ICON_STEP_Y = 23;
+    private static final int CARGO_STOCK_ICON_COLUMNS = 5;
+    private static final int CARGO_STOCK_ICON_ROWS = 3;
     private static final int CARGO_STOCK_ICON_MAX = CARGO_STOCK_ICON_COLUMNS * CARGO_STOCK_ICON_ROWS;
 
     private static final int ADD_BUTTON_Y = 255;
@@ -130,6 +130,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private int descriptionScrollOffset = 0;
     private String feedbackMessage = "";
     private boolean feedbackSuccess = true;
+    private Component hoveredAffixTooltip;
 
     private final List<String> editCargoDefinitionIds = new ArrayList<>();
     private final Map<String, Integer> editWeights = new LinkedHashMap<>();
@@ -476,9 +477,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.hoveredAffixTooltip = null;
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
+        if (this.hoveredAffixTooltip != null) {
+            graphics.renderTooltip(this.font, this.hoveredAffixTooltip, mouseX, mouseY);
+        }
     }
 
     @Override
@@ -494,7 +499,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             graphics.drawString(this.font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
-            drawUseCargoDetails(graphics);
+            drawUseCargoDetails(graphics, mouseX, mouseY);
             drawUseCargoModel(graphics);
             drawUseTaskList(graphics);
         }
@@ -663,7 +668,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
     }
 
-    private void drawUseCargoDetails(GuiGraphics graphics) {
+    private void drawUseCargoDetails(GuiGraphics graphics, int mouseX, int mouseY) {
         Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = detail.y();
         TaskListEntry selected = selectedDisplayedTask();
@@ -684,14 +689,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (info.hasIntegrity()) {
             lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
         }
-        List<String> affixLines = new ArrayList<>();
-        appendWrappedLines(affixLines, text("detail.affixes", info.affixDisplayText(text("detail.none"), text("detail.affix_separator"))), USE_DETAIL_W - 12);
-        affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
+        int affixRowY = detail.y() + lines.size() * 12;
+        lines.add(new InfoLine("", 0));
+        lines.add(new InfoLine("", 0));
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.pricePreview())), 0xFFD166));
         lines.add(new InfoLine(text("detail.market_delta", marketDeltaText(selected.pricePreview())), marketDeltaColor(selected.pricePreview())));
         lines.add(new InfoLine(text("detail.stock_remaining", stockRemainingText(selected.remainingStock())), 0xE7C77A));
-        String tradePointId = initialTradePointId();
         for (InfoLine line : lines) {
             if (!line.text().isBlank()) {
                 graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), y, line.color(), false);
@@ -701,16 +705,21 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
                 break;
             }
         }
-        int stockGridY = Math.min(y + 2, detail.y() + detail.height() - 88);
-        drawStockIcons(graphics, selected.remainingStock(), detail.x() + 4, stockGridY);
-        graphics.drawString(
+        this.hoveredAffixTooltip = CargoAffixIconRenderer.render(
+            graphics,
             this.font,
-            trim(text("detail.tradePointId", tradePointId.isBlank() ? "-" : tradePointId), detail.width()),
+            text("detail.affixes", ""),
+            text("detail.none"),
+            info.affixIds(),
+            info.affixNameKeys(),
             detail.x(),
-            detail.y() + detail.height() - 10,
-            0x75C9FF,
-            false
+            affixRowY,
+            mouseX - this.leftPos,
+            mouseY - this.topPos,
+            0xC8A8FF
         );
+        int stockGridY = Math.max(y + 2, detail.y() + detail.height() - 71);
+        drawStockIcons(graphics, selected.remainingStock(), detail.x() + 4, stockGridY);
     }
 
     private void drawStockIcons(GuiGraphics graphics, int remainingStock, int x, int y) {

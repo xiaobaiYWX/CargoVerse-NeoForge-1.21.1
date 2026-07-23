@@ -105,6 +105,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int ADMIN_SIZE_Y = 246;
 
     private boolean configMode;
+    private Component hoveredAffixTooltip;
 
     private EditBox addTaskBox;
     private EditBox tradePointIdBox;
@@ -568,9 +569,13 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.hoveredAffixTooltip = null;
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
+        if (this.hoveredAffixTooltip != null) {
+            graphics.renderTooltip(this.font, this.hoveredAffixTooltip, mouseX, mouseY);
+        }
     }
 
     @Override
@@ -590,7 +595,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             graphics.drawString(this.font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
             graphics.drawString(this.font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
-            drawUseCargoDetails(graphics);
+            drawUseCargoDetails(graphics, mouseX, mouseY);
             drawUseCargoModel(graphics);
             drawPreviewList(graphics);
         }
@@ -752,7 +757,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         }
     }
 
-    private void drawUseCargoDetails(GuiGraphics graphics) {
+    private void drawUseCargoDetails(GuiGraphics graphics, int mouseX, int mouseY) {
         Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = detail.y();
         PreviewEntry selected = selectedPreviewEntry();
@@ -773,9 +778,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         if (info.hasIntegrity()) {
             lines.add(new InfoLine(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
         }
-        List<String> affixLines = new ArrayList<>();
-        appendWrappedLines(affixLines, text("detail.affixes", info.affixDisplayText(text("detail.none"), text("detail.affix_separator"))), USE_DETAIL_W - 12);
-        affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
+        int affixRowY = detail.y() + lines.size() * 12;
+        lines.add(new InfoLine("", 0));
+        lines.add(new InfoLine("", 0));
         lines.add(new InfoLine("", 0));
         List<String> previewLines = previewLines(selected.pricePreview());
         for (int i = 0; i < previewLines.size(); i++) {
@@ -794,6 +799,19 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
                 break;
             }
         }
+        this.hoveredAffixTooltip = CargoAffixIconRenderer.render(
+            graphics,
+            this.font,
+            text("detail.affixes", ""),
+            text("detail.none"),
+            info.affixIds(),
+            info.affixNameKeys(),
+            detail.x(),
+            affixRowY,
+            mouseX - this.leftPos,
+            mouseY - this.topPos,
+            0xC8A8FF
+        );
     }
 
     private void drawTerminalDetails(GuiGraphics graphics, int startY) {
