@@ -134,6 +134,11 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         return TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId()).consumedResources().containsKey(cn.or15.vstrade.trade.CargoType.normalize(cargoType));
     }
 
+    public List<String> acceptedCargoTypes() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return List.of();
+        return List.copyOf(TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId()).consumedResources().keySet());
+    }
+
     public void setTradeConfig(ServerLevel level,
                                String tradePointId,
                                int scanOffsetX,

@@ -25,6 +25,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final int widthZ;
     private final List<BuybackPreviewEntry> previewEntries;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
+    private final List<String> acceptedCargoTypes;
     private final boolean adminMode;
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
@@ -41,12 +42,13 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             readEntries(buf),
             readPreviewMap(buf),
+            readStringList(buf),
             buf.readBoolean()
         );
     }
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", 0, 0, 0, 5, 5, 5, List.of(), Map.of(), false);
+        this(containerId, inventory, blockPos, "", 0, 0, 0, 5, 5, 5, List.of(), Map.of(), List.of(), false);
     }
 
     public ShipIdentifierMenu(int containerId,
@@ -61,6 +63,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               int widthZ,
                               List<BuybackPreviewEntry> previewEntries,
                               Map<String, CargoStructurePreviewSnapshot> structurePreviews,
+                              List<String> acceptedCargoTypes,
                               boolean adminMode) {
         super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
@@ -73,6 +76,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         this.widthZ = Mth.clamp(widthZ, 1, 64);
         this.previewEntries = previewEntries == null ? List.of() : List.copyOf(previewEntries);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
+        this.acceptedCargoTypes = acceptedCargoTypes == null ? List.of() : List.copyOf(acceptedCargoTypes);
         this.adminMode = adminMode;
     }
 
@@ -128,6 +132,10 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.adminMode;
     }
 
+    public List<String> getAcceptedCargoTypes() {
+        return this.acceptedCargoTypes;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return true;
@@ -149,6 +157,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      int widthZ,
                                      List<BuybackPreviewEntry> previewEntries,
                                      Map<String, CargoStructurePreviewSnapshot> structurePreviews,
+                                     List<String> acceptedCargoTypes,
                                      boolean adminMode) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
@@ -160,6 +169,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         buf.writeVarInt(Mth.clamp(widthZ, 1, 64));
         writeEntries(buf, previewEntries);
         writePreviewMap(buf, structurePreviews);
+        writeStringList(buf, acceptedCargoTypes);
         buf.writeBoolean(adminMode);
     }
 
@@ -212,6 +222,19 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             }
         }
         return out;
+    }
+
+    private static void writeStringList(FriendlyByteBuf buf, List<String> values) {
+        List<String> safe = values == null ? List.of() : values.stream().filter(value -> value != null && !value.isBlank()).limit(64).toList();
+        buf.writeVarInt(safe.size());
+        for (String value : safe) buf.writeUtf(value, 64);
+    }
+
+    private static List<String> readStringList(FriendlyByteBuf buf) {
+        int size = Mth.clamp(buf.readVarInt(), 0, 64);
+        List<String> out = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) out.add(buf.readUtf(64));
+        return List.copyOf(out);
     }
 
     public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoType, String cargoLevel, String title, CargoPricePreview pricePreview) {

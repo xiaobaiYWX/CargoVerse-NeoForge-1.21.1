@@ -176,6 +176,14 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return Map.copyOf(this.visibleCargoTypes);
     }
 
+    public List<String> sellableCargoTypes() {
+        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+            return List.of();
+        }
+        TradePointDefinition tradePoint = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId());
+        return List.copyOf(tradePoint.outputResources().keySet());
+    }
+
     public int displayRemainingStock(String cargoDefinitionId) {
         ensureSaleRound();
         String id = normalize(cargoDefinitionId, 256);
@@ -308,7 +316,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, getCargoDefinitionIdsRaw(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", Map.of(), Map.of(), Map.of(), Map.of(), false);
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, getCargoDefinitionIdsRaw(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", Map.of(), Map.of(), Map.of(), Map.of(), sellableCargoTypes(), false);
     }
 
     @Override

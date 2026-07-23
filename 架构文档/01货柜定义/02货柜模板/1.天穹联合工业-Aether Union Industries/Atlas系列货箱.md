@@ -55,21 +55,21 @@
 
 表内质量、价格和经验表示策划目标最终值；实际 JSON 只填写 `weight`、可选的四项微调倍率与 `affixes`，再由统一货物类型常量和货柜等级倍率反算或生成最终值。
 
-| `cargo_type`<br>(货物类型) | `weight`<br>(权重) | `mass`<br>(最终物理质量) | `affixes`<br>(词条)            | `license_experience`<br>(航运许可经验) | `trade_point_experience`<br>(贸易点繁荣度经验) | `base_buy_price`<br>(基础买入价) | `base_sell_price`<br>(基础卖出价) |
-| ---------------------- | :--------------: | :----------------: | ---------------------------- | :------------------------------: | :------------------------------------: | :-------------------------: | :--------------------------: |
-| `agriculture`          |        2         |         20         | `time_limit`                 |                10                |                   5                    |             100             |             130              |
-| `ore`                  |        3         |         40         | 无                            |                10                |                   5                    |             120             |             160              |
-| `wood`                 |        3         |         20         | 无                            |                10                |                   5                    |             100             |             140              |
-| `stone`                |        3         |         60         | 无                            |                10                |                   5                    |             120             |             160              |
-| `fuel_resource`        |        1         |         30         | `flammable`                  |                15                |                   10                   |                             |                              |
-| `textile`              |        3         |         20         | 无                            |                10                |                   5                    |                             |                              |
-| `security`             |        1         |         25         | 无                            |                                  |                                        |                             |                              |
-| `component`            |        2         |         25         | `fragile`                    |                                  |                                        |                             |                              |
-| `electronics`          |        2         |         20         | `moisture_proof`             |                                  |                                        |                             |                              |
-| `construction`         |        2         |         30         | 无                            |                                  |                                        |                             |                              |
-| `supplies`             |        3         |         20         | 无                            |                                  |                                        |                             |                              |
-| `medical`              |        1         |         10         | `time_limit`<br>`cold_chain` |                                  |                                        |                             |                              |
-| `luxury`               |        1         |         10         | `keep_upright`<br>`fragile`  |                                  |                                        |                             |                              |
+| `cargo_type`<br>(货物类型) | `weight`<br>(权重) | `mass_modifier`<br>(最终质量修正) | `price_modifier`<br>(价格修正) | `license_modifier`<br>(运输许可经验修正) | `prosperity_modifier`<br>(繁荣度经验修正) | `affixes`<br>(词条)            |
+| ---------------------- | :--------------: | :-------------------------: | :------------------------: | :------------------------------: | :--------------------------------: | ---------------------------- |
+| `agriculture`          |        2         |             1.0             |            1.0             |               1.0                |                1.0                 | `time_limit`                 |
+| `ore`                  |        3         |             1.0             |            1.0             |               1.0                |                1.0                 | 无                            |
+| `wood`                 |        3         |             1.0             |            1.0             |               1.0                |                1.0                 | 无                            |
+| `stone`                |        3         |             1.0             |            1.0             |               1.0                |                1.0                 | 无                            |
+| `fuel_resource`        |        1         |             1.0             |            1.0             |               1.0                |                1.0                 | `flammable`                  |
+| `textile`              |        3         |             1.0             |            1.0             |               1.0                |                1.0                 | 无                            |
+| `security`             |        1         |             1.0             |            1.0             |               1.0                |                1.0                 | 无                            |
+| `component`            |        2         |             1.0             |            1.0             |               1.0                |                1.0                 | `fragile`                    |
+| `electronics`          |        2         |             1.0             |            1.0             |               1.0                |                1.0                 | `moisture_proof`             |
+| `construction`         |        2         |             1.0             |            1.0             |               1.0                |                1.0                 | 无                            |
+| `supplies`             |        3         |             1.0             |            1.0             |               1.0                |                1.0                 | 无                            |
+| `medical`              |        1         |             1.0             |            1.0             |               1.0                |                1.0                 | `time_limit`<br>`cold_chain` |
+| `luxury`               |        1         |             1.0             |            1.0             |               1.0                |                1.0                 | `keep_upright`<br>`fragile`  |
 
 
 ---

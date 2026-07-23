@@ -41,7 +41,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.buy_terminal.";
     private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
-    private static final int CARGO_PREVIEW_Y_OFFSET = -10;
+    private static final int CARGO_PREVIEW_Y_OFFSET = -20;
     private static final ResourceLocation CARGO_STOCK_ICON = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/cargo_stock/cargo_icon.png");
     private static final int CARGO_STOCK_ICON_SOURCE_SIZE = 209;
     private static final int CARGO_STOCK_ICON_SIZE = 25;
@@ -65,7 +65,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int USE_MODEL_X = 171;
     private static final int USE_MODEL_Y = 35;
     private static final int USE_MODEL_W = 278;
-    private static final int USE_MODEL_H = 280;
+    private static final int USE_MODEL_H = 220;
+    private static final int USE_SELLABLE_TYPES_Y = 261;
+    private static final int USE_SELLABLE_TYPES_H = 54;
     private static final int USE_LIST_X = 456;
     private static final int USE_LIST_Y = 35;
     private static final int USE_LIST_W = 146;
@@ -131,6 +133,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private String feedbackMessage = "";
     private boolean feedbackSuccess = true;
     private Component hoveredAffixTooltip;
+    private Component hoveredCargoTypeTooltip;
 
     private final List<String> editCargoDefinitionIds = new ArrayList<>();
     private final Map<String, Integer> editWeights = new LinkedHashMap<>();
@@ -471,6 +474,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         } else {
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
             blitPanel(graphics, USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H);
+            blitPanel(graphics, USE_MODEL_X, USE_SELLABLE_TYPES_Y, USE_MODEL_W, USE_SELLABLE_TYPES_H);
             blitPanel(graphics, USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
         }
     }
@@ -478,11 +482,14 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.hoveredAffixTooltip = null;
+        this.hoveredCargoTypeTooltip = null;
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
         if (this.hoveredAffixTooltip != null) {
             graphics.renderTooltip(this.font, this.hoveredAffixTooltip, mouseX, mouseY);
+        } else if (this.hoveredCargoTypeTooltip != null) {
+            graphics.renderTooltip(this.font, this.hoveredCargoTypeTooltip, mouseX, mouseY);
         }
     }
 
@@ -501,6 +508,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             graphics.drawString(this.font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
             drawUseCargoDetails(graphics, mouseX, mouseY);
             drawUseCargoModel(graphics);
+            drawSellableCargoTypes(graphics, mouseX, mouseY);
             drawUseTaskList(graphics);
         }
     }
@@ -614,8 +622,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             return;
         }
 
-        int infoY = model.y() + model.height() - 72;
-        int previewHeight = Math.max(90, infoY - model.y() - 8);
+        int infoY = model.y() + model.height() - 80;
+        int previewHeight = Math.max(90, infoY - model.y() - 8) + 15;
         int previewY = model.y() + CARGO_PREVIEW_Y_OFFSET;
         CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), previewY, model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + previewY);
         drawDescriptionPanel(graphics, model, infoY, cargoDefinitionFor(selected.cargoDefinitionId()));
@@ -623,13 +631,12 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private void drawDescriptionPanel(GuiGraphics graphics, Rect model, int infoY, CargoDefinition definition) {
-        graphics.drawString(this.font, text("label.custom_cargo_info"), model.x(), infoY, 0xF2F2F2, false);
         String description = definition == null ? "" : definition.cargoDescription();
         List<FormattedCharSequence> lines = CargoDescriptionText.split(this.font, description, model.width() - 8);
-        int visible = 5;
+        int visible = 7;
         this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset, 0, Math.max(0, lines.size() - visible));
         for (int i = 0; i < visible && this.descriptionScrollOffset + i < lines.size(); i++) {
-            graphics.drawString(this.font, lines.get(this.descriptionScrollOffset + i), model.x(), infoY + 13 + i * 11, 0xD8B85C, false);
+            graphics.drawString(this.font, lines.get(this.descriptionScrollOffset + i), model.x(), infoY + i * 11, 0xD8B85C, false);
         }
         if (lines.size() > visible) graphics.drawString(this.font, "↕", model.x() + model.width() - 7, infoY, 0xA9B7C6, false);
     }
@@ -637,7 +644,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private boolean isDescriptionArea(double mouseX, double mouseY) {
         int x = (int) mouseX - this.leftPos;
         int y = (int) mouseY - this.topPos;
-        return x >= USE_MODEL_X && x < USE_MODEL_X + USE_MODEL_W && y >= USE_MODEL_Y + USE_MODEL_H - 78 && y < USE_MODEL_Y + USE_MODEL_H;
+        return x >= USE_MODEL_X && x < USE_MODEL_X + USE_MODEL_W && y >= USE_MODEL_Y + USE_MODEL_H - 85 && y < USE_MODEL_Y + USE_MODEL_H;
     }
 
     private void scrollDescription(double scrollY, TaskListEntry selected) {
@@ -645,7 +652,26 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
         String description = definition == null ? "" : definition.cargoDescription();
         int count = CargoDescriptionText.split(this.font, description, USE_MODEL_W - 18).size();
-        this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset + (scrollY < 0 ? 1 : -1), 0, Math.max(0, count - 5));
+        this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset + (scrollY < 0 ? 1 : -1), 0, Math.max(0, count - 7));
+    }
+
+    private void drawSellableCargoTypes(GuiGraphics graphics, int mouseX, int mouseY) {
+        Rect panel = contentArea(USE_MODEL_X, USE_SELLABLE_TYPES_Y, USE_MODEL_W, USE_SELLABLE_TYPES_H, 6, 2);
+        graphics.drawString(this.font, text("label.sellable_cargo_types"), panel.x(), panel.y(), 0xF2F2F2, false);
+        List<String> cargoTypes = this.menu.getSellableCargoTypes();
+        if (cargoTypes.isEmpty()) {
+            graphics.drawString(this.font, text("detail.none"), panel.x(), panel.y() + 15, 0x888888, false);
+            return;
+        }
+        this.hoveredCargoTypeTooltip = CargoTypeIconRenderer.render(
+            graphics,
+            cargoTypes,
+            panel.x(),
+            panel.y() + 13,
+            panel.width(),
+            mouseX - this.leftPos,
+            mouseY - this.topPos
+        );
     }
 
     private void drawTerminalFeedback(GuiGraphics graphics) {
@@ -684,6 +710,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         lines.add(new InfoLine(text("detail.name", info.title().isBlank() ? selected.title() : info.title()), 0xFFDFAF));
         lines.add(new InfoLine(text("detail.cargo_type", cargoTypeName(info.cargoType())), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.cargo_level", info.cargoLevel()), 0x9ED9E8));
+        lines.add(new InfoLine(text("detail.cargo_units", info.cargoUnits()), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.max_owned", info.maxOwned()), 0xC7D7E5));
         if (info.hasIntegrity()) {

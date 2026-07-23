@@ -10,6 +10,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public class CargoSpawnerMenu extends AbstractContainerMenu {
@@ -26,6 +28,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final Map<String, String> cargoTypes;
     private final Map<String, Integer> remainingStocks;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
+    private final List<String> sellableCargoTypes;
     private final boolean adminMode;
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
@@ -45,12 +48,13 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             readCargoTypeMap(buf),
             readStockMap(buf),
             readPreviewMap(buf),
+            readStringList(buf),
             buf.readBoolean()
         );
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), Map.of(), Map.of(), false);
+        this(containerId, inventory, blockPos, "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), Map.of(), Map.of(), List.of(), false);
     }
 
     public CargoSpawnerMenu(int containerId,
@@ -68,6 +72,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             Map<String, String> cargoTypes,
                             Map<String, Integer> remainingStocks,
                             Map<String, CargoStructurePreviewSnapshot> structurePreviews,
+                            List<String> sellableCargoTypes,
                             boolean adminMode) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
@@ -83,6 +88,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.cargoTypes = cargoTypes == null ? Map.of() : Map.copyOf(cargoTypes);
         this.remainingStocks = remainingStocks == null ? Map.of() : Map.copyOf(remainingStocks);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
+        this.sellableCargoTypes = sellableCargoTypes == null ? List.of() : List.copyOf(sellableCargoTypes);
         this.adminMode = adminMode;
     }
 
@@ -158,6 +164,10 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return this.structurePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoStructurePreviewSnapshot.EMPTY);
     }
 
+    public List<String> getSellableCargoTypes() {
+        return this.sellableCargoTypes;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return true;
@@ -229,6 +239,27 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             CargoStructurePreviewSnapshot snapshot = CargoStructurePreviewSnapshot.read(buf);
             if (!cargoDefinitionId.isBlank()) {
                 out.put(cargoDefinitionId, snapshot);
+            }
+        }
+        return out;
+    }
+
+    public static void writeStringList(FriendlyByteBuf buf, List<String> values) {
+        List<String> safe = values == null ? List.of() : values;
+        int size = Math.min(64, safe.size());
+        buf.writeVarInt(size);
+        for (int i = 0; i < size; i++) {
+            buf.writeUtf(safe.get(i) == null ? "" : safe.get(i), 64);
+        }
+    }
+
+    private static List<String> readStringList(FriendlyByteBuf buf) {
+        int size = Math.max(0, Math.min(64, buf.readVarInt()));
+        List<String> out = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            String value = buf.readUtf(64);
+            if (!value.isBlank()) {
+                out.add(value);
             }
         }
         return out;

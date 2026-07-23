@@ -98,6 +98,7 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                         ? CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(serverLevel, displayedCargoDefinitionIds, spawner.currentDisplayedCargoTypes())
                         : java.util.Map.of()
                 );
+                CargoSpawnerMenu.writeStringList(buf, spawner.sellableCargoTypes());
                 buf.writeBoolean(level instanceof ServerLevel serverLevel
                     && CaroverseAdminModeSavedData.get(serverLevel).isEnabled(serverPlayer.getUUID()));
             });

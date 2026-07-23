@@ -338,6 +338,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         lines.add(text("info.name", info.title()));
         lines.add(text("info.definition", info.cargoDefinitionId()));
         lines.add(text("info.level", info.cargoLevel()));
+        lines.add(text("info.cargo_units", info.cargoUnits()));
         lines.add(text("info.type", cargoTypeName(info.cargoType())));
         lines.add(text("info.weight", CargoMassFormatter.format(info.mass())));
         if (info.hasIntegrity()) {

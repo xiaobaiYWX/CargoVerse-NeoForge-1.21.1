@@ -56,7 +56,8 @@ public record CargoValueConstants(
                 optionalNonNegativeMultiplier(value, "price_multiplier"),
                 optionalNonNegativeMultiplier(value, "license_multiplier"),
                 optionalNonNegativeMultiplier(value, "prosperity_multiplier"),
-                optionalNonNegativeMultiplier(value, "mass_multiplier")
+                optionalNonNegativeMultiplier(value, "mass_multiplier"),
+                requiredNonNegativeInt(value, "cargo_units", "cargo level " + level)
             ));
         }
         return new CargoValueConstants(types, levels);
@@ -105,7 +106,8 @@ public record CargoValueConstants(
     }
 
     public record CargoLevelConstant(double priceMultiplier, double licenseMultiplier,
-                                     double prosperityMultiplier, double massMultiplier) {
-        public static final CargoLevelConstant IDENTITY = new CargoLevelConstant(1.0D, 1.0D, 1.0D, 1.0D);
+                                     double prosperityMultiplier, double massMultiplier,
+                                     int cargoUnits) {
+        public static final CargoLevelConstant IDENTITY = new CargoLevelConstant(1.0D, 1.0D, 1.0D, 1.0D, 0);
     }
 }

@@ -46,6 +46,10 @@ public record CargoDefinition(
         return variant == null ? this.cargoTypes.values().stream().findFirst().orElse(CargoTypeVariant.EMPTY) : variant;
     }
 
+    public int cargoUnits() {
+        return CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(this.cargoLevel).cargoUnits();
+    }
+
     public String cargoType() {
         return this.cargoTypes.keySet().stream().findFirst().orElse(CargoType.NONE.id());
     }

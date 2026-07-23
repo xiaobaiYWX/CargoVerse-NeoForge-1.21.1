@@ -53,6 +53,7 @@ public class CargoInfoItem extends Item {
 
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.name", info.title()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.level", info.cargoLevel()));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.cargo_units", info.cargoUnits()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", info.purchasePriceText()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.currency", info.definitionCurrencyText()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.max_owned", info.maxOwned()));

@@ -20,6 +20,7 @@ public record CargoDisplayInfo(
     String title,
     String cargoType,
     String cargoLevel,
+    int cargoUnits,
     List<String> affixIds,
     List<String> affixNameKeys,
     int baseBuyPrice,
@@ -55,6 +56,7 @@ public record CargoDisplayInfo(
             safe(definition.displayName()).isBlank() ? definition.id().toString() : safe(definition.displayName()),
             CargoType.normalize(cargoType),
             CargoLevel.normalize(definition.cargoLevel()),
+            definition.cargoUnits(),
             List.copyOf(definition.variant(cargoType).affixes()),
             affixNameKeys(definition, definition.variant(cargoType).affixes()),
             definition.variant(cargoType).baseBuyPrice(),
@@ -118,6 +120,7 @@ public record CargoDisplayInfo(
             title,
             cargoType,
             cargoLevel,
+            CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits(),
             affixIds,
             affixNameKeys(definition, affixIds),
             definition == null ? 0 : definition.variant(cargoType).baseBuyPrice(),
@@ -139,7 +142,7 @@ public record CargoDisplayInfo(
     }
 
     public static CargoDisplayInfo empty() {
-        return new CargoDisplayInfo(-1L, "", "", CargoType.NONE.id(), CargoLevel.DEFAULT, List.of(), List.of(), 0, 0, 0, "", 1, 0.0D, 0.0D, -1.0D, "active", "", "", 0, 0.0D, 0L, "");
+        return new CargoDisplayInfo(-1L, "", "", CargoType.NONE.id(), CargoLevel.DEFAULT, 0, List.of(), List.of(), 0, 0, 0, "", 1, 0.0D, 0.0D, -1.0D, "active", "", "", 0, 0.0D, 0L, "");
     }
 
     public static CargoDisplayInfo fromSnapshot(long cargoBoxId,
@@ -163,6 +166,7 @@ public record CargoDisplayInfo(
             safe(title).isBlank() ? safe(cargoDefinitionId) : safe(title),
             CargoType.normalize(cargoType),
             CargoLevel.normalize(cargoLevel),
+            CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits(),
             List.of(),
             List.of(),
             0,
