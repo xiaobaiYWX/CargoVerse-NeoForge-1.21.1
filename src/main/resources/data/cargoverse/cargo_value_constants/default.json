@@ -1,0 +1,33 @@
+{
+  "cargo_type_constant": {
+    "none": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "agriculture": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "livestock": { "base_mass": 20, "base_buy_price": 160, "base_sell_price": 220, "license_experience": 15, "trade_point_experience": 8 },
+    "ore": { "base_mass": 20, "base_buy_price": 120, "base_sell_price": 160, "license_experience": 10, "trade_point_experience": 5 },
+    "wood": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "stone": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "fuel_resource": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "textile": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "security": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "component": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "machinery": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "electronics": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "chemical": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "construction": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "structural_module": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "supplies": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "medical": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "luxury": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "research_sample": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "data": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 },
+    "experimental": { "base_mass": 20, "base_buy_price": 100, "base_sell_price": 120, "license_experience": 10, "trade_point_experience": 5 }
+  },
+  "cargo_level_constant": {
+    "S": { "price_multiplier": 1.0, "license_multiplier": 1.0, "prosperity_multiplier": 1.0, "mass_multiplier": 1.0 },
+    "M": { "price_multiplier": 1.0, "license_multiplier": 1.0, "prosperity_multiplier": 1.0, "mass_multiplier": 1.0 },
+    "L": { "price_multiplier": 1.0, "license_multiplier": 1.0, "prosperity_multiplier": 1.0, "mass_multiplier": 1.0 },
+    "X": { "price_multiplier": 1.0, "license_multiplier": 1.0, "prosperity_multiplier": 1.0, "mass_multiplier": 1.0 },
+    "XL": { "price_multiplier": 1.0, "license_multiplier": 1.0, "prosperity_multiplier": 1.0, "mass_multiplier": 1.0 },
+    "SP": { "price_multiplier": 1.0, "license_multiplier": 1.0, "prosperity_multiplier": 1.0, "mass_multiplier": 1.0 }
+  }
+}

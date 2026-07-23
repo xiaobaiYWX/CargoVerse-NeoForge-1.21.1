@@ -162,8 +162,9 @@ public final class CargoPurchaseHelper {
     }
 
     private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String cargoDefinitionId, CargoDefinition definition) {
-        double tradePointMultiplier = TradePointEconomyHelper.currentBuyModifier(level, effectiveTradePointId(spawner), cargoDefinitionId, spawner.displayedCargoType(cargoDefinitionId));
-        return Math.max(0, (int) Math.round(definition.baseBuyPrice() * tradePointMultiplier));
+        String cargoType = spawner.displayedCargoType(cargoDefinitionId);
+        double tradePointMultiplier = TradePointEconomyHelper.currentBuyModifier(level, effectiveTradePointId(spawner), cargoDefinitionId, cargoType);
+        return Math.max(0, (int) Math.round(definition.variant(cargoType).baseBuyPrice() * tradePointMultiplier));
     }
 
     private static boolean requiresPayment(String paymentItemId, int price) {

@@ -4,41 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "2d835ca0a2064381",
+        "id": "4a91e3b53527c91a",
         "type": "tabs",
         "children": [
           {
-            "id": "47f0de8d0c8c3245",
+            "id": "3ce873eedb8b75d8",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/Atlas系列货箱.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "Atlas系列货箱"
-            }
-          }
-        ]
-      },
-      {
-        "id": "ef4187d32885c337",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "7d50044d89cbc5cd",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "架构文档/01货柜定义/01货柜定义/04_词条与完整度系统.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "04_词条与完整度系统"
+              "title": "新标签页"
             }
           }
         ]
@@ -203,22 +179,22 @@
       "bases:新建数据库": false
     }
   },
-  "active": "47f0de8d0c8c3245",
+  "active": "3ce873eedb8b75d8",
   "lastOpenFiles": [
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopDefinitionReloadListener.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopDefinition.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopDefinition$Commodity.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopCheckoutHelper.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopCheckoutHelper$Result.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopCheckoutHelper$CartLine.class",
-    "build/classes/java/main/cn/or15/vstrade/shop",
-    "build/classes/java/main/cn/or15/vstrade/ship/CargoDefinitionSpawner.class",
-    "build/classes/java/main/cn/or15/vstrade/ship/CargoDefinitionSpawner$SpawnResult.class",
-    "build/classes/java/main/cn/or15/vstrade/ship",
-    "build/classes/java/main/cn/or15/vstrade/registry/ModMenus.class",
+    "架构文档/01货柜定义/01货柜定义/05货物类型词条.md",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointIds.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomySavedData.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomySavedData$TradePointState.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomySavedData$TradePointRegistration.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomySavedData$CleanupResult.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomySavedData$CargoTypeStats.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomySavedData$CargoDefinitionStats.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomyHelper.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomyHelper$TradePointSnapshot.class",
+    "build/classes/java/main/cn/or15/vstrade/trade/TradePointEconomyHelper$SupplyEntry.class",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/4.png",
-    "build/resources/main/assets/cargoverse/textures/block/decal/slot/3.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/2.png",
+    "build/resources/main/assets/cargoverse/textures/block/decal/slot/3.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/1.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/0.png",
     "build/resources/main/assets/cargoverse/textures/gui/trade_point/supply_box.png",
@@ -226,16 +202,16 @@
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_x.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_s.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_m.png",
+    "架构文档/01货柜定义/02货柜模板/货柜数据常数.md",
+    "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/Atlas系列货箱.md",
+    "架构文档/01货柜定义/02货柜模板/制造商.md",
     "架构文档/02动态经济/05_贸易点.md",
     "架构文档/03功能性方块/09_航运终端.md",
-    "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/Atlas系列货箱.md",
     "架构文档/01货柜定义/01货柜定义/04_词条与完整度系统.md",
-    "架构文档/01货柜定义/01货柜定义/05货物类型词条.md",
     "架构文档/01货柜定义/02货柜模板/货柜命名规则.md",
     "架构文档/01货柜定义/01货柜定义/02_货柜定义系统.md",
     "架构文档/01货柜定义/01货柜定义/01_项目概览.md",
     "架构文档/01货柜定义/01货柜定义/03_货柜结构模板.md",
-    "架构文档/01货柜定义/02货柜模板/制造商.md",
     "架构文档/03功能性方块/17_贴花系统.md",
     "架构文档/03功能性方块/06_出售终端与收购终端.md",
     "架构文档/02动态经济/16_商店体系.md",
@@ -251,7 +227,6 @@
     "架构文档/07货柜模板/1.天穹联合工业/未命名.md",
     "架构文档/02动态经济/05_动态经济与价格计算.md",
     "架构文档/03功能性方块/07_货柜连接器与货柜接口.md",
-    "架构文档/06贸易点结构/云田农庄.md",
-    "架构文档/04物品/09_货运清单.md"
+    "架构文档/06贸易点结构/云田农庄.md"
   ]
 }

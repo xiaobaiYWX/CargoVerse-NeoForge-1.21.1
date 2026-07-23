@@ -56,7 +56,7 @@ public final class TradeBuybackHelper {
         List<ShipIdentifierMenu.BuybackPreviewEntry> out = new ArrayList<>();
         for (String definitionId : configured.definitionIds()) {
             CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionId);
-            if (definition == null || definition.baseSellPrice() < 0) {
+            if (definition == null) {
                 continue;
             }
             CandidateMatch match = availableByDefinition.get(definition.id().toString());
@@ -247,7 +247,7 @@ public final class TradeBuybackHelper {
             return false;
         }
 
-        return definition.baseSellPrice() >= 0;
+        return true;
     }
 
     private static int computePayout(ServerLevel level,
@@ -260,7 +260,7 @@ public final class TradeBuybackHelper {
             ? 1.0D
             : TradePointEconomyHelper.currentSellModifier(level, effectiveTradePointId(sensor), cargoDefinitionId, cargoType);
         return applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * tradePointMultiplier)),
+            Math.max(0, (int) Math.round(definition.variant(cargoType).baseSellPrice() * tradePointMultiplier)),
             runtimeEntry
         );
     }
@@ -275,11 +275,11 @@ public final class TradeBuybackHelper {
         double currentTradePointMultiplier = TradePointEconomyHelper.currentSellModifier(level, tradePointId, cargoDefinitionId, cargoType);
         double yesterdayTradePointMultiplier = TradePointEconomyHelper.yesterdaySellModifier(level, tradePointId, cargoDefinitionId, cargoType);
         int currentPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * currentTradePointMultiplier)),
+            Math.max(0, (int) Math.round(definition.variant(cargoType).baseSellPrice() * currentTradePointMultiplier)),
             runtimeEntry
         );
         int yesterdayPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.baseSellPrice() * yesterdayTradePointMultiplier)),
+            Math.max(0, (int) Math.round(definition.variant(cargoType).baseSellPrice() * yesterdayTradePointMultiplier)),
             runtimeEntry
         );
         int deltaPercent = yesterdayPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);

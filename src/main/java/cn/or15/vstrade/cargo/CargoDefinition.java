@@ -19,8 +19,6 @@ public record CargoDefinition(
     String cargoDescription,
     String cargoLevel,
     Map<String, CargoTypeVariant> cargoTypes,
-    int baseBuyPrice,
-    int baseSellPrice,
     String currencyId,
     int maxOwned,
     int maxIntegrity,
@@ -28,15 +26,14 @@ public record CargoDefinition(
 ) {
     public static CargoDefinition fromJson(ResourceLocation id, JsonObject json) {
         ResourceLocation template = parseId(requiredString(json, "template"), "template", id);
+        String cargoLevel = CargoLevel.normalize(optionalString(json, "cargo_level", optionalString(json, "level", CargoLevel.DEFAULT)));
         return new CargoDefinition(
             id,
             template,
             optionalString(json, "display_name", optionalString(json, "default_name", id.getPath())),
             optionalString(json, "cargo_description", ""),
-            CargoLevel.normalize(optionalString(json, "cargo_level", optionalString(json, "level", CargoLevel.DEFAULT))),
-            parseCargoTypes(id, json),
-            Math.max(0, optionalInt(json, "base_buy_price", optionalInt(json, "base_price", 0))),
-            Math.max(0, optionalInt(json, "base_sell_price", optionalInt(json, "buy_base_price", 0))),
+            cargoLevel,
+            parseCargoTypes(id, cargoLevel, json),
             optionalString(json, "currency_id", optionalString(json, "payment_item_id", "")),
             Math.max(1, optionalInt(json, "max_owned", 1)),
             Math.max(1, optionalInt(json, "max_integrity", 100)),
@@ -68,7 +65,7 @@ public record CargoDefinition(
         return key.isBlank() ? null : variant(cargoType).inlineAffixes().get(key);
     }
 
-    private static Map<String, CargoTypeVariant> parseCargoTypes(ResourceLocation definitionId, JsonObject json) {
+    private static Map<String, CargoTypeVariant> parseCargoTypes(ResourceLocation definitionId, String cargoLevel, JsonObject json) {
         if (json == null || !json.has("cargo_type") || !json.get("cargo_type").isJsonObject()) {
             throw new IllegalArgumentException("Missing required cargo_type object in cargo definition " + definitionId);
         }
@@ -79,10 +76,13 @@ public record CargoDefinition(
             JsonObject variant = entry.getValue().getAsJsonObject();
             JsonArray affixes = variant.has("affixes") && variant.get("affixes").isJsonArray() ? variant.getAsJsonArray("affixes") : null;
             out.put(cargoType, new CargoTypeVariant(
+                cargoType,
+                cargoLevel,
                 Math.max(1, optionalInt(variant, "weight", 1)),
-                parseMass(definitionId, cargoType, variant),
-                Math.max(0, optionalInt(variant, "license_experience", 0)),
-                Math.max(0, optionalInt(variant, "trade_point_experience", 10)),
+                parseModifier(definitionId, cargoType, variant, "mass_modifier"),
+                parseModifier(definitionId, cargoType, variant, "price_modifier"),
+                parseModifier(definitionId, cargoType, variant, "license_modifier"),
+                parseModifier(definitionId, cargoType, variant, "prosperity_modifier"),
                 List.copyOf(parseAffixIds(affixes)),
                 parseInlineAffixes(definitionId, affixes)
             ));
@@ -119,13 +119,10 @@ public record CargoDefinition(
         return json.get(key).getAsDouble();
     }
 
-    private static double parseMass(ResourceLocation definitionId, String cargoType, JsonObject variant) {
-        if (variant == null || !variant.has("mass") || !variant.get("mass").isJsonPrimitive()) {
-            return 0.0D;
-        }
-        double value = optionalDouble(variant, "mass", 0.0D);
-        if (!Double.isFinite(value) || value <= 0.0D || value > 1_000_000.0D) {
-            throw new IllegalArgumentException("mass must be finite and in (0, 1000000] for cargo type " + cargoType + " in " + definitionId + ": " + value);
+    private static double parseModifier(ResourceLocation definitionId, String cargoType, JsonObject variant, String field) {
+        double value = optionalDouble(variant, field, 1.0D);
+        if (!Double.isFinite(value) || value < 0.0D || value > 1_000.0D) {
+            throw new IllegalArgumentException(field + " must be finite and in [0, 1000] for cargo type " + cargoType + " in " + definitionId + ": " + value);
         }
         return value;
     }
@@ -342,22 +339,67 @@ public record CargoDefinition(
     }
 
     public record CargoTypeVariant(
+        String cargoType,
+        String cargoLevel,
         int weight,
-        double mass,
-        int licenseExperience,
-        int tradePointExperience,
+        double massModifier,
+        double priceModifier,
+        double licenseModifier,
+        double prosperityModifier,
         List<String> affixes,
         Map<String, CargoAffixDefinition> inlineAffixes
     ) {
-        public static final CargoTypeVariant EMPTY = new CargoTypeVariant(1, 0.0D, 0, 0, List.of(), Map.of());
+        public static final CargoTypeVariant EMPTY = new CargoTypeVariant(CargoType.NONE.id(), CargoLevel.DEFAULT, 1, 1.0D, 1.0D, 1.0D, 1.0D, List.of(), Map.of());
 
         public CargoTypeVariant {
+            cargoType = CargoType.normalize(cargoType);
+            cargoLevel = CargoLevel.normalize(cargoLevel);
             weight = Math.max(1, weight);
-            mass = Math.max(0.0D, Math.min(1_000_000.0D, mass));
-            licenseExperience = Math.max(0, licenseExperience);
-            tradePointExperience = Math.max(0, tradePointExperience);
+            massModifier = clampModifier(massModifier);
+            priceModifier = clampModifier(priceModifier);
+            licenseModifier = clampModifier(licenseModifier);
+            prosperityModifier = clampModifier(prosperityModifier);
             affixes = affixes == null ? List.of() : List.copyOf(affixes);
             inlineAffixes = inlineAffixes == null ? Map.of() : Map.copyOf(inlineAffixes);
+        }
+
+        public double mass() {
+            CargoValueConstants constants = CargoValueConstantsReloadListener.INSTANCE.get();
+            return Math.min(1_000_000.0D, constants.cargoType(this.cargoType).baseMass()
+                * constants.cargoLevel(this.cargoLevel).massMultiplier() * this.massModifier);
+        }
+
+        public int baseBuyPrice() {
+            CargoValueConstants constants = CargoValueConstantsReloadListener.INSTANCE.get();
+            return boundedRound(constants.cargoType(this.cargoType).baseBuyPrice()
+                * constants.cargoLevel(this.cargoLevel).priceMultiplier() * this.priceModifier);
+        }
+
+        public int baseSellPrice() {
+            CargoValueConstants constants = CargoValueConstantsReloadListener.INSTANCE.get();
+            return boundedRound(constants.cargoType(this.cargoType).baseSellPrice()
+                * constants.cargoLevel(this.cargoLevel).priceMultiplier() * this.priceModifier);
+        }
+
+        public int licenseExperience() {
+            CargoValueConstants constants = CargoValueConstantsReloadListener.INSTANCE.get();
+            return boundedRound(constants.cargoType(this.cargoType).licenseExperience()
+                * constants.cargoLevel(this.cargoLevel).licenseMultiplier() * this.licenseModifier);
+        }
+
+        public int tradePointExperience() {
+            CargoValueConstants constants = CargoValueConstantsReloadListener.INSTANCE.get();
+            return boundedRound(constants.cargoType(this.cargoType).tradePointExperience()
+                * constants.cargoLevel(this.cargoLevel).prosperityMultiplier() * this.prosperityModifier);
+        }
+
+        private static double clampModifier(double value) {
+            return Double.isFinite(value) ? Math.max(0.0D, Math.min(1_000.0D, value)) : 1.0D;
+        }
+
+        private static int boundedRound(double value) {
+            if (!Double.isFinite(value) || value <= 0.0D) return 0;
+            return (int) Math.min(Integer.MAX_VALUE, Math.round(value));
         }
     }
 }

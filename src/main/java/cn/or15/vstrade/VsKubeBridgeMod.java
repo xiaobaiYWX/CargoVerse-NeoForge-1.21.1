@@ -4,6 +4,7 @@ import cn.or15.vstrade.cargo.CargoAffixScheduler;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoProtectionHandler;
 import cn.or15.vstrade.cargo.CargoVisualEffects;
+import cn.or15.vstrade.cargo.CargoValueConstantsReloadListener;
 import cn.or15.vstrade.block.DecalInteractionHandler;
 import cn.or15.vstrade.command.CaroverseCommands;
 import cn.or15.vstrade.config.VsBridgeConfig;
@@ -40,6 +41,7 @@ public class VsKubeBridgeMod {
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
         ModMenus.MENUS.register(modBus);
         modBus.addListener(VsBridgeNetwork::register);
+        NeoForge.EVENT_BUS.addListener(CargoValueConstantsReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShippingStatsConfigReloadListener::onAddReloadListeners);

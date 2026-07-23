@@ -146,8 +146,9 @@ public final class CargoDefinitionSelection {
             return CargoPricePreview.EMPTY;
         }
         String cargoType = spawner.displayedCargoType(id);
-        int current = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id, cargoType)));
-        int yesterday = Math.max(0, (int) Math.round(definition.baseBuyPrice() * TradePointEconomyHelper.yesterdayBuyModifier(level, tradePointId, id, cargoType)));
+        int baseBuyPrice = definition.variant(cargoType).baseBuyPrice();
+        int current = Math.max(0, (int) Math.round(baseBuyPrice * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id, cargoType)));
+        int yesterday = Math.max(0, (int) Math.round(baseBuyPrice * TradePointEconomyHelper.yesterdayBuyModifier(level, tradePointId, id, cargoType)));
         int delta = yesterday <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(current, yesterday);
         return new CargoPricePreview(definition.currencyId(), current, yesterday, delta, 1.0D, true, "");
     }
