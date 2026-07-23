@@ -148,9 +148,8 @@ public final class CargoDefinitionSelection {
         String cargoType = spawner.displayedCargoType(id);
         int baseBuyPrice = definition.variant(cargoType).baseBuyPrice();
         int current = Math.max(0, (int) Math.round(baseBuyPrice * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id, cargoType)));
-        int yesterday = Math.max(0, (int) Math.round(baseBuyPrice * TradePointEconomyHelper.yesterdayBuyModifier(level, tradePointId, id, cargoType)));
-        int delta = yesterday <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(current, yesterday);
-        return new CargoPricePreview(definition.currencyId(), current, yesterday, delta, 1.0D, true, "");
+        int delta = baseBuyPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(current, baseBuyPrice);
+        return new CargoPricePreview(definition.currencyId(), current, baseBuyPrice, delta, 1.0D, true, "");
     }
 
     private static List<String> tokenize(String raw) {

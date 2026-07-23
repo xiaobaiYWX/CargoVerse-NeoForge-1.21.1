@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 public record CargoPricePreview(
     String currencyId,
     int currentPrice,
-    int yesterdayPrice,
+    int marketPrice,
     int deltaPercent,
     double integrityRatio,
     boolean available,
@@ -16,7 +16,7 @@ public record CargoPricePreview(
     public CargoPricePreview {
         currencyId = currencyId == null ? "" : currencyId.trim();
         currentPrice = Math.max(0, currentPrice);
-        yesterdayPrice = Math.max(0, yesterdayPrice);
+        marketPrice = Math.max(0, marketPrice);
         integrityRatio = integrityRatio < 0.0D ? -1.0D : Math.min(1.0D, integrityRatio);
         invalidReason = invalidReason == null ? "" : invalidReason.trim();
     }
@@ -29,7 +29,7 @@ public record CargoPricePreview(
         CargoPricePreview safe = preview == null ? EMPTY : preview;
         buf.writeUtf(safe.currencyId(), 128);
         buf.writeVarInt(safe.currentPrice());
-        buf.writeVarInt(safe.yesterdayPrice());
+        buf.writeVarInt(safe.marketPrice());
         buf.writeVarInt(safe.deltaPercent());
         buf.writeDouble(safe.integrityRatio());
         buf.writeBoolean(safe.available());

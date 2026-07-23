@@ -779,7 +779,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         lines.add(new InfoLine("", 0));
         List<String> previewLines = previewLines(selected.pricePreview());
         for (int i = 0; i < previewLines.size(); i++) {
-            lines.add(new InfoLine(previewLines.get(i), i == 0 ? 0xFFD166 : i == 1 ? 0xE7C77A : 0x8ED081));
+            int color = i == 0 ? 0xFFD166 : i == 1 ? marketDeltaColor(selected.pricePreview()) : 0x8ED081;
+            lines.add(new InfoLine(previewLines.get(i), color));
         }
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("detail.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
@@ -860,7 +861,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         CargoPricePreview safe = preview == null ? CargoPricePreview.EMPTY : preview;
         List<String> lines = new ArrayList<>();
         lines.add(text("preview.current_price", priceText(safe.currencyId(), safe.currentPrice())));
-        lines.add(text("preview.yesterday", deltaText(safe.deltaPercent())));
+        lines.add(text("preview.market_delta", deltaText(safe.deltaPercent())));
         if (safe.integrityRatio() >= 0.0D) {
             lines.add(text("preview.integrity", Math.round(safe.integrityRatio() * 100.0D)));
         }
@@ -896,6 +897,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private String deltaText(int delta) {
         return delta > 0 ? "+" + delta + "%" : delta + "%";
+    }
+
+    private int marketDeltaColor(CargoPricePreview preview) {
+        int delta = preview == null ? 0 : preview.deltaPercent();
+        return delta > 0 ? 0xFF6B6B : delta < 0 ? 0x8ED081 : 0xE7C77A;
     }
 
     private String previewListSummary(PreviewEntry entry) {

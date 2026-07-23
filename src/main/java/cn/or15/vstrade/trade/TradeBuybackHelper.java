@@ -273,21 +273,17 @@ public final class TradeBuybackHelper {
         String tradePointId = effectiveTradePointId(sensor);
         String cargoDefinitionId = runtimeEntry == null ? definition.id().toString() : runtimeEntry.cargoDefinitionId();
         double currentTradePointMultiplier = TradePointEconomyHelper.currentSellModifier(level, tradePointId, cargoDefinitionId, cargoType);
-        double yesterdayTradePointMultiplier = TradePointEconomyHelper.yesterdaySellModifier(level, tradePointId, cargoDefinitionId, cargoType);
+        int marketPrice = definition.variant(cargoType).baseSellPrice();
         int currentPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.variant(cargoType).baseSellPrice() * currentTradePointMultiplier)),
+            Math.max(0, (int) Math.round(marketPrice * currentTradePointMultiplier)),
             runtimeEntry
         );
-        int yesterdayPrice = applyIntegrity(
-            Math.max(0, (int) Math.round(definition.variant(cargoType).baseSellPrice() * yesterdayTradePointMultiplier)),
-            runtimeEntry
-        );
-        int deltaPercent = yesterdayPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(currentPrice, yesterdayPrice);
+        int deltaPercent = marketPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(currentPrice, marketPrice);
         String invalidReason = runtimeEntry == null || !runtimeEntry.isInvalid() ? "" : safe(runtimeEntry.invalidReason());
         return new CargoPricePreview(
             resolvedPayoutItemId(definition),
             currentPrice,
-            yesterdayPrice,
+            marketPrice,
             deltaPercent,
             integrityRatio(runtimeEntry),
             runtimeEntry != null && !runtimeEntry.isInvalid(),

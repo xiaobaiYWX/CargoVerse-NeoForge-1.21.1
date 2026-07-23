@@ -689,6 +689,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         affixLines.forEach(line -> lines.add(new InfoLine(line, 0xC8A8FF)));
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("detail.current_sell_price", currentSaleText(selected.pricePreview())), 0xFFD166));
+        lines.add(new InfoLine(text("detail.market_delta", marketDeltaText(selected.pricePreview())), marketDeltaColor(selected.pricePreview())));
         lines.add(new InfoLine(text("detail.stock_remaining", stockRemainingText(selected.remainingStock())), 0xE7C77A));
         String tradePointId = initialTradePointId();
         for (InfoLine line : lines) {
@@ -844,6 +845,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         CargoPricePreview safe = selected == null || selected.pricePreview() == null ? CargoPricePreview.EMPTY : selected.pricePreview();
         return List.of(
             text("detail.current_sell_price", currentSaleText(safe)),
+            text("detail.market_delta", marketDeltaText(safe)),
             text("detail.stock_remaining", stockRemainingText(selected == null ? 0 : selected.remainingStock()))
         );
     }
@@ -901,10 +903,15 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return priceText(safe.currencyId(), safe.currentPrice());
     }
 
-    private String yesterdayText(CargoPricePreview preview) {
+    private String marketDeltaText(CargoPricePreview preview) {
         CargoPricePreview safe = preview == null ? CargoPricePreview.EMPTY : preview;
         int delta = safe.deltaPercent();
         return delta > 0 ? "+" + delta + "%" : delta + "%";
+    }
+
+    private int marketDeltaColor(CargoPricePreview preview) {
+        int delta = preview == null ? 0 : preview.deltaPercent();
+        return delta > 0 ? 0xFF6B6B : delta < 0 ? 0x8ED081 : 0xE7C77A;
     }
 
     private String priceText(String currencyId, int price) {
