@@ -1,34 +1,18 @@
 {
   "display_name": "Default Trade Point",
+  "node_role": "resource_site",
+  "initial_level": 0,
+  "upgrade_experience": [30, 80, 180, 400, 800],
+  "upgrade_list_count": [3, 5, 9, 13, 20, 30],
   "ticks_per_day": 24000,
-  "prosperity": {
-    "initial_level": 0,
-    "initial_experience": 0.0,
-    "upgrade_experience": [30, 80, 180, 400, 800]
-  },
   "activity": {
     "initial_activity": 0.0,
     "activity_window_days": 7,
     "expected_daily_trades": 10,
     "activity_step": 0.15,
-    "restock_min_multiplier": 0.4,
-    "initial_restock_time": 24000
-  },
-  "cargo_supply": {
-    "initial_list_count": 5,
-    "supply_cargo_type": {
-      "ore": {
-        "supply_growth_multiplier": 1.0,
-        "supply_daily_decay": 0.05
-      },
-      "wood": {
-        "supply_growth_multiplier": 1.2,
-        "supply_daily_decay": 0.05
-      },
-      "agriculture": {
-        "supply_growth_multiplier": 1.5,
-        "supply_daily_decay": 0.08
-      }
+    "restock_quantity_range": {
+      "min": 0.0,
+      "max": 1.5
     }
   },
   "dynamic_economy": {
@@ -39,22 +23,69 @@
   },
   "output_resources": {
     "agriculture": {
-      "buy_price_modifier": 1.2,
       "sell_price_modifier": 1.15,
-      "prosperity_experience_modifier": 1.25
+      "required_prosperity": 0,
+      "natural_cargo_output": 0,
+      "natural_item_output": 0,
+      "production": {
+        "enabled": true,
+        "inputs": {
+          "ore": 5,
+          "wood": 2
+        },
+        "output_cargo_count": 3,
+        "output_item_count": 10
+      }
+    },
+    "stone": {
+      "sell_price_modifier": 1.15,
+      "required_prosperity": 1
     }
   },
   "consumed_resources": {
     "ore": {
-      "buy_price_modifier": 0.8,
-      "sell_price_modifier": 0.85,
-      "prosperity_experience_modifier": 0.75
+      "buy_price_modifier": 1.0,
+      "required_prosperity": 0,
+      "prosperity_experience_modifier": 0.5,
+      "inventory": {
+        "enabled": true,
+        "initial": 0,
+        "max": 500
+      }
+    },
+    "wood": {
+      "buy_price_modifier": 1.0,
+      "required_prosperity": 0,
+      "prosperity_experience_modifier": 0.5
     }
   },
   "cargo_sale": {
-    "cargo": []
-  },
-  "cargo_buyback": {
-    "cargo": []
+    "cargo": [
+      {
+        "cargo_definition": "cargoverse:aui_atlas_sd_s",
+        "weight": 1,
+        "always_available": false,
+        "stock_max": 15,
+        "required_prosperity": 0
+      },
+      {
+        "cargo_definition": "cargoverse:aui_atlas_sd_m",
+        "weight": 1,
+        "stock_max": 1,
+        "required_prosperity": 0
+      },
+      {
+        "cargo_definition": "cargoverse:aui_atlas_sd_l",
+        "weight": 1,
+        "stock_max": 5,
+        "required_prosperity": 0
+      },
+      {
+        "cargo_definition": "cargoverse:aui_atlas_sd_x",
+        "weight": 1,
+        "stock_max": 10,
+        "required_prosperity": 0
+      }
+    ]
   }
 }

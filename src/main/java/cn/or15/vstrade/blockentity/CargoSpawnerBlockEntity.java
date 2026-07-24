@@ -9,6 +9,7 @@ import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import cn.or15.vstrade.trade.CargoSaleDefinition;
 import cn.or15.vstrade.trade.CargoType;
 import cn.or15.vstrade.trade.TradePointDefinition;
+import cn.or15.vstrade.trade.TradePointDefinitionReloadListener;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import cn.or15.vstrade.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
@@ -49,6 +50,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     private int stockedUnlockSignature = 0;
     private long nextListRefreshGameTime = 0L;
     private long nextRestockGameTime = 0L;
+    private long observedDataRevision = Long.MIN_VALUE;
+    private static final String SALE_SLOT_SEPARATOR = "|";
     private final List<String> visibleCargoDefinitionIds = new ArrayList<>();
     private final Map<String, Integer> visibleCargoStock = new LinkedHashMap<>();
     private final Map<String, String> visibleCargoTypes = new LinkedHashMap<>();
@@ -70,6 +73,9 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         this.spawnOffsetZ = clampOffset(spawnOffsetZ);
         if (bindingChanged) {
             clearSaleRound();
+            if (this.level instanceof ServerLevel) {
+                ensureSaleRound();
+            }
         }
         markUpdated();
     }
@@ -161,14 +167,36 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return List.copyOf(this.visibleCargoDefinitionIds);
     }
 
-    public int remainingStock(String cargoDefinitionId) {
-        ensureSaleRound();
-        return Math.max(0, this.visibleCargoStock.getOrDefault(normalize(cargoDefinitionId, 256), 0));
+    public String displayedCargoDefinitionId(String saleSlotKey) {
+        return definitionIdFromSaleSlot(saleSlotKey);
     }
 
-    public String displayedCargoType(String cargoDefinitionId) {
+    public static String saleSlotKey(String cargoDefinitionId, String cargoType) {
+        String definitionId = normalize(cargoDefinitionId, 256);
+        return definitionId.isBlank() ? "" : definitionId + SALE_SLOT_SEPARATOR + CargoType.normalize(cargoType);
+    }
+
+    public static String definitionIdFromSaleSlot(String saleSlotKey) {
+        String key = normalize(saleSlotKey, 320);
+        int separator = key.lastIndexOf(SALE_SLOT_SEPARATOR);
+        return separator < 0 ? key : normalize(key.substring(0, separator), 256);
+    }
+
+    public static String cargoTypeFromSaleSlot(String saleSlotKey) {
+        String key = normalize(saleSlotKey, 320);
+        int separator = key.lastIndexOf(SALE_SLOT_SEPARATOR);
+        return separator < 0 ? CargoType.NONE.id() : CargoType.normalize(key.substring(separator + 1));
+    }
+
+    public int remainingStock(String saleSlotKey) {
         ensureSaleRound();
-        return this.visibleCargoTypes.getOrDefault(normalize(cargoDefinitionId, 256), CargoType.NONE.id());
+        return Math.max(0, this.visibleCargoStock.getOrDefault(normalize(saleSlotKey, 320), 0));
+    }
+
+    public String displayedCargoType(String saleSlotKey) {
+        ensureSaleRound();
+        String key = normalize(saleSlotKey, 320);
+        return this.visibleCargoTypes.getOrDefault(key, cargoTypeFromSaleSlot(key));
     }
 
     public Map<String, String> currentDisplayedCargoTypes() {
@@ -181,12 +209,16 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             return List.of();
         }
         TradePointDefinition tradePoint = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId());
-        return List.copyOf(tradePoint.outputResources().keySet());
+        double prosperity = currentProsperity();
+        return tradePoint.outputResources().entrySet().stream()
+            .filter(entry -> prosperity >= entry.getValue().requiredProsperity())
+            .map(Map.Entry::getKey)
+            .toList();
     }
 
-    public int displayRemainingStock(String cargoDefinitionId) {
+    public int displayRemainingStock(String saleSlotKey) {
         ensureSaleRound();
-        String id = normalize(cargoDefinitionId, 256);
+        String id = normalize(saleSlotKey, 320);
         if (!this.visibleCargoDefinitionIds.contains(id)) {
             return 0;
         }
@@ -194,16 +226,16 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return stock == null ? -1 : Math.max(0, stock);
     }
 
-    public boolean hasStock(String cargoDefinitionId) {
+    public boolean hasStock(String saleSlotKey) {
         ensureSaleRound();
-        String id = normalize(cargoDefinitionId, 256);
+        String id = normalize(saleSlotKey, 320);
         return this.visibleCargoDefinitionIds.contains(id)
             && (!this.visibleCargoStock.containsKey(id) || this.visibleCargoStock.get(id) > 0);
     }
 
-    public boolean consumeStock(String cargoDefinitionId) {
+    public boolean consumeStock(String saleSlotKey) {
         ensureSaleRound();
-        String id = normalize(cargoDefinitionId, 256);
+        String id = normalize(saleSlotKey, 320);
         Integer stock = this.visibleCargoStock.get(id);
         if (stock == null) {
             return this.visibleCargoDefinitionIds.contains(id);
@@ -267,7 +299,8 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         ListTag saleRound = new ListTag();
         for (String id : this.visibleCargoDefinitionIds) {
             CompoundTag row = new CompoundTag();
-            row.putString("CargoDefinitionId", id);
+            row.putString("SaleSlotKey", id);
+            row.putString("CargoDefinitionId", definitionIdFromSaleSlot(id));
             row.putString("CargoType", this.visibleCargoTypes.getOrDefault(id, CargoType.NONE.id()));
             if (this.visibleCargoStock.containsKey(id)) {
                 row.putInt("Stock", Math.max(0, this.visibleCargoStock.get(id)));
@@ -297,10 +330,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         this.visibleCargoTypes.clear();
         for (Tag element : tag.getList("SaleRound", Tag.TAG_COMPOUND)) {
             if (element instanceof CompoundTag row) {
-                String id = normalize(row.getString("CargoDefinitionId"), 256);
+                String cargoDefinitionId = normalize(row.getString("CargoDefinitionId"), 256);
+                String cargoType = CargoType.normalize(row.getString("CargoType"));
+                String id = saleSlotKey(cargoDefinitionId, cargoType);
                 if (!id.isBlank()) {
                     this.visibleCargoDefinitionIds.add(id);
-                    this.visibleCargoTypes.put(id, CargoType.normalize(row.getString("CargoType")));
+                    this.visibleCargoTypes.put(id, cargoType);
                     if (row.contains("Stock", Tag.TAG_INT)) {
                         this.visibleCargoStock.put(id, Math.max(0, row.getInt("Stock")));
                     }
@@ -316,7 +351,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, getCargoDefinitionIdsRaw(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", Map.of(), Map.of(), Map.of(), Map.of(), sellableCargoTypes(), false);
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, getCargoDefinitionIdsRaw(), currentDisplayedCargoDefinitionIds(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", Map.of(), Map.of(), Map.of(), Map.of(), sellableCargoTypes(), false);
     }
 
     @Override
@@ -352,7 +387,11 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         CargoDefinition cargo = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
         if (cargo == null) return false;
         TradePointDefinition tradePoint = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId());
-        return cargo.cargoTypes().keySet().stream().anyMatch(tradePoint.outputResources()::containsKey);
+        double prosperity = currentProsperity();
+        return cargo.cargoTypes().keySet().stream().anyMatch(type -> {
+            TradePointDefinition.CargoTypeSensitivity resource = tradePoint.outputResources().get(type);
+            return resource != null && prosperity >= resource.requiredProsperity();
+        });
     }
 
     private String pickOutputCargoType(String cargoDefinitionId, Random random) {
@@ -360,8 +399,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         CargoDefinition cargo = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
         if (cargo == null) return CargoType.NONE.id();
         TradePointDefinition tradePoint = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId());
+        double prosperity = currentProsperity();
         List<Map.Entry<String, CargoDefinition.CargoTypeVariant>> candidates = cargo.cargoTypes().entrySet().stream()
-            .filter(entry -> tradePoint.outputResources().containsKey(entry.getKey()))
+            .filter(entry -> {
+                TradePointDefinition.CargoTypeSensitivity resource = tradePoint.outputResources().get(entry.getKey());
+                return resource != null && prosperity >= resource.requiredProsperity();
+            })
             .toList();
         if (candidates.isEmpty()) return CargoType.NONE.id();
         int total = candidates.stream().mapToInt(entry -> entry.getValue().weight()).sum();
@@ -394,19 +437,28 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             clearSaleRound();
             return;
         }
+        long dataRevision = 31L * CargoDefinitionReloadListener.INSTANCE.revision()
+            + TradePointDefinitionReloadListener.INSTANCE.revision();
+        if (this.observedDataRevision != dataRevision) {
+            this.visibleCargoDefinitionIds.clear();
+            this.visibleCargoStock.clear();
+            this.visibleCargoTypes.clear();
+            this.stockedDefinitionId = "";
+            this.stockedDefinitionSignature = 0;
+            this.stockedUnlockSignature = 0;
+            this.nextListRefreshGameTime = 0L;
+            this.nextRestockGameTime = 0L;
+            this.observedDataRevision = dataRevision;
+        }
         long now = this.level == null ? 0L : this.level.getGameTime();
         double prosperity = currentProsperity();
         int definitionSignature = definitionSignature(definition);
         int unlockSignature = unlockSignature(definition, prosperity);
         if (definition.id().toString().equals(this.stockedDefinitionId)
             && definitionSignature == this.stockedDefinitionSignature
-            && unlockSignature == this.stockedUnlockSignature
-            && !this.visibleCargoDefinitionIds.isEmpty()
             && visibleCargoStillValid(definition, prosperity)) {
-            if (now >= this.nextListRefreshGameTime) {
-                refreshSaleRound(definition, now, prosperity, definitionSignature, unlockSignature);
-            } else if (now >= this.nextRestockGameTime) {
-                restockSaleRound(definition, now);
+            if (unlockSignature != this.stockedUnlockSignature || now >= this.nextListRefreshGameTime) {
+                settleSaleDay(definition, now, prosperity, definitionSignature, unlockSignature, now >= this.nextListRefreshGameTime);
             }
             return;
         }
@@ -421,11 +473,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             .map(CargoSaleDefinition.CargoEntry::cargoDefinitionId)
             .distinct()
             .toList();
-        if (!eligible.containsAll(this.visibleCargoDefinitionIds)) return false;
         if (!(this.level instanceof ServerLevel serverLevel)) return false;
         TradePointDefinition tradePoint = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId());
-        for (String definitionId : this.visibleCargoDefinitionIds) {
-            String selectedType = this.visibleCargoTypes.get(definitionId);
+        for (String saleSlotKey : this.visibleCargoDefinitionIds) {
+            String definitionId = definitionIdFromSaleSlot(saleSlotKey);
+            if (!eligible.contains(definitionId)) return false;
+            String selectedType = this.visibleCargoTypes.get(saleSlotKey);
             CargoDefinition cargo = CargoDefinitionReloadListener.INSTANCE.get(definitionId);
             if (selectedType == null
                 || cargo == null
@@ -438,52 +491,128 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void refreshSaleRound(CargoSaleDefinition definition, long now, double prosperity, int definitionSignature, int unlockSignature) {
-        List<String> eligible = definition.cargo().stream()
+        this.visibleCargoDefinitionIds.clear();
+        this.visibleCargoStock.clear();
+        this.visibleCargoTypes.clear();
+        settleSaleDay(definition, now, prosperity, definitionSignature, unlockSignature, true);
+    }
+
+    private void settleSaleDay(CargoSaleDefinition definition, long now, double prosperity, int definitionSignature, int unlockSignature, boolean restockExisting) {
+        Map<String, CargoSaleDefinition.CargoEntry> entries = definition.cargo().stream()
+            .collect(java.util.stream.Collectors.toMap(CargoSaleDefinition.CargoEntry::cargoDefinitionId, entry -> entry, (a, b) -> a, LinkedHashMap::new));
+        this.visibleCargoDefinitionIds.removeIf(id -> {
+            CargoSaleDefinition.CargoEntry entry = entries.get(definitionIdFromSaleSlot(id));
+            return entry == null;
+        });
+        this.visibleCargoStock.keySet().retainAll(this.visibleCargoDefinitionIds);
+        this.visibleCargoTypes.keySet().retainAll(this.visibleCargoDefinitionIds);
+
+        List<CargoSaleDefinition.CargoEntry> eligible = definition.cargo().stream()
             .filter(entry -> prosperity >= entry.requiredProsperity())
             .filter(entry -> hasAvailableOutputType(entry.cargoDefinitionId()))
-            .map(CargoSaleDefinition.CargoEntry::cargoDefinitionId)
-            .distinct()
             .toList();
-        long refreshIndex = now / Math.max(1L, resolvedListRefreshTime());
-        List<String> displayed = CargoDefinitionSelection.pickDailyDisplayedCargoDefinitionIds(this, eligible, refreshIndex);
-        this.visibleCargoDefinitionIds.clear();
-        this.visibleCargoDefinitionIds.addAll(displayed);
-        this.visibleCargoTypes.clear();
-        Random cargoTypeRandom = new Random(this.worldPosition.asLong() ^ refreshIndex * 0x9E3779B97F4A7C15L);
-        for (String id : displayed) {
-            this.visibleCargoTypes.put(id, pickOutputCargoType(id, cargoTypeRandom));
+        long dayIndex = now / Math.max(1L, resolvedListRefreshTime());
+        Random random = new Random(this.worldPosition.asLong() ^ dayIndex * 0x9E3779B97F4A7C15L);
+
+        for (CargoSaleDefinition.CargoEntry entry : eligible) {
+            if (!entry.alwaysAvailable()) continue;
+            String cargoType = pickOutputCargoType(entry.cargoDefinitionId(), random);
+            String slotKey = saleSlotKey(entry.cargoDefinitionId(), cargoType);
+            if (!this.visibleCargoDefinitionIds.contains(slotKey)) {
+                this.visibleCargoDefinitionIds.add(slotKey);
+                this.visibleCargoTypes.put(slotKey, cargoType);
+            }
+            this.visibleCargoStock.remove(slotKey);
         }
-        restockVisibleCargo(definition);
+
+        if (restockExisting) {
+            for (String id : List.copyOf(this.visibleCargoDefinitionIds)) {
+                CargoSaleDefinition.CargoEntry entry = entries.get(definitionIdFromSaleSlot(id));
+                if (entry == null || entry.alwaysAvailable()) continue;
+                addRestock(entry, id);
+            }
+        }
+
+        int occupied = (int) this.visibleCargoDefinitionIds.stream()
+            .filter(id -> {
+                CargoSaleDefinition.CargoEntry entry = entries.get(definitionIdFromSaleSlot(id));
+                return entry != null && !entry.alwaysAvailable();
+            }).count();
+        int target = resolvedBaseDisplayCount();
+        List<CargoSaleDefinition.CargoEntry> pool = eligible.stream()
+            .filter(entry -> !entry.alwaysAvailable())
+            .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        List<String> orderedOutputTypes = unlockedOutputTypes(prosperity);
+        boolean addedInRound = true;
+        while (occupied < target && !pool.isEmpty() && !orderedOutputTypes.isEmpty() && addedInRound) {
+            addedInRound = false;
+            for (String cargoType : orderedOutputTypes) {
+                if (occupied >= target) break;
+                List<CargoSaleDefinition.CargoEntry> candidates = pool.stream()
+                    .filter(entry -> supportsCargoType(entry.cargoDefinitionId(), cargoType))
+                    .filter(entry -> !this.visibleCargoDefinitionIds.contains(saleSlotKey(entry.cargoDefinitionId(), cargoType)))
+                    .toList();
+                if (candidates.isEmpty()) continue;
+                CargoSaleDefinition.CargoEntry picked = weightedPick(candidates, random);
+                String id = saleSlotKey(picked.cargoDefinitionId(), cargoType);
+                this.visibleCargoTypes.put(id, cargoType);
+                int added = restockAmount(picked, id, picked.stockMax());
+                this.visibleCargoDefinitionIds.add(id);
+                this.visibleCargoStock.put(id, Math.min(picked.stockMax(), added));
+                occupied++;
+                addedInRound = true;
+            }
+        }
         this.stockedDefinitionId = definition.id().toString();
         this.stockedDefinitionSignature = definitionSignature;
         this.stockedUnlockSignature = unlockSignature;
-        this.nextListRefreshGameTime = now + resolvedListRefreshTime();
-        this.nextRestockGameTime = now + resolvedRestockTime(definition);
-        setChanged();
-    }
-
-    private void restockSaleRound(CargoSaleDefinition definition, long now) {
-        restockVisibleCargo(definition);
-        this.nextRestockGameTime = now + resolvedRestockTime(definition);
-        setChanged();
-    }
-
-    private void restockVisibleCargo(CargoSaleDefinition definition) {
-        this.visibleCargoStock.clear();
-        for (String id : this.visibleCargoDefinitionIds) {
-            CargoSaleDefinition.CargoEntry entry = definition.cargo().stream()
-                .filter(row -> row.cargoDefinitionId().equals(id))
-                .findFirst()
-                .orElse(null);
-            if (entry != null && entry.stock() > 0) {
-                this.visibleCargoStock.put(id, resolvedStock(id, entry.stock()));
-            }
+        if (restockExisting || this.nextListRefreshGameTime <= 0L) {
+            this.nextListRefreshGameTime = now + resolvedListRefreshTime();
         }
+        this.nextRestockGameTime = this.nextListRefreshGameTime;
+        setChanged();
+    }
+
+    private List<String> unlockedOutputTypes(double prosperity) {
+        if (!(this.level instanceof ServerLevel serverLevel)) return List.of();
+        return TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId()).outputResources().entrySet().stream()
+            .filter(entry -> prosperity >= entry.getValue().requiredProsperity())
+            .map(Map.Entry::getKey)
+            .toList();
+    }
+
+    private static boolean supportsCargoType(String cargoDefinitionId, String cargoType) {
+        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+        return definition != null && definition.cargoTypes().containsKey(cargoType);
+    }
+
+    private static CargoSaleDefinition.CargoEntry weightedPick(List<CargoSaleDefinition.CargoEntry> candidates, Random random) {
+        long totalWeight = candidates.stream().mapToLong(CargoSaleDefinition.CargoEntry::weight).sum();
+        long roll = random.nextLong(Math.max(1L, totalWeight));
+        for (CargoSaleDefinition.CargoEntry candidate : candidates) {
+            roll -= candidate.weight();
+            if (roll < 0L) return candidate;
+        }
+        return candidates.get(candidates.size() - 1);
+    }
+
+    private void addRestock(CargoSaleDefinition.CargoEntry entry, String id) {
+        int current = this.visibleCargoStock.getOrDefault(id, 0);
+        int added = restockAmount(entry, id, entry.stockMax() - current);
+        this.visibleCargoStock.put(id, Math.min(entry.stockMax(), current + added));
+    }
+
+    private int restockAmount(CargoSaleDefinition.CargoEntry entry, String id, int maxCargoCount) {
+        String cargoType = this.visibleCargoTypes.getOrDefault(id, CargoType.NONE.id());
+        CargoDefinition cargoDefinition = CargoDefinitionReloadListener.INSTANCE.get(definitionIdFromSaleSlot(id));
+        int cargoUnits = cargoDefinition == null ? 0 : cargoDefinition.cargoUnits();
+        return this.level instanceof ServerLevel serverLevel
+            ? TradePointEconomyHelper.restockCargo(serverLevel, effectiveTradePointId(), cargoType, cargoUnits, maxCargoCount)
+            : 0;
     }
 
     private int definitionSignature(CargoSaleDefinition definition) {
         int hash = 31 * Long.hashCode(resolvedListRefreshTime()) + resolvedBaseRestockTime();
-        hash = 31 * hash + resolvedBaseDisplayCount();
         for (CargoSaleDefinition.CargoEntry entry : definition.cargo()) {
             hash = 31 * hash + entry.hashCode();
         }
@@ -494,6 +623,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         int hash = 1;
         for (CargoSaleDefinition.CargoEntry entry : definition.cargo()) {
             hash = 31 * hash + (prosperity >= entry.requiredProsperity() ? 1 : 0);
+        }
+        if (this.level instanceof ServerLevel serverLevel) {
+            TradePointDefinition tradePoint = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId());
+            for (TradePointDefinition.CargoTypeSensitivity resource : tradePoint.outputResources().values()) {
+                hash = 31 * hash + (prosperity >= resource.requiredProsperity() ? 1 : 0);
+            }
         }
         return hash;
     }
@@ -512,7 +647,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             return resolvedBaseRestockTime();
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(1L, Math.round(resolvedBaseRestockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
+        return Math.max(1L, resolvedBaseRestockTime());
     }
 
     private int resolvedDisplayCountBonus(CargoSaleDefinition definition) {
@@ -552,10 +687,10 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     private int resolvedBaseRestockTime() {
         if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
-            return TradePointDefinition.DEFAULT_INITIAL_RESTOCK_TIME;
+            return (int) TradePointDefinition.DEFAULT_TICKS_PER_DAY;
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(1, TradePointEconomyHelper.initialRestockTime(serverLevel, effectiveTradePointId()));
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, TradePointEconomyHelper.listRefreshTime(serverLevel, effectiveTradePointId())));
     }
 
     private int resolvedBaseDisplayCount() {

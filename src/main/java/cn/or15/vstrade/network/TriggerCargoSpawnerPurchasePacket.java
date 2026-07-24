@@ -34,11 +34,11 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
 
     public static void encode(TriggerCargoSpawnerPurchasePacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.cargoDefinitionId() == null ? "" : packet.cargoDefinitionId(), 256);
+        buf.writeUtf(packet.cargoDefinitionId() == null ? "" : packet.cargoDefinitionId(), 320);
     }
 
     public static TriggerCargoSpawnerPurchasePacket decode(FriendlyByteBuf buf) {
-        return new TriggerCargoSpawnerPurchasePacket(buf.readBlockPos(), buf.readUtf(256));
+        return new TriggerCargoSpawnerPurchasePacket(buf.readBlockPos(), buf.readUtf(320));
     }
 
     public static void handle(TriggerCargoSpawnerPurchasePacket packet, IPayloadContext context) {

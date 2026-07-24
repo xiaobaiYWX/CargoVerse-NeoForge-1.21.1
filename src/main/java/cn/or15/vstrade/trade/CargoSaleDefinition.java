@@ -31,8 +31,9 @@ public record CargoSaleDefinition(ResourceLocation id, List<CargoEntry> cargo) {
                 out.add(new CargoEntry(
                     cargoDefinitionId,
                     integer(row, "weight", 1, 1, Integer.MAX_VALUE),
-                    integer(row, "stock", 0, 0, Integer.MAX_VALUE),
-                    Math.floor(nonNegativeDouble(row, "required_prosperity", 0.0D))
+                    bool(row, "always_available", false),
+                    integer(row, "stock_max", 15, 1, 15),
+                    (int) Math.floor(nonNegativeDouble(row, "required_prosperity", 0.0D))
                 ));
             }
         }
@@ -72,6 +73,15 @@ public record CargoSaleDefinition(ResourceLocation id, List<CargoEntry> cargo) {
         }
     }
 
-    public record CargoEntry(String cargoDefinitionId, int weight, int stock, double requiredProsperity) {
+    private static boolean bool(JsonObject json, String key, boolean fallback) {
+        if (json == null || !json.has(key) || !json.get(key).isJsonPrimitive()) return fallback;
+        try {
+            return json.get(key).getAsBoolean();
+        } catch (RuntimeException ignored) {
+            return fallback;
+        }
+    }
+
+    public record CargoEntry(String cargoDefinitionId, int weight, boolean alwaysAvailable, int stockMax, int requiredProsperity) {
     }
 }

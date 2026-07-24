@@ -18,6 +18,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
     private final String tradePointId;
     private final String cargoDefinitionIdsRaw;
+    private final List<String> saleSlotKeys;
     private final int displayCount;
     private final String weightsRaw;
     private final int spawnOffsetX;
@@ -38,6 +39,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readBlockPos(),
             buf.readUtf(64),
             buf.readUtf(4096),
+            readStringList(buf),
             buf.readVarInt(),
             buf.readUtf(4096),
             buf.readVarInt(),
@@ -54,7 +56,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", 3, "", 0, 1, 0, "S", Map.of(), Map.of(), Map.of(), Map.of(), List.of(), false);
+        this(containerId, inventory, blockPos, "", "", List.of(), 3, "", 0, 1, 0, "S", Map.of(), Map.of(), Map.of(), Map.of(), List.of(), false);
     }
 
     public CargoSpawnerMenu(int containerId,
@@ -62,6 +64,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             BlockPos blockPos,
                             String tradePointId,
                             String cargoDefinitionIdsRaw,
+                            List<String> saleSlotKeys,
                             int displayCount,
                             String weightsRaw,
                             int spawnOffsetX,
@@ -78,7 +81,8 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.blockPos = blockPos;
         this.tradePointId = tradePointId == null ? "" : tradePointId;
         this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
-        this.displayCount = Math.max(1, Math.min(16, displayCount));
+        this.saleSlotKeys = saleSlotKeys == null ? List.of() : List.copyOf(saleSlotKeys);
+        this.displayCount = Math.max(1, Math.min(30, displayCount));
         this.weightsRaw = weightsRaw == null ? "" : weightsRaw;
         this.spawnOffsetX = Mth.clamp(spawnOffsetX, -64, 64);
         this.spawnOffsetY = Mth.clamp(spawnOffsetY, -64, 64);
@@ -102,6 +106,14 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
 
     public String getCargoDefinitionIdsRaw() {
         return cargoDefinitionIdsRaw;
+    }
+
+    public List<String> getSaleSlotKeys() {
+        return this.saleSlotKeys;
+    }
+
+    public String getCargoDefinitionId(String saleSlotKey) {
+        return cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity.definitionIdFromSaleSlot(saleSlotKey);
     }
 
     public int getDisplayCount() {
@@ -144,7 +156,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         Map<String, String> safe = cargoTypes == null ? Map.of() : cargoTypes;
         buf.writeVarInt(safe.size());
         for (Map.Entry<String, String> entry : safe.entrySet()) {
-            buf.writeUtf(entry.getKey(), 256);
+            buf.writeUtf(entry.getKey(), 320);
             buf.writeUtf(entry.getValue(), 64);
         }
     }
@@ -152,7 +164,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private static Map<String, String> readCargoTypeMap(FriendlyByteBuf buf) {
         int size = Math.max(0, Math.min(256, buf.readVarInt()));
         Map<String, String> out = new LinkedHashMap<>();
-        for (int i = 0; i < size; i++) out.put(buf.readUtf(256), buf.readUtf(64));
+        for (int i = 0; i < size; i++) out.put(buf.readUtf(320), buf.readUtf(64));
         return out;
     }
 
@@ -182,7 +194,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         Map<String, CargoPricePreview> safe = previews == null ? Map.of() : previews;
         buf.writeVarInt(safe.size());
         for (Map.Entry<String, CargoPricePreview> entry : safe.entrySet()) {
-            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 320);
             CargoPricePreview.write(buf, entry.getValue());
         }
     }
@@ -191,7 +203,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         int size = Math.max(0, buf.readVarInt());
         Map<String, CargoPricePreview> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
-            String cargoDefinitionId = buf.readUtf(256);
+            String cargoDefinitionId = buf.readUtf(320);
             CargoPricePreview preview = CargoPricePreview.read(buf);
             if (!cargoDefinitionId.isBlank()) {
                 out.put(cargoDefinitionId, preview);
@@ -204,7 +216,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         Map<String, Integer> safe = stocks == null ? Map.of() : stocks;
         buf.writeVarInt(safe.size());
         for (Map.Entry<String, Integer> entry : safe.entrySet()) {
-            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 320);
             buf.writeVarInt(Math.max(-1, entry.getValue() == null ? 0 : entry.getValue()));
         }
     }
@@ -213,7 +225,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         int size = Math.max(0, buf.readVarInt());
         Map<String, Integer> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
-            String cargoDefinitionId = buf.readUtf(256);
+            String cargoDefinitionId = buf.readUtf(320);
             int stock = Math.max(-1, buf.readVarInt());
             if (!cargoDefinitionId.isBlank()) {
                 out.put(cargoDefinitionId, stock);
@@ -226,7 +238,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         Map<String, CargoStructurePreviewSnapshot> safe = previews == null ? Map.of() : previews;
         buf.writeVarInt(safe.size());
         for (Map.Entry<String, CargoStructurePreviewSnapshot> entry : safe.entrySet()) {
-            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 256);
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 320);
             CargoStructurePreviewSnapshot.write(buf, entry.getValue());
         }
     }
@@ -235,7 +247,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         int size = Math.max(0, buf.readVarInt());
         Map<String, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
-            String cargoDefinitionId = buf.readUtf(256);
+            String cargoDefinitionId = buf.readUtf(320);
             CargoStructurePreviewSnapshot snapshot = CargoStructurePreviewSnapshot.read(buf);
             if (!cargoDefinitionId.isBlank()) {
                 out.put(cargoDefinitionId, snapshot);

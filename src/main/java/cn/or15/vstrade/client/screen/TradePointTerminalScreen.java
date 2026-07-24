@@ -182,8 +182,9 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
             int y = rowY + i * 19;
             blitCargoIcon(graphics, entry.cargoType(), SUPPLY_X + PANEL_INSET, y - 4, CARGO_ICON_SIZE);
             graphics.drawString(this.font, trim(Component.translatable(CargoType.translationKey(entry.cargoType())), 82), SUPPLY_X + 31, y + 1, 0xFFEFEFEF, false);
-            drawSupplyBoxes(graphics, SUPPLY_X + 99, y, entry.supply());
-            graphics.drawString(this.font, Component.literal(percent(entry.supply())), SUPPLY_X + 272, y + 4, 0xFFEFEFEF, false);
+            double ratio = entry.maxSupply() <= 0.0D ? 0.0D : entry.supply() / entry.maxSupply();
+            drawSupplyBoxes(graphics, SUPPLY_X + 75, y - 1, ratio);
+            graphics.drawString(this.font, Component.literal(String.format(java.util.Locale.ROOT, "%.0f/%.0f", entry.supply(), entry.maxSupply())), SUPPLY_X + 248, y + 3, 0xFFEFEFEF, false);
         }
     }
 
@@ -199,10 +200,9 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         int y = INFO_Y + 106;
         int x = INFO_X + PANEL_INSET;
         graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.recent_trades", snapshot.recentTradeCount()), INFO_W - PANEL_INSET * 2), x, y, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.supply_bonus", percent(snapshot.overallSupply())), INFO_W - PANEL_INSET * 2), x, y + 14, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.restock_time", formatTicks(Math.round(snapshot.initialRestockTime() * snapshot.restockTimeModifier()))), INFO_W - PANEL_INSET * 2), x, y + 28, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), INFO_W - PANEL_INSET * 2), x, y + 42, 0xFFEFEFEF, false);
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.next_day", formatTicks(this.clock.remainingTicks(this.syncedTicksToNextDay))), INFO_W - PANEL_INSET * 2), x, y + 56, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.restock_time", formatTicks(snapshot.ticksPerDay())), INFO_W - PANEL_INSET * 2), x, y + 14, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), INFO_W - PANEL_INSET * 2), x, y + 28, 0xFFEFEFEF, false);
+        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.next_day", formatTicks(this.clock.remainingTicks(this.syncedTicksToNextDay))), INFO_W - PANEL_INSET * 2), x, y + 42, 0xFFEFEFEF, false);
     }
 
     private void renderSensitivity(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {

@@ -7,7 +7,6 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
-import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.compat.FtbQuestCompat;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.menu.CargoPricePreview;
@@ -44,29 +43,18 @@ public final class TradeBuybackHelper {
             return List.of();
         }
 
-        ConfiguredCargoFilters configured = ConfiguredCargoFilters.parse(sensor.getCargoDefinitionIdsRaw());
-        Map<String, String> selectedBuybackTypes = sensor.selectedBuybackCargoTypes();
         UUID ownerId = player.getUUID();
         CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
-        Map<String, CandidateMatch> availableByDefinition = new LinkedHashMap<>();
-        for (CandidateMatch match : findMatchingCandidates(sensor, ownerId, runtimeData, configured)) {
-            availableByDefinition.putIfAbsent(match.definition().id().toString(), match);
-        }
-
         List<ShipIdentifierMenu.BuybackPreviewEntry> out = new ArrayList<>();
-        for (String definitionId : configured.definitionIds()) {
-            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionId);
-            if (definition == null) {
-                continue;
-            }
-            CandidateMatch match = availableByDefinition.get(definition.id().toString());
-            CargoRuntimeSavedData.Entry runtimeEntry = match == null ? null : match.runtimeEntry();
-            String cargoType = match == null ? selectedBuybackTypes.getOrDefault(definition.id().toString(), "") : match.cargoType();
+        for (CandidateMatch match : findMatchingCandidates(sensor, ownerId, runtimeData)) {
+            CargoDefinition definition = match.definition();
+            CargoRuntimeSavedData.Entry runtimeEntry = match.runtimeEntry();
+            String cargoType = match.cargoType();
             out.add(new ShipIdentifierMenu.BuybackPreviewEntry(
-                runtimeEntry == null ? -1L : runtimeEntry.shipId(),
+                runtimeEntry.shipId(),
                 definition.id().toString(),
                 cargoType,
-                runtimeEntry == null ? definition.cargoLevel() : runtimeEntry.cargoLevel(),
+                runtimeEntry.cargoLevel(),
                 previewTitle(definition, runtimeEntry),
                 buildPricePreview(level, sensor, definition, runtimeEntry, cargoType)
             ));
@@ -88,7 +76,7 @@ public final class TradeBuybackHelper {
         sensor.scanNearbyShips(level);
         sensor.markUpdated();
 
-        CandidateMatch match = findSelectedCandidate(sensor, ownerId, runtimeData, ConfiguredCargoFilters.parse(sensor.getCargoDefinitionIdsRaw()), selectedShipId);
+        CandidateMatch match = findSelectedCandidate(sensor, ownerId, runtimeData, selectedShipId);
         if (match == null) {
             return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
         }
@@ -160,9 +148,8 @@ public final class TradeBuybackHelper {
     private static CandidateMatch findSelectedCandidate(ShipIdentifierBlockEntity sensor,
                                                         UUID ownerId,
                                                         CargoRuntimeSavedData runtimeData,
-                                                        ConfiguredCargoFilters configured,
                                                         long selectedShipId) {
-        List<CandidateMatch> matches = findMatchingCandidates(sensor, ownerId, runtimeData, configured);
+        List<CandidateMatch> matches = findMatchingCandidates(sensor, ownerId, runtimeData);
         for (CandidateMatch match : matches) {
             if (match.runtimeEntry().shipId() == selectedShipId) {
                 return match;
@@ -173,13 +160,7 @@ public final class TradeBuybackHelper {
 
     private static List<CandidateMatch> findMatchingCandidates(ShipIdentifierBlockEntity sensor,
                                                                UUID ownerId,
-                                                               CargoRuntimeSavedData runtimeData,
-                                                               ConfiguredCargoFilters configured) {
-        if (configured == null || configured.isEmpty()) {
-            return List.of();
-        }
-
-        Map<String, String> selectedBuybackTypes = sensor.selectedBuybackCargoTypes();
+                                                               CargoRuntimeSavedData runtimeData) {
         List<CandidateMatch> matches = new ArrayList<>();
         for (CompoundTag candidate : orderedCandidates(sensor)) {
             long shipId = candidate.getLong("ShipId");
@@ -194,11 +175,8 @@ public final class TradeBuybackHelper {
 
             CargoDefinition definition = resolveDefinition(runtimeEntry);
             String cargoType = CargoType.normalize(candidate.getString("CargoType"));
-            String selectedType = definition == null ? "" : selectedBuybackTypes.getOrDefault(definition.id().toString(), "");
             if (definition == null
-                || !configured.matches(definition, runtimeEntry)
-                || !sensor.acceptsCargoType(cargoType)
-                || !cargoType.equals(selectedType)) {
+                || !sensor.acceptsCargoType(cargoType)) {
                 continue;
             }
 
@@ -379,26 +357,5 @@ public final class TradeBuybackHelper {
     ) {
     }
 
-    private record ConfiguredCargoFilters(Set<String> definitionIds) {
-        static ConfiguredCargoFilters parse(String raw) {
-            Set<String> definitionIds = new LinkedHashSet<>();
-            for (String cargoDefinitionId : CargoDefinitionSelection.parseCargoDefinitionIds(raw)) {
-                definitionIds.add(cargoDefinitionId);
-            }
-            return new ConfiguredCargoFilters(definitionIds);
-        }
-
-        boolean isEmpty() {
-            return this.definitionIds.isEmpty();
-        }
-
-        boolean matches(CargoDefinition definition, CargoRuntimeSavedData.Entry runtimeEntry) {
-            String runtimeDefinitionId = safe(runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId());
-            if (!runtimeDefinitionId.isBlank() && this.definitionIds.contains(runtimeDefinitionId)) {
-                return true;
-            }
-            return definition != null && this.definitionIds.contains(definition.id().toString());
-        }
-    }
 }
 

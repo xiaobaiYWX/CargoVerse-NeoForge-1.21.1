@@ -472,7 +472,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             return resolvedBaseRestockTime();
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(1, (int) Math.round(resolvedBaseRestockTime() * TradePointEconomyHelper.shopRefreshModifier(serverLevel, effectiveTradePointId())));
+        return Math.max(1, resolvedBaseRestockTime());
     }
 
     private int resolvedDisplayCountBonus(List<String> cargoTypes) {
@@ -519,10 +519,10 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     private int resolvedBaseRestockTime() {
         if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
-            return TradePointDefinition.DEFAULT_INITIAL_RESTOCK_TIME;
+            return (int) TradePointDefinition.DEFAULT_TICKS_PER_DAY;
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(1, TradePointEconomyHelper.initialRestockTime(serverLevel, effectiveTradePointId()));
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, TradePointEconomyHelper.listRefreshTime(serverLevel, effectiveTradePointId())));
     }
 
     private int resolvedBaseListCount() {

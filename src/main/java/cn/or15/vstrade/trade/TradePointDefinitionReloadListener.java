@@ -17,6 +17,7 @@ public final class TradePointDefinitionReloadListener extends SimpleJsonResource
     public static final TradePointDefinitionReloadListener INSTANCE = new TradePointDefinitionReloadListener();
 
     private volatile Map<ResourceLocation, TradePointDefinition> definitions = Map.of();
+    private volatile long revision;
 
     private TradePointDefinitionReloadListener() {
         super(GSON, "trade_points");
@@ -36,12 +37,17 @@ public final class TradePointDefinitionReloadListener extends SimpleJsonResource
             loaded.put(entry.getKey(), TradePointDefinition.fromJson(entry.getKey(), entry.getValue().getAsJsonObject()));
         }
         this.definitions = Map.copyOf(loaded);
+        this.revision++;
     }
 
     public TradePointDefinition get(String tradePointId) {
         ResourceLocation id = resolveId(tradePointId);
         TradePointDefinition definition = this.definitions.get(id);
         return definition == null ? TradePointDefinition.fallback(id) : definition;
+    }
+
+    public long revision() {
+        return this.revision;
     }
 
     private static ResourceLocation resolveId(String tradePointId) {

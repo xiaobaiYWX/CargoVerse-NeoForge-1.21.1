@@ -27,7 +27,7 @@ public final class CargoPurchaseHelper {
     private CargoPurchaseHelper() {
     }
 
-    public static PurchaseResult purchase(ServerPlayer player, CargoSpawnerBlockEntity spawner, String cargoDefinitionId) {
+    public static PurchaseResult purchase(ServerPlayer player, CargoSpawnerBlockEntity spawner, String saleSlotKey) {
         if (player == null || spawner == null || !(player.level() instanceof ServerLevel level)) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.spawner_missing"));
         }
@@ -35,12 +35,13 @@ public final class CargoPurchaseHelper {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.trade_point.unbound"));
         }
 
-        String safeCargoDefinitionId = safe(cargoDefinitionId);
+        String safeSaleSlotKey = safe(saleSlotKey);
+        String safeCargoDefinitionId = spawner.displayedCargoDefinitionId(safeSaleSlotKey);
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(safeCargoDefinitionId);
         if (definition == null) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.definition_missing", safeCargoDefinitionId));
         }
-        String cargoType = spawner.displayedCargoType(safeCargoDefinitionId);
+        String cargoType = spawner.displayedCargoType(safeSaleSlotKey);
         CargoDefinition.CargoTypeVariant variant = definition.variant(cargoType);
 
         int licenseExperience = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
@@ -66,7 +67,7 @@ public final class CargoPurchaseHelper {
         }
 
         String paymentItemId = safe(definition.currencyId());
-        int price = resolvedPrice(level, spawner, safeCargoDefinitionId, definition);
+        int price = resolvedPrice(level, spawner, safeSaleSlotKey, safeCargoDefinitionId, definition);
         if (requiresPayment(paymentItemId, price) && resolveItem(paymentItemId) == null) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", paymentItemId));
         }
@@ -161,8 +162,8 @@ public final class CargoPurchaseHelper {
             .toList();
     }
 
-    private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String cargoDefinitionId, CargoDefinition definition) {
-        String cargoType = spawner.displayedCargoType(cargoDefinitionId);
+    private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String saleSlotKey, String cargoDefinitionId, CargoDefinition definition) {
+        String cargoType = spawner.displayedCargoType(saleSlotKey);
         double tradePointMultiplier = TradePointEconomyHelper.currentBuyModifier(level, effectiveTradePointId(spawner), cargoDefinitionId, cargoType);
         return Math.max(0, (int) Math.round(definition.variant(cargoType).baseBuyPrice() * tradePointMultiplier));
     }

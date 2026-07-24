@@ -122,13 +122,25 @@ public final class CargoDefinitionSelection {
         return out;
     }
 
+    public static Map<String, CargoPricePreview> buildSaleSlotPricePreviews(ServerLevel level, CargoSpawnerBlockEntity spawner, List<String> saleSlotKeys) {
+        Map<String, CargoPricePreview> out = new LinkedHashMap<>();
+        if (level == null || spawner == null || saleSlotKeys == null) return out;
+        for (String slotKey : saleSlotKeys) {
+            String definitionId = spawner.displayedCargoDefinitionId(slotKey);
+            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionId);
+            if (definition != null) out.put(slotKey, pricePreview(level, spawner, slotKey, definition));
+        }
+        return out;
+    }
+
     public static Map<String, CargoStructurePreviewSnapshot> buildCargoDefinitionStructurePreviews(ServerLevel level, List<String> ids, Map<String, String> cargoTypes) {
         Map<String, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
         if (level == null || ids == null) {
             return out;
         }
         for (String id : ids) {
-            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(id);
+            String definitionId = CargoSpawnerBlockEntity.definitionIdFromSaleSlot(id);
+            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionId);
             if (definition != null) {
                 out.put(id, CargoStructurePreviewSnapshot.read(level, definition, cargoTypes == null ? definition.cargoType() : cargoTypes.getOrDefault(id, definition.cargoType())));
             }

@@ -752,7 +752,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             graphics.drawString(this.font, text("detail.none"), panel.x(), panel.y() + 15, 0x888888, false);
             return;
         }
-        this.hoveredCargoTypeTooltip = CargoTypeIconRenderer.render(
+        Component hovered = CargoTypeIconRenderer.render(
             graphics,
             cargoTypes,
             panel.x(),
@@ -761,6 +761,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             mouseX - this.leftPos,
             mouseY - this.topPos
         );
+        if (hovered != null) {
+            this.hoveredCargoTypeTooltip = hovered;
+        }
     }
 
     private void drawTerminalFeedback(GuiGraphics graphics) {
@@ -797,7 +800,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
         CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()), selected.cargoType());
         lines.add(new InfoLine(text("detail.name", selected.title().isBlank() ? info.title() : selected.title()), 0xFFDFAF));
-        lines.add(new InfoLine(text("detail.cargo_type", cargoTypeName(info.cargoType())), 0x9ED9E8));
+        int cargoTypeRowY = detail.y() + 15;
+        lines.add(new InfoLine("", 0));
+        lines.add(new InfoLine("", 0));
+        int detailsBelowCargoTypeIndex = lines.size();
         lines.add(new InfoLine(text("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.cargo_units", info.cargoUnits()), 0x9ED9E8));
         lines.add(new InfoLine(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
@@ -809,6 +815,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine("", 0));
+        int priceSectionIndex = lines.size();
         List<String> previewLines = previewLines(selected.pricePreview());
         for (int i = 0; i < previewLines.size(); i++) {
             int color = i == 0 ? 0xFFD166 : i == 1 ? marketDeltaColor(selected.pricePreview()) : 0x8ED081;
@@ -817,14 +824,32 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         lines.add(new InfoLine("", 0));
         lines.add(new InfoLine(text("detail.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
         lines.add(new InfoLine(text("footer.tradePointId", effectiveTradePointLabel()), 0x75C9FF));
-        for (InfoLine line : lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            InfoLine line = lines.get(i);
             if (!line.text().isBlank()) {
-                graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), y, line.color(), false);
+                int drawY = y;
+                if (i >= detailsBelowCargoTypeIndex) drawY -= 3;
+                if (i >= priceSectionIndex) drawY -= 12;
+                graphics.drawString(this.font, trim(line.text(), detail.width()), detail.x(), drawY, line.color(), false);
             }
             y += 12;
             if (y > detail.y() + detail.height() - 9) {
                 break;
             }
+        }
+        String cargoTypeLabel = text("detail.cargo_type", "");
+        graphics.drawString(this.font, cargoTypeLabel, detail.x(), cargoTypeRowY, 0x9ED9E8, false);
+        Component cargoTypeHover = CargoTypeIconRenderer.render(
+            graphics,
+            List.of(info.cargoType()),
+            detail.x() + this.font.width(cargoTypeLabel) + 2,
+            cargoTypeRowY - 4,
+            21,
+            mouseX - this.leftPos,
+            mouseY - this.topPos
+        );
+        if (cargoTypeHover != null) {
+            this.hoveredCargoTypeTooltip = cargoTypeHover;
         }
         this.hoveredAffixTooltip = CargoAffixIconRenderer.render(
             graphics,
@@ -834,7 +859,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             info.affixIds(),
             info.affixNameKeys(),
             detail.x(),
-            affixRowY,
+            affixRowY - 3,
             mouseX - this.leftPos,
             mouseY - this.topPos,
             0xC8A8FF
@@ -951,7 +976,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private String previewListSummary(PreviewEntry entry) {
         CargoPricePreview preview = entry.pricePreview() == null ? CargoPricePreview.EMPTY : entry.pricePreview();
-        return text("list.level_price", entry.cargoLevel(), priceText(preview.currencyId(), preview.currentPrice()));
+        return priceText(preview.currencyId(), preview.currentPrice());
     }
 
     private AbstractShipSensorBlockEntity getSensor() {

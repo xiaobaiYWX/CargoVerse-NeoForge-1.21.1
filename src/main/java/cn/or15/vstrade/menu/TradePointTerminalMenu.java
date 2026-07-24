@@ -72,11 +72,9 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         buf.writeDouble(Math.max(0.0D, snapshot.activity()));
         buf.writeVarInt(Math.max(0, snapshot.recentTradeCount()));
         buf.writeVarLong(Math.max(0L, snapshot.ticksToNextDay()));
-        buf.writeVarInt(Math.max(1, snapshot.initialRestockTime()));
-        buf.writeDouble(Math.max(0.0D, snapshot.restockTimeModifier()));
+        buf.writeVarLong(Math.max(1L, snapshot.ticksPerDay()));
         buf.writeVarInt(Math.max(1, snapshot.initialListCount()));
         buf.writeVarInt(Math.max(0, snapshot.displayCount()));
-        buf.writeDouble(Math.max(0.0D, snapshot.overallSupply()));
         writeSupplyEntries(buf, snapshot.supplyEntries());
         writeStrings(buf, snapshot.outputResources(), 32);
         writeStrings(buf, snapshot.consumedResources(), 32);
@@ -90,11 +88,9 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         double activity = buf.readDouble();
         int recentTradeCount = buf.readVarInt();
         long ticksToNextDay = buf.readVarLong();
-        int initialRestockTime = buf.readVarInt();
-        double restockTimeModifier = buf.readDouble();
+        long ticksPerDay = buf.readVarLong();
         int initialListCount = buf.readVarInt();
         int displayCount = buf.readVarInt();
-        double overallSupply = buf.readDouble();
         List<TradePointEconomyHelper.SupplyEntry> supplyEntries = readSupplyEntries(buf);
         List<String> outputResources = readStrings(buf);
         List<String> consumedResources = readStrings(buf);
@@ -106,11 +102,9 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
             activity,
             recentTradeCount,
             ticksToNextDay,
-            initialRestockTime,
-            restockTimeModifier,
+            ticksPerDay,
             initialListCount,
             displayCount,
-            overallSupply,
             supplyEntries,
             outputResources,
             consumedResources
@@ -123,7 +117,8 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         for (int i = 0; i < Math.min(64, safeEntries.size()); i++) {
             TradePointEconomyHelper.SupplyEntry entry = safeEntries.get(i);
             buf.writeUtf(entry.cargoType() == null ? "" : entry.cargoType(), 32);
-            buf.writeDouble(Math.max(0.0D, Math.min(1.0D, entry.supply())));
+            buf.writeDouble(Math.max(0.0D, entry.supply()));
+            buf.writeDouble(Math.max(0.0D, entry.maxSupply()));
         }
     }
 
@@ -131,7 +126,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         int count = Math.min(64, Math.max(0, buf.readVarInt()));
         List<TradePointEconomyHelper.SupplyEntry> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            out.add(new TradePointEconomyHelper.SupplyEntry(buf.readUtf(32), buf.readDouble()));
+            out.add(new TradePointEconomyHelper.SupplyEntry(buf.readUtf(32), buf.readDouble(), buf.readDouble()));
         }
         return List.copyOf(out);
     }
