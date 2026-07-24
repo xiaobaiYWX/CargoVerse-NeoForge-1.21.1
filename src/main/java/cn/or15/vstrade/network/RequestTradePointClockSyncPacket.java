@@ -50,7 +50,7 @@ public record RequestTradePointClockSyncPacket(BlockPos pos) implements CustomPa
                 return;
             }
             TradePointEconomyHelper.TradePointSnapshot snapshot = TradePointEconomyHelper.snapshot(level, terminal.effectiveTradePointId());
-            PacketDistributor.sendToPlayer(player, new TradePointClockSyncPacket(packet.pos(), snapshot.ticksToNextDay()));
+            PacketDistributor.sendToPlayer(player, new TradePointClockSyncPacket(packet.pos(), snapshot));
         });
     }
 }

@@ -1,6 +1,8 @@
 package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.menu.TradePointTerminalMenu;
+import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -13,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.lang.reflect.Method;
 
-public record TradePointClockSyncPacket(BlockPos pos, long ticksToNextDay) implements CustomPacketPayload {
+public record TradePointClockSyncPacket(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) implements CustomPacketPayload {
     public static final Type<TradePointClockSyncPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trade_point_clock_sync"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TradePointClockSyncPacket> STREAM_CODEC =
@@ -26,11 +28,11 @@ public record TradePointClockSyncPacket(BlockPos pos, long ticksToNextDay) imple
 
     public static void encode(TradePointClockSyncPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeVarLong(Math.max(0L, packet.ticksToNextDay()));
+        TradePointTerminalMenu.writeSnapshotData(buf, packet.snapshot());
     }
 
     public static TradePointClockSyncPacket decode(FriendlyByteBuf buf) {
-        return new TradePointClockSyncPacket(buf.readBlockPos(), buf.readVarLong());
+        return new TradePointClockSyncPacket(buf.readBlockPos(), TradePointTerminalMenu.readSnapshot(buf));
     }
 
     public static void handle(TradePointClockSyncPacket packet, IPayloadContext context) {
@@ -44,8 +46,12 @@ public record TradePointClockSyncPacket(BlockPos pos, long ticksToNextDay) imple
     private static void handleClient(TradePointClockSyncPacket packet) {
         try {
             Class<?> screenClass = Class.forName("cn.or15.vstrade.client.screen.TradePointTerminalScreen");
-            Method handle = screenClass.getMethod("handleClockSync", BlockPos.class, long.class);
-            handle.invoke(null, packet.pos(), packet.ticksToNextDay());
+            Method handle = screenClass.getMethod(
+                "handleStateSync",
+                BlockPos.class,
+                TradePointEconomyHelper.TradePointSnapshot.class
+            );
+            handle.invoke(null, packet.pos(), packet.snapshot());
         } catch (ReflectiveOperationException ignored) {
             // Client-only screen code is intentionally resolved lazily.
         }

@@ -13,12 +13,29 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/Atlas系列货箱.md",
+                "file": "架构文档/02动态经济/05_贸易点.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Atlas系列货箱"
+              "title": "05_贸易点"
+            }
+          },
+          {
+            "id": "4f061b4eb5bd4ed3",
+            "type": "leaf",
+            "state": {
+              "type": "canvas",
+              "state": {
+                "file": "架构文档/02动态经济/未命名.canvas",
+                "viewState": {
+                  "x": -10,
+                  "y": -324,
+                  "zoom": 0
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "未命名"
             }
           }
         ]
@@ -185,31 +202,32 @@
   },
   "active": "4d260d18a5eb1203",
   "lastOpenFiles": [
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopDefinitionReloadListener.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopDefinition.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopDefinition$Commodity.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopCheckoutHelper.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopCheckoutHelper$Result.class",
-    "build/classes/java/main/cn/or15/vstrade/shop/ShopCheckoutHelper$CartLine.class",
-    "build/classes/java/main/cn/or15/vstrade/shop",
-    "build/classes/java/main/cn/or15/vstrade/ship/CargoDefinitionSpawner.class",
-    "build/classes/java/main/cn/or15/vstrade/ship/CargoDefinitionSpawner$SpawnResult.class",
-    "build/classes/java/main/cn/or15/vstrade/ship",
-    "build/classes/java/main/cn/or15/vstrade/registry/ModMenus.class",
-    "build/resources/main/assets/cargoverse/textures/block/decal/slot/2.png",
+    "build/reports/problems/problems-report.html",
+    "build/reports/problems",
+    "build/reports",
+    "build/libs/cargoverse-1.0.0.jar",
+    "build/libs",
+    "build/resources/main/assets/cargoverse/blockstates/decal_warning_time_limit.json",
+    "build/resources/main/assets/cargoverse/blockstates/decal_warning_radioactive.json",
+    "build/resources/main/assets/cargoverse/blockstates/decal_warning_moisture_proof.json",
+    "build/resources/main/assets/cargoverse/blockstates/decal_warning_light_sensitive.json",
+    "build/resources/main/assets/cargoverse/blockstates/decal_warning_keep_upright.json",
+    "build/resources/main/assets/cargoverse/blockstates/decal_warning_height_limit.json",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/3.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/4.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/1.png",
+    "build/resources/main/assets/cargoverse/textures/block/decal/slot/2.png",
     "build/resources/main/assets/cargoverse/textures/block/decal/slot/0.png",
     "build/resources/main/assets/cargoverse/textures/gui/trade_point/supply_box.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_xl.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_x.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_s.png",
     "build/resources/main/assets/cargoverse/textures/gui/shipping_terminal/license_m.png",
+    "架构文档/02动态经济/未命名.canvas",
     "架构文档/02动态经济/05_贸易点.md",
+    "架构文档/02动态经济/16_商店体系.md",
     "架构文档/01货柜定义/02货柜模板/1.天穹联合工业-Aether Union Industries/Atlas系列货箱.md",
     "架构文档/01货柜定义/01货柜定义/05货物类型词条.md",
-    "架构文档/02动态经济/16_商店体系.md",
     "架构文档/01货柜定义/01货柜定义/04_词条与完整度系统.md",
     "架构文档/01货柜定义/01货柜定义/02_货柜定义系统.md",
     "架构文档/01货柜定义/02货柜模板/货柜数据常数.md",

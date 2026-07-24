@@ -2,6 +2,8 @@ package cn.or15.vstrade.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import cn.or15.vstrade.client.ClientTerminalClock;
+import cn.or15.vstrade.client.gui.SegmentedTextureProgressBar;
+import cn.or15.vstrade.client.gui.SolidProgressBar;
 import cn.or15.vstrade.menu.TradePointTerminalMenu;
 import cn.or15.vstrade.network.RequestTradePointClockSyncPacket;
 import cn.or15.vstrade.network.UpdateTradePointTerminalConfigPacket;
@@ -47,16 +49,32 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     private static final int INPUT_H = 18;
     private static final int PROSPERITY_ICON_SIZE = 42;
     private static final int CARGO_ICON_SIZE = 20;
-    private static final int SENSITIVITY_ICON_SIZE = 16;
-    private static final int SUPPLY_BOX_SIZE = 18;
-    private static final int SUPPLY_BOX_STEP = 17;
+    private static final int OUTPUT_RESOURCE_ICON_SIZE = 20;
     private static final int[] PROSPERITY_SOURCE_W = {99, 112, 157, 153, 155, 178};
     private static final int[] PROSPERITY_SOURCE_H = {81, 101, 109, 126, 150, 173};
     private static final ResourceLocation SUPPLY_BOX = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/trade_point/supply_box.png");
+    private static final SegmentedTextureProgressBar SUPPLY_PROGRESS_BAR = new SegmentedTextureProgressBar(
+        SUPPLY_BOX,
+        10,
+        18,
+        18,
+        17,
+        36,
+        30,
+        0.24F
+    );
+    private static final SolidProgressBar OUTPUT_PROGRESS_BAR = new SolidProgressBar(
+        93,
+        11,
+        0xFF2A160B,
+        0xFFD19A45,
+        0xFF8C5A2F
+    );
 
     private EditBox definitionIdBox;
     private Component feedback = Component.empty();
     private final ClientTerminalClock clock = new ClientTerminalClock();
+    private TradePointEconomyHelper.TradePointSnapshot liveSnapshot;
     private long syncedTicksToNextDay;
     private int clockSyncTicks;
 
@@ -67,7 +85,8 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         this.imageHeight = HEIGHT;
         this.inventoryLabelY = 10000;
         this.titleLabelY = 10000;
-        this.syncedTicksToNextDay = Math.max(0L, menu.getSnapshot().ticksToNextDay());
+        this.liveSnapshot = menu.getSnapshot();
+        this.syncedTicksToNextDay = Math.max(0L, this.liveSnapshot.ticksToNextDay());
     }
 
     @Override
@@ -114,11 +133,11 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        TradePointEconomyHelper.TradePointSnapshot snapshot = this.menu.getSnapshot();
+        TradePointEconomyHelper.TradePointSnapshot snapshot = this.liveSnapshot;
         renderProsperity(graphics, snapshot);
         renderSupply(graphics, snapshot);
         renderInfo(graphics, snapshot);
-        renderSensitivity(graphics, snapshot);
+        renderOutputResources(graphics, snapshot);
         renderFooter(graphics);
     }
 
@@ -182,8 +201,7 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
             int y = rowY + i * 19;
             blitCargoIcon(graphics, entry.cargoType(), SUPPLY_X + PANEL_INSET, y - 4, CARGO_ICON_SIZE);
             graphics.drawString(this.font, trim(Component.translatable(CargoType.translationKey(entry.cargoType())), 82), SUPPLY_X + 31, y + 1, 0xFFEFEFEF, false);
-            double ratio = entry.maxSupply() <= 0.0D ? 0.0D : entry.supply() / entry.maxSupply();
-            drawSupplyBoxes(graphics, SUPPLY_X + 75, y - 1, ratio);
+            SUPPLY_PROGRESS_BAR.render(graphics, SUPPLY_X + 75, y - 2, entry.supply(), entry.maxSupply());
             graphics.drawString(this.font, Component.literal(String.format(java.util.Locale.ROOT, "%.0f/%.0f", entry.supply(), entry.maxSupply())), SUPPLY_X + 248, y + 3, 0xFFEFEFEF, false);
         }
     }
@@ -205,11 +223,34 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.info.next_day", formatTicks(this.clock.remainingTicks(this.syncedTicksToNextDay))), INFO_W - PANEL_INSET * 2), x, y + 42, 0xFFEFEFEF, false);
     }
 
-    private void renderSensitivity(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+    private void renderOutputResources(GuiGraphics graphics, TradePointEconomyHelper.TradePointSnapshot snapshot) {
         graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.output_resources"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + PANEL_INSET, 0xFFEBD8B5, false);
-        drawCargoTypeGrid(graphics, snapshot.outputResources(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 20);
-        graphics.drawString(this.font, trim(Component.translatable("screen.cargoverse.trade_point.consumed_resources"), SENSITIVITY_W - PANEL_INSET * 2), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 102, 0xFFEBD8B5, false);
-        drawCargoTypeGrid(graphics, snapshot.consumedResources(), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 118);
+        List<TradePointEconomyHelper.SupplyEntry> outputResources = snapshot.outputCargoUnitsEntries();
+        if (outputResources.isEmpty()) {
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.trade_point.output_resources.empty").withStyle(ChatFormatting.GRAY), SENSITIVITY_X + PANEL_INSET, SENSITIVITY_Y + 42, 0xFFA0A0A0, false);
+            return;
+        }
+        int rowY = SENSITIVITY_Y + 27;
+        for (int i = 0; i < Math.min(6, outputResources.size()); i++) {
+            TradePointEconomyHelper.SupplyEntry entry = outputResources.get(i);
+            int y = rowY + i * 27;
+            blitCargoIcon(graphics, entry.cargoType(), SENSITIVITY_X + PANEL_INSET, y - 5, OUTPUT_RESOURCE_ICON_SIZE);
+            Component amount = Component.literal(String.format(
+                Locale.ROOT,
+                "%.0f/%.0f",
+                entry.supply(),
+                entry.maxSupply()
+            ));
+            OUTPUT_PROGRESS_BAR.render(
+                graphics,
+                this.font,
+                SENSITIVITY_X + 31,
+                y,
+                entry.supply(),
+                entry.maxSupply(),
+                amount
+            );
+        }
     }
 
     private void renderFooter(GuiGraphics graphics) {
@@ -222,29 +263,6 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         if (!this.feedback.getString().isBlank()) {
             Component trimmed = trim(this.feedback, 72);
             graphics.drawString(this.font, trimmed, 602 - this.font.width(trimmed), FOOTER_Y - 14, 0xFF87D37C, false);
-        }
-    }
-
-    private void drawSupplyBoxes(GuiGraphics graphics, int x, int y, double value) {
-        int filled = (int) Math.round(Math.max(0.0D, Math.min(1.0D, value)) * 10.0D);
-        for (int i = 0; i < 10; i++) {
-            if (i >= filled) {
-                RenderSystem.enableBlend();
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.24F);
-            }
-            graphics.blit(SUPPLY_BOX, x + i * SUPPLY_BOX_STEP, y - 1, SUPPLY_BOX_SIZE, SUPPLY_BOX_SIZE, 0.0F, 0.0F, 36, 30, 36, 30);
-            if (i >= filled) {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            }
-        }
-    }
-
-    private void drawCargoTypeGrid(GuiGraphics graphics, List<String> cargoTypes, int x, int y) {
-        for (int i = 0; i < Math.min(8, cargoTypes.size()); i++) {
-            int col = i % 3;
-            int row = i / 4;
-            row = i / 3;
-            blitCargoIcon(graphics, cargoTypes.get(i), x + col * 22, y + row * 20, SENSITIVITY_ICON_SIZE);
         }
     }
 
@@ -320,10 +338,10 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         this.feedback = Component.translatable("screen.cargoverse.trade_point.copied");
     }
 
-    public static void handleClockSync(BlockPos pos, long ticksToNextDay) {
+    public static void handleStateSync(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen instanceof TradePointTerminalScreen screen && screen.menu.getBlockPos().equals(pos)) {
-            screen.applyClockSync(ticksToNextDay);
+            screen.applyStateSync(snapshot);
         }
     }
 
@@ -332,8 +350,12 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         PacketDistributor.sendToServer(new RequestTradePointClockSyncPacket(this.menu.getBlockPos()));
     }
 
-    private void applyClockSync(long ticksToNextDay) {
-        this.syncedTicksToNextDay = Math.max(0L, ticksToNextDay);
+    private void applyStateSync(TradePointEconomyHelper.TradePointSnapshot snapshot) {
+        if (snapshot == null) {
+            return;
+        }
+        this.liveSnapshot = snapshot;
+        this.syncedTicksToNextDay = Math.max(0L, snapshot.ticksToNextDay());
         this.clock.sync();
     }
 

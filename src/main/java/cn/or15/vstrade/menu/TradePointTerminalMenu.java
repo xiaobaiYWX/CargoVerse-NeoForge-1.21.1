@@ -64,7 +64,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         buf.writeBoolean(adminMode);
     }
 
-    private static void writeSnapshotData(FriendlyByteBuf buf, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+    public static void writeSnapshotData(FriendlyByteBuf buf, TradePointEconomyHelper.TradePointSnapshot snapshot) {
         buf.writeUtf(snapshot.displayName() == null ? "" : snapshot.displayName(), 256);
         buf.writeVarInt(Math.max(0, snapshot.prosperityLevel()));
         buf.writeDouble(Math.max(0.0D, snapshot.prosperityExperience()));
@@ -76,11 +76,12 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         buf.writeVarInt(Math.max(1, snapshot.initialListCount()));
         buf.writeVarInt(Math.max(0, snapshot.displayCount()));
         writeSupplyEntries(buf, snapshot.supplyEntries());
+        writeSupplyEntries(buf, snapshot.outputCargoUnitsEntries());
         writeStrings(buf, snapshot.outputResources(), 32);
         writeStrings(buf, snapshot.consumedResources(), 32);
     }
 
-    private static TradePointEconomyHelper.TradePointSnapshot readSnapshot(FriendlyByteBuf buf) {
+    public static TradePointEconomyHelper.TradePointSnapshot readSnapshot(FriendlyByteBuf buf) {
         String displayName = buf.readUtf(256);
         int prosperityLevel = buf.readVarInt();
         double prosperityExperience = buf.readDouble();
@@ -92,6 +93,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         int initialListCount = buf.readVarInt();
         int displayCount = buf.readVarInt();
         List<TradePointEconomyHelper.SupplyEntry> supplyEntries = readSupplyEntries(buf);
+        List<TradePointEconomyHelper.SupplyEntry> outputCargoUnitsEntries = readSupplyEntries(buf);
         List<String> outputResources = readStrings(buf);
         List<String> consumedResources = readStrings(buf);
         return new TradePointEconomyHelper.TradePointSnapshot(
@@ -106,6 +108,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
             initialListCount,
             displayCount,
             supplyEntries,
+            outputCargoUnitsEntries,
             outputResources,
             consumedResources
         );

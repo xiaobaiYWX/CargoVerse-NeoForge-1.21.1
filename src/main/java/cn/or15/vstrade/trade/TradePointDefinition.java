@@ -288,12 +288,12 @@ public record TradePointDefinition(
         double sellPriceModifier,
         double prosperityExperienceModifier,
         int requiredProsperity,
-        int naturalCargoOutput,
-        int naturalItemOutput,
+        int naturalCargoUnitsIncrease,
+        int stockMax,
         Production production,
         Inventory inventory
     ) {
-        public static final CargoTypeSensitivity DEFAULT = new CargoTypeSensitivity(1.0D, 1.0D, 1.0D, 0, 0, 0, Production.DISABLED, Inventory.DISABLED);
+        public static final CargoTypeSensitivity DEFAULT = new CargoTypeSensitivity(1.0D, 1.0D, 1.0D, 0, 0, 500, Production.DISABLED, Inventory.DISABLED);
 
         static CargoTypeSensitivity fromJson(JsonObject json, boolean output) {
             return new CargoTypeSensitivity(
@@ -301,8 +301,8 @@ public record TradePointDefinition(
                 output ? positiveModifier(json, "sell_price_modifier", 1.0D) : 1.0D,
                 output ? 0.0D : positiveModifier(json, "prosperity_experience_modifier", 1.0D),
                 Math.max(0, intValue(json, "required_prosperity", 0)),
-                output ? Math.max(0, intValue(json, "natural_cargo_output", 0)) : 0,
-                output ? Math.max(0, intValue(json, "natural_item_output", 0)) : 0,
+                output ? Math.max(0, intValue(json, "natural_cargo_units_increase", 10)) : 0,
+                output ? Math.max(1, intValue(json, "stock_max", 500)) : 500,
                 output ? Production.fromJson(object(json, "production")) : Production.DISABLED,
                 output ? Inventory.DISABLED : Inventory.fromJson(object(json, "inventory"))
             );
@@ -313,8 +313,8 @@ public record TradePointDefinition(
         }
     }
 
-    public record Production(boolean enabled, Map<String, Integer> inputs, int outputCargoCount, int outputItemCount) {
-        public static final Production DISABLED = new Production(false, Map.of(), 1, 1);
+    public record Production(boolean enabled, Map<String, Integer> inputs, int outputCargoUnits) {
+        public static final Production DISABLED = new Production(false, Map.of(), 10);
 
         static Production fromJson(JsonObject json) {
             if (json == null) return DISABLED;
@@ -332,8 +332,7 @@ public record TradePointDefinition(
             return new Production(
                 boolValue(json, "enabled", false),
                 Map.copyOf(inputs),
-                Math.max(1, intValue(json, "output_cargo_count", 1)),
-                Math.max(1, intValue(json, "output_item_count", 1))
+                Math.max(1, intValue(json, "output_cargo_units", 10))
             );
         }
     }

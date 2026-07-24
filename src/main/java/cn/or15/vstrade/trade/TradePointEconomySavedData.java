@@ -17,7 +17,7 @@ import java.util.Map;
 
 public class TradePointEconomySavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_economy";
-    private static final int ECONOMY_DATA_VERSION = 3;
+    private static final int ECONOMY_DATA_VERSION = 5;
 
     private final Map<String, TradePointState> tradePoints = new LinkedHashMap<>();
     private final Map<String, TradePointRegistration> registrationsByTradePoint = new LinkedHashMap<>();
@@ -219,7 +219,8 @@ public class TradePointEconomySavedData extends SavedData {
         int pendingCargoSold,
         long lastProcessedDay,
         int[] recentDailyTradeCounts,
-        Map<String, Double> supplyByCargoType,
+        Map<String, Double> inputsCargoUnits,
+        Map<String, Double> outputCargoUnits,
         Map<String, CargoTypeStats> cargoTypeStats,
         Map<String, CargoDefinitionStats> cargoDefinitionStats
     ) {
@@ -238,7 +239,8 @@ public class TradePointEconomySavedData extends SavedData {
             pendingCargoSold = Math.max(0, pendingCargoSold);
             lastProcessedDay = Math.max(0L, lastProcessedDay);
             recentDailyTradeCounts = recentDailyTradeCounts == null ? new int[0] : Arrays.copyOf(recentDailyTradeCounts, recentDailyTradeCounts.length);
-            supplyByCargoType = immutableSupplyMap(supplyByCargoType);
+            inputsCargoUnits = immutableCargoUnitsMap(inputsCargoUnits);
+            outputCargoUnits = immutableCargoUnitsMap(outputCargoUnits);
             cargoTypeStats = cargoTypeStats == null ? Map.of() : Map.copyOf(cargoTypeStats);
             cargoDefinitionStats = cargoDefinitionStats == null ? Map.of() : Map.copyOf(cargoDefinitionStats);
         }
@@ -260,7 +262,8 @@ public class TradePointEconomySavedData extends SavedData {
                 0,
                 dayIndex(gameTime, definition == null ? TradePointDefinition.DEFAULT_TICKS_PER_DAY : definition.ticksPerDay()),
                 new int[Math.max(1, definition == null ? TradePointDefinition.DEFAULT_ACTIVITY_WINDOW_DAYS : definition.activityWindowDays())],
-                initialInventory(definition),
+                initialInputsInventory(definition),
+                initialOutputInventory(definition),
                 Map.of(),
                 Map.of()
             );
@@ -285,14 +288,8 @@ public class TradePointEconomySavedData extends SavedData {
                 }
             }
 
-            Map<String, Double> supplyByCargoType = new LinkedHashMap<>();
-            ListTag supplyList = tag.getList("SupplyStats", Tag.TAG_COMPOUND);
-            for (Tag element : supplyList) {
-                if (element instanceof CompoundTag row) {
-                    String cargoType = CargoType.normalize(row.getString("CargoType"));
-                    supplyByCargoType.put(cargoType, Math.max(0.0D, row.getDouble("Supply")));
-                }
-            }
+            Map<String, Double> inputsCargoUnits = readCargoUnits(tag.getList("InputsCargoUnits", Tag.TAG_COMPOUND));
+            Map<String, Double> outputCargoUnits = readCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND));
 
             int prosperityLevel = tag.contains("ProsperityLevel", Tag.TAG_INT)
                 ? tag.getInt("ProsperityLevel")
@@ -314,10 +311,22 @@ public class TradePointEconomySavedData extends SavedData {
                 tag.getInt("PendingCargoSold"),
                 tag.getLong("LastProcessedDay"),
                 tag.getIntArray("RecentDailyTradeCounts"),
-                Map.copyOf(supplyByCargoType),
+                Map.copyOf(inputsCargoUnits),
+                Map.copyOf(outputCargoUnits),
                 Map.copyOf(cargoTypes),
                 Map.copyOf(cargoDefinitions)
             );
+        }
+
+        private static Map<String, Double> readCargoUnits(ListTag list) {
+            Map<String, Double> values = new LinkedHashMap<>();
+            for (Tag element : list) {
+                if (element instanceof CompoundTag row) {
+                    String cargoType = CargoType.normalize(row.getString("CargoType"));
+                    values.put(cargoType, Math.max(0.0D, row.getDouble("Units")));
+                }
+            }
+            return values;
         }
 
         CompoundTag toTag() {
@@ -338,14 +347,8 @@ public class TradePointEconomySavedData extends SavedData {
             tag.putLong("LastProcessedDay", this.lastProcessedDay);
             tag.putIntArray("RecentDailyTradeCounts", this.recentDailyTradeCounts == null ? new int[0] : this.recentDailyTradeCounts);
 
-            ListTag supplyList = new ListTag();
-            for (Map.Entry<String, Double> entry : this.supplyByCargoType.entrySet()) {
-                CompoundTag row = new CompoundTag();
-                row.putString("CargoType", CargoType.normalize(entry.getKey()));
-                row.putDouble("Supply", Math.max(0.0D, entry.getValue()));
-                supplyList.add(row);
-            }
-            tag.put("SupplyStats", supplyList);
+            tag.put("InputsCargoUnits", writeCargoUnits(this.inputsCargoUnits));
+            tag.put("OutputCargoUnits", writeCargoUnits(this.outputCargoUnits));
 
             ListTag typeList = new ListTag();
             for (CargoTypeStats stats : this.cargoTypeStats.values()) {
@@ -359,6 +362,17 @@ public class TradePointEconomySavedData extends SavedData {
             }
             tag.put("CargoDefinitionStats", definitionList);
             return tag;
+        }
+
+        private static ListTag writeCargoUnits(Map<String, Double> values) {
+            ListTag list = new ListTag();
+            for (Map.Entry<String, Double> entry : values.entrySet()) {
+                CompoundTag row = new CompoundTag();
+                row.putString("CargoType", CargoType.normalize(entry.getKey()));
+                row.putDouble("Units", Math.max(0.0D, entry.getValue()));
+                list.add(row);
+            }
+            return list;
         }
 
         public double prosperity() {
@@ -382,13 +396,14 @@ public class TradePointEconomySavedData extends SavedData {
                 pendingCargoSold,
                 lastProcessedDay,
                 recentDailyTradeCounts,
-                supplyByCargoType,
+                inputsCargoUnits,
+                outputCargoUnits,
                 cargoTypeStats,
                 cargoDefinitionStats
             );
         }
 
-        private static Map<String, Double> immutableSupplyMap(Map<String, Double> source) {
+        private static Map<String, Double> immutableCargoUnitsMap(Map<String, Double> source) {
             if (source == null || source.isEmpty()) {
                 return Map.of();
             }
@@ -399,7 +414,7 @@ public class TradePointEconomySavedData extends SavedData {
             return Map.copyOf(out);
         }
 
-        private static Map<String, Double> initialInventory(TradePointDefinition definition) {
+        private static Map<String, Double> initialInputsInventory(TradePointDefinition definition) {
             if (definition == null) return Map.of();
             Map<String, Double> out = new LinkedHashMap<>();
             definition.consumedResources().forEach((type, resource) -> {
@@ -407,6 +422,13 @@ public class TradePointEconomySavedData extends SavedData {
                     out.put(type, (double) Math.min(resource.inventory().initial(), resource.inventory().max()));
                 }
             });
+            return Map.copyOf(out);
+        }
+
+        private static Map<String, Double> initialOutputInventory(TradePointDefinition definition) {
+            if (definition == null) return Map.of();
+            Map<String, Double> out = new LinkedHashMap<>();
+            definition.outputResources().keySet().forEach(type -> out.put(type, 0.0D));
             return Map.copyOf(out);
         }
     }

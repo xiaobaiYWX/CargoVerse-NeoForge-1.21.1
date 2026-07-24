@@ -11,7 +11,7 @@
     "expected_daily_trades": 10,
     "activity_step": 0.15,
     "restock_quantity_range": {
-      "min": 0.0,
+      "min": 1.0,
       "max": 1.5
     }
   },
@@ -22,28 +22,51 @@
     "daily_price_recovery_step": 0.05
   },
   "output_resources": {
-    "agriculture": {
+    "ore": {
       "sell_price_modifier": 1.15,
       "required_prosperity": 0,
-      "natural_cargo_output": 0,
-      "natural_item_output": 0,
+      "natural_cargo_units_increase": 100,
+      "stock_max": 500,
       "production": {
         "enabled": true,
         "inputs": {
-          "ore": 5,
+          "agriculture": 5,
           "wood": 2
         },
-        "output_cargo_count": 3,
-        "output_item_count": 10
+        "output_cargo_units": 5
       }
     },
-    "stone": {
+    "wood": {
       "sell_price_modifier": 1.15,
-      "required_prosperity": 1
+      "required_prosperity": 0,
+      "natural_cargo_units_increase": 10,
+      "stock_max": 500,
+      "production": {
+        "enabled": false
+      }
+    },
+    "agriculture": {
+      "sell_price_modifier": 1.15,
+      "required_prosperity": 0,
+      "natural_cargo_units_increase": 10,
+      "stock_max": 500,
+      "production": {
+        "enabled": false
+      }
     }
   },
   "consumed_resources": {
     "ore": {
+      "buy_price_modifier": 1.0,
+      "required_prosperity": 0,
+      "prosperity_experience_modifier": 0.5,
+      "inventory": {
+        "enabled": true,
+        "initial": 500,
+        "max": 500
+      }
+    },
+    "agriculture": {
       "buy_price_modifier": 1.0,
       "required_prosperity": 0,
       "prosperity_experience_modifier": 0.5,
@@ -56,7 +79,12 @@
     "wood": {
       "buy_price_modifier": 1.0,
       "required_prosperity": 0,
-      "prosperity_experience_modifier": 0.5
+      "prosperity_experience_modifier": 0.5,
+      "inventory": {
+        "enabled": true,
+        "initial": 0,
+        "max": 500
+      }
     }
   },
   "cargo_sale": {

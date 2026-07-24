@@ -1,0 +1,12 @@
+{
+	"nodes":[
+		{"id":"1634f2060fdbb82c","type":"text","text":"带有不同CargoType的货柜","x":-195,"y":-480,"width":250,"height":60},
+		{"id":"04b9ab77b9e4770f","type":"text","text":"增加对应CargoType的 \"cargo_units\" ","x":-220,"y":-240,"width":300,"height":60},
+		{"id":"f98580985c0f182f","type":"text","text":"消耗掉对应的\"贸易点库存\"进行一次生产","x":-140,"y":100,"width":250,"height":60},
+		{"id":"b99228dfe0dc12cd","type":"text","text":"贸易点货物库存","x":-195,"y":-20,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"a22328b9a56d2432","fromNode":"1634f2060fdbb82c","fromSide":"bottom","toNode":"04b9ab77b9e4770f","toSide":"top","label":"货柜等级"},
+		{"id":"f17aba729f491643","fromNode":"04b9ab77b9e4770f","fromSide":"bottom","toNode":"b99228dfe0dc12cd","toSide":"top","label":"消耗\"贸易点资源库存\""}
+	]
+}
