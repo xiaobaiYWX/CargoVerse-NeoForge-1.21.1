@@ -50,7 +50,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     private int stockedDefinitionSignature = 0;
     private int stockedUnlockSignature = 0;
     private long nextListRefreshGameTime = 0L;
-    private long nextRestockGameTime = 0L;
     private long observedDataRevision = Long.MIN_VALUE;
     private static final String SALE_SLOT_SEPARATOR = "|";
     private final List<String> visibleCargoDefinitionIds = new ArrayList<>();
@@ -303,7 +302,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         tag.putInt("StockedDefinitionSignature", this.stockedDefinitionSignature);
         tag.putInt("StockedUnlockSignature", this.stockedUnlockSignature);
         tag.putLong("NextListRefreshGameTime", this.nextListRefreshGameTime);
-        tag.putLong("NextRestockGameTime", this.nextRestockGameTime);
         ListTag saleRound = new ListTag();
         for (String id : this.visibleCargoDefinitionIds) {
             CompoundTag row = new CompoundTag();
@@ -329,7 +327,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         this.stockedDefinitionSignature = tag.getInt("StockedDefinitionSignature");
         this.stockedUnlockSignature = tag.getInt("StockedUnlockSignature");
         this.nextListRefreshGameTime = tag.getLong("NextListRefreshGameTime");
-        this.nextRestockGameTime = tag.getLong("NextRestockGameTime");
         this.visibleCargoDefinitionIds.clear();
         this.visibleCargoTypes.clear();
         for (Tag element : tag.getList("SaleRound", Tag.TAG_COMPOUND)) {
@@ -444,7 +441,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         if (dataReloaded) {
             this.observedDataRevision = dataRevision;
         }
-        long now = this.level == null ? 0L : this.level.getDayTime();
+        long now = this.level == null ? 0L : this.level.getGameTime();
+        long period = resolvedListRefreshTime();
+        if (this.nextListRefreshGameTime > saturatingAdvance(now, period, 1L)) {
+            this.nextListRefreshGameTime = saturatingAdvance(now, period, 1L);
+            setChanged();
+        }
         double prosperity = currentProsperity();
         int definitionSignature = definitionSignature(definition);
         int unlockSignature = unlockSignature(definition, prosperity);
@@ -456,7 +458,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
                 this.stockedUnlockSignature = unlockSignature;
                 setChanged();
             }
-            long settlementDays = elapsedSettlementDays(now, resolvedListRefreshTime());
+            long settlementDays = elapsedSettlementDays(now, period);
             if (unlockSignature != this.stockedUnlockSignature || settlementDays > 0L) {
                 settleSaleDay(definition, now, prosperity, definitionSignature, unlockSignature, settlementDays);
             }
@@ -531,7 +533,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         } else if (settlementDays > 0L) {
             this.nextListRefreshGameTime = saturatingAdvance(this.nextListRefreshGameTime, period, settlementDays);
         }
-        this.nextRestockGameTime = this.nextListRefreshGameTime;
         setChanged();
     }
 
@@ -707,7 +708,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         this.stockedDefinitionSignature = 0;
         this.stockedUnlockSignature = 0;
         this.nextListRefreshGameTime = 0L;
-        this.nextRestockGameTime = 0L;
         this.visibleCargoDefinitionIds.clear();
         this.visibleCargoTypes.clear();
         setChanged();

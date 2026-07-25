@@ -16,26 +16,26 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record RequestTradePointClockSyncPacket(BlockPos pos) implements CustomPacketPayload {
-    public static final Type<RequestTradePointClockSyncPacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "request_trade_point_clock_sync"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, RequestTradePointClockSyncPacket> STREAM_CODEC =
-        StreamCodec.of((buf, packet) -> encode(packet, buf), RequestTradePointClockSyncPacket::decode);
+public record RequestTradePointStateSyncPacket(BlockPos pos) implements CustomPacketPayload {
+    public static final Type<RequestTradePointStateSyncPacket> TYPE =
+        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "request_trade_point_state_sync"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, RequestTradePointStateSyncPacket> STREAM_CODEC =
+        StreamCodec.of((buf, packet) -> encode(packet, buf), RequestTradePointStateSyncPacket::decode);
 
     @Override
-    public Type<RequestTradePointClockSyncPacket> type() {
+    public Type<RequestTradePointStateSyncPacket> type() {
         return TYPE;
     }
 
-    public static void encode(RequestTradePointClockSyncPacket packet, FriendlyByteBuf buf) {
+    public static void encode(RequestTradePointStateSyncPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
     }
 
-    public static RequestTradePointClockSyncPacket decode(FriendlyByteBuf buf) {
-        return new RequestTradePointClockSyncPacket(buf.readBlockPos());
+    public static RequestTradePointStateSyncPacket decode(FriendlyByteBuf buf) {
+        return new RequestTradePointStateSyncPacket(buf.readBlockPos());
     }
 
-    public static void handle(RequestTradePointClockSyncPacket packet, IPayloadContext context) {
+    public static void handle(RequestTradePointStateSyncPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
@@ -50,7 +50,7 @@ public record RequestTradePointClockSyncPacket(BlockPos pos) implements CustomPa
                 return;
             }
             TradePointEconomyHelper.TradePointSnapshot snapshot = TradePointEconomyHelper.snapshot(level, terminal.effectiveTradePointId());
-            PacketDistributor.sendToPlayer(player, new TradePointClockSyncPacket(packet.pos(), snapshot));
+            PacketDistributor.sendToPlayer(player, new TradePointStateSyncPacket(packet.pos(), snapshot));
         });
     }
 }

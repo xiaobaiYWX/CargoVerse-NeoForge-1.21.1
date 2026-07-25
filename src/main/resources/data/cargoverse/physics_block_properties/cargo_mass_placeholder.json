@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:cargo_mass_placeholder",
+  "properties": {
+    "sable:mass": 0.0
+  }
+}

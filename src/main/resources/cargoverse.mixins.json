@@ -4,7 +4,8 @@
   "package": "cn.or15.vstrade.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "simulated.PlaceMergingGluePacketMixin"
+    "simulated.PlaceMergingGluePacketMixin",
+    "sable.PhysicsBlockPropertyHelperMixin"
   ],
   "injectors": {
     "defaultRequire": 1

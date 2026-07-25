@@ -7,7 +7,7 @@ import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDecalMarkerResolver;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
-import cn.or15.vstrade.physics.SableCargoMassOverride;
+import cn.or15.vstrade.physics.CargoMassPlaceholderHelper;
 import cn.or15.vstrade.trade.CargoType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -104,9 +104,8 @@ public final class CargoDefinitionSpawner {
             return SpawnResult.failure("No cargo blocks found after placement: " + templateId);
         }
 
-        double structuralMass = SableCargoMassOverride.measure(level, placedBlocks);
         double configuredMass = definition.variant(resolvedCargoType).mass();
-        double targetMass = configuredMass > 0.0D ? Math.max(configuredMass, structuralMass) : structuralMass;
+        CargoMassPlaceholderHelper.assign(level, placedBlocks, configuredMass);
 
         String resolvedName = normalize(customName);
         if (resolvedName.isBlank()) {
@@ -145,8 +144,7 @@ public final class CargoDefinitionSpawner {
                 level,
                 cargoBoxId,
                 entry,
-                placedBlocks,
-                targetMass
+                placedBlocks
             );
             if (physicsResult.assembled()) {
                 metadata.put(cargoBoxId, entry.withPhysicsState(physicsResult.provider(), physicsResult.physicsId(), physicsResult.runtimeId()));

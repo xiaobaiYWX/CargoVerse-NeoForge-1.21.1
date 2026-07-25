@@ -3,7 +3,10 @@ package cn.or15.vstrade.command;
 import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
+import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -71,7 +74,21 @@ public final class CaroverseCommands {
                             context.getSource(),
                             EntityArgument.getPlayers(context, "targets"),
                             false
-                        ))))));
+                        )))))
+            .then(Commands.literal("trade_point")
+                .then(Commands.literal("advance")
+                    .then(Commands.argument("tradePointId", StringArgumentType.word())
+                        .executes(context -> advanceTradePoint(
+                            context.getSource(),
+                            StringArgumentType.getString(context, "tradePointId"),
+                            1
+                        ))
+                        .then(Commands.argument("days", IntegerArgumentType.integer(1, 10_000))
+                            .executes(context -> advanceTradePoint(
+                                context.getSource(),
+                                StringArgumentType.getString(context, "tradePointId"),
+                                IntegerArgumentType.getInteger(context, "days")
+                            )))))));
     }
 
     private static int reset(CommandSourceStack source, Collection<ServerPlayer> targets) {
@@ -136,5 +153,18 @@ public final class CaroverseCommands {
             );
         }
         return targets.size();
+    }
+
+    private static int advanceTradePoint(CommandSourceStack source, String tradePointId, int days) {
+        int safeDays = Math.max(1, Math.min(10_000, days));
+        if (!TradePointEconomyHelper.advanceTradeDays(source.getLevel(), tradePointId, safeDays)) {
+            source.sendFailure(Component.translatable("command.cargoverse.trade_point.advance.not_found", tradePointId));
+            return 0;
+        }
+        source.sendSuccess(
+            () -> Component.translatable("command.cargoverse.trade_point.advance.success", tradePointId, safeDays),
+            true
+        );
+        return safeDays;
     }
 }

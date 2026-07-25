@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "cargoverse:block/cargo_mass_placeholder" }
+  }
+}

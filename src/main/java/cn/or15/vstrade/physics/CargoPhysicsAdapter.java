@@ -13,8 +13,7 @@ public interface CargoPhysicsAdapter {
     AssemblyResult assembleCargoBox(ServerLevel level,
                                     long cargoBoxId,
                                     CargoBoxSavedData.CargoBoxEntry entry,
-                                    List<BlockPos> blockPositions,
-                                    double targetMass);
+                                    List<BlockPos> blockPositions);
 
     boolean removeCargoBox(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry);
 

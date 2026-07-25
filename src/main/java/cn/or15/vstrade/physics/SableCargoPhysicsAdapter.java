@@ -29,8 +29,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     public AssemblyResult assembleCargoBox(ServerLevel level,
                                            long cargoBoxId,
                                            CargoBoxSavedData.CargoBoxEntry entry,
-                                           List<BlockPos> blockPositions,
-                                           double targetMass) {
+                                           List<BlockPos> blockPositions) {
         if (level == null || entry == null || blockPositions == null || blockPositions.isEmpty()) {
             return AssemblyResult.skipped("Cargo box has no blocks to assemble");
         }
@@ -54,7 +53,6 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             setSubLevelName(subLevel, entry.customName());
             UUID uniqueId = ensureUniqueId(subLevel);
             writeUserData(subLevel, cargoBoxId, entry);
-            SableCargoMassOverride.configure(subLevel, targetMass);
             int runtimeId = intValue(subLevel.getClass().getMethod("getRuntimeId").invoke(subLevel));
             return AssemblyResult.success(PROVIDER, uniqueId.toString(), runtimeId);
         } catch (Throwable throwable) {

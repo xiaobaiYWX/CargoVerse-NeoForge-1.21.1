@@ -5,7 +5,7 @@ import cn.or15.vstrade.client.ClientTerminalClock;
 import cn.or15.vstrade.client.gui.SegmentedTextureProgressBar;
 import cn.or15.vstrade.client.gui.SolidProgressBar;
 import cn.or15.vstrade.menu.TradePointTerminalMenu;
-import cn.or15.vstrade.network.RequestTradePointClockSyncPacket;
+import cn.or15.vstrade.network.RequestTradePointStateSyncPacket;
 import cn.or15.vstrade.network.UpdateTradePointTerminalConfigPacket;
 import cn.or15.vstrade.trade.CargoType;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
@@ -76,7 +76,7 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     private final ClientTerminalClock clock = new ClientTerminalClock();
     private TradePointEconomyHelper.TradePointSnapshot liveSnapshot;
     private long syncedTicksToNextDay;
-    private int clockSyncTicks;
+    private int stateSyncTicks;
 
     public TradePointTerminalScreen(TradePointTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -115,11 +115,11 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (this.clockSyncTicks > 0) {
-            this.clockSyncTicks--;
+        if (this.stateSyncTicks > 0) {
+            this.stateSyncTicks--;
         }
-        if (this.clockSyncTicks <= 0) {
-            requestClockSync();
+        if (this.stateSyncTicks <= 0) {
+            requestStateSync();
         }
     }
 
@@ -345,9 +345,9 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         }
     }
 
-    private void requestClockSync() {
-        this.clockSyncTicks = 60;
-        PacketDistributor.sendToServer(new RequestTradePointClockSyncPacket(this.menu.getBlockPos()));
+    private void requestStateSync() {
+        this.stateSyncTicks = 60;
+        PacketDistributor.sendToServer(new RequestTradePointStateSyncPacket(this.menu.getBlockPos()));
     }
 
     private void applyStateSync(TradePointEconomyHelper.TradePointSnapshot snapshot) {

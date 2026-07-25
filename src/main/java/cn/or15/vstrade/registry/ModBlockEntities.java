@@ -2,6 +2,7 @@ package cn.or15.vstrade.registry;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.blockentity.CargoDockingPortBlockEntity;
+import cn.or15.vstrade.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.vstrade.blockentity.ShipVelocityBlockEntity;
@@ -60,6 +61,15 @@ public final class ModBlockEntities {
                 CargoDockingPortBlockEntity::new,
                 ModBlocks.CARGO_DOCKING_PORT.get(),
                 ModBlocks.CARGO_DOCKING_CONNECTOR.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoMassPlaceholderBlockEntity>> CARGO_MASS_PLACEHOLDER =
+        BLOCK_ENTITY_TYPES.register(
+            "cargo_mass_placeholder",
+            () -> BlockEntityType.Builder.of(
+                CargoMassPlaceholderBlockEntity::new,
+                ModBlocks.CARGO_MASS_PLACEHOLDER.get()
             ).build(null)
         );
 

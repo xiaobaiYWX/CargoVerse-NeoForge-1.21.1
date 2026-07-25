@@ -15,27 +15,27 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.lang.reflect.Method;
 
-public record TradePointClockSyncPacket(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) implements CustomPacketPayload {
-    public static final Type<TradePointClockSyncPacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trade_point_clock_sync"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, TradePointClockSyncPacket> STREAM_CODEC =
-        StreamCodec.of((buf, packet) -> encode(packet, buf), TradePointClockSyncPacket::decode);
+public record TradePointStateSyncPacket(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) implements CustomPacketPayload {
+    public static final Type<TradePointStateSyncPacket> TYPE =
+        new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "trade_point_state_sync"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, TradePointStateSyncPacket> STREAM_CODEC =
+        StreamCodec.of((buf, packet) -> encode(packet, buf), TradePointStateSyncPacket::decode);
 
     @Override
-    public Type<TradePointClockSyncPacket> type() {
+    public Type<TradePointStateSyncPacket> type() {
         return TYPE;
     }
 
-    public static void encode(TradePointClockSyncPacket packet, FriendlyByteBuf buf) {
+    public static void encode(TradePointStateSyncPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
         TradePointTerminalMenu.writeSnapshotData(buf, packet.snapshot());
     }
 
-    public static TradePointClockSyncPacket decode(FriendlyByteBuf buf) {
-        return new TradePointClockSyncPacket(buf.readBlockPos(), TradePointTerminalMenu.readSnapshot(buf));
+    public static TradePointStateSyncPacket decode(FriendlyByteBuf buf) {
+        return new TradePointStateSyncPacket(buf.readBlockPos(), TradePointTerminalMenu.readSnapshot(buf));
     }
 
-    public static void handle(TradePointClockSyncPacket packet, IPayloadContext context) {
+    public static void handle(TradePointStateSyncPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (FMLEnvironment.dist == Dist.CLIENT) {
                 handleClient(packet);
@@ -43,7 +43,7 @@ public record TradePointClockSyncPacket(BlockPos pos, TradePointEconomyHelper.Tr
         });
     }
 
-    private static void handleClient(TradePointClockSyncPacket packet) {
+    private static void handleClient(TradePointStateSyncPacket packet) {
         try {
             Class<?> screenClass = Class.forName("cn.or15.vstrade.client.screen.TradePointTerminalScreen");
             Method handle = screenClass.getMethod(

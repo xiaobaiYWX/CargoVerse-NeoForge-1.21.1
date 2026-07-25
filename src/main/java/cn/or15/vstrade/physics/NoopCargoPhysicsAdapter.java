@@ -16,8 +16,7 @@ final class NoopCargoPhysicsAdapter implements CargoPhysicsAdapter {
     public AssemblyResult assembleCargoBox(ServerLevel level,
                                            long cargoBoxId,
                                            CargoBoxSavedData.CargoBoxEntry entry,
-                                           List<BlockPos> blockPositions,
-                                           double targetMass) {
+                                           List<BlockPos> blockPositions) {
         return AssemblyResult.skipped("No cargo physics adapter is available");
     }
 

@@ -112,13 +112,43 @@ public final class TradePointEconomyHelper {
         return tradePointDefinition(level, tradePointId);
     }
 
+    public static boolean advanceTradeDays(ServerLevel level, String tradePointId, int days) {
+        int safeDays = Math.max(1, Math.min(10_000, days));
+        if (!isTradePointActive(level, tradePointId)) {
+            return false;
+        }
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null) {
+            return false;
+        }
+        String effectiveId = effectiveTradePointId(tradePointId);
+        TradePointDefinition definition = tradePointDefinition(level, effectiveId);
+        long gameTime = level.getGameTime();
+        TradePointEconomySavedData.TradePointState current = recover(
+            data.getOrCreate(effectiveId, gameTime, definition),
+            gameTime,
+            definition
+        );
+        long advancedDay = current.lastProcessedDay() > Long.MAX_VALUE - safeDays
+            ? Long.MAX_VALUE
+            : current.lastProcessedDay() + safeDays;
+        long period = Math.max(1L, definition.ticksPerDay());
+        long syntheticGameTime = advancedDay > Long.MAX_VALUE / period
+            ? Long.MAX_VALUE
+            : advancedDay * period;
+        TradePointEconomySavedData.TradePointState advanced = recover(current, syntheticGameTime, definition);
+        long currentDay = TradePointEconomySavedData.dayIndex(gameTime, period);
+        data.put(copyStateWithLastProcessedDay(advanced, currentDay));
+        return true;
+    }
+
     public static TradePointSnapshot snapshot(ServerLevel level, String tradePointId) {
         TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
         int nextRequirement = definition.prosperityRequirementForNextLevel(state.prosperityLevel());
         int recentTradeCount = Arrays.stream(state.recentDailyTradeCounts()).sum();
         long ticksPerDay = Math.max(1L, definition.ticksPerDay());
-        long dayProgress = Math.floorMod(level.getDayTime(), ticksPerDay);
+        long dayProgress = Math.floorMod(level.getGameTime(), ticksPerDay);
         long ticksToNextDay = dayProgress == 0L ? ticksPerDay : ticksPerDay - dayProgress;
 
         List<SupplyEntry> inputInventories = new ArrayList<>();
@@ -237,10 +267,9 @@ public final class TradePointEconomyHelper {
         }
         TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         long gameTime = level.getGameTime();
-        long dayTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
-            data.getOrCreate(effectiveTradePointId(tradePointId), dayTime, definition),
-            dayTime,
+            data.getOrCreate(effectiveTradePointId(tradePointId), gameTime, definition),
+            gameTime,
             definition
         );
         String safeCargoType = CargoType.normalize(cargoType);
@@ -290,10 +319,9 @@ public final class TradePointEconomyHelper {
         }
         TradePointDefinition definition = tradePointDefinition(level, tradePointId);
         long gameTime = level.getGameTime();
-        long dayTime = level.getDayTime();
         TradePointEconomySavedData.TradePointState state = recover(
-            data.getOrCreate(effectiveTradePointId(tradePointId), dayTime, definition),
-            dayTime,
+            data.getOrCreate(effectiveTradePointId(tradePointId), gameTime, definition),
+            gameTime,
             definition
         );
         String safeCargoDefinitionId = safe(cargoDefinitionId);
@@ -373,10 +401,10 @@ public final class TradePointEconomyHelper {
             return TradePointEconomySavedData.TradePointState.initial(effectiveTradePointId(tradePointId), 0L, tradePointDefinition(level, tradePointId));
         }
         TradePointDefinition definition = tradePointDefinition(level, tradePointId);
-        long dayTime = level.getDayTime();
+        long gameTime = level.getGameTime();
         TradePointEconomySavedData.TradePointState state = recover(
-            data.getOrCreate(effectiveTradePointId(tradePointId), dayTime, definition),
-            dayTime,
+            data.getOrCreate(effectiveTradePointId(tradePointId), gameTime, definition),
+            gameTime,
             definition
         );
         data.put(state);
@@ -387,7 +415,10 @@ public final class TradePointEconomyHelper {
                                                                       long gameTime,
                                                                       TradePointDefinition definition) {
         long currentDay = TradePointEconomySavedData.dayIndex(gameTime, definition.ticksPerDay());
-        long elapsedDays = Math.max(0L, currentDay - state.lastProcessedDay());
+        if (currentDay < state.lastProcessedDay()) {
+            return copyStateWithLastProcessedDay(state, currentDay);
+        }
+        long elapsedDays = currentDay - state.lastProcessedDay();
         if (elapsedDays <= 0L) {
             return state;
         }
@@ -611,6 +642,19 @@ public final class TradePointEconomyHelper {
             state.inactiveDays(), state.pendingTradeValue(), state.pendingTradeCount(), state.pendingCargoBought(),
             state.pendingCargoSold(), state.lastProcessedDay(), state.recentDailyTradeCounts(), inputs, outputs,
             state.cargoTypeStats(), state.cargoDefinitionStats()
+        );
+    }
+
+    private static TradePointEconomySavedData.TradePointState copyStateWithLastProcessedDay(
+        TradePointEconomySavedData.TradePointState state,
+        long lastProcessedDay
+    ) {
+        return new TradePointEconomySavedData.TradePointState(
+            state.tradePointId(), state.prosperityLevel(), state.prosperityExperience(), state.activity(),
+            state.totalTradeValue(), state.totalCargoBought(), state.totalCargoSold(), state.lastTradeGameTime(),
+            state.inactiveDays(), state.pendingTradeValue(), state.pendingTradeCount(), state.pendingCargoBought(),
+            state.pendingCargoSold(), Math.max(0L, lastProcessedDay), state.recentDailyTradeCounts(),
+            state.inputsCargoUnits(), state.outputCargoUnits(), state.cargoTypeStats(), state.cargoDefinitionStats()
         );
     }
 

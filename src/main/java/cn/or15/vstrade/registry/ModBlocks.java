@@ -5,6 +5,7 @@ import cn.or15.vstrade.block.CargoDockingConnectorBlock;
 import cn.or15.vstrade.block.CargoDockingPortBlock;
 import cn.or15.vstrade.block.CargoSpawnerBlock;
 import cn.or15.vstrade.block.CargoTemplateBlock;
+import cn.or15.vstrade.block.CargoMassPlaceholderBlock;
 import cn.or15.vstrade.block.ShipIdentifierBlock;
 import cn.or15.vstrade.block.ShipVelocityBlock;
 import cn.or15.vstrade.block.ShopTerminalBlock;
@@ -78,6 +79,9 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_LIGHT_BLUE =
         registerCargoBlock("cargo_block_light_blue", MapColor.COLOR_LIGHT_BLUE);
+
+    public static final DeferredHolder<Block, Block> CARGO_MASS_PLACEHOLDER =
+        BLOCKS.register("cargo_mass_placeholder", CargoMassPlaceholderBlock::new);
 
     public static final DeferredHolder<Block, Block> BALLAST_BLOCK_MARKER =
         registerTemplate("ballast_block_marker", MapColor.COLOR_YELLOW);
