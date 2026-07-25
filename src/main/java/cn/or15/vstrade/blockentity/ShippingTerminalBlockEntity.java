@@ -75,7 +75,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             CargoStructurePreviewSnapshot preview = definition == null
                 ? CargoStructurePreviewSnapshot.EMPTY
                 : previews.computeIfAbsent(definition.id().toString(), ignored -> CargoStructurePreviewSnapshot.read(level, definition));
-            CargoDisplayInfo info = CargoDisplayInfo.fromInstance(runtimeEntry.shipId(), boxEntry, runtimeEntry, definition, preview);
+            CargoDisplayInfo info = CargoDisplayInfo.fromInstance(level, runtimeEntry.shipId(), boxEntry, runtimeEntry);
             if (!runtimeEntry.isInvalid()) {
                 long spawnTime = Math.max(0L, runtimeEntry.spawnGameTime());
                 activeSinceTick = activeSinceTick <= 0L ? spawnTime : Math.min(activeSinceTick, spawnTime);
@@ -94,7 +94,9 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
                 info.purchaseCurrencyId(),
                 info.purchasePrice(),
                 info.licenseExperience(),
-                info.spawnGameTime()
+                info.spawnGameTime(),
+                info.mass(),
+                runtimeEntry.snapshot()
             ));
         }
 

@@ -1,8 +1,6 @@
 package cn.or15.vstrade.item;
 
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
-import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoOwnerNameResolver;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
@@ -44,7 +42,6 @@ public class CargoInfoItem extends Item {
 
     public static List<String> buildInfoLines(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
         List<String> lines = new ArrayList<>();
-        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(entry.presetId());
         CargoRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
         CargoDisplayInfo info = CargoDisplayInfo.fromInstance(level, cargoBoxId, entry, runtimeEntry);
         List<String> affixKeys = info.affixNameKeys().isEmpty()
@@ -62,7 +59,7 @@ public class CargoInfoItem extends Item {
         if (info.hasIntegrity()) {
             lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
         }
-        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, definition, entry, runtimeEntry)));
+        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, null, entry, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", info.statusArg()));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixKeys));
         lines.add("");

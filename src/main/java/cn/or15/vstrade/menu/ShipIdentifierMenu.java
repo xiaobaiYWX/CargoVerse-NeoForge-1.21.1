@@ -1,5 +1,6 @@
 package cn.or15.vstrade.menu;
 
+import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -182,6 +183,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
             buf.writeUtf(entry.cargoType() == null ? "" : entry.cargoType(), 64);
             buf.writeUtf(entry.cargoLevel() == null ? "" : entry.cargoLevel(), 16);
             buf.writeUtf(entry.title() == null ? "" : entry.title(), 256);
+            buf.writeDouble(Math.max(0.0D, entry.mass()));
+            buf.writeNbt(entry.snapshot().toTag());
             CargoPricePreview.write(buf, entry.pricePreview());
         }
     }
@@ -196,6 +199,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                 buf.readUtf(64),
                 buf.readUtf(16),
                 buf.readUtf(256),
+                Math.max(0.0D, buf.readDouble()),
+                CargoInstanceSnapshot.fromTag(buf.readNbt()),
                 CargoPricePreview.read(buf)
             ));
         }
@@ -237,7 +242,10 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return List.copyOf(out);
     }
 
-    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoType, String cargoLevel, String title, CargoPricePreview pricePreview) {
+    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoType, String cargoLevel, String title, double mass, CargoInstanceSnapshot snapshot, CargoPricePreview pricePreview) {
+        public BuybackPreviewEntry {
+            snapshot = snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot;
+        }
     }
 }
 

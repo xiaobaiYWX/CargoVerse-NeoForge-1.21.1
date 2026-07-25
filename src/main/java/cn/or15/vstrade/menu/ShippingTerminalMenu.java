@@ -1,5 +1,6 @@
 package cn.or15.vstrade.menu;
 
+import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.registry.ModMenus;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
@@ -125,6 +126,8 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
             buf.writeVarInt(Math.max(0, entry.purchasePrice()));
             buf.writeVarInt(Math.max(0, entry.licenseExperience()));
             buf.writeLong(entry.spawnGameTime());
+            buf.writeDouble(Math.max(0.0D, entry.mass()));
+            buf.writeNbt(entry.snapshot().toTag());
         }
     }
 
@@ -145,7 +148,9 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
                 buf.readUtf(128),
                 buf.readVarInt(),
                 buf.readVarInt(),
-                buf.readLong()
+                buf.readLong(),
+                Math.max(0.0D, buf.readDouble()),
+                CargoInstanceSnapshot.fromTag(buf.readNbt())
             ));
         }
         return out;
@@ -245,7 +250,12 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         String purchaseCurrencyId,
         int purchasePrice,
         int licenseExperience,
-        long spawnGameTime
+        long spawnGameTime,
+        double mass,
+        CargoInstanceSnapshot snapshot
     ) {
+        public CargoEntry {
+            snapshot = snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot;
+        }
     }
 }

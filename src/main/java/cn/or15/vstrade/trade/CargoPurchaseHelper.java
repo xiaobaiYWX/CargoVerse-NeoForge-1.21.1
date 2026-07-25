@@ -6,6 +6,7 @@ import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.compat.FtbQuestCompat;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import net.minecraft.core.NonNullList;
@@ -117,6 +118,7 @@ public final class CargoPurchaseHelper {
             new CompoundTag(),
             initialIntegrity,
             initialIntegrity,
+            CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), paymentItemId, price),
             spawner.getBlockPos().getX(),
             spawner.getBlockPos().getY(),
             spawner.getBlockPos().getZ()

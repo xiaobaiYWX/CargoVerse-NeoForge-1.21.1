@@ -75,6 +75,7 @@ public class CargoRuntimeSavedData extends SavedData {
                     CompoundTag affixState,
                     double integrity,
                     double maxIntegrity,
+                    CargoInstanceSnapshot snapshot,
                     int spawnerX,
                     int spawnerY,
                     int spawnerZ) {
@@ -95,6 +96,7 @@ public class CargoRuntimeSavedData extends SavedData {
             affixState == null ? new CompoundTag() : affixState.copy(),
             Math.max(0.0D, integrity),
             Math.max(0.0D, maxIntegrity),
+            snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot,
             spawnerX,
             spawnerY,
             spawnerZ
@@ -287,7 +289,7 @@ public class CargoRuntimeSavedData extends SavedData {
             || (previousScheduled && currentScheduled && (
                 previous.shipId() != current.shipId()
                     || !Objects.equals(previous.cargoDefinitionId(), current.cargoDefinitionId())
-                    || !Objects.equals(previous.affixIdsRaw(), current.affixIdsRaw())
+                    || !Objects.equals(previous.snapshot().affixIdsRaw(), current.snapshot().affixIdsRaw())
             ));
 
         if (previousScheduled && (identityChanged || !currentScheduled)) {
@@ -305,7 +307,7 @@ public class CargoRuntimeSavedData extends SavedData {
         return entry != null
             && entry.shipId() > 0L
             && entry.isActive()
-            && !entry.affixIdsRaw().isBlank();
+            && !entry.snapshot().affixIdsRaw().isBlank();
     }
 
     private static boolean isBurning(Entry entry) {
@@ -340,6 +342,7 @@ public class CargoRuntimeSavedData extends SavedData {
         CompoundTag affixState,
         double integrity,
         double maxIntegrity,
+        CargoInstanceSnapshot snapshot,
         int spawnerX,
         int spawnerY,
         int spawnerZ
@@ -353,21 +356,21 @@ public class CargoRuntimeSavedData extends SavedData {
         }
 
         public Entry withStatus(String status, String invalidReason) {
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withStatusSinceEpochMillis(long epochMillis) {
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, Math.max(0L, epochMillis), affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, Math.max(0L, epochMillis), affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withAffixState(CompoundTag affixState) {
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withIntegrity(double integrity, double maxIntegrity) {
             double safeMax = Math.max(0.0D, maxIntegrity);
             double safeIntegrity = Math.max(0.0D, Math.min(safeMax, integrity));
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public double integrityRatio() {
@@ -392,6 +395,7 @@ public class CargoRuntimeSavedData extends SavedData {
             tag.put("AffixState", affixState == null ? new CompoundTag() : affixState.copy());
             tag.putDouble("Integrity", integrity);
             tag.putDouble("MaxIntegrity", maxIntegrity);
+            tag.put("Snapshot", (snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot).toTag());
             tag.putInt("SpawnerX", spawnerX);
             tag.putInt("SpawnerY", spawnerY);
             tag.putInt("SpawnerZ", spawnerZ);
@@ -418,6 +422,7 @@ public class CargoRuntimeSavedData extends SavedData {
                 SavedDataLimits.compound(tag, "AffixState"),
                 integrity,
                 maxIntegrity,
+                CargoInstanceSnapshot.fromTag(SavedDataLimits.compound(tag, "Snapshot")),
                 tag.getInt("SpawnerX"),
                 tag.getInt("SpawnerY"),
                 tag.getInt("SpawnerZ")

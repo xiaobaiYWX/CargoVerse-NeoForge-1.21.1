@@ -1,8 +1,6 @@
 package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.blockentity.TradePointTerminalBlockEntity;
-import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -254,7 +252,15 @@ public final class TradePointEconomyHelper {
     }
 
     public static void recordSale(ServerLevel level, String tradePointId, String cargoDefinitionId, String cargoType, int tradeValue) {
-        recordTrade(level, tradePointId, cargoDefinitionId, cargoType, Math.max(0, tradeValue), false);
+        recordSale(level, tradePointId, cargoDefinitionId, cargoType, tradeValue, 0, 0);
+    }
+
+    public static void recordSale(ServerLevel level, String tradePointId, String cargoDefinitionId, String cargoType, int tradeValue, int tradePointExperience) {
+        recordSale(level, tradePointId, cargoDefinitionId, cargoType, tradeValue, tradePointExperience, 0);
+    }
+
+    public static void recordSale(ServerLevel level, String tradePointId, String cargoDefinitionId, String cargoType, int tradeValue, int tradePointExperience, int cargoUnits) {
+        recordTrade(level, tradePointId, cargoDefinitionId, cargoType, Math.max(0, tradeValue), false, Math.max(0, tradePointExperience), Math.max(0, cargoUnits));
     }
 
     public static void recordShopSale(ServerLevel level, String tradePointId, String cargoType, int tradeValue, int units) {
@@ -310,6 +316,10 @@ public final class TradePointEconomyHelper {
     }
 
     private static void recordTrade(ServerLevel level, String tradePointId, String cargoDefinitionId, String cargoTypeOverride, int tradeValue, boolean tradePointSoldCargo) {
+        recordTrade(level, tradePointId, cargoDefinitionId, cargoTypeOverride, tradeValue, tradePointSoldCargo, 0, 0);
+    }
+
+    private static void recordTrade(ServerLevel level, String tradePointId, String cargoDefinitionId, String cargoTypeOverride, int tradeValue, boolean tradePointSoldCargo, int tradePointExperience, int cargoUnits) {
         if (!isTradePointActive(level, tradePointId)) {
             return;
         }
@@ -327,8 +337,7 @@ public final class TradePointEconomyHelper {
         String safeCargoDefinitionId = safe(cargoDefinitionId);
         String cargoType = CargoType.normalize(cargoTypeOverride);
         TradePointDefinition.CargoTypeSensitivity sensitivity = definition.sensitivityFor(cargoType);
-        CargoDefinition cargoDefinition = CargoDefinitionReloadListener.INSTANCE.get(safeCargoDefinitionId);
-        double prosperityExperience = tradePointSoldCargo || cargoDefinition == null ? 0.0D : cargoDefinition.variant(cargoType).tradePointExperience() * sensitivity.prosperityExperienceModifier();
+        double prosperityExperience = tradePointSoldCargo ? 0.0D : tradePointExperience * sensitivity.prosperityExperienceModifier();
         ProsperityProgress prosperityProgress = addProsperityExperience(definition, state.prosperityLevel(), state.prosperityExperience(), prosperityExperience);
 
         Map<String, TradePointEconomySavedData.CargoTypeStats> cargoTypes = new LinkedHashMap<>(state.cargoTypeStats());
@@ -362,7 +371,6 @@ public final class TradePointEconomyHelper {
         TradePointDefinition.CargoTypeSensitivity consumedResource = definition.consumedResources().get(cargoType);
         if (!tradePointSoldCargo && consumedResource != null && consumedResource.inventory().enabled()) {
             double currentSupply = inputsCargoUnits.getOrDefault(cargoType, 0.0D);
-            int cargoUnits = cargoDefinition == null ? 0 : cargoDefinition.cargoUnits();
             inputsCargoUnits.put(cargoType, Math.min(consumedResource.inventory().max(), currentSupply + cargoUnits));
         }
 

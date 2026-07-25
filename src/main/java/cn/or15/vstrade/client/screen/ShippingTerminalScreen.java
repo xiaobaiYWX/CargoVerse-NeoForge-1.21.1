@@ -488,18 +488,12 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         return CargoDisplayInfo.fromSnapshot(
             entry.cargoBoxId(),
             entry.cargoDefinitionId(),
-            entry.title(),
-            entry.cargoType(),
-            entry.cargoLevel(),
+            entry.snapshot(),
             entry.status(),
             entry.integrity(),
             entry.maxIntegrity(),
             entry.integrityRatio(),
-            entry.purchaseCurrencyId(),
-            entry.purchasePrice(),
-            entry.licenseExperience(),
-            entry.spawnGameTime(),
-            this.menu.getStructurePreview(entry.cargoDefinitionId())
+            entry.spawnGameTime()
         );
     }
 

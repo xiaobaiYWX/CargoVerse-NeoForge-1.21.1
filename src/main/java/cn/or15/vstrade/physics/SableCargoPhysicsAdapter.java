@@ -4,6 +4,7 @@ import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;

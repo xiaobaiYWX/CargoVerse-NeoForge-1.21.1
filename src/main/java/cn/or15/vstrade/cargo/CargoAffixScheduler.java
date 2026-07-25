@@ -34,10 +34,8 @@ public final class CargoAffixScheduler {
         CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
         CargoBoxSavedData metadataData = CargoBoxSavedData.get(level);
         LevelSchedule schedule = LEVEL_SCHEDULES.computeIfAbsent(level, ignored -> new LevelSchedule());
-        long definitionRevision = CargoDefinitionReloadListener.INSTANCE.revision();
-        if (schedule.runtimeVersion != runtimeData.affixScheduleVersion()
-            || schedule.definitionRevision != definitionRevision) {
-            schedule.rebuild(runtimeData, metadataData, definitionRevision);
+        if (schedule.runtimeVersion != runtimeData.affixScheduleVersion()) {
+            schedule.rebuild(runtimeData, metadataData);
         }
 
         long gameTime = level.getGameTime();
@@ -62,24 +60,20 @@ public final class CargoAffixScheduler {
 
     private static final class LevelSchedule {
         private long runtimeVersion = Long.MIN_VALUE;
-        private long definitionRevision = Long.MIN_VALUE;
         private final PriorityQueue<DurationTask> durationTasks = new PriorityQueue<>(Comparator.comparingLong(DurationTask::deadline));
         private final List<List<ScheduledCargo>> environmentBuckets = buckets(ENVIRONMENT_INTERVAL_TICKS);
         private final List<List<ScheduledCargo>> physicsBuckets = buckets(PHYSICS_INTERVAL_TICKS);
 
-        private void rebuild(CargoRuntimeSavedData runtimeData, CargoBoxSavedData metadataData, long nextDefinitionRevision) {
+        private void rebuild(CargoRuntimeSavedData runtimeData, CargoBoxSavedData metadataData) {
             durationTasks.clear();
             clearBuckets(environmentBuckets);
             clearBuckets(physicsBuckets);
 
             for (CargoRuntimeSavedData.Entry entry : runtimeData.scheduledAffixEntries()) {
-                CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData.get(entry.shipId());
-                String cargoType = cargoBox == null ? "none" : cargoBox.cargoType();
                 List<CompiledAffix> environment = new ArrayList<>();
                 List<CompiledAffix> physics = new ArrayList<>();
-                for (String affixId : CargoAffixHelper.parseAffixIds(entry.affixIdsRaw())) {
-                    CargoAffixDefinition definition = CargoDefinitionReloadListener.INSTANCE
-                        .getInlineAffix(entry.cargoDefinitionId(), cargoType, affixId);
+                for (String affixId : CargoAffixHelper.parseAffixIds(entry.snapshot().affixIdsRaw())) {
+                    CargoAffixDefinition definition = entry.snapshot().affixDefinition(affixId);
                     if (definition == null) {
                         continue;
                     }
@@ -99,7 +93,6 @@ public final class CargoAffixScheduler {
             }
 
             runtimeVersion = runtimeData.affixScheduleVersion();
-            definitionRevision = nextDefinitionRevision;
         }
 
         private void processDurations(ServerLevel level,
@@ -194,7 +187,7 @@ public final class CargoAffixScheduler {
     }
 
     private static boolean isRunnable(CargoRuntimeSavedData.Entry entry) {
-        return entry != null && entry.isActive() && !entry.affixIdsRaw().isBlank();
+        return entry != null && entry.isActive() && !entry.snapshot().affixIdsRaw().isBlank();
     }
 
     private static long deadline(CargoRuntimeSavedData.Entry entry, CargoAffixDefinition definition) {

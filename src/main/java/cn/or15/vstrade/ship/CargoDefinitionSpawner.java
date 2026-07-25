@@ -105,7 +105,8 @@ public final class CargoDefinitionSpawner {
         }
 
         double configuredMass = definition.variant(resolvedCargoType).mass();
-        CargoMassPlaceholderHelper.assign(level, placedBlocks, configuredMass);
+        CargoMassPlaceholderHelper.MassAssignment massAssignment =
+            CargoMassPlaceholderHelper.assign(level, placedBlocks, configuredMass);
 
         String resolvedName = normalize(customName);
         if (resolvedName.isBlank()) {
@@ -159,7 +160,8 @@ public final class CargoDefinitionSpawner {
             blockCount,
             resolvedName,
             CargoType.normalize(resolvedCargoType),
-            definition.cargoLevel()
+            definition.cargoLevel(),
+            massAssignment.effectiveMass()
         );
     }
 
@@ -219,10 +221,11 @@ public final class CargoDefinitionSpawner {
         int blockCount,
         String customName,
         String cargoType,
-        String cargoLevel
+        String cargoLevel,
+        double mass
     ) {
         public static SpawnResult failure(String message) {
-            return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "");
+            return new SpawnResult(false, message, "", "", BlockPos.ZERO, -1L, 0, "", "", "", 0.0D);
         }
 
         public static SpawnResult success(String cargoDefinitionId,
@@ -232,7 +235,8 @@ public final class CargoDefinitionSpawner {
                                           int blockCount,
                                           String customName,
                                           String cargoType,
-                                          String cargoLevel) {
+                                          String cargoLevel,
+                                          double mass) {
             return new SpawnResult(
                 true,
                 "ok",
@@ -243,7 +247,8 @@ public final class CargoDefinitionSpawner {
                 blockCount,
                 customName,
                 cargoType,
-                cargoLevel
+                cargoLevel,
+                Math.max(0.0D, mass)
             );
         }
 

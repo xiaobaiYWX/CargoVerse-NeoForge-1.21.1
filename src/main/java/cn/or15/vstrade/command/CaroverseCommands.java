@@ -5,6 +5,7 @@ import cn.or15.vstrade.cargo.CargoAffixHelper;
 import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
@@ -268,6 +269,7 @@ public final class CaroverseCommands {
             new CompoundTag(),
             initialIntegrity,
             initialIntegrity,
+            CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), "", 0),
             pos.getX(),
             pos.getY(),
             pos.getZ()
