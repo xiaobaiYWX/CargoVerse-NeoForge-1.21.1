@@ -1,10 +1,14 @@
 package cn.or15.vstrade.cargo;
 
+import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -20,21 +24,25 @@ public final class CargoProtectionHandler {
 
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (isCargoBlock(event.getLevel(), event.getPos())) {
+        if (isCargoBlock(event.getLevel(), event.getPos())
+            && !canBypassProtection(event.getPlayer())) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
-        if (isCargoBlock(event.getLevel(), event.getPos())) {
+        if (isCargoBlock(event.getLevel(), event.getPos())
+            && !canBypassProtection(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getLevel().isClientSide || !isCargoBlock(event.getLevel(), event.getPos())) {
+        if (event.getLevel().isClientSide
+            || canBypassProtection(event.getEntity())
+            || !isCargoBlock(event.getLevel(), event.getPos())) {
             return;
         }
         event.setUseBlock(TriState.FALSE);
@@ -45,7 +53,9 @@ public final class CargoProtectionHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getLevel().isClientSide || !isCargoBlock(event.getLevel(), event.getPos())) {
+        if (event.getLevel().isClientSide
+            || canBypassProtection(event.getEntity())
+            || !isCargoBlock(event.getLevel(), event.getPos())) {
             return;
         }
         event.setUseBlock(TriState.FALSE);
@@ -55,7 +65,7 @@ public final class CargoProtectionHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getLevel().isClientSide) {
+        if (event.getLevel().isClientSide || canBypassProtection(event.getEntity())) {
             return;
         }
         HitResult hit = event.getEntity().pick(event.getEntity().blockInteractionRange(), 1.0F, false);
@@ -65,6 +75,16 @@ public final class CargoProtectionHandler {
         }
         event.setCancellationResult(InteractionResult.FAIL);
         event.setCanceled(true);
+    }
+
+    public static boolean canBypassProtection(Entity entity) {
+        return entity instanceof ServerPlayer player
+            && CaroverseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
+    }
+
+    public static boolean canBypassProtection(Player player) {
+        return player instanceof ServerPlayer serverPlayer
+            && CaroverseAdminModeSavedData.get(serverPlayer.serverLevel()).isEnabled(serverPlayer.getUUID());
     }
 
     public static boolean isCargoBlock(ServerLevel level, BlockPos pos) {

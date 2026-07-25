@@ -30,6 +30,9 @@ public abstract class PlaceMergingGluePacketMixin {
         if (!(context.level() instanceof ServerLevel level)) {
             return;
         }
+        if (CargoProtectionHandler.canBypassProtection(context.player())) {
+            return;
+        }
 
         // Simulated draws the glue preview on the client; the authoritative merge happens here on the server.
         BlockPos parent = parentPos();

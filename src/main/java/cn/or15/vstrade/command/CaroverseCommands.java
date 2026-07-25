@@ -1,21 +1,38 @@
 package cn.or15.vstrade.command;
 
 import cn.or15.vstrade.admin.CaroverseAdminModeSavedData;
+import cn.or15.vstrade.cargo.CargoAffixHelper;
+import cn.or15.vstrade.cargo.CargoDefinition;
+import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
+import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
+import cn.or15.vstrade.ship.CargoDefinitionSpawner;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import cn.or15.vstrade.trade.PlayerShippingStatsSavedData;
+import cn.or15.vstrade.trade.CargoType;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public final class CaroverseCommands {
     private CaroverseCommands() {
@@ -88,6 +105,21 @@ public final class CaroverseCommands {
                                 context.getSource(),
                                 StringArgumentType.getString(context, "tradePointId"),
                                 IntegerArgumentType.getInteger(context, "days")
+                            ))))))
+            .then(Commands.literal("summon")
+                .then(Commands.argument("cargoDefinitionId", ResourceLocationArgument.id())
+                    .suggests((context, builder) -> suggestCargoDefinitions(builder))
+                    .then(Commands.argument("cargoType", StringArgumentType.word())
+                        .suggests((context, builder) -> suggestCargoTypes(
+                            ResourceLocationArgument.getId(context, "cargoDefinitionId"),
+                            builder
+                        ))
+                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                            .executes(context -> summonCargo(
+                                context.getSource(),
+                                ResourceLocationArgument.getId(context, "cargoDefinitionId"),
+                                StringArgumentType.getString(context, "cargoType"),
+                                BlockPosArgument.getLoadedBlockPos(context, "pos")
                             )))))));
     }
 
@@ -166,5 +198,117 @@ public final class CaroverseCommands {
             true
         );
         return safeDays;
+    }
+
+    private static int summonCargo(CommandSourceStack source,
+                                   ResourceLocation cargoDefinitionId,
+                                   String cargoTypeRaw,
+                                   BlockPos pos) {
+        ServerLevel level = source.getLevel();
+        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+        if (definition == null) {
+            source.sendFailure(Component.translatable(
+                "command.cargoverse.summon.definition_not_found",
+                cargoDefinitionId.toString()
+            ));
+            return 0;
+        }
+
+        String cargoType = CargoType.normalize(cargoTypeRaw);
+        if (!definition.cargoTypes().containsKey(cargoType)) {
+            source.sendFailure(Component.translatable(
+                "command.cargoverse.summon.invalid_cargo_type",
+                cargoType,
+                cargoDefinitionId.toString()
+            ));
+            return 0;
+        }
+
+        CargoDefinition.CargoTypeVariant variant = definition.cargoTypes().get(cargoType);
+        String affixes = CargoAffixHelper.serializeAffixIds(variant.affixes());
+        UUID ownerId = source.getEntity() instanceof ServerPlayer player
+            ? player.getUUID()
+            : new UUID(0L, 0L);
+        String runtimeId = UUID.randomUUID().toString();
+
+        CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
+            level,
+            cargoDefinitionId.toString(),
+            pos,
+            "",
+            cargoType,
+            runtimeId,
+            ownerId.toString(),
+            affixes,
+            BlockPos.ZERO
+        );
+        if (!result.success()) {
+            source.sendFailure(Component.translatable(
+                "command.cargoverse.summon.failed",
+                result.message()
+            ));
+            return 0;
+        }
+
+        boolean hasIntegrity = !variant.affixes().isEmpty();
+        double initialIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
+        CargoRuntimeSavedData.get(level).put(
+            ownerId,
+            runtimeKey(runtimeId),
+            runtimeId,
+            cargoDefinitionId.toString(),
+            definition.cargoLevel(),
+            cargoDefinitionId.toString(),
+            affixes,
+            result.shipId(),
+            result.customName(),
+            "active",
+            "",
+            level.getGameTime(),
+            new CompoundTag(),
+            initialIntegrity,
+            initialIntegrity,
+            pos.getX(),
+            pos.getY(),
+            pos.getZ()
+        );
+
+        source.sendSuccess(
+            () -> Component.translatable(
+                "command.cargoverse.summon.success",
+                cargoDefinitionId.toString(),
+                cargoType,
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
+                result.shipId()
+            ),
+            true
+        );
+        return 1;
+    }
+
+    private static CompletableFuture<Suggestions> suggestCargoDefinitions(SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(
+            CargoDefinitionReloadListener.INSTANCE.ids(),
+            builder
+        );
+    }
+
+    private static CompletableFuture<Suggestions> suggestCargoTypes(ResourceLocation cargoDefinitionId,
+                                                                     SuggestionsBuilder builder) {
+        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+        return SharedSuggestionProvider.suggest(
+            definition == null ? List.of() : definition.cargoTypes().keySet(),
+            builder
+        );
+    }
+
+    private static long runtimeKey(String runtimeId) {
+        try {
+            return UUID.fromString(runtimeId).getMostSignificantBits() & Long.MAX_VALUE;
+        } catch (IllegalArgumentException ignored) {
+            return Math.max(1L, runtimeId.hashCode() & 0x7FFFFFFFL);
+        }
     }
 }

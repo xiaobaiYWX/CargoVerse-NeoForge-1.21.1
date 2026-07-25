@@ -66,7 +66,9 @@ public class StaticDecalBlock extends Block {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, InteractionHand hand, BlockHitResult hit) {
         if (!isWrench(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide && CargoProtectionHandler.isCargoBlock(level, pos)) {
+        if (!level.isClientSide
+            && CargoProtectionHandler.isCargoBlock(level, pos)
+            && !CargoProtectionHandler.canBypassProtection(player)) {
             return ItemInteractionResult.FAIL;
         }
         if (!level.isClientSide) level.setBlock(pos, state.setValue(SIZE, nextSize(state.getValue(SIZE))), Block.UPDATE_CLIENTS);
