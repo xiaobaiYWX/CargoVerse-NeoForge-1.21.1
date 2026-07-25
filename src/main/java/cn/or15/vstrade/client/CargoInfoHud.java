@@ -1,15 +1,14 @@
 package cn.or15.vstrade.client;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
+import cn.or15.vstrade.cargo.CargoInfoEquipment;
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.network.RequestCargoInfoPacket;
-import cn.or15.vstrade.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
@@ -54,7 +53,7 @@ public final class CargoInfoHud {
             clear();
             return;
         }
-        if (!isHoldingCargoInfo(minecraft)) {
+        if (!hasCargoInfoGoggles(minecraft)) {
             clear();
             return;
         }
@@ -75,7 +74,7 @@ public final class CargoInfoHud {
         if (minecraft.player == null || minecraft.screen != null || displayTicks <= 0 || lines.isEmpty()) {
             return;
         }
-        if (!isHoldingCargoInfo(minecraft)) {
+        if (!hasCargoInfoGoggles(minecraft)) {
             return;
         }
 
@@ -106,10 +105,8 @@ public final class CargoInfoHud {
         }
     }
 
-    private static boolean isHoldingCargoInfo(Minecraft minecraft) {
-        ItemStack mainHand = minecraft.player.getMainHandItem();
-        ItemStack offHand = minecraft.player.getOffhandItem();
-        return mainHand.is(ModItems.CARGO_INFO.get()) || offHand.is(ModItems.CARGO_INFO.get());
+    private static boolean hasCargoInfoGoggles(Minecraft minecraft) {
+        return CargoInfoEquipment.isEquipped(minecraft.player);
     }
 
     private static void clear() {

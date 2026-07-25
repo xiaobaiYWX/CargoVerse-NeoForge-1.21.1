@@ -1,8 +1,8 @@
 package cn.or15.vstrade.network;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
-import cn.or15.vstrade.item.CargoInfoItem;
-import cn.or15.vstrade.registry.ModItems;
+import cn.or15.vstrade.cargo.CargoInfoEquipment;
+import cn.or15.vstrade.cargo.CargoInfoService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -37,12 +37,12 @@ public record RequestCargoInfoPacket(BlockPos pos) implements CustomPacketPayloa
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (!player.getMainHandItem().is(ModItems.CARGO_INFO.get()) && !player.getOffhandItem().is(ModItems.CARGO_INFO.get())) {
+            if (!CargoInfoEquipment.isEquipped(player)) {
                 return;
             }
             ServerLevel level = player.serverLevel();
             if (!ServerPacketValidation.loaded(player, packet.pos())) return;
-            CargoInfoItem.sendForBlock(level, player, packet.pos(), false);
+            CargoInfoService.sendForBlock(level, player, packet.pos(), false);
         });
     }
 }

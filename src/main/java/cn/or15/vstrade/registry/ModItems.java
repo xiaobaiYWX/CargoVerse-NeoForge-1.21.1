@@ -1,7 +1,6 @@
 package cn.or15.vstrade.registry;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
-import cn.or15.vstrade.item.CargoInfoItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -87,9 +86,6 @@ public final class ModItems {
     public static final Map<String, DeferredHolder<Item, Item>> DECALS = registerDecalItems();
     public static final DeferredHolder<Item, Item> CARGO_TYPE_DECAL_MARKER = registerBlockItem("cargo_type_decal_marker", ModBlocks.CARGO_TYPE_DECAL_MARKER);
     public static final DeferredHolder<Item, Item> AFFIX_DECAL_MARKER = registerBlockItem("affix_decal_marker", ModBlocks.AFFIX_DECAL_MARKER);
-
-    public static final DeferredHolder<Item, Item> CARGO_INFO =
-        ITEMS.register("cargo_info", () -> new CargoInfoItem(new Item.Properties().stacksTo(1)));
 
     private static DeferredHolder<Item, Item> registerBlockItem(String id, DeferredHolder<Block, Block> block) {
         return ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()));

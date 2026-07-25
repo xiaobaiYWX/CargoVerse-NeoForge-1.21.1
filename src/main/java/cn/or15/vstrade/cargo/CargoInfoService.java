@@ -1,25 +1,18 @@
-package cn.or15.vstrade.item;
+package cn.or15.vstrade.cargo;
 
-import cn.or15.vstrade.cargo.CargoBoxSavedData;
-import cn.or15.vstrade.cargo.CargoDisplayInfo;
-import cn.or15.vstrade.cargo.CargoOwnerNameResolver;
-import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
-import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
 import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class CargoInfoItem extends Item {
-    public CargoInfoItem(Properties properties) {
-        super(properties);
+public final class CargoInfoService {
+    private CargoInfoService() {
     }
 
     public static void sendForBlock(ServerLevel level, ServerPlayer player, BlockPos pos, boolean showNotFound) {
