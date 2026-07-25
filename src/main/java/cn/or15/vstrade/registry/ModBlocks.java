@@ -83,9 +83,6 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_MASS_PLACEHOLDER =
         BLOCKS.register("cargo_mass_placeholder", CargoMassPlaceholderBlock::new);
 
-    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_MARKER =
-        registerTemplate("ballast_block_marker", MapColor.COLOR_YELLOW);
-
     public static final DeferredHolder<Block, Block> BALLAST_BLOCK_5KPS =
         registerTemplate("ballast_block_5kps", MapColor.COLOR_BLACK);
 

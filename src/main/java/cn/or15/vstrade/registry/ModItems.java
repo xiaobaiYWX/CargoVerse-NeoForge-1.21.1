@@ -69,9 +69,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_MASS_PLACEHOLDER =
         registerBlockItem("cargo_mass_placeholder", ModBlocks.CARGO_MASS_PLACEHOLDER);
 
-    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_MARKER =
-        registerBlockItem("ballast_block_marker", ModBlocks.BALLAST_BLOCK_MARKER);
-
     public static final DeferredHolder<Item, Item> BALLAST_BLOCK_5KPS =
         registerBlockItem("ballast_block_5kps", ModBlocks.BALLAST_BLOCK_5KPS);
 
