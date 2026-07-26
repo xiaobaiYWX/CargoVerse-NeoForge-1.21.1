@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cargoverse:trade_point_test",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 19071531,
+    "spacing": 32,
+    "separation": 12
+  }
+}
