@@ -32,7 +32,6 @@ public record CargoSaleDefinition(ResourceLocation id, List<CargoEntry> cargo) {
                     cargoDefinitionId,
                     integer(row, "weight", 1, 1, Integer.MAX_VALUE),
                     bool(row, "always_available", false),
-                    integer(row, "stock_max", 15, 1, 15),
                     (int) Math.floor(nonNegativeDouble(row, "required_prosperity", 0.0D))
                 ));
             }
@@ -82,6 +81,6 @@ public record CargoSaleDefinition(ResourceLocation id, List<CargoEntry> cargo) {
         }
     }
 
-    public record CargoEntry(String cargoDefinitionId, int weight, boolean alwaysAvailable, int stockMax, int requiredProsperity) {
+    public record CargoEntry(String cargoDefinitionId, int weight, boolean alwaysAvailable, int requiredProsperity) {
     }
 }

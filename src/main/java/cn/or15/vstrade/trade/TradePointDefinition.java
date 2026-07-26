@@ -169,7 +169,6 @@ public record TradePointDefinition(
                 id,
                 Math.max(1, intValue(row, "weight", 1)),
                 boolValue(row, "always_available", false),
-                clampInt(intValue(row, "stock_max", 15), 1, 15),
                 Math.max(0, intValue(row, "required_prosperity", 0))
             ));
         }

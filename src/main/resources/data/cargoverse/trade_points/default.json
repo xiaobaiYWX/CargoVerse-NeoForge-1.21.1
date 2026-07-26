@@ -93,25 +93,21 @@
         "cargo_definition": "cargoverse:aui_atlas_sd_s",
         "weight": 1,
         "always_available": false,
-        "stock_max": 15,
         "required_prosperity": 0
       },
       {
         "cargo_definition": "cargoverse:aui_atlas_sd_m",
         "weight": 1,
-        "stock_max": 1,
         "required_prosperity": 0
       },
       {
         "cargo_definition": "cargoverse:aui_atlas_sd_l",
         "weight": 1,
-        "stock_max": 5,
         "required_prosperity": 0
       },
       {
         "cargo_definition": "cargoverse:aui_atlas_sd_x",
         "weight": 1,
-        "stock_max": 10,
         "required_prosperity": 0
       }
     ]

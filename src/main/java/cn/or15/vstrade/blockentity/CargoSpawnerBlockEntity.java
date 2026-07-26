@@ -615,15 +615,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return hash;
     }
 
-    private int resolvedStock(String cargoDefinitionId, int baseStock) {
-        int safeStock = Math.max(0, baseStock);
-        if (safeStock <= 0 || !(this.level instanceof ServerLevel serverLevel)) {
-            return safeStock;
-        }
-        syncTradePointDefinitionCache(serverLevel);
-        return Math.max(1, (int) Math.round(safeStock * TradePointEconomyHelper.cargoStockModifier(serverLevel, effectiveTradePointId(), cargoDefinitionId)));
-    }
-
     private long resolvedRestockTime(CargoSaleDefinition definition) {
         if (!(this.level instanceof ServerLevel serverLevel)) {
             return resolvedBaseRestockTime();
