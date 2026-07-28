@@ -120,6 +120,18 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         return hasBoundTradePoint();
     }
 
+    public void bindGeneratedTradePoint(String tradePointId) {
+        String normalized = TradePointIds.normalize(tradePointId);
+        if (normalized.isBlank() || normalized.equals(this.tradePointId)) {
+            return;
+        }
+        this.tradePointId = normalized;
+        this.stockedTradePointId = "";
+        this.cachedTradePointDefinitionId = "";
+        clearVisibleCommodities();
+        setChanged();
+    }
+
     public void setConfig(String shopDefinitionId, String tradePointId) {
         this.shopDefinitionId = normalize(shopDefinitionId, 256);
         this.tradePointId = TradePointIds.normalize(tradePointId);

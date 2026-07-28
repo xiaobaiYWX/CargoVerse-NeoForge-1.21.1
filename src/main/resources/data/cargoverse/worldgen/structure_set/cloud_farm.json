@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cargoverse:cloud_farm",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 15487029,
+    "spacing": 32,
+    "separation": 12
+  }
+}

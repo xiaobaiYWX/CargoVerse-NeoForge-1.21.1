@@ -76,6 +76,11 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
             .toList();
     }
 
+    public void bindGeneratedTradePoint(String tradePointId) {
+        setTradePointId(tradePointId);
+        setChanged();
+    }
+
     public void setTradeConfig(ServerLevel level,
                                String tradePointId,
                                int scanOffsetX,

@@ -68,21 +68,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_MASS_PLACEHOLDER =
         registerBlockItem("cargo_mass_placeholder", ModBlocks.CARGO_MASS_PLACEHOLDER);
 
-    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_5KPS =
-        registerBlockItem("ballast_block_5kps", ModBlocks.BALLAST_BLOCK_5KPS);
-
-    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_10KPS =
-        registerBlockItem("ballast_block_10kps", ModBlocks.BALLAST_BLOCK_10KPS);
-
-    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_15KPS =
-        registerBlockItem("ballast_block_15kps", ModBlocks.BALLAST_BLOCK_15KPS);
-
-    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_20KPS =
-        registerBlockItem("ballast_block_20kps", ModBlocks.BALLAST_BLOCK_20KPS);
-
-    public static final DeferredHolder<Item, Item> BALLAST_BLOCK_25KPS =
-        registerBlockItem("ballast_block_25kps", ModBlocks.BALLAST_BLOCK_25KPS);
-
     public static final Map<String, DeferredHolder<Item, Item>> DECALS = registerDecalItems();
     public static final DeferredHolder<Item, Item> CARGO_TYPE_DECAL_MARKER = registerBlockItem("cargo_type_decal_marker", ModBlocks.CARGO_TYPE_DECAL_MARKER);
     public static final DeferredHolder<Item, Item> AFFIX_DECAL_MARKER = registerBlockItem("affix_decal_marker", ModBlocks.AFFIX_DECAL_MARKER);

@@ -1,6 +1,0 @@
-{
-  "selector": "cargoverse:ballast_block_10kps",
-  "properties": {
-    "sable:mass": 10
-  }
-}

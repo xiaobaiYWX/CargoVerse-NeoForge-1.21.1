@@ -83,21 +83,6 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_MASS_PLACEHOLDER =
         BLOCKS.register("cargo_mass_placeholder", CargoMassPlaceholderBlock::new);
 
-    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_5KPS =
-        registerTemplate("ballast_block_5kps", MapColor.COLOR_BLACK);
-
-    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_10KPS =
-        registerTemplate("ballast_block_10kps", MapColor.COLOR_BLACK);
-
-    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_15KPS =
-        registerTemplate("ballast_block_15kps", MapColor.COLOR_BLACK);
-
-    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_20KPS =
-        registerTemplate("ballast_block_20kps", MapColor.COLOR_BLACK);
-
-    public static final DeferredHolder<Block, Block> BALLAST_BLOCK_25KPS =
-        registerTemplate("ballast_block_25kps", MapColor.COLOR_BLACK);
-
     public static final List<String> DECAL_TYPES = List.of(
         "none", "agriculture", "livestock", "ore", "wood", "stone", "fuel_resource", "textile",
         "security", "component", "machinery", "electronics", "chemical", "construction",
@@ -122,10 +107,6 @@ public final class ModBlocks {
 
     private static DeferredHolder<Block, Block> registerCargoBlock(String id, MapColor mapColor) {
         return BLOCKS.register(id, () -> new CargoTemplateBlock(mapColor, SoundType.COPPER));
-    }
-
-    private static DeferredHolder<Block, Block> registerTemplate(String id, MapColor mapColor) {
-        return BLOCKS.register(id, () -> new CargoTemplateBlock(mapColor));
     }
 
     private static Map<String, DeferredHolder<Block, Block>> registerDecals() {

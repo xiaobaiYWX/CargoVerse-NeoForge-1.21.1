@@ -106,6 +106,17 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return tradePointId;
     }
 
+    public void bindGeneratedTradePoint(String tradePointId) {
+        String normalized = TradePointIds.normalize(tradePointId);
+        if (normalized.isBlank() || normalized.equals(this.tradePointId)) {
+            return;
+        }
+        this.tradePointId = normalized;
+        this.cachedTradePointDefinitionId = "";
+        clearSaleRound();
+        setChanged();
+    }
+
     public String getCargoDefinitionIdsRaw() {
         if (!hasBoundTradePoint()) {
             return "";

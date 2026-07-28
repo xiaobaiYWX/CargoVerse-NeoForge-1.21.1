@@ -5,6 +5,7 @@ import cn.or15.vstrade.menu.TradePointTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import cn.or15.vstrade.trade.TradePointIds;
+import cn.or15.vstrade.trade.TradePointStructureInstanceSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -59,6 +60,10 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         if (this.tradePointDefinitionId.isBlank()) {
             this.tradePointDefinitionId = TradePointIds.DEFAULT;
         }
+        if (this.level instanceof ServerLevel serverLevel) {
+            TradePointStructureInstanceSavedData.get(serverLevel)
+                .updateDefinition(effectiveTradePointId(), this.tradePointDefinitionId);
+        }
         registerDefinition();
         markUpdated();
     }
@@ -69,6 +74,20 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
 
     public String getTradePointDefinitionId() {
         return this.tradePointDefinitionId;
+    }
+
+    public void bindGeneratedTradePoint(String instanceId, String tradePointDefinitionId) {
+        String normalizedInstanceId = TradePointIds.normalize(instanceId);
+        if (normalizedInstanceId.isBlank()) {
+            return;
+        }
+        this.instanceId = normalizedInstanceId;
+        this.tradePointId = normalizedInstanceId;
+        this.tradePointDefinitionId = normalize(tradePointDefinitionId, 256);
+        if (this.tradePointDefinitionId.isBlank()) {
+            this.tradePointDefinitionId = TradePointIds.DEFAULT;
+        }
+        setChanged();
     }
 
     public void markUpdated() {

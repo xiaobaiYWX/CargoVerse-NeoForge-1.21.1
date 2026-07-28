@@ -4,6 +4,7 @@
   "package": "cn.or15.vstrade.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "minecraft.StructureStartMixin",
     "simulated.PlaceMergingGluePacketMixin",
     "sable.PhysicsBlockPropertyHelperMixin"
   ],

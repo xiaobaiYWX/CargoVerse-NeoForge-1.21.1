@@ -46,6 +46,10 @@ public final class TradePointDefinitionReloadListener extends SimpleJsonResource
         return definition == null ? TradePointDefinition.fallback(id) : definition;
     }
 
+    public boolean contains(ResourceLocation id) {
+        return id != null && this.definitions.containsKey(id);
+    }
+
     public long revision() {
         return this.revision;
     }
