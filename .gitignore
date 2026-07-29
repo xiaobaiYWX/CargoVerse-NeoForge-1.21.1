@@ -29,6 +29,13 @@ bin/
 ### VS Code ###
 .vscode/
 
+### Local documentation editors ###
+.obsidian/
+*.base
+
+### Temporary files ###
+.tmp_*
+
 ### Mac OS ###
 .DS_Store
 
@@ -38,3 +45,6 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Local dependency drops ###
+/libs/

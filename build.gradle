@@ -29,9 +29,6 @@ sourceSets.main.resources {
 repositories {
     mavenCentral()
     maven { url = 'https://api.modrinth.com/maven' }
-    flatDir {
-        dir 'libs'
-    }
 }
 
 base {
