@@ -1,163 +1,125 @@
-# Caroverse 1.21.1
+# Cargoverse（通商惠工）
 
-NeoForge 1.21.1 cargo trading module for the Skylands pack.
+Cargoverse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸易模组。玩家可以购买物理化货柜，将其装载到飞行器或运输平台，完成带有限时、环境和操作限制的运输任务，再在其他贸易点出售。
 
-This project uses datapacks as the source of truth for cargo definitions, trade points, shop definitions, sale definitions, and buyback definitions. FTB Quests is optional; when installed, it provides purchase-cargo and sell-cargo count tasks that reference a cargo definition ID.
+项目目前处于开发阶段，数据格式只维护当前版本，不承诺兼容早期开发存档和已废弃的数据包字段。
 
-## Datapack Layout
+## 核心系统
 
-Cargo definitions:
+- 数据包驱动的货柜定义、CargoType 常数和货柜等级倍率；
+- 基于 Create Aeronautics / Sable 的物理货柜生成与运输；
+- 按 `tradePointId + cargo_type` 隔离的动态经济；
+- 贸易点输入库存、产出库存、自然增长和配方生产；
+- 完整度、运输词条、失效反馈和货柜自动清理；
+- 买入、出售、贸易点、商店和航运终端；
+- 静态贴花、CargoType 占位贴花和 Affixes 警示槽位；
+- 原版 Jigsaw 贸易点结构生成及运行时终端绑定；
+- 可选 FTB Quests 兼容。
 
-```text
-data/<namespace>/cargo_definitions/<path>.json
-```
+## 技术栈
 
-Trade point definitions:
+| 项目 | 当前目标 |
+|---|---|
+| Minecraft | 1.21.1 |
+| 模组加载器 | NeoForge 21.1 |
+| 物理结构 | Sable |
+| 载具生态 | Create / Create Aeronautics |
+| 数据定义 | Minecraft 数据包 JSON 与 NBT 结构模板 |
 
-```text
-data/<namespace>/trade_points/<path>.json
-```
-
-Buy terminal sale definitions:
-
-```text
-data/<namespace>/cargo_sale_definitions/<path>.json
-```
-
-Sell terminal buyback definitions:
-
-```text
-data/<namespace>/cargo_buyback_definitions/<path>.json
-```
-
-Shop terminal definitions:
+## 运行模型
 
 ```text
-data/<namespace>/shop_definitions/<path>.json
+数据包定义
+├─ cargo_definitions
+├─ cargo_value_constants
+├─ trade_points
+├─ trade_point_structure_bindings
+└─ shop_definitions
+        ↓
+服务端运行时状态
+├─ 货柜实例
+├─ 贸易点经济
+├─ 运输许可
+└─ 结构实例绑定
+        ↓
+终端 GUI、HUD、物理结构与交易操作
 ```
 
-Structure templates:
+服务端是价格、库存、完整度和交易结果的唯一权威来源。客户端快照只负责显示。
+
+## 数据包入口
 
 ```text
-data/<namespace>/structures/<path>.nbt
+data/<namespace>/
+├─ cargo_definitions/
+├─ cargo_value_constants/
+├─ trade_points/
+├─ trade_point_structure_bindings/
+├─ shop_definitions/
+├─ structure/
+└─ worldgen/
 ```
 
-The old standalone paths have been removed:
+已移除的旧入口包括：
+
+- `cargo_sale_definitions`
+- `cargo_buyback_definitions`
+- `cargo_terminal_definitions`
+- `market_economy`
+- `shipping_license`
+- 独立 `cargo_sales` / `cargo_buybacks`
+
+出售列表现由贸易点定义中的 `cargo_sale` 提供；收购终端直接按 `consumed_resources` 校验真实货柜的 CargoType。
+
+## 文档
+
+完整文档从这里开始：
+
+**[Cargoverse 文档中心](架构文档/README.md)**
+
+推荐入口：
+
+- [项目概览](架构文档/01货柜系统/01核心系统/01_项目概览.md)
+- [货柜定义系统](架构文档/01货柜系统/01核心系统/02_货柜定义系统.md)
+- [贸易点运行时与经济](架构文档/02贸易点系统/01_贸易点运行时与经济.md)
+- [贸易点结构生成与制作](架构文档/02贸易点系统/02_贸易点结构生成层与制作规范.md)
+- [数据包维护流程](架构文档/06开发与运维/01_数据包维护流程.md)
+- [命令](架构文档/06开发与运维/03_命令.md)
+
+## 开发数据包
+
+当前整合包开发环境使用 KubeJS 数据目录覆盖模组内置资源：
 
 ```text
-data/<namespace>/market_economy
-data/<namespace>/cargo_affixes
+.minecraft/kubejs/data/cargoverse
 ```
 
-Do not add new files there. Trade point economy is configured in `trade_points`, and affixes are defined inline inside each cargo definition.
+数据调整应先在外部数据包中通过 `/reload` 验证，格式确定后再同步回项目资源。不要同时维护两份不同内容的同名资源。
 
-## Cargo Definition
+## 构建
 
-Example:
+Windows：
 
-```json
-{
-  "template": "cargoverse:cargo/example_small",
-  "display_name": "Example Cargo",
-  "cargo_type": "AGRICULTURE",
-  "cargo_level": "S",
-  "base_buy_price": 16,
-  "base_sell_price": 12,
-  "license_experience": 25,
-  "trade_point_experience": 10,
-  "currency_id": "minecraft:emerald",
-  "max_owned": 1,
-  "max_integrity": 100,
-  "affixes": [
-    {
-      "id": "time_limit",
-      "time_tick": 24000
-    }
-  ],
-  "tags": [
-    "cargo"
-  ]
-}
+```powershell
+.\gradlew.bat build
 ```
 
-Fields:
-
-- `template`: required structure template ID.
-- `display_name`: cargo display name.
-- `cargo_type`: fixed cargo type such as `AGRICULTURE`, `ORE`, `COMPONENT`, or `none`.
-- `cargo_level`: cargo size/grade: `S`, `M`, `L`, `X`, `XL`, or `SP`.
-- `base_buy_price`: price paid by players when buying this cargo.
-- `base_sell_price`: base buyback price paid to players when selling this cargo.
-- `license_experience`: shipping permit experience awarded on sale.
-- `trade_point_experience`: prosperity experience awarded to the trade point on sale. Defaults to `10`.
-- `currency_id`: item ID used as currency.
-- `max_owned`: max active instances per player/team. Defaults to `1`.
-- `max_integrity`: maximum cargo integrity. Defaults to `100`.
-- `affixes`: inline affix definitions.
-- `tags`: optional cargo tags.
-
-## Trade Points
-
-Terminals bind to trade points through `marketId`. Terminals with the same `marketId` share prosperity, activity, supply state, trade stats, and price fluctuations.
-
-Key systems:
-
-- Prosperity uses levels `0~5` and unlocks cargo or shop items through `required_prosperity`.
-- Activity uses recent trade counts and modifies restock time.
-- Supply is stored per `cargo_type` and modifies display count and stock.
-- High/low sensitivity cargo types modify prices, prosperity experience, and supply growth.
-
-## Terminals
-
-Buy terminals use:
+构建产物位于：
 
 ```text
-data/<namespace>/cargo_sale_definitions/<path>.json
+build/libs/
 ```
 
-Sell terminals use:
+当前 `build.gradle` 会从整合包开发实例读取部分 Create、Create Aeronautics 和 Sable 本地依赖。将仓库迁移到其他设备时，需要先调整这些本地依赖路径。
 
-```text
-data/<namespace>/cargo_buyback_definitions/<path>.json
-```
+## 文档与数据贡献约束
 
-Shop terminals use:
+- 文档只描述当前实现；规划内容应放入明确标记的“内容设计”或“设计草案”目录；
+- 新数据字段必须同步更新对应系统文档与数据包维护流程；
+- 新命令必须同步更新命令章节；
+- 新贸易点结构必须提供结构绑定文件，并检查所有终端共享同一 `tradePointId`；
+- 不要恢复已删除的数据入口或开发期兼容分支。
 
-```text
-data/<namespace>/shop_definitions/<path>.json
-```
+## 许可证
 
-Only local tuning such as spawn offset and scan range remains in terminal admin GUIs. Cargo pools, display counts, stock, weights, and prosperity gates live in datapack definitions.
-
-## Integrity
-
-Each spawned cargo instance stores shared integrity. Continuous or cumulative affixes reduce shared integrity instead of keeping separate damage counters. When integrity reaches `0`, the cargo is marked invalid and is removed from further active affix checks.
-
-Buyback payout is scaled by integrity after normal buyback price is calculated from base sell price, dynamic market modifier, cargo type modifier, and integrity reward rules.
-
-## Supported Inline Affixes
-
-Current inline affix IDs:
-
-- `time_limit`
-- `moisture_proof`
-- `cold_proof`
-- `keep_upright`
-- `fragile`
-
-Keep affix text in language files, not cargo definition JSON.
-
-## Runtime Inspection
-
-Use the cargo info item on a cargo instance to inspect runtime data. It shows cargo ID, definition ID, owner, integrity, position, physics provider, affixes, and short affix state summaries.
-
-The HUD intentionally sends short summaries instead of raw NBT so packet encoding remains safe.
-
-## Maintenance Notes
-
-- Add new cargo by creating a JSON file in `data/<namespace>/cargo_definitions`.
-- Add cargo to buy terminals through `cargo_sale_definitions`.
-- Add cargo to sell terminals through `cargo_buyback_definitions`.
-- Bind related terminals with the same complete `marketId`, for example `cargoverse:default`.
-- Add new affix behavior by implementing a `CargoAffixHandler`, registering it in `CargoAffixHandlers`, and adding an inline parse branch in `CargoDefinition`.
-- Prefer short, stable affix state summaries for the cargo info HUD. Do not send full NBT through `CargoInfoResponsePacket`.
+项目许可证与资源使用范围以仓库中的 [TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt) 和发布说明为准。
