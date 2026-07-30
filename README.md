@@ -1,8 +1,19 @@
-# Cargoverse（通商惠工）
+# CargoVerse（通商惠工）
 
-Cargoverse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸易模组。玩家可以购买物理化货柜，将其装载到飞行器或运输平台，完成带有限时、环境和操作限制的运输任务，再在其他贸易点出售。
+CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸易模组。玩家可以购买物理化货柜，将其装载到飞行器或运输平台，完成带有限时、环境和操作限制的运输任务，再在其他贸易点出售。
 
 项目目前处于开发阶段，数据格式只维护当前版本，不承诺兼容早期开发存档和已废弃的数据包字段。
+
+## 仓库导航
+
+本仓库是 CargoVerse 的主仓库，用于保存可编译源码、模组资源、构建配置与版本发布。
+
+| 仓库 | 定位 |
+|---|---|
+| **[CargoVerse-NeoForge-1.21.1](https://github.com/xiaobaiYWX/CargoVerse-NeoForge-1.21.1)** | 当前主仓库：NeoForge 1.21.1 源码、构建与发布 |
+| [CargoVerse-Docs](https://github.com/xiaobaiYWX/CargoVerse-Docs) | 正式文档、数据格式、结构制作规范与设计记录 |
+
+问题反馈、代码提交和版本发布以本主仓库为准；仅修改说明文档时，请前往文档仓库。
 
 ## 核心系统
 
@@ -73,18 +84,18 @@ data/<namespace>/
 
 ## 文档
 
-完整文档从这里开始：
+完整文档由独立仓库维护：
 
-**[Cargoverse 文档中心](架构文档/README.md)**
+**[打开 CargoVerse 文档中心](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/README.md)**
 
 推荐入口：
 
-- [项目概览](架构文档/01货柜系统/01核心系统/01_项目概览.md)
-- [货柜定义系统](架构文档/01货柜系统/01核心系统/02_货柜定义系统.md)
-- [贸易点运行时与经济](架构文档/02贸易点系统/01_贸易点运行时与经济.md)
-- [贸易点结构生成与制作](架构文档/02贸易点系统/02_贸易点结构生成层与制作规范.md)
-- [数据包维护流程](架构文档/06开发与运维/01_数据包维护流程.md)
-- [命令](架构文档/06开发与运维/03_命令.md)
+- [项目概览](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/01货柜系统/01核心系统/01_项目概览.md)
+- [货柜定义系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/01货柜系统/01核心系统/02_货柜定义系统.md)
+- [贸易点运行时与经济](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/01_贸易点运行时与经济.md)
+- [贸易点结构生成与制作](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/02_贸易点结构生成层与制作规范.md)
+- [数据包维护流程](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/01_数据包维护流程.md)
+- [命令](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/03_命令.md)
 
 ## 开发数据包
 
@@ -124,7 +135,7 @@ Create、Create Aeronautics、Sable、Architectury API 与 FTB 系列开发依�
 | FTB Teams | `2101.1.10` | FTB Maven |
 | FTB Quests | `2101.1.26` | FTB Maven |
 
-这些依赖是独立模组或开发 API，不会合并进 Cargoverse 成品 JAR。实际运行实例仍需安装对应模组；Gradle 的 `localRuntime` 只负责为开发客户端和测试服务器自动准备它们。
+这些依赖是独立模组或开发 API，不会合并进 CargoVerse 成品 JAR。实际运行实例仍需安装对应模组；Gradle 的 `localRuntime` 只负责为开发客户端和测试服务器自动准备它们。
 
 ## 文档与数据贡献约束
 
