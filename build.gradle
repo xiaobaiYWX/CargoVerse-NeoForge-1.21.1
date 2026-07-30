@@ -29,6 +29,8 @@ sourceSets.main.resources {
 repositories {
     mavenCentral()
     maven { url = 'https://api.modrinth.com/maven' }
+    maven { url = 'https://maven.architectury.dev/' }
+    maven { url = 'https://maven.ftb.dev/releases/' }
 }
 
 base {
@@ -119,30 +121,39 @@ configurations {
 }
 
 dependencies {
-    def skylandsModsDir = file('D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods')
-    def ftbRuntimeJars = files(
-            new File(skylandsModsDir, 'architectury-13.0.8-neoforge.jar'),
-            new File(skylandsModsDir, 'ftb-library-neoforge-2101.1.32.jar'),
-            new File(skylandsModsDir, 'ftb-teams-neoforge-2101.1.10.jar'),
-            new File(skylandsModsDir, 'ftb-quests-neoforge-2101.1.26.jar')
-    )
+    def createDependency = "maven.modrinth:create:${create_version}"
+    def aeronauticsDependency = "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
+    def sableDependency = "maven.modrinth:sable:${sable_version}"
+    def architecturyDependency = "dev.architectury:architectury-neoforge:${architectury_api_version}"
+    def ftbLibraryDependency = "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
+    def ftbTeamsDependency = "dev.ftb.mods:ftb-teams-neoforge:${ftb_teams_version}"
+    def ftbQuestsDependency = "dev.ftb.mods:ftb-quests-neoforge:${ftb_quests_version}"
 
-    compileOnly "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
+    compileOnly createDependency
+    compileOnly aeronauticsDependency
+    compileOnly sableDependency
+    compileOnly architecturyDependency
+    compileOnly ftbLibraryDependency
+    compileOnly ftbTeamsDependency
+    compileOnly ftbQuestsDependency
     compileOnly files(
-            "D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/create-1.21.1-6.0.10.jar",
             "build/extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar",
             "build/extracted-create/flywheel-neoforge-1.21.1-1.0.6.jar",
             "build/extracted-create/Registrate-MC1.21-1.3.0+67.jar",
             "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.2.1.jar",
-            "D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/sable-neoforge-1.21.1-1.2.2.jar",
             "build/extracted-sable/sable-companion-common-1.21.1-1.6.0.jar",
             "build/extracted-sable/veil-neoforge-1.21.1-4.0.0.jar"
     )
 
-    compileOnly ftbRuntimeJars
-    localRuntime ftbRuntimeJars
+    localRuntime createDependency
+    localRuntime aeronauticsDependency
+    localRuntime sableDependency
+    localRuntime architecturyDependency
+    localRuntime ftbLibraryDependency
+    localRuntime ftbTeamsDependency
+    localRuntime ftbQuestsDependency
 }
 
 tasks.register("extractCreateJarJar") {
@@ -152,9 +163,11 @@ tasks.register("extractCreateJarJar") {
     doLast {
         def targetDir = outputDir.get().asFile
         targetDir.mkdirs()
-        def bundled = file("D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/create-1.21.1-6.0.10.jar")
-        if (!bundled.exists()) {
-            throw new GradleException("Unable to find Create jar: ${bundled}")
+        def bundled = configurations.compileClasspath.files.find {
+            it.exists() && it.name == "create-${create_version}.jar"
+        }
+        if (bundled == null) {
+            throw new GradleException("Unable to resolve the Create jar from compileClasspath")
         }
         zipTree(bundled).matching { include "META-INF/jarjar/*.jar" }.files.each { nested ->
             copy {
@@ -172,7 +185,9 @@ tasks.register("extractCreateAeronauticsJarJar") {
     doLast {
         def targetDir = outputDir.get().asFile
         targetDir.mkdirs()
-        def bundled = configurations.compileClasspath.files.find { it.name.startsWith("create-aeronautics-") }
+        def bundled = configurations.compileClasspath.files.find {
+            it.exists() && it.name == "create-aeronautics-${create_aeronautics_version}.jar"
+        }
         if (bundled == null) {
             throw new GradleException("Unable to find bundled Create Aeronautics jar on compileClasspath")
         }
@@ -192,9 +207,11 @@ tasks.register("extractSableJarJar") {
     doLast {
         def targetDir = outputDir.get().asFile
         targetDir.mkdirs()
-        def bundled = file('D:/仓库/天空遗民整合包/Skylands-2.0/10_HMCL_Client_Dev/.minecraft/mods/sable-neoforge-1.21.1-1.2.2.jar')
-        if (!bundled.exists()) {
-            throw new GradleException("Unable to find Sable jar: ${bundled}")
+        def bundled = configurations.compileClasspath.files.find {
+            it.exists() && it.name == "sable-${sable_version}.jar"
+        }
+        if (bundled == null) {
+            throw new GradleException("Unable to resolve the Sable jar from compileClasspath")
         }
         zipTree(bundled).matching { include "META-INF/jarjar/*.jar" }.files.each { nested ->
             copy {

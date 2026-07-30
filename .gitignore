@@ -45,6 +45,3 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
-
-### Local dependency drops ###
-/libs/

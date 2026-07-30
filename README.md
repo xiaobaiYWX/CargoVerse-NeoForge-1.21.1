@@ -110,7 +110,21 @@ Windows：
 build/libs/
 ```
 
-当前 `build.gradle` 会从整合包开发实例读取部分 Create、Create Aeronautics 和 Sable 本地依赖。将仓库迁移到其他设备时，需要先调整这些本地依赖路径。
+Create、Create Aeronautics、Sable、Architectury API 与 FTB 系列开发依赖均由 Gradle 从公开 Maven 仓库解析。构建不依赖开发者本机的游戏实例或 `.minecraft/mods` 目录。
+
+### 外部模组依赖
+
+| 依赖 | 开发版本 | 获取方式 |
+|---|---:|---|
+| Create | `6.0.10+mc1.21.1` | Modrinth Maven |
+| Create Aeronautics | `1.2.1+mc1.21.1` | Modrinth Maven |
+| Sable | `1.2.2+mc1.21.1` | Modrinth Maven |
+| Architectury API | `13.0.8` | Architectury Maven |
+| FTB Library | `2101.1.32` | FTB Maven |
+| FTB Teams | `2101.1.10` | FTB Maven |
+| FTB Quests | `2101.1.26` | FTB Maven |
+
+这些依赖是独立模组或开发 API，不会合并进 Cargoverse 成品 JAR。实际运行实例仍需安装对应模组；Gradle 的 `localRuntime` 只负责为开发客户端和测试服务器自动准备它们。
 
 ## 文档与数据贡献约束
 

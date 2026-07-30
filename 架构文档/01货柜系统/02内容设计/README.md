@@ -5,7 +5,6 @@
 - [制造商](01_制造商.md)
 - [货柜命名规则](02_货柜命名规则.md)
 - [货柜数据常数](03_货柜数据常数.md)
-- [Aether Union Industries：Atlas 系列](04_Aether%20Union%20Industries/01_Atlas系列货柜.md)
 
 正式制作货柜前，应同时查阅：
 
