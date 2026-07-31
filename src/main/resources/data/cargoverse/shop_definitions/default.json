@@ -3,25 +3,25 @@
     {
       "item": "cargoverse:cargo_docking_connector",
       "cargo_type": "component",
+      "cargo_units": 1,
       "display_name": "",
       "count": 1,
       "price": 32,
       "currency_id": "minecraft:emerald",
       "required_license": "S",
       "required_prosperity": 0.0,
-      "max_purchase": 0,
       "weight": 1
     },
     {
       "item": "minecraft:iron_ingot",
       "cargo_type": "ore",
+      "cargo_units": 1,
       "display_name": "",
       "count": 3,
       "price": 64,
       "currency_id": "minecraft:emerald",
       "required_license": "S",
       "required_prosperity": 0.0,
-      "max_purchase": 0,
       "weight": 1
     }
   ]

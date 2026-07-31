@@ -48,12 +48,6 @@ public final class TradePointEconomyHelper {
         return sensitivity.sellPriceModifier();
     }
 
-    public static double shopStockModifier(ServerLevel level, String tradePointId, String cargoType) {
-        TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
-        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
-        return stockModifier(state, definition);
-    }
-
     public static int displayCountBonus(ServerLevel level, String tradePointId, Collection<String> cargoTypes) {
         return 0;
     }
@@ -91,17 +85,38 @@ public final class TradePointEconomyHelper {
     }
 
     public static boolean consumeOutputCargoUnits(ServerLevel level, String tradePointId, String cargoType, int requiredUnits) {
-        int units = Math.max(0, requiredUnits);
-        if (units <= 0) return true;
+        Map<String, Long> requirement = new LinkedHashMap<>();
+        requirement.put(CargoType.normalize(cargoType), Math.max(0L, requiredUnits));
+        return consumeOutputCargoUnits(level, tradePointId, requirement);
+    }
+
+    public static boolean consumeOutputCargoUnits(ServerLevel level, String tradePointId, Map<String, Long> requiredUnitsByCargoType) {
+        if (requiredUnitsByCargoType == null || requiredUnitsByCargoType.isEmpty()) return true;
         if (!isTradePointActive(level, tradePointId)) return false;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return false;
         TradePointEconomySavedData.TradePointState state = recoveredState(level, tradePointId);
-        String type = CargoType.normalize(cargoType);
-        double current = state.outputCargoUnits().getOrDefault(type, 0.0D);
-        if (current < units) return false;
+        Map<String, Long> normalizedRequirements = new LinkedHashMap<>();
+        for (Map.Entry<String, Long> entry : requiredUnitsByCargoType.entrySet()) {
+            long units = entry.getValue() == null ? 0L : Math.max(0L, entry.getValue());
+            if (units <= 0L) continue;
+            String type = CargoType.normalize(entry.getKey());
+            try {
+                normalizedRequirements.put(type, Math.addExact(normalizedRequirements.getOrDefault(type, 0L), units));
+            } catch (ArithmeticException ignored) {
+                return false;
+            }
+        }
+        if (normalizedRequirements.isEmpty()) return true;
+        for (Map.Entry<String, Long> entry : normalizedRequirements.entrySet()) {
+            double current = state.outputCargoUnits().getOrDefault(entry.getKey(), 0.0D);
+            if (current < entry.getValue()) return false;
+        }
         Map<String, Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
-        outputs.put(type, current - units);
+        for (Map.Entry<String, Long> entry : normalizedRequirements.entrySet()) {
+            double current = outputs.getOrDefault(entry.getKey(), 0.0D);
+            outputs.put(entry.getKey(), current - entry.getValue());
+        }
         data.put(copyStateWithInventories(state, state.inputsCargoUnits(), Map.copyOf(outputs)));
         return true;
     }

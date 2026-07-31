@@ -108,10 +108,10 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             buf.writeUtf(entry.cargoType(), 64);
             buf.writeUtf(entry.displayName(), 128);
             buf.writeVarInt(Math.max(1, entry.count()));
+            buf.writeVarInt(Math.max(1, entry.cargoUnits()));
             buf.writeVarInt(Math.max(0, entry.price()));
             buf.writeUtf(entry.currencyId(), 128);
             buf.writeUtf(entry.requiredLicense(), 16);
-            buf.writeVarInt(Math.max(0, entry.maxPurchase()));
             buf.writeVarInt(Math.max(1, entry.weight()));
             buf.writeVarInt(Math.max(0, entry.index()));
             buf.writeVarInt(Math.max(0, entry.stockRemaining()));
@@ -128,9 +128,9 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 buf.readUtf(128),
                 buf.readVarInt(),
                 buf.readVarInt(),
+                buf.readVarInt(),
                 buf.readUtf(128),
                 buf.readUtf(16),
-                buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt()
@@ -144,10 +144,10 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         String cargoType,
         String displayName,
         int count,
+        int cargoUnits,
         int price,
         String currencyId,
         String requiredLicense,
-        int maxPurchase,
         int weight,
         int index,
         int stockRemaining
@@ -158,10 +158,10 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 commodity.cargoType(),
                 commodity.displayName(),
                 commodity.count(),
+                commodity.cargoUnits(),
                 price,
                 commodity.currencyId(),
                 commodity.requiredLicense(),
-                commodity.maxPurchase(),
                 commodity.weight(),
                 index,
                 stockRemaining

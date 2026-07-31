@@ -49,6 +49,7 @@ public final class ShopCheckoutHelper {
         Map<Item, Long> paymentTotals = new LinkedHashMap<>();
         Map<String, Long> tradeValueByCargoType = new LinkedHashMap<>();
         Map<String, Long> unitsByCargoType = new LinkedHashMap<>();
+        Map<String, Long> requiredCargoUnits = new LinkedHashMap<>();
         List<ItemStack> output = new ArrayList<>();
 
         for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
@@ -65,11 +66,6 @@ public final class ShopCheckoutHelper {
             if (!CargoShippingLicense.canPurchase(licenseLevel, commodity.requiredLicense())) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.license_locked", commodity.requiredLicense(), licenseLevel));
             }
-            int stockLimit = Math.max(0, commodity.maxPurchase());
-            if (stockLimit > 0 && units > terminal.remainingStock(index)) {
-                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
-            }
-
             Item item = resolveItem(commodity.itemId());
             if (item == null) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item_id", commodity.itemId()));
@@ -81,27 +77,38 @@ public final class ShopCheckoutHelper {
             int price = terminal.resolvedPrice(index, definition);
             long linePrice = boundedMultiply(price, units, MAX_TRANSACTION_VALUE);
             long lineOutput = boundedMultiply(commodity.count(), units, MAX_OUTPUT_ITEMS);
-            if (linePrice < 0L || lineOutput < 0L) {
+            long lineCargoUnits = boundedMultiply(commodity.cargoUnits(), units, MAX_TRANSACTION_VALUE);
+            if (linePrice < 0L || lineOutput < 0L || lineCargoUnits < 0L) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
             if (price > 0) {
                 if (!boundedMerge(paymentTotals, currency, linePrice, MAX_TRANSACTION_VALUE)) return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
             if (!boundedMerge(tradeValueByCargoType, commodity.cargoType(), linePrice, MAX_TRANSACTION_VALUE)
-                || !boundedMerge(unitsByCargoType, commodity.cargoType(), units, MAX_OUTPUT_ITEMS)) return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
+                || !boundedMerge(unitsByCargoType, commodity.cargoType(), units, MAX_OUTPUT_ITEMS)
+                || !boundedMerge(requiredCargoUnits, commodity.cargoType(), lineCargoUnits, MAX_TRANSACTION_VALUE)) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
+            }
             addOutputStacks(output, item, lineOutput);
         }
 
+        for (Map.Entry<String, Long> requirement : requiredCargoUnits.entrySet()) {
+            if (TradePointEconomyHelper.outputCargoUnits(player.serverLevel(), terminal.effectiveTradePointId(), requirement.getKey()) < requirement.getValue()) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
+            }
+        }
         for (Map.Entry<Item, Long> payment : paymentTotals.entrySet()) {
             if (countItem(player.getInventory(), payment.getKey()) < payment.getValue()) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.not_enough_payment", payment.getKey().getDescription().getString() + " x" + payment.getValue()));
             }
         }
 
-        for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
-            if (!terminal.consumeStock(cartEntry.getKey(), cartEntry.getValue())) {
-                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
-            }
+        if (!TradePointEconomyHelper.consumeOutputCargoUnits(
+            player.serverLevel(),
+            terminal.effectiveTradePointId(),
+            requiredCargoUnits
+        )) {
+            return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
         }
         for (Map.Entry<Item, Long> payment : paymentTotals.entrySet()) {
             removeItem(player.getInventory(), payment.getKey(), payment.getValue());

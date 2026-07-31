@@ -32,6 +32,7 @@ public record TradePointDefinition(
     long ticksPerDay,
     Map<String, CargoTypeSensitivity> outputResources,
     Map<String, CargoTypeSensitivity> consumedResources,
+    List<ShopDefinitionEntry> shopDefinitions,
     List<CargoSaleDefinition.CargoEntry> saleCargo
 ) {
     public static final int DEFAULT_INITIAL_PROSPERITY_LEVEL = 0;
@@ -59,6 +60,7 @@ public record TradePointDefinition(
             : Arrays.copyOf(upgradeListCounts, upgradeListCounts.length);
         outputResources = outputResources == null ? Map.of() : Map.copyOf(outputResources);
         consumedResources = consumedResources == null ? Map.of() : Map.copyOf(consumedResources);
+        shopDefinitions = shopDefinitions == null ? List.of() : List.copyOf(shopDefinitions);
         saleCargo = saleCargo == null ? List.of() : List.copyOf(saleCargo);
     }
 
@@ -96,6 +98,7 @@ public record TradePointDefinition(
             Math.max(1L, longValue(json, "ticks_per_day", DEFAULT_TICKS_PER_DAY)),
             sensitivityMap(json, "output_resources", true),
             sensitivityMap(json, "consumed_resources", false),
+            shopDefinitions(json),
             saleCargo(json)
         );
     }
@@ -122,6 +125,7 @@ public record TradePointDefinition(
             DEFAULT_TICKS_PER_DAY,
             Map.of(),
             Map.of(),
+            List.of(),
             List.of()
         );
     }
@@ -153,6 +157,47 @@ public record TradePointDefinition(
         }
         CargoTypeSensitivity consumed = this.consumedResources.get(key);
         return consumed == null ? CargoTypeSensitivity.DEFAULT : consumed;
+    }
+
+    public String selectShopDefinition(long seed) {
+        if (this.shopDefinitions.isEmpty()) {
+            return "";
+        }
+        long totalWeight = 0L;
+        for (ShopDefinitionEntry entry : this.shopDefinitions) {
+            totalWeight = totalWeight > Long.MAX_VALUE - entry.weight()
+                ? Long.MAX_VALUE
+                : totalWeight + entry.weight();
+        }
+        long roll = Math.floorMod(mix64(seed), Math.max(1L, totalWeight));
+        for (ShopDefinitionEntry entry : this.shopDefinitions) {
+            roll -= entry.weight();
+            if (roll < 0L) {
+                return entry.id();
+            }
+        }
+        return this.shopDefinitions.getLast().id();
+    }
+
+    private static List<ShopDefinitionEntry> shopDefinitions(JsonObject json) {
+        JsonArray array = array(json, "shop_definitions");
+        if (array == null) return List.of();
+        List<ShopDefinitionEntry> out = new ArrayList<>();
+        for (JsonElement element : array) {
+            if (element == null || !element.isJsonObject()) continue;
+            JsonObject row = element.getAsJsonObject();
+            String id = string(row, "id", "");
+            if (ResourceLocation.tryParse(id) == null) continue;
+            out.add(new ShopDefinitionEntry(id, Math.max(1, intValue(row, "weight", 1))));
+        }
+        return List.copyOf(out);
+    }
+
+    private static long mix64(long value) {
+        long mixed = value;
+        mixed = (mixed ^ (mixed >>> 30)) * 0xbf58476d1ce4e5b9L;
+        mixed = (mixed ^ (mixed >>> 27)) * 0x94d049bb133111ebL;
+        return mixed ^ (mixed >>> 31);
     }
 
     private static List<CargoSaleDefinition.CargoEntry> saleCargo(JsonObject json) {
@@ -343,6 +388,13 @@ public record TradePointDefinition(
             if (json == null) return DISABLED;
             int max = Math.max(0, intValue(json, "max", 500));
             return new Inventory(boolValue(json, "enabled", false), clampInt(intValue(json, "initial", 0), 0, max), max);
+        }
+    }
+
+    public record ShopDefinitionEntry(String id, int weight) {
+        public ShopDefinitionEntry {
+            id = id == null ? "" : id.trim();
+            weight = Math.max(1, weight);
         }
     }
 }

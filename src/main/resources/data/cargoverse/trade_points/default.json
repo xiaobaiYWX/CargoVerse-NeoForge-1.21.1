@@ -87,6 +87,12 @@
       }
     }
   },
+  "shop_definitions": [
+    {
+      "id": "cargoverse:default",
+      "weight": 1
+    }
+  ],
   "cargo_sale": {
     "cargo": [
       {

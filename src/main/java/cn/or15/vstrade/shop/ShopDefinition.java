@@ -34,11 +34,11 @@ public record ShopDefinition(
         String cargoType,
         String displayName,
         int count,
+        int cargoUnits,
         int price,
         String currencyId,
         String requiredLicense,
         double requiredProsperity,
-        int maxPurchase,
         int weight
     ) {
         public static Commodity fromJson(JsonObject json) {
@@ -47,11 +47,11 @@ public record ShopDefinition(
                 CargoType.normalize(string(json, "cargo_type", "")),
                 string(json, "display_name", ""),
                 nonNegativeInt(json, "count", 1, 1),
+                nonNegativeInt(json, "cargo_units", 1, 1),
                 nonNegativeInt(json, "price", 0, 0),
                 string(json, "currency_id", "minecraft:emerald"),
                 string(json, "required_license", "S"),
                 Math.floor(nonNegativeDouble(json, "required_prosperity", 0.0D)),
-                nonNegativeInt(json, "max_purchase", 0, 0),
                 nonNegativeInt(json, "weight", 1, 1)
             );
         }

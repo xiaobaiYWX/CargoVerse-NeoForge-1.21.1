@@ -51,12 +51,10 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int CHECKOUT_X = 354;
     private static final int CHECKOUT_W = 49;
     private static final int BUTTON_H = 20;
-    private static final int SHOP_ID_X = LIST_X;
-    private static final int SHOP_ID_Y = LIST_Y + LIST_H + 20;
-    private static final int SHOP_ID_W = 76;
-    private static final int SHOP_ID_H = 18;
-    private static final int TRADE_POINT_ID_X = SHOP_ID_X + SHOP_ID_W + 8;
-    private static final int TRADE_POINT_ID_W = LIST_W - SHOP_ID_W - 8;
+    private static final int TRADE_POINT_ID_X = LIST_X;
+    private static final int TRADE_POINT_ID_Y = LIST_Y + LIST_H + 20;
+    private static final int TRADE_POINT_ID_W = LIST_W;
+    private static final int TRADE_POINT_ID_H = 18;
     private static final int ENTRY_X = LIST_X + 8;
     private static final int ENTRY_Y = LIST_Y + 26;
     private static final int ENTRY_H = 34;
@@ -70,7 +68,6 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private static final int CART_REMOVE_HIT_H = 10;
 
     private EditBox quantityBox;
-    private EditBox shopDefinitionBox;
     private EditBox tradePointIdBox;
     private int selectedIndex = -1;
     private Component feedback = Component.empty();
@@ -95,11 +92,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         this.quantityBox.setFilter(value -> value.isEmpty() || value.matches("\\d{0,3}"));
         this.addRenderableWidget(this.quantityBox);
         if (this.menu.isAdminMode()) {
-            this.shopDefinitionBox = new EditBox(this.font, this.leftPos + SHOP_ID_X, this.topPos + SHOP_ID_Y, SHOP_ID_W, SHOP_ID_H, Component.translatable("screen.cargoverse.shop.shop_definition_id"));
-            this.shopDefinitionBox.setMaxLength(256);
-            this.shopDefinitionBox.setValue(this.menu.getShopDefinitionId());
-            this.addRenderableWidget(this.shopDefinitionBox);
-            this.tradePointIdBox = new EditBox(this.font, this.leftPos + TRADE_POINT_ID_X, this.topPos + SHOP_ID_Y, TRADE_POINT_ID_W, SHOP_ID_H, Component.translatable("screen.cargoverse.shop.tradePointId"));
+            this.tradePointIdBox = new EditBox(this.font, this.leftPos + TRADE_POINT_ID_X, this.topPos + TRADE_POINT_ID_Y, TRADE_POINT_ID_W, TRADE_POINT_ID_H, Component.translatable("screen.cargoverse.shop.tradePointId"));
             this.tradePointIdBox.setMaxLength(64);
             this.tradePointIdBox.setValue(this.menu.getTradePointId());
             this.addRenderableWidget(this.tradePointIdBox);
@@ -122,7 +115,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     @Override
     public void removed() {
         if (this.menu.isAdminMode()) {
-            saveShopDefinitionId();
+            saveTradePointId();
         }
         super.removed();
         CaroverseGuiScaleGuard.release();
@@ -163,8 +156,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
         graphics.drawString(this.font, this.feedback, QTY_X, BUTTON_Y + BUTTON_H + 8, 0xFF9BE087, false);
         if (this.menu.isAdminMode()) {
-            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.shop_definition_id"), SHOP_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
-            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.tradePointId"), TRADE_POINT_ID_X, SHOP_ID_Y - 11, 0xFFE8D7B2, false);
+            graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.label.tradePointId"), TRADE_POINT_ID_X, TRADE_POINT_ID_Y - 11, 0xFFE8D7B2, false);
         }
     }
 
@@ -203,8 +195,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         int addUnits = quantity();
         int existingUnits = this.cart.getOrDefault(selected.index(), 0);
-        int maxPurchase = Math.max(0, selected.maxPurchase());
-        if (maxPurchase > 0 && existingUnits + addUnits > selected.stockRemaining()) {
+        if (existingUnits + addUnits > selected.stockRemaining()) {
             this.feedback = Component.translatable("screen.cargoverse.shop.feedback.purchase_limit");
             return;
         }
@@ -244,8 +235,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
                 return true;
             }
         }
-        if (((this.shopDefinitionBox != null && this.shopDefinitionBox.isFocused()) || (this.tradePointIdBox != null && this.tradePointIdBox.isFocused())) && (keyCode == 257 || keyCode == 335)) {
-            saveShopDefinitionId();
+        if (this.tradePointIdBox != null && this.tradePointIdBox.isFocused() && (keyCode == 257 || keyCode == 335)) {
+            saveTradePointId();
             this.feedback = Component.translatable("screen.cargoverse.shop.feedback.saved");
             return true;
         }
@@ -271,14 +262,13 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    private void saveShopDefinitionId() {
-        if (this.shopDefinitionBox == null) {
+    private void saveTradePointId() {
+        if (this.tradePointIdBox == null) {
             return;
         }
-        String value = this.shopDefinitionBox.getValue() == null ? "" : this.shopDefinitionBox.getValue().trim();
-        String tradePointId = this.tradePointIdBox == null || this.tradePointIdBox.getValue() == null ? "" : this.tradePointIdBox.getValue().trim();
-        if (!value.equals(this.menu.getShopDefinitionId()) || !tradePointId.equals(this.menu.getTradePointId())) {
-            PacketDistributor.sendToServer(new UpdateShopTerminalConfigPacket(this.menu.getBlockPos(), value, tradePointId));
+        String tradePointId = this.tradePointIdBox.getValue() == null ? "" : this.tradePointIdBox.getValue().trim();
+        if (!tradePointId.equals(this.menu.getTradePointId())) {
+            PacketDistributor.sendToServer(new UpdateShopTerminalConfigPacket(this.menu.getBlockPos(), tradePointId));
         }
     }
 
@@ -318,7 +308,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         int y = INFO_Y + 25;
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.item_count", entry.count()), x, y, 0xFFB9C9D9, false);
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_license", entry.requiredLicense()), x, y + 14, 0xFFB9C9D9, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.max_purchase", entry.maxPurchase() <= 0 ? Component.translatable("screen.cargoverse.shop.value.unlimited") : Component.literal(Integer.toString(entry.stockRemaining()))), x, y + 28, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.stock", entry.stockRemaining()), x, y + 28, 0xFFB9C9D9, false);
     }
 
     private void renderCart(GuiGraphics graphics) {

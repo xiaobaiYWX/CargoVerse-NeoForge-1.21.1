@@ -92,7 +92,7 @@ public final class TradePointStructureGenerationBridge {
                         } else if (blockEntity instanceof ShipIdentifierBlockEntity terminal) {
                             terminal.bindGeneratedTradePoint(instanceId);
                         } else if (blockEntity instanceof ShopTerminalBlockEntity terminal) {
-                            terminal.bindGeneratedTradePoint(instanceId);
+                            terminal.bindGeneratedTradePoint(instanceId, definitionId.toString());
                         }
                     }
                 }

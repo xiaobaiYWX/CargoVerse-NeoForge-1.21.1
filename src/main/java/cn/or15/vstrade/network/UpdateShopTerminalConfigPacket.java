@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record UpdateShopTerminalConfigPacket(BlockPos pos, String shopDefinitionId, String tradePointId) implements CustomPacketPayload {
+public record UpdateShopTerminalConfigPacket(BlockPos pos, String tradePointId) implements CustomPacketPayload {
     public static final Type<UpdateShopTerminalConfigPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "update_shop_terminal_config"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateShopTerminalConfigPacket> STREAM_CODEC =
@@ -27,12 +27,11 @@ public record UpdateShopTerminalConfigPacket(BlockPos pos, String shopDefinition
 
     public static void encode(UpdateShopTerminalConfigPacket packet, FriendlyByteBuf buf) {
         buf.writeBlockPos(packet.pos());
-        buf.writeUtf(packet.shopDefinitionId() == null ? "" : packet.shopDefinitionId(), 256);
         buf.writeUtf(packet.tradePointId() == null ? "" : packet.tradePointId(), 64);
     }
 
     public static UpdateShopTerminalConfigPacket decode(FriendlyByteBuf buf) {
-        return new UpdateShopTerminalConfigPacket(buf.readBlockPos(), buf.readUtf(256), buf.readUtf(64));
+        return new UpdateShopTerminalConfigPacket(buf.readBlockPos(), buf.readUtf(64));
     }
 
     public static void handle(UpdateShopTerminalConfigPacket packet, IPayloadContext context) {
@@ -46,7 +45,7 @@ public record UpdateShopTerminalConfigPacket(BlockPos pos, String shopDefinition
                 return;
             }
             if (level.getBlockEntity(packet.pos()) instanceof ShopTerminalBlockEntity terminal) {
-                terminal.setConfig(packet.shopDefinitionId(), packet.tradePointId());
+                terminal.setConfig(packet.tradePointId());
             }
         });
     }
