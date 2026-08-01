@@ -8,18 +8,12 @@ import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.compat.FtbQuestCompat;
+import cn.or15.vstrade.currency.CurrencyService;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.UUID;
@@ -69,14 +63,17 @@ public final class CargoPurchaseHelper {
 
         String paymentItemId = safe(definition.currencyId());
         int price = resolvedPrice(level, spawner, safeSaleSlotKey, safeCargoDefinitionId, definition);
-        if (requiresPayment(paymentItemId, price) && resolveItem(paymentItemId) == null) {
+        if (requiresPayment(paymentItemId, price) && !CurrencyService.isValid(paymentItemId)) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", paymentItemId));
         }
-        if (!hasEnoughPaymentItems(player, paymentItemId, price)) {
+        if (CurrencyService.availableValue(player, paymentItemId) < price) {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
         }
 
-        NonNullList<ItemStack> removedPayment = removePaymentItems(player, paymentItemId, price);
+        CurrencyService.PaymentResult payment = CurrencyService.take(player, paymentItemId, price);
+        if (!payment.success()) {
+            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
+        }
         String runtimeId = UUID.randomUUID().toString();
         CargoDefinitionSpawner.SpawnResult result = spawner.spawn(
             level,
@@ -90,9 +87,10 @@ public final class CargoPurchaseHelper {
         );
 
         if (!result.success()) {
-            refundItems(player, removedPayment);
+            payment.receipt().refund();
             return PurchaseResult.failure(spawnFailureMessage(result.message()));
         }
+        payment.receipt().complete();
 
         CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(level);
         if (cargoBoxes != null) {
@@ -174,91 +172,8 @@ public final class CargoPurchaseHelper {
         return !safe(paymentItemId).isBlank() && price > 0;
     }
 
-    private static Item resolveItem(String itemId) {
-        ResourceLocation id = ResourceLocation.tryParse(safe(itemId));
-        if (id == null) {
-            return null;
-        }
-        Item item = BuiltInRegistries.ITEM.get(id);
-        return item == null || item == Items.AIR ? null : item;
-    }
-
-    private static boolean hasEnoughPaymentItems(ServerPlayer player, String paymentItemId, int price) {
-        if (!requiresPayment(paymentItemId, price)) {
-            return true;
-        }
-        Item item = resolveItem(paymentItemId);
-        return item != null && countItem(player.getInventory(), item) >= price;
-    }
-
-    private static NonNullList<ItemStack> removePaymentItems(ServerPlayer player, String paymentItemId, int price) {
-        NonNullList<ItemStack> removed = NonNullList.create();
-        if (!requiresPayment(paymentItemId, price)) {
-            return removed;
-        }
-        Item item = resolveItem(paymentItemId);
-        if (item == null) {
-            return removed;
-        }
-
-        int remaining = price;
-        remaining = removeFromList(player.getInventory().items, item, remaining, removed);
-        if (remaining > 0) {
-            remaining = removeFromList(player.getInventory().offhand, item, remaining, removed);
-        }
-        if (remaining > 0) {
-            refundItems(player, removed);
-            removed.clear();
-        }
-        return removed;
-    }
-
-    private static int removeFromList(List<ItemStack> stacks, Item item, int remaining, NonNullList<ItemStack> removed) {
-        for (ItemStack stack : stacks) {
-            if (remaining <= 0) {
-                break;
-            }
-            if (!stack.is(item) || stack.isEmpty()) {
-                continue;
-            }
-            int taken = Math.min(remaining, stack.getCount());
-            removed.add(new ItemStack(item, taken));
-            stack.shrink(taken);
-            remaining -= taken;
-        }
-        return remaining;
-    }
-
-    private static int countItem(Inventory inventory, Item item) {
-        int total = 0;
-        for (ItemStack stack : inventory.items) {
-            if (stack.is(item)) {
-                total += stack.getCount();
-            }
-        }
-        for (ItemStack stack : inventory.offhand) {
-            if (stack.is(item)) {
-                total += stack.getCount();
-            }
-        }
-        return total;
-    }
-
-    private static void refundItems(ServerPlayer player, NonNullList<ItemStack> removed) {
-        for (ItemStack stack : removed) {
-            if (stack.isEmpty()) {
-                continue;
-            }
-            if (!player.getInventory().add(stack.copy())) {
-                player.drop(stack.copy(), false);
-            }
-        }
-    }
-
     private static String paymentCostText(String paymentItemId, int price) {
-        Item item = resolveItem(paymentItemId);
-        String name = item == null ? paymentItemId : item.getDescription().getString();
-        return name + " x" + price;
+        return CurrencyService.displayName(paymentItemId) + " x" + price;
     }
 
     private static String effectiveTradePointId(CargoSpawnerBlockEntity spawner) {

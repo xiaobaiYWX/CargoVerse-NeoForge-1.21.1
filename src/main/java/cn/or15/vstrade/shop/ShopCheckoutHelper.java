@@ -1,6 +1,7 @@
 package cn.or15.vstrade.shop;
 
 import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
+import cn.or15.vstrade.currency.CurrencyService;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
@@ -8,7 +9,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,7 +46,7 @@ public final class ShopCheckoutHelper {
         String licenseLevel = CargoShippingLicense.progress(
             CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID())
         ).currentLevel();
-        Map<Item, Long> paymentTotals = new LinkedHashMap<>();
+        Map<String, Long> paymentTotals = new LinkedHashMap<>();
         Map<String, Long> tradeValueByCargoType = new LinkedHashMap<>();
         Map<String, Long> unitsByCargoType = new LinkedHashMap<>();
         Map<String, Long> requiredCargoUnits = new LinkedHashMap<>();
@@ -70,8 +70,7 @@ public final class ShopCheckoutHelper {
             if (item == null) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item_id", commodity.itemId()));
             }
-            Item currency = resolveItem(commodity.currencyId());
-            if (commodity.price() > 0 && currency == null) {
+            if (commodity.price() > 0 && !CurrencyService.isValid(commodity.currencyId())) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_currency", commodity.currencyId()));
             }
             int price = terminal.resolvedPrice(index, definition);
@@ -82,7 +81,7 @@ public final class ShopCheckoutHelper {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
             if (price > 0) {
-                if (!boundedMerge(paymentTotals, currency, linePrice, MAX_TRANSACTION_VALUE)) return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
+                if (!boundedMerge(paymentTotals, commodity.currencyId(), linePrice, MAX_TRANSACTION_VALUE)) return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
             if (!boundedMerge(tradeValueByCargoType, commodity.cargoType(), linePrice, MAX_TRANSACTION_VALUE)
                 || !boundedMerge(unitsByCargoType, commodity.cargoType(), units, MAX_OUTPUT_ITEMS)
@@ -97,10 +96,20 @@ public final class ShopCheckoutHelper {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
             }
         }
-        for (Map.Entry<Item, Long> payment : paymentTotals.entrySet()) {
-            if (countItem(player.getInventory(), payment.getKey()) < payment.getValue()) {
-                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.not_enough_payment", payment.getKey().getDescription().getString() + " x" + payment.getValue()));
+        for (Map.Entry<String, Long> payment : paymentTotals.entrySet()) {
+            if (CurrencyService.availableValue(player, payment.getKey()) < payment.getValue()) {
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.not_enough_payment", CurrencyService.displayName(payment.getKey()) + " x" + payment.getValue()));
             }
+        }
+
+        List<CurrencyService.PaymentReceipt> receipts = new ArrayList<>();
+        for (Map.Entry<String, Long> payment : paymentTotals.entrySet()) {
+            CurrencyService.PaymentResult result = CurrencyService.take(player, payment.getKey(), payment.getValue());
+            if (!result.success()) {
+                receipts.forEach(CurrencyService.PaymentReceipt::refund);
+                return Result.failure(Component.translatable("message.cargoverse.shop.checkout.not_enough_payment", CurrencyService.displayName(payment.getKey()) + " x" + payment.getValue()));
+            }
+            receipts.add(result.receipt());
         }
 
         if (!TradePointEconomyHelper.consumeOutputCargoUnits(
@@ -108,11 +117,10 @@ public final class ShopCheckoutHelper {
             terminal.effectiveTradePointId(),
             requiredCargoUnits
         )) {
+            receipts.forEach(CurrencyService.PaymentReceipt::refund);
             return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
         }
-        for (Map.Entry<Item, Long> payment : paymentTotals.entrySet()) {
-            removeItem(player.getInventory(), payment.getKey(), payment.getValue());
-        }
+        receipts.forEach(CurrencyService.PaymentReceipt::complete);
         terminal.setPendingOutput(output);
         for (Map.Entry<String, Long> entry : tradeValueByCargoType.entrySet()) {
             TradePointEconomyHelper.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), Math.toIntExact(entry.getValue()), Math.toIntExact(unitsByCargoType.getOrDefault(entry.getKey(), 0L)));
@@ -150,44 +158,6 @@ public final class ShopCheckoutHelper {
             output.add(new ItemStack(item, size));
             remaining -= size;
         }
-    }
-
-    private static long countItem(Inventory inventory, Item item) {
-        long total = 0L;
-        for (ItemStack stack : inventory.items) {
-            if (stack.is(item)) {
-                total += stack.getCount();
-            }
-        }
-        for (ItemStack stack : inventory.offhand) {
-            if (stack.is(item)) {
-                total += stack.getCount();
-            }
-        }
-        return total;
-    }
-
-    private static void removeItem(Inventory inventory, Item item, long count) {
-        long remaining = count;
-        remaining = removeFromList(inventory.items, item, remaining);
-        if (remaining > 0) {
-            removeFromList(inventory.offhand, item, remaining);
-        }
-    }
-
-    private static long removeFromList(List<ItemStack> stacks, Item item, long remaining) {
-        for (ItemStack stack : stacks) {
-            if (remaining <= 0) {
-                break;
-            }
-            if (!stack.is(item) || stack.isEmpty()) {
-                continue;
-            }
-            int taken = (int) Math.min(remaining, stack.getCount());
-            stack.shrink(taken);
-            remaining -= taken;
-        }
-        return remaining;
     }
 
     private static long boundedMultiply(long left, long right, long limit) {

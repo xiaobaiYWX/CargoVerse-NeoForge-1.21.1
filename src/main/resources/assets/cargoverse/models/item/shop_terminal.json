@@ -1,5 +1,5 @@
-{
-  "parent": "cargoverse:block/shop_terminal",
+﻿{
+  "parent": "cargoverse:block/shop_terminal/shop_terminal",
   "display": {
     "gui": {
       "rotation": [30, 225, 0],
@@ -38,3 +38,4 @@
     }
   }
 }
+

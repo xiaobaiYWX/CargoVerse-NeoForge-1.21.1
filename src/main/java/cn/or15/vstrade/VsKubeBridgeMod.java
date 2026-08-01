@@ -8,6 +8,7 @@ import cn.or15.vstrade.cargo.CargoValueConstantsReloadListener;
 import cn.or15.vstrade.block.DecalInteractionHandler;
 import cn.or15.vstrade.command.CaroverseCommands;
 import cn.or15.vstrade.config.VsBridgeConfig;
+import cn.or15.vstrade.currency.CurrencyDefinitionReloadListener;
 import cn.or15.vstrade.compat.FtbQuestCompat;
 import cn.or15.vstrade.maintenance.SavedDataCleanupManager;
 import cn.or15.vstrade.network.VsBridgeNetwork;
@@ -48,6 +49,7 @@ public class VsKubeBridgeMod {
         NeoForge.EVENT_BUS.addListener(TradePointStructureBindingReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShippingStatsConfigReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShopDefinitionReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(CurrencyDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CaroverseCommands::register);
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
         NeoForge.EVENT_BUS.addListener(DecalInteractionHandler::onRightClickBlock);

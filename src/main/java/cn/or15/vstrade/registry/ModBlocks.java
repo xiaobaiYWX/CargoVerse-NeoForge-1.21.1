@@ -15,6 +15,8 @@ import cn.or15.vstrade.block.StaticDecalBlock;
 import cn.or15.vstrade.block.WideStaticDecalBlock;
 import cn.or15.vstrade.block.CargoTypeDecalMarkerBlock;
 import cn.or15.vstrade.block.AffixDecalMarkerBlock;
+import cn.or15.vstrade.block.EnderiteBlock;
+import cn.or15.vstrade.block.EnderiteCoreBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -82,6 +84,12 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CARGO_MASS_PLACEHOLDER =
         BLOCKS.register("cargo_mass_placeholder", CargoMassPlaceholderBlock::new);
+
+    public static final DeferredHolder<Block, Block> ENDERITE_BLOCK =
+        BLOCKS.register("enderite_block", EnderiteBlock::new);
+
+    public static final DeferredHolder<Block, Block> ENDERITE_CORE =
+        BLOCKS.register("enderite_core", EnderiteCoreBlock::new);
 
     public static final List<String> DECAL_TYPES = List.of(
         "none", "agriculture", "livestock", "ore", "wood", "stone", "fuel_resource", "textile",

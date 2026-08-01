@@ -2,6 +2,7 @@ package cn.or15.vstrade.menu;
 
 import cn.or15.vstrade.registry.ModMenus;
 import cn.or15.vstrade.shop.ShopDefinition;
+import cn.or15.vstrade.currency.CurrencyService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -160,7 +161,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 commodity.count(),
                 commodity.cargoUnits(),
                 price,
-                commodity.currencyId(),
+                CurrencyService.displayName(commodity.currencyId()),
                 commodity.requiredLicense(),
                 commodity.weight(),
                 index,

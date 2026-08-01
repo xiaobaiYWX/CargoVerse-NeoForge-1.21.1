@@ -510,7 +510,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private Component itemName(String itemId) {
         ResourceLocation id = ResourceLocation.tryParse(itemId);
         if (id == null) {
-            return Component.literal(itemId).withStyle(ChatFormatting.RED);
+            return Component.literal(itemId);
         }
         Item item = BuiltInRegistries.ITEM.get(id);
         if (item == null || item == net.minecraft.world.item.Items.AIR) {

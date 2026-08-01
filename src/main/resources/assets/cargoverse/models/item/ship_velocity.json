@@ -1,5 +1,6 @@
-{
-  "parent": "cargoverse:block/ship_velocity_off"
+﻿{
+  "parent": "cargoverse:block/ship_velocity/ship_velocity_off"
 }
+
 
 

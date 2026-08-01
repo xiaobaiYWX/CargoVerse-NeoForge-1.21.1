@@ -14,6 +14,15 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(Registries.ITEM, VsKubeBridgeMod.MOD_ID);
 
+    public static final DeferredHolder<Item, Item> ENDERITE_SLICES =
+        ITEMS.register("enderite_slices", () -> new Item(new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> ENDERITE_BLOCK =
+        registerBlockItem("enderite_block", ModBlocks.ENDERITE_BLOCK);
+
+    public static final DeferredHolder<Item, Item> ENDERITE_CORE =
+        registerBlockItem("enderite_core", ModBlocks.ENDERITE_CORE);
+
     public static final DeferredHolder<Item, Item> BUY_TERMINAL =
         registerBlockItem("buy_terminal", ModBlocks.BUY_TERMINAL);
 

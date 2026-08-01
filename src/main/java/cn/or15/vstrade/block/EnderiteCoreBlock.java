@@ -1,0 +1,57 @@
+package cn.or15.vstrade.block;
+
+import cn.or15.vstrade.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
+
+/** A placeable currency pile containing between one and four Enderite Cores. */
+public final class EnderiteCoreBlock extends Block {
+    public static final IntegerProperty AMOUNT = IntegerProperty.create("amount", 1, 4);
+    private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+
+    public EnderiteCoreBlock() {
+        super(Properties.of().strength(0.8F).sound(SoundType.AMETHYST).lightLevel(state -> 9).noOcclusion());
+        registerDefaultState(stateDefinition.any().setValue(AMOUNT, 1));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(AMOUNT);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState existing = context.getLevel().getBlockState(context.getClickedPos());
+        if (existing.is(this)) {
+            return existing.setValue(AMOUNT, Math.min(4, existing.getValue(AMOUNT) + 1));
+        }
+        return defaultBlockState();
+    }
+
+    @Override
+    public boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        return context.getItemInHand().is(ModItems.ENDERITE_CORE.get()) && state.getValue(AMOUNT) < 4;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of(new ItemStack(ModItems.ENDERITE_CORE.get(), state.getValue(AMOUNT)));
+    }
+}

@@ -17,6 +17,9 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.cargoverse.main"))
             .icon(() -> new ItemStack(ModItems.BUY_TERMINAL.get()))
             .displayItems((parameters, output) -> {
+                output.accept(ModItems.ENDERITE_SLICES.get());
+                output.accept(ModItems.ENDERITE_BLOCK.get());
+                output.accept(ModItems.ENDERITE_CORE.get());
                 output.accept(ModItems.BUY_TERMINAL.get());
                 output.accept(ModItems.TRADE_POINT_TERMINAL.get());
                 output.accept(ModItems.SELL_TERMINAL.get());

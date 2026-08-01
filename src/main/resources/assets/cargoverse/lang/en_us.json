@@ -442,5 +442,9 @@
   "cargo_type.cargoverse.luxury": "Luxury Goods",
   "cargo_type.cargoverse.research_sample": "Research Samples",
   "cargo_type.cargoverse.data": "Data Resources",
-  "cargo_type.cargoverse.experimental": "Experimental Goods"
+  "cargo_type.cargoverse.experimental": "Experimental Goods",
+  "item.cargoverse.enderite_slices": "Enderite Slices",
+  "block.cargoverse.enderite_block": "Enderite Block",
+  "item.cargoverse.enderite_core": "Enderite Core",
+  "block.cargoverse.enderite_core": "Enderite Core"
 }

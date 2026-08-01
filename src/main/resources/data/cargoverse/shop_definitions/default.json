@@ -7,7 +7,7 @@
       "display_name": "",
       "count": 1,
       "price": 32,
-      "currency_id": "minecraft:emerald",
+      "currency_id": "cargoverse:enderite",
       "required_license": "S",
       "required_prosperity": 0.0,
       "weight": 1
@@ -19,7 +19,7 @@
       "display_name": "",
       "count": 3,
       "price": 64,
-      "currency_id": "minecraft:emerald",
+      "currency_id": "cargoverse:enderite",
       "required_license": "S",
       "required_prosperity": 0.0,
       "weight": 1

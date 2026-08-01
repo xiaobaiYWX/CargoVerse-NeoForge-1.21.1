@@ -2,6 +2,7 @@ package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.menu.CargoPricePreview;
+import cn.or15.vstrade.currency.CurrencyService;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import net.minecraft.core.BlockPos;
@@ -161,7 +162,7 @@ public final class CargoDefinitionSelection {
         int baseBuyPrice = definition.variant(cargoType).baseBuyPrice();
         int current = Math.max(0, (int) Math.round(baseBuyPrice * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id, cargoType)));
         int delta = baseBuyPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(current, baseBuyPrice);
-        return new CargoPricePreview(definition.currencyId(), current, baseBuyPrice, delta, 1.0D, true, "");
+        return new CargoPricePreview(CurrencyService.displayName(definition.currencyId()), current, baseBuyPrice, delta, 1.0D, true, "");
     }
 
     private static List<String> tokenize(String raw) {

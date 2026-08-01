@@ -10,20 +10,16 @@ import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.compat.FtbQuestCompat;
+import cn.or15.vstrade.currency.CurrencyService;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.menu.CargoPricePreview;
 import cn.or15.vstrade.menu.ShipIdentifierMenu;
 import cn.or15.vstrade.cargo.CargoRemovalHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -96,11 +92,10 @@ public final class TradeBuybackHelper {
         }
 
         if (payout > 0) {
-            Item payoutItem = resolveItem(payoutItemId);
-            if (payoutItem == null) {
+            if (!CurrencyService.isValid(payoutItemId)) {
                 return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.invalid_currency", payoutItemId));
             }
-            giveItems(player, payoutItem, payout);
+            CurrencyService.give(player, payoutItemId, payout);
         }
 
         double soldMass = match.runtimeEntry().snapshot().mass();
@@ -271,7 +266,7 @@ public final class TradeBuybackHelper {
         int deltaPercent = marketPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(currentPrice, marketPrice);
         String invalidReason = runtimeEntry == null || !runtimeEntry.isInvalid() ? "" : safe(runtimeEntry.invalidReason());
         return new CargoPricePreview(
-            runtimeEntry.snapshot().currencyId(),
+            CurrencyService.displayName(runtimeEntry.snapshot().currencyId()),
             currentPrice,
             marketPrice,
             deltaPercent,
@@ -292,34 +287,6 @@ public final class TradeBuybackHelper {
         return runtimeEntry.integrityRatio();
     }
 
-    private static Item resolveItem(String itemId) {
-        if (safe(itemId).isBlank()) {
-            return null;
-        }
-        ResourceLocation id = ResourceLocation.tryParse(itemId);
-        if (id == null) {
-            return null;
-        }
-        Item item = BuiltInRegistries.ITEM.get(id);
-        if (item == null || item == Items.AIR) {
-            return null;
-        }
-        return item;
-    }
-
-    private static void giveItems(ServerPlayer player, Item item, int count) {
-        int remaining = Math.max(0, count);
-        while (remaining > 0) {
-            int stackSize = Math.min(remaining, new ItemStack(item).getMaxStackSize());
-            ItemStack stack = new ItemStack(item, stackSize);
-            boolean inserted = player.getInventory().add(stack);
-            if (!inserted || !stack.isEmpty()) {
-                player.drop(stack.copy(), false);
-            }
-            remaining -= stackSize;
-        }
-    }
-
     private static void clearSpawnerIfMatched(ServerLevel level, CargoRuntimeSavedData.Entry runtimeEntry) {
         BlockPos pos = new BlockPos(runtimeEntry.spawnerX(), runtimeEntry.spawnerY(), runtimeEntry.spawnerZ());
         if (level.getBlockEntity(pos) instanceof CargoSpawnerBlockEntity spawner
@@ -337,8 +304,7 @@ public final class TradeBuybackHelper {
     }
 
     private static String payoutItemName(String itemId) {
-        Item item = resolveItem(itemId);
-        return item == null ? itemId : item.getDescription().getString();
+        return CurrencyService.displayName(itemId);
     }
 
     private static String previewTitle(CargoDefinition definition, CargoRuntimeSavedData.Entry runtimeEntry) {

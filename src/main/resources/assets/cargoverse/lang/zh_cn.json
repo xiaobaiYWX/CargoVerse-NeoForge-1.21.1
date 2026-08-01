@@ -432,5 +432,9 @@
   "cargo_type.cargoverse.luxury": "贵重消费品",
   "cargo_type.cargoverse.research_sample": "科研样本",
   "cargo_type.cargoverse.data": "数据资源",
-  "cargo_type.cargoverse.experimental": "实验品"
+  "cargo_type.cargoverse.experimental": "实验品",
+  "item.cargoverse.enderite_slices": "终末晶片",
+  "block.cargoverse.enderite_block": "终末晶块",
+  "item.cargoverse.enderite_core": "终末晶核",
+  "block.cargoverse.enderite_core": "终末晶核"
 }

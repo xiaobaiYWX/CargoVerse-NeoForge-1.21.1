@@ -1,0 +1,14 @@
+﻿{
+  "variants": {
+    "amount=1": { "model": "cargoverse:block/enderite_block/enderite_block" },
+    "amount=2": { "model": "cargoverse:block/enderite_block/enderite_block_1" },
+    "amount=3": { "model": "cargoverse:block/enderite_block/enderite_block_2" },
+    "amount=4": { "model": "cargoverse:block/enderite_block/enderite_block_3" },
+    "amount=5": { "model": "cargoverse:block/enderite_block/enderite_block_4" },
+    "amount=6": { "model": "cargoverse:block/enderite_block/enderite_block_5" },
+    "amount=7": { "model": "cargoverse:block/enderite_block/enderite_block_6" },
+    "amount=8": { "model": "cargoverse:block/enderite_block/enderite_block_7" }
+  }
+}
+
+

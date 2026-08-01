@@ -501,7 +501,8 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         if (info.purchasePrice() <= 0) {
             return text("value.free");
         }
-        return info.purchaseCurrencyId().isBlank() ? String.valueOf(info.purchasePrice()) : info.purchaseCurrencyId() + " x" + info.purchasePrice();
+        String currencyName = CargoDisplayInfo.currencyName(info.purchaseCurrencyId());
+        return currencyName.isBlank() ? String.valueOf(info.purchasePrice()) : currencyName + " x" + info.purchasePrice();
     }
 
     private String listPurchaseText(CargoDisplayInfo info) {

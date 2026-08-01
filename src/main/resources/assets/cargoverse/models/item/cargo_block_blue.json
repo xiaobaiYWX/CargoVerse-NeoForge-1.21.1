@@ -1,4 +1,5 @@
-{
-  "parent": "cargoverse:block/cargo_block_blue"
+﻿{
+  "parent": "cargoverse:block/cargo_block_blue/cargo_block_blue"
 }
+
 

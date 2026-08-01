@@ -3,6 +3,7 @@ package cn.or15.vstrade.cargo;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.trade.CargoIntegrityReward;
 import cn.or15.vstrade.trade.CargoType;
+import cn.or15.vstrade.currency.CurrencyService;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -297,8 +298,7 @@ public record CargoDisplayInfo(
         if (this.currencyId.isBlank()) {
             return "-";
         }
-        String name = currencyName(this.currencyId);
-        return name.equals(this.currencyId) ? this.currencyId : name + " (" + this.currencyId + ")";
+        return currencyName(this.currencyId);
     }
 
     public String integrityText() {
@@ -359,6 +359,10 @@ public record CargoDisplayInfo(
     }
 
     public static String currencyName(String currencyId) {
+        String resolved = CurrencyService.displayName(currencyId);
+        if (!safe(resolved).equals(safe(currencyId))) {
+            return resolved;
+        }
         ResourceLocation id = ResourceLocation.tryParse(safe(currencyId));
         if (id == null) {
             return safe(currencyId).isBlank() ? "-" : safe(currencyId);
