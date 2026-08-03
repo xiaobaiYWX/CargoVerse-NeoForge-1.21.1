@@ -51,10 +51,11 @@ public final class CargoBlockConnectedTextures {
     }
 
     private static Entry entry(DeferredHolder<Block, Block> block, String textureName) {
+        String texturePath = "block/" + textureName + "/" + textureName;
         CTSpriteShiftEntry shift = CTSpriteShifter.getCT(
             AllCTTypes.OMNIDIRECTIONAL,
-            ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "block/" + textureName),
-            ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "block/" + textureName + "_connected")
+            ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, texturePath),
+            ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, texturePath + "_connected")
         );
         return new Entry(block, shift);
     }
