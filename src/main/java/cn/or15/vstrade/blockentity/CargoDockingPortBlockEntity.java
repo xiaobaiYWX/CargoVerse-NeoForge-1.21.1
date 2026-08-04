@@ -14,6 +14,8 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -32,12 +34,15 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private static final double FACING_DOT_TOLERANCE = -0.96D;
     private static final long PORT_SEARCH_INTERVAL_TICKS = 5L;
     private static final int ALIGNMENT_TICKS = 12;
+    private static final int SEARCH_DURATION_TICKS = 100;
 
     private BlockPos otherPortPos;
     private FixedConstraintHandle constraintHandle;
     private BlockPos magnetTargetPos;
     private boolean magnetPoweredLastTick;
     private DockConstraintSmoother constraintSmoother;
+    private int searchTicksRemaining;
+    private boolean redstonePowered;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -59,6 +64,19 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         }
 
         registerPort(serverLevel, this.worldPosition);
+
+        if (this.isActiveConnector()) {
+            CargoDockingConnectorBlock.ConnectorState connectorState = this.getConnectorState();
+            if (connectorState == CargoDockingConnectorBlock.ConnectorState.OFF) {
+                if (this.hasOtherPort() || this.magnetTargetPos != null) {
+                    this.resetPairingState();
+                }
+                return;
+            }
+            if (connectorState == CargoDockingConnectorBlock.ConnectorState.SEARCHING && this.hasOtherPort()) {
+                this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
+            }
+        }
 
         boolean magnetPowered = this.isMagnetPowered();
         if (magnetPowered != this.magnetPoweredLastTick) {
@@ -82,14 +100,19 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         if (this.hasOtherPort()) {
             if (!this.isDockStillValid()) {
                 this.unDock();
+                if (this.isActiveConnector()) {
+                    this.beginSearch();
+                }
             } else {
                 this.smoothDockConstraint(serverLevel);
             }
+            this.finishSearchTick();
             return;
         }
 
         if (this.isMagnetPowered()) {
             if (this.guideCurrentTarget(serverLevel)) {
+                this.finishSearchTick();
                 return;
             }
             if (Math.floorMod(serverLevel.getGameTime() + this.worldPosition.asLong(), PORT_SEARCH_INTERVAL_TICKS) == 0L) {
@@ -97,6 +120,38 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
                 this.guideCurrentTarget(serverLevel);
             }
         }
+        this.finishSearchTick();
+    }
+
+    public void beginSearch() {
+        if (!this.isActiveConnector() || this.level == null) {
+            return;
+        }
+        this.searchTicksRemaining = SEARCH_DURATION_TICKS;
+        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.SEARCHING);
+        this.setChanged();
+    }
+
+    public void handleRedstoneSignal(boolean powered) {
+        if (!this.isActiveConnector() || powered == this.redstonePowered) {
+            return;
+        }
+        this.redstonePowered = powered;
+        if (powered) {
+            if (this.getConnectorState() == CargoDockingConnectorBlock.ConnectorState.CONNECTED) {
+                this.disableConnector();
+            } else {
+                this.beginSearch();
+            }
+        }
+        this.setChanged();
+    }
+
+    public void disableConnector() {
+        this.searchTicksRemaining = 0;
+        this.resetPairingState();
+        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.OFF);
+        this.setChanged();
     }
 
     @Override
@@ -172,6 +227,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         other.constraintHandle = handle;
         other.otherPortPos = this.worldPosition;
         other.constraintSmoother = null;
+
+        this.searchTicksRemaining = 0;
+        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
 
         this.notifyUpdate();
         other.notifyUpdate();
@@ -344,8 +402,60 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     }
 
     private boolean isMagnetPowered() {
+        return this.isActiveConnector() && this.getConnectorState() != CargoDockingConnectorBlock.ConnectorState.OFF;
+    }
+
+    private CargoDockingConnectorBlock.ConnectorState getConnectorState() {
         BlockState state = this.getBlockState();
-        return this.isActiveConnector() && state.getValue(CargoDockingConnectorBlock.POWERED);
+        return state.hasProperty(CargoDockingConnectorBlock.CONNECTOR_STATE)
+            ? state.getValue(CargoDockingConnectorBlock.CONNECTOR_STATE)
+            : CargoDockingConnectorBlock.ConnectorState.OFF;
+    }
+
+    private void setConnectorState(CargoDockingConnectorBlock.ConnectorState connectorState) {
+        if (this.level == null || !this.isActiveConnector()) {
+            return;
+        }
+        BlockState state = this.getBlockState();
+        if (state.getValue(CargoDockingConnectorBlock.CONNECTOR_STATE) != connectorState) {
+            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingConnectorBlock.CONNECTOR_STATE, connectorState), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private void finishSearchTick() {
+        if (!this.isActiveConnector()
+            || this.getConnectorState() != CargoDockingConnectorBlock.ConnectorState.SEARCHING) {
+            return;
+        }
+        if (this.hasOtherPort()) {
+            this.searchTicksRemaining = 0;
+            this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
+            return;
+        }
+        if (this.magnetTargetPos != null) {
+            this.searchTicksRemaining = SEARCH_DURATION_TICKS;
+        } else if (this.searchTicksRemaining > 0) {
+            this.searchTicksRemaining--;
+        }
+        if (this.searchTicksRemaining <= 0) {
+            this.disableConnector();
+        }
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        if (this.searchTicksRemaining > 0) {
+            tag.putInt("SearchTicksRemaining", this.searchTicksRemaining);
+        }
+        tag.putBoolean("RedstonePowered", this.redstonePowered);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        this.searchTicksRemaining = Math.max(0, Math.min(SEARCH_DURATION_TICKS, tag.getInt("SearchTicksRemaining")));
+        this.redstonePowered = tag.getBoolean("RedstonePowered");
     }
 
     private boolean isActiveConnector() {

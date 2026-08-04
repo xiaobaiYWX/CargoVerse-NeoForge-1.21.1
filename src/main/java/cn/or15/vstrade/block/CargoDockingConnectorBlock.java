@@ -25,16 +25,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.util.StringRepresentable;
 
 public class CargoDockingConnectorBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
-    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final EnumProperty<ConnectorState> CONNECTOR_STATE = EnumProperty.create("connector_state", ConnectorState.class);
 
     private static final VoxelShape SHAPE = Shapes.block();
 
@@ -45,7 +46,7 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
             .pushReaction(PushReaction.NORMAL));
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
-            .setValue(POWERED, false));
+            .setValue(CONNECTOR_STATE, ConnectorState.OFF));
     }
 
     @Override
@@ -84,7 +85,7 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
             .setValue(FACING, context.getNearestLookingDirection().getOpposite())
-            .setValue(POWERED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
+            .setValue(CONNECTOR_STATE, ConnectorState.OFF);
     }
 
     @Override
@@ -115,7 +116,7 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED);
+        builder.add(FACING, CONNECTOR_STATE);
     }
 
     @Override
@@ -133,8 +134,26 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
 
     private void updatePoweredState(Level level, BlockPos pos, BlockState state) {
         boolean powered = level.hasNeighborSignal(pos);
-        if (state.getValue(POWERED) != powered) {
-            level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof CargoDockingPortBlockEntity connector) {
+            connector.handleRedstoneSignal(powered);
+        }
+    }
+
+    public enum ConnectorState implements StringRepresentable {
+        OFF("off"),
+        SEARCHING("searching"),
+        CONNECTED("connected");
+
+        private final String serializedName;
+
+        ConnectorState(String serializedName) {
+            this.serializedName = serializedName;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.serializedName;
         }
     }
 
