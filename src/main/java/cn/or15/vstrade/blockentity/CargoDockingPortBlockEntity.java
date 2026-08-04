@@ -2,6 +2,7 @@ package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.block.CargoDockingPortBlock;
 import cn.or15.vstrade.block.CargoDockingConnectorBlock;
+import cn.or15.vstrade.block.CargoDockingConnectorTransform;
 import cn.or15.vstrade.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -21,9 +22,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaterniond;
 import org.joml.Vector3d;
+import org.joml.Quaterniond;
 
 import java.util.List;
 import java.util.UUID;
@@ -43,6 +45,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private DockConstraintSmoother constraintSmoother;
     private int searchTicksRemaining;
     private boolean redstonePowered;
+    private ItemStack dockingGroupItemFirst = ItemStack.EMPTY;
+    private ItemStack dockingGroupItemSecond = ItemStack.EMPTY;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -67,6 +71,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
         if (this.isActiveConnector()) {
             CargoDockingConnectorBlock.ConnectorState connectorState = this.getConnectorState();
+            CargoDockingConnectorGroupManager.synchronizeLoadedState(this, connectorState);
+            connectorState = this.getConnectorState();
             if (connectorState == CargoDockingConnectorBlock.ConnectorState.OFF) {
                 if (this.hasOtherPort() || this.magnetTargetPos != null) {
                     this.resetPairingState();
@@ -75,6 +81,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             }
             if (connectorState == CargoDockingConnectorBlock.ConnectorState.SEARCHING && this.hasOtherPort()) {
                 this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
+            }
+            if (connectorState == CargoDockingConnectorBlock.ConnectorState.CONNECTED
+                && !CargoDockingConnectorGroupManager.isPhysicalMain(this)) {
+                return;
             }
         }
 
@@ -99,10 +109,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
         if (this.hasOtherPort()) {
             if (!this.isDockStillValid()) {
-                this.unDock();
-                if (this.isActiveConnector()) {
-                    this.beginSearch();
-                }
+                CargoDockingConnectorGroupManager.physicalDockLost(this);
             } else {
                 this.smoothDockConstraint(serverLevel);
             }
@@ -123,7 +130,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.finishSearchTick();
     }
 
-    public void beginSearch() {
+    void beginSearchLocal() {
         if (!this.isActiveConnector() || this.level == null) {
             return;
         }
@@ -137,25 +144,35 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return;
         }
         this.redstonePowered = powered;
-        if (powered) {
-            if (this.getConnectorState() == CargoDockingConnectorBlock.ConnectorState.CONNECTED) {
-                this.disableConnector();
-            } else {
-                this.beginSearch();
-            }
-        }
+        CargoDockingConnectorGroupManager.reportRedstone(this, powered);
         this.setChanged();
     }
 
-    public void disableConnector() {
+    void disableConnectorLocal() {
         this.searchTicksRemaining = 0;
         this.resetPairingState();
         this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.OFF);
         this.setChanged();
     }
 
+    void resetSearchTimerLocal() {
+        this.searchTicksRemaining = SEARCH_DURATION_TICKS;
+        this.setChanged();
+    }
+
+    void markConnectedLocal() {
+        this.searchTicksRemaining = 0;
+        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
+        this.setChanged();
+    }
+
+    void clearPhysicalDockLocal() {
+        this.resetPairingState();
+    }
+
     @Override
     public void remove() {
+        CargoDockingConnectorGroupManager.removed(this);
         this.unDock();
         unregisterPort(this.level, this.worldPosition);
         super.remove();
@@ -171,6 +188,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         }
         BlockEntity blockEntity = this.level.getBlockEntity(this.otherPortPos);
         return blockEntity instanceof CargoDockingPortBlockEntity port ? port : null;
+    }
+
+    BlockPos getOtherPortPos() {
+        return this.otherPortPos;
     }
 
     public Direction getFacing() {
@@ -191,6 +212,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return false;
         }
         if (!this.isActiveConnector() || !other.isPassivePort()) {
+            return false;
+        }
+        if (!CargoDockingConnectorGroupManager.canPair(this, other)) {
             return false;
         }
         if (!this.isMagnetPowered()) {
@@ -229,7 +253,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         other.constraintSmoother = null;
 
         this.searchTicksRemaining = 0;
-        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
+        CargoDockingConnectorGroupManager.onPhysicalDock(this, other);
 
         this.notifyUpdate();
         other.notifyUpdate();
@@ -433,13 +457,73 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return;
         }
         if (this.magnetTargetPos != null) {
-            this.searchTicksRemaining = SEARCH_DURATION_TICKS;
+            CargoDockingConnectorGroupManager.refreshSearch(this);
         } else if (this.searchTicksRemaining > 0) {
             this.searchTicksRemaining--;
         }
         if (this.searchTicksRemaining <= 0) {
-            this.disableConnector();
+            CargoDockingConnectorGroupManager.searchTimedOut(this);
         }
+    }
+
+    String getDockingGroupIdentity() {
+        if (this.level == null) return "items:empty:empty";
+        return "items:" + this.dockingGroupItemFirst.saveOptional(this.level.registryAccess())
+            + ":" + this.dockingGroupItemSecond.saveOptional(this.level.registryAccess());
+    }
+
+    public ItemStack getDockingGroupItem(boolean first) {
+        return first ? this.dockingGroupItemFirst : this.dockingGroupItemSecond;
+    }
+
+    public void setDockingGroupItem(boolean first, ItemStack stack) {
+        if (!this.isActiveConnector()) return;
+        ItemStack normalized = stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+        ItemStack current = this.getDockingGroupItem(first);
+        if (ItemStack.isSameItemSameComponents(current, normalized)) return;
+        CargoDockingConnectorGroupManager.groupChanged(this);
+        if (first) this.dockingGroupItemFirst = normalized;
+        else this.dockingGroupItemSecond = normalized;
+        this.redstonePowered = false;
+        this.setChanged();
+        this.notifyUpdate();
+    }
+
+    public void clearDockingGroupItems() {
+        if (this.dockingGroupItemFirst.isEmpty() && this.dockingGroupItemSecond.isEmpty()) return;
+        CargoDockingConnectorGroupManager.groupChanged(this);
+        this.dockingGroupItemFirst = ItemStack.EMPTY;
+        this.dockingGroupItemSecond = ItemStack.EMPTY;
+        this.redstonePowered = false;
+        this.setChanged();
+        this.notifyUpdate();
+    }
+
+    public int getDockingGroupSlot(Vec3 hitLocation) {
+        if (!this.isActiveConnector() || hitLocation == null) return -1;
+        Vec3 upper = this.groupSlotWorldPosition(true);
+        Vec3 lower = this.groupSlotWorldPosition(false);
+        double upperDistance = hitLocation.distanceToSqr(upper);
+        double lowerDistance = hitLocation.distanceToSqr(lower);
+        double hitRadiusSquared = 0.145D * 0.145D;
+        if (upperDistance <= hitRadiusSquared && upperDistance <= lowerDistance) return 0;
+        if (lowerDistance <= hitRadiusSquared) return 1;
+        return -1;
+    }
+
+    public Vec3 groupSlotWorldPosition(boolean first) {
+        return Vec3.atLowerCornerOf(this.worldPosition).add(this.groupSlotLocalPosition(first));
+    }
+
+    public Vec3 groupSlotLocalPosition(boolean first) {
+        return CargoDockingConnectorTransform.transformPosition(
+            this.getFacing(),
+            CargoDockingConnectorTransform.canonicalSlotPosition(first)
+        );
+    }
+
+    boolean isActiveConnectorForGroup() {
+        return this.isActiveConnector();
     }
 
     @Override
@@ -449,6 +533,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             tag.putInt("SearchTicksRemaining", this.searchTicksRemaining);
         }
         tag.putBoolean("RedstonePowered", this.redstonePowered);
+        if (this.isActiveConnector() && !this.dockingGroupItemFirst.isEmpty())
+            tag.put("DockingGroupItemFirst", this.dockingGroupItemFirst.save(registries));
+        if (this.isActiveConnector() && !this.dockingGroupItemSecond.isEmpty())
+            tag.put("DockingGroupItemSecond", this.dockingGroupItemSecond.save(registries));
     }
 
     @Override
@@ -456,6 +544,13 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         super.read(tag, registries, clientPacket);
         this.searchTicksRemaining = Math.max(0, Math.min(SEARCH_DURATION_TICKS, tag.getInt("SearchTicksRemaining")));
         this.redstonePowered = tag.getBoolean("RedstonePowered");
+        this.dockingGroupItemFirst = this.isActiveConnector()
+            ? ItemStack.parseOptional(registries, tag.getCompound("DockingGroupItemFirst")) : ItemStack.EMPTY;
+        this.dockingGroupItemSecond = this.isActiveConnector()
+            ? ItemStack.parseOptional(registries, tag.getCompound("DockingGroupItemSecond")) : ItemStack.EMPTY;
+        if (this.isActiveConnector() && this.dockingGroupItemFirst.isEmpty() && tag.contains("DockingGroupItem")) {
+            this.dockingGroupItemFirst = ItemStack.parseOptional(registries, tag.getCompound("DockingGroupItem"));
+        }
     }
 
     private boolean isActiveConnector() {
@@ -552,6 +647,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             if (cross.dot(targetNormal) < 0.0D) {
                 angle = -angle;
             }
+            // The connector is visually equivalent at quarter-turn intervals.
+            // Preserve the nearest current roll instead of forcing every dock to
+            // the single canonical up-to-up orientation.
+            double quarterTurn = Math.PI / 2.0D;
+            angle -= Math.rint(angle / quarterTurn) * quarterTurn;
             Quaterniond twist = new Quaterniond().rotateAxis(angle, targetNormal.x, targetNormal.y, targetNormal.z);
             normalDelta = new Quaterniond(twist).mul(normalDelta);
         }

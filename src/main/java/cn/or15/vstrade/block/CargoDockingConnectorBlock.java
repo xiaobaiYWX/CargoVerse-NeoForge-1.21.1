@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -73,12 +74,37 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
                                               InteractionHand hand,
                                               net.minecraft.world.phys.BlockHitResult hitResult) {
         if (!isCreateWrench(stack)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (!level.isClientSide
+                && level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector) {
+                int slot = connector.getDockingGroupSlot(hitResult.getLocation());
+                if (slot >= 0) connector.setDockingGroupItem(slot == 0, stack);
+                else return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (level.isClientSide && level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector
+                && connector.getDockingGroupSlot(hitResult.getLocation()) < 0) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         if (!level.isClientSide) {
             level.destroyBlock(pos, true, player);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                Player player, net.minecraft.world.phys.BlockHitResult hitResult) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector) {
+            int slot = connector.getDockingGroupSlot(hitResult.getLocation());
+            if (slot >= 0) connector.setDockingGroupItem(slot == 0, ItemStack.EMPTY);
+            else if (player.isShiftKeyDown()) connector.clearDockingGroupItems();
+        }
+        if (level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector
+            && (connector.getDockingGroupSlot(hitResult.getLocation()) >= 0 || player.isShiftKeyDown())) {
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return InteractionResult.PASS;
     }
 
     @Override

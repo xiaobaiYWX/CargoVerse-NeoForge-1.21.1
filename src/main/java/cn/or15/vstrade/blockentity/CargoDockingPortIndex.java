@@ -111,6 +111,19 @@ final class CargoDockingPortIndex {
         return false;
     }
 
+    static List<CargoDockingPortBlockEntity> all(ServerLevel level) {
+        LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
+        index.refresh(level);
+        List<CargoDockingPortBlockEntity> result = new ArrayList<>();
+        for (BlockPos pos : List.copyOf(index.positions)) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof CargoDockingPortBlockEntity port) {
+                result.add(port);
+            }
+        }
+        return result;
+    }
+
     private static Vec3 globalPosition(ServerLevel level, CargoDockingPortBlockEntity port) {
         return Sable.HELPER.projectOutOfSubLevel(level, port.getDockingSurfacePosition());
     }

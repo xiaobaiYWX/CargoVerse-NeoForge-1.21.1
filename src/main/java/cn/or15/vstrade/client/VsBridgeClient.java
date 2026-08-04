@@ -8,11 +8,14 @@ import cn.or15.vstrade.client.screen.ShopTerminalScreen;
 import cn.or15.vstrade.client.screen.ShippingTerminalScreen;
 import cn.or15.vstrade.client.screen.TradePointTerminalScreen;
 import cn.or15.vstrade.registry.ModMenus;
+import cn.or15.vstrade.registry.ModBlockEntities;
+import cn.or15.vstrade.client.renderer.CargoDockingConnectorRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @EventBusSubscriber(modid = VsKubeBridgeMod.MOD_ID, value = Dist.CLIENT)
 public final class VsBridgeClient {
@@ -30,6 +33,11 @@ public final class VsBridgeClient {
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CargoBlockConnectedTextures.replaceBakedModels(event);
         WideDecalModels.replaceBakedModels(event);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
     }
 
     private VsBridgeClient() {
