@@ -47,6 +47,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_DOCKING_CONNECTOR =
         registerBlockItem("cargo_docking_connector", ModBlocks.CARGO_DOCKING_CONNECTOR);
 
+    public static final DeferredHolder<Item, Item> FREIGHT_ELECTROMAGNET =
+        registerBlockItem("freight_electromagnet", ModBlocks.FREIGHT_ELECTROMAGNET);
+
+    public static final DeferredHolder<Item, Item> MAGNETIC_BOARD =
+        registerBlockItem("magnetic_board", ModBlocks.MAGNETIC_BOARD);
+
     public static final DeferredHolder<Item, Item> CARGO_BLOCK_BLACK =
         registerBlockItem("cargo_block_black", ModBlocks.CARGO_BLOCK_BLACK);
 

@@ -446,5 +446,7 @@
   "item.cargoverse.enderite_slices": "Enderite Slices",
   "block.cargoverse.enderite_block": "Enderite Block",
   "item.cargoverse.enderite_core": "Enderite Core",
-  "block.cargoverse.enderite_core": "Enderite Core"
+  "block.cargoverse.enderite_core": "Enderite Core",
+  "block.cargoverse.freight_electromagnet": "Freight Electromagnet",
+  "block.cargoverse.magnetic_board": "Magnetic Board"
 }

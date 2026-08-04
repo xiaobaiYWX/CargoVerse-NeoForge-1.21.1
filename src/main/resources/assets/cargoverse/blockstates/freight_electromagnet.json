@@ -1,0 +1,24 @@
+{
+  "multipart": [
+    { "when": { "facing": "up", "magnet_state": "off" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_off" } },
+    { "when": { "facing": "down", "magnet_state": "off" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_off", "x": 180 } },
+    { "when": { "facing": "north", "magnet_state": "off" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_off", "x": 90, "y": 0 } },
+    { "when": { "facing": "east", "magnet_state": "off" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_off", "x": 90, "y": 90 } },
+    { "when": { "facing": "south", "magnet_state": "off" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_off", "x": 90, "y": 180 } },
+    { "when": { "facing": "west", "magnet_state": "off" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_off", "x": 90, "y": 270 } },
+
+    { "when": { "facing": "up", "magnet_state": "searching" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_searching" } },
+    { "when": { "facing": "down", "magnet_state": "searching" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_searching", "x": 180 } },
+    { "when": { "facing": "north", "magnet_state": "searching" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_searching", "x": 90, "y": 0 } },
+    { "when": { "facing": "east", "magnet_state": "searching" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_searching", "x": 90, "y": 90 } },
+    { "when": { "facing": "south", "magnet_state": "searching" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_searching", "x": 90, "y": 180 } },
+    { "when": { "facing": "west", "magnet_state": "searching" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_searching", "x": 90, "y": 270 } },
+
+    { "when": { "facing": "up", "magnet_state": "connected" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_connected" } },
+    { "when": { "facing": "down", "magnet_state": "connected" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_connected", "x": 180 } },
+    { "when": { "facing": "north", "magnet_state": "connected" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_connected", "x": 90, "y": 0 } },
+    { "when": { "facing": "east", "magnet_state": "connected" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_connected", "x": 90, "y": 90 } },
+    { "when": { "facing": "south", "magnet_state": "connected" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_connected", "x": 90, "y": 180 } },
+    { "when": { "facing": "west", "magnet_state": "connected" }, "apply": { "model": "cargoverse:block/freight_electromagnet/freight_electromagnet_connected", "x": 90, "y": 270 } }
+  ]
+}

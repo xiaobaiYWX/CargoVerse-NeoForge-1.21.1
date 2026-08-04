@@ -17,6 +17,8 @@ import cn.or15.vstrade.block.CargoTypeDecalMarkerBlock;
 import cn.or15.vstrade.block.AffixDecalMarkerBlock;
 import cn.or15.vstrade.block.EnderiteBlock;
 import cn.or15.vstrade.block.EnderiteCoreBlock;
+import cn.or15.vstrade.block.FreightElectromagnetBlock;
+import cn.or15.vstrade.block.MagneticBoardBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -54,6 +56,12 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CARGO_DOCKING_CONNECTOR =
         BLOCKS.register("cargo_docking_connector", CargoDockingConnectorBlock::new);
+
+    public static final DeferredHolder<Block, Block> FREIGHT_ELECTROMAGNET =
+        BLOCKS.register("freight_electromagnet", FreightElectromagnetBlock::new);
+
+    public static final DeferredHolder<Block, Block> MAGNETIC_BOARD =
+        BLOCKS.register("magnetic_board", MagneticBoardBlock::new);
 
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_BLACK =
         registerCargoBlock("cargo_block_black", MapColor.COLOR_BLACK);

@@ -9,6 +9,7 @@ import cn.or15.vstrade.blockentity.ShipVelocityBlockEntity;
 import cn.or15.vstrade.blockentity.ShopTerminalBlockEntity;
 import cn.or15.vstrade.blockentity.ShippingTerminalBlockEntity;
 import cn.or15.vstrade.blockentity.TradePointTerminalBlockEntity;
+import cn.or15.vstrade.blockentity.FreightMagnetBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -70,6 +71,16 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(
                 CargoMassPlaceholderBlockEntity::new,
                 ModBlocks.CARGO_MASS_PLACEHOLDER.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FreightMagnetBlockEntity>> FREIGHT_MAGNET =
+        BLOCK_ENTITY_TYPES.register(
+            "freight_magnet",
+            () -> BlockEntityType.Builder.of(
+                FreightMagnetBlockEntity::new,
+                ModBlocks.FREIGHT_ELECTROMAGNET.get(),
+                ModBlocks.MAGNETIC_BOARD.get()
             ).build(null)
         );
 

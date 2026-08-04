@@ -436,5 +436,7 @@
   "item.cargoverse.enderite_slices": "终末晶片",
   "block.cargoverse.enderite_block": "终末晶块",
   "item.cargoverse.enderite_core": "终末晶核",
-  "block.cargoverse.enderite_core": "终末晶核"
+  "block.cargoverse.enderite_core": "终末晶核",
+  "block.cargoverse.freight_electromagnet": "货运电磁铁",
+  "block.cargoverse.magnetic_board": "磁吸板"
 }
