@@ -21,7 +21,7 @@ public final class CargoRemovalHelper {
             return false;
         }
 
-        if (CargoPhysicsAdapters.current().removeCargoBox(level, entry)) {
+        if (CargoPhysicsAdapters.current().removeCargoBox(level, cargoBoxId, entry)) {
             metadata.clear(cargoBoxId);
             return true;
         }

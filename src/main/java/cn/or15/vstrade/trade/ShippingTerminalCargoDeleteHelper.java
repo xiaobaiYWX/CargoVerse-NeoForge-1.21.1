@@ -35,7 +35,12 @@ public final class ShippingTerminalCargoDeleteHelper {
         }
 
         if (!CargoRemovalHelper.remove(level, cargoBoxId)) {
-            return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.failed"));
+            if (cargoBox == null || !"sable".equals(cargoBox.physicsProvider())) {
+                return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.failed"));
+            }
+            // A dedicated server commonly unloads a distant Sable sublevel while its cargo entry remains visible.
+            // Keep the physical metadata as a persistent deletion tombstone and finish removal when Sable loads it.
+            cargoBoxes.queueRemoval(cargoBoxId);
         }
 
         clearSpawnerIfMatched(level, runtimeEntry);

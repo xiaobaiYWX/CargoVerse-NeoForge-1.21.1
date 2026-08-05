@@ -21,7 +21,7 @@ final class NoopCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     @Override
-    public boolean removeCargoBox(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+    public boolean removeCargoBox(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
         return false;
     }
 }

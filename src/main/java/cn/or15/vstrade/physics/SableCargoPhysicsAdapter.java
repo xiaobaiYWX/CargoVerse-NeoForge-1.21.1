@@ -3,9 +3,12 @@ package cn.or15.vstrade.physics;
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.storage.HoldingSubLevel;
+import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -63,24 +66,34 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     @Override
-    public boolean removeCargoBox(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
-        Object subLevel = findSubLevel(level, entry).orElse(null);
+    public boolean removeCargoBox(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+        ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
         if (subLevel == null) {
+            requestHoldingSubLevelLoad(level, entry);
             return false;
         }
 
         try {
-            ClassLoader loader = getClass().getClassLoader();
-            Class<?> containerClass = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer", false, loader);
-            Class<?> subLevelClass = Class.forName("dev.ryanhcode.sable.sublevel.SubLevel", false, loader);
-            Class<?> reasonClass = Class.forName("dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason", false, loader);
-            Object container = containerClass.getMethod("getContainer", ServerLevel.class).invoke(null, level);
-            Object removedReason = Enum.valueOf((Class<? extends Enum>) reasonClass.asSubclass(Enum.class), "REMOVED");
-            containerClass.getMethod("removeSubLevel", subLevelClass, reasonClass).invoke(container, subLevel, removedReason);
+            ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+            container.removeSubLevel(subLevel, SubLevelRemovalReason.REMOVED);
             return true;
         } catch (Throwable throwable) {
             VsKubeBridgeMod.LOGGER.warn("Unable to remove Sable cargo box {}", entry.physicsId(), throwable);
             return false;
+        }
+    }
+
+    private static void requestHoldingSubLevelLoad(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+        if (level == null || entry == null) return;
+        try {
+            UUID uniqueId = UUID.fromString(entry.physicsId());
+            HoldingSubLevel holding = SubLevelContainer.getContainer(level).getHoldingChunkMap().getHoldingSubLevel(uniqueId);
+            if (holding != null && holding.pointer() != null) {
+                ChunkPos chunk = holding.pointer().chunkPos();
+                level.getChunk(chunk.x, chunk.z);
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Invalid or absent Sable UUID; there is no physical structure that can be resolved.
         }
     }
 
@@ -107,7 +120,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
 
     @Override
     public Optional<CargoPhysicsState> getState(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
-        Object subLevel = findSubLevel(level, entry).orElse(null);
+        ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
         if (subLevel == null) {
             return Optional.empty();
         }
@@ -182,39 +195,33 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         return false;
     }
 
-    private Optional<Object> findSubLevel(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+    private Optional<ServerSubLevel> findSubLevel(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
         if (level == null || entry == null || entry.physicsId() == null || entry.physicsId().isBlank()) {
             return Optional.empty();
         }
         try {
             UUID uniqueId = UUID.fromString(entry.physicsId());
-            ClassLoader loader = getClass().getClassLoader();
-            Class<?> containerClass = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer", false, loader);
-            Object container = containerClass.getMethod("getContainer", ServerLevel.class).invoke(null, level);
-            Object subLevel = containerClass.getMethod("getSubLevel", UUID.class).invoke(container, uniqueId);
-            if (subLevel == null || Boolean.TRUE.equals(subLevel.getClass().getMethod("isRemoved").invoke(subLevel))) {
+            SubLevel subLevel = SubLevelContainer.getContainer(level).getSubLevel(uniqueId);
+            if (!(subLevel instanceof ServerSubLevel serverSubLevel) || serverSubLevel.isRemoved()) {
                 return Optional.empty();
             }
-            return Optional.of(subLevel);
-        } catch (Throwable ignored) {
+            return Optional.of(serverSubLevel);
+        } catch (IllegalArgumentException ignored) {
             return Optional.empty();
         }
     }
 
     private static Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxBySablePlot(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
         try {
-            ClassLoader loader = SableCargoPhysicsAdapter.class.getClassLoader();
-            Class<?> containerClass = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer", false, loader);
-            Object container = containerClass.getMethod("getContainer", ServerLevel.class).invoke(null, level);
-            Object plot = containerClass.getMethod("getPlot", ChunkPos.class).invoke(container, new ChunkPos(pos));
+            var plot = SubLevelContainer.getContainer(level).getPlot(new ChunkPos(pos));
             if (plot == null) {
                 return null;
             }
-            Object subLevel = plot.getClass().getMethod("getSubLevel").invoke(plot);
-            if (subLevel == null || Boolean.TRUE.equals(subLevel.getClass().getMethod("isRemoved").invoke(subLevel))) {
+            SubLevel subLevel = plot.getSubLevel();
+            if (!(subLevel instanceof ServerSubLevel serverSubLevel) || serverSubLevel.isRemoved()) {
                 return null;
             }
-            CompoundTag userData = (CompoundTag) subLevel.getClass().getMethod("getUserDataTag").invoke(subLevel);
+            CompoundTag userData = serverSubLevel.getUserDataTag();
             if (userData == null || !userData.contains("VsTradeCargoBoxId")) {
                 return null;
             }

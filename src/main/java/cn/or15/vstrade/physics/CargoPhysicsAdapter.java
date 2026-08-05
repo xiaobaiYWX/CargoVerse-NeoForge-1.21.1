@@ -15,7 +15,7 @@ public interface CargoPhysicsAdapter {
                                     CargoBoxSavedData.CargoBoxEntry entry,
                                     List<BlockPos> blockPositions);
 
-    boolean removeCargoBox(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry);
+    boolean removeCargoBox(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry);
 
     default Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxAt(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
         return metadata == null ? null : metadata.entryContaining(pos);

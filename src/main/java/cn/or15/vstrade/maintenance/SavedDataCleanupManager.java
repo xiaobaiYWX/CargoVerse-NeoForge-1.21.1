@@ -15,6 +15,8 @@ import java.util.Set;
 public final class SavedDataCleanupManager {
     private static final long TICKS_PER_DAY = 24000L;
     private static final long MILLIS_PER_DAY = 86_400_000L;
+    private static final int PENDING_REMOVAL_INTERVAL_TICKS = 20;
+    private static final int MAX_PENDING_REMOVALS_PER_PASS = 64;
 
     private SavedDataCleanupManager() {
     }
@@ -23,11 +25,28 @@ public final class SavedDataCleanupManager {
         if (server == null) {
             return;
         }
+        if (server.getTickCount() % PENDING_REMOVAL_INTERVAL_TICKS == 0) {
+            retryPendingCargoRemovals(server);
+        }
         int interval = Math.max(1200, VsBridgeConfig.savedDataCleanupIntervalTicks());
         if (server.getTickCount() % interval != 0) {
             return;
         }
         cleanup(server);
+    }
+
+    private static void retryPendingCargoRemovals(MinecraftServer server) {
+        CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(server.overworld());
+        if (cargoBoxes == null) return;
+        int attempted = 0;
+        for (long cargoBoxId : cargoBoxes.pendingRemovalsSnapshot()) {
+            if (attempted++ >= MAX_PENDING_REMOVALS_PER_PASS) break;
+            for (ServerLevel level : server.getAllLevels()) {
+                if (CargoRemovalHelper.remove(level, cargoBoxId)) {
+                    break;
+                }
+            }
+        }
     }
 
     private static void cleanup(MinecraftServer server) {
