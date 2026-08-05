@@ -28,6 +28,7 @@ public class CargoRuntimeSavedData extends SavedData {
     private final Map<String, Long> orphanedSinceGameTime = new LinkedHashMap<>();
     private long affixScheduleVersion;
     private int snapshotSchemaVersion;
+    private boolean snapshotMigrationRequired;
 
     public static CargoRuntimeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
@@ -62,65 +63,12 @@ public class CargoRuntimeSavedData extends SavedData {
         return data;
     }
 
-    public void put(UUID ownerId,
-                    long entryId,
-                    String runtimeId,
-                    String cargoDefinitionId,
-                    String cargoLevel,
-                    String cargoPresetId,
-                    String affixIdsRaw,
-                    long shipId,
-                    String spawnedCargoName,
-                    String status,
-                    String invalidReason,
-                    long spawnGameTime,
-                    CompoundTag affixState,
-                    double integrity,
-                    double maxIntegrity,
-                    CargoInstanceSnapshot snapshot,
-                    int spawnerX,
-                    int spawnerY,
-                    int spawnerZ) {
-        Entry entry = new Entry(
-            ownerId,
-            entryId,
-            safe(runtimeId),
-            safe(cargoDefinitionId),
-            cn.or15.vstrade.cargo.CargoLevel.normalize(cargoLevel),
-            safe(cargoPresetId),
-            safe(affixIdsRaw),
-            shipId,
-            safe(spawnedCargoName),
-            safe(status),
-            safe(invalidReason),
-            spawnGameTime,
-            System.currentTimeMillis(),
-            affixState == null ? new CompoundTag() : affixState.copy(),
-            Math.max(0.0D, integrity),
-            Math.max(0.0D, maxIntegrity),
-            snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot,
-            spawnerX,
-            spawnerY,
-            spawnerZ
-        );
-        putInternal(entry);
-        setDirty();
-    }
-
     public void putEntry(Entry entry) {
         if (entry == null) {
             return;
         }
         putInternal(entry);
         setDirty();
-    }
-
-    public Entry get(UUID ownerId, long entryId) {
-        return entries.get(key(ownerId, entryId));
-    }
-
-    public Entry findByEntry(UUID ownerId, long entryId) {
-        return get(ownerId, entryId);
     }
 
     public Entry findByShipId(UUID ownerId, long shipId) {
@@ -171,11 +119,18 @@ public class CargoRuntimeSavedData extends SavedData {
 
     public int snapshotSchemaVersion() { return snapshotSchemaVersion; }
 
+    public boolean requiresSnapshotMigration() {
+        return snapshotSchemaVersion < CargoInstanceSnapshot.CURRENT_VERSION || snapshotMigrationRequired;
+    }
+
     public void markSnapshotSchemaVersion(int version) {
         int safe = Math.max(0, version);
         if (safe > this.snapshotSchemaVersion) {
             this.snapshotSchemaVersion = safe;
             setDirty();
+        }
+        if (safe >= CargoInstanceSnapshot.CURRENT_VERSION) {
+            this.snapshotMigrationRequired = false;
         }
     }
 
@@ -271,6 +226,7 @@ public class CargoRuntimeSavedData extends SavedData {
     }
 
     private void putInternal(Entry entry) {
+        snapshotMigrationRequired |= entry.snapshot().requiresMigration();
         String key = key(entry.ownerId(), entry.entryId());
         if (!entries.containsKey(key) && entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         Entry previous = entries.put(key, entry);
@@ -343,11 +299,7 @@ public class CargoRuntimeSavedData extends SavedData {
         long entryId,
         String runtimeId,
         String cargoDefinitionId,
-        String cargoLevel,
-        String cargoPresetId,
-        String affixIdsRaw,
         long shipId,
-        String spawnedCargoName,
         String status,
         String invalidReason,
         long spawnGameTime,
@@ -369,21 +321,21 @@ public class CargoRuntimeSavedData extends SavedData {
         }
 
         public Entry withStatus(String status, String invalidReason) {
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, safe(status), safe(invalidReason), spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, shipId, safe(status), safe(invalidReason), spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withStatusSinceEpochMillis(long epochMillis) {
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, Math.max(0L, epochMillis), affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, shipId, status, invalidReason, spawnGameTime, Math.max(0L, epochMillis), affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withAffixState(CompoundTag affixState) {
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, shipId, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), integrity, maxIntegrity, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withIntegrity(double integrity, double maxIntegrity) {
             double safeMax = Math.max(0.0D, maxIntegrity);
             double safeIntegrity = Math.max(0.0D, Math.min(safeMax, integrity));
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, snapshot, spawnerX, spawnerY, spawnerZ);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, shipId, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
         public Entry withSnapshot(CargoInstanceSnapshot snapshot) {
@@ -392,8 +344,7 @@ public class CargoRuntimeSavedData extends SavedData {
             double resolvedIntegrity = resolvedMaxIntegrity <= 0.0D
                 ? 0.0D
                 : maxIntegrity <= 0.0D ? resolvedMaxIntegrity : Math.min(resolvedMaxIntegrity, integrity);
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, safeSnapshot.cargoLevel(), cargoPresetId,
-                safeSnapshot.affixIdsRaw(), shipId, firstNonBlank(safeSnapshot.displayName(), spawnedCargoName),
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, shipId,
                 status, invalidReason, spawnGameTime, statusSinceEpochMillis,
                 affixState == null ? new CompoundTag() : affixState.copy(), resolvedIntegrity, resolvedMaxIntegrity,
                 safeSnapshot, spawnerX, spawnerY, spawnerZ);
@@ -409,11 +360,7 @@ public class CargoRuntimeSavedData extends SavedData {
             tag.putLong("EntryId", entryId);
             tag.putString("RuntimeId", runtimeId);
             tag.putString("CargoDefinitionId", cargoDefinitionId);
-            tag.putString("CargoLevel", cn.or15.vstrade.cargo.CargoLevel.normalize(cargoLevel));
-            tag.putString("CargoPresetId", cargoPresetId);
-            tag.putString("AffixIdsRaw", affixIdsRaw);
             tag.putLong("ShipId", shipId);
-            tag.putString("SpawnedCargoName", spawnedCargoName);
             tag.putString("Status", status == null ? "" : status);
             tag.putString("InvalidReason", invalidReason == null ? "" : invalidReason);
             tag.putLong("SpawnGameTime", spawnGameTime);
@@ -435,20 +382,32 @@ public class CargoRuntimeSavedData extends SavedData {
             double integrity = tag.contains("Integrity", Tag.TAG_DOUBLE)
                 ? Math.max(0.0D, Math.min(maxIntegrity, tag.getDouble("Integrity")))
                 : maxIntegrity;
+            CargoInstanceSnapshot snapshot = CargoInstanceSnapshot.fromTag(SavedDataLimits.compound(tag, "Snapshot"));
+            if (snapshot.requiresMigration()) {
+                snapshot = new CargoInstanceSnapshot(
+                    Math.min(snapshot.dataVersion(), CargoInstanceSnapshot.CURRENT_VERSION - 1),
+                    firstNonBlank(snapshot.displayName(), SavedDataLimits.string(tag, "SpawnedCargoName")),
+                    snapshot.cargoDescription(), snapshot.templateId(), snapshot.cargoType(),
+                    firstNonBlank(SavedDataLimits.string(tag, "CargoLevel"), snapshot.cargoLevel()),
+                    snapshot.cargoUnits(), snapshot.baseBuyPrice(), snapshot.baseSellPrice(),
+                    snapshot.licenseExperience(), snapshot.tradePointExperience(), snapshot.currencyId(),
+                    snapshot.maxOwned(), snapshot.maxIntegrity(), snapshot.mass(),
+                    firstNonBlank(snapshot.affixIdsRaw(), SavedDataLimits.string(tag, "AffixIdsRaw")),
+                    snapshot.affixDefinitionsJson(), snapshot.purchaseCurrencyId(), snapshot.purchasePrice()
+                );
+            }
             return new Entry(
                 tag.getUUID("OwnerId"),
                 tag.getLong("EntryId"),
                 safe(SavedDataLimits.string(tag, "RuntimeId")), safe(SavedDataLimits.string(tag, "CargoDefinitionId")),
-                cn.or15.vstrade.cargo.CargoLevel.normalize(SavedDataLimits.string(tag, "CargoLevel")),
-                safe(SavedDataLimits.string(tag, "CargoPresetId")), safe(SavedDataLimits.string(tag, "AffixIdsRaw")),
                 tag.getLong("ShipId"),
-                safe(SavedDataLimits.string(tag, "SpawnedCargoName")), safe(SavedDataLimits.string(tag, "Status")), safe(SavedDataLimits.string(tag, "InvalidReason")),
+                safe(SavedDataLimits.string(tag, "Status")), safe(SavedDataLimits.string(tag, "InvalidReason")),
                 tag.getLong("SpawnGameTime"),
                 tag.contains("StatusSinceEpochMillis", Tag.TAG_LONG) ? tag.getLong("StatusSinceEpochMillis") : System.currentTimeMillis(),
                 SavedDataLimits.compound(tag, "AffixState"),
                 integrity,
                 maxIntegrity,
-                CargoInstanceSnapshot.fromTag(SavedDataLimits.compound(tag, "Snapshot")),
+                snapshot,
                 tag.getInt("SpawnerX"),
                 tag.getInt("SpawnerY"),
                 tag.getInt("SpawnerZ")

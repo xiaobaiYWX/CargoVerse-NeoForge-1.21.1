@@ -1,7 +1,6 @@
 package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.cargo.CargoRemovalHelper;
 import cn.or15.vstrade.cargo.CargoInstanceRepository;
@@ -28,15 +27,15 @@ public final class ShippingTerminalCargoDeleteHelper {
         }
         boolean invalid = runtimeEntry.isInvalid();
 
-        CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
-        int refund = invalid || cargoBox == null ? 0 : Math.max(0, cargoBox.purchasePrice() / 2);
-        String refundItemId = cargoBox == null ? "" : safe(cargoBox.purchaseCurrencyId());
+        var snapshot = runtimeEntry.snapshot();
+        int refund = invalid ? 0 : Math.max(0, snapshot.purchasePrice() / 2);
+        String refundItemId = safe(snapshot.purchaseCurrencyId());
         if (refund > 0 && !CurrencyService.isValid(refundItemId)) {
             return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_refund_item", refundItemId));
         }
 
         if (!CargoRemovalHelper.remove(level, cargoBoxId)) {
-            if (cargoBox == null || !"sable".equals(cargoBox.physicsProvider())) {
+            if (instance.physical() == null || !"sable".equals(instance.physical().physicsProvider())) {
                 return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.failed"));
             }
             // A dedicated server commonly unloads a distant Sable sublevel while its cargo entry remains visible.

@@ -254,8 +254,7 @@ public final class CaroverseCommands {
         boolean hasIntegrity = !variant.affixes().isEmpty();
         double initialIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
         cn.or15.vstrade.cargo.CargoInstanceRepository.get(level).saveRuntime(new CargoRuntimeSavedData.Entry(
-            ownerId, runtimeKey(runtimeId), runtimeId, cargoDefinitionId.toString(), definition.cargoLevel(),
-            cargoDefinitionId.toString(), affixes, result.shipId(), result.customName(), "active", "",
+            ownerId, runtimeKey(runtimeId), runtimeId, cargoDefinitionId.toString(), result.shipId(), "active", "",
             level.getGameTime(), System.currentTimeMillis(), new CompoundTag(), initialIntegrity, initialIntegrity,
             CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), "", 0),
             pos.getX(), pos.getY(), pos.getZ()

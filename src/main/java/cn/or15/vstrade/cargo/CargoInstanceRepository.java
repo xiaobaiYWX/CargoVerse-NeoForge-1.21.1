@@ -23,7 +23,7 @@ public final class CargoInstanceRepository {
         this.level = level;
         this.runtime = CargoRuntimeSavedData.get(level);
         this.physical = CargoBoxSavedData.get(level);
-        if (runtime.snapshotSchemaVersion() < CargoInstanceSnapshot.CURRENT_VERSION) {
+        if (runtime.requiresSnapshotMigration()) {
             migrateLegacySnapshots();
         }
     }
@@ -72,14 +72,7 @@ public final class CargoInstanceRepository {
     public int countActive(UUID ownerId, String definitionId) { return runtime.countActiveByCargoDefinition(ownerId, definitionId); }
     public void saveRuntime(CargoRuntimeSavedData.Entry entry) { runtime.putEntry(entry); }
     public void clearOwned(UUID ownerId, long shipId) { runtime.clearByShipId(ownerId, shipId); }
-    public void clearPhysical(long shipId) { if (physical != null) physical.clear(shipId); }
     public void queuePhysicalRemoval(long shipId) { if (physical != null) physical.queueRemoval(shipId); }
-    public void updatePurchasePrice(long shipId, String currencyId, int price) {
-        if (physical != null) physical.updatePurchasePrice(shipId, currencyId, price);
-    }
-    public void updatePhysicalRuntimeState(long shipId, String affixIdsRaw, String status, String invalidReason) {
-        if (physical != null) physical.updateRuntimeState(shipId, affixIdsRaw, status, invalidReason);
-    }
 
     private List<CargoInstance> join(List<CargoRuntimeSavedData.Entry> entries) {
         List<CargoInstance> result = new ArrayList<>(entries.size());
@@ -110,11 +103,11 @@ public final class CargoInstanceRepository {
             } else {
                 migrated = new CargoInstanceSnapshot(
                     CargoInstanceSnapshot.CURRENT_VERSION,
-                    firstNonBlank(entry.spawnedCargoName(), definitionId), "",
+                    firstNonBlank(snapshot == null ? "" : snapshot.displayName(), definitionId), "",
                     metadata == null ? "" : metadata.templateId(), cargoType,
-                    entry.cargoLevel(), 0, purchasePrice, 0, 0, 0, purchaseCurrency, 1,
+                    snapshot == null ? CargoLevel.DEFAULT : snapshot.cargoLevel(), 0, purchasePrice, 0, 0, 0, purchaseCurrency, 1,
                     entry.maxIntegrity(), snapshot == null ? 0.0D : snapshot.mass(),
-                    entry.affixIdsRaw(), "[]", purchaseCurrency, purchasePrice
+                    snapshot == null ? "" : snapshot.affixIdsRaw(), "[]", purchaseCurrency, purchasePrice
                 );
             }
             runtime.putEntry(entry.withSnapshot(migrated));
@@ -130,7 +123,5 @@ public final class CargoInstanceRepository {
         public CargoInstanceSnapshot snapshot() {
             return runtime == null || runtime.snapshot() == null ? CargoInstanceSnapshot.EMPTY : runtime.snapshot();
         }
-
-        public boolean complete() { return runtime != null && physical != null; }
     }
 }

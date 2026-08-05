@@ -3,9 +3,6 @@ package cn.or15.vstrade.trade;
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.vstrade.cargo.CargoAffixHelper;
-import cn.or15.vstrade.cargo.CargoBoxSavedData;
-import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.cargo.CargoInstanceRepository;
@@ -294,13 +291,8 @@ public final class TradeBuybackHelper {
     }
 
     private static String previewTitle(CargoRuntimeSavedData.Entry runtimeEntry) {
-        if (runtimeEntry != null && !runtimeEntry.snapshot().isEmpty()
-            && !runtimeEntry.snapshot().displayName().isBlank()) {
+        if (runtimeEntry != null && !runtimeEntry.snapshot().displayName().isBlank()) {
             return runtimeEntry.snapshot().displayName();
-        }
-        String cargoName = safe(runtimeEntry == null ? "" : runtimeEntry.spawnedCargoName());
-        if (!cargoName.isBlank()) {
-            return cargoName;
         }
         return safe(runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId());
     }

@@ -1,6 +1,5 @@
 package cn.or15.vstrade.blockentity;
 
-import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.cargo.CargoInstanceRepository;
@@ -69,8 +68,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
                 continue;
             }
 
-            CargoBoxSavedData.CargoBoxEntry boxEntry = instance.physical();
-            CargoDisplayInfo info = CargoDisplayInfo.fromInstance(level, runtimeEntry.shipId(), boxEntry, runtimeEntry);
+            CargoDisplayInfo info = CargoDisplayInfo.fromInstance(runtimeEntry.shipId(), runtimeEntry);
             if (!runtimeEntry.isInvalid()) {
                 long spawnTime = Math.max(0L, runtimeEntry.spawnGameTime());
                 activeSinceTick = activeSinceTick <= 0L ? spawnTime : Math.min(activeSinceTick, spawnTime);

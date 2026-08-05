@@ -174,7 +174,6 @@ public final class CargoAffixScheduler {
             runtime.updateEntry(entry);
         }
         repository.saveRuntime(entry);
-        repository.updatePhysicalRuntimeState(entry.shipId(), entry.affixIdsRaw(), entry.status(), entry.invalidReason());
         if (entry.integrity() < previousIntegrity && cargoBox != null) {
             long shipId = entry.shipId();
             CargoPhysicsSnapshotCache.get(level, shipId, cargoBox)

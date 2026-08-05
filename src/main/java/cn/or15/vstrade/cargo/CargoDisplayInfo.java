@@ -1,6 +1,5 @@
 package cn.or15.vstrade.cargo;
 
-import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.trade.CargoIntegrityReward;
 import cn.or15.vstrade.trade.CargoType;
 import cn.or15.vstrade.currency.CurrencyService;
@@ -40,54 +39,7 @@ public record CargoDisplayInfo(
     long spawnGameTime,
     String ownerId
 ) {
-    public static CargoDisplayInfo fromDefinition(CargoDefinition definition, CargoStructurePreviewSnapshot preview) {
-        return fromDefinition(definition, preview, definition == null ? CargoType.NONE.id() : definition.cargoType());
-    }
-
-    public static CargoDisplayInfo fromDefinition(CargoDefinition definition, CargoStructurePreviewSnapshot preview, String cargoType) {
-        CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
-        if (definition == null) {
-            return empty();
-        }
-        boolean hasIntegrity = !definition.variant(cargoType).affixes().isEmpty();
-        double maxIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
-        return new CargoDisplayInfo(
-            -1L,
-            definition.id().toString(),
-            safe(definition.displayName()).isBlank() ? definition.id().toString() : safe(definition.displayName()),
-            CargoType.normalize(cargoType),
-            CargoLevel.normalize(definition.cargoLevel()),
-            definition.cargoUnits(cargoType),
-            List.copyOf(definition.variant(cargoType).affixes()),
-            affixNameKeys(definition, definition.variant(cargoType).affixes()),
-            definition.variant(cargoType).baseBuyPrice(),
-            definition.variant(cargoType).baseSellPrice(),
-            definition.variant(cargoType).licenseExperience(),
-            safe(definition.currencyId()),
-            definition.maxOwned(),
-            maxIntegrity,
-            maxIntegrity,
-            hasIntegrity ? 1.0D : -1.0D,
-            "active",
-            "",
-            "",
-            0,
-            safePreview.mass(),
-            0L,
-            ""
-        );
-    }
-
-    public static CargoDisplayInfo fromInstance(ServerLevel level,
-                                                long cargoBoxId,
-                                                CargoBoxSavedData.CargoBoxEntry boxEntry,
-                                                CargoRuntimeSavedData.Entry runtimeEntry) {
-        return fromInstance(cargoBoxId, boxEntry, runtimeEntry);
-    }
-
-    private static CargoDisplayInfo fromInstance(long cargoBoxId,
-                                                 CargoBoxSavedData.CargoBoxEntry boxEntry,
-                                                 CargoRuntimeSavedData.Entry runtimeEntry) {
+    public static CargoDisplayInfo fromInstance(long cargoBoxId, CargoRuntimeSavedData.Entry runtimeEntry) {
         if (runtimeEntry != null && runtimeEntry.snapshot() != null) {
             CargoInstanceSnapshot snapshot = runtimeEntry.snapshot();
             List<String> snapshotAffixes = CargoAffixHelper.parseAffixIds(snapshot.affixIdsRaw());
@@ -98,7 +50,7 @@ public record CargoDisplayInfo(
             return new CargoDisplayInfo(
                 cargoBoxId,
                 runtimeEntry.cargoDefinitionId(),
-                firstNonBlank(snapshot.displayName(), runtimeEntry.spawnedCargoName(), runtimeEntry.cargoDefinitionId()),
+                firstNonBlank(snapshot.displayName(), runtimeEntry.cargoDefinitionId()),
                 snapshot.cargoType(),
                 snapshot.cargoLevel(),
                 snapshot.cargoUnits(),
@@ -121,47 +73,7 @@ public record CargoDisplayInfo(
                 String.valueOf(runtimeEntry.ownerId())
             );
         }
-        String definitionId = firstNonBlank(
-            runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId(),
-            boxEntry == null ? "" : boxEntry.presetId()
-        );
-        String title = firstNonBlank(boxEntry == null ? "" : boxEntry.customName(), definitionId);
-        String cargoType = CargoType.normalize(boxEntry == null ? "" : boxEntry.cargoType());
-        String cargoLevel = CargoLevel.normalize(firstNonBlank(
-            runtimeEntry == null ? "" : runtimeEntry.cargoLevel(),
-            boxEntry == null ? "" : boxEntry.cargoLevel(),
-            boxEntry == null ? "" : boxEntry.cargoLevel()
-        ));
-        String affixRaw = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.affixIdsRaw(), boxEntry == null ? "" : boxEntry.affixIdsRaw());
-        List<String> affixIds = CargoAffixHelper.parseAffixIds(affixRaw);
-        boolean hasIntegrity = !affixIds.isEmpty();
-        double fallbackMaxIntegrity = !hasIntegrity ? 0.0D : 100.0D;
-        double maxIntegrity = !hasIntegrity ? 0.0D : runtimeEntry == null ? fallbackMaxIntegrity : runtimeEntry.maxIntegrity();
-        double integrity = runtimeEntry == null ? maxIntegrity : runtimeEntry.integrity();
-        double ratio = maxIntegrity <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
-        String status = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.status(), boxEntry == null ? "" : boxEntry.status(), "active");
-        String invalidReason = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.invalidReason(), boxEntry == null ? "" : boxEntry.invalidReason());
-        return new CargoDisplayInfo(
-            cargoBoxId,
-            definitionId,
-            title,
-            cargoType,
-            cargoLevel,
-            0,
-            affixIds,
-            List.of(),
-            0, 0, 0, "", 1,
-            integrity,
-            maxIntegrity,
-            ratio,
-            status,
-            invalidReason,
-            boxEntry == null ? "" : safe(boxEntry.purchaseCurrencyId()),
-            boxEntry == null ? 0 : Math.max(0, boxEntry.purchasePrice()),
-            0.0D,
-            runtimeEntry == null ? (boxEntry == null ? 0L : boxEntry.createdGameTime()) : runtimeEntry.spawnGameTime(),
-            firstNonBlank(boxEntry == null ? "" : boxEntry.ownerId(), runtimeEntry == null ? "" : String.valueOf(runtimeEntry.ownerId()))
-        );
+        return empty();
     }
 
     public static CargoDisplayInfo empty() {
@@ -334,18 +246,6 @@ public record CargoDisplayInfo(
             case "fire_damage" -> "item.cargoverse.cargo_info.invalid_reason.fire_damage";
             default -> null;
         };
-    }
-
-    private static List<String> affixNameKeys(CargoDefinition definition, List<String> affixIds) {
-        if (affixIds == null || affixIds.isEmpty()) {
-            return List.of();
-        }
-        List<String> out = new ArrayList<>();
-        for (String affixId : affixIds) {
-            CargoAffixDefinition affix = definition == null ? null : definition.inlineAffix(affixId);
-            out.add(affixNameKey(affix, affixId));
-        }
-        return out;
     }
 
     private static List<String> snapshotAffixNameKeys(CargoInstanceSnapshot snapshot, List<String> affixIds) {

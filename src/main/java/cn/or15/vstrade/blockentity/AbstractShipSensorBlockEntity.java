@@ -3,6 +3,8 @@ package cn.or15.vstrade.blockentity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoSpatialIndex;
 import cn.or15.vstrade.cargo.CargoInstanceRepository;
+import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
+import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
@@ -73,8 +75,13 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         double maxX = centerX + halfWidthX;
         double minZ = centerZ - halfWidthY;
         double maxZ = centerZ + halfWidthY;
-        for (CargoSpatialIndex.IndexedCargo entry : CargoInstanceRepository.get(level).queryPhysicalBounds(minX, minY, minZ, maxX, maxY, maxZ)) {
-            ScannedShip scanned = ScannedShip.fromCargoBox(entry.cargoBoxId(), entry.entry(), entry.physicsState(), centerX, centerY, centerZ);
+        CargoInstanceRepository cargoInstances = CargoInstanceRepository.get(level);
+        for (CargoSpatialIndex.IndexedCargo entry : cargoInstances.queryPhysicalBounds(minX, minY, minZ, maxX, maxY, maxZ)) {
+            CargoInstanceRepository.CargoInstance instance = cargoInstances.findByShipId(entry.cargoBoxId());
+            if (instance == null || instance.runtime() == null) {
+                continue;
+            }
+            ScannedShip scanned = ScannedShip.fromCargoBox(entry.cargoBoxId(), entry.entry(), instance.runtime(), entry.physicsState(), centerX, centerY, centerZ);
             ordered.add(scanned);
         }
 
@@ -312,7 +319,13 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         double rotZ,
         double rotW
     ) {
-        static ScannedShip fromCargoBox(long cargoBoxId, CargoBoxSavedData.CargoBoxEntry metadata, CargoPhysicsAdapter.CargoPhysicsState physicsState, double centerX, double centerY, double centerZ) {
+        static ScannedShip fromCargoBox(long cargoBoxId,
+                                        CargoBoxSavedData.CargoBoxEntry metadata,
+                                        CargoRuntimeSavedData.Entry runtime,
+                                        CargoPhysicsAdapter.CargoPhysicsState physicsState,
+                                        double centerX,
+                                        double centerY,
+                                        double centerZ) {
             BlockPos boxCenter = metadata.center();
             double posX = physicsState == null ? boxCenter.getX() + 0.5D : physicsState.posX();
             double posY = physicsState == null ? boxCenter.getY() + 0.5D : physicsState.posY();
@@ -321,19 +334,19 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
             double dy = posY - centerY;
             double dz = posZ - centerZ;
             double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            String displayName = metadata.customName() == null || metadata.customName().isBlank()
-                ? metadata.presetId()
-                : metadata.customName();
+            CargoInstanceSnapshot snapshot = runtime.snapshot();
+            String definitionId = runtime.cargoDefinitionId();
+            String displayName = snapshot.displayName().isBlank() ? definitionId : snapshot.displayName();
 
             return new ScannedShip(
                 cargoBoxId,
                 displayName,
-                metadata.presetId(),
-                metadata.runtimeId(),
-                metadata.ownerId(),
-                metadata.presetId(),
-                metadata.cargoType(),
-                metadata.cargoLevel(),
+                definitionId,
+                runtime.runtimeId(),
+                String.valueOf(runtime.ownerId()),
+                definitionId,
+                snapshot.cargoType(),
+                snapshot.cargoLevel(),
                 distance,
                 posX,
                 posY,

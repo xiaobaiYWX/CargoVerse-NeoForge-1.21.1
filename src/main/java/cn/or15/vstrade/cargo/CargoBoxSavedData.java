@@ -41,7 +41,7 @@ public class CargoBoxSavedData extends SavedData {
         return load(tag);
     }
 
-    public static CargoBoxSavedData load(CompoundTag tag) {
+    private static CargoBoxSavedData load(CompoundTag tag) {
         CargoBoxSavedData data = new CargoBoxSavedData();
         data.nextCargoBoxId = Math.max(1L, tag.getLong("NextCargoBoxId"));
         ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
@@ -194,24 +194,6 @@ public class CargoBoxSavedData extends SavedData {
         return removed;
     }
 
-    public List<Map.Entry<Long, CargoBoxEntry>> entriesInBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-        List<Map.Entry<Long, CargoBoxEntry>> out = new ArrayList<>();
-        for (Map.Entry<Long, CargoBoxEntry> entry : this.entries.entrySet()) {
-            BlockPos center = entry.getValue().center();
-            if (center.getX() + 0.5D < minX || center.getX() + 0.5D > maxX) {
-                continue;
-            }
-            if (center.getY() + 0.5D < minY || center.getY() + 0.5D > maxY) {
-                continue;
-            }
-            if (center.getZ() + 0.5D < minZ || center.getZ() + 0.5D > maxZ) {
-                continue;
-            }
-            out.add(entry);
-        }
-        return out;
-    }
-
     public Map.Entry<Long, CargoBoxEntry> entryContaining(BlockPos pos) {
         if (pos == null) {
             return null;
@@ -272,39 +254,6 @@ public class CargoBoxSavedData extends SavedData {
 
     private static boolean expired(long gameTime, long sinceGameTime, long retentionTicks) {
         return gameTime >= sinceGameTime && gameTime - sinceGameTime >= retentionTicks;
-    }
-
-    public void updateRuntimeState(long cargoBoxId, String affixIdsRaw, String status, String invalidReason) {
-        CargoBoxEntry current = this.entries.get(cargoBoxId);
-        if (current == null) {
-            return;
-        }
-        this.entries.put(
-            cargoBoxId,
-            current.withRuntimeState(
-                affixIdsRaw == null ? "" : affixIdsRaw,
-                status == null ? "" : status,
-                invalidReason == null ? "" : invalidReason
-            )
-        );
-        setDirty();
-    }
-
-    public void updatePurchasePrice(long cargoBoxId, String currencyId, int price) {
-        CargoBoxEntry current = this.entries.get(cargoBoxId);
-        if (current == null) {
-            return;
-        }
-        this.entries.put(cargoBoxId, current.withPurchasePrice(currencyId, price));
-        setDirty();
-    }
-
-    public String resolveDisplayName(long cargoBoxId, String fallback) {
-        CargoBoxEntry entry = get(cargoBoxId);
-        if (entry == null || entry.customName().isBlank()) {
-            return fallback;
-        }
-        return entry.customName();
     }
 
     public record CargoBoxEntry(
@@ -384,16 +333,8 @@ public class CargoBoxSavedData extends SavedData {
             return safeOrigin.offset(Math.max(0, this.sizeX - 1) / 2, Math.max(0, this.sizeY - 1) / 2, Math.max(0, this.sizeZ - 1) / 2);
         }
 
-        public CargoBoxEntry withRuntimeState(String affixIdsRaw, String status, String invalidReason) {
-            return new CargoBoxEntry(runtimeId, ownerId, presetId, customName, cargoType, cargoLevel, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
-        }
-
         public CargoBoxEntry withPhysicsState(String physicsProvider, String physicsId, int physicsRuntimeId) {
             return new CargoBoxEntry(runtimeId, ownerId, presetId, customName, cargoType, cargoLevel, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, purchaseCurrencyId, purchasePrice);
-        }
-
-        public CargoBoxEntry withPurchasePrice(String currencyId, int price) {
-            return new CargoBoxEntry(runtimeId, ownerId, presetId, customName, cargoType, cargoLevel, affixIdsRaw, status, invalidReason, physicsProvider, physicsId, physicsRuntimeId, templateId, origin, sizeX, sizeY, sizeZ, blockCount, createdGameTime, safe(currencyId), Math.max(0, price));
         }
 
         private static String safe(String value) {

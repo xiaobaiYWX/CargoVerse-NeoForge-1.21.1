@@ -140,7 +140,7 @@ public record CargoInstanceSnapshot(
 
     public CompoundTag toTag() {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("DataVersion", CURRENT_VERSION);
+        tag.putInt("DataVersion", dataVersion);
         tag.putString("DisplayName", displayName);
         tag.putString("CargoDescription", cargoDescription);
         tag.putString("TemplateId", templateId);

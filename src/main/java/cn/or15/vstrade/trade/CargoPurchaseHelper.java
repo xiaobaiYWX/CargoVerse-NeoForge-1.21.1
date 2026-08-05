@@ -93,14 +93,11 @@ public final class CargoPurchaseHelper {
         }
         payment.receipt().complete();
 
-        cargoInstances.updatePurchasePrice(result.shipId(), paymentItemId, price);
-
         long runtimeKey = runtimeKey(runtimeId);
         boolean hasIntegrity = !variant.affixes().isEmpty();
         double initialIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
         cargoInstances.saveRuntime(new CargoRuntimeSavedData.Entry(ownerId, runtimeKey, runtimeId,
-            safeCargoDefinitionId, definition.cargoLevel(), safeCargoDefinitionId, mergedAffixes(variant),
-            result.shipId(), result.customName(), "active", "", level.getGameTime(),
+            safeCargoDefinitionId, result.shipId(), "active", "", level.getGameTime(),
             System.currentTimeMillis(), new CompoundTag(), initialIntegrity, initialIntegrity,
             CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), paymentItemId, price),
             spawner.getBlockPos().getX(), spawner.getBlockPos().getY(), spawner.getBlockPos().getZ()));
