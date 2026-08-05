@@ -2,6 +2,8 @@ package cn.or15.vstrade.trade;
 
 import cn.or15.vstrade.blockentity.TradePointTerminalBlockEntity;
 import cn.or15.vstrade.cargo.CargoLevel;
+import cn.or15.vstrade.cargo.CargoDefinition;
+import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -12,10 +14,148 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.HashSet;
 
 public final class TradePointEconomyHelper {
 
+    private static final List<String> SALE_LEVEL_ORDER = List.of("S", "M", "L", "X", "XL", "SP");
+
     private TradePointEconomyHelper() {
+    }
+
+    public static List<TradePointEconomySavedData.SaleSlot> saleSlots(ServerLevel level, String tradePointId) {
+        return dynamicState(level, tradePointId).saleSlots();
+    }
+
+    public static int maximumListCount(ServerLevel level, String tradePointId) {
+        return dynamicState(level, tradePointId).maximumListCount();
+    }
+
+    public static TradePointEconomySavedData.TradePointDynamicState dynamicState(ServerLevel level, String tradePointId) {
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null) return new TradePointEconomySavedData.TradePointDynamicState(tradePointId, 0, 0, 1.0D, List.of());
+        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
+        TradePointEconomySavedData.TradePointState active = recoveredState(level, tradePointId);
+        int signature = dynamicDefinitionSignature(definition);
+        TradePointEconomySavedData.TradePointDynamicState current = data.dynamicState(tradePointId);
+        if (current == null || current.definitionSignature() != signature) {
+            reconcileInventoryTypes(data, active, definition);
+            current = rebuildDynamicState(tradePointId, definition, signature, active.activity());
+            data.putDynamicState(current);
+        } else {
+            double multiplier = outputMultiplier(definition, active.activity());
+            if (Double.compare(multiplier, current.outputMultiplier()) != 0) {
+                current = new TradePointEconomySavedData.TradePointDynamicState(current.tradePointId(),
+                    current.definitionSignature(), current.maximumListCount(), multiplier, current.saleSlots());
+                data.putDynamicState(current);
+            }
+        }
+        return current;
+    }
+
+    private static int dynamicDefinitionSignature(TradePointDefinition definition) {
+        int hash = definition.id().hashCode();
+        hash = 31 * hash + definition.saleCargo().hashCode();
+        hash = 31 * hash + definition.outputResources().hashCode();
+        hash = 31 * hash + definition.consumedResources().hashCode();
+        hash = 31 * hash + definition.maximumListCount();
+        hash = 31 * hash + Double.hashCode(definition.restockQuantityMin());
+        hash = 31 * hash + Double.hashCode(definition.restockQuantityMax());
+        for (CargoSaleDefinition.CargoEntry entry : definition.saleCargo()) {
+            CargoDefinition cargo = CargoDefinitionReloadListener.INSTANCE.get(entry.cargoDefinitionId());
+            hash = 31 * hash + (cargo == null ? 0 : cargo.hashCode());
+        }
+        return hash;
+    }
+
+    private static void reconcileInventoryTypes(TradePointEconomySavedData data,
+                                                TradePointEconomySavedData.TradePointState state,
+                                                TradePointDefinition definition) {
+        Map<String, Double> inputs = new LinkedHashMap<>();
+        definition.consumedResources().forEach((type, resource) -> {
+            if (!resource.inventory().enabled()) return;
+            double value = state.inputsCargoUnits().containsKey(type)
+                ? state.inputsCargoUnits().get(type) : resource.inventory().initial();
+            inputs.put(type, Math.min(resource.inventory().max(), Math.max(0.0D, value)));
+        });
+        Map<String, Double> outputs = new LinkedHashMap<>();
+        definition.outputResources().forEach((type, resource) ->
+            outputs.put(type, Math.min(resource.stockMax(), Math.max(0.0D, state.outputCargoUnits().getOrDefault(type, 0.0D)))));
+        if (!inputs.equals(state.inputsCargoUnits()) || !outputs.equals(state.outputCargoUnits())) {
+            data.put(copyStateWithInventories(state, inputs, outputs));
+        }
+    }
+
+    private static TradePointEconomySavedData.TradePointDynamicState rebuildDynamicState(
+        String tradePointId, TradePointDefinition definition, int signature, double activity) {
+        int target = definition.maximumListCount();
+        List<TradePointEconomySavedData.SaleSlot> slots = new ArrayList<>();
+        Set<String> exact = new HashSet<>();
+        Set<String> levelTypes = new HashSet<>();
+        Random random = new Random(31L * tradePointId.hashCode() + signature);
+
+        for (CargoSaleDefinition.CargoEntry entry : definition.saleCargo()) {
+            if (!entry.alwaysAvailable()) continue;
+            addAnySupportedSlot(entry, definition, slots, exact, random);
+        }
+        for (String levelName : SALE_LEVEL_ORDER) {
+            for (Map.Entry<String, TradePointDefinition.CargoTypeSensitivity> output : definition.outputResources().entrySet()) {
+                if (slots.stream().filter(slot -> !slot.alwaysAvailable()).count() >= target) break;
+                String levelType = levelName + "|" + output.getKey();
+                if (levelTypes.contains(levelType)) continue;
+                List<CargoSaleDefinition.CargoEntry> candidates = definition.saleCargo().stream()
+                    .filter(entry -> !entry.alwaysAvailable())
+                    .filter(entry -> {
+                        CargoDefinition cargo = CargoDefinitionReloadListener.INSTANCE.get(entry.cargoDefinitionId());
+                        return cargo != null && levelName.equals(cargo.cargoLevel()) && cargo.cargoTypes().containsKey(output.getKey());
+                    })
+                    .filter(entry -> !exact.contains(entry.cargoDefinitionId() + "|" + output.getKey()))
+                    .toList();
+                if (candidates.isEmpty()) continue;
+                CargoSaleDefinition.CargoEntry picked = weightedSalePick(candidates, random);
+                slots.add(new TradePointEconomySavedData.SaleSlot(picked.cargoDefinitionId(), output.getKey(),
+                    Math.max(picked.requiredProsperity(), output.getValue().requiredProsperity()), false));
+                exact.add(picked.cargoDefinitionId() + "|" + output.getKey());
+                levelTypes.add(levelType);
+            }
+        }
+        double outputMultiplier = outputMultiplier(definition, activity);
+        return new TradePointEconomySavedData.TradePointDynamicState(tradePointId, signature, target, outputMultiplier, slots);
+    }
+
+    private static double outputMultiplier(TradePointDefinition definition, double activity) {
+        return definition.restockQuantityMin()
+            + (definition.restockQuantityMax() - definition.restockQuantityMin()) * Math.max(0.0D, Math.min(1.0D, activity));
+    }
+
+    private static void addAnySupportedSlot(CargoSaleDefinition.CargoEntry entry, TradePointDefinition definition,
+                                            List<TradePointEconomySavedData.SaleSlot> slots, Set<String> exact, Random random) {
+        CargoDefinition cargo = CargoDefinitionReloadListener.INSTANCE.get(entry.cargoDefinitionId());
+        if (cargo == null) return;
+        List<String> types = cargo.cargoTypes().keySet().stream().filter(definition.outputResources()::containsKey).toList();
+        if (types.isEmpty()) return;
+        int total = types.stream().mapToInt(type -> Math.max(0, cargo.cargoTypes().get(type).weight())).sum();
+        int roll = random.nextInt(Math.max(1, total));
+        String type = types.get(types.size() - 1);
+        for (String candidate : types) {
+            roll -= Math.max(0, cargo.cargoTypes().get(candidate).weight());
+            if (roll < 0) { type = candidate; break; }
+        }
+        if (!exact.add(entry.cargoDefinitionId() + "|" + type)) return;
+        slots.add(new TradePointEconomySavedData.SaleSlot(entry.cargoDefinitionId(), type,
+            Math.max(entry.requiredProsperity(), definition.outputResources().get(type).requiredProsperity()), true));
+    }
+
+    private static CargoSaleDefinition.CargoEntry weightedSalePick(List<CargoSaleDefinition.CargoEntry> entries, Random random) {
+        long total = entries.stream().mapToLong(CargoSaleDefinition.CargoEntry::weight).sum();
+        long roll = random.nextLong(Math.max(1L, total));
+        for (CargoSaleDefinition.CargoEntry entry : entries) {
+            roll -= entry.weight();
+            if (roll < 0L) return entry;
+        }
+        return entries.get(entries.size() - 1);
     }
 
     public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoDefinitionId, String cargoType) {

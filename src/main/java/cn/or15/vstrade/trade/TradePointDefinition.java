@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 
 public record TradePointDefinition(
     ResourceLocation id,
@@ -58,8 +59,8 @@ public record TradePointDefinition(
         upgradeListCounts = upgradeListCounts == null || upgradeListCounts.length == 0
             ? new int[]{3, 5, 9, 13, 20, 30}
             : Arrays.copyOf(upgradeListCounts, upgradeListCounts.length);
-        outputResources = outputResources == null ? Map.of() : Map.copyOf(outputResources);
-        consumedResources = consumedResources == null ? Map.of() : Map.copyOf(consumedResources);
+        outputResources = outputResources == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(outputResources));
+        consumedResources = consumedResources == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(consumedResources));
         shopDefinitions = shopDefinitions == null ? List.of() : List.copyOf(shopDefinitions);
         saleCargo = saleCargo == null ? List.of() : List.copyOf(saleCargo);
     }
@@ -147,6 +148,10 @@ public record TradePointDefinition(
     public int listCountForLevel(int level) {
         int index = clampInt(level, 0, this.upgradeListCounts.length - 1);
         return Math.max(0, this.upgradeListCounts[index]);
+    }
+
+    public int maximumListCount() {
+        return Arrays.stream(this.upgradeListCounts).max().orElse(0);
     }
 
     public CargoTypeSensitivity sensitivityFor(String cargoType) {

@@ -42,7 +42,7 @@ public final class CargoPurchaseHelper {
         int licenseExperience = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         String licenseLevel = CargoShippingLicense.progress(licenseExperience).currentLevel();
         if (!CargoShippingLicense.canPurchase(licenseLevel, definition.cargoLevel())) {
-            return PurchaseResult.failure(Component.translatable(
+            return PurchaseResult.failure(PurchaseRestriction.LICENSE, Component.translatable(
                 "message.cargoverse.purchase.license_locked",
                 definition.cargoLevel(),
                 licenseLevel
@@ -58,21 +58,21 @@ public final class CargoPurchaseHelper {
 
         CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
         if (runtime.countActiveByCargoDefinition(ownerId, safeCargoDefinitionId) >= definition.maxOwned()) {
-            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
+            return PurchaseResult.failure(PurchaseRestriction.MAX_OWNED, Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
         }
 
         String paymentItemId = safe(definition.currencyId());
         int price = resolvedPrice(level, spawner, safeSaleSlotKey, safeCargoDefinitionId, definition);
         if (requiresPayment(paymentItemId, price) && !CurrencyService.isValid(paymentItemId)) {
-            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", paymentItemId));
+            return PurchaseResult.failure(PurchaseRestriction.INVALID_DATA, Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", paymentItemId));
         }
         if (CurrencyService.availableValue(player, paymentItemId) < price) {
-            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
+            return PurchaseResult.failure(PurchaseRestriction.FUNDS, Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
         }
 
         CurrencyService.PaymentResult payment = CurrencyService.take(player, paymentItemId, price);
         if (!payment.success()) {
-            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
+            return PurchaseResult.failure(PurchaseRestriction.FUNDS, Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
         }
         String runtimeId = UUID.randomUUID().toString();
         CargoDefinitionSpawner.SpawnResult result = spawner.spawn(
@@ -134,13 +134,22 @@ public final class CargoPurchaseHelper {
         return Component.translatable("message.cargoverse.cargo_spawn.spawn_failed", safe(message));
     }
 
-    public record PurchaseResult(boolean success, Component message) {
+    public enum PurchaseRestriction {
+        NONE, PROSPERITY, LICENSE, FUNDS, OUTPUT_STOCK, MAX_OWNED, INVALID_DATA, SPAWN_BLOCKED
+    }
+
+    public record PurchaseResult(boolean success, PurchaseRestriction restriction, Component message) {
         public static PurchaseResult success(Component message) {
-            return new PurchaseResult(true, message == null ? Component.empty() : message);
+            return new PurchaseResult(true, PurchaseRestriction.NONE, message == null ? Component.empty() : message);
         }
 
         public static PurchaseResult failure(Component message) {
-            return new PurchaseResult(false, message == null ? Component.empty() : message);
+            return failure(PurchaseRestriction.INVALID_DATA, message);
+        }
+
+        public static PurchaseResult failure(PurchaseRestriction restriction, Component message) {
+            return new PurchaseResult(false, restriction == null ? PurchaseRestriction.INVALID_DATA : restriction,
+                message == null ? Component.empty() : message);
         }
     }
 

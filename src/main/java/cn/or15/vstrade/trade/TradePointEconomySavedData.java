@@ -12,15 +12,18 @@ import net.minecraft.world.level.saveddata.SavedData;
 import cn.or15.vstrade.maintenance.SavedDataLimits;
 
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class TradePointEconomySavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_economy";
-    private static final int ECONOMY_DATA_VERSION = 5;
+    private static final int ECONOMY_DATA_VERSION = 6;
 
     private final Map<String, TradePointState> tradePoints = new LinkedHashMap<>();
     private final Map<String, TradePointRegistration> registrationsByTradePoint = new LinkedHashMap<>();
+    private final Map<String, TradePointDynamicState> dynamicStates = new LinkedHashMap<>();
 
     public static TradePointEconomySavedData get(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -33,13 +36,22 @@ public class TradePointEconomySavedData extends SavedData {
     public static TradePointEconomySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         TradePointEconomySavedData data = new TradePointEconomySavedData();
         int dataVersion = tag.getInt("DataVersion");
-        if (dataVersion >= ECONOMY_DATA_VERSION) {
+        if (dataVersion >= 5) {
             ListTag list = tag.getList("TradePoints", Tag.TAG_COMPOUND);
             for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
                 Tag element = list.get(i);
                 if (element instanceof CompoundTag row) {
                     TradePointState state = TradePointState.fromTag(row);
                     data.tradePoints.put(safe(state.tradePointId()), state);
+                }
+            }
+        }
+        if (dataVersion >= 6) {
+            ListTag dynamicList = tag.getList("TradePointDynamicStates", Tag.TAG_COMPOUND);
+            for (int i = 0; i < Math.min(dynamicList.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+                if (dynamicList.get(i) instanceof CompoundTag row) {
+                    TradePointDynamicState state = TradePointDynamicState.fromTag(row);
+                    if (!state.tradePointId().isBlank()) data.dynamicStates.put(state.tradePointId(), state);
                 }
             }
         }
@@ -81,6 +93,21 @@ public class TradePointEconomySavedData extends SavedData {
         setDirty();
     }
 
+    public TradePointDynamicState dynamicState(String tradePointId) {
+        return this.dynamicStates.get(safe(tradePointId));
+    }
+
+    public void putDynamicState(TradePointDynamicState state) {
+        if (state == null || state.tradePointId().isBlank()) return;
+        if (!this.dynamicStates.containsKey(state.tradePointId()) && this.dynamicStates.size() >= SavedDataLimits.MAX_ENTRIES) return;
+        this.dynamicStates.put(state.tradePointId(), state);
+        setDirty();
+    }
+
+    public void invalidateDynamicState(String tradePointId) {
+        if (this.dynamicStates.remove(safe(tradePointId)) != null) setDirty();
+    }
+
     public String definitionIdFor(String tradePointId) {
         TradePointRegistration registration = this.registrationsByTradePoint.get(safe(tradePointId));
         return registration == null ? "" : registration.definitionId();
@@ -101,7 +128,7 @@ public class TradePointEconomySavedData extends SavedData {
         if (!this.registrationsByTradePoint.containsKey(safeTradePointId) && this.registrationsByTradePoint.size() >= SavedDataLimits.MAX_ENTRIES) return;
         TradePointRegistration current = this.registrationsByTradePoint.get(safeTradePointId);
         if (current != null && !current.definitionId().equals(safeDefinitionId)) {
-            this.tradePoints.remove(safeTradePointId);
+            this.dynamicStates.remove(safeTradePointId);
         }
         TradePointRegistration previous = this.registrationsByTradePoint.put(safeTradePointId, registration);
         if (!registration.equals(previous)) {
@@ -120,6 +147,7 @@ public class TradePointEconomySavedData extends SavedData {
         if (sameDimension && samePos) {
             this.registrationsByTradePoint.remove(safeTradePointId);
             this.tradePoints.remove(safeTradePointId);
+            this.dynamicStates.remove(safeTradePointId);
             setDirty();
         }
     }
@@ -132,6 +160,7 @@ public class TradePointEconomySavedData extends SavedData {
             Map.Entry<String, TradePointState> point = pointIterator.next();
             if (!this.registrationsByTradePoint.containsKey(point.getKey())) {
                 pointIterator.remove();
+                this.dynamicStates.remove(point.getKey());
                 removedTradePoints++;
             }
         }
@@ -181,6 +210,12 @@ public class TradePointEconomySavedData extends SavedData {
             definitionList.add(row);
         }
         tag.put("TradePointDefinitions", definitionList);
+        ListTag dynamicList = new ListTag();
+        for (TradePointDynamicState state : this.dynamicStates.values()) {
+            if (dynamicList.size() >= SavedDataLimits.MAX_ENTRIES) break;
+            dynamicList.add(state.toTag());
+        }
+        tag.put("TradePointDynamicStates", dynamicList);
         return tag;
     }
 
@@ -195,6 +230,61 @@ public class TradePointEconomySavedData extends SavedData {
 
     private static boolean expired(long gameTime, long sinceGameTime, long retentionTicks) {
         return gameTime >= sinceGameTime && gameTime - sinceGameTime >= retentionTicks;
+    }
+
+    public record TradePointDynamicState(String tradePointId, int definitionSignature,
+                                         int maximumListCount, double outputMultiplier,
+                                         List<SaleSlot> saleSlots) {
+        public TradePointDynamicState {
+            tradePointId = safe(tradePointId);
+            maximumListCount = Math.max(0, maximumListCount);
+            outputMultiplier = Math.max(0.0D, outputMultiplier);
+            saleSlots = saleSlots == null ? List.of() : List.copyOf(saleSlots);
+        }
+
+        CompoundTag toTag() {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("TradePointId", tradePointId);
+            tag.putInt("DefinitionSignature", definitionSignature);
+            tag.putInt("MaximumListCount", maximumListCount);
+            tag.putDouble("OutputMultiplier", outputMultiplier);
+            ListTag rows = new ListTag();
+            for (SaleSlot slot : saleSlots) rows.add(slot.toTag());
+            tag.put("SaleSlots", rows);
+            return tag;
+        }
+
+        static TradePointDynamicState fromTag(CompoundTag tag) {
+            List<SaleSlot> slots = new ArrayList<>();
+            for (Tag value : tag.getList("SaleSlots", Tag.TAG_COMPOUND)) {
+                if (value instanceof CompoundTag row) slots.add(SaleSlot.fromTag(row));
+            }
+            return new TradePointDynamicState(tag.getString("TradePointId"), tag.getInt("DefinitionSignature"),
+                tag.getInt("MaximumListCount"), tag.getDouble("OutputMultiplier"), slots);
+        }
+    }
+
+    public record SaleSlot(String cargoDefinitionId, String cargoType, int requiredProsperity,
+                           boolean alwaysAvailable) {
+        public SaleSlot {
+            cargoDefinitionId = safe(cargoDefinitionId);
+            cargoType = CargoType.normalize(cargoType);
+            requiredProsperity = Math.max(0, requiredProsperity);
+        }
+
+        CompoundTag toTag() {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("CargoDefinitionId", cargoDefinitionId);
+            tag.putString("CargoType", cargoType);
+            tag.putInt("RequiredProsperity", requiredProsperity);
+            tag.putBoolean("AlwaysAvailable", alwaysAvailable);
+            return tag;
+        }
+
+        static SaleSlot fromTag(CompoundTag tag) {
+            return new SaleSlot(tag.getString("CargoDefinitionId"), tag.getString("CargoType"),
+                tag.getInt("RequiredProsperity"), tag.getBoolean("AlwaysAvailable"));
+        }
     }
 
     public record TradePointRegistration(String definitionId, String dimensionId, BlockPos pos) {
@@ -379,6 +469,16 @@ public class TradePointEconomySavedData extends SavedData {
             return this.prosperityLevel;
         }
 
+        public PersistentState persistentState() {
+            return new PersistentState(this.tradePointId, this.prosperityLevel);
+        }
+
+        public ActiveState activeState() {
+            return new ActiveState(this.prosperityExperience, this.activity, this.inputsCargoUnits,
+                this.outputCargoUnits, this.pendingTradeValue, this.pendingTradeCount,
+                this.pendingCargoBought, this.pendingCargoSold);
+        }
+
         public TradePointState withCargoDefinitionStats(Map<String, CargoDefinitionStats> cargoDefinitionStats) {
             return new TradePointState(
                 tradePointId,
@@ -431,6 +531,19 @@ public class TradePointEconomySavedData extends SavedData {
             definition.outputResources().keySet().forEach(type -> out.put(type, 0.0D));
             return Map.copyOf(out);
         }
+    }
+
+    public record PersistentState(String tradePointUuid, int prosperityLevel) {
+        public PersistentState {
+            tradePointUuid = safe(tradePointUuid);
+            prosperityLevel = Math.max(0, prosperityLevel);
+        }
+    }
+
+    public record ActiveState(double prosperityExperience, double activity,
+                              Map<String, Double> inputsCargoUnits, Map<String, Double> outputCargoUnits,
+                              long pendingTradeValue, int pendingTradeCount,
+                              int pendingCargoBought, int pendingCargoSold) {
     }
 
     public record CargoTypeStats(

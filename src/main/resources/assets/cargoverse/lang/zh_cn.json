@@ -218,6 +218,9 @@
   "screen.cargoverse.buy_terminal.detail.current_sell_price": "当前价格：%s",
   "screen.cargoverse.buy_terminal.detail.market_delta": "较市场价：%s",
   "screen.cargoverse.buy_terminal.detail.stock_remaining": "库存剩余：%s",
+  "screen.cargoverse.buy_terminal.lock.prosperity": "锁定原因：贸易点繁荣度需达到 %s 级",
+  "screen.cargoverse.buy_terminal.lock.license": "锁定原因：航运执照需达到 %s 级",
+  "screen.cargoverse.buy_terminal.lock.output_stock": "锁定原因：贸易点产出库存不足",
   "screen.cargoverse.buy_terminal.value.infinite": "无限",
   "screen.cargoverse.buy_terminal.detail.none": "无",
   "screen.cargoverse.buy_terminal.detail.affix_separator": "，",
@@ -454,3 +457,4 @@
   "block.cargoverse.freight_electromagnet": "货运电磁铁",
   "block.cargoverse.magnetic_board": "磁吸板"
 }
+  "message.cargoverse.purchase.prosperity_locked": "贸易点繁荣度不足：需要 %s 级，当前 %s 级",

@@ -81,34 +81,6 @@ public final class CargoDefinitionSelection {
         return level == null || pos == null || spawner == null ? List.of() : parseCargoDefinitionIds(spawner.getCargoDefinitionIdsRaw());
     }
 
-    public static List<String> pickDailyDisplayedCargoDefinitionIds(CargoSpawnerBlockEntity spawner, List<String> source, long dayIndex) {
-        if (spawner == null || source == null || source.isEmpty()) {
-            return List.of();
-        }
-        int count = Math.max(1, spawner.getDisplayCount());
-        if (source.size() <= count) {
-            return List.copyOf(source);
-        }
-        Map<String, Integer> weights = parseCargoDefinitionWeights(spawner.getWeightsRaw());
-        Random random = new Random(spawner.getBlockPos().asLong() ^ dayIndex * 1103515245L ^ 0x9E3779B97F4A7C15L);
-        List<String> pool = new ArrayList<>(source);
-        List<String> picked = new ArrayList<>(count);
-        while (!pool.isEmpty() && picked.size() < count) {
-            int totalWeight = pool.stream().mapToInt(id -> Math.max(1, weights.getOrDefault(id, 1))).sum();
-            int roll = random.nextInt(Math.max(1, totalWeight));
-            int selected = pool.size() - 1;
-            for (int i = 0, cursor = 0; i < pool.size(); i++) {
-                cursor += Math.max(1, weights.getOrDefault(pool.get(i), 1));
-                if (roll < cursor) {
-                    selected = i;
-                    break;
-                }
-            }
-            picked.add(pool.remove(selected));
-        }
-        return picked;
-    }
-
     public static Map<String, CargoPricePreview> buildCargoDefinitionPricePreviews(ServerLevel level, CargoSpawnerBlockEntity spawner, String rawIds) {
         Map<String, CargoPricePreview> out = new LinkedHashMap<>();
         if (level == null || spawner == null) {

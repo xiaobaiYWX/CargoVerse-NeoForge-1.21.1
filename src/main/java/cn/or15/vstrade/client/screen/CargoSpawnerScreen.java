@@ -901,11 +901,14 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private List<String> previewLines(TaskListEntry selected) {
         CargoPricePreview safe = selected == null || selected.pricePreview() == null ? CargoPricePreview.EMPTY : selected.pricePreview();
-        return List.of(
+        List<String> lines = new ArrayList<>(List.of(
             text("detail.current_sell_price", currentSaleText(safe)),
             text("detail.market_delta", marketDeltaText(safe)),
             text("detail.stock_remaining", stockRemainingText(selected == null ? 0 : selected.remainingStock()))
-        );
+        ));
+        String reason = lockReason(selected);
+        if (!reason.isBlank()) lines.add(reason);
+        return List.copyOf(lines);
     }
 
     private String stockRemainingText(int remainingStock) {
@@ -917,16 +920,27 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private boolean isLocked(TaskListEntry entry) {
-        if (entry == null) {
-            return true;
-        }
+        if (entry == null) return true;
+        if (this.menu.getProsperityLevel() < this.menu.getRequiredProsperity(entry.saleSlotKey())) return true;
         CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
         return definition == null || !CargoShippingLicense.canPurchase(this.menu.getLicenseLevel(), definition.cargoLevel());
     }
 
+    private String lockReason(TaskListEntry entry) {
+        if (entry == null) return "";
+        int required = this.menu.getRequiredProsperity(entry.saleSlotKey());
+        if (this.menu.getProsperityLevel() < required) return text("lock.prosperity", required);
+        CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
+        if (definition != null && !CargoShippingLicense.canPurchase(this.menu.getLicenseLevel(), definition.cargoLevel())) {
+            return text("lock.license", definition.cargoLevel());
+        }
+        if (entry.remainingStock() <= 0) return text("lock.output_stock");
+        return "";
+    }
+
     private void updateBuyButtonState() {
         if (this.buyButton != null) {
-            this.buyButton.active = this.buyButton.visible && !isLocked(selectedDisplayedTask());
+            this.buyButton.active = this.buyButton.visible && selectedDisplayedTask() != null;
         }
     }
 

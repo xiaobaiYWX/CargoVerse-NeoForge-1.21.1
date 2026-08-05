@@ -58,6 +58,11 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
                 sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.not_in_list"));
                 return;
             }
+            int requiredProsperity = spawner.requiredProsperity(packet.cargoDefinitionId());
+            if (spawner.prosperityLevel() < requiredProsperity) {
+                sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.prosperity_locked", requiredProsperity, spawner.prosperityLevel()));
+                return;
+            }
             if (!spawner.hasStock(packet.cargoDefinitionId())) {
                 sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.out_of_stock"));
                 return;

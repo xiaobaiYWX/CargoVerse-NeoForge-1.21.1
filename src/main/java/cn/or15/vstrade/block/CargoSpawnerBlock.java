@@ -6,6 +6,7 @@ import cn.or15.vstrade.cargo.CargoDefinitionSelection;
 import cn.or15.vstrade.menu.CargoSpawnerMenu;
 import cn.or15.vstrade.trade.CargoShippingLicense;
 import cn.or15.vstrade.trade.CargoShippingLicenseSavedData;
+import cn.or15.vstrade.trade.TradePointEconomyHelper;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,6 +84,8 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                     ? CargoShippingLicenseSavedData.get(serverLevel).getExperience(serverPlayer.getUUID())
                     : 0;
                 buf.writeUtf(CargoShippingLicense.progress(licenseExperience).currentLevel(), 16);
+                buf.writeVarInt(level instanceof ServerLevel serverLevel
+                    ? (int) TradePointEconomyHelper.currentProsperity(serverLevel, spawner.getTradePointId()) : 0);
                 CargoSpawnerMenu.writePricePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel
@@ -95,6 +98,7 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                     remainingStocks.put(cargoDefinitionId, spawner.displayRemainingStock(cargoDefinitionId));
                 }
                 CargoSpawnerMenu.writeStockMap(buf, remainingStocks);
+                CargoSpawnerMenu.writeIntMap(buf, spawner.currentRequiredProsperity());
                 CargoSpawnerMenu.writePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel
