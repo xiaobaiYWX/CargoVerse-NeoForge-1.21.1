@@ -46,8 +46,8 @@ public record CargoDefinition(
         return variant == null ? this.cargoTypes.values().stream().findFirst().orElse(CargoTypeVariant.EMPTY) : variant;
     }
 
-    public int cargoUnits() {
-        return CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(this.cargoLevel).cargoUnits();
+    public int cargoUnits(String cargoType) {
+        return variant(cargoType).cargoUnits();
     }
 
     public String cargoType() {
@@ -84,6 +84,7 @@ public record CargoDefinition(
                 cargoLevel,
                 Math.max(1, optionalInt(variant, "weight", 1)),
                 parseModifier(definitionId, cargoType, variant, "mass_modifier"),
+                parseModifier(definitionId, cargoType, variant, "cargo_units_modifier"),
                 parseModifier(definitionId, cargoType, variant, "price_modifier"),
                 parseModifier(definitionId, cargoType, variant, "license_modifier"),
                 parseModifier(definitionId, cargoType, variant, "prosperity_modifier"),
@@ -347,19 +348,21 @@ public record CargoDefinition(
         String cargoLevel,
         int weight,
         double massModifier,
+        double cargoUnitsModifier,
         double priceModifier,
         double licenseModifier,
         double prosperityModifier,
         List<String> affixes,
         Map<String, CargoAffixDefinition> inlineAffixes
     ) {
-        public static final CargoTypeVariant EMPTY = new CargoTypeVariant(CargoType.NONE.id(), CargoLevel.DEFAULT, 1, 1.0D, 1.0D, 1.0D, 1.0D, List.of(), Map.of());
+        public static final CargoTypeVariant EMPTY = new CargoTypeVariant(CargoType.NONE.id(), CargoLevel.DEFAULT, 1, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D, List.of(), Map.of());
 
         public CargoTypeVariant {
             cargoType = CargoType.normalize(cargoType);
             cargoLevel = CargoLevel.normalize(cargoLevel);
             weight = Math.max(1, weight);
             massModifier = clampModifier(massModifier);
+            cargoUnitsModifier = clampModifier(cargoUnitsModifier);
             priceModifier = clampModifier(priceModifier);
             licenseModifier = clampModifier(licenseModifier);
             prosperityModifier = clampModifier(prosperityModifier);
@@ -371,6 +374,11 @@ public record CargoDefinition(
             CargoValueConstants constants = CargoValueConstantsReloadListener.INSTANCE.get();
             return Math.min(1_000_000.0D, constants.cargoType(this.cargoType).baseMass()
                 * constants.cargoLevel(this.cargoLevel).massMultiplier() * this.massModifier);
+        }
+
+        public int cargoUnits() {
+            CargoValueConstants constants = CargoValueConstantsReloadListener.INSTANCE.get();
+            return boundedRound(constants.cargoLevel(this.cargoLevel).cargoUnits() * this.cargoUnitsModifier);
         }
 
         public int baseBuyPrice() {

@@ -248,11 +248,13 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionIdFromSaleSlot(id));
         if (definition == null) return false;
         String cargoType = this.visibleCargoTypes.getOrDefault(id, cargoTypeFromSaleSlot(id));
+        int cargoUnits = definition.cargoUnits(cargoType);
+        if (cargoUnits <= 0) return false;
         return TradePointEconomyHelper.consumeOutputCargoUnits(
             serverLevel,
             effectiveTradePointId(),
             cargoType,
-            definition.cargoUnits()
+            cargoUnits
         );
     }
 
@@ -260,10 +262,12 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         String id = normalize(saleSlotKey, 320);
         if (!this.visibleCargoDefinitionIds.contains(id) || !(this.level instanceof ServerLevel serverLevel)) return 0;
         CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionIdFromSaleSlot(id));
-        if (definition == null || definition.cargoUnits() <= 0) return 0;
+        if (definition == null) return 0;
         String cargoType = this.visibleCargoTypes.getOrDefault(id, cargoTypeFromSaleSlot(id));
+        int cargoUnits = definition.cargoUnits(cargoType);
+        if (cargoUnits <= 0) return 0;
         double units = TradePointEconomyHelper.outputCargoUnits(serverLevel, effectiveTradePointId(), cargoType);
-        return (int) Math.min(Integer.MAX_VALUE, Math.floor(units / definition.cargoUnits()));
+        return (int) Math.min(Integer.MAX_VALUE, Math.floor(units / cargoUnits));
     }
 
     public String pointKey() {

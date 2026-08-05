@@ -70,7 +70,7 @@ public record CargoInstanceSnapshot(
             definition.cargoDescription(),
             cargoType,
             definition.cargoLevel(),
-            definition.cargoUnits(),
+            variant.cargoUnits(),
             variant.baseBuyPrice(),
             variant.baseSellPrice(),
             variant.licenseExperience(),

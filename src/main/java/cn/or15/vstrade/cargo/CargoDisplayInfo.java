@@ -57,7 +57,7 @@ public record CargoDisplayInfo(
             safe(definition.displayName()).isBlank() ? definition.id().toString() : safe(definition.displayName()),
             CargoType.normalize(cargoType),
             CargoLevel.normalize(definition.cargoLevel()),
-            definition.cargoUnits(),
+            definition.cargoUnits(cargoType),
             List.copyOf(definition.variant(cargoType).affixes()),
             affixNameKeys(definition, definition.variant(cargoType).affixes()),
             definition.variant(cargoType).baseBuyPrice(),
@@ -154,7 +154,9 @@ public record CargoDisplayInfo(
             title,
             cargoType,
             cargoLevel,
-            CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits(),
+            definition == null
+                ? CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits()
+                : definition.cargoUnits(cargoType),
             affixIds,
             affixNameKeys(definition, affixIds),
             definition == null ? 0 : definition.variant(cargoType).baseBuyPrice(),
@@ -238,7 +240,7 @@ public record CargoDisplayInfo(
             safe(title).isBlank() ? safe(cargoDefinitionId) : safe(title),
             CargoType.normalize(cargoType),
             CargoLevel.normalize(cargoLevel),
-            CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits(),
+            resolvedCargoUnits(cargoDefinitionId, cargoType, cargoLevel),
             List.of(),
             List.of(),
             0,
@@ -285,6 +287,13 @@ public record CargoDisplayInfo(
             this.spawnGameTime,
             this.ownerId
         );
+    }
+
+    private static int resolvedCargoUnits(String cargoDefinitionId, String cargoType, String cargoLevel) {
+        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(safe(cargoDefinitionId));
+        return definition == null
+            ? CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits()
+            : definition.cargoUnits(cargoType);
     }
 
     public String purchasePriceText() {
