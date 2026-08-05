@@ -82,18 +82,12 @@ public record CargoDisplayInfo(
                                                 long cargoBoxId,
                                                 CargoBoxSavedData.CargoBoxEntry boxEntry,
                                                 CargoRuntimeSavedData.Entry runtimeEntry) {
-        String definitionId = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId(), boxEntry == null ? "" : boxEntry.presetId());
-        CargoDefinition definition = definitionId.isBlank() ? null : CargoDefinitionReloadListener.INSTANCE.get(definitionId);
-        CargoStructurePreviewSnapshot preview = level == null || definition == null ? CargoStructurePreviewSnapshot.EMPTY : CargoStructurePreviewSnapshot.read(level, definition);
-        return fromInstance(cargoBoxId, boxEntry, runtimeEntry, definition, preview);
+        return fromInstance(cargoBoxId, boxEntry, runtimeEntry);
     }
 
-    public static CargoDisplayInfo fromInstance(long cargoBoxId,
-                                                CargoBoxSavedData.CargoBoxEntry boxEntry,
-                                                CargoRuntimeSavedData.Entry runtimeEntry,
-                                                CargoDefinition definition,
-                                                CargoStructurePreviewSnapshot preview) {
-        CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
+    private static CargoDisplayInfo fromInstance(long cargoBoxId,
+                                                 CargoBoxSavedData.CargoBoxEntry boxEntry,
+                                                 CargoRuntimeSavedData.Entry runtimeEntry) {
         if (runtimeEntry != null && runtimeEntry.snapshot() != null) {
             CargoInstanceSnapshot snapshot = runtimeEntry.snapshot();
             List<String> snapshotAffixes = CargoAffixHelper.parseAffixIds(snapshot.affixIdsRaw());
@@ -129,20 +123,19 @@ public record CargoDisplayInfo(
         }
         String definitionId = firstNonBlank(
             runtimeEntry == null ? "" : runtimeEntry.cargoDefinitionId(),
-            boxEntry == null ? "" : boxEntry.presetId(),
-            definition == null ? "" : definition.id().toString()
+            boxEntry == null ? "" : boxEntry.presetId()
         );
-        String title = resolveTitle(definition, boxEntry, runtimeEntry, definitionId);
-        String cargoType = CargoType.normalize(firstNonBlank(boxEntry == null ? "" : boxEntry.cargoType(), definition == null ? "" : definition.cargoType()));
+        String title = firstNonBlank(boxEntry == null ? "" : boxEntry.customName(), definitionId);
+        String cargoType = CargoType.normalize(boxEntry == null ? "" : boxEntry.cargoType());
         String cargoLevel = CargoLevel.normalize(firstNonBlank(
             runtimeEntry == null ? "" : runtimeEntry.cargoLevel(),
             boxEntry == null ? "" : boxEntry.cargoLevel(),
-            definition == null ? "" : definition.cargoLevel()
+            boxEntry == null ? "" : boxEntry.cargoLevel()
         ));
         String affixRaw = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.affixIdsRaw(), boxEntry == null ? "" : boxEntry.affixIdsRaw());
         List<String> affixIds = CargoAffixHelper.parseAffixIds(affixRaw);
         boolean hasIntegrity = !affixIds.isEmpty();
-        double fallbackMaxIntegrity = !hasIntegrity ? 0.0D : definition == null ? 100.0D : definition.maxIntegrity();
+        double fallbackMaxIntegrity = !hasIntegrity ? 0.0D : 100.0D;
         double maxIntegrity = !hasIntegrity ? 0.0D : runtimeEntry == null ? fallbackMaxIntegrity : runtimeEntry.maxIntegrity();
         double integrity = runtimeEntry == null ? maxIntegrity : runtimeEntry.integrity();
         double ratio = maxIntegrity <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
@@ -154,16 +147,10 @@ public record CargoDisplayInfo(
             title,
             cargoType,
             cargoLevel,
-            definition == null
-                ? CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits()
-                : definition.cargoUnits(cargoType),
+            0,
             affixIds,
-            affixNameKeys(definition, affixIds),
-            definition == null ? 0 : definition.variant(cargoType).baseBuyPrice(),
-            definition == null ? 0 : definition.variant(cargoType).baseSellPrice(),
-            definition == null ? 0 : definition.variant(cargoType).licenseExperience(),
-            definition == null ? "" : safe(definition.currencyId()),
-            definition == null ? 1 : definition.maxOwned(),
+            List.of(),
+            0, 0, 0, "", 1,
             integrity,
             maxIntegrity,
             ratio,
@@ -171,7 +158,7 @@ public record CargoDisplayInfo(
             invalidReason,
             boxEntry == null ? "" : safe(boxEntry.purchaseCurrencyId()),
             boxEntry == null ? 0 : Math.max(0, boxEntry.purchasePrice()),
-            safePreview.mass(),
+            0.0D,
             runtimeEntry == null ? (boxEntry == null ? 0L : boxEntry.createdGameTime()) : runtimeEntry.spawnGameTime(),
             firstNonBlank(boxEntry == null ? "" : boxEntry.ownerId(), runtimeEntry == null ? "" : String.valueOf(runtimeEntry.ownerId()))
         );
@@ -218,49 +205,6 @@ public record CargoDisplayInfo(
         );
     }
 
-    public static CargoDisplayInfo fromSnapshot(long cargoBoxId,
-                                                String cargoDefinitionId,
-                                                String title,
-                                                String cargoType,
-                                                String cargoLevel,
-                                                String status,
-                                                double integrity,
-                                                double maxIntegrity,
-                                                double integrityRatio,
-                                                String purchaseCurrencyId,
-                                                int purchasePrice,
-                                                int licenseExperience,
-                                                long spawnGameTime,
-                                                double mass,
-                                                CargoStructurePreviewSnapshot preview) {
-        CargoStructurePreviewSnapshot safePreview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
-        return new CargoDisplayInfo(
-            cargoBoxId,
-            safe(cargoDefinitionId),
-            safe(title).isBlank() ? safe(cargoDefinitionId) : safe(title),
-            CargoType.normalize(cargoType),
-            CargoLevel.normalize(cargoLevel),
-            resolvedCargoUnits(cargoDefinitionId, cargoType, cargoLevel),
-            List.of(),
-            List.of(),
-            0,
-            0,
-            licenseExperience,
-            "",
-            1,
-            integrity,
-            maxIntegrity,
-            integrityRatio < 0.0D ? -1.0D : Math.min(1.0D, integrityRatio),
-            safe(status).isBlank() ? "active" : safe(status),
-            "",
-            safe(purchaseCurrencyId),
-            Math.max(0, purchasePrice),
-            Double.isFinite(mass) && mass >= 0.0D ? mass : safePreview.mass(),
-            spawnGameTime,
-            ""
-        );
-    }
-
     public CargoDisplayInfo withMass(double resolvedMass) {
         return new CargoDisplayInfo(
             this.cargoBoxId,
@@ -289,13 +233,6 @@ public record CargoDisplayInfo(
         );
     }
 
-    private static int resolvedCargoUnits(String cargoDefinitionId, String cargoType, String cargoLevel) {
-        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(safe(cargoDefinitionId));
-        return definition == null
-            ? CargoValueConstantsReloadListener.INSTANCE.get().cargoLevel(cargoLevel).cargoUnits()
-            : definition.cargoUnits(cargoType);
-    }
-
     public String purchasePriceText() {
         if (this.purchaseCurrencyId.isBlank() && this.purchasePrice <= 0) {
             return "-";
@@ -321,8 +258,8 @@ public record CargoDisplayInfo(
         return this.maxIntegrity > 0.0D && this.integrityRatio >= 0.0D;
     }
 
-    public long remainingTimeTicks(ServerLevel level, CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
-        long deadline = timeLimitDeadline(definition, boxEntry, runtimeEntry);
+    public long remainingTimeTicks(ServerLevel level, CargoRuntimeSavedData.Entry runtimeEntry) {
+        long deadline = timeLimitDeadline(runtimeEntry);
         if (deadline <= 0L || level == null) {
             return -1L;
         }
@@ -439,19 +376,10 @@ public record CargoDisplayInfo(
         };
     }
 
-    private static String resolveTitle(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry, String fallback) {
-        return firstNonBlank(
-            definition == null ? "" : definition.displayName(),
-            runtimeEntry == null ? "" : runtimeEntry.spawnedCargoName(),
-            boxEntry == null ? "" : boxEntry.customName(),
-            fallback
-        );
-    }
-
-    private static long timeLimitDeadline(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
-        CargoAffixDefinition timeLimit = runtimeEntry != null && runtimeEntry.snapshot() != null
-            ? runtimeEntry.snapshot().affixDefinition("time_limit")
-            : timeLimitAffix(definition, boxEntry, runtimeEntry);
+    private static long timeLimitDeadline(CargoRuntimeSavedData.Entry runtimeEntry) {
+        CargoAffixDefinition timeLimit = runtimeEntry == null || runtimeEntry.snapshot() == null
+            ? null
+            : runtimeEntry.snapshot().affixDefinition("time_limit");
         if (timeLimit == null || runtimeEntry == null) {
             return 0L;
         }
@@ -462,20 +390,6 @@ public record CargoDisplayInfo(
         }
         int limitTicks = Math.max(20, timeLimit.paramAsInt("time_limit_ticks", 24000));
         return runtimeEntry.spawnGameTime() + limitTicks;
-    }
-
-    private static CargoAffixDefinition timeLimitAffix(CargoDefinition definition, CargoBoxSavedData.CargoBoxEntry boxEntry, CargoRuntimeSavedData.Entry runtimeEntry) {
-        if (definition == null) {
-            return null;
-        }
-        String raw = firstNonBlank(runtimeEntry == null ? "" : runtimeEntry.affixIdsRaw(), boxEntry == null ? "" : boxEntry.affixIdsRaw());
-        for (String affixId : CargoAffixHelper.parseAffixIds(raw)) {
-            CargoAffixDefinition affix = definition.inlineAffix(affixId);
-            if (affix != null && "time_limit".equals(affix.type())) {
-                return affix;
-            }
-        }
-        return null;
     }
 
     private static String firstNonBlank(String... values) {

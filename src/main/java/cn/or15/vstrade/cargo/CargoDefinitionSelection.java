@@ -25,7 +25,7 @@ public final class CargoDefinitionSelection {
         Set<String> out = new LinkedHashSet<>();
         for (String token : tokenize(raw)) {
             ResourceLocation id = ResourceLocation.tryParse(token);
-            if (id != null && CargoDefinitionReloadListener.INSTANCE.has(id.toString())) {
+            if (id != null) {
                 out.add(id.toString());
             }
         }
@@ -123,6 +123,26 @@ public final class CargoDefinitionSelection {
 
     public static Map<String, CargoStructurePreviewSnapshot> buildCargoDefinitionStructurePreviews(ServerLevel level, List<String> ids) {
         return buildCargoDefinitionStructurePreviews(level, ids, Map.of());
+    }
+
+    public static Map<String, CargoInstanceSnapshot> buildCargoDisplaySnapshots(ServerLevel level,
+                                                                                List<String> ids,
+                                                                                Map<String, String> cargoTypes) {
+        Map<String, CargoInstanceSnapshot> out = new LinkedHashMap<>();
+        if (level == null || ids == null) return out;
+        for (String key : ids) {
+            String definitionId = CargoSpawnerBlockEntity.definitionIdFromSaleSlot(key);
+            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(definitionId);
+            if (definition == null) continue;
+            String cargoType = cargoTypes == null
+                ? definition.cargoType()
+                : cargoTypes.getOrDefault(key, definition.cargoType());
+            CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.read(level, definition, cargoType);
+            CargoInstanceSnapshot snapshot = CargoInstanceSnapshot.capture(definition, cargoType, preview.mass(), "", 0);
+            out.put(key, snapshot);
+            out.putIfAbsent(definitionId, snapshot);
+        }
+        return out;
     }
 
     private static CargoPricePreview pricePreview(ServerLevel level, CargoSpawnerBlockEntity spawner, String id, CargoDefinition definition) {

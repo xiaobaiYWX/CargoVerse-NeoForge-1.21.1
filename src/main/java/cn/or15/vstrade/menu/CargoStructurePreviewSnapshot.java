@@ -46,7 +46,26 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
                 return cached;
             }
         }
-        CargoStructurePreviewSnapshot loaded = load(level, definition, cargoType);
+        CargoStructurePreviewSnapshot loaded = load(level, definition.template(), cargoType, definition.variant(cargoType).affixes(), definition.variant(cargoType).mass());
+        synchronized (CACHE) {
+            CACHE.put(key, loaded);
+        }
+        return loaded;
+    }
+
+    public static CargoStructurePreviewSnapshot read(ServerLevel level, cn.or15.vstrade.cargo.CargoInstanceSnapshot snapshot) {
+        if (level == null || snapshot == null || snapshot.templateId().isBlank()) return EMPTY;
+        ResourceLocation templateId = ResourceLocation.tryParse(snapshot.templateId());
+        if (templateId == null) return EMPTY;
+        String key = "snapshot|" + templateId + "|" + snapshot.cargoType() + "|" + snapshot.affixIdsRaw() + "|" + snapshot.mass();
+        synchronized (CACHE) {
+            CargoStructurePreviewSnapshot cached = CACHE.get(key);
+            if (cached != null) return cached;
+        }
+        CargoStructurePreviewSnapshot loaded = load(
+            level, templateId, snapshot.cargoType(),
+            cn.or15.vstrade.cargo.CargoAffixHelper.parseAffixIds(snapshot.affixIdsRaw()), snapshot.mass()
+        );
         synchronized (CACHE) {
             CACHE.put(key, loaded);
         }
@@ -59,12 +78,10 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
         }
     }
 
-    private static CargoStructurePreviewSnapshot load(ServerLevel level, CargoDefinition definition, String cargoType) {
-        if (level == null || definition == null || definition.template() == null) {
+    private static CargoStructurePreviewSnapshot load(ServerLevel level, ResourceLocation templateId, String cargoType, List<String> affixes, double configuredMass) {
+        if (level == null || templateId == null) {
             return EMPTY;
         }
-
-        ResourceLocation templateId = definition.template();
         ResourceLocation resourceId = ResourceLocation.fromNamespaceAndPath(
             templateId.getNamespace(),
             "structure/" + templateId.getPath() + ".nbt"
@@ -87,7 +104,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompound(i);
                 BlockState state = blockState(level, palette, block.getInt("state"));
-                state = CargoDecalMarkerResolver.resolve(state, cargoType, definition.variant(cargoType).affixes());
+                state = CargoDecalMarkerResolver.resolve(state, cargoType, affixes);
                 if (isHiddenBlock(state)) {
                     continue;
                 }
@@ -106,7 +123,6 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
                 }
             }
             out.sort(Comparator.comparingInt((PreviewBlock block) -> block.x() + block.z()).thenComparingInt(PreviewBlock::y));
-            double configuredMass = definition.variant(cargoType).mass();
             double targetMass = configuredMass > 0.0D ? Math.max(configuredMass, structuralMass) : structuralMass;
             return new CargoStructurePreviewSnapshot(Math.max(1, sizeX), Math.max(1, sizeY), Math.max(1, sizeZ), targetMass, List.copyOf(out));
         } catch (Exception ignored) {

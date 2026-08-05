@@ -1,5 +1,6 @@
 package cn.or15.vstrade.menu;
 
+import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -31,6 +32,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final Map<String, Integer> remainingStocks;
     private final Map<String, Integer> requiredProsperity;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
+    private final Map<String, CargoInstanceSnapshot> cargoDisplaySnapshots;
     private final List<String> sellableCargoTypes;
     private final boolean adminMode;
 
@@ -54,13 +56,14 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             readStockMap(buf),
             readIntMap(buf),
             readPreviewMap(buf),
+            readCargoSnapshotMap(buf),
             readStringList(buf),
             buf.readBoolean()
         );
     }
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, "", "", List.of(), 3, "", 0, 1, 0, "S", 0, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), List.of(), false);
+        this(containerId, inventory, blockPos, "", "", List.of(), 3, "", 0, 1, 0, "S", 0, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), List.of(), false);
     }
 
     public CargoSpawnerMenu(int containerId,
@@ -81,6 +84,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             Map<String, Integer> remainingStocks,
                             Map<String, Integer> requiredProsperity,
                             Map<String, CargoStructurePreviewSnapshot> structurePreviews,
+                            Map<String, CargoInstanceSnapshot> cargoDisplaySnapshots,
                             List<String> sellableCargoTypes,
                             boolean adminMode) {
         super(ModMenus.BUY_TERMINAL.get(), containerId);
@@ -100,6 +104,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.remainingStocks = remainingStocks == null ? Map.of() : Map.copyOf(remainingStocks);
         this.requiredProsperity = requiredProsperity == null ? Map.of() : Map.copyOf(requiredProsperity);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
+        this.cargoDisplaySnapshots = cargoDisplaySnapshots == null ? Map.of() : Map.copyOf(cargoDisplaySnapshots);
         this.sellableCargoTypes = sellableCargoTypes == null ? List.of() : List.copyOf(sellableCargoTypes);
         this.adminMode = adminMode;
     }
@@ -203,6 +208,10 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return this.structurePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoStructurePreviewSnapshot.EMPTY);
     }
 
+    public CargoInstanceSnapshot getCargoDisplaySnapshot(String key) {
+        return this.cargoDisplaySnapshots.getOrDefault(key == null ? "" : key, CargoInstanceSnapshot.EMPTY);
+    }
+
     public List<String> getSellableCargoTypes() {
         return this.sellableCargoTypes;
     }
@@ -279,6 +288,26 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             if (!cargoDefinitionId.isBlank()) {
                 out.put(cargoDefinitionId, snapshot);
             }
+        }
+        return out;
+    }
+
+    public static void writeCargoSnapshotMap(FriendlyByteBuf buf, Map<String, CargoInstanceSnapshot> snapshots) {
+        Map<String, CargoInstanceSnapshot> safe = snapshots == null ? Map.of() : snapshots;
+        buf.writeVarInt(safe.size());
+        for (Map.Entry<String, CargoInstanceSnapshot> entry : safe.entrySet()) {
+            buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 320);
+            buf.writeNbt((entry.getValue() == null ? CargoInstanceSnapshot.EMPTY : entry.getValue()).toTag());
+        }
+    }
+
+    private static Map<String, CargoInstanceSnapshot> readCargoSnapshotMap(FriendlyByteBuf buf) {
+        int size = Math.max(0, Math.min(256, buf.readVarInt()));
+        Map<String, CargoInstanceSnapshot> out = new LinkedHashMap<>();
+        for (int i = 0; i < size; i++) {
+            String key = buf.readUtf(320);
+            CargoInstanceSnapshot snapshot = CargoInstanceSnapshot.fromTag(buf.readNbt());
+            if (!key.isBlank()) out.put(key, snapshot);
         }
         return out;
     }

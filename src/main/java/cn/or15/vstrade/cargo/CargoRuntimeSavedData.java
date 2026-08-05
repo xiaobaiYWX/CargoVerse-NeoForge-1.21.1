@@ -27,6 +27,7 @@ public class CargoRuntimeSavedData extends SavedData {
     private final Map<Long, Entry> burningEntries = new LinkedHashMap<>();
     private final Map<String, Long> orphanedSinceGameTime = new LinkedHashMap<>();
     private long affixScheduleVersion;
+    private int snapshotSchemaVersion;
 
     public static CargoRuntimeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
@@ -38,6 +39,7 @@ public class CargoRuntimeSavedData extends SavedData {
 
     public static CargoRuntimeSavedData load(CompoundTag tag) {
         CargoRuntimeSavedData data = new CargoRuntimeSavedData();
+        data.snapshotSchemaVersion = Math.max(0, tag.getInt("SnapshotSchemaVersion"));
         ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
             Tag element = list.get(i);
@@ -167,6 +169,16 @@ public class CargoRuntimeSavedData extends SavedData {
         return affixScheduleVersion;
     }
 
+    public int snapshotSchemaVersion() { return snapshotSchemaVersion; }
+
+    public void markSnapshotSchemaVersion(int version) {
+        int safe = Math.max(0, version);
+        if (safe > this.snapshotSchemaVersion) {
+            this.snapshotSchemaVersion = safe;
+            setDirty();
+        }
+    }
+
     public Set<Long> shipIdsSnapshot() {
         return new HashSet<>(entriesByShipId.keySet());
     }
@@ -235,6 +247,7 @@ public class CargoRuntimeSavedData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
+        tag.putInt("SnapshotSchemaVersion", snapshotSchemaVersion);
         ListTag list = new ListTag();
         for (Entry entry : entries.values()) {
             if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
@@ -373,6 +386,19 @@ public class CargoRuntimeSavedData extends SavedData {
             return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, cargoLevel, cargoPresetId, affixIdsRaw, shipId, spawnedCargoName, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
+        public Entry withSnapshot(CargoInstanceSnapshot snapshot) {
+            CargoInstanceSnapshot safeSnapshot = snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot;
+            double resolvedMaxIntegrity = safeSnapshot.maxIntegrity();
+            double resolvedIntegrity = resolvedMaxIntegrity <= 0.0D
+                ? 0.0D
+                : maxIntegrity <= 0.0D ? resolvedMaxIntegrity : Math.min(resolvedMaxIntegrity, integrity);
+            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, safeSnapshot.cargoLevel(), cargoPresetId,
+                safeSnapshot.affixIdsRaw(), shipId, firstNonBlank(safeSnapshot.displayName(), spawnedCargoName),
+                status, invalidReason, spawnGameTime, statusSinceEpochMillis,
+                affixState == null ? new CompoundTag() : affixState.copy(), resolvedIntegrity, resolvedMaxIntegrity,
+                safeSnapshot, spawnerX, spawnerY, spawnerZ);
+        }
+
         public double integrityRatio() {
             return maxIntegrity <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
         }
@@ -427,6 +453,11 @@ public class CargoRuntimeSavedData extends SavedData {
                 tag.getInt("SpawnerY"),
                 tag.getInt("SpawnerZ")
             );
+        }
+
+
+        private static String firstNonBlank(String first, String second) {
+            return first != null && !first.isBlank() ? first : safe(second);
         }
     }
 }

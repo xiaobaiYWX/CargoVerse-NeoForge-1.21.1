@@ -2,6 +2,7 @@ package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoSpatialIndex;
+import cn.or15.vstrade.cargo.CargoInstanceRepository;
 import cn.or15.vstrade.menu.ShipSensorMenu;
 import cn.or15.vstrade.physics.CargoPhysicsAdapter;
 import cn.or15.vstrade.trade.TradePointEconomyHelper;
@@ -67,17 +68,14 @@ public abstract class AbstractShipSensorBlockEntity extends BlockEntity implemen
         double maxY = minY + this.scanWidthZ;
         double centerY = minY + this.scanWidthZ / 2.0D;
 
-        CargoBoxSavedData metadataStore = CargoBoxSavedData.get(level);
         List<ScannedShip> ordered = new ArrayList<>();
-        if (metadataStore != null) {
-            double minX = centerX - halfWidthX;
-            double maxX = centerX + halfWidthX;
-            double minZ = centerZ - halfWidthY;
-            double maxZ = centerZ + halfWidthY;
-            for (CargoSpatialIndex.IndexedCargo entry : CargoSpatialIndex.query(level, metadataStore, minX, minY, minZ, maxX, maxY, maxZ)) {
-                ScannedShip scanned = ScannedShip.fromCargoBox(entry.cargoBoxId(), entry.entry(), entry.physicsState(), centerX, centerY, centerZ);
-                ordered.add(scanned);
-            }
+        double minX = centerX - halfWidthX;
+        double maxX = centerX + halfWidthX;
+        double minZ = centerZ - halfWidthY;
+        double maxZ = centerZ + halfWidthY;
+        for (CargoSpatialIndex.IndexedCargo entry : CargoInstanceRepository.get(level).queryPhysicalBounds(minX, minY, minZ, maxX, maxY, maxZ)) {
+            ScannedShip scanned = ScannedShip.fromCargoBox(entry.cargoBoxId(), entry.entry(), entry.physicsState(), centerX, centerY, centerZ);
+            ordered.add(scanned);
         }
 
         ordered.sort(Comparator.comparingDouble(ScannedShip::distance).thenComparingLong(ScannedShip::shipId));

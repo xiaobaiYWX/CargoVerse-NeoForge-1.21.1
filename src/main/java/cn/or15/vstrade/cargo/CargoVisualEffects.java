@@ -38,10 +38,9 @@ public final class CargoVisualEffects {
     }
 
     private static void emitBurningCargoParticles(ServerLevel level) {
-        CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
-        CargoBoxSavedData metadataData = CargoBoxSavedData.get(level);
-        for (CargoRuntimeSavedData.Entry entry : runtimeData.burningEntries()) {
-            CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData.get(entry.shipId());
+        for (CargoInstanceRepository.CargoInstance instance : CargoInstanceRepository.get(level).burning()) {
+            CargoRuntimeSavedData.Entry entry = instance.runtime();
+            CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
             if (cargoBox == null) continue;
             CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache
                 .get(level, entry.shipId(), cargoBox)
@@ -58,10 +57,9 @@ public final class CargoVisualEffects {
     }
 
     private static void emitInvalidCargoSmoke(ServerLevel level) {
-        CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
-        CargoBoxSavedData metadataData = CargoBoxSavedData.get(level);
-        for (CargoRuntimeSavedData.Entry entry : runtimeData.invalidEntries()) {
-            CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData.get(entry.shipId());
+        for (CargoInstanceRepository.CargoInstance instance : CargoInstanceRepository.get(level).invalid()) {
+            CargoRuntimeSavedData.Entry entry = instance.runtime();
+            CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
             if (cargoBox == null) {
                 continue;
             }

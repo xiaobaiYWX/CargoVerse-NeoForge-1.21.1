@@ -168,9 +168,9 @@ public class TradePointEconomySavedData extends SavedData {
         if (cargoStatsRetentionTicks > 0L) {
             for (Map.Entry<String, TradePointState> point : new LinkedHashMap<>(this.tradePoints).entrySet()) {
                 TradePointState state = point.getValue();
-                Map<String, CargoDefinitionStats> retained = new LinkedHashMap<>();
-                for (Map.Entry<String, CargoDefinitionStats> cargo : state.cargoDefinitionStats().entrySet()) {
-                    CargoDefinitionStats stats = cargo.getValue();
+                Map<String, CargoTypeEconomyState> retained = new LinkedHashMap<>();
+                for (Map.Entry<String, CargoTypeEconomyState> cargo : state.cargoTypeEconomy().entrySet()) {
+                    CargoTypeEconomyState stats = cargo.getValue();
                     boolean pending = stats.pendingBuyTrades() > 0 || stats.pendingSellTrades() > 0;
                     if (!pending && expired(gameTime, stats.lastTradeGameTime(), cargoStatsRetentionTicks)) {
                         removedCargoStats++;
@@ -178,8 +178,8 @@ public class TradePointEconomySavedData extends SavedData {
                         retained.put(cargo.getKey(), stats);
                     }
                 }
-                if (retained.size() != state.cargoDefinitionStats().size()) {
-                    this.tradePoints.put(point.getKey(), state.withCargoDefinitionStats(retained));
+                if (retained.size() != state.cargoTypeEconomy().size()) {
+                    this.tradePoints.put(point.getKey(), state.withCargoTypeEconomy(retained));
                 }
             }
         }
@@ -290,7 +290,7 @@ public class TradePointEconomySavedData extends SavedData {
     public record TradePointRegistration(String definitionId, String dimensionId, BlockPos pos) {
     }
 
-    public record CleanupResult(int removedTradePoints, int removedCargoDefinitionStats) {
+    public record CleanupResult(int removedTradePoints, int removedCargoTypeEconomyStates) {
     }
 
     public record TradePointState(
@@ -311,8 +311,7 @@ public class TradePointEconomySavedData extends SavedData {
         int[] recentDailyTradeCounts,
         Map<String, Double> inputsCargoUnits,
         Map<String, Double> outputCargoUnits,
-        Map<String, CargoTypeStats> cargoTypeStats,
-        Map<String, CargoDefinitionStats> cargoDefinitionStats
+        Map<String, CargoTypeEconomyState> cargoTypeEconomy
     ) {
         public TradePointState {
             tradePointId = safe(tradePointId);
@@ -331,8 +330,7 @@ public class TradePointEconomySavedData extends SavedData {
             recentDailyTradeCounts = recentDailyTradeCounts == null ? new int[0] : Arrays.copyOf(recentDailyTradeCounts, recentDailyTradeCounts.length);
             inputsCargoUnits = immutableCargoUnitsMap(inputsCargoUnits);
             outputCargoUnits = immutableCargoUnitsMap(outputCargoUnits);
-            cargoTypeStats = cargoTypeStats == null ? Map.of() : Map.copyOf(cargoTypeStats);
-            cargoDefinitionStats = cargoDefinitionStats == null ? Map.of() : Map.copyOf(cargoDefinitionStats);
+            cargoTypeEconomy = cargoTypeEconomy == null ? Map.of() : Map.copyOf(cargoTypeEconomy);
         }
 
         static TradePointState initial(String tradePointId, long gameTime, TradePointDefinition definition) {
@@ -354,27 +352,28 @@ public class TradePointEconomySavedData extends SavedData {
                 new int[Math.max(1, definition == null ? TradePointDefinition.DEFAULT_ACTIVITY_WINDOW_DAYS : definition.activityWindowDays())],
                 initialInputsInventory(definition),
                 initialOutputInventory(definition),
-                Map.of(),
                 Map.of()
             );
         }
 
         static TradePointState fromTag(CompoundTag tag) {
-            Map<String, CargoTypeStats> cargoTypes = new LinkedHashMap<>();
+            Map<String, LegacyCargoTypeStats> legacyCargoTypes = new LinkedHashMap<>();
             ListTag typeList = tag.getList("CargoTypeStats", Tag.TAG_COMPOUND);
             for (Tag element : typeList) {
                 if (element instanceof CompoundTag row) {
-                    CargoTypeStats stats = CargoTypeStats.fromTag(row);
-                    cargoTypes.put(CargoType.normalize(stats.cargoType()), stats);
+                    LegacyCargoTypeStats stats = LegacyCargoTypeStats.fromTag(row);
+                    legacyCargoTypes.put(CargoType.normalize(stats.cargoType()), stats);
                 }
             }
 
-            Map<String, CargoDefinitionStats> cargoDefinitions = new LinkedHashMap<>();
-            ListTag definitionList = tag.getList("CargoDefinitionStats", Tag.TAG_COMPOUND);
+            Map<String, CargoTypeEconomyState> cargoEconomy = new LinkedHashMap<>();
+            ListTag definitionList = tag.contains("CargoTypeEconomy", Tag.TAG_LIST)
+                ? tag.getList("CargoTypeEconomy", Tag.TAG_COMPOUND)
+                : tag.getList("CargoDefinitionStats", Tag.TAG_COMPOUND);
             for (Tag element : definitionList) {
                 if (element instanceof CompoundTag row) {
-                    CargoDefinitionStats stats = CargoDefinitionStats.fromTag(row);
-                    cargoDefinitions.put(safe(stats.cargoDefinitionId()), stats);
+                    CargoTypeEconomyState stats = CargoTypeEconomyState.fromTag(row);
+                    cargoEconomy.put(CargoType.normalize(stats.cargoType()), stats);
                 }
             }
 
@@ -403,8 +402,7 @@ public class TradePointEconomySavedData extends SavedData {
                 tag.getIntArray("RecentDailyTradeCounts"),
                 Map.copyOf(inputsCargoUnits),
                 Map.copyOf(outputCargoUnits),
-                Map.copyOf(cargoTypes),
-                Map.copyOf(cargoDefinitions)
+                Map.copyOf(mergeLegacyStats(cargoEconomy, legacyCargoTypes))
             );
         }
 
@@ -440,17 +438,11 @@ public class TradePointEconomySavedData extends SavedData {
             tag.put("InputsCargoUnits", writeCargoUnits(this.inputsCargoUnits));
             tag.put("OutputCargoUnits", writeCargoUnits(this.outputCargoUnits));
 
-            ListTag typeList = new ListTag();
-            for (CargoTypeStats stats : this.cargoTypeStats.values()) {
-                typeList.add(stats.toTag());
-            }
-            tag.put("CargoTypeStats", typeList);
-
             ListTag definitionList = new ListTag();
-            for (CargoDefinitionStats stats : this.cargoDefinitionStats.values()) {
+            for (CargoTypeEconomyState stats : this.cargoTypeEconomy.values()) {
                 definitionList.add(stats.toTag());
             }
-            tag.put("CargoDefinitionStats", definitionList);
+            tag.put("CargoTypeEconomy", definitionList);
             return tag;
         }
 
@@ -479,7 +471,7 @@ public class TradePointEconomySavedData extends SavedData {
                 this.pendingCargoBought, this.pendingCargoSold);
         }
 
-        public TradePointState withCargoDefinitionStats(Map<String, CargoDefinitionStats> cargoDefinitionStats) {
+        public TradePointState withCargoTypeEconomy(Map<String, CargoTypeEconomyState> cargoTypeEconomy) {
             return new TradePointState(
                 tradePointId,
                 prosperityLevel,
@@ -498,9 +490,17 @@ public class TradePointEconomySavedData extends SavedData {
                 recentDailyTradeCounts,
                 inputsCargoUnits,
                 outputCargoUnits,
-                cargoTypeStats,
-                cargoDefinitionStats
+                cargoTypeEconomy
             );
+        }
+
+        private static Map<String, CargoTypeEconomyState> mergeLegacyStats(
+            Map<String, CargoTypeEconomyState> economy,
+            Map<String, LegacyCargoTypeStats> legacy) {
+            Map<String, CargoTypeEconomyState> merged = new LinkedHashMap<>(economy);
+            legacy.forEach((type, old) -> merged.computeIfAbsent(type, ignored ->
+                CargoTypeEconomyState.empty(type).withTotals(old.boughtCount(), old.soldCount(), old.tradeValue(), old.lastTradeGameTime())));
+            return merged;
         }
 
         private static Map<String, Double> immutableCargoUnitsMap(Map<String, Double> source) {
@@ -546,19 +546,19 @@ public class TradePointEconomySavedData extends SavedData {
                               int pendingCargoBought, int pendingCargoSold) {
     }
 
-    public record CargoTypeStats(
+    private record LegacyCargoTypeStats(
         String cargoType,
         int boughtCount,
         int soldCount,
         long tradeValue,
         long lastTradeGameTime
     ) {
-        static CargoTypeStats empty(String cargoType) {
-            return new CargoTypeStats(CargoType.normalize(cargoType), 0, 0, 0L, 0L);
+        static LegacyCargoTypeStats empty(String cargoType) {
+            return new LegacyCargoTypeStats(CargoType.normalize(cargoType), 0, 0, 0L, 0L);
         }
 
-        static CargoTypeStats fromTag(CompoundTag tag) {
-            return new CargoTypeStats(
+        static LegacyCargoTypeStats fromTag(CompoundTag tag) {
+            return new LegacyCargoTypeStats(
                 CargoType.normalize(tag.getString("CargoType")),
                 tag.getInt("BoughtCount"),
                 tag.getInt("SoldCount"),
@@ -578,8 +578,7 @@ public class TradePointEconomySavedData extends SavedData {
         }
     }
 
-    public record CargoDefinitionStats(
-        String cargoDefinitionId,
+    public record CargoTypeEconomyState(
         String cargoType,
         double buyModifier,
         double sellModifier,
@@ -592,13 +591,12 @@ public class TradePointEconomySavedData extends SavedData {
         long tradeValue,
         long lastTradeGameTime
     ) {
-        static CargoDefinitionStats empty(String cargoDefinitionId, String cargoType) {
-            return new CargoDefinitionStats(safe(cargoDefinitionId), CargoType.normalize(cargoType), 1.0D, 1.0D, 1.0D, 1.0D, 0, 0, 0, 0, 0L, 0L);
+        static CargoTypeEconomyState empty(String cargoType) {
+            return new CargoTypeEconomyState(CargoType.normalize(cargoType), 1.0D, 1.0D, 1.0D, 1.0D, 0, 0, 0, 0, 0L, 0L);
         }
 
-        static CargoDefinitionStats fromTag(CompoundTag tag) {
-            return new CargoDefinitionStats(
-                tag.getString("CargoDefinitionId"),
+        static CargoTypeEconomyState fromTag(CompoundTag tag) {
+            return new CargoTypeEconomyState(
                 CargoType.normalize(tag.getString("CargoType")),
                 tag.contains("BuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("BuyModifier") : 1.0D,
                 tag.contains("SellModifier", Tag.TAG_DOUBLE) ? tag.getDouble("SellModifier") : 1.0D,
@@ -615,7 +613,6 @@ public class TradePointEconomySavedData extends SavedData {
 
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
-            tag.putString("CargoDefinitionId", safe(this.cargoDefinitionId));
             tag.putString("CargoType", CargoType.normalize(this.cargoType));
             tag.putDouble("BuyModifier", this.buyModifier);
             tag.putDouble("SellModifier", this.sellModifier);
@@ -628,6 +625,11 @@ public class TradePointEconomySavedData extends SavedData {
             tag.putLong("TradeValue", this.tradeValue);
             tag.putLong("LastTradeGameTime", this.lastTradeGameTime);
             return tag;
+        }
+
+        CargoTypeEconomyState withTotals(int bought, int sold, long value, long lastTrade) {
+            return new CargoTypeEconomyState(cargoType, buyModifier, sellModifier, previousBuyModifier,
+                previousSellModifier, pendingBuyTrades, pendingSellTrades, bought, sold, value, lastTrade);
         }
     }
 }

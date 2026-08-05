@@ -1,10 +1,9 @@
 package cn.or15.vstrade.blockentity;
 
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
-import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
+import cn.or15.vstrade.cargo.CargoInstanceRepository;
 import cn.or15.vstrade.menu.CargoStructurePreviewSnapshot;
 import cn.or15.vstrade.menu.ShippingTerminalMenu;
 import cn.or15.vstrade.registry.ModBlockEntities;
@@ -55,14 +54,14 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
     }
 
     private Snapshot buildSnapshot(ServerLevel level, ServerPlayer player) {
-        CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
-        CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(level);
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         List<ShippingTerminalMenu.CargoEntry> entries = new ArrayList<>();
         Map<String, CargoStructurePreviewSnapshot> previews = new LinkedHashMap<>();
         int score = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         long activeSinceTick = 0L;
 
-        for (CargoRuntimeSavedData.Entry runtimeEntry : runtime.allEntries()) {
+        for (CargoInstanceRepository.CargoInstance instance : repository.all()) {
+            CargoRuntimeSavedData.Entry runtimeEntry = instance.runtime();
             if (!player.getUUID().equals(runtimeEntry.ownerId())) {
                 continue;
             }
@@ -70,11 +69,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
                 continue;
             }
 
-            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(runtimeEntry.cargoDefinitionId());
-            CargoBoxSavedData.CargoBoxEntry boxEntry = cargoBoxes == null ? null : cargoBoxes.get(runtimeEntry.shipId());
-            CargoStructurePreviewSnapshot preview = definition == null
-                ? CargoStructurePreviewSnapshot.EMPTY
-                : previews.computeIfAbsent(definition.id().toString(), ignored -> CargoStructurePreviewSnapshot.read(level, definition));
+            CargoBoxSavedData.CargoBoxEntry boxEntry = instance.physical();
             CargoDisplayInfo info = CargoDisplayInfo.fromInstance(level, runtimeEntry.shipId(), boxEntry, runtimeEntry);
             if (!runtimeEntry.isInvalid()) {
                 long spawnTime = Math.max(0L, runtimeEntry.spawnGameTime());
@@ -98,6 +93,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
                 info.mass(),
                 runtimeEntry.snapshot()
             ));
+            previews.putIfAbsent(info.cargoDefinitionId(), CargoStructurePreviewSnapshot.read(level, runtimeEntry.snapshot()));
         }
 
         ShippingStatsConfig shippingStatsConfig = ShippingStatsConfigReloadListener.INSTANCE.get();

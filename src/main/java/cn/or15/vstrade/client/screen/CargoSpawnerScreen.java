@@ -1,10 +1,10 @@
 package cn.or15.vstrade.client.screen;
 
 import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
+import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.cargo.CargoMassFormatter;
+import cn.or15.vstrade.currency.CurrencyService;
 import cn.or15.vstrade.client.CargoDescriptionText;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
 import cn.or15.vstrade.cargo.CargoDefinitionSelection;
@@ -43,6 +43,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
     private static final int CARGO_PREVIEW_Y_OFFSET = -20;
     private static final ResourceLocation CARGO_STOCK_ICON = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/cargo_stock/cargo_icon.png");
+    private static final ResourceLocation SOLD_OUT_OVERLAY = ResourceLocation.fromNamespaceAndPath("cargoverse", "textures/gui/buy_terminal/sold_out.png");
     private static final int CARGO_STOCK_ICON_SOURCE_SIZE = 209;
     private static final int CARGO_STOCK_ICON_SIZE = 25;
     private static final int CARGO_STOCK_ICON_STEP_X = 25;
@@ -72,8 +73,8 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private static final int USE_LIST_Y = 35;
     private static final int USE_LIST_W = 146;
     private static final int USE_LIST_H = 281;
-    private static final int USE_ROW_H = 32;
-    private static final int USE_ROWS_VISIBLE = 8;
+    private static final int USE_ROW_H = 38;
+    private static final int USE_ROWS_VISIBLE = 7;
     private static final int USE_BUY_BUTTON_X = 18;
     private static final int USE_BUY_BUTTON_Y = 272;
     private static final int USE_CONFIG_BUTTON_X = 93;
@@ -130,8 +131,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private int selectedIndex = -1;
     private int scrollOffset = 0;
     private int descriptionScrollOffset = 0;
-    private String feedbackMessage = "";
-    private boolean feedbackSuccess = true;
     private Component hoveredAffixTooltip;
     private Component hoveredCargoTypeTooltip;
 
@@ -221,12 +220,12 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         List<TaskListEntry> entries = new ArrayList<>();
         for (String saleSlotKey : this.menu.getSaleSlotKeys()) {
             String cargoDefinitionId = this.menu.getCargoDefinitionId(saleSlotKey);
-            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
-            if (definition == null) {
+            CargoInstanceSnapshot snapshot = this.menu.getCargoDisplaySnapshot(saleSlotKey);
+            if (snapshot.isEmpty()) {
                 entries.add(new TaskListEntry(saleSlotKey, cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), CargoPricePreview.EMPTY, 1, 0));
                 continue;
             }
-            entries.add(new TaskListEntry(saleSlotKey, cargoDefinitionId, definition.displayName(), this.menu.getSalePreview(saleSlotKey), 1, remainingStock(saleSlotKey)));
+            entries.add(new TaskListEntry(saleSlotKey, cargoDefinitionId, snapshot.displayName(), this.menu.getSalePreview(saleSlotKey), 1, remainingStock(saleSlotKey)));
         }
         this.displayedTasks = entries;
         this.selectedIndex = entries.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, entries.size() - 1);
@@ -236,12 +235,12 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void rebuildTaskPoolEntries() {
         List<TaskListEntry> entries = new ArrayList<>();
         for (String cargoDefinitionId : this.editCargoDefinitionIds) {
-            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+            CargoInstanceSnapshot snapshot = this.menu.getCargoDisplaySnapshot(cargoDefinitionId);
             int weight = Math.max(1, this.editWeights.getOrDefault(cargoDefinitionId, 1));
-            if (definition == null) {
+            if (snapshot.isEmpty()) {
                 entries.add(new TaskListEntry(cargoDefinitionId, cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId), CargoPricePreview.EMPTY, weight, 0));
             } else {
-                entries.add(new TaskListEntry(cargoDefinitionId, cargoDefinitionId, definition.displayName(), CargoPricePreview.EMPTY, weight, 0));
+                entries.add(new TaskListEntry(cargoDefinitionId, cargoDefinitionId, snapshot.displayName(), CargoPricePreview.EMPTY, weight, 0));
             }
         }
         this.taskPoolEntries = entries;
@@ -277,15 +276,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (isLocked(this.displayedTasks.get(this.selectedIndex))) {
             return;
         }
-        setFeedback(text("feedback.processing"), true);
         PacketDistributor.sendToServer(
             new TriggerCargoSpawnerPurchasePacket(this.menu.getBlockPos(), this.displayedTasks.get(this.selectedIndex).saleSlotKey())
         );
-    }
-
-    public void setFeedback(String message, boolean success) {
-        this.feedbackMessage = message == null ? "" : message.trim();
-        this.feedbackSuccess = success;
     }
 
     public static void handleStockUpdate(BlockPos pos, Map<String, Integer> remainingStocks) {
@@ -303,6 +296,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
         this.displayedTasks = updated;
         this.selectedIndex = updated.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, updated.size() - 1);
+        updateBuyButtonState();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        updateBuyButtonState();
     }
 
     private int remainingStock(String cargoDefinitionId) {
@@ -315,7 +315,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private void addTasks() {
         List<String> incoming = CargoDefinitionSelection.parseCargoDefinitionIds(value(this.addTaskBox));
         if (incoming.isEmpty()) {
-            setFeedback(text("message.no_cargo_definition"), false);
             return;
         }
 
@@ -330,8 +329,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
         if (changed) {
             rebuildTaskPoolEntries();
-        } else {
-            setFeedback(text("message.already_in_pool"), false);
         }
         this.addTaskBox.setValue("");
     }
@@ -510,7 +507,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             drawUseCargoDetails(graphics, mouseX, mouseY);
             drawUseCargoModel(graphics);
             drawSellableCargoTypes(graphics, mouseX, mouseY);
-            drawUseTaskList(graphics);
+            drawUseTaskList(graphics, mouseX, mouseY);
         }
     }
 
@@ -559,17 +556,17 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             return;
         }
 
-        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        if (definition == null) {
+        CargoInstanceSnapshot snapshot = cargoSnapshotFor(selected);
+        if (snapshot.isEmpty()) {
             graphics.drawString(this.font, trim(text("missing_cargo_definition", selected.cargoDefinitionId()), INFO_W - 12), INFO_X + 6, y, 0xAA2222, false);
             return;
         }
 
-        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
+        CargoDisplayInfo info = displayInfoFor(selected);
         List<InfoLine> lines = List.of(
             new InfoLine(text("info.id", info.cargoDefinitionId()), 0x5B421F),
             new InfoLine(text("info.name", info.title()), 0x8A5A12),
-            new InfoLine(text("info.template", definition.template()), 0x4A6173),
+            new InfoLine(text("info.template", snapshot.templateId()), 0x4A6173),
             new InfoLine(text("info.type", cargoTypeName(info.cargoType())), 0x356B82),
             new InfoLine(text("info.level", info.cargoLevel()), 0x356B82),
             new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
@@ -588,7 +585,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         }
     }
 
-    private void drawUseTaskList(GuiGraphics graphics) {
+    private void drawUseTaskList(GuiGraphics graphics, int mouseX, int mouseY) {
         Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
         int textPad = 6;
         int rows = Math.max(1, Math.min(USE_ROWS_VISIBLE, list.height() / USE_ROW_H));
@@ -606,11 +603,32 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             }
 
             TaskListEntry entry = this.displayedTasks.get(index);
-            boolean locked = isLocked(entry);
-            int primary = locked ? 0xFF9A9A9A : 0xF2F2F2;
-            int secondary = locked ? 0xFFE08080 : selected ? 0xFFE08A : 0xD8B85C;
-            graphics.drawString(this.font, trim(entry.title(), list.width() - textPad * 2), x + textPad, y + 4, primary, false);
-            graphics.drawString(this.font, trim(useListSummary(entry), list.width() - textPad * 2), x + textPad, y + 16, secondary, false);
+            LockState lock = lockState(entry);
+            int textWidth = list.width() - textPad * 2 - 28;
+            int primary = lock.locked() ? 0xFF999999 : 0xFFF2F2F2;
+            int price = lock.insufficientFunds() ? 0xFFE06D6D : lock.locked() ? 0xFF858585 : selected ? 0xFFFFE08A : 0xFFD8B85C;
+            int reason = 0xFF8A8A8A;
+            graphics.drawString(this.font, trim(entry.title(), textWidth), x + textPad, y + 3, primary, false);
+            graphics.drawString(this.font, trim(useListSummary(entry), textWidth), x + textPad, y + 14, price, false);
+            if (!lock.reason().isBlank()) {
+                graphics.drawString(this.font, trim(lock.reason(), textWidth), x + textPad, y + 25, reason, false);
+            }
+
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, lock.locked() ? 0.42F : 1.0F);
+            Component hovered = CargoTypeIconRenderer.render(
+                graphics,
+                List.of(this.menu.getCargoType(entry.saleSlotKey())),
+                x + list.width() - 25,
+                y + 9,
+                21,
+                mouseX - this.leftPos,
+                mouseY - this.topPos
+            );
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            if (hovered != null) this.hoveredCargoTypeTooltip = hovered;
+            if (lock.soldOut()) {
+                graphics.blit(SOLD_OUT_OVERLAY, x + (list.width() - 48) / 2, y + 10, 0.0F, 0.0F, 48, 16, 48, 16);
+            }
         }
     }
 
@@ -619,7 +637,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         TaskListEntry selected = selectedDisplayedTask();
         if (selected == null) {
             graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xD0D0D0, false);
-            drawTerminalFeedback(graphics);
             return;
         }
 
@@ -627,12 +644,10 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         int previewHeight = Math.max(90, infoY - model.y() - 8) + 15;
         int previewY = model.y() + CARGO_PREVIEW_Y_OFFSET;
         CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.saleSlotKey()), model.x(), previewY, model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + previewY);
-        drawDescriptionPanel(graphics, model, infoY, cargoDefinitionFor(selected.cargoDefinitionId()));
-        drawTerminalFeedback(graphics);
+        drawDescriptionPanel(graphics, model, infoY, cargoSnapshotFor(selected).cargoDescription());
     }
 
-    private void drawDescriptionPanel(GuiGraphics graphics, Rect model, int infoY, CargoDefinition definition) {
-        String description = definition == null ? "" : definition.cargoDescription();
+    private void drawDescriptionPanel(GuiGraphics graphics, Rect model, int infoY, String description) {
         List<FormattedCharSequence> lines = CargoDescriptionText.split(this.font, description, model.width() - 8);
         int visible = 7;
         this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset, 0, Math.max(0, lines.size() - visible));
@@ -650,8 +665,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
 
     private void scrollDescription(double scrollY, TaskListEntry selected) {
         if (selected == null) return;
-        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        String description = definition == null ? "" : definition.cargoDescription();
+        String description = cargoSnapshotFor(selected).cargoDescription();
         int count = CargoDescriptionText.split(this.font, description, USE_MODEL_W - 18).size();
         this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset + (scrollY < 0 ? 1 : -1), 0, Math.max(0, count - 7));
     }
@@ -676,26 +690,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         if (hovered != null) this.hoveredCargoTypeTooltip = hovered;
     }
 
-    private void drawTerminalFeedback(GuiGraphics graphics) {
-        if (this.feedbackMessage.isBlank()) {
-            return;
-        }
-        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
-        int x = model.x();
-        int y = model.y() + 4;
-        int width = model.width() - 12;
-        int color = this.feedbackSuccess ? 0x8ED081 : 0xFF8A8A;
-        int lineCount = 0;
-        for (FormattedCharSequence line : this.font.split(Component.literal(this.feedbackMessage), width)) {
-            graphics.drawString(this.font, line, x, y, color, false);
-            y += 12;
-            lineCount++;
-            if (lineCount >= 4) {
-                break;
-            }
-        }
-    }
-
     private void drawUseCargoDetails(GuiGraphics graphics, int mouseX, int mouseY) {
         Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = detail.y();
@@ -706,8 +700,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             return;
         }
 
-        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.saleSlotKey()), this.menu.getCargoType(selected.saleSlotKey()));
+        CargoDisplayInfo info = displayInfoFor(selected);
         List<InfoLine> lines = new ArrayList<>();
         lines.add(new InfoLine(text("detail.name", info.title().isBlank() ? selected.title() : info.title()), 0xFFDFAF));
         int cargoTypeRowY = detail.y() + 15;
@@ -906,8 +899,6 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
             text("detail.market_delta", marketDeltaText(safe)),
             text("detail.stock_remaining", stockRemainingText(selected == null ? 0 : selected.remainingStock()))
         ));
-        String reason = lockReason(selected);
-        if (!reason.isBlank()) lines.add(reason);
         return List.copyOf(lines);
     }
 
@@ -920,27 +911,34 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private boolean isLocked(TaskListEntry entry) {
-        if (entry == null) return true;
-        if (this.menu.getProsperityLevel() < this.menu.getRequiredProsperity(entry.saleSlotKey())) return true;
-        CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
-        return definition == null || !CargoShippingLicense.canPurchase(this.menu.getLicenseLevel(), definition.cargoLevel());
+        return lockState(entry).locked();
     }
 
-    private String lockReason(TaskListEntry entry) {
-        if (entry == null) return "";
+    private LockState lockState(TaskListEntry entry) {
+        if (entry == null) return new LockState(true, false, false, "");
+        CargoInstanceSnapshot snapshot = cargoSnapshotFor(entry);
         int required = this.menu.getRequiredProsperity(entry.saleSlotKey());
-        if (this.menu.getProsperityLevel() < required) return text("lock.prosperity", required);
-        CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
-        if (definition != null && !CargoShippingLicense.canPurchase(this.menu.getLicenseLevel(), definition.cargoLevel())) {
-            return text("lock.license", definition.cargoLevel());
+        String reason = "";
+        if (snapshot.isEmpty()) {
+            reason = text("lock.invalid_definition");
+        } else if (this.menu.getProsperityLevel() < required) {
+            reason = text("lock.prosperity", required);
+        } else if (!CargoShippingLicense.canPurchase(this.menu.getLicenseLevel(), snapshot.cargoLevel())) {
+            reason = text("lock.license", snapshot.cargoLevel());
         }
-        if (entry.remainingStock() <= 0) return text("lock.output_stock");
-        return "";
+        boolean soldOut = entry.remainingStock() == 0;
+        boolean insufficientFunds = !snapshot.isEmpty()
+            && entry.pricePreview() != null
+            && entry.pricePreview().currentPrice() > 0
+            && (Minecraft.getInstance().player == null
+                || CurrencyService.availableValue(Minecraft.getInstance().player, snapshot.currencyId()) < entry.pricePreview().currentPrice());
+        return new LockState(!reason.isBlank() || soldOut || insufficientFunds, insufficientFunds, soldOut, reason);
     }
 
     private void updateBuyButtonState() {
         if (this.buyButton != null) {
-            this.buyButton.active = this.buyButton.visible && selectedDisplayedTask() != null;
+            TaskListEntry selected = selectedDisplayedTask();
+            this.buyButton.active = this.buyButton.visible && selected != null && !isLocked(selected);
         }
     }
 
@@ -984,8 +982,18 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         return currencyName.isBlank() ? String.valueOf(price) : currencyName + " x" + price;
     }
 
-    private CargoDefinition cargoDefinitionFor(String cargoDefinitionId) {
-        return CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+    private CargoInstanceSnapshot cargoSnapshotFor(TaskListEntry entry) {
+        if (entry == null) return CargoInstanceSnapshot.EMPTY;
+        CargoInstanceSnapshot bySlot = this.menu.getCargoDisplaySnapshot(entry.saleSlotKey());
+        return bySlot.isEmpty() ? this.menu.getCargoDisplaySnapshot(entry.cargoDefinitionId()) : bySlot;
+    }
+
+    private CargoDisplayInfo displayInfoFor(TaskListEntry entry) {
+        CargoInstanceSnapshot snapshot = cargoSnapshotFor(entry);
+        return CargoDisplayInfo.fromSnapshot(
+            -1L, entry == null ? "" : entry.cargoDefinitionId(), snapshot, "active",
+            snapshot.maxIntegrity(), snapshot.maxIntegrity(), snapshot.maxIntegrity() > 0.0D ? 1.0D : -1.0D, 0L
+        );
     }
 
     private boolean canEdit() {
@@ -1102,6 +1110,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private record InfoLine(String text, int color) {
+    }
+
+    private record LockState(boolean locked, boolean insufficientFunds, boolean soldOut, String reason) {
     }
 
     private final class ScrollSlider extends AbstractSliderButton {

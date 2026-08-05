@@ -15,8 +15,10 @@ import java.util.List;
  * Existing cargo must not change when datapacks are reloaded or its physics structure is unloaded.
  */
 public record CargoInstanceSnapshot(
+    int dataVersion,
     String displayName,
     String cargoDescription,
+    String templateId,
     String cargoType,
     String cargoLevel,
     int cargoUnits,
@@ -26,21 +28,26 @@ public record CargoInstanceSnapshot(
     int tradePointExperience,
     String currencyId,
     int maxOwned,
+    double maxIntegrity,
     double mass,
     String affixIdsRaw,
     String affixDefinitionsJson,
     String purchaseCurrencyId,
     int purchasePrice
 ) {
+    public static final int CURRENT_VERSION = 2;
     private static final Gson GSON = new Gson();
     public static final CargoInstanceSnapshot EMPTY = new CargoInstanceSnapshot(
-        "", "", CargoType.NONE.id(), CargoLevel.DEFAULT, 0,
-        0, 0, 0, 0, "", 1, 0.0D, "", "[]", "", 0
+        CURRENT_VERSION,
+        "", "", "", CargoType.NONE.id(), CargoLevel.DEFAULT, 0,
+        0, 0, 0, 0, "", 1, 0.0D, 0.0D, "", "[]", "", 0
     );
 
     public CargoInstanceSnapshot {
+        dataVersion = Math.max(0, dataVersion);
         displayName = safe(displayName);
         cargoDescription = cargoDescription == null ? "" : cargoDescription;
+        templateId = safe(templateId);
         cargoType = CargoType.normalize(cargoType);
         cargoLevel = CargoLevel.normalize(cargoLevel);
         cargoUnits = Math.max(0, cargoUnits);
@@ -50,6 +57,7 @@ public record CargoInstanceSnapshot(
         tradePointExperience = Math.max(0, tradePointExperience);
         currencyId = safe(currencyId);
         maxOwned = Math.max(1, maxOwned);
+        maxIntegrity = Double.isFinite(maxIntegrity) ? Math.max(0.0D, maxIntegrity) : 0.0D;
         mass = Double.isFinite(mass) ? Math.max(0.0D, mass) : 0.0D;
         affixIdsRaw = safe(affixIdsRaw);
         affixDefinitionsJson = safe(affixDefinitionsJson);
@@ -66,8 +74,10 @@ public record CargoInstanceSnapshot(
         CargoDefinition.CargoTypeVariant variant = definition.variant(cargoType);
         String affixes = CargoAffixHelper.serializeAffixIds(variant.affixes());
         return new CargoInstanceSnapshot(
+            CURRENT_VERSION,
             definition.displayName(),
             definition.cargoDescription(),
+            definition.template() == null ? "" : definition.template().toString(),
             cargoType,
             definition.cargoLevel(),
             variant.cargoUnits(),
@@ -77,6 +87,7 @@ public record CargoInstanceSnapshot(
             variant.tradePointExperience(),
             definition.currencyId(),
             definition.maxOwned(),
+            variant.affixes().isEmpty() ? 0.0D : definition.maxIntegrity(),
             mass,
             affixes,
             captureAffixes(definition, cargoType, variant.affixes()),
@@ -88,6 +99,10 @@ public record CargoInstanceSnapshot(
     public boolean isEmpty() {
         return displayName.isBlank() && currencyId.isBlank() && mass <= 0.0D
             && baseBuyPrice <= 0 && baseSellPrice <= 0;
+    }
+
+    public boolean requiresMigration() {
+        return dataVersion < CURRENT_VERSION || isEmpty();
     }
 
     public CargoAffixDefinition affixDefinition(String affixId) {
@@ -125,8 +140,10 @@ public record CargoInstanceSnapshot(
 
     public CompoundTag toTag() {
         CompoundTag tag = new CompoundTag();
+        tag.putInt("DataVersion", CURRENT_VERSION);
         tag.putString("DisplayName", displayName);
         tag.putString("CargoDescription", cargoDescription);
+        tag.putString("TemplateId", templateId);
         tag.putString("CargoType", cargoType);
         tag.putString("CargoLevel", cargoLevel);
         tag.putInt("CargoUnits", cargoUnits);
@@ -136,6 +153,7 @@ public record CargoInstanceSnapshot(
         tag.putInt("TradePointExperience", tradePointExperience);
         tag.putString("CurrencyId", currencyId);
         tag.putInt("MaxOwned", maxOwned);
+        tag.putDouble("MaxIntegrity", maxIntegrity);
         tag.putDouble("Mass", mass);
         tag.putString("AffixIdsRaw", affixIdsRaw);
         tag.putString("AffixDefinitionsJson", affixDefinitionsJson);
@@ -147,8 +165,10 @@ public record CargoInstanceSnapshot(
     public static CargoInstanceSnapshot fromTag(CompoundTag tag) {
         if (tag == null || tag.isEmpty()) return EMPTY;
         return new CargoInstanceSnapshot(
+            tag.contains("DataVersion") ? tag.getInt("DataVersion") : 0,
             tag.getString("DisplayName"),
             tag.getString("CargoDescription"),
+            tag.getString("TemplateId"),
             tag.getString("CargoType"),
             tag.getString("CargoLevel"),
             tag.getInt("CargoUnits"),
@@ -158,6 +178,7 @@ public record CargoInstanceSnapshot(
             tag.getInt("TradePointExperience"),
             tag.getString("CurrencyId"),
             tag.getInt("MaxOwned"),
+            tag.getDouble("MaxIntegrity"),
             tag.getDouble("Mass"),
             tag.getString("AffixIdsRaw"),
             tag.getString("AffixDefinitionsJson"),

@@ -37,12 +37,12 @@ public final class ShopCheckoutHelper {
         if (definition == null) {
             return Result.failure(Component.translatable("message.cargoverse.shop.checkout.definition_missing"));
         }
-        Map<Integer, Integer> quantities = normalizeCart(cartLines);
+        Map<String, Integer> quantities = normalizeCart(cartLines);
         if (quantities.isEmpty()) {
             return Result.failure(Component.translatable("message.cargoverse.shop.checkout.empty_cart"));
         }
 
-        Set<Integer> visibleIndices = new HashSet<>(terminal.currentVisibleCommodityIndices(definition));
+        Set<String> visibleIds = new HashSet<>(terminal.currentVisibleCommodityIds(definition));
         String licenseLevel = CargoShippingLicense.progress(
             CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID())
         ).currentLevel();
@@ -52,10 +52,11 @@ public final class ShopCheckoutHelper {
         Map<String, Long> requiredCargoUnits = new LinkedHashMap<>();
         List<ItemStack> output = new ArrayList<>();
 
-        for (Map.Entry<Integer, Integer> cartEntry : quantities.entrySet()) {
-            int index = cartEntry.getKey();
+        for (Map.Entry<String, Integer> cartEntry : quantities.entrySet()) {
+            String commodityId = cartEntry.getKey();
             int units = cartEntry.getValue();
-            if (index < 0 || index >= definition.commodities().size() || !visibleIndices.contains(index)) {
+            int index = commodityIndex(definition, commodityId);
+            if (index < 0 || !visibleIds.contains(commodityId)) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
 
@@ -128,18 +129,26 @@ public final class ShopCheckoutHelper {
         return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));
     }
 
-    private static Map<Integer, Integer> normalizeCart(List<CartLine> cartLines) {
-        Map<Integer, Integer> out = new LinkedHashMap<>();
+    private static Map<String, Integer> normalizeCart(List<CartLine> cartLines) {
+        Map<String, Integer> out = new LinkedHashMap<>();
         if (cartLines == null) {
             return out;
         }
         for (CartLine line : cartLines) {
-            if (line == null || line.quantity() <= 0 || line.commodityIndex() < 0) {
+            if (line == null || line.quantity() <= 0 || line.commodityId() == null || line.commodityId().isBlank()) {
                 continue;
             }
-            out.merge(line.commodityIndex(), Math.min(999, line.quantity()), Integer::sum);
+            out.merge(line.commodityId().trim(), Math.min(999, line.quantity()), Integer::sum);
         }
         return out;
+    }
+
+    private static int commodityIndex(ShopDefinition definition, String commodityId) {
+        if (definition == null || commodityId == null) return -1;
+        for (int i = 0; i < definition.commodities().size(); i++) {
+            if (commodityId.equals(definition.commodities().get(i).id())) return i;
+        }
+        return -1;
     }
 
     private static Item resolveItem(String itemId) {
@@ -181,7 +190,7 @@ public final class ShopCheckoutHelper {
         }
     }
 
-    public record CartLine(int commodityIndex, int quantity) {
+    public record CartLine(String commodityId, int quantity) {
     }
 
     public record Result(boolean success, Component message) {

@@ -4,6 +4,7 @@ import cn.or15.vstrade.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.cargo.CargoRemovalHelper;
+import cn.or15.vstrade.cargo.CargoInstanceRepository;
 import cn.or15.vstrade.currency.CurrencyService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -19,15 +20,15 @@ public final class ShippingTerminalCargoDeleteHelper {
             return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
         }
         ServerLevel level = player.serverLevel();
-        CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
-        CargoRuntimeSavedData.Entry runtimeEntry = runtimeData.findByShipId(player.getUUID(), cargoBoxId);
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        CargoInstanceRepository.CargoInstance instance = repository.findOwnedByShipId(player.getUUID(), cargoBoxId);
+        CargoRuntimeSavedData.Entry runtimeEntry = instance == null ? null : instance.runtime();
         if (runtimeEntry == null) {
             return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
         }
         boolean invalid = runtimeEntry.isInvalid();
 
-        CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(level);
-        CargoBoxSavedData.CargoBoxEntry cargoBox = cargoBoxes == null ? null : cargoBoxes.get(cargoBoxId);
+        CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
         int refund = invalid || cargoBox == null ? 0 : Math.max(0, cargoBox.purchasePrice() / 2);
         String refundItemId = cargoBox == null ? "" : safe(cargoBox.purchaseCurrencyId());
         if (refund > 0 && !CurrencyService.isValid(refundItemId)) {
@@ -40,11 +41,11 @@ public final class ShippingTerminalCargoDeleteHelper {
             }
             // A dedicated server commonly unloads a distant Sable sublevel while its cargo entry remains visible.
             // Keep the physical metadata as a persistent deletion tombstone and finish removal when Sable loads it.
-            cargoBoxes.queueRemoval(cargoBoxId);
+            repository.queuePhysicalRemoval(cargoBoxId);
         }
 
         clearSpawnerIfMatched(level, runtimeEntry);
-        runtimeData.clearByShipId(player.getUUID(), cargoBoxId);
+        repository.clearOwned(player.getUUID(), cargoBoxId);
         if (refund > 0) {
             CurrencyService.give(player, refundItemId, refund);
             return DeleteResult.success(Component.translatable("message.cargoverse.shipping_terminal.delete.refunded", payoutItemName(refundItemId), refund));

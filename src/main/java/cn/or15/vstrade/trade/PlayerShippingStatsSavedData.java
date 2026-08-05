@@ -18,7 +18,7 @@ public class PlayerShippingStatsSavedData extends SavedData {
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
 
     public static PlayerShippingStatsSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(
             new SavedData.Factory<>(PlayerShippingStatsSavedData::new, PlayerShippingStatsSavedData::load),
             DATA_NAME
         );

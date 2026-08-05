@@ -1,7 +1,6 @@
 package cn.or15.vstrade.cargo;
 
 import cn.or15.vstrade.network.CargoInfoResponsePacket;
-import cn.or15.vstrade.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,16 +8,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public final class CargoInfoService {
     private CargoInfoService() {
     }
 
     public static void sendForBlock(ServerLevel level, ServerPlayer player, BlockPos pos, boolean showNotFound) {
-        CargoBoxSavedData metadata = CargoBoxSavedData.get(level);
-        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> entry = CargoPhysicsAdapters.current().findCargoBoxAt(level, metadata, pos);
-        if (entry == null) {
+        CargoInstanceRepository.CargoInstance instance = CargoInstanceRepository.get(level).findAt(pos);
+        if (instance == null || instance.physical() == null) {
             if (showNotFound) {
                 PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, List.of(
                     CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.not_found"),
@@ -30,13 +27,14 @@ public final class CargoInfoService {
             return;
         }
 
-        PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, buildInfoLines(level, entry.getKey(), entry.getValue())));
+        PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, buildInfoLines(level, instance)));
     }
 
-    public static List<String> buildInfoLines(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+    public static List<String> buildInfoLines(ServerLevel level, CargoInstanceRepository.CargoInstance instance) {
         List<String> lines = new ArrayList<>();
-        CargoRuntimeSavedData.Entry runtimeEntry = findRuntimeEntry(level, cargoBoxId);
-        CargoDisplayInfo info = CargoDisplayInfo.fromInstance(level, cargoBoxId, entry, runtimeEntry);
+        CargoBoxSavedData.CargoBoxEntry entry = instance.physical();
+        CargoRuntimeSavedData.Entry runtimeEntry = instance.runtime();
+        CargoDisplayInfo info = CargoDisplayInfo.fromInstance(level, instance.shipId(), entry, runtimeEntry);
         List<String> affixKeys = info.affixNameKeys().isEmpty()
             ? List.of("item.cargoverse.cargo_info.affixes.none")
             : info.affixNameKeys();
@@ -52,7 +50,7 @@ public final class CargoInfoService {
         if (info.hasIntegrity()) {
             lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
         }
-        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, null, entry, runtimeEntry)));
+        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, runtimeEntry)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", info.statusArg()));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixKeys));
         lines.add("");
@@ -60,8 +58,5 @@ public final class CargoInfoService {
         return lines;
     }
 
-    private static CargoRuntimeSavedData.Entry findRuntimeEntry(ServerLevel level, long cargoBoxId) {
-        return CargoRuntimeSavedData.get(level).findByShipId(cargoBoxId);
-    }
 }
 

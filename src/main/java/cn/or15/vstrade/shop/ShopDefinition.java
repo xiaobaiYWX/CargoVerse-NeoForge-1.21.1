@@ -8,6 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 public record ShopDefinition(
     ResourceLocation id,
@@ -15,12 +17,16 @@ public record ShopDefinition(
 ) {
     public static ShopDefinition fromJson(ResourceLocation id, JsonObject json) {
         List<Commodity> commodities = new ArrayList<>();
+        Set<String> stableIds = new HashSet<>();
         if (json != null && json.has("commodity") && json.get("commodity").isJsonArray()) {
             JsonArray array = json.getAsJsonArray("commodity");
             for (JsonElement element : array) {
                 if (element != null && element.isJsonObject()) {
                     Commodity commodity = Commodity.fromJson(element.getAsJsonObject());
-                    if (!commodity.itemId().isBlank() && !commodity.currencyId().isBlank()) {
+                    if (!commodity.id().isBlank()
+                        && stableIds.add(commodity.id())
+                        && !commodity.itemId().isBlank()
+                        && !commodity.currencyId().isBlank()) {
                         commodities.add(commodity);
                     }
                 }
@@ -30,6 +36,7 @@ public record ShopDefinition(
     }
 
     public record Commodity(
+        String id,
         String itemId,
         String cargoType,
         String displayName,
@@ -43,6 +50,7 @@ public record ShopDefinition(
     ) {
         public static Commodity fromJson(JsonObject json) {
             return new Commodity(
+                string(json, "id", string(json, "item", "")),
                 string(json, "item", ""),
                 CargoType.normalize(string(json, "cargo_type", "")),
                 string(json, "display_name", ""),

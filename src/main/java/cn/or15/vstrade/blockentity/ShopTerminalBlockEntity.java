@@ -16,6 +16,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -42,7 +43,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     private String tradePointId = "";
     private String cachedTradePointDefinitionId = "";
     private int appliedListCapacity = -1;
-    private final List<Integer> visibleCommodityIndices = new ArrayList<>();
+    private final List<String> visibleCommodityIds = new ArrayList<>();
     private final List<ItemStack> pendingOutput = new ArrayList<>();
 
     public ShopTerminalBlockEntity(BlockPos pos, BlockState blockState) {
@@ -62,7 +63,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             this.shopDefinitionId,
             effectiveTradePointId(),
             definition,
-            this.visibleCommodityIndices,
+            currentVisibleCommodityIds(definition),
             adminMode,
             licenseLevel,
             index -> definition == null ? 0 : availablePurchases(index, definition),
@@ -137,19 +138,11 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         return this.worldPosition.getX() + "," + this.worldPosition.getY() + "," + this.worldPosition.getZ();
     }
 
-    public List<Integer> currentVisibleCommodityIndices(ShopDefinition definition) {
-        if (!hasBoundTradePoint()) {
-            return List.of();
-        }
-        ensureVisibleCommodities(definition);
-        return List.copyOf(this.visibleCommodityIndices);
-    }
-
     public int availablePurchases(int commodityIndex, ShopDefinition definition) {
         if (definition == null
             || commodityIndex < 0
             || commodityIndex >= definition.commodities().size()
-            || !this.visibleCommodityIndices.contains(commodityIndex)
+            || !this.visibleCommodityIds.contains(definition.commodities().get(commodityIndex).id())
             || !(this.level instanceof ServerLevel serverLevel)
             || !hasBoundTradePoint()) {
             return 0;
@@ -192,7 +185,9 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         syncTradePointDefinitionCache();
         tag.putString("CachedTradePointDefinitionId", this.cachedTradePointDefinitionId);
         tag.putInt("AppliedListCapacity", this.appliedListCapacity);
-        tag.putIntArray("VisibleCommodityIndices", this.visibleCommodityIndices.stream().mapToInt(Integer::intValue).toArray());
+        ListTag visibleIds = new ListTag();
+        this.visibleCommodityIds.forEach(id -> visibleIds.add(StringTag.valueOf(id)));
+        tag.put("VisibleCommodityIds", visibleIds);
         ListTag outputTag = new ListTag();
         for (ItemStack stack : this.pendingOutput) {
             if (!stack.isEmpty()) {
@@ -211,10 +206,22 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         this.appliedListCapacity = tag.contains("AppliedListCapacity", Tag.TAG_INT)
             ? Math.max(-1, tag.getInt("AppliedListCapacity"))
             : -1;
-        this.visibleCommodityIndices.clear();
-        for (int index : tag.getIntArray("VisibleCommodityIndices")) {
-            if (index >= 0) {
-                this.visibleCommodityIndices.add(index);
+        this.visibleCommodityIds.clear();
+        ListTag visibleIds = tag.getList("VisibleCommodityIds", Tag.TAG_STRING);
+        for (Tag element : visibleIds) {
+            String id = element.getAsString();
+            if (!id.isBlank() && !this.visibleCommodityIds.contains(id)) this.visibleCommodityIds.add(id);
+        }
+        if (this.visibleCommodityIds.isEmpty() && tag.contains("VisibleCommodityIndices", Tag.TAG_INT_ARRAY)) {
+            ShopDefinition legacyDefinition = ShopDefinitionReloadListener.INSTANCE.get(this.shopDefinitionId);
+            if (legacyDefinition != null) {
+                for (int index : tag.getIntArray("VisibleCommodityIndices")) {
+                    if (index >= 0 && index < legacyDefinition.commodities().size()) {
+                        String id = legacyDefinition.commodities().get(index).id();
+                        if (!this.visibleCommodityIds.contains(id)) this.visibleCommodityIds.add(id);
+                    }
+                }
+                setChanged();
             }
         }
         this.pendingOutput.clear();
@@ -267,7 +274,8 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         double prosperity = currentProsperity();
         int size = definition.commodities().size();
-        boolean changed = this.visibleCommodityIndices.removeIf(index -> index < 0 || index >= size);
+        java.util.Set<String> validIds = definition.commodities().stream().map(ShopDefinition.Commodity::id).collect(java.util.stream.Collectors.toSet());
+        boolean changed = this.visibleCommodityIds.removeIf(id -> !validIds.contains(id));
         int currentCapacity = resolvedBaseListCount();
         if (this.appliedListCapacity >= 0 && currentCapacity <= this.appliedListCapacity) {
             if (changed) {
@@ -278,16 +286,16 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         List<Integer> candidates = new ArrayList<>();
         for (int i = 0; i < definition.commodities().size(); i++) {
             if (isProsperityUnlocked(definition.commodities().get(i), prosperity)
-                && !this.visibleCommodityIndices.contains(i)) {
+                && !this.visibleCommodityIds.contains(definition.commodities().get(i).id())) {
                 candidates.add(i);
             }
         }
-        int count = Math.min(currentCapacity, this.visibleCommodityIndices.size() + candidates.size());
-        Random random = new Random(growthSeed(definition, this.visibleCommodityIndices.size()));
-        while (this.visibleCommodityIndices.size() < count && !candidates.isEmpty()) {
+        int count = Math.min(currentCapacity, this.visibleCommodityIds.size() + candidates.size());
+        Random random = new Random(growthSeed(definition, this.visibleCommodityIds.size()));
+        while (this.visibleCommodityIds.size() < count && !candidates.isEmpty()) {
             int selectedCandidate = pickWeightedCandidate(definition, candidates, random);
             int commodityIndex = candidates.remove(selectedCandidate).intValue();
-            this.visibleCommodityIndices.add(commodityIndex);
+            this.visibleCommodityIds.add(definition.commodities().get(commodityIndex).id());
             changed = true;
         }
         this.appliedListCapacity = currentCapacity;
@@ -325,8 +333,21 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void clearVisibleCommodities() {
-        this.visibleCommodityIndices.clear();
+        this.visibleCommodityIds.clear();
         this.appliedListCapacity = -1;
+    }
+
+    public List<String> currentVisibleCommodityIds(ShopDefinition definition) {
+        ensureVisibleCommodities(definition);
+        return List.copyOf(this.visibleCommodityIds);
+    }
+
+    private static int commodityIndex(ShopDefinition definition, String id) {
+        if (definition == null || id == null) return -1;
+        for (int i = 0; i < definition.commodities().size(); i++) {
+            if (id.equals(definition.commodities().get(i).id())) return i;
+        }
+        return -1;
     }
 
     public int resolvedPrice(int commodityIndex, ShopDefinition definition) {

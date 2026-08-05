@@ -62,8 +62,8 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
 
     public boolean acceptsCargoType(String cargoType) {
         if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return false;
-        TradePointDefinition.CargoTypeSensitivity resource = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId())
-            .consumedResources().get(cn.or15.vstrade.trade.CargoType.normalize(cargoType));
+        TradePointDefinition.ResourceDefinition resource = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId())
+            .inputResource(cargoType);
         return resource != null && currentProsperity() >= resource.requiredProsperity();
     }
 

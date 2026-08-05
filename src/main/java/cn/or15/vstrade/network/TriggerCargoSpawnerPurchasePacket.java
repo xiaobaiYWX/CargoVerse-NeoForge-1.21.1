@@ -10,7 +10,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
@@ -55,16 +54,13 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
 
             List<String> displayedCargoDefinitionIds = spawner.currentDisplayedCargoDefinitionIds();
             if (!displayedCargoDefinitionIds.contains(packet.cargoDefinitionId())) {
-                sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.not_in_list"));
                 return;
             }
             int requiredProsperity = spawner.requiredProsperity(packet.cargoDefinitionId());
             if (spawner.prosperityLevel() < requiredProsperity) {
-                sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.prosperity_locked", requiredProsperity, spawner.prosperityLevel()));
                 return;
             }
             if (!spawner.hasStock(packet.cargoDefinitionId())) {
-                sendFeedback(player, false, Component.translatable("message.cargoverse.purchase.out_of_stock"));
                 return;
             }
 
@@ -73,7 +69,6 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
                 spawner.consumeStock(packet.cargoDefinitionId());
                 sendStockUpdate(player, spawner);
             }
-            sendFeedback(player, result.success(), result.message());
         });
     }
 
@@ -83,14 +78,6 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
             remainingStocks.put(cargoDefinitionId, spawner.displayRemainingStock(cargoDefinitionId));
         }
         PacketDistributor.sendToPlayer(player, new CargoSpawnerStockUpdatePacket(spawner.getBlockPos(), remainingStocks));
-    }
-
-    private static void sendFeedback(ServerPlayer player, boolean success, Component message) {
-        PacketDistributor.sendToPlayer(player, new TerminalFeedbackPacket(
-            TerminalFeedbackPacket.BUY_TERMINAL,
-            success,
-            message == null ? "" : message.getString()
-        ));
     }
 }
 

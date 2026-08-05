@@ -1,7 +1,5 @@
 package cn.or15.vstrade.client.screen;
 
-import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoMassFormatter;
 import cn.or15.vstrade.client.preview.CargoStructurePreview;
@@ -321,7 +319,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
             graphics.drawString(this.font, text("label.no_cargo_selected"), model.x() + 8, model.y() + model.height() / 2 - 4, 0xD0D0D0, false);
             return;
         }
-        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
         CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), model.height(), 0xD0D0D0, text("label.preview_unavailable"));
     }
 
@@ -475,10 +472,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         this.deleteButton.setMessage(tr(selected != null && "invalid".equalsIgnoreCase(selected.status())
             ? "button.delete_cargo_no_refund"
             : "button.delete_cargo"));
-    }
-
-    private CargoDefinition cargoDefinitionFor(String id) {
-        return CargoDefinitionReloadListener.INSTANCE.get(id);
     }
 
     private CargoDisplayInfo displayInfo(ShippingTerminalMenu.CargoEntry entry) {

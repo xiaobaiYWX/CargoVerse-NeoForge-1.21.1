@@ -4,6 +4,7 @@ import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.cargo.CargoRemovalHelper;
+import cn.or15.vstrade.cargo.CargoInstanceRepository;
 import cn.or15.vstrade.config.VsBridgeConfig;
 import cn.or15.vstrade.trade.TradePointEconomySavedData;
 import net.minecraft.server.MinecraftServer;
@@ -71,8 +72,8 @@ public final class SavedDataCleanupManager {
         for (ServerLevel level : server.getAllLevels()) {
             CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
             removedExpiredCargo += cleanupExpiredCargo(
-                level,
-                runtimeData,
+                server,
+                CargoInstanceRepository.get(level),
                 retentionMillis(VsBridgeConfig.invalidCargoRetentionDays()),
                 retentionMillis(VsBridgeConfig.inactiveCargoRetentionDays())
             );
@@ -84,14 +85,14 @@ public final class SavedDataCleanupManager {
             : cargoBoxes.cleanupOrphans(runtimeShipIds, gameTime, cargoRetentionTicks);
 
         if (tradePointResult.removedTradePoints() > 0
-            || tradePointResult.removedCargoDefinitionStats() > 0
+            || tradePointResult.removedCargoTypeEconomyStates() > 0
             || removedExpiredCargo > 0
             || removedRuntimeEntries > 0
             || removedCargoBoxes > 0) {
             VsKubeBridgeMod.LOGGER.info(
                 "[Caroverse] SavedData cleanup removed {} trade points, {} cargo economy stats, {} expired cargo, {} cargo runtime entries and {} cargo metadata entries",
                 tradePointResult.removedTradePoints(),
-                tradePointResult.removedCargoDefinitionStats(),
+                tradePointResult.removedCargoTypeEconomyStates(),
                 removedExpiredCargo,
                 removedRuntimeEntries,
                 removedCargoBoxes
@@ -99,13 +100,14 @@ public final class SavedDataCleanupManager {
         }
     }
 
-    private static int cleanupExpiredCargo(ServerLevel level,
-                                           CargoRuntimeSavedData runtimeData,
+    private static int cleanupExpiredCargo(MinecraftServer server,
+                                           CargoInstanceRepository repository,
                                            long invalidRetentionMillis,
                                            long inactiveRetentionMillis) {
         long now = System.currentTimeMillis();
         int removed = 0;
-        for (CargoRuntimeSavedData.Entry entry : runtimeData.allEntries()) {
+        for (CargoInstanceRepository.CargoInstance instance : repository.all()) {
+            CargoRuntimeSavedData.Entry entry = instance.runtime();
             long retentionMillis;
             if (entry.isInvalid()) {
                 retentionMillis = invalidRetentionMillis;
@@ -120,10 +122,17 @@ public final class SavedDataCleanupManager {
                 continue;
             }
             if (entry.shipId() > 0L) {
-                if (!CargoRemovalHelper.remove(level, entry.shipId())) {
+                boolean removedPhysical = false;
+                for (ServerLevel level : server.getAllLevels()) {
+                    if (CargoRemovalHelper.remove(level, entry.shipId())) {
+                        removedPhysical = true;
+                        break;
+                    }
+                }
+                if (!removedPhysical) {
                     continue;
                 }
-                runtimeData.clearByShipId(entry.ownerId(), entry.shipId());
+                repository.clearOwned(entry.ownerId(), entry.shipId());
                 removed++;
             }
         }

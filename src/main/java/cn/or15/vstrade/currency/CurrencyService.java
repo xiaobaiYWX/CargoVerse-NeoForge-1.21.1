@@ -3,6 +3,7 @@ package cn.or15.vstrade.currency;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,7 +21,7 @@ public final class CurrencyService {
         return resolve(currencyId) != null;
     }
 
-    public static long availableValue(ServerPlayer player, String currencyId) {
+    public static long availableValue(Player player, String currencyId) {
         ResolvedCurrency currency = resolve(currencyId);
         if (player == null || currency == null) return 0L;
         long total = 0L;
@@ -138,7 +139,7 @@ public final class CurrencyService {
         return item == Items.AIR ? null : item;
     }
 
-    private static long countItem(ServerPlayer player, Item item) {
+    private static long countItem(Player player, Item item) {
         if (item == null) return 0L;
         long total = 0L;
         for (ItemStack stack : player.getInventory().items) if (stack.is(item)) total += stack.getCount();

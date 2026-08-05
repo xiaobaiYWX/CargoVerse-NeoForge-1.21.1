@@ -1,8 +1,6 @@
 package cn.or15.vstrade.client.screen;
 
 import cn.or15.vstrade.blockentity.AbstractShipSensorBlockEntity;
-import cn.or15.vstrade.cargo.CargoDefinition;
-import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoDisplayInfo;
 import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
 import cn.or15.vstrade.cargo.CargoMassFormatter;
@@ -300,11 +298,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void rebuildTaskPoolEntries() {
         List<TaskListEntry> entries = new ArrayList<>();
         for (String cargoDefinitionId : this.editCargoDefinitionIds) {
-            CargoDefinition definition = cargoDefinitionFor(cargoDefinitionId);
-            if (definition == null) {
+            CargoInstanceSnapshot snapshot = cargoSnapshotFor(cargoDefinitionId);
+            if (snapshot.isEmpty()) {
                 entries.add(new TaskListEntry(cargoDefinitionId, text("missing_cargo_definition", cargoDefinitionId)));
             } else {
-                entries.add(new TaskListEntry(cargoDefinitionId, definition.displayName()));
+                entries.add(new TaskListEntry(cargoDefinitionId, snapshot.displayName()));
             }
         }
         this.taskPoolEntries = entries;
@@ -319,10 +317,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private void rebuildPreviewEntries() {
         List<PreviewEntry> out = new ArrayList<>();
         for (ShipIdentifierMenu.BuybackPreviewEntry entry : this.menu.getPreviewEntries()) {
-            CargoDefinition definition = cargoDefinitionFor(entry.cargoDefinitionId());
             String title = entry.title();
             if (title == null || title.isBlank()) {
-                title = definition == null ? ("璐ф煖 " + entry.shipId()) : definition.displayName();
+                title = entry.snapshot().displayName().isBlank() ? ("Cargo " + entry.shipId()) : entry.snapshot().displayName();
             }
             out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoType(), entry.cargoLevel(), title, entry.mass(), entry.snapshot(), entry.pricePreview()));
         }
@@ -382,9 +379,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         boolean changed = false;
         for (String cargoDefinitionId : incoming) {
-            if (cargoDefinitionFor(cargoDefinitionId) == null) {
-                continue;
-            }
             if (!this.editCargoDefinitionIds.contains(cargoDefinitionId)) {
                 this.editCargoDefinitionIds.add(cargoDefinitionId);
                 changed = true;
@@ -650,17 +644,17 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             return;
         }
 
-        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        if (definition == null) {
+        CargoInstanceSnapshot snapshot = cargoSnapshotFor(selected.cargoDefinitionId());
+        if (snapshot.isEmpty()) {
             graphics.drawString(this.font, trim(text("missing_cargo_definition", selected.cargoDefinitionId()), INFO_W - 12), INFO_X + 6, y, 0xAA2222, false);
             return;
         }
 
-        CargoDisplayInfo info = CargoDisplayInfo.fromDefinition(definition, this.menu.getStructurePreview(selected.cargoDefinitionId()));
+        CargoDisplayInfo info = CargoDisplayInfo.fromSnapshot(-1L, selected.cargoDefinitionId(), snapshot, "active", snapshot.maxIntegrity(), snapshot.maxIntegrity(), snapshot.maxIntegrity() > 0.0D ? 1.0D : -1.0D, 0L);
         List<InfoLine> lines = List.of(
             new InfoLine(text("info.id", info.cargoDefinitionId()), 0x5B421F),
             new InfoLine(text("info.name", info.title()), 0x8A5A12),
-            new InfoLine(text("info.template", definition.template()), 0x4A6173),
+            new InfoLine(text("info.template", snapshot.templateId()), 0x4A6173),
             new InfoLine(text("info.type", cargoTypeName(info.cargoType())), 0x356B82),
             new InfoLine(text("info.level", info.cargoLevel()), 0x356B82),
             new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
@@ -716,12 +710,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int previewHeight = Math.max(90, infoY - model.y() - 8) + 15;
         int previewY = model.y() + CARGO_PREVIEW_Y_OFFSET;
         CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), previewY, model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + previewY);
-        drawDescriptionPanel(graphics, model, infoY, cargoDefinitionFor(selected.cargoDefinitionId()));
+        drawDescriptionPanel(graphics, model, infoY, selected.snapshot().cargoDescription());
         drawTerminalFeedback(graphics);
     }
 
-    private void drawDescriptionPanel(GuiGraphics graphics, Rect model, int infoY, CargoDefinition definition) {
-        String description = definition == null ? "" : definition.cargoDescription();
+    private void drawDescriptionPanel(GuiGraphics graphics, Rect model, int infoY, String description) {
         List<FormattedCharSequence> lines = CargoDescriptionText.split(this.font, description, model.width() - 8);
         int visible = 7;
         this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset, 0, Math.max(0, lines.size() - visible));
@@ -739,8 +732,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private void scrollDescription(double scrollY, PreviewEntry selected) {
         if (selected == null) return;
-        CargoDefinition definition = cargoDefinitionFor(selected.cargoDefinitionId());
-        String description = definition == null ? "" : definition.cargoDescription();
+        String description = selected.snapshot().cargoDescription();
         int count = CargoDescriptionText.split(this.font, description, USE_MODEL_W - 18).size();
         this.descriptionScrollOffset = Mth.clamp(this.descriptionScrollOffset + (scrollY < 0 ? 1 : -1), 0, Math.max(0, count - 7));
     }
@@ -1120,8 +1112,12 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         return this.previewEntries.get(this.selectedIndex);
     }
 
-    private CargoDefinition cargoDefinitionFor(String cargoDefinitionId) {
-        return CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
+    private CargoInstanceSnapshot cargoSnapshotFor(String cargoDefinitionId) {
+        if (cargoDefinitionId == null || cargoDefinitionId.isBlank()) return CargoInstanceSnapshot.EMPTY;
+        for (ShipIdentifierMenu.BuybackPreviewEntry entry : this.menu.getPreviewEntries()) {
+            if (cargoDefinitionId.equals(entry.cargoDefinitionId())) return entry.snapshot();
+        }
+        return CargoInstanceSnapshot.EMPTY;
     }
 
     private String value(EditBox box) {

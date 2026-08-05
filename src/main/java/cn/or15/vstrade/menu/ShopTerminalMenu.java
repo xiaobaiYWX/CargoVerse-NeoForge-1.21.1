@@ -81,18 +81,20 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
-    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, String tradePointId, ShopDefinition definition, List<Integer> visibleCommodityIndices, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator stockRemainingProvider, java.util.function.IntUnaryOperator priceProvider) {
+    public static void writeSnapshot(FriendlyByteBuf buf, BlockPos blockPos, String shopDefinitionId, String tradePointId, ShopDefinition definition, List<String> visibleCommodityIds, boolean adminMode, String licenseLevel, java.util.function.IntUnaryOperator stockRemainingProvider, java.util.function.IntUnaryOperator priceProvider) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(shopDefinitionId == null ? "" : shopDefinitionId, 256);
         buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
         List<CommodityEntry> entries = new ArrayList<>();
         if (definition != null) {
-            List<Integer> indices = visibleCommodityIndices == null ? List.of() : visibleCommodityIndices;
-            for (int index : indices) {
+            List<String> ids = visibleCommodityIds == null ? List.of() : visibleCommodityIds;
+            for (String id : ids) {
+                int index = -1;
+                for (int i = 0; i < definition.commodities().size(); i++) if (id.equals(definition.commodities().get(i).id())) { index = i; break; }
                 if (index >= 0 && index < definition.commodities().size()) {
                     int stockRemaining = stockRemainingProvider == null ? 0 : stockRemainingProvider.applyAsInt(index);
                     int price = priceProvider == null ? definition.commodities().get(index).price() : priceProvider.applyAsInt(index);
-                    entries.add(CommodityEntry.fromCommodity(definition.commodities().get(index), index, stockRemaining, price));
+                    entries.add(CommodityEntry.fromCommodity(definition.commodities().get(index), stockRemaining, price));
                 }
             }
         }
@@ -105,6 +107,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         List<CommodityEntry> safe = commodities == null ? List.of() : commodities;
         buf.writeVarInt(safe.size());
         for (CommodityEntry entry : safe) {
+            buf.writeUtf(entry.id(), 128);
             buf.writeUtf(entry.itemId(), 128);
             buf.writeUtf(entry.cargoType(), 64);
             buf.writeUtf(entry.displayName(), 128);
@@ -113,8 +116,8 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             buf.writeVarInt(Math.max(0, entry.price()));
             buf.writeUtf(entry.currencyId(), 128);
             buf.writeUtf(entry.requiredLicense(), 16);
+            buf.writeDouble(Math.max(0.0D, entry.requiredProsperity()));
             buf.writeVarInt(Math.max(1, entry.weight()));
-            buf.writeVarInt(Math.max(0, entry.index()));
             buf.writeVarInt(Math.max(0, entry.stockRemaining()));
         }
     }
@@ -125,6 +128,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         for (int i = 0; i < size; i++) {
             entries.add(new CommodityEntry(
                 buf.readUtf(128),
+                buf.readUtf(128),
                 buf.readUtf(64),
                 buf.readUtf(128),
                 buf.readVarInt(),
@@ -132,7 +136,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 buf.readVarInt(),
                 buf.readUtf(128),
                 buf.readUtf(16),
-                buf.readVarInt(),
+                buf.readDouble(),
                 buf.readVarInt(),
                 buf.readVarInt()
             ));
@@ -141,6 +145,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
     }
 
     public record CommodityEntry(
+        String id,
         String itemId,
         String cargoType,
         String displayName,
@@ -149,12 +154,13 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         int price,
         String currencyId,
         String requiredLicense,
+        double requiredProsperity,
         int weight,
-        int index,
         int stockRemaining
     ) {
-        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity, int index, int stockRemaining, int price) {
+        static CommodityEntry fromCommodity(ShopDefinition.Commodity commodity, int stockRemaining, int price) {
             return new CommodityEntry(
+                commodity.id(),
                 commodity.itemId(),
                 commodity.cargoType(),
                 commodity.displayName(),
@@ -163,8 +169,8 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
                 price,
                 CurrencyService.displayName(commodity.currencyId()),
                 commodity.requiredLicense(),
+                commodity.requiredProsperity(),
                 commodity.weight(),
-                index,
                 stockRemaining
             );
         }

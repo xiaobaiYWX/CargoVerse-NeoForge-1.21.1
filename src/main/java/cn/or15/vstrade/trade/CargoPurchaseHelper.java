@@ -7,6 +7,7 @@ import cn.or15.vstrade.cargo.CargoDefinition;
 import cn.or15.vstrade.cargo.CargoDefinitionReloadListener;
 import cn.or15.vstrade.cargo.CargoRuntimeSavedData;
 import cn.or15.vstrade.cargo.CargoInstanceSnapshot;
+import cn.or15.vstrade.cargo.CargoInstanceRepository;
 import cn.or15.vstrade.compat.FtbQuestCompat;
 import cn.or15.vstrade.currency.CurrencyService;
 import cn.or15.vstrade.ship.CargoDefinitionSpawner;
@@ -56,8 +57,8 @@ public final class CargoPurchaseHelper {
 
         UUID ownerId = player.getUUID();
 
-        CargoRuntimeSavedData runtime = CargoRuntimeSavedData.get(level);
-        if (runtime.countActiveByCargoDefinition(ownerId, safeCargoDefinitionId) >= definition.maxOwned()) {
+        CargoInstanceRepository cargoInstances = CargoInstanceRepository.get(level);
+        if (cargoInstances.countActive(ownerId, safeCargoDefinitionId) >= definition.maxOwned()) {
             return PurchaseResult.failure(PurchaseRestriction.MAX_OWNED, Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
         }
 
@@ -92,35 +93,17 @@ public final class CargoPurchaseHelper {
         }
         payment.receipt().complete();
 
-        CargoBoxSavedData cargoBoxes = CargoBoxSavedData.get(level);
-        if (cargoBoxes != null) {
-            cargoBoxes.updatePurchasePrice(result.shipId(), paymentItemId, price);
-        }
+        cargoInstances.updatePurchasePrice(result.shipId(), paymentItemId, price);
 
         long runtimeKey = runtimeKey(runtimeId);
         boolean hasIntegrity = !variant.affixes().isEmpty();
         double initialIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
-        runtime.put(
-            ownerId,
-            runtimeKey,
-            runtimeId,
-            safeCargoDefinitionId,
-            definition.cargoLevel(),
-            safeCargoDefinitionId,
-            mergedAffixes(variant),
-            result.shipId(),
-            result.customName(),
-            "active",
-            "",
-            level.getGameTime(),
-            new CompoundTag(),
-            initialIntegrity,
-            initialIntegrity,
+        cargoInstances.saveRuntime(new CargoRuntimeSavedData.Entry(ownerId, runtimeKey, runtimeId,
+            safeCargoDefinitionId, definition.cargoLevel(), safeCargoDefinitionId, mergedAffixes(variant),
+            result.shipId(), result.customName(), "active", "", level.getGameTime(),
+            System.currentTimeMillis(), new CompoundTag(), initialIntegrity, initialIntegrity,
             CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), paymentItemId, price),
-            spawner.getBlockPos().getX(),
-            spawner.getBlockPos().getY(),
-            spawner.getBlockPos().getZ()
-        );
+            spawner.getBlockPos().getX(), spawner.getBlockPos().getY(), spawner.getBlockPos().getZ()));
         TradePointEconomyHelper.recordPurchase(level, effectiveTradePointId(spawner), safeCargoDefinitionId, cargoType, price);
         FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
 

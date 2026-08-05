@@ -71,7 +71,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private EditBox tradePointIdBox;
     private int selectedIndex = -1;
     private Component feedback = Component.empty();
-    private final Map<Integer, Integer> cart = new LinkedHashMap<>();
+    private final Map<String, Integer> cart = new LinkedHashMap<>();
     private final List<VisualCartIcon> visualCartIcons = new ArrayList<>();
     private int nextVisualCartSlot = 0;
 
@@ -194,12 +194,12 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             return;
         }
         int addUnits = quantity();
-        int existingUnits = this.cart.getOrDefault(selected.index(), 0);
+        int existingUnits = this.cart.getOrDefault(selected.id(), 0);
         if (existingUnits + addUnits > selected.stockRemaining()) {
             this.feedback = Component.translatable("screen.cargoverse.shop.feedback.purchase_limit");
             return;
         }
-        this.cart.put(selected.index(), existingUnits + addUnits);
+        this.cart.put(selected.id(), existingUnits + addUnits);
         addVisualCartIcons(selected, addUnits);
         this.feedback = Component.translatable("screen.cargoverse.shop.feedback.added_to_cart");
     }
@@ -211,7 +211,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         int iconCount = Math.min(remainingSlots, Math.max(0, entry.count() * units));
         for (int i = 0; i < iconCount; i++) {
-            this.visualCartIcons.add(new VisualCartIcon(entry.index(), this.nextVisualCartSlot++));
+            this.visualCartIcons.add(new VisualCartIcon(entry.id(), this.nextVisualCartSlot++));
         }
     }
 
@@ -221,7 +221,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             return;
         }
         List<ShopCheckoutHelper.CartLine> lines = new ArrayList<>();
-        for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
+        for (Map.Entry<String, Integer> entry : this.cart.entrySet()) {
             lines.add(new ShopCheckoutHelper.CartLine(entry.getKey(), entry.getValue()));
         }
         PacketDistributor.sendToServer(new TriggerShopCheckoutPacket(this.menu.getBlockPos(), lines));
@@ -248,9 +248,9 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         if (button == 0) {
             int localX = (int) mouseX - this.leftPos;
             int localY = (int) mouseY - this.topPos;
-            int removeCartIndex = cartRemoveIndexAt(localX, localY);
-            if (removeCartIndex >= 0) {
-                removeCartLine(removeCartIndex);
+            String removeCommodityId = cartRemoveIdAt(localX, localY);
+            if (removeCommodityId != null) {
+                removeCartLine(removeCommodityId);
                 return true;
             }
             int index = commodityIndexAt(localX, localY);
@@ -308,7 +308,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         int y = INFO_Y + 25;
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.item_count", entry.count()), x, y, 0xFFB9C9D9, false);
         graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_license", entry.requiredLicense()), x, y + 14, 0xFFB9C9D9, false);
-        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.stock", entry.stockRemaining()), x, y + 28, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.required_prosperity", (int) entry.requiredProsperity()), x, y + 28, 0xFFB9C9D9, false);
+        graphics.drawString(this.font, Component.translatable("screen.cargoverse.shop.info.stock", entry.stockRemaining()), x, y + 42, 0xFFB9C9D9, false);
     }
 
     private void renderCart(GuiGraphics graphics) {
@@ -321,8 +322,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         drawCartTotal(graphics);
         int row = 0;
-        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
-            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+        for (Map.Entry<String, Integer> cartEntry : this.cart.entrySet()) {
+            ShopTerminalMenu.CommodityEntry commodity = commodityById(cartEntry.getKey());
             if (commodity == null) {
                 continue;
             }
@@ -342,8 +343,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
     private void drawCartTotal(GuiGraphics graphics) {
         Map<String, Integer> totals = new LinkedHashMap<>();
-        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
-            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+        for (Map.Entry<String, Integer> cartEntry : this.cart.entrySet()) {
+            ShopTerminalMenu.CommodityEntry commodity = commodityById(cartEntry.getKey());
             if (commodity == null) {
                 continue;
             }
@@ -366,7 +367,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         }
         for (int i = 0; i < this.visualCartIcons.size(); i++) {
             VisualCartIcon icon = this.visualCartIcons.get(i);
-            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(icon.commodityIndex());
+            ShopTerminalMenu.CommodityEntry commodity = commodityById(icon.commodityId());
             if (commodity == null) {
                 continue;
             }
@@ -422,15 +423,15 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         return index >= 0 && index < this.menu.getCommodities().size() ? index : -1;
     }
 
-    private int cartRemoveIndexAt(int localX, int localY) {
+    private String cartRemoveIdAt(int localX, int localY) {
         if (this.cart.isEmpty()) {
-            return -1;
+            return null;
         }
         int x = PREVIEW_X + 12;
         int y = PREVIEW_Y + 30;
         int row = 0;
-        for (Map.Entry<Integer, Integer> cartEntry : this.cart.entrySet()) {
-            ShopTerminalMenu.CommodityEntry commodity = commodityByIndex(cartEntry.getKey());
+        for (Map.Entry<String, Integer> cartEntry : this.cart.entrySet()) {
+            ShopTerminalMenu.CommodityEntry commodity = commodityById(cartEntry.getKey());
             if (commodity == null) {
                 continue;
             }
@@ -447,14 +448,14 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             }
             row++;
         }
-        return -1;
+        return null;
     }
 
-    private void removeCartLine(int commodityIndex) {
-        if (this.cart.remove(commodityIndex) == null) {
+    private void removeCartLine(String commodityId) {
+        if (this.cart.remove(commodityId) == null) {
             return;
         }
-        this.visualCartIcons.removeIf(icon -> icon.commodityIndex() == commodityIndex);
+        this.visualCartIcons.removeIf(icon -> icon.commodityId().equals(commodityId));
         this.feedback = Component.empty();
     }
 
@@ -463,9 +464,9 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         return this.selectedIndex >= 0 && this.selectedIndex < entries.size() ? entries.get(this.selectedIndex) : null;
     }
 
-    private ShopTerminalMenu.CommodityEntry commodityByIndex(int index) {
+    private ShopTerminalMenu.CommodityEntry commodityById(String id) {
         for (ShopTerminalMenu.CommodityEntry entry : this.menu.getCommodities()) {
-            if (entry.index() == index) {
+            if (entry.id().equals(id)) {
                 return entry;
             }
         }
@@ -525,6 +526,6 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
             .append(Component.literal(" x" + price));
     }
 
-    private record VisualCartIcon(int commodityIndex, int slot) {
+    private record VisualCartIcon(String commodityId, int slot) {
     }
 }

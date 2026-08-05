@@ -34,7 +34,7 @@ public record TriggerShopCheckoutPacket(BlockPos pos, List<ShopCheckoutHelper.Ca
         List<ShopCheckoutHelper.CartLine> lines = packet.cartLines() == null ? List.of() : packet.cartLines();
         buf.writeVarInt(Math.min(64, lines.size()));
         for (ShopCheckoutHelper.CartLine line : lines.stream().limit(64).toList()) {
-            buf.writeVarInt(Math.max(0, line.commodityIndex()));
+            buf.writeUtf(line.commodityId() == null ? "" : line.commodityId(), 128);
             buf.writeVarInt(Math.max(0, line.quantity()));
         }
     }
@@ -44,7 +44,7 @@ public record TriggerShopCheckoutPacket(BlockPos pos, List<ShopCheckoutHelper.Ca
         int size = Math.min(64, Math.max(0, buf.readVarInt()));
         List<ShopCheckoutHelper.CartLine> lines = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            lines.add(new ShopCheckoutHelper.CartLine(buf.readVarInt(), buf.readVarInt()));
+            lines.add(new ShopCheckoutHelper.CartLine(buf.readUtf(128), buf.readVarInt()));
         }
         return new TriggerShopCheckoutPacket(pos, lines);
     }

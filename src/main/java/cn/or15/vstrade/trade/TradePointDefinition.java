@@ -31,8 +31,8 @@ public record TradePointDefinition(
     double restockQuantityMin,
     double restockQuantityMax,
     long ticksPerDay,
-    Map<String, CargoTypeSensitivity> outputResources,
-    Map<String, CargoTypeSensitivity> consumedResources,
+    Map<String, ResourceDefinition> outputResources,
+    Map<String, ResourceDefinition> consumedResources,
     List<ShopDefinitionEntry> shopDefinitions,
     List<CargoSaleDefinition.CargoEntry> saleCargo
 ) {
@@ -43,8 +43,6 @@ public record TradePointDefinition(
     public static final int DEFAULT_EXPECTED_DAILY_TRADES = 10;
     public static final double DEFAULT_ACTIVITY_STEP = 0.15D;
     public static final int DEFAULT_INITIAL_LIST_COUNT = 5;
-    public static final double DEFAULT_HIGH_SENSITIVITY_PROSPERITY_EXPERIENCE_MODIFIER = 1.25D;
-    public static final double DEFAULT_LOW_SENSITIVITY_PROSPERITY_EXPERIENCE_MODIFIER = 0.75D;
     public static final double DEFAULT_MIN_PRICE_MODIFIER = 0.70D;
     public static final double DEFAULT_MAX_PRICE_MODIFIER = 1.30D;
     public static final double DEFAULT_TRADE_PRICE_STEP = 0.03D;
@@ -97,8 +95,8 @@ public record TradePointDefinition(
             Math.max(0.0D, doubleValue(restockRange, "min", 0.0D)),
             Math.max(0.0D, doubleValue(restockRange, "max", 1.5D)),
             Math.max(1L, longValue(json, "ticks_per_day", DEFAULT_TICKS_PER_DAY)),
-            sensitivityMap(json, "output_resources", true),
-            sensitivityMap(json, "consumed_resources", false),
+            resourceMap(json, "output_resources", true),
+            resourceMap(json, "consumed_resources", false),
             shopDefinitions(json),
             saleCargo(json)
         );
@@ -154,14 +152,12 @@ public record TradePointDefinition(
         return Arrays.stream(this.upgradeListCounts).max().orElse(0);
     }
 
-    public CargoTypeSensitivity sensitivityFor(String cargoType) {
-        String key = CargoType.normalize(cargoType);
-        CargoTypeSensitivity output = this.outputResources.get(key);
-        if (output != null) {
-            return output;
-        }
-        CargoTypeSensitivity consumed = this.consumedResources.get(key);
-        return consumed == null ? CargoTypeSensitivity.DEFAULT : consumed;
+    public ResourceDefinition outputResource(String cargoType) {
+        return this.outputResources.getOrDefault(CargoType.normalize(cargoType), ResourceDefinition.DEFAULT);
+    }
+
+    public ResourceDefinition inputResource(String cargoType) {
+        return this.consumedResources.getOrDefault(CargoType.normalize(cargoType), ResourceDefinition.DEFAULT);
     }
 
     public String selectShopDefinition(long seed) {
@@ -225,19 +221,19 @@ public record TradePointDefinition(
         return List.copyOf(out);
     }
 
-    private static Map<String, CargoTypeSensitivity> sensitivityMap(JsonObject json, String key, boolean output) {
+    private static Map<String, ResourceDefinition> resourceMap(JsonObject json, String key, boolean output) {
         JsonObject object = object(json, key);
         if (object == null) {
             return Map.of();
         }
 
-        Map<String, CargoTypeSensitivity> out = new LinkedHashMap<>();
+        Map<String, ResourceDefinition> out = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
             String cargoType = CargoType.normalize(entry.getKey());
             if (entry.getValue() == null || !entry.getValue().isJsonObject()) {
                 continue;
             }
-            out.put(cargoType, CargoTypeSensitivity.fromJson(entry.getValue().getAsJsonObject(), output));
+            out.put(cargoType, ResourceDefinition.fromJson(entry.getValue().getAsJsonObject(), output));
         }
         return Map.copyOf(out);
     }
@@ -332,7 +328,7 @@ public record TradePointDefinition(
         return Math.max(min, Math.min(max, value));
     }
 
-    public record CargoTypeSensitivity(
+    public record ResourceDefinition(
         double buyPriceModifier,
         double sellPriceModifier,
         double prosperityExperienceModifier,
@@ -342,10 +338,10 @@ public record TradePointDefinition(
         Production production,
         Inventory inventory
     ) {
-        public static final CargoTypeSensitivity DEFAULT = new CargoTypeSensitivity(1.0D, 1.0D, 1.0D, 0, 0, 500, Production.DISABLED, Inventory.DISABLED);
+        public static final ResourceDefinition DEFAULT = new ResourceDefinition(1.0D, 1.0D, 1.0D, 0, 0, 500, Production.DISABLED, Inventory.DISABLED);
 
-        static CargoTypeSensitivity fromJson(JsonObject json, boolean output) {
-            return new CargoTypeSensitivity(
+        static ResourceDefinition fromJson(JsonObject json, boolean output) {
+            return new ResourceDefinition(
                 output ? 1.0D : positiveModifier(json, "buy_price_modifier", 1.0D),
                 output ? positiveModifier(json, "sell_price_modifier", 1.0D) : 1.0D,
                 output ? 0.0D : positiveModifier(json, "prosperity_experience_modifier", 1.0D),

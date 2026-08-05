@@ -342,7 +342,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, getCargoDefinitionIdsRaw(), currentDisplayedCargoDefinitionIds(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", (int) currentProsperity(), Map.of(), Map.of(), Map.of(), currentRequiredProsperity(), Map.of(), sellableCargoTypes(), false);
+        return new CargoSpawnerMenu(containerId, inventory, this.worldPosition, this.tradePointId, getCargoDefinitionIdsRaw(), currentDisplayedCargoDefinitionIds(), getDisplayCount(), getWeightsRaw(), getSpawnOffsetX(), getSpawnOffsetY(), getSpawnOffsetZ(), "S", (int) currentProsperity(), Map.of(), Map.of(), Map.of(), currentRequiredProsperity(), Map.of(), Map.of(), sellableCargoTypes(), false);
     }
 
     @Override
@@ -380,7 +380,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         TradePointDefinition tradePoint = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId());
         double prosperity = currentProsperity();
         return cargo.cargoTypes().keySet().stream().anyMatch(type -> {
-            TradePointDefinition.CargoTypeSensitivity resource = tradePoint.outputResources().get(type);
+            TradePointDefinition.ResourceDefinition resource = tradePoint.outputResource(type);
             return resource != null && prosperity >= resource.requiredProsperity();
         });
     }

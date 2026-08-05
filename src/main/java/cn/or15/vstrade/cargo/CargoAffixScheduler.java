@@ -31,27 +31,24 @@ public final class CargoAffixScheduler {
     }
 
     private static void tickLevel(ServerLevel level) {
-        CargoRuntimeSavedData runtimeData = CargoRuntimeSavedData.get(level);
-        CargoBoxSavedData metadataData = CargoBoxSavedData.get(level);
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         LevelSchedule schedule = LEVEL_SCHEDULES.computeIfAbsent(level, ignored -> new LevelSchedule());
-        if (schedule.runtimeVersion != runtimeData.affixScheduleVersion()) {
-            schedule.rebuild(runtimeData, metadataData);
+        if (schedule.runtimeVersion != repository.affixScheduleVersion()) {
+            schedule.rebuild(repository);
         }
 
         long gameTime = level.getGameTime();
-        schedule.processDurations(level, runtimeData, metadataData, gameTime);
+        schedule.processDurations(level, repository, gameTime);
         schedule.processBucket(
             level,
-            runtimeData,
-            metadataData,
+            repository,
             schedule.environmentBuckets,
             ENVIRONMENT_INTERVAL_TICKS,
             gameTime
         );
         schedule.processBucket(
             level,
-            runtimeData,
-            metadataData,
+            repository,
             schedule.physicsBuckets,
             PHYSICS_INTERVAL_TICKS,
             gameTime
@@ -64,12 +61,13 @@ public final class CargoAffixScheduler {
         private final List<List<ScheduledCargo>> environmentBuckets = buckets(ENVIRONMENT_INTERVAL_TICKS);
         private final List<List<ScheduledCargo>> physicsBuckets = buckets(PHYSICS_INTERVAL_TICKS);
 
-        private void rebuild(CargoRuntimeSavedData runtimeData, CargoBoxSavedData metadataData) {
+        private void rebuild(CargoInstanceRepository repository) {
             durationTasks.clear();
             clearBuckets(environmentBuckets);
             clearBuckets(physicsBuckets);
 
-            for (CargoRuntimeSavedData.Entry entry : runtimeData.scheduledAffixEntries()) {
+            for (CargoInstanceRepository.CargoInstance instance : repository.scheduledAffixes()) {
+                CargoRuntimeSavedData.Entry entry = instance.runtime();
                 List<CompiledAffix> environment = new ArrayList<>();
                 List<CompiledAffix> physics = new ArrayList<>();
                 for (String affixId : CargoAffixHelper.parseAffixIds(entry.snapshot().affixIdsRaw())) {
@@ -92,42 +90,42 @@ public final class CargoAffixScheduler {
                 addToBucket(physicsBuckets, entry.shipId(), physics);
             }
 
-            runtimeVersion = runtimeData.affixScheduleVersion();
+            runtimeVersion = repository.affixScheduleVersion();
         }
 
         private void processDurations(ServerLevel level,
-                                      CargoRuntimeSavedData runtimeData,
-                                      CargoBoxSavedData metadataData,
+                                      CargoInstanceRepository repository,
                                       long gameTime) {
             while (!durationTasks.isEmpty() && durationTasks.peek().deadline() < gameTime) {
                 DurationTask task = durationTasks.poll();
-                CargoRuntimeSavedData.Entry entry = runtimeData.findByShipId(task.shipId());
+                CargoInstanceRepository.CargoInstance instance = repository.findByShipId(task.shipId());
+                CargoRuntimeSavedData.Entry entry = instance == null ? null : instance.runtime();
                 if (!isRunnable(entry)) {
                     continue;
                 }
                 CargoAffixRuntime runtime = new CargoAffixRuntime(entry);
-                CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData == null ? null : metadataData.get(entry.shipId());
+                CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
                 runAffix(level, cargoBox, runtime, task.affix(), null, 1);
-                persist(level, runtimeData, metadataData, cargoBox, entry.integrity(), runtime);
+                persist(level, repository, cargoBox, entry.integrity(), runtime);
             }
         }
 
         private void processBucket(ServerLevel level,
-                                   CargoRuntimeSavedData runtimeData,
-                                   CargoBoxSavedData metadataData,
+                                   CargoInstanceRepository repository,
                                    List<List<ScheduledCargo>> buckets,
                                    int intervalTicks,
                                    long gameTime) {
-            if (metadataData == null || buckets.isEmpty()) {
+            if (buckets.isEmpty()) {
                 return;
             }
             int bucketIndex = (int) Math.floorMod(gameTime, (long) buckets.size());
             for (ScheduledCargo scheduled : buckets.get(bucketIndex)) {
-                CargoRuntimeSavedData.Entry entry = runtimeData.findByShipId(scheduled.shipId());
+                CargoInstanceRepository.CargoInstance instance = repository.findByShipId(scheduled.shipId());
+                CargoRuntimeSavedData.Entry entry = instance == null ? null : instance.runtime();
                 if (!isRunnable(entry)) {
                     continue;
                 }
-                CargoBoxSavedData.CargoBoxEntry cargoBox = metadataData.get(entry.shipId());
+                CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
                 if (cargoBox == null) {
                     continue;
                 }
@@ -145,7 +143,7 @@ public final class CargoAffixScheduler {
                         break;
                     }
                 }
-                persist(level, runtimeData, metadataData, cargoBox, entry.integrity(), runtime);
+                persist(level, repository, cargoBox, entry.integrity(), runtime);
             }
         }
     }
@@ -161,8 +159,7 @@ public final class CargoAffixScheduler {
     }
 
     private static void persist(ServerLevel level,
-                                CargoRuntimeSavedData runtimeData,
-                                CargoBoxSavedData metadataData,
+                                CargoInstanceRepository repository,
                                 CargoBoxSavedData.CargoBoxEntry cargoBox,
                                 double previousIntegrity,
                                 CargoAffixRuntime runtime) {
@@ -170,15 +167,14 @@ public final class CargoAffixScheduler {
             return;
         }
         CargoRuntimeSavedData.Entry entry = runtime.entry();
-        CargoRuntimeSavedData.Entry previous = runtimeData.findByShipId(entry.shipId());
+        CargoInstanceRepository.CargoInstance previousInstance = repository.findByShipId(entry.shipId());
+        CargoRuntimeSavedData.Entry previous = previousInstance == null ? null : previousInstance.runtime();
         if (previous != null && !previous.status().equalsIgnoreCase(entry.status())) {
             entry = entry.withStatusSinceEpochMillis(System.currentTimeMillis());
             runtime.updateEntry(entry);
         }
-        runtimeData.putEntry(entry);
-        if (metadataData != null) {
-            metadataData.updateRuntimeState(entry.shipId(), entry.affixIdsRaw(), entry.status(), entry.invalidReason());
-        }
+        repository.saveRuntime(entry);
+        repository.updatePhysicalRuntimeState(entry.shipId(), entry.affixIdsRaw(), entry.status(), entry.invalidReason());
         if (entry.integrity() < previousIntegrity && cargoBox != null) {
             long shipId = entry.shipId();
             CargoPhysicsSnapshotCache.get(level, shipId, cargoBox)
