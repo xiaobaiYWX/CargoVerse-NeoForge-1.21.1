@@ -39,6 +39,13 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CARGO_BLOCK_GREEN.get());
                 output.accept(ModItems.CARGO_BLOCK_BLUE.get());
                 output.accept(ModItems.CARGO_BLOCK_LIGHT_BLUE.get());
+                output.accept(ModItems.CARGO_BLOCK_MAGENTA.get());
+                output.accept(ModItems.CARGO_BLOCK_PINK.get());
+                output.accept(ModItems.CARGO_BLOCK_GRAY.get());
+                output.accept(ModItems.CARGO_BLOCK_LIGHT_GRAY.get());
+                output.accept(ModItems.CARGO_BLOCK_CYAN.get());
+                output.accept(ModItems.CARGO_BLOCK_PURPLE.get());
+                output.accept(ModItems.CARGO_BLOCK_BROWN.get());
                 output.accept(ModItems.CARGO_MASS_PLACEHOLDER.get());
                 ModBlocks.DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 ModBlocks.MANUFACTURER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));

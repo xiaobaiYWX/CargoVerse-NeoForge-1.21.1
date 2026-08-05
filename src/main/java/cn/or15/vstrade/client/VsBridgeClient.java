@@ -16,6 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 @EventBusSubscriber(modid = VsKubeBridgeMod.MOD_ID, value = Dist.CLIENT)
 public final class VsBridgeClient {
@@ -33,6 +34,16 @@ public final class VsBridgeClient {
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CargoBlockConnectedTextures.replaceBakedModels(event);
         WideDecalModels.replaceBakedModels(event);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
+        CargoBlockConnectedTextures.registerBlockColors(event);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        CargoBlockConnectedTextures.registerItemColors(event);
     }
 
     @SubscribeEvent

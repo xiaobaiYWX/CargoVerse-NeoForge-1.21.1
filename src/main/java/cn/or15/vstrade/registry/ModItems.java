@@ -80,6 +80,27 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_BLOCK_LIGHT_BLUE =
         registerBlockItem("cargo_block_light_blue", ModBlocks.CARGO_BLOCK_LIGHT_BLUE);
 
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_MAGENTA =
+        registerBlockItem("cargo_block_magenta", ModBlocks.CARGO_BLOCK_MAGENTA);
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_PINK =
+        registerBlockItem("cargo_block_pink", ModBlocks.CARGO_BLOCK_PINK);
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_GRAY =
+        registerBlockItem("cargo_block_gray", ModBlocks.CARGO_BLOCK_GRAY);
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_LIGHT_GRAY =
+        registerBlockItem("cargo_block_light_gray", ModBlocks.CARGO_BLOCK_LIGHT_GRAY);
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_CYAN =
+        registerBlockItem("cargo_block_cyan", ModBlocks.CARGO_BLOCK_CYAN);
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_PURPLE =
+        registerBlockItem("cargo_block_purple", ModBlocks.CARGO_BLOCK_PURPLE);
+
+    public static final DeferredHolder<Item, Item> CARGO_BLOCK_BROWN =
+        registerBlockItem("cargo_block_brown", ModBlocks.CARGO_BLOCK_BROWN);
+
     public static final DeferredHolder<Item, Item> CARGO_MASS_PLACEHOLDER =
         registerBlockItem("cargo_mass_placeholder", ModBlocks.CARGO_MASS_PLACEHOLDER);
 

@@ -1,9 +1,5 @@
-﻿{
+{
   "variants": {
-    "": {
-      "model": "cargoverse:block/cargo_block_yellow/cargo_block_yellow"
-    }
+    "": { "model": "cargoverse:block/cargo_block/cargo_block" }
   }
 }
-
-

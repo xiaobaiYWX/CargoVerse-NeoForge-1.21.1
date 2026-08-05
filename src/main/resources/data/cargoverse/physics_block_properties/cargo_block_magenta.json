@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:cargo_block_magenta",
+  "properties": {
+    "sable:mass": 0
+  }
+}

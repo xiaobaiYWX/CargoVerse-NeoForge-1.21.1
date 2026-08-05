@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:cargo_block_cyan",
+  "properties": {
+    "sable:mass": 0
+  }
+}

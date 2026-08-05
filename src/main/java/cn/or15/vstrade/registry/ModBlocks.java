@@ -90,6 +90,27 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_LIGHT_BLUE =
         registerCargoBlock("cargo_block_light_blue", MapColor.COLOR_LIGHT_BLUE);
 
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_MAGENTA =
+        registerCargoBlock("cargo_block_magenta", MapColor.COLOR_MAGENTA);
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_PINK =
+        registerCargoBlock("cargo_block_pink", MapColor.COLOR_PINK);
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_GRAY =
+        registerCargoBlock("cargo_block_gray", MapColor.COLOR_GRAY);
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_LIGHT_GRAY =
+        registerCargoBlock("cargo_block_light_gray", MapColor.COLOR_LIGHT_GRAY);
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_CYAN =
+        registerCargoBlock("cargo_block_cyan", MapColor.COLOR_CYAN);
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_PURPLE =
+        registerCargoBlock("cargo_block_purple", MapColor.COLOR_PURPLE);
+
+    public static final DeferredHolder<Block, Block> CARGO_BLOCK_BROWN =
+        registerCargoBlock("cargo_block_brown", MapColor.COLOR_BROWN);
+
     public static final DeferredHolder<Block, Block> CARGO_MASS_PLACEHOLDER =
         BLOCKS.register("cargo_mass_placeholder", CargoMassPlaceholderBlock::new);
 
