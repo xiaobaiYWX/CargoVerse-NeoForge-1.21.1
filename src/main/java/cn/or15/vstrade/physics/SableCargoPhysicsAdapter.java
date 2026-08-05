@@ -2,8 +2,11 @@ package cn.or15.vstrade.physics;
 
 import cn.or15.vstrade.VsKubeBridgeMod;
 import cn.or15.vstrade.cargo.CargoBoxSavedData;
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -15,8 +18,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,17 +40,17 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
 
         try {
-            ClassLoader loader = getClass().getClassLoader();
-            Class<?> boundsClass = Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3i", false, loader);
-            Class<?> boundsInterface = Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3ic", false, loader);
-            Class<?> helperClass = Class.forName("dev.ryanhcode.sable.api.SubLevelAssemblyHelper", false, loader);
-
             Bounds bounds = Bounds.from(blockPositions);
-            Constructor<?> boundsConstructor = boundsClass.getConstructor(int.class, int.class, int.class, int.class, int.class, int.class);
-            Object boundingBox = boundsConstructor.newInstance(bounds.minX, bounds.minY, bounds.minZ, bounds.maxX, bounds.maxY, bounds.maxZ);
-
-            Method assembleBlocks = helperClass.getMethod("assembleBlocks", ServerLevel.class, BlockPos.class, Iterable.class, boundsInterface);
-            Object subLevel = assembleBlocks.invoke(null, level, entry.origin() == null ? blockPositions.get(0) : entry.origin(), blockPositions, boundingBox);
+            BoundingBox3i boundingBox = new BoundingBox3i(
+                bounds.minX, bounds.minY, bounds.minZ,
+                bounds.maxX, bounds.maxY, bounds.maxZ
+            );
+            ServerSubLevel subLevel = SubLevelAssemblyHelper.assembleBlocks(
+                level,
+                entry.origin() == null ? blockPositions.get(0) : entry.origin(),
+                blockPositions,
+                boundingBox
+            );
             if (subLevel == null) {
                 return AssemblyResult.skipped("Sable returned no sublevel");
             }
@@ -57,7 +58,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             setSubLevelName(subLevel, entry.customName());
             UUID uniqueId = ensureUniqueId(subLevel);
             writeUserData(subLevel, cargoBoxId, entry);
-            int runtimeId = intValue(subLevel.getClass().getMethod("getRuntimeId").invoke(subLevel));
+            int runtimeId = subLevel.getRuntimeId();
             return AssemblyResult.success(PROVIDER, uniqueId.toString(), runtimeId);
         } catch (Throwable throwable) {
             VsKubeBridgeMod.LOGGER.warn("Unable to assemble cargo box {} with Sable", cargoBoxId, throwable);
@@ -126,41 +127,22 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
 
         try {
-            Object pose = subLevel.getClass().getMethod("logicalPose").invoke(subLevel);
-            Object position = pose.getClass().getMethod("position").invoke(pose);
-            Object orientation = pose.getClass().getMethod("orientation").invoke(pose);
-            double posX = doubleValue(position, "x");
-            double posY = doubleValue(position, "y");
-            double posZ = doubleValue(position, "z");
-
-            Object linearVelocity = null;
-            Object angularVelocity = null;
-            try {
-                Class<?> handleClass = Class.forName("dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle", false, getClass().getClassLoader());
-                Object handle = handleClass.getMethod("of", subLevel.getClass()).invoke(null, subLevel);
-                if (handle != null && Boolean.TRUE.equals(handleClass.getMethod("isValid").invoke(handle))) {
-                    linearVelocity = handleClass.getMethod("getLinearVelocity").invoke(handle);
-                    angularVelocity = handleClass.getMethod("getAngularVelocity").invoke(handle);
-                }
-            } catch (Throwable ignored) {
-                linearVelocity = subLevel.getClass().getField("latestLinearVelocity").get(subLevel);
-                angularVelocity = subLevel.getClass().getField("latestAngularVelocity").get(subLevel);
+            var pose = subLevel.logicalPose();
+            var position = pose.position();
+            var orientation = pose.orientation();
+            var linearVelocity = subLevel.latestLinearVelocity;
+            var angularVelocity = subLevel.latestAngularVelocity;
+            RigidBodyHandle handle = RigidBodyHandle.of(subLevel);
+            if (handle != null && handle.isValid()) {
+                linearVelocity = new org.joml.Vector3d(handle.getLinearVelocity());
+                angularVelocity = new org.joml.Vector3d(handle.getAngularVelocity());
             }
 
             return Optional.of(new CargoPhysicsState(
-                posX,
-                posY,
-                posZ,
-                vectorComponent(linearVelocity, "x"),
-                vectorComponent(linearVelocity, "y"),
-                vectorComponent(linearVelocity, "z"),
-                vectorComponent(angularVelocity, "x"),
-                vectorComponent(angularVelocity, "y"),
-                vectorComponent(angularVelocity, "z"),
-                doubleValue(orientation, "x"),
-                doubleValue(orientation, "y"),
-                doubleValue(orientation, "z"),
-                doubleValue(orientation, "w")
+                position.x(), position.y(), position.z(),
+                linearVelocity.x(), linearVelocity.y(), linearVelocity.z(),
+                angularVelocity.x(), angularVelocity.y(), angularVelocity.z(),
+                orientation.x(), orientation.y(), orientation.z(), orientation.w()
             ));
         } catch (Throwable throwable) {
             VsKubeBridgeMod.LOGGER.debug("Unable to read Sable cargo box state {}", entry.physicsId(), throwable);
@@ -234,26 +216,25 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
 
-    private static void setSubLevelName(Object subLevel, String name) throws ReflectiveOperationException {
+    private static void setSubLevelName(ServerSubLevel subLevel, String name) {
         if (name == null || name.isBlank()) {
             return;
         }
-        subLevel.getClass().getMethod("setName", String.class).invoke(subLevel, name);
+        subLevel.setName(name);
     }
 
-    private static UUID ensureUniqueId(Object subLevel) throws ReflectiveOperationException {
-        Method getUniqueId = subLevel.getClass().getMethod("getUniqueId");
-        UUID uniqueId = (UUID) getUniqueId.invoke(subLevel);
+    private static UUID ensureUniqueId(ServerSubLevel subLevel) {
+        UUID uniqueId = subLevel.getUniqueId();
         if (uniqueId != null) {
             return uniqueId;
         }
         uniqueId = UUID.randomUUID();
-        subLevel.getClass().getMethod("setUniqueId", UUID.class).invoke(subLevel, uniqueId);
+        subLevel.setUniqueId(uniqueId);
         return uniqueId;
     }
 
-    private static void writeUserData(Object subLevel, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) throws ReflectiveOperationException {
-        CompoundTag tag = (CompoundTag) subLevel.getClass().getMethod("getUserDataTag").invoke(subLevel);
+    private static void writeUserData(ServerSubLevel subLevel, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+        CompoundTag tag = subLevel.getUserDataTag();
         if (tag == null) {
             tag = new CompoundTag();
         } else {
@@ -265,33 +246,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         tag.putString("VsTradeCargoDefinitionId", safe(entry.presetId()));
         tag.putString("VsTradePresetId", safe(entry.presetId()));
         tag.putString("VsTradeCargoType", safe(entry.cargoType()));
-        subLevel.getClass().getMethod("setUserDataTag", CompoundTag.class).invoke(subLevel, tag);
-    }
-
-    private static int intValue(Object value) {
-        return value instanceof Number number ? number.intValue() : 0;
-    }
-
-    private static double vectorComponent(Object value, String component) {
-        if (value == null) {
-            return 0.0D;
-        }
-        return doubleValue(value, component);
-    }
-
-    private static double doubleValue(Object value, String component) {
-        if (value == null) {
-            return 0.0D;
-        }
-        try {
-            return ((Number) value.getClass().getMethod(component).invoke(value)).doubleValue();
-        } catch (ReflectiveOperationException ignored) {
-            try {
-                return ((Number) value.getClass().getField(component).get(value)).doubleValue();
-            } catch (ReflectiveOperationException ignoredAgain) {
-                return 0.0D;
-            }
-        }
+        subLevel.setUserDataTag(tag);
     }
 
     private static String safe(String value) {
