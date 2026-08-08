@@ -6,7 +6,9 @@
   "mixins": [
     "minecraft.StructureStartMixin",
     "simulated.PlaceMergingGluePacketMixin",
-    "sable.PhysicsBlockPropertyHelperMixin"
+    "sable.PhysicsBlockPropertyHelperMixin",
+    "sable.MassTrackerAccessor",
+    "sable.SubLevelPhysicsSystemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

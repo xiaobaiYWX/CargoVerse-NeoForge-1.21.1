@@ -144,7 +144,7 @@ dependencies {
             "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.2.1.jar",
             "build/extracted-sable/sable-companion-common-1.21.1-1.6.0.jar",
-            "build/extracted-sable/veil-neoforge-1.21.1-4.0.0.jar"
+            "build/extracted-sable/veil-neoforge-1.21.1-4.1.4.jar"
     )
 
     localRuntime createDependency

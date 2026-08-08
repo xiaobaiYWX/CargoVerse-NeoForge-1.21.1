@@ -20,6 +20,7 @@ public final class VsBridgeNetwork {
         registrar.playToServer(TriggerShippingTerminalDeletePacket.TYPE, TriggerShippingTerminalDeletePacket.STREAM_CODEC, TriggerShippingTerminalDeletePacket::handle);
         registrar.playToServer(RequestCargoInfoPacket.TYPE, RequestCargoInfoPacket.STREAM_CODEC, RequestCargoInfoPacket::handle);
         registrar.playToServer(RequestTradePointStateSyncPacket.TYPE, RequestTradePointStateSyncPacket.STREAM_CODEC, RequestTradePointStateSyncPacket::handle);
+        registrar.playToServer(PlaceCargoRailPathPacket.TYPE, PlaceCargoRailPathPacket.STREAM_CODEC, PlaceCargoRailPathPacket::handle);
         registrar.playToClient(CargoInfoResponsePacket.TYPE, CargoInfoResponsePacket.STREAM_CODEC, CargoInfoResponsePacket::handle);
         registrar.playToClient(CargoSpawnerStockUpdatePacket.TYPE, CargoSpawnerStockUpdatePacket.STREAM_CODEC, CargoSpawnerStockUpdatePacket::handle);
         registrar.playToClient(TradePointStateSyncPacket.TYPE, TradePointStateSyncPacket.STREAM_CODEC, TradePointStateSyncPacket::handle);

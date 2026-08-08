@@ -17,9 +17,31 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 
 @EventBusSubscriber(modid = VsKubeBridgeMod.MOD_ID, value = Dist.CLIENT)
 public final class VsBridgeClient {
+    public static final ModelResourceLocation CARGO_RAIL_TRACK_LEFT = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "block/cargo_rail_track/cargo_rail_track_left"));
+    public static final ModelResourceLocation CARGO_RAIL_TRACK_RIGHT = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "block/cargo_rail_track/cargo_rail_track_right"));
+    public static final ModelResourceLocation CARGO_RAIL_TRACK_SUBSTRUCTURE = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "block/cargo_rail_track/cargo_rail_track_substructure"));
+    public static final ModelResourceLocation CARGO_RAIL_NODE_OFF = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "block/cargo_rail_node/cargo_rail_off"));
+    public static final ModelResourceLocation CARGO_RAIL_NODE_ON = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(VsKubeBridgeMod.MOD_ID, "block/cargo_rail_node/cargo_rail_on"));
+
+    @SubscribeEvent
+    public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(CARGO_RAIL_TRACK_LEFT);
+        event.register(CARGO_RAIL_TRACK_RIGHT);
+        event.register(CARGO_RAIL_TRACK_SUBSTRUCTURE);
+        event.register(CARGO_RAIL_NODE_OFF);
+        event.register(CARGO_RAIL_NODE_ON);
+    }
+
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
@@ -49,6 +71,7 @@ public final class VsBridgeClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CARGO_RAIL.get(), CargoRailRenderer::new);
     }
 
     private VsBridgeClient() {

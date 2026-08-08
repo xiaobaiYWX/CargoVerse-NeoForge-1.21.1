@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=z,facing=up,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off" },
+    "axis=z,facing=up,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on" },
+    "axis=x,facing=up,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "y": 90 },
+    "axis=x,facing=up,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "y": 90 },
+    "axis=z,facing=down,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 180 },
+    "axis=z,facing=down,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 180 },
+    "axis=x,facing=down,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 180, "y": 90 },
+    "axis=x,facing=down,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 180, "y": 90 },
+    "axis=y,facing=north,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 90 },
+    "axis=y,facing=north,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 90 },
+    "axis=x,facing=north,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 90, "y": 90 },
+    "axis=x,facing=north,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 90, "y": 90 },
+    "axis=y,facing=south,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 270 },
+    "axis=y,facing=south,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 270 },
+    "axis=x,facing=south,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 270, "y": 90 },
+    "axis=x,facing=south,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 270, "y": 90 },
+    "axis=y,facing=east,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 90, "y": 90 },
+    "axis=y,facing=east,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 90, "y": 90 },
+    "axis=z,facing=east,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 90, "y": 180 },
+    "axis=z,facing=east,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 90, "y": 180 },
+    "axis=y,facing=west,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 90, "y": 270 },
+    "axis=y,facing=west,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 90, "y": 270 },
+    "axis=z,facing=west,powered=false": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_off", "x": 90 },
+    "axis=z,facing=west,powered=true": { "model": "cargoverse:block/cargo_rail_node/cargo_rail_on", "x": 90 }
+  }
+}

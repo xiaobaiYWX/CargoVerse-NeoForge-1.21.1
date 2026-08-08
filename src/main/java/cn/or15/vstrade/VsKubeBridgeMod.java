@@ -7,6 +7,7 @@ import cn.or15.vstrade.cargo.CargoVisualEffects;
 import cn.or15.vstrade.cargo.CargoValueConstantsReloadListener;
 import cn.or15.vstrade.block.DecalInteractionHandler;
 import cn.or15.vstrade.block.CargoDockingConnectorInteractionHandler;
+import cn.or15.vstrade.block.CargoRailPlacementInteractionHandler;
 import cn.or15.vstrade.command.CaroverseCommands;
 import cn.or15.vstrade.config.VsBridgeConfig;
 import cn.or15.vstrade.currency.CurrencyDefinitionReloadListener;
@@ -55,6 +56,7 @@ public class VsKubeBridgeMod {
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
         NeoForge.EVENT_BUS.addListener(DecalInteractionHandler::onRightClickBlock);
         NeoForge.EVENT_BUS.register(CargoDockingConnectorInteractionHandler.class);
+        NeoForge.EVENT_BUS.register(CargoRailPlacementInteractionHandler.class);
         NeoForge.EVENT_BUS.register(CargoProtectionHandler.class);
         if (FtbQuestCompat.initialize()) {
             LOGGER.info("[Caroverse] FTB Quests integration enabled");

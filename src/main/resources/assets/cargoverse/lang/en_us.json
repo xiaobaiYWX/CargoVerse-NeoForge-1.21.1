@@ -464,5 +464,11 @@
   "block.cargoverse.enderite_core": "Enderite Core",
   "block.cargoverse.freight_electromagnet": "Freight Electromagnet",
   "block.cargoverse.magnetic_board": "Magnetic Board",
+  "block.cargoverse.cargo_rail": "Cargo Rail Node",
+  "item.cargoverse.cargo_rail_node": "Cargo Rail Node",
+  "item.cargoverse.cargo_rail": "Cargo Rail",
+  "block.cargoverse.cargo_rail_interface": "Rail Slide Interface",
+  "message.cargoverse.rail.start_selected": "Cargo rail start selected",
+  "message.cargoverse.rail.cancelled": "Cargo rail placement cancelled",
   "message.cargoverse.purchase.prosperity_locked": "Trade point prosperity too low: level %s required, current level %s"
 }
