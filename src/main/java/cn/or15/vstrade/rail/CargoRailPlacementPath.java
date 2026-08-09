@@ -15,7 +15,8 @@ import java.util.Map;
 
 /** Deterministic line/quarter-circle/line geometry shared by preview and server. */
 public record CargoRailPlacementPath(List<RailCell> cells, Kind kind, Arc arc,
-                                     Vec3 startPoint, Vec3 endPoint) {
+                                     Vec3 startPoint, Vec3 endPoint,
+                                     Direction mountingFace) {
     public static final int TURN_RADIUS = 3;
     /** Maximum centre-line length of one node-to-node rail section. */
     public static final double MAX_PATH_LENGTH = 16.0D;
@@ -39,7 +40,8 @@ public record CargoRailPlacementPath(List<RailCell> cells, Kind kind, Arc arc,
         Vec3 startPoint = nodeAnchor(start, startFace);
         Vec3 endPoint = nodeAnchor(end, endFace);
         if (startAxis == endAxis) {
-            CargoRailPlacementPath straight = solveStraight(start, startAxis, startPoint, end, endPoint);
+            CargoRailPlacementPath straight = solveStraight(start, startAxis, startFace,
+                startPoint, end, endPoint);
             return straight != null && straight.length() <= MAX_PATH_LENGTH ? straight : null;
         }
 
@@ -49,7 +51,7 @@ public record CargoRailPlacementPath(List<RailCell> cells, Kind kind, Arc arc,
         for (int firstSign : new int[]{-1, 1}) {
             for (int secondSign : new int[]{-1, 1}) {
                 CargoRailPlacementPath path = solveTurn(start, startAxis, startFace, startPoint,
-                end, endAxis, endPoint, firstSign, secondSign);
+                end, endAxis, endFace, endPoint, firstSign, secondSign);
                 if (path != null && path.cells.size() <= MAX_PLACEMENT_BLOCKS
                     && path.length() <= MAX_PATH_LENGTH) {
                     candidates.add(new Candidate(path, pathLength(path)));
@@ -60,7 +62,8 @@ public record CargoRailPlacementPath(List<RailCell> cells, Kind kind, Arc arc,
             .map(Candidate::path).orElse(null);
     }
 
-    private static CargoRailPlacementPath solveStraight(BlockPos start, Direction.Axis axis, Vec3 from,
+    private static CargoRailPlacementPath solveStraight(BlockPos start, Direction.Axis axis,
+                                                        Direction mountingFace, Vec3 from,
                                                         BlockPos end, Vec3 to) {
         for (Direction.Axis other : Direction.Axis.values()) {
             if (other != axis && Math.abs(component(from, other) - component(to, other)) > 1.0E-6D) return null;
@@ -69,12 +72,13 @@ public record CargoRailPlacementPath(List<RailCell> cells, Kind kind, Arc arc,
         addSampledLine(cells, from, to, axis);
         cells.put(start.immutable(), axis); cells.put(end.immutable(), axis);
         if (cells.size() > MAX_PLACEMENT_BLOCKS) return null;
-        return new CargoRailPlacementPath(toCells(cells), Kind.STRAIGHT, null, from, to);
+        return new CargoRailPlacementPath(toCells(cells), Kind.STRAIGHT, null, from, to, mountingFace);
     }
 
     private static CargoRailPlacementPath solveTurn(BlockPos start, Direction.Axis startAxis,
                                                      Direction startFace, Vec3 startPoint,
-                                                     BlockPos end, Direction.Axis endAxis, Vec3 endPoint,
+                                                     BlockPos end, Direction.Axis endAxis,
+                                                     Direction endFace, Vec3 endPoint,
                                                      int startRadialSign, int endRadialSign) {
         double radius = TURN_RADIUS;
         Vec3 center = with(with(startPoint, startAxis,
@@ -103,19 +107,39 @@ public record CargoRailPlacementPath(List<RailCell> cells, Kind kind, Arc arc,
         cells.put(start.immutable(), startAxis); cells.put(end.immutable(), endAxis);
         if (cells.size() > MAX_PLACEMENT_BLOCKS) return null;
         return new CargoRailPlacementPath(toCells(cells), Kind.L_TURN,
-            new Arc(center, entry, exit), startPoint, endPoint);
+            new Arc(center, entry, exit), startPoint, endPoint,
+            startFace == endFace ? startFace : null);
     }
 
     public Validation validate(LevelReader level, BlockPos startHit, BlockPos endHit) {
+        return validate(level, startHit, endHit, false);
+    }
+
+    public Validation validate(LevelReader level, BlockPos startHit, BlockPos endHit,
+                               boolean plannedEndNode) {
         if (cells.isEmpty()) return Validation.INVALID;
         for (RailCell cell : cells) {
             BlockPos pos = cell.pos();
             BlockState state = level.getBlockState(pos);
             if (pos.equals(startHit) || pos.equals(endHit)) {
                 if (state.getBlock() instanceof CargoRailBlock) continue;
+                if (plannedEndNode && pos.equals(endHit) && state.canBeReplaced()) continue;
                 return Validation.INVALID;
             }
             if (!state.canBeReplaced()) return Validation.OBSTRUCTED;
+            // The visible freight rail is three blocks wide.  Checking only
+            // its mathematical centre line let the preview stay green while
+            // either rail body intersected a solid block.  For paths on one
+            // mounting plane, also sweep the two lateral rail cells.
+            if (mountingFace != null) {
+                Direction.Axis lateralAxis = remainingAxis(cell.axis(), mountingFace.getAxis());
+                if (!level.getBlockState(pos.relative(Direction.get(Direction.AxisDirection.POSITIVE,
+                        lateralAxis))).canBeReplaced()
+                    || !level.getBlockState(pos.relative(Direction.get(Direction.AxisDirection.NEGATIVE,
+                        lateralAxis))).canBeReplaced()) {
+                    return Validation.OBSTRUCTED;
+                }
+            }
         }
         return Validation.VALID;
     }

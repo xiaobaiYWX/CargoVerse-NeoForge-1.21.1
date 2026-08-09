@@ -7,6 +7,7 @@ import cn.or15.vstrade.blockentity.CargoRailBlockEntity;
 import cn.or15.vstrade.network.PlaceCargoRailPathPacket;
 import cn.or15.vstrade.rail.CargoRailPlacementPath;
 import cn.or15.vstrade.registry.ModItems;
+import cn.or15.vstrade.registry.ModBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +36,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class CargoRailPlacementClient {
     private static Endpoint start;
     private static Object selectedLevel;
+    private static int reasonRefresh;
+    private static boolean reasonVisible;
 
     private CargoRailPlacementClient() {}
 
@@ -54,9 +58,9 @@ public final class CargoRailPlacementClient {
         if (start == null && !hitRail) return;
         cancelVanillaUse(event);
 
-        Endpoint clicked = endpoint(event.getHitVec(), event.getEntity());
-        if (clicked == null) return;
+        Endpoint clicked = existingEndpoint(event.getHitVec());
         if (start == null) {
+            if (clicked == null) return;
             if (!hasCapacity(clicked.pos)) return;
             start = clicked;
             selectedLevel = event.getLevel();
@@ -64,14 +68,11 @@ public final class CargoRailPlacementClient {
             return;
         }
 
-        CargoRailPlacementPath path = hasCapacity(start.pos) && hasCapacity(clicked.pos)
-            ? CargoRailPlacementPath.solve(start.pos, start.axis, start.face,
-                clicked.pos, clicked.axis, clicked.face)
-            : null;
-        if (path != null && path.validate(event.getLevel(), start.pos, clicked.pos)
-            == CargoRailPlacementPath.Validation.VALID) {
+        Preview preview = evaluate(event.getHitVec(), event.getEntity());
+        if (preview != null && preview.validation == CargoRailPlacementPath.Validation.VALID) {
+            clicked = preview.target;
             PacketDistributor.sendToServer(new PlaceCargoRailPathPacket(start.pos, start.axis, start.face,
-                clicked.pos, clicked.axis, clicked.face));
+                clicked.pos, clicked.axis, clicked.face, !clicked.existing));
             cancel(false);
         }
     }
@@ -82,6 +83,18 @@ public final class CargoRailPlacementClient {
         if (start != null && (minecraft.player == null || minecraft.level == null
             || minecraft.level != selectedLevel
             || !minecraft.player.getMainHandItem().is(ModItems.CARGO_RAIL.get()))) cancel(false);
+        if (start != null && minecraft.player != null && minecraft.hitResult instanceof BlockHitResult hit) {
+            Preview preview = evaluate(hit, minecraft.player);
+            if (preview != null && preview.reason != null && reasonRefresh-- <= 0) {
+                minecraft.player.displayClientMessage(preview.reason, true);
+                reasonRefresh = 8;
+                reasonVisible = true;
+            } else if ((preview == null || preview.reason == null) && reasonVisible) {
+                minecraft.player.displayClientMessage(Component.empty(), true);
+                reasonVisible = false;
+                reasonRefresh = 0;
+            }
+        }
     }
 
     @SubscribeEvent
@@ -90,16 +103,11 @@ public final class CargoRailPlacementClient {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null || minecraft.hitResult == null
             || minecraft.hitResult.getType() != HitResult.Type.BLOCK) return;
-        Endpoint target = endpoint((BlockHitResult) minecraft.hitResult, minecraft.player);
-        if (target == null) return;
-
-        CargoRailPlacementPath path = hasCapacity(start.pos) && hasCapacity(target.pos)
-            ? CargoRailPlacementPath.solve(start.pos, start.axis, start.face,
-                target.pos, target.axis, target.face)
-            : null;
-        CargoRailPlacementPath.Validation validation = path == null
-            ? CargoRailPlacementPath.Validation.INVALID
-            : path.validate(minecraft.level, start.pos, target.pos);
+        Preview preview = evaluate((BlockHitResult) minecraft.hitResult, minecraft.player);
+        if (preview == null) return;
+        Endpoint target = preview.target;
+        CargoRailPlacementPath path = preview.path;
+        CargoRailPlacementPath.Validation validation = preview.validation;
         float red = validation == CargoRailPlacementPath.Validation.VALID ? 0.15F : 1.0F;
         float green = validation == CargoRailPlacementPath.Validation.INVALID ? 0.15F : 0.85F;
         float blue = 0.15F;
@@ -121,7 +129,62 @@ public final class CargoRailPlacementClient {
         poseStack.popPose();
     }
 
-    private static Endpoint endpoint(BlockHitResult hit, net.minecraft.world.entity.player.Player player) {
+    private static Preview evaluate(BlockHitResult hit, Player player) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || start == null) return null;
+        Endpoint target = existingEndpoint(hit);
+        if (target == null) target = plannedEndpoint(hit);
+        if (target == null) return null;
+        if (!hasCapacity(start.pos) || (target.existing && !hasCapacity(target.pos))) {
+            return new Preview(target, null, CargoRailPlacementPath.Validation.INVALID,
+                Component.translatable("message.cargoverse.rail.node_full"));
+        }
+        CargoRailPlacementPath path = CargoRailPlacementPath.solve(start.pos, start.axis, start.face,
+            target.pos, target.axis, target.face);
+        if (path == null) return new Preview(target, null, CargoRailPlacementPath.Validation.INVALID,
+            Component.translatable("message.cargoverse.rail.invalid_path"));
+        if (!target.existing) {
+            if (!player.isCreative() && !hasNodeItem(player)) {
+                return new Preview(target, path, CargoRailPlacementPath.Validation.INVALID,
+                    Component.translatable("message.cargoverse.rail.missing_node"));
+            }
+            BlockState state = plannedState(target);
+            if (!CargoRailBlock.canPlaceCompleteNode(minecraft.level, target.pos, state)) {
+                return new Preview(target, path, CargoRailPlacementPath.Validation.INVALID,
+                    Component.translatable("message.cargoverse.rail.node_obstructed"));
+            }
+        }
+        CargoRailPlacementPath.Validation validation = path.validate(minecraft.level, start.pos, target.pos, !target.existing);
+        Component reason = switch (validation) {
+            case VALID -> null;
+            case OBSTRUCTED -> Component.translatable("message.cargoverse.rail.obstructed");
+            case INVALID -> Component.translatable("message.cargoverse.rail.invalid_path");
+        };
+        return new Preview(target, path, validation, reason);
+    }
+
+    private static Endpoint plannedEndpoint(BlockHitResult hit) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) return null;
+        BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
+        Direction face = hit.getDirection();
+        Endpoint best = null;
+        double bestLength = Double.MAX_VALUE;
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            if (axis == face.getAxis()) continue;
+            Endpoint candidate = new Endpoint(pos.immutable(), axis, face, false);
+            CargoRailPlacementPath path = CargoRailPlacementPath.solve(start.pos, start.axis, start.face,
+                candidate.pos, candidate.axis, candidate.face);
+            if (path != null && path.length() < bestLength) {
+                best = candidate;
+                bestLength = path.length();
+            }
+        }
+        return best != null ? best : new Endpoint(pos.immutable(), face.getAxis() == Direction.Axis.X
+            ? Direction.Axis.Z : Direction.Axis.X, face, false);
+    }
+
+    private static Endpoint existingEndpoint(BlockHitResult hit) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return null;
         BlockPos hitPos = hit.getBlockPos();
@@ -133,9 +196,20 @@ public final class CargoRailPlacementClient {
         }
         if (state.getBlock() instanceof CargoRailBlock) {
             Direction.Axis axis = state.getValue(CargoRailBlock.AXIS);
-            return new Endpoint(hitPos.immutable(), axis, state.getValue(CargoRailBlock.FACING));
+            return new Endpoint(hitPos.immutable(), axis, state.getValue(CargoRailBlock.FACING), true);
         }
         return null;
+    }
+
+    private static BlockState plannedState(Endpoint endpoint) {
+        return ModBlocks.CARGO_RAIL.get().defaultBlockState()
+            .setValue(CargoRailBlock.AXIS, endpoint.axis)
+            .setValue(CargoRailBlock.FACING, endpoint.face)
+            .setValue(CargoRailBlock.POWERED, false);
+    }
+
+    private static boolean hasNodeItem(Player player) {
+        return player.getInventory().items.stream().anyMatch(stack -> stack.is(ModItems.CARGO_RAIL_NODE.get()));
     }
 
     private static BlockPos railCenter(BlockPos pos, BlockState state) {
@@ -161,11 +235,18 @@ public final class CargoRailPlacementClient {
     private static void cancel(boolean notify) {
         start = null;
         selectedLevel = null;
+        reasonRefresh = 0;
         Minecraft minecraft = Minecraft.getInstance();
+        if (reasonVisible && minecraft.player != null) {
+            minecraft.player.displayClientMessage(Component.empty(), true);
+        }
+        reasonVisible = false;
         if (notify && minecraft.player != null) {
             minecraft.player.displayClientMessage(Component.translatable("message.cargoverse.rail.cancelled"), true);
         }
     }
 
-    private record Endpoint(BlockPos pos, Direction.Axis axis, Direction face) {}
+    private record Endpoint(BlockPos pos, Direction.Axis axis, Direction face, boolean existing) {}
+    private record Preview(Endpoint target, CargoRailPlacementPath path,
+                           CargoRailPlacementPath.Validation validation, Component reason) {}
 }

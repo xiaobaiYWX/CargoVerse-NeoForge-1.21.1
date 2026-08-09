@@ -191,6 +191,7 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
         this.targetPos = null;
         other.constraint = handle;
         other.otherPos = this.worldPosition;
+        CargoFixedConstraintIndex.register(serverLevel, handle, first, second);
         this.setGroupMagnetState(FreightElectromagnetBlock.MagnetState.CONNECTED);
         this.notifyUpdate();
         other.notifyUpdate();
@@ -205,6 +206,9 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
 
     private void clearDock() {
         FixedConstraintHandle old = this.constraint;
+        if (old != null && this.level instanceof ServerLevel serverLevel) {
+            CargoFixedConstraintIndex.unregister(serverLevel, old);
+        }
         if (old != null && old.isValid()) old.remove();
         this.constraint = null;
         this.otherPos = null;

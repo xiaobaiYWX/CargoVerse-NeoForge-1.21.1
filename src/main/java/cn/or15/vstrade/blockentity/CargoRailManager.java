@@ -55,11 +55,11 @@ final class CargoRailManager {
     // Measured from the piston-head surface anchor, not from the block center.
     // Must stay below sqrt(0.5^2 + 0.5^2), otherwise a side-facing interface
     // beside the rail can still enter the capture volume.
-    private static final double CAPTURE_DISTANCE = 0.35D;
+    private static final double CAPTURE_DISTANCE = 0.60D;
     private static final double DETACH_MARGIN = 0.70D;
     private static final double MAX_LATERAL_HOLD_ERROR = 1.25D;
-    private static final double MAX_CAPTURE_RELATIVE_SPEED = 2.0D;
-    private static final double MAX_CAPTURE_RELATIVE_ANGULAR_SPEED = 1.5D;
+    private static final double MAX_CAPTURE_RELATIVE_SPEED = 8.0D;
+    private static final double MAX_CAPTURE_RELATIVE_ANGULAR_SPEED = 2.5D;
     /** The model's S/N axis may point either way along the unsigned rail axis. */
     private static final double MIN_INTERFACE_RAIL_AXIS_DOT = Math.cos(Math.toRadians(15.0D));
     private static final long SEARCH_INTERVAL = 5L;
@@ -873,7 +873,7 @@ final class CargoRailManager {
                     this.restoreRailCenterOfMass(connection);
                     continue;
                 }
-                if (this.applyRailCenterOfMass(connection, projection)) {
+                if (this.applyRailCenterOfMass(level, connection, projection)) {
                     projection = projectInterface(level, group, interfaceEntity);
                     if (projection == null) continue;
                 }
@@ -914,39 +914,71 @@ final class CargoRailManager {
          *
          * @return true when the COM changed and callers should re-project.
          */
-        private boolean applyRailCenterOfMass(RailConnection connection, Projection projection) {
-            try {
-                // ServerSubLevel#isRemoved lags behind the native physics-body
-                // lifecycle while plots unload. Never upload mass data after
-                // Sable has already removed the Rapier body: MergedMassTracker
-                // would otherwise call teleport/onStatsChanged with a stale key
-                // and abort the whole process from native code.
-                if (!hasLivePhysicsBody(connection.cargo)) return false;
-                MassTracker live = connection.cargo.getSelfMassTracker();
-                MassTrackerAccessor tracker = (MassTrackerAccessor) (Object) live;
-                Vector3d target = new Vector3d(projection.interfaceLocal);
-                if (!target.isFinite()) return false;
+        private boolean applyRailCenterOfMass(ServerLevel level, RailConnection connection,
+                                              Projection projection) {
+            UUID rootId = connection.cargo.getUniqueId();
+            if (rootId == null) {
+                // A SubLevel without a stable identity cannot safely own a COM override:
+                // it could neither be indexed nor restored after reload.
+                return this.restoreRailCenterOfMass(connection);
+            }
+            Map<UUID, ServerSubLevel> desiredBodies = new HashMap<>();
+            desiredBodies.put(rootId, connection.cargo);
+            // Deliberately query exactly once from the slider root. Neighbours
+            // are not expanded, so A -> B -> C maintains B but never C.
+            for (ServerSubLevel neighbor : CargoFixedConstraintIndex.directNeighbors(level, rootId)) {
+                UUID neighborId = neighbor.getUniqueId();
+                if (neighborId != null && !neighborId.equals(rootId)
+                    && !neighborId.equals(connection.mainId)) {
+                    desiredBodies.put(neighborId, neighbor);
+                }
+            }
 
-                boolean naturalStateChanged = !connection.railCenterApplied
-                    || !sameMassState(connection, live);
+            for (UUID staleId : new ArrayList<>(connection.massOverrides.keySet())) {
+                if (!desiredBodies.containsKey(staleId)) {
+                    restoreRailCenterOfMass(connection, staleId,
+                        connection.massOverrides.get(staleId));
+                }
+            }
+
+            boolean rootChanged = false;
+            for (Map.Entry<UUID, ServerSubLevel> entry : desiredBodies.entrySet()) {
+                ServerSubLevel body = entry.getValue();
+                Vector3d target = entry.getKey().equals(rootId)
+                    ? new Vector3d(projection.interfaceLocal)
+                    : body.logicalPose().transformPositionInverse(
+                        new Vector3d(projection.interfaceGlobal), new Vector3d());
+                boolean changed = applyRailCenterOfMass(connection, entry.getKey(), body, target);
+                if (entry.getKey().equals(rootId)) rootChanged = changed;
+            }
+            return rootChanged;
+        }
+
+        private boolean applyRailCenterOfMass(RailConnection connection, UUID bodyId,
+                                              ServerSubLevel body, Vector3d target) {
+            RailMassOverride override = connection.massOverrides.computeIfAbsent(bodyId,
+                ignored -> new RailMassOverride(body));
+            try {
+                if (!target.isFinite() || !hasLivePhysicsBody(body)) return false;
+                MassTracker live = body.getSelfMassTracker();
+                MassTrackerAccessor tracker = (MassTrackerAccessor) (Object) live;
+                boolean naturalStateChanged = !override.applied || !sameMassState(override, live);
                 if (naturalStateChanged) {
-                    MassTracker natural = rebuildNaturalMassTracker(connection.cargo);
+                    MassTracker natural = rebuildNaturalMassTracker(body);
                     if (natural.getCenterOfMass() == null) return false;
                     copyMassState(natural, tracker);
                 }
-
                 Vector3d current = tracker.cargoverse$getCenterOfMass();
                 if (current == null || !current.isFinite()) return false;
                 if (!naturalStateChanged && current.distanceSquared(target) <= 1.0E-12D) return false;
                 tracker.cargoverse$setCenterOfMass(target);
-                connection.cargo.updateMergedMassData(0.0F);
-                connection.railCenterApplied = true;
-                rememberAppliedMassState(connection, live);
+                body.updateMergedMassData(0.0F);
+                override.applied = true;
+                override.body = body;
+                rememberAppliedMassState(override, live);
                 return true;
             } catch (RuntimeException exception) {
-                // The tracker may already have been modified before Sable
-                // rejected the merged update. Keep restoration armed.
-                connection.railCenterApplied = true;
+                override.applied = true;
                 warnCenterOfMass(connection,
                     "[CargoRail] Failed to apply temporary rail center of mass", exception);
                 return false;
@@ -954,14 +986,26 @@ final class CargoRailManager {
         }
 
         private boolean restoreRailCenterOfMass(RailConnection connection) {
-            if (!connection.railCenterApplied) return false;
+            boolean restored = false;
+            for (UUID bodyId : new ArrayList<>(connection.massOverrides.keySet())) {
+                restored |= restoreRailCenterOfMass(connection, bodyId,
+                    connection.massOverrides.get(bodyId));
+            }
+            return restored;
+        }
+
+        private boolean restoreRailCenterOfMass(RailConnection connection, UUID bodyId,
+                                                RailMassOverride override) {
+            if (override == null || !override.applied) {
+                connection.massOverrides.remove(bodyId);
+                return false;
+            }
             try {
-                MassTrackerAccessor tracker = (MassTrackerAccessor) (Object) connection.cargo.getSelfMassTracker();
-                MassTracker natural = rebuildNaturalMassTracker(connection.cargo);
-                copyMassState(natural, tracker);
-                if (hasLivePhysicsBody(connection.cargo)) connection.cargo.updateMergedMassData(0.0F);
-                connection.railCenterApplied = false;
-                connection.appliedInertiaTensor = null;
+                ServerSubLevel body = override.body;
+                MassTrackerAccessor tracker = (MassTrackerAccessor) (Object) body.getSelfMassTracker();
+                copyMassState(rebuildNaturalMassTracker(body), tracker);
+                if (hasLivePhysicsBody(body)) body.updateMergedMassData(0.0F);
+                connection.massOverrides.remove(bodyId);
                 return true;
             } catch (RuntimeException exception) {
                 warnCenterOfMass(connection,
@@ -1002,15 +1046,15 @@ final class CargoRailManager {
                 ? null : new Vector3d(source.getCenterOfMass()));
         }
 
-        private static boolean sameMassState(RailConnection connection, MassTracker tracker) {
-            return Double.doubleToLongBits(connection.appliedMass) == Double.doubleToLongBits(tracker.getMass())
-                && connection.appliedInertiaTensor != null
-                && matrixEquals(connection.appliedInertiaTensor, tracker.getInertiaTensor(), 1.0E-8D);
+        private static boolean sameMassState(RailMassOverride override, MassTracker tracker) {
+            return Double.doubleToLongBits(override.appliedMass) == Double.doubleToLongBits(tracker.getMass())
+                && override.appliedInertiaTensor != null
+                && matrixEquals(override.appliedInertiaTensor, tracker.getInertiaTensor(), 1.0E-8D);
         }
 
-        private static void rememberAppliedMassState(RailConnection connection, MassTracker tracker) {
-            connection.appliedMass = tracker.getMass();
-            connection.appliedInertiaTensor = new Matrix3d(tracker.getInertiaTensor());
+        private static void rememberAppliedMassState(RailMassOverride override, MassTracker tracker) {
+            override.appliedMass = tracker.getMass();
+            override.appliedInertiaTensor = new Matrix3d(tracker.getInertiaTensor());
         }
 
         private static boolean matrixEquals(Matrix3d left, org.joml.Matrix3dc right, double epsilon) {
@@ -1425,9 +1469,7 @@ final class CargoRailManager {
         RailConnectionState state;
         PhysicsConstraintHandle handle;
         RailAlignment alignment;
-        boolean railCenterApplied;
-        double appliedMass;
-        Matrix3d appliedInertiaTensor;
+        final Map<UUID, RailMassOverride> massOverrides = new HashMap<>();
         long nextCenterWarningNanos;
 
         RailConnection(ServerSubLevel cargo, UUID mainId, UUID pathId, BlockPos groupController, BlockPos railMemberPos,
@@ -1442,6 +1484,17 @@ final class CargoRailManager {
             this.state = state;
             this.handle = handle;
             this.alignment = alignment;
+        }
+    }
+
+    private static final class RailMassOverride {
+        ServerSubLevel body;
+        boolean applied;
+        double appliedMass;
+        Matrix3d appliedInertiaTensor;
+
+        RailMassOverride(ServerSubLevel body) {
+            this.body = body;
         }
     }
 

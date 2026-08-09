@@ -143,6 +143,23 @@ public final class CargoRailBlock extends BaseEntityBlock {
             .setValue(CargoRailSideBlock.CENTER_DIRECTION, side), Block.UPDATE_ALL);
     }
 
+    public static boolean canPlaceCompleteNode(LevelReader level, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof CargoRailBlock) || !level.getBlockState(pos).canBeReplaced()
+            || !state.canSurvive(level, pos)) return false;
+        Direction side = positiveDirection(crossAxis(state.getValue(AXIS), state.getValue(FACING).getAxis()));
+        return level.getBlockState(pos.relative(side)).canBeReplaced()
+            && level.getBlockState(pos.relative(side.getOpposite())).canBeReplaced();
+    }
+
+    public static boolean placeCompleteNode(Level level, BlockPos pos, BlockState state) {
+        if (!canPlaceCompleteNode(level, pos, state)) return false;
+        Direction side = positiveDirection(crossAxis(state.getValue(AXIS), state.getValue(FACING).getAxis()));
+        if (!level.setBlock(pos, state, Block.UPDATE_ALL)) return false;
+        placeSide(level, pos.relative(side), side.getOpposite());
+        placeSide(level, pos.relative(side.getOpposite()), side);
+        return true;
+    }
+
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         Direction.Axis axis = state.getValue(AXIS);

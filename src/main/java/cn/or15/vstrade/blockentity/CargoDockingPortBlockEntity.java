@@ -252,6 +252,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         other.otherPortPos = this.worldPosition;
         other.constraintSmoother = null;
 
+        if (this.getLatestSubLevel() instanceof ServerSubLevel first
+            && other.getLatestSubLevel() instanceof ServerSubLevel second) {
+            CargoFixedConstraintIndex.register(serverLevel, handle, first, second);
+        }
+
         this.searchTicksRemaining = 0;
         CargoDockingConnectorGroupManager.onPhysicalDock(this, other);
 
@@ -289,6 +294,9 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             || this.otherPortPos != null
             || this.magnetTargetPos != null;
         FixedConstraintHandle handle = this.constraintHandle;
+        if (handle != null && this.level instanceof ServerLevel serverLevel) {
+            CargoFixedConstraintIndex.unregister(serverLevel, handle);
+        }
         if (handle != null && handle.isValid()) {
             handle.remove();
         }
@@ -391,11 +399,18 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             return;
         }
         FixedConstraintHandle previousHandle = this.constraintHandle;
+        if (previousHandle != null) {
+            CargoFixedConstraintIndex.unregister(serverLevel, previousHandle);
+        }
         if (previousHandle != null && previousHandle.isValid()) {
             previousHandle.remove();
         }
         this.constraintHandle = handle;
         other.constraintHandle = handle;
+        if (this.getLatestSubLevel() instanceof ServerSubLevel first
+            && other.getLatestSubLevel() instanceof ServerSubLevel second) {
+            CargoFixedConstraintIndex.register(serverLevel, handle, first, second);
+        }
         if (this.constraintSmoother.isDone()) {
             this.constraintSmoother = null;
             this.notifyUpdate();

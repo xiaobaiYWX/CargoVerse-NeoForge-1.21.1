@@ -470,5 +470,10 @@
   "block.cargoverse.cargo_rail_interface": "Rail Slide Interface",
   "message.cargoverse.rail.start_selected": "Cargo rail start selected",
   "message.cargoverse.rail.cancelled": "Cargo rail placement cancelled",
+  "message.cargoverse.rail.node_full": "Cannot place: rail node connection limit reached",
+  "message.cargoverse.rail.invalid_path": "Cannot place: invalid rail path or direction",
+  "message.cargoverse.rail.missing_node": "Cannot place: Cargo Rail Node required in inventory",
+  "message.cargoverse.rail.node_obstructed": "Cannot place: endpoint lacks support or its three-block footprint is obstructed",
+  "message.cargoverse.rail.obstructed": "Cannot place: rail path is obstructed",
   "message.cargoverse.purchase.prosperity_locked": "Trade point prosperity too low: level %s required, current level %s"
 }
