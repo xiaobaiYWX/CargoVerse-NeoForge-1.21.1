@@ -2,6 +2,7 @@ package cn.or15.cargoverse;
 
 import cn.or15.cargoverse.cargo.CargoAffixScheduler;
 import cn.or15.cargoverse.cargo.CargoDefinitionReloadListener;
+import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoProtectionHandler;
 import cn.or15.cargoverse.cargo.CargoVisualEffects;
 import cn.or15.cargoverse.cargo.CargoValueConstantsReloadListener;
@@ -65,6 +66,7 @@ public class CargoVerseMod {
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {
+        CargoInstanceRepository.tickSpatialIndexes(event.getServer());
         CargoAffixScheduler.tick(event.getServer());
         CargoVisualEffects.tick(event.getServer());
         SavedDataCleanupManager.tick(event.getServer());

@@ -17,9 +17,6 @@ import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -41,7 +38,6 @@ import java.util.List;
 import java.util.Random;
 
 public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider {
-    private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String shopDefinitionId = "";
     private String tradePointId = "";
     private String cachedTradePointDefinitionId = "";
@@ -182,58 +178,24 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putString("Lock", CARRY_ON_LOCK);
-        tag.putString("ShopDefinitionId", this.shopDefinitionId);
-        tag.putString("TradePointId", this.tradePointId);
         syncTradePointDefinitionCache();
-        tag.putString("CachedTradePointDefinitionId", this.cachedTradePointDefinitionId);
-        tag.putInt("AppliedListCapacity", this.appliedListCapacity);
-        ListTag visibleIds = new ListTag();
-        this.visibleCommodityIds.forEach(id -> visibleIds.add(StringTag.valueOf(id)));
-        tag.put("VisibleCommodityIds", visibleIds);
-        ListTag outputTag = new ListTag();
-        for (ItemStack stack : this.pendingOutput) {
-            if (!stack.isEmpty()) {
-                outputTag.add(stack.save(registries));
-            }
-        }
-        tag.put("PendingOutput", outputTag);
+        ShopTerminalPersistence.save(tag, registries, new ShopTerminalPersistence.State(
+            this.shopDefinitionId, this.tradePointId, this.cachedTradePointDefinitionId,
+            this.appliedListCapacity, List.copyOf(this.visibleCommodityIds), List.copyOf(this.pendingOutput)));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.shopDefinitionId = normalize(tag.getString("ShopDefinitionId"), 256);
-        this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
-        this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
-        this.appliedListCapacity = tag.contains("AppliedListCapacity", Tag.TAG_INT)
-            ? Math.max(-1, tag.getInt("AppliedListCapacity"))
-            : -1;
+        ShopTerminalPersistence.State state = ShopTerminalPersistence.load(tag, registries);
+        this.shopDefinitionId = state.shopDefinitionId();
+        this.tradePointId = state.tradePointId();
+        this.cachedTradePointDefinitionId = state.cachedTradePointDefinitionId();
+        this.appliedListCapacity = state.appliedListCapacity();
         this.visibleCommodityIds.clear();
-        ListTag visibleIds = tag.getList("VisibleCommodityIds", Tag.TAG_STRING);
-        for (Tag element : visibleIds) {
-            String id = element.getAsString();
-            if (!id.isBlank() && !this.visibleCommodityIds.contains(id)) this.visibleCommodityIds.add(id);
-        }
-        if (this.visibleCommodityIds.isEmpty() && tag.contains("VisibleCommodityIndices", Tag.TAG_INT_ARRAY)) {
-            ShopDefinition legacyDefinition = ShopDefinitionReloadListener.INSTANCE.get(this.shopDefinitionId);
-            if (legacyDefinition != null) {
-                for (int index : tag.getIntArray("VisibleCommodityIndices")) {
-                    if (index >= 0 && index < legacyDefinition.commodities().size()) {
-                        String id = legacyDefinition.commodities().get(index).id();
-                        if (!this.visibleCommodityIds.contains(id)) this.visibleCommodityIds.add(id);
-                    }
-                }
-                setChanged();
-            }
-        }
+        this.visibleCommodityIds.addAll(state.visibleCommodityIds());
         this.pendingOutput.clear();
-        ListTag outputTag = tag.getList("PendingOutput", Tag.TAG_COMPOUND);
-        for (Tag element : outputTag) {
-            if (element instanceof CompoundTag stackTag) {
-                ItemStack.parse(registries, stackTag).ifPresent(this.pendingOutput::add);
-            }
-        }
+        this.pendingOutput.addAll(state.pendingOutput());
         syncOutputState();
     }
 

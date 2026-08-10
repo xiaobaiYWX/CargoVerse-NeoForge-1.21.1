@@ -29,8 +29,6 @@ public class CargoRuntimeSavedData extends SavedData {
     private final Map<Long, Entry> burningEntries = new LinkedHashMap<>();
     private final Map<String, Long> orphanedSinceGameTime = new LinkedHashMap<>();
     private long affixScheduleVersion;
-    private int snapshotSchemaVersion;
-    private boolean snapshotMigrationRequired;
 
     static CargoRuntimeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
@@ -42,7 +40,6 @@ public class CargoRuntimeSavedData extends SavedData {
 
     public static CargoRuntimeSavedData load(CompoundTag tag) {
         CargoRuntimeSavedData data = new CargoRuntimeSavedData();
-        data.snapshotSchemaVersion = Math.max(0, tag.getInt("SnapshotSchemaVersion"));
         ListTag list = tag.getList("Entries", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(list.size(), SavedDataLimits.MAX_ENTRIES); i++) {
             Tag element = list.get(i);
@@ -132,23 +129,6 @@ public class CargoRuntimeSavedData extends SavedData {
         return affixScheduleVersion;
     }
 
-    public int snapshotSchemaVersion() { return snapshotSchemaVersion; }
-
-    public boolean requiresSnapshotMigration() {
-        return snapshotSchemaVersion < CargoInstanceSnapshot.CURRENT_VERSION || snapshotMigrationRequired;
-    }
-
-    public void markSnapshotSchemaVersion(int version) {
-        int safe = Math.max(0, version);
-        if (safe > this.snapshotSchemaVersion) {
-            this.snapshotSchemaVersion = safe;
-            setDirty();
-        }
-        if (safe >= CargoInstanceSnapshot.CURRENT_VERSION) {
-            this.snapshotMigrationRequired = false;
-        }
-    }
-
     public Set<Long> shipIdsSnapshot() {
         return new HashSet<>(entriesByShipId.keySet());
     }
@@ -219,7 +199,6 @@ public class CargoRuntimeSavedData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("DataVersion", SavedDataLimits.FORMAT_VERSION);
-        tag.putInt("SnapshotSchemaVersion", snapshotSchemaVersion);
         ListTag list = new ListTag();
         for (Entry entry : entries.values()) {
             if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
@@ -243,7 +222,6 @@ public class CargoRuntimeSavedData extends SavedData {
     }
 
     private void putInternal(Entry entry) {
-        snapshotMigrationRequired |= entry.snapshot().requiresMigration();
         String key = key(entry.ownerId(), entry.entryId());
         if (!entries.containsKey(key) && entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         Entry previous = entries.put(key, entry);
@@ -413,19 +391,6 @@ public class CargoRuntimeSavedData extends SavedData {
                 ? Math.max(0.0D, Math.min(maxIntegrity, tag.getDouble("Integrity")))
                 : maxIntegrity;
             CargoInstanceSnapshot snapshot = CargoInstanceSnapshot.fromTag(SavedDataLimits.compound(tag, "Snapshot"));
-            if (snapshot.requiresMigration()) {
-                snapshot = new CargoInstanceSnapshot(
-                    Math.min(snapshot.dataVersion(), CargoInstanceSnapshot.CURRENT_VERSION - 1),
-                    firstNonBlank(snapshot.displayName(), SavedDataLimits.string(tag, "SpawnedCargoName")),
-                    snapshot.cargoDescription(), snapshot.templateId(), snapshot.cargoType(),
-                    firstNonBlank(SavedDataLimits.string(tag, "CargoLevel"), snapshot.cargoLevel()),
-                    snapshot.cargoUnits(), snapshot.baseBuyPrice(), snapshot.baseSellPrice(),
-                    snapshot.licenseExperience(), snapshot.tradePointExperience(), snapshot.currencyId(),
-                    snapshot.maxOwned(), snapshot.maxIntegrity(), snapshot.mass(),
-                    firstNonBlank(snapshot.affixIdsRaw(), SavedDataLimits.string(tag, "AffixIdsRaw")),
-                    snapshot.affixDefinitionsJson(), snapshot.purchaseCurrencyId(), snapshot.purchasePrice()
-                );
-            }
             return new Entry(
                 tag.getUUID("OwnerId"),
                 tag.getLong("EntryId"),
@@ -442,11 +407,6 @@ public class CargoRuntimeSavedData extends SavedData {
                 tag.getInt("SpawnerY"),
                 tag.getInt("SpawnerZ")
             );
-        }
-
-
-        private static String firstNonBlank(String first, String second) {
-            return first != null && !first.isBlank() ? first : safe(second);
         }
     }
 }

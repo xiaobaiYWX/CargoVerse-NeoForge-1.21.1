@@ -2,7 +2,6 @@ package cn.or15.cargoverse.trade;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,7 +9,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TradePointStateCodecTest {
     @Test
@@ -40,29 +38,12 @@ class TradePointStateCodecTest {
     }
 
     @Test
-    void versionFiveLegacyCargoStatsMigrateIntoEconomyState() {
+    void obsoleteDevelopmentFormatIsDiscarded() {
         CompoundTag root = new CompoundTag();
         root.putInt("DataVersion", 5);
-        CompoundTag state = new CompoundTag();
-        state.putString("TradePointId", "legacy");
-        CompoundTag legacy = new CompoundTag();
-        legacy.putString("CargoType", "ore");
-        legacy.putInt("BoughtCount", 7);
-        legacy.putInt("SoldCount", 8);
-        legacy.putLong("TradeValue", 900L);
-        legacy.putLong("LastTradeGameTime", 1000L);
-        ListTag legacyRows = new ListTag();
-        legacyRows.add(legacy);
-        state.put("CargoTypeStats", legacyRows);
-        ListTag states = new ListTag();
-        states.add(state);
-        root.put("TradePoints", states);
-
-        TradePointState restored = TradePointStateCodec.decode(root).states().get("legacy");
-        CargoTypeEconomyState economy = restored.cargoTypeEconomy().get("ore");
-        assertEquals(7, economy.boughtCount());
-        assertEquals(8, economy.soldCount());
-        assertEquals(900L, economy.tradeValue());
-        assertTrue(TradePointStateCodec.decode(root).dynamicStates().isEmpty());
+        TradePointStateCodec.Snapshot decoded = TradePointStateCodec.decode(root);
+        assertEquals(Map.of(), decoded.states());
+        assertEquals(Map.of(), decoded.registrations());
+        assertEquals(Map.of(), decoded.dynamicStates());
     }
 }

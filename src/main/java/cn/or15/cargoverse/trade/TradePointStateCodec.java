@@ -21,11 +21,10 @@ final class TradePointStateCodec {
 
     static Snapshot decode(CompoundTag tag) {
         int version = tag.getInt("DataVersion");
-        Map<String, TradePointState> states = TradePointStateMigration.decodeStates(tag, version);
-        Map<String, TradePointRegistration> registrations = decodeRegistrations(tag);
-        Map<String, TradePointDynamicState> dynamicStates = version >= 6
-            ? decodeDynamicStates(tag) : Map.of();
-        return new Snapshot(states, registrations, dynamicStates);
+        if (version != DATA_VERSION) {
+            return new Snapshot(Map.of(), Map.of(), Map.of());
+        }
+        return new Snapshot(decodeStates(tag), decodeRegistrations(tag), decodeDynamicStates(tag));
     }
 
     static CompoundTag encode(CompoundTag tag, Map<String, TradePointState> states,
@@ -64,6 +63,35 @@ final class TradePointStateCodec {
             tag.getInt("PendingBuyTrades"), tag.getInt("PendingSellTrades"),
             tag.getInt("BoughtCount"), tag.getInt("SoldCount"),
             tag.getLong("TradeValue"), tag.getLong("LastTradeGameTime"));
+    }
+
+    private static Map<String, TradePointState> decodeStates(CompoundTag root) {
+        Map<String, TradePointState> result = new LinkedHashMap<>();
+        ListTag rows = root.getList("TradePoints", Tag.TAG_COMPOUND);
+        for (int index = 0; index < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); index++) {
+            if (!(rows.get(index) instanceof CompoundTag row)) continue;
+            TradePointState state = decodeState(row);
+            if (!state.tradePointId().isBlank()) result.put(state.tradePointId(), state);
+        }
+        return Collections.unmodifiableMap(result);
+    }
+
+    private static TradePointState decodeState(CompoundTag tag) {
+        Map<String, CargoTypeEconomyState> economy = new LinkedHashMap<>();
+        for (Tag value : tag.getList("CargoTypeEconomy", Tag.TAG_COMPOUND)) {
+            if (value instanceof CompoundTag row) {
+                CargoTypeEconomyState state = decodeCargoEconomy(row);
+                economy.put(CargoType.normalize(state.cargoType()), state);
+            }
+        }
+        return new TradePointState(tag.getString("TradePointId"), tag.getInt("ProsperityLevel"),
+            tag.getDouble("ProsperityExperience"), tag.getDouble("Activity"),
+            tag.getLong("TotalTradeValue"), tag.getInt("TotalCargoBought"), tag.getInt("TotalCargoSold"),
+            tag.getLong("LastTradeGameTime"), tag.getInt("InactiveDays"), tag.getLong("PendingTradeValue"),
+            tag.getInt("PendingTradeCount"), tag.getInt("PendingCargoBought"), tag.getInt("PendingCargoSold"),
+            tag.getLong("LastProcessedDay"), tag.getIntArray("RecentDailyTradeCounts"),
+            decodeCargoUnits(tag.getList("InputsCargoUnits", Tag.TAG_COMPOUND)),
+            decodeCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND)), economy);
     }
 
     private static CompoundTag encodeState(TradePointState state) {

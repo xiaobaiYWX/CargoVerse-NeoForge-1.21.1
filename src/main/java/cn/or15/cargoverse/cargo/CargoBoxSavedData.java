@@ -16,14 +16,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.TreeMap;
 import net.minecraft.world.level.ChunkPos;
 
 public class CargoBoxSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_cargo_boxes";
 
-    private final Map<Long, CargoBoxEntry> entries = new HashMap<>();
+    private final NavigableMap<Long, CargoBoxEntry> entries = new TreeMap<>();
     private final Map<Long, Set<Long>> cargoIdsByChunk = new HashMap<>();
     private final Map<Long, Long> orphanedSinceGameTime = new HashMap<>();
     private final Set<Long> pendingRemovals = new HashSet<>();
@@ -138,8 +140,15 @@ public class CargoBoxSavedData extends SavedData {
         }
     }
 
-    public List<Map.Entry<Long, CargoBoxEntry>> entriesSnapshot() {
-        return new ArrayList<>(this.entries.entrySet());
+    List<Map.Entry<Long, CargoBoxEntry>> entriesAfter(long exclusiveCargoBoxId, int limit) {
+        if (limit <= 0) return List.of();
+        List<Map.Entry<Long, CargoBoxEntry>> result = new ArrayList<>(limit);
+        for (Map.Entry<Long, CargoBoxEntry> entry
+            : this.entries.tailMap(exclusiveCargoBoxId, false).entrySet()) {
+            result.add(Map.entry(entry.getKey(), entry.getValue()));
+            if (result.size() >= limit) break;
+        }
+        return List.copyOf(result);
     }
 
     public Set<Long> cargoBoxIdsSnapshot() {
@@ -156,12 +165,12 @@ public class CargoBoxSavedData extends SavedData {
         return new HashSet<>(this.pendingRemovals);
     }
 
-    public int cleanupOrphans(Set<Long> runtimeShipIds, long gameTime, long retentionTicks) {
+    public List<Long> cleanupOrphans(Set<Long> runtimeShipIds, long gameTime, long retentionTicks) {
         if (retentionTicks <= 0L) {
-            return 0;
+            return List.of();
         }
         Set<Long> validIds = runtimeShipIds == null ? Set.of() : runtimeShipIds;
-        int removed = 0;
+        List<Long> removed = new ArrayList<>();
         boolean changed = false;
         var iterator = this.entries.entrySet().iterator();
         while (iterator.hasNext()) {
@@ -186,12 +195,12 @@ public class CargoBoxSavedData extends SavedData {
             unindex(candidate.getKey(), candidate.getValue());
             iterator.remove();
             orphanedSinceGameTime.remove(candidate.getKey());
-            removed++;
+            removed.add(candidate.getKey());
         }
-        if (changed || removed > 0) {
+        if (changed || !removed.isEmpty()) {
             setDirty();
         }
-        return removed;
+        return List.copyOf(removed);
     }
 
     public Map.Entry<Long, CargoBoxEntry> entryContaining(BlockPos pos) {

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TradePointPersistenceArchitectureTest {
     @Test
-    void savedDataDelegatesPersistenceModelsStoresAndMigration() throws Exception {
+    void savedDataDelegatesCurrentPersistenceModelsAndStores() throws Exception {
         Path root = CargoVerseTestKit.projectRoot().resolve("src/main/java/cn/or15/cargoverse/trade");
         String savedData = Files.readString(root.resolve("TradePointEconomySavedData.java"));
         assertTrue(savedData.lines().count() <= 150, "TradePoint SavedData became a data-layer monolith again");
@@ -21,7 +21,7 @@ class TradePointPersistenceArchitectureTest {
         assertTrue(savedData.contains("TradePointStateCodec.decode("));
         assertTrue(savedData.contains("TradePointStateCodec.encode("));
 
-        for (String module : List.of("TradePointStateCodec.java", "TradePointStateMigration.java",
+        for (String module : List.of("TradePointStateCodec.java",
             "TradePointRegistrationStore.java", "TradePointDynamicStateStore.java",
             "TradePointStateStore.java", "TradePointStateCleanup.java", "TradePointState.java",
             "TradePointDynamicState.java", "CargoTypeEconomyState.java")) {

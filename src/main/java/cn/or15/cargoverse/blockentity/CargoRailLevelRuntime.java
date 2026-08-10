@@ -8,54 +8,40 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static cn.or15.cargoverse.blockentity.CargoRailConstants.CAPTURE_DISTANCE;
-import static cn.or15.cargoverse.blockentity.CargoRailConstants.CAPTURE_ENDPOINT_RANGE;
-import static cn.or15.cargoverse.blockentity.CargoRailConstants.INTERFACE_INDEX_CELL_SIZE;
 import static cn.or15.cargoverse.blockentity.CargoRailConstants.MAX_LATERAL_HOLD_ERROR;
-import static cn.or15.cargoverse.blockentity.CargoRailConstants.RECAPTURE_COOLDOWN;
-import static cn.or15.cargoverse.blockentity.CargoRailConstants.RESTORE_BUDGET_PER_TICK;
-import static cn.or15.cargoverse.blockentity.CargoRailConstants.RESTORE_MAX_BACKOFF;
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.captureVelocitySafe;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.createFixedConstraint;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.createSlidingConstraint;
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.interfaceAnchorLocal;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.interfaceAxisCompatible;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.isInterface;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.isRail;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.nearestMember;
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.projectGlobal;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.projectInterface;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.subLevel;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.withinHoldingRange;
 
 /** Owns one level's rail groups, attachments, persistence, and motion state. */
-final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMotionContext {
+final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMotionContext,
+    CargoRailAttachmentRestoreContext, CargoRailCaptureContext {
     private final Map<BlockPos, CargoRailBlockEntity> rails = new HashMap<>();
     private final Map<BlockPos, CargoRailBlockEntity> interfaces = new HashMap<>();
     private final CargoRailConnectionIndex<RailConnection> connectionIndex = new CargoRailConnectionIndex<>();
     private final Map<BlockPos, RailConnection> connections = this.connectionIndex.byInterface();
-    private final CargoRailRestoreQueue<CargoRailAttachmentSavedData.Attachment> restoreQueue = new CargoRailRestoreQueue<>();
-    private final Map<SpatialCell, Map<BlockPos, InterfaceCandidate>> interfacesByCell = new HashMap<>();
-    private final Map<BlockPos, SpatialCell> cellByInterface = new HashMap<>();
-    private final Map<BlockPos, Cooldown> cooldowns = new HashMap<>();
+    private final CargoRailInterfaceIndex interfaceIndex = new CargoRailInterfaceIndex();
     private final CargoRailTopologyRuntime topologyRuntime = new CargoRailTopologyRuntime();
     private final CargoRailMotionController motionController = new CargoRailMotionController(this);
     private final CargoRailGroupController groupController = new CargoRailGroupController(this);
-    private boolean restoreQueueInitialized;
-    private long lastRestoreProcessTick = Long.MIN_VALUE;
-    private long lastCaptureTick = Long.MIN_VALUE;
+    private final CargoRailAttachmentRestorer attachmentRestorer = new CargoRailAttachmentRestorer(this);
+    private final CargoRailCaptureService captureService = new CargoRailCaptureService(this, this.interfaceIndex);
 
     void register(ServerLevel level, CargoRailBlockEntity blockEntity) {
         boolean rail = blockEntity.getBlockState().getBlock() instanceof CargoRailBlock;
@@ -67,8 +53,8 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
             this.addTopologyPaths(adjacent);
             this.markTopologyDirty(blockEntity.getBlockPos());
         } else if (!rail) {
-            this.updateInterfaceIndex(level, blockEntity);
-            this.expediteRestore(blockEntity.getBlockPos());
+            this.interfaceIndex.update(level, blockEntity);
+            this.attachmentRestorer.expedite(blockEntity.getBlockPos());
         }
     }
 
@@ -78,7 +64,7 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
         if (this.interfaces.get(pos) == blockEntity) {
             this.persistBeforeInterfaceUnload(level, pos);
             this.interfaces.remove(pos, blockEntity);
-            this.removeInterfaceIndex(pos);
+            this.interfaceIndex.remove(pos);
             this.releaseByInterface(level, pos, level.getGameTime(), false);
         }
     }
@@ -91,19 +77,18 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
     public boolean hasRail(BlockPos pos) { return this.rails.containsKey(pos); }
     public CargoRailBlockEntity railAt(BlockPos pos) { return this.rails.get(pos); }
     public CargoRailBlockEntity interfaceAt(BlockPos pos) { return this.interfaces.get(pos); }
+    public RailConnection connectionAt(BlockPos interfacePos) { return this.connections.get(interfacePos); }
     public List<RailConnection> connectionSnapshot() { return List.copyOf(this.connections.values()); }
     public Map<BlockPos, RailConnection> connectionMapSnapshot() { return Map.copyOf(this.connections); }
     public Map<BlockPos, RailConnection> connectionsForPath(UUID pathId) {
         return Map.copyOf(this.connectionIndex.forPath(pathId));
     }
-    RailConnection connectionForCargo(UUID cargoId) { return this.connectionIndex.forCargo(cargoId); }
+    public RailConnection connectionForCargo(UUID cargoId) { return this.connectionIndex.forCargo(cargoId); }
     Set<BlockPos> connectionPositionsForPath(UUID pathId) {
         return Set.copyOf(this.connectionIndex.forPath(pathId).keySet());
     }
     boolean beginCaptureTick(long gameTime) {
-        if (this.lastCaptureTick == gameTime) return false;
-        this.lastCaptureTick = gameTime;
-        return true;
+        return this.captureService.beginTick(gameTime);
     }
 
     void markTopologyDirty(BlockPos node) {
@@ -138,7 +123,7 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
         return this.groupController.beginGroupTick(group, gameTime);
     }
 
-    RailGroup groupForPath(UUID pathId) {
+    public RailGroup groupForPath(UUID pathId) {
         return this.groupController.groupForPath(pathId);
     }
 
@@ -151,66 +136,7 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
     }
 
     void restorePersistentAttachments(ServerLevel level, long gameTime) {
-        if (!this.restoreQueueInitialized) {
-            for (CargoRailAttachmentSavedData.Attachment attachment
-                : CargoRailAttachmentSavedData.get(level).all()) {
-                if (!this.connections.containsKey(attachment.interfacePos())) {
-                    this.restoreQueue.enqueue(attachment.interfacePos(), attachment, gameTime);
-                }
-            }
-            this.restoreQueueInitialized = true;
-        }
-        if (this.lastRestoreProcessTick == gameTime) return;
-        this.lastRestoreProcessTick = gameTime;
-        int budget = RESTORE_BUDGET_PER_TICK;
-        for (Map.Entry<BlockPos, CargoRailRestoreQueue.Entry<CargoRailAttachmentSavedData.Attachment>> queued
-            : this.restoreQueue.snapshot()) {
-            CargoRailRestoreQueue.Entry<CargoRailAttachmentSavedData.Attachment> pending = queued.getValue();
-            if (pending.nextAttemptTick > gameTime) continue;
-            if (budget-- <= 0) break;
-            RestoreResult result = this.restoreOne(level, pending.value);
-            if (result == RestoreResult.SUCCESS) {
-                this.restoreQueue.remove(queued.getKey(), pending);
-            } else if (result == RestoreResult.DROP) {
-                this.restoreQueue.remove(queued.getKey(), pending);
-                CargoRailAttachmentSavedData.get(level).removeInterface(pending.value.interfacePos());
-            } else {
-                pending.backoff(gameTime, RESTORE_MAX_BACKOFF);
-            }
-        }
-    }
-
-    private RestoreResult restoreOne(ServerLevel level,
-                                     CargoRailAttachmentSavedData.Attachment attachment) {
-        if (this.connections.containsKey(attachment.interfacePos())) return RestoreResult.SUCCESS;
-        RailGroup group = this.groupController.groupForPath(attachment.pathId());
-        CargoRailBlockEntity interfaceEntity = this.interfaces.get(attachment.interfacePos());
-        if (group == null || !isInterface(interfaceEntity)) return RestoreResult.RETRY;
-        if (group.axis != attachment.axis() || !group.mainId.equals(attachment.mainId())) {
-            return RestoreResult.DROP;
-        }
-        if (!(subLevel(interfaceEntity) instanceof ServerSubLevel cargo)
-            || cargo.getUniqueId() == null) return RestoreResult.RETRY;
-        if (!cargo.getUniqueId().equals(attachment.cargoId())) return RestoreResult.DROP;
-        RailConnection occupied = this.connectionIndex.forCargo(cargo.getUniqueId());
-        if (occupied != null) return occupied.interfacePos.equals(attachment.interfacePos())
-            ? RestoreResult.SUCCESS : RestoreResult.RETRY;
-        Projection projection = projectInterface(level, group, interfaceEntity);
-        if (!withinHoldingRange(group, projection)
-            || !interfaceAxisCompatible(level, interfaceEntity, projection)) return RestoreResult.RETRY;
-        boolean powered = this.isGroupPowered(group);
-        PhysicsConstraintHandle handle = powered
-            ? createSlidingConstraint(level, group, cargo, projection)
-            : createFixedConstraint(level, group, cargo, projection);
-        if (handle == null) return RestoreResult.RETRY;
-        RailConnection connection = new RailConnection(
-            cargo, group.mainId, group.pathId, group.controller, attachment.railPos().immutable(),
-            attachment.interfacePos().immutable(), powered
-                ? RailConnectionState.SLIDING_GENERIC : RailConnectionState.LOCKED_FIXED,
-            handle, null);
-        this.indexConnection(connection);
-        this.persist(level, group, connection, projection.t());
-        return RestoreResult.SUCCESS;
+        this.attachmentRestorer.process(level, gameTime);
     }
 
     void validateConnections(ServerLevel level, RailGroup group, long gameTime) {
@@ -376,79 +302,10 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
     }
 
     void captureNearestInterfaces(ServerLevel level, long gameTime) {
-        List<BlockPos> invalidInterfaces = this.interfaces.entrySet().stream()
-            .filter(entry -> !isInterface(entry.getValue()))
-            .map(Map.Entry::getKey)
-            .toList();
-        for (BlockPos invalid : invalidInterfaces) {
-            this.interfaces.remove(invalid);
-            this.removeInterfaceIndex(invalid);
-        }
-        Set<UUID> captured = new HashSet<>();
-        int radius = Math.max(1,
-            (int) Math.ceil(CAPTURE_ENDPOINT_RANGE / INTERFACE_INDEX_CELL_SIZE));
-        for (RailEndpoint endpoint : this.groupController.captureEndpoints()) {
-            // captureEndpoints is rebuilt with the path graph, but paths can
-            // be edited between scheduled searches.  Revalidate the endpoint
-            // here so a stale entry can never turn an interior node into an
-            // ingress point for one tick.
-            if (!this.isOpenCaptureEndpoint(endpoint)) continue;
-            CargoRailPathGeometry.Hit endpointHit = endpoint.group().path.sample(endpoint.t());
-            Vector3d endpointGlobal = projectGlobal(level, endpointHit.point);
-            InterfaceCandidate best = null;
-            Projection bestProjection = null;
-            SpatialCell center = SpatialCell.of(endpointGlobal);
-            for (int x = -radius; x <= radius; x++) for (int y = -radius; y <= radius; y++) {
-                for (int z = -radius; z <= radius; z++) {
-                    for (InterfaceCandidate candidate : this.interfacesByCell.getOrDefault(
-                        center.offset(x, y, z), Map.of()).values()) {
-                        // Spatial cells are only a broad phase.  Without this
-                        // exact endpoint test, every interface in a neighbouring
-                        // four-block cell can reach the path projection test and
-                        // be captured away from the actual entrance.
-                        Vector3d endpointOffset = new Vector3d(candidate.globalPosition())
-                            .sub(endpointGlobal);
-                        if (Math.abs(endpointOffset.x) > CAPTURE_ENDPOINT_RANGE
-                            || Math.abs(endpointOffset.y) > CAPTURE_ENDPOINT_RANGE
-                            || Math.abs(endpointOffset.z) > CAPTURE_ENDPOINT_RANGE) continue;
-                        Cooldown cooldown = this.cooldowns.get(candidate.entity().getBlockPos());
-                        if (cooldown != null && cooldown.untilTick() <= gameTime) {
-                            this.cooldowns.remove(candidate.entity().getBlockPos(), cooldown);
-                            cooldown = null;
-                        }
-                        if (captured.contains(candidate.cargoId())
-                            || candidate.cargoId().equals(endpoint.group().mainId)
-                            || cooldown != null && cooldown.groupId().equals(endpoint.group().id())
-                            || this.connections.containsKey(candidate.entity().getBlockPos())
-                            || this.connectionIndex.containsCargo(candidate.cargoId())) continue;
-                        Projection projection = projectInterface(level, endpoint.group(), candidate.entity());
-                        if (projection == null
-                            || Math.abs(projection.t() - endpoint.t()) > CAPTURE_ENDPOINT_RANGE
-                            || projection.lateralDistance() > CAPTURE_DISTANCE
-                            || !interfaceAxisCompatible(level, candidate.entity(), projection)
-                            || !captureVelocitySafe(level, endpoint.group(), candidate.cargo(),
-                                candidate.entity(), projection)) continue;
-                        if (bestProjection == null
-                            || projection.lateralDistance() < bestProjection.lateralDistance()) {
-                            best = candidate;
-                            bestProjection = projection;
-                        }
-                    }
-                }
-            }
-            if (best == null) continue;
-            CargoRailAlignment alignment = CargoRailAlignment.create(endpoint.group(), best.cargo(),
-                best.entity(), bestProjection);
-            if (alignment == null) continue;
-            RailConnection connection = new RailConnection(best.cargo(), endpoint.group().mainId,
-                endpoint.group().pathId, endpoint.group().controller, endpoint.node(),
-                best.entity().getBlockPos().immutable(), RailConnectionState.ALIGNING, null, alignment);
-            this.indexConnection(connection);
-            captured.add(best.cargoId());
-        }
+        this.captureService.capture(level, gameTime);
     }
 
-    private boolean isOpenCaptureEndpoint(RailEndpoint endpoint) {
+    public boolean isOpenCaptureEndpoint(RailEndpoint endpoint) {
         RailGroup liveGroup = this.groupController.groupForPath(endpoint.group().pathId);
         if (liveGroup != endpoint.group() || endpoint.group().members.isEmpty()) return false;
         BlockPos start = endpoint.group().members.getFirst();
@@ -464,33 +321,24 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
     }
 
     void updateInterfaceIndex(ServerLevel level, CargoRailBlockEntity interfaceEntity) {
-        BlockPos pos = interfaceEntity.getBlockPos().immutable();
-        if (!(subLevel(interfaceEntity) instanceof ServerSubLevel cargo)
-            || cargo.getUniqueId() == null || !isInterface(interfaceEntity)) {
-            this.removeInterfaceIndex(pos);
-            return;
-        }
-        Vector3d global = projectGlobal(level, interfaceAnchorLocal(interfaceEntity));
-        SpatialCell nextCell = SpatialCell.of(global);
-        SpatialCell previousCell = this.cellByInterface.put(pos, nextCell);
-        if (previousCell != null && !previousCell.equals(nextCell)) {
-            Map<BlockPos, InterfaceCandidate> previous = this.interfacesByCell.get(previousCell);
-            if (previous != null) {
-                previous.remove(pos);
-                if (previous.isEmpty()) this.interfacesByCell.remove(previousCell);
-            }
-        }
-        this.interfacesByCell.computeIfAbsent(nextCell, ignored -> new HashMap<>())
-            .put(pos, new InterfaceCandidate(interfaceEntity, cargo, cargo.getUniqueId(), global));
+        this.interfaceIndex.update(level, interfaceEntity);
     }
 
     void removeInterfaceIndex(BlockPos interfacePos) {
-        SpatialCell cell = this.cellByInterface.remove(interfacePos);
-        if (cell == null) return;
-        Map<BlockPos, InterfaceCandidate> indexed = this.interfacesByCell.get(cell);
-        if (indexed == null) return;
-        indexed.remove(interfacePos);
-        if (indexed.isEmpty()) this.interfacesByCell.remove(cell);
+        this.interfaceIndex.remove(interfacePos);
+    }
+
+    public Map<BlockPos, CargoRailBlockEntity> interfaceSnapshot() {
+        return Map.copyOf(this.interfaces);
+    }
+
+    public void removeInvalidInterface(BlockPos pos) {
+        this.interfaces.remove(pos);
+        this.interfaceIndex.remove(pos);
+    }
+
+    public List<RailEndpoint> captureEndpoints() {
+        return this.groupController.captureEndpoints();
     }
 
     boolean hasConnectionForCargo(ServerSubLevel cargo) {
@@ -513,6 +361,14 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
         this.connectionIndex.put(connection.interfacePos, connection.pathId, cargoId, connection);
     }
 
+    public void indexRestoredConnection(RailConnection connection) {
+        this.indexConnection(connection);
+    }
+
+    public void indexCapturedConnection(RailConnection connection) {
+        this.indexConnection(connection);
+    }
+
     private void unindexConnection(RailConnection connection) {
         UUID cargoId = connection.cargo.getUniqueId();
         this.connectionIndex.remove(connection.interfacePos, connection.pathId, cargoId, connection);
@@ -524,11 +380,11 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
     }
 
     void expediteRestore(BlockPos interfacePos) {
-        this.restoreQueue.expedite(interfacePos);
+        this.attachmentRestorer.expedite(interfacePos);
     }
 
     void expediteAllRestores() {
-        this.restoreQueue.expediteAll();
+        this.attachmentRestorer.expediteAll();
     }
 
     boolean switchToFixed(ServerLevel level, RailConnection connection, RailGroup group,
@@ -573,7 +429,7 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
         return rollback != null;
     }
 
-    boolean isGroupPowered(RailGroup group) {
+    public boolean isGroupPowered(RailGroup group) {
         return this.groupController.isPowered(group);
     }
 
@@ -606,21 +462,21 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
         if (connection != null) this.motionController.restoreRailCenterOfMass(connection);
         if (removePersistent && level != null) {
             CargoRailAttachmentSavedData.get(level).removeInterface(interfacePos);
-            this.restoreQueue.remove(interfacePos);
+            this.attachmentRestorer.remove(interfacePos);
         } else if (!removePersistent && level != null) {
             CargoRailAttachmentSavedData.Attachment attachment =
                 CargoRailAttachmentSavedData.get(level).find(interfacePos);
             if (attachment != null) {
-                this.restoreQueue.enqueue(interfacePos, attachment, gameTime + 1L);
+                this.attachmentRestorer.enqueue(interfacePos, attachment, gameTime + 1L);
             }
         }
         if (connection == null) return;
         if (groupId != null) {
-            this.cooldowns.put(interfacePos.immutable(), new Cooldown(groupId, gameTime + RECAPTURE_COOLDOWN));
+            this.captureService.addCooldown(interfacePos, groupId, gameTime);
         }
     }
 
-    void persist(ServerLevel level, RailGroup group, RailConnection connection, Double projectionT) {
+    public void persist(ServerLevel level, RailGroup group, RailConnection connection, Double projectionT) {
         if (projectionT == null || !Double.isFinite(projectionT)
             || connection.cargo.getUniqueId() == null) return;
         connection.railMemberPos = nearestMember(level, group, connection.interfacePos);
@@ -628,7 +484,7 @@ final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMot
             connection.cargo.getUniqueId(), group.mainId, group.pathId, connection.interfacePos,
             connection.railMemberPos, group.axis
         ));
-        this.restoreQueue.remove(connection.interfacePos);
+        this.attachmentRestorer.remove(connection.interfacePos);
     }
 
     void applySlidingDamping(ServerLevel level) {

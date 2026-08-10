@@ -2,21 +2,47 @@ package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.physics.CargoPhysicsAdapter;
 import cn.or15.cargoverse.physics.CargoPhysicsSnapshotCache;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
+/** Budgeted, incrementally maintained spatial index for physical cargo. */
 public final class CargoSpatialIndex {
-    private static final long REFRESH_INTERVAL_TICKS = 20L;
+    static final int INITIAL_BUILD_BUDGET_PER_TICK = 128;
+    static final int MOVEMENT_POLL_BUDGET_PER_TICK = 128;
+    static final long MOVEMENT_REFRESH_INTERVAL_TICKS = 20L;
     private static final Map<ServerLevel, LevelIndex> LEVEL_INDEXES = new WeakHashMap<>();
 
     private CargoSpatialIndex() {
+    }
+
+    static void tick(MinecraftServer server, CargoBoxSavedData metadata) {
+        if (server == null || metadata == null) return;
+        for (ServerLevel level : server.getAllLevels()) {
+            LevelIndex index = LEVEL_INDEXES.get(level);
+            if (index != null) index.process(level, metadata);
+        }
+    }
+
+    static void upsert(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+        if (level == null || cargoBoxId <= 0L || entry == null) return;
+        LevelIndex index = LEVEL_INDEXES.computeIfAbsent(level, ignored -> new LevelIndex());
+        index.resolveAndPut(level, cargoBoxId, entry);
+    }
+
+    static void remove(long cargoBoxId) {
+        if (cargoBoxId <= 0L) return;
+        for (LevelIndex index : List.copyOf(LEVEL_INDEXES.values())) index.remove(cargoBoxId);
     }
 
     public static List<IndexedCargo> query(ServerLevel level,
@@ -27,28 +53,10 @@ public final class CargoSpatialIndex {
                                             double maxX,
                                             double maxY,
                                             double maxZ) {
-        if (level == null || metadata == null) {
-            return List.of();
-        }
+        if (level == null || metadata == null) return List.of();
         LevelIndex index = LEVEL_INDEXES.computeIfAbsent(level, ignored -> new LevelIndex());
-        index.refresh(level, metadata);
-        int minChunkX = Mth.floor(minX) >> 4;
-        int maxChunkX = Mth.floor(maxX) >> 4;
-        int minChunkZ = Mth.floor(minZ) >> 4;
-        int maxChunkZ = Mth.floor(maxZ) >> 4;
-        List<IndexedCargo> result = new ArrayList<>();
-        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                for (IndexedCargo cargo : index.byChunk.getOrDefault(ChunkPos.asLong(chunkX, chunkZ), List.of())) {
-                    if (cargo.x >= minX && cargo.x <= maxX
-                        && cargo.y >= minY && cargo.y <= maxY
-                        && cargo.z >= minZ && cargo.z <= maxZ) {
-                        result.add(cargo);
-                    }
-                }
-            }
-        }
-        return result;
+        index.process(level, metadata);
+        return index.query(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     public record IndexedCargo(long cargoBoxId,
@@ -59,27 +67,128 @@ public final class CargoSpatialIndex {
                                double z) {
     }
 
-    private static final class LevelIndex {
-        private long lastRefreshGameTime = Long.MIN_VALUE;
-        private final Map<Long, List<IndexedCargo>> byChunk = new HashMap<>();
+    static final class LevelIndex {
+        private final Map<Long, IndexedCargo> cargoById = new HashMap<>();
+        private final Map<Long, Long> chunkByCargoId = new HashMap<>();
+        private final Map<Long, Set<Long>> cargoIdsByChunk = new HashMap<>();
+        private final ArrayDeque<Long> movementQueue = new ArrayDeque<>();
+        private final Map<Long, Long> nextMovementRefresh = new HashMap<>();
+        private long initialBuildCursor;
+        private boolean initialBuildComplete;
+        private long lastProcessGameTime = Long.MIN_VALUE;
 
-        private void refresh(ServerLevel level, CargoBoxSavedData metadata) {
+        private void process(ServerLevel level, CargoBoxSavedData metadata) {
             long gameTime = level.getGameTime();
-            if (lastRefreshGameTime != Long.MIN_VALUE && gameTime - lastRefreshGameTime < REFRESH_INTERVAL_TICKS) {
-                return;
+            if (this.lastProcessGameTime == gameTime) return;
+            this.lastProcessGameTime = gameTime;
+            this.refreshMovingCargo(level, metadata, gameTime);
+            this.continueInitialBuild(level, metadata, gameTime);
+        }
+
+        private void refreshMovingCargo(ServerLevel level, CargoBoxSavedData metadata, long gameTime) {
+            for (long cargoBoxId : this.pollDueMovement(gameTime, MOVEMENT_POLL_BUDGET_PER_TICK)) {
+                CargoBoxSavedData.CargoBoxEntry entry = metadata.get(cargoBoxId);
+                if (entry == null) {
+                    this.remove(cargoBoxId);
+                } else {
+                    this.resolveAndPut(level, cargoBoxId, entry);
+                }
             }
-            lastRefreshGameTime = gameTime;
-            byChunk.clear();
-            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> row : metadata.entriesSnapshot()) {
-                CargoBoxSavedData.CargoBoxEntry entry = row.getValue();
-                CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache.get(level, row.getKey(), entry).orElse(null);
-                double x = state == null ? entry.center().getX() + 0.5D : state.posX();
-                double y = state == null ? entry.center().getY() + 0.5D : state.posY();
-                double z = state == null ? entry.center().getZ() + 0.5D : state.posZ();
-                IndexedCargo indexed = new IndexedCargo(row.getKey(), entry, state, x, y, z);
-                long chunkKey = ChunkPos.asLong(Mth.floor(x) >> 4, Mth.floor(z) >> 4);
-                byChunk.computeIfAbsent(chunkKey, ignored -> new ArrayList<>()).add(indexed);
+        }
+
+        private void continueInitialBuild(ServerLevel level, CargoBoxSavedData metadata, long gameTime) {
+            if (this.initialBuildComplete) return;
+            List<Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry>> batch = metadata.entriesAfter(
+                this.initialBuildCursor, INITIAL_BUILD_BUDGET_PER_TICK);
+            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> row : batch) {
+                this.initialBuildCursor = row.getKey();
+                if (!this.cargoById.containsKey(row.getKey())) {
+                    this.resolveAndPut(level, row.getKey(), row.getValue());
+                }
             }
+            if (batch.size() < INITIAL_BUILD_BUDGET_PER_TICK) this.initialBuildComplete = true;
+        }
+
+        private void resolveAndPut(ServerLevel level, long cargoBoxId,
+                                   CargoBoxSavedData.CargoBoxEntry entry) {
+            CargoPhysicsSnapshotCache.invalidate(level, cargoBoxId);
+            CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache
+                .get(level, cargoBoxId, entry).orElse(null);
+            double x = state == null ? entry.center().getX() + 0.5D : state.posX();
+            double y = state == null ? entry.center().getY() + 0.5D : state.posY();
+            double z = state == null ? entry.center().getZ() + 0.5D : state.posZ();
+            this.putResolved(new IndexedCargo(cargoBoxId, entry, state, x, y, z),
+                level.getGameTime() + MOVEMENT_REFRESH_INTERVAL_TICKS);
+        }
+
+        void putResolved(IndexedCargo cargo, long nextRefreshTick) {
+            long cargoBoxId = cargo.cargoBoxId();
+            long nextChunk = chunkKey(cargo.x(), cargo.z());
+            Long previousChunk = this.chunkByCargoId.put(cargoBoxId, nextChunk);
+            if (previousChunk != null && previousChunk != nextChunk) {
+                this.removeFromChunk(previousChunk, cargoBoxId);
+            }
+            this.cargoIdsByChunk.computeIfAbsent(nextChunk, ignored -> new HashSet<>()).add(cargoBoxId);
+            if (this.cargoById.put(cargoBoxId, cargo) == null) this.movementQueue.addLast(cargoBoxId);
+            this.nextMovementRefresh.put(cargoBoxId, nextRefreshTick);
+        }
+
+        void remove(long cargoBoxId) {
+            this.cargoById.remove(cargoBoxId);
+            Long chunk = this.chunkByCargoId.remove(cargoBoxId);
+            if (chunk != null) this.removeFromChunk(chunk, cargoBoxId);
+            this.nextMovementRefresh.remove(cargoBoxId);
+            this.movementQueue.removeIf(id -> id == cargoBoxId);
+        }
+
+        List<Long> pollDueMovement(long gameTime, int budget) {
+            int attempts = Math.min(Math.max(0, budget), this.movementQueue.size());
+            List<Long> due = new ArrayList<>(attempts);
+            for (int i = 0; i < attempts; i++) {
+                long cargoBoxId = this.movementQueue.removeFirst();
+                this.movementQueue.addLast(cargoBoxId);
+                if (gameTime >= this.nextMovementRefresh.getOrDefault(cargoBoxId, Long.MIN_VALUE)) {
+                    this.nextMovementRefresh.put(cargoBoxId,
+                        gameTime + MOVEMENT_REFRESH_INTERVAL_TICKS);
+                    due.add(cargoBoxId);
+                }
+            }
+            return due;
+        }
+
+        List<IndexedCargo> query(double minX, double minY, double minZ,
+                                 double maxX, double maxY, double maxZ) {
+            int minChunkX = Mth.floor(minX) >> 4;
+            int maxChunkX = Mth.floor(maxX) >> 4;
+            int minChunkZ = Mth.floor(minZ) >> 4;
+            int maxChunkZ = Mth.floor(maxZ) >> 4;
+            List<IndexedCargo> result = new ArrayList<>();
+            for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+                for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                    for (long cargoBoxId : this.cargoIdsByChunk.getOrDefault(
+                        ChunkPos.asLong(chunkX, chunkZ), Set.of())) {
+                        IndexedCargo cargo = this.cargoById.get(cargoBoxId);
+                        if (cargo != null
+                            && cargo.x() >= minX && cargo.x() <= maxX
+                            && cargo.y() >= minY && cargo.y() <= maxY
+                            && cargo.z() >= minZ && cargo.z() <= maxZ) {
+                            result.add(cargo);
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+
+        private void removeFromChunk(long chunk, long cargoBoxId) {
+            Set<Long> ids = this.cargoIdsByChunk.get(chunk);
+            if (ids == null) return;
+            ids.remove(cargoBoxId);
+            if (ids.isEmpty()) this.cargoIdsByChunk.remove(chunk);
+        }
+
+        private static long chunkKey(double x, double z) {
+            return ChunkPos.asLong(Mth.floor(x) >> 4, Mth.floor(z) >> 4);
         }
     }
 }

@@ -36,8 +36,6 @@ import java.util.List;
 import java.util.Map;
 
 public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider {
-    private static final String CARRY_ON_LOCK = "cargoverse:terminal";
-
     private String tradePointId = "";
     private String cachedTradePointDefinitionId = "";
     private int spawnOffsetX = 0;
@@ -313,27 +311,23 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putString("Lock", CARRY_ON_LOCK);
-        tag.putString("TradePointId", this.tradePointId);
         syncTradePointDefinitionCache();
-        tag.putString("CachedTradePointDefinitionId", this.cachedTradePointDefinitionId);
-        tag.putInt("SpawnOffsetX", this.spawnOffsetX);
-        tag.putInt("SpawnOffsetY", this.spawnOffsetY);
-        tag.putInt("SpawnOffsetZ", this.spawnOffsetZ);
-        tag.putLong("LastSpawnedShipId", this.lastSpawnedShipId);
-        tag.putString("LastResult", this.lastResult);
+        CargoSpawnerPersistence.save(tag, new CargoSpawnerPersistence.State(this.tradePointId,
+            this.cachedTradePointDefinitionId, this.spawnOffsetX, this.spawnOffsetY, this.spawnOffsetZ,
+            this.lastSpawnedShipId, this.lastResult));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
-        this.cachedTradePointDefinitionId = normalize(tag.getString("CachedTradePointDefinitionId"), 256);
-        this.spawnOffsetX = tag.contains("SpawnOffsetX") ? clampOffset(tag.getInt("SpawnOffsetX")) : 0;
-        this.spawnOffsetY = tag.contains("SpawnOffsetY") ? clampOffset(tag.getInt("SpawnOffsetY")) : 1;
-        this.spawnOffsetZ = tag.contains("SpawnOffsetZ") ? clampOffset(tag.getInt("SpawnOffsetZ")) : 0;
-        this.lastSpawnedShipId = tag.getLong("LastSpawnedShipId");
-        this.lastResult = tag.getString("LastResult");
+        CargoSpawnerPersistence.State state = CargoSpawnerPersistence.load(tag);
+        this.tradePointId = state.tradePointId();
+        this.cachedTradePointDefinitionId = state.cachedTradePointDefinitionId();
+        this.spawnOffsetX = state.spawnOffsetX();
+        this.spawnOffsetY = state.spawnOffsetY();
+        this.spawnOffsetZ = state.spawnOffsetZ();
+        this.lastSpawnedShipId = state.lastSpawnedShipId();
+        this.lastResult = state.lastResult();
         this.visibleCargoDefinitionIds.clear();
         this.visibleCargoTypes.clear();
     }

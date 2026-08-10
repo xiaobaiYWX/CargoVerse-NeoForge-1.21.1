@@ -91,6 +91,24 @@ final class CargoDockingPortIndex {
         if (index != null) index.clearPeer(portPos);
     }
 
+    static void recordOwningGroup(ServerLevel level, BlockPos passivePortPos,
+                                  CargoDockingGroupKey groupKey) {
+        if (level == null || passivePortPos == null || groupKey == null) return;
+        LEVELS.computeIfAbsent(level, ignored -> new LevelIndex())
+            .recordOwningGroup(passivePortPos, groupKey);
+    }
+
+    static CargoDockingGroupKey owningGroup(ServerLevel level, BlockPos passivePortPos) {
+        LevelIndex index = LEVELS.get(level);
+        return index == null ? null : index.owningGroup(passivePortPos);
+    }
+
+    static void clearOwningGroup(ServerLevel level, BlockPos passivePortPos,
+                                 CargoDockingGroupKey expectedGroup) {
+        LevelIndex index = LEVELS.get(level);
+        if (index != null) index.clearOwningGroup(passivePortPos, expectedGroup);
+    }
+
     static void clearReferencesTo(ServerLevel level, CargoDockingPortBlockEntity source) {
         LevelIndex index = LEVELS.get(level);
         if (index == null || source == null) return;
@@ -120,7 +138,7 @@ final class CargoDockingPortIndex {
         return Sable.HELPER.projectOutOfSubLevel(level, port.getDockingSurfacePosition());
     }
 
-    private static final class LevelIndex {
+    static final class LevelIndex {
         private final Set<BlockPos> positions = new HashSet<>();
         private final Map<Long, Set<BlockPos>> byGlobalChunk = new HashMap<>();
         private final Map<BlockPos, Long> globalChunkByPosition = new HashMap<>();
@@ -129,6 +147,7 @@ final class CargoDockingPortIndex {
         private final Map<BlockPos, BlockPos> peerByPort = new HashMap<>();
         private final Map<BlockPos, Set<BlockPos>> referencesByTarget = new HashMap<>();
         private final Map<StructurePair, Set<BlockPos>> docksByStructures = new HashMap<>();
+        private final Map<BlockPos, CargoDockingGroupKey> owningGroupByPassivePort = new HashMap<>();
 
         private void update(ServerLevel level, CargoDockingPortBlockEntity port) {
             BlockPos pos = port.getBlockPos().immutable();
@@ -178,7 +197,21 @@ final class CargoDockingPortIndex {
             this.docksByStructures.entrySet().removeIf(entry -> entry.getValue().isEmpty());
         }
 
-        private void remove(BlockPos pos) {
+        void recordOwningGroup(BlockPos passivePortPos, CargoDockingGroupKey groupKey) {
+            this.owningGroupByPassivePort.put(passivePortPos.immutable(), groupKey);
+        }
+
+        CargoDockingGroupKey owningGroup(BlockPos passivePortPos) {
+            return passivePortPos == null ? null : this.owningGroupByPassivePort.get(passivePortPos);
+        }
+
+        void clearOwningGroup(BlockPos passivePortPos, CargoDockingGroupKey expectedGroup) {
+            if (passivePortPos == null) return;
+            if (expectedGroup == null) this.owningGroupByPassivePort.remove(passivePortPos);
+            else this.owningGroupByPassivePort.remove(passivePortPos, expectedGroup);
+        }
+
+        void remove(BlockPos pos) {
             this.positions.remove(pos);
             Long chunk = this.globalChunkByPosition.remove(pos);
             if (chunk != null) removeFrom(this.byGlobalChunk, chunk, pos);
@@ -187,6 +220,7 @@ final class CargoDockingPortIndex {
             clearPeer(pos);
             Set<BlockPos> sources = this.referencesByTarget.remove(pos);
             if (sources != null) sources.forEach(this.peerByPort::remove);
+            this.owningGroupByPassivePort.remove(pos);
         }
 
         private static <K> void removeFrom(Map<K, Set<BlockPos>> index, K key, BlockPos pos) {

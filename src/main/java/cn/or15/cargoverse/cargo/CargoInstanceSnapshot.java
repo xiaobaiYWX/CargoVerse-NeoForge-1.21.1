@@ -101,10 +101,6 @@ public record CargoInstanceSnapshot(
             && baseBuyPrice <= 0 && baseSellPrice <= 0;
     }
 
-    public boolean requiresMigration() {
-        return dataVersion < CURRENT_VERSION || isEmpty();
-    }
-
     public CargoAffixDefinition affixDefinition(String affixId) {
         String wanted = safe(affixId);
         if (wanted.isBlank() || affixDefinitionsJson.isBlank()) return null;

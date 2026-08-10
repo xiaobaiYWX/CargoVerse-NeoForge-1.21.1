@@ -1,59 +1,43 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
-import cn.or15.cargoverse.block.CargoDockingConnectorTransform;
+import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
-import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintConfiguration;
-import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintHandle;
-import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3d;
-import org.joml.Quaterniond;
 
 import java.util.List;
-import java.util.UUID;
 
-import static cn.or15.cargoverse.blockentity.CargoDockingGeometry.*;
-
+/** Lifecycle facade for the docking state, pairing, constraints, inventory, and persistence modules. */
 public class CargoDockingPortBlockEntity extends SmartBlockEntity {
-    private static final double LOCK_DISTANCE = 0.20D;
-    private static final double MAGNET_PAIR_DISTANCE = 5.0D;
-    private static final double FACING_DOT_TOLERANCE = -0.96D;
-    private static final long PORT_SEARCH_INTERVAL_TICKS = 5L;
-    private static final int SEARCH_DURATION_TICKS = 100;
-
-    private BlockPos otherPortPos;
-    private FixedConstraintHandle constraintHandle;
-    private BlockPos magnetTargetPos;
-    private boolean magnetPoweredLastTick;
-    private CargoDockingConstraintSmoother constraintSmoother;
-    private int searchTicksRemaining;
-    private boolean redstonePowered;
-    private ItemStack dockingGroupItemFirst = ItemStack.EMPTY;
-    private ItemStack dockingGroupItemSecond = ItemStack.EMPTY;
+    private final CargoDockingConstraintController constraintController;
+    private final CargoDockingPairingService pairingService;
+    private final CargoDockingStateMachine stateMachine;
+    private final CargoDockingGroupInventory groupInventory;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
+        this.constraintController = new CargoDockingConstraintController(this);
+        this.pairingService = new CargoDockingPairingService(this, this.constraintController);
+        this.stateMachine = new CargoDockingStateMachine(this, this.pairingService);
+        this.groupInventory = new CargoDockingGroupInventory(this);
     }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, CargoDockingPortBlockEntity port) {
+    public static void serverTick(Level level, BlockPos pos, BlockState state,
+                                  CargoDockingPortBlockEntity port) {
         port.tick();
     }
 
@@ -64,526 +48,185 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!(this.level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        registerPort(serverLevel, this.worldPosition);
-
-        if (this.isActiveConnector()) {
-            CargoDockingConnectorBlock.ConnectorState connectorState = this.getConnectorState();
-            CargoDockingConnectorGroupManager.synchronizeLoadedState(this, connectorState);
-            connectorState = this.getConnectorState();
-            if (connectorState == CargoDockingConnectorBlock.ConnectorState.OFF) {
-                if (this.hasOtherPort() || this.magnetTargetPos != null) {
-                    this.resetPairingState();
-                }
-                return;
-            }
-            if (connectorState == CargoDockingConnectorBlock.ConnectorState.SEARCHING && this.hasOtherPort()) {
-                this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
-            }
-            if (connectorState == CargoDockingConnectorBlock.ConnectorState.CONNECTED
-                && !CargoDockingConnectorGroupManager.isPhysicalMain(this)) {
-                return;
-            }
-        }
-
-        boolean magnetPowered = this.isMagnetPowered();
-        if (magnetPowered != this.magnetPoweredLastTick) {
-            this.resetPairingState();
-            this.magnetPoweredLastTick = magnetPowered;
-        }
-
-        if (!this.isActiveConnector() && !this.hasOtherPort()) {
-            return;
-        }
-
-        if (!this.isMagnetPowered() && !this.hasPoweredDockPeer()) {
-            if (this.otherPortPos != null || this.constraintHandle != null) {
-                this.unDock();
-            } else {
-                this.magnetTargetPos = null;
-            }
-            return;
-        }
-
-        if (this.hasOtherPort()) {
-            if (!this.isDockStillValid()) {
-                CargoDockingConnectorGroupManager.physicalDockLost(this);
-            } else {
-                this.smoothDockConstraint(serverLevel);
-            }
-            this.finishSearchTick();
-            return;
-        }
-
-        if (this.isMagnetPowered()) {
-            if (this.guideCurrentTarget(serverLevel)) {
-                this.finishSearchTick();
-                return;
-            }
-            if (Math.floorMod(serverLevel.getGameTime() + this.worldPosition.asLong(), PORT_SEARCH_INTERVAL_TICKS) == 0L) {
-                this.searchRegisteredPorts(serverLevel);
-                this.guideCurrentTarget(serverLevel);
-            }
-        }
-        this.finishSearchTick();
-    }
-
-    void beginSearchLocal() {
-        if (!this.isActiveConnector() || this.level == null) {
-            return;
-        }
-        this.searchTicksRemaining = SEARCH_DURATION_TICKS;
-        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.SEARCHING);
-        this.setChanged();
-    }
-
-    public void handleRedstoneSignal(boolean powered) {
-        if (!this.isActiveConnector() || powered == this.redstonePowered) {
-            return;
-        }
-        this.redstonePowered = powered;
-        CargoDockingConnectorGroupManager.reportRedstone(this, powered);
-        this.setChanged();
-    }
-
-    void disableConnectorLocal() {
-        this.searchTicksRemaining = 0;
-        this.resetPairingState();
-        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.OFF);
-        this.setChanged();
-    }
-
-    void resetSearchTimerLocal() {
-        this.searchTicksRemaining = SEARCH_DURATION_TICKS;
-        this.setChanged();
-    }
-
-    void markConnectedLocal() {
-        this.searchTicksRemaining = 0;
-        this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
-        this.setChanged();
-    }
-
-    void clearPhysicalDockLocal() {
-        this.resetPairingState();
+        if (this.level instanceof ServerLevel serverLevel) this.stateMachine.tick(serverLevel);
     }
 
     @Override
     public void remove() {
         CargoDockingGroupKey removedGroup = CargoDockingConnectorGroupManager.removed(this);
         this.unDock();
-        unregisterPort(this.level, this.worldPosition);
+        if (this.level != null) CargoDockingPortIndex.unregister(this.level, this.worldPosition);
         if (this.level instanceof ServerLevel serverLevel) {
             CargoDockingConnectorGroupManager.removeIfEmpty(serverLevel, removedGroup);
         }
         super.remove();
     }
 
+    public void handleRedstoneSignal(boolean powered) {
+        this.stateMachine.handleRedstoneSignal(powered);
+    }
+
     public boolean hasOtherPort() {
-        return this.otherPortPos != null && this.constraintHandle != null && this.constraintHandle.isValid();
+        return this.pairingService.hasOtherPort();
     }
 
     public CargoDockingPortBlockEntity getOtherPort() {
-        if (this.level == null || this.otherPortPos == null) {
-            return null;
-        }
-        BlockEntity blockEntity = this.level.getBlockEntity(this.otherPortPos);
-        return blockEntity instanceof CargoDockingPortBlockEntity port ? port : null;
+        return this.pairingService.otherPort();
     }
 
-    BlockPos getOtherPortPos() {
-        return this.otherPortPos;
+    public boolean canPairWith(CargoDockingPortBlockEntity other) {
+        return this.pairingService.canPairWith(other);
+    }
+
+    public void setDock(CargoDockingPortBlockEntity other) {
+        this.pairingService.setDock(other);
+    }
+
+    public boolean canLockWith(CargoDockingPortBlockEntity other) {
+        return this.pairingService.canLockWith(other);
+    }
+
+    public boolean canGuideWith(CargoDockingPortBlockEntity other, double maxDistance) {
+        return this.pairingService.canGuideWith(other, maxDistance);
+    }
+
+    public void unDock() {
+        this.pairingService.reset();
+    }
+
+    boolean clearLocalPairingState() {
+        return this.pairingService.clearLocal();
+    }
+
+    void beginSearchLocal() {
+        this.stateMachine.beginSearchLocal();
+    }
+
+    void disableConnectorLocal() {
+        this.stateMachine.disableConnectorLocal();
+    }
+
+    void resetSearchTimerLocal() {
+        this.stateMachine.resetSearchTimerLocal();
+    }
+
+    void markConnectedLocal() {
+        this.stateMachine.markConnectedLocal();
+    }
+
+    void clearPhysicalDockLocal() {
+        this.pairingService.reset();
+    }
+
+    void clearSearchTimer() {
+        this.stateMachine.clearSearchTimer();
+    }
+
+    boolean isMagnetPowered() {
+        return this.stateMachine.isMagnetPowered();
+    }
+
+    CargoDockingConstraintController constraintController() {
+        return this.constraintController;
+    }
+
+    CargoDockingPairingService pairingService() {
+        return this.pairingService;
     }
 
     public Direction getFacing() {
         BlockState state = this.getBlockState();
-        if (state.hasProperty(CargoDockingConnectorBlock.FACING)) {
-            return state.getValue(CargoDockingConnectorBlock.FACING);
-        }
-        return state.getValue(CargoDockingPortBlock.FACING);
+        return state.hasProperty(CargoDockingConnectorBlock.FACING)
+            ? state.getValue(CargoDockingConnectorBlock.FACING)
+            : state.getValue(CargoDockingPortBlock.FACING);
     }
 
     public Vec3 getDockingSurfacePosition() {
-        Direction facing = this.getFacing();
-        return Vec3.atCenterOf(this.worldPosition).add(Vec3.atLowerCornerOf(facing.getNormal()).scale(0.5D));
-    }
-
-    public boolean canPairWith(CargoDockingPortBlockEntity other) {
-        if (other == this || this.level == null || other.level != this.level) {
-            return false;
-        }
-        if (!this.isActiveConnector() || !other.isPassivePort()) {
-            return false;
-        }
-        if (!CargoDockingConnectorGroupManager.canPair(this, other)) {
-            return false;
-        }
-        if (!this.isMagnetPowered()) {
-            return false;
-        }
-        if (this.hasOtherPort() || other.hasOtherPort()) {
-            return false;
-        }
-        SubLevel selfSubLevel = this.getLatestSubLevel();
-        SubLevel otherSubLevel = other.getLatestSubLevel();
-        if (selfSubLevel == null || otherSubLevel == null || sameSubLevel(selfSubLevel, otherSubLevel)) {
-            return false;
-        }
-        return this.getFacing().getOpposite() == other.getFacing();
-    }
-
-    public void setDock(CargoDockingPortBlockEntity other) {
-        if (!(this.level instanceof ServerLevel serverLevel) || other == null || other.level != this.level) {
-            return;
-        }
-        if (this.hasOtherPort()) {
-            return;
-        }
-
-        FixedConstraintHandle handle = this.createDockConstraint(other);
-        if (handle == null) {
-            return;
-        }
-
-        this.constraintHandle = handle;
-        this.otherPortPos = other.worldPosition;
-        this.constraintSmoother = CargoDockingConstraintSmoother.create(serverLevel, this, other);
-
-        other.constraintHandle = handle;
-        other.otherPortPos = this.worldPosition;
-        other.constraintSmoother = null;
-        CargoDockingPortIndex.recordPair(serverLevel, this, other);
-
-        if (this.getLatestSubLevel() instanceof ServerSubLevel first
-            && other.getLatestSubLevel() instanceof ServerSubLevel second) {
-            CargoFixedConstraintIndex.register(serverLevel, handle, first, second);
-        }
-
-        this.searchTicksRemaining = 0;
-        CargoDockingConnectorGroupManager.onPhysicalDock(this, other);
-
-        this.notifyUpdate();
-        other.notifyUpdate();
-    }
-
-    public boolean canLockWith(CargoDockingPortBlockEntity other) {
-        if (!this.canPairWith(other) || !(this.level instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-        return directionsOpposed(serverLevel, this, other) && tipsWithin(serverLevel, this, other, LOCK_DISTANCE);
-    }
-
-    public void unDock() {
-        this.resetPairingState();
-    }
-
-    private void resetPairingState() {
-        boolean changed = this.clearLocalPairingState();
-        if (this.level instanceof ServerLevel serverLevel) {
-            CargoDockingPortIndex.clearReferencesTo(serverLevel, this);
-        }
-        if (changed) {
-            this.notifyUpdate();
-        }
-    }
-
-    boolean referencesPort(BlockPos pos) {
-        return pos != null && this.otherPortPos != null && this.otherPortPos.equals(pos);
-    }
-
-    boolean clearLocalPairingState() {
-        boolean changed = this.constraintHandle != null
-            || this.otherPortPos != null
-            || this.magnetTargetPos != null;
-        FixedConstraintHandle handle = this.constraintHandle;
-        if (handle != null && this.level instanceof ServerLevel serverLevel) {
-            CargoFixedConstraintIndex.unregister(serverLevel, handle);
-        }
-        if (this.level instanceof ServerLevel serverLevel) {
-            CargoDockingPortIndex.clearPair(serverLevel, this.worldPosition);
-        }
-        if (handle != null && handle.isValid()) {
-            handle.remove();
-        }
-        this.constraintHandle = null;
-        this.otherPortPos = null;
-        this.magnetTargetPos = null;
-        this.constraintSmoother = null;
-        return changed;
-    }
-
-    private void searchRegisteredPorts(ServerLevel serverLevel) {
-        CargoDockingPortBlockEntity nearest = null;
-        double nearestDistance = Double.MAX_VALUE;
-        for (CargoDockingPortBlockEntity other : CargoDockingPortIndex.nearby(serverLevel, this, MAGNET_PAIR_DISTANCE)) {
-            if (!this.canPairWith(other)) {
-                continue;
-            }
-            if (CargoDockingPortIndex.hasDockBetween(serverLevel, this, other)) {
-                continue;
-            }
-            if (directionsOpposed(serverLevel, this, other) && tipsWithin(serverLevel, this, other, LOCK_DISTANCE)) {
-                this.setDock(other);
-                return;
-            }
-            if (this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
-                double distance = tipDistance(serverLevel, this, other);
-                if (distance < nearestDistance) {
-                    nearest = other;
-                    nearestDistance = distance;
-                }
-            }
-        }
-        this.magnetTargetPos = nearest == null ? null : nearest.worldPosition;
-    }
-
-    private boolean guideCurrentTarget(ServerLevel serverLevel) {
-        if (this.magnetTargetPos == null) {
-            return false;
-        }
-        BlockEntity blockEntity = serverLevel.getBlockEntity(this.magnetTargetPos);
-        if (!(blockEntity instanceof CargoDockingPortBlockEntity other) || !this.canPairWith(other)) {
-            this.magnetTargetPos = null;
-            return false;
-        }
-        if (CargoDockingPortIndex.hasDockBetween(serverLevel, this, other)) {
-            this.magnetTargetPos = null;
-            return false;
-        }
-        if (directionsOpposed(serverLevel, this, other) && tipsWithin(serverLevel, this, other, LOCK_DISTANCE)) {
-            this.setDock(other);
-            this.magnetTargetPos = null;
-            return true;
-        }
-        if (!this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
-            this.magnetTargetPos = null;
-            return false;
-        }
-        CargoDockingPortPair.guideTogether(serverLevel, this, other);
-        return true;
-    }
-
-    private FixedConstraintHandle createDockConstraint(CargoDockingPortBlockEntity other) {
-        return this.level instanceof ServerLevel serverLevel
-            ? CargoDockingConstraintFactory.create(serverLevel, this, other) : null;
-    }
-
-    private void smoothDockConstraint(ServerLevel serverLevel) {
-        if (!this.isActiveConnector() || this.constraintSmoother == null) {
-            return;
-        }
-        CargoDockingPortBlockEntity other = this.getOtherPort();
-        if (other == null) {
-            this.constraintSmoother = null;
-            return;
-        }
-        FixedConstraintHandle handle = this.constraintSmoother.step(serverLevel, this, other);
-        if (handle == null) {
-            this.constraintSmoother = null;
-            return;
-        }
-        FixedConstraintHandle previousHandle = this.constraintHandle;
-        if (previousHandle != null) {
-            CargoFixedConstraintIndex.unregister(serverLevel, previousHandle);
-        }
-        if (previousHandle != null && previousHandle.isValid()) {
-            previousHandle.remove();
-        }
-        this.constraintHandle = handle;
-        other.constraintHandle = handle;
-        if (this.getLatestSubLevel() instanceof ServerSubLevel first
-            && other.getLatestSubLevel() instanceof ServerSubLevel second) {
-            CargoFixedConstraintIndex.register(serverLevel, handle, first, second);
-        }
-        if (this.constraintSmoother.isDone()) {
-            this.constraintSmoother = null;
-            this.notifyUpdate();
-            other.notifyUpdate();
-        }
-    }
-
-    private boolean isDockStillValid() {
-        CargoDockingPortBlockEntity other = this.getOtherPort();
-        return other != null
-            && this.constraintHandle != null
-            && this.constraintHandle.isValid()
-            && this.getFacing().getOpposite() == other.getFacing()
-            && this.hasPoweredConnectorInDock(other);
-    }
-
-    private boolean hasPoweredDockPeer() {
-        CargoDockingPortBlockEntity other = this.getOtherPort();
-        return other != null && other.isMagnetPowered();
-    }
-
-    public boolean canGuideWith(CargoDockingPortBlockEntity other, double maxDistance) {
-        if (!this.canPairWith(other) || !(this.level instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-        return directionsOpposed(serverLevel, this, other)
-            && tipsWithin(serverLevel, this, other, maxDistance);
-    }
-
-    private boolean isMagnetPowered() {
-        return this.isActiveConnector() && this.getConnectorState() != CargoDockingConnectorBlock.ConnectorState.OFF;
-    }
-
-    private CargoDockingConnectorBlock.ConnectorState getConnectorState() {
-        BlockState state = this.getBlockState();
-        return state.hasProperty(CargoDockingConnectorBlock.CONNECTOR_STATE)
-            ? state.getValue(CargoDockingConnectorBlock.CONNECTOR_STATE)
-            : CargoDockingConnectorBlock.ConnectorState.OFF;
-    }
-
-    private void setConnectorState(CargoDockingConnectorBlock.ConnectorState connectorState) {
-        if (this.level == null || !this.isActiveConnector()) {
-            return;
-        }
-        BlockState state = this.getBlockState();
-        if (state.getValue(CargoDockingConnectorBlock.CONNECTOR_STATE) != connectorState) {
-            this.level.setBlock(this.worldPosition, state.setValue(CargoDockingConnectorBlock.CONNECTOR_STATE, connectorState), Block.UPDATE_CLIENTS);
-        }
-    }
-
-    private void finishSearchTick() {
-        if (!this.isActiveConnector()
-            || this.getConnectorState() != CargoDockingConnectorBlock.ConnectorState.SEARCHING) {
-            return;
-        }
-        if (this.hasOtherPort()) {
-            this.searchTicksRemaining = 0;
-            this.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
-            return;
-        }
-        if (this.magnetTargetPos != null) {
-            CargoDockingConnectorGroupManager.refreshSearch(this);
-        } else if (this.searchTicksRemaining > 0) {
-            this.searchTicksRemaining--;
-        }
-        if (this.searchTicksRemaining <= 0) {
-            CargoDockingConnectorGroupManager.searchTimedOut(this);
-        }
+        return Vec3.atCenterOf(this.worldPosition)
+            .add(Vec3.atLowerCornerOf(this.getFacing().getNormal()).scale(0.5D));
     }
 
     String getDockingGroupIdentity() {
-        if (this.level == null) return "items:empty:empty";
-        return "items:" + this.dockingGroupItemFirst.saveOptional(this.level.registryAccess())
-            + ":" + this.dockingGroupItemSecond.saveOptional(this.level.registryAccess());
+        return this.groupInventory.identity();
     }
 
     public ItemStack getDockingGroupItem(boolean first) {
-        return first ? this.dockingGroupItemFirst : this.dockingGroupItemSecond;
+        return this.groupInventory.get(first);
     }
 
     public void setDockingGroupItem(boolean first, ItemStack stack) {
-        if (!this.isActiveConnector()) return;
-        ItemStack normalized = stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
-        ItemStack current = this.getDockingGroupItem(first);
-        if (ItemStack.isSameItemSameComponents(current, normalized)) return;
-        if (first) this.dockingGroupItemFirst = normalized;
-        else this.dockingGroupItemSecond = normalized;
-        CargoDockingConnectorGroupManager.groupChanged(this);
-        this.redstonePowered = false;
-        this.setChanged();
-        this.notifyUpdate();
+        if (!this.isActiveConnector() || !this.groupInventory.set(first, stack)) return;
+        this.onDockingGroupChanged();
     }
 
     public void clearDockingGroupItems() {
-        if (this.dockingGroupItemFirst.isEmpty() && this.dockingGroupItemSecond.isEmpty()) return;
-        this.dockingGroupItemFirst = ItemStack.EMPTY;
-        this.dockingGroupItemSecond = ItemStack.EMPTY;
-        CargoDockingConnectorGroupManager.groupChanged(this);
-        this.redstonePowered = false;
-        this.setChanged();
-        this.notifyUpdate();
+        if (!this.groupInventory.clear()) return;
+        this.onDockingGroupChanged();
     }
 
     public int getDockingGroupSlot(Vec3 hitLocation) {
-        if (!this.isActiveConnector() || hitLocation == null) return -1;
-        Vec3 upper = this.groupSlotWorldPosition(true);
-        Vec3 lower = this.groupSlotWorldPosition(false);
-        double upperDistance = hitLocation.distanceToSqr(upper);
-        double lowerDistance = hitLocation.distanceToSqr(lower);
-        double hitRadiusSquared = 0.145D * 0.145D;
-        if (upperDistance <= hitRadiusSquared && upperDistance <= lowerDistance) return 0;
-        if (lowerDistance <= hitRadiusSquared) return 1;
-        return -1;
+        return this.isActiveConnector() ? this.groupInventory.slotAt(hitLocation) : -1;
     }
 
     public Vec3 groupSlotWorldPosition(boolean first) {
-        return Vec3.atLowerCornerOf(this.worldPosition).add(this.groupSlotLocalPosition(first));
+        return this.groupInventory.worldPosition(first);
     }
 
     public Vec3 groupSlotLocalPosition(boolean first) {
-        return CargoDockingConnectorTransform.transformPosition(
-            this.getFacing(),
-            CargoDockingConnectorTransform.canonicalSlotPosition(first)
-        );
+        return this.groupInventory.localPosition(first);
     }
 
     boolean isActiveConnectorForGroup() {
         return this.isActiveConnector();
     }
 
+    boolean isActiveConnector() {
+        return this.getBlockState().getBlock() instanceof CargoDockingConnectorBlock;
+    }
+
+    boolean isPassivePort() {
+        return this.getBlockState().getBlock() instanceof CargoDockingPortBlock;
+    }
+
+    CargoDockingConnectorBlock.ConnectorState connectorState() {
+        BlockState state = this.getBlockState();
+        return state.hasProperty(CargoDockingConnectorBlock.CONNECTOR_STATE)
+            ? state.getValue(CargoDockingConnectorBlock.CONNECTOR_STATE)
+            : CargoDockingConnectorBlock.ConnectorState.OFF;
+    }
+
+    void setConnectorState(CargoDockingConnectorBlock.ConnectorState connectorState) {
+        if (this.level == null || !this.isActiveConnector()) return;
+        BlockState state = this.getBlockState();
+        if (state.getValue(CargoDockingConnectorBlock.CONNECTOR_STATE) != connectorState) {
+            this.level.setBlock(this.worldPosition,
+                state.setValue(CargoDockingConnectorBlock.CONNECTOR_STATE, connectorState),
+                Block.UPDATE_CLIENTS);
+        }
+    }
+
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        if (this.searchTicksRemaining > 0) {
-            tag.putInt("SearchTicksRemaining", this.searchTicksRemaining);
-        }
-        tag.putBoolean("RedstonePowered", this.redstonePowered);
-        if (this.isActiveConnector() && !this.dockingGroupItemFirst.isEmpty())
-            tag.put("DockingGroupItemFirst", this.dockingGroupItemFirst.save(registries));
-        if (this.isActiveConnector() && !this.dockingGroupItemSecond.isEmpty())
-            tag.put("DockingGroupItemSecond", this.dockingGroupItemSecond.save(registries));
+        CargoDockingPortPersistence.write(tag, registries, this.isActiveConnector(),
+            this.stateMachine, this.groupInventory);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        this.searchTicksRemaining = Math.max(0, Math.min(SEARCH_DURATION_TICKS, tag.getInt("SearchTicksRemaining")));
-        this.redstonePowered = tag.getBoolean("RedstonePowered");
-        this.dockingGroupItemFirst = this.isActiveConnector()
-            ? ItemStack.parseOptional(registries, tag.getCompound("DockingGroupItemFirst")) : ItemStack.EMPTY;
-        this.dockingGroupItemSecond = this.isActiveConnector()
-            ? ItemStack.parseOptional(registries, tag.getCompound("DockingGroupItemSecond")) : ItemStack.EMPTY;
-        if (this.isActiveConnector() && this.dockingGroupItemFirst.isEmpty() && tag.contains("DockingGroupItem")) {
-            this.dockingGroupItemFirst = ItemStack.parseOptional(registries, tag.getCompound("DockingGroupItem"));
-        }
-    }
-
-    private boolean isActiveConnector() {
-        return this.getBlockState().getBlock() instanceof CargoDockingConnectorBlock;
-    }
-
-    private boolean isPassivePort() {
-        return this.getBlockState().getBlock() instanceof CargoDockingPortBlock;
-    }
-
-    private boolean hasPoweredConnectorInDock(CargoDockingPortBlockEntity other) {
-        return (this.isActiveConnector() && this.isMagnetPowered())
-            || (other.isActiveConnector() && other.isMagnetPowered());
-    }
-
-    private static void registerPort(Level level, BlockPos pos) {
-        CargoDockingPortIndex.register(level, pos);
-    }
-
-    private static void unregisterPort(Level level, BlockPos pos) {
-        if (level == null || pos == null) {
-            return;
-        }
-        CargoDockingPortIndex.unregister(level, pos);
+        CargoDockingPortPersistence.read(tag, registries, this.isActiveConnector(),
+            this.stateMachine, this.groupInventory);
     }
 
     public SubLevel getLatestSubLevel() {
-        if (this.level == null) {
-            return null;
-        }
-        return Sable.HELPER.getContaining(this.level, this.worldPosition);
+        return this.level == null ? null : Sable.HELPER.getContaining(this.level, this.worldPosition);
     }
 
+    private void onDockingGroupChanged() {
+        CargoDockingConnectorGroupManager.groupChanged(this);
+        this.stateMachine.resetRedstonePowered();
+        this.setChanged();
+        this.notifyUpdate();
+    }
 }

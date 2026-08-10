@@ -21,6 +21,11 @@ class CargoDockingModularityArchitectureTest {
         String groups = Files.readString(root.resolve("CargoDockingConnectorGroupManager.java"));
         assertFalse(groups.contains("CargoDockingPortIndex.all("));
         assertTrue(groups.contains("CargoDockingPortIndex.members("));
+        assertTrue(groups.contains("CargoDockingPortIndex.owningGroup("));
+        assertFalse(groups.contains("findOwningGroup("));
+        assertFalse(groups.contains("runtimes.entrySet().stream()"),
+            "Passive port ownership must use the reverse index");
+        assertTrue(index.contains("owningGroupByPassivePort"));
         assertTrue(groups.contains("static void removeIfEmpty("));
         String removal = groups.substring(groups.indexOf("static CargoDockingGroupKey removed("),
             groups.indexOf("static void removeIfEmpty("));
@@ -29,7 +34,7 @@ class CargoDockingModularityArchitectureTest {
             "Port removal must not create a group runtime");
 
         String port = Files.readString(root.resolve("CargoDockingPortBlockEntity.java"));
-        int unregister = port.indexOf("unregisterPort(this.level, this.worldPosition)");
+        int unregister = port.indexOf("CargoDockingPortIndex.unregister(this.level, this.worldPosition)");
         int removeIfEmpty = port.indexOf("CargoDockingConnectorGroupManager.removeIfEmpty(", unregister);
         assertTrue(unregister >= 0 && removeIfEmpty > unregister,
             "Empty runtime cleanup must happen after index unregistration");
@@ -39,8 +44,17 @@ class CargoDockingModularityArchitectureTest {
         String memberLookup = index.substring(membersStart, nearbyStart);
         assertFalse(memberLookup.contains("computeIfAbsent"),
             "Read-only membership lookup must not recreate a level index");
+        assertTrue(port.lines().count() <= 300, "Docking port block entity became a monolith again");
+        assertTrue(port.contains("this.stateMachine.tick(serverLevel)"));
+        assertTrue(port.contains("this.pairingService.setDock(other)"));
+        assertTrue(port.contains("CargoDockingPortPersistence.write("));
+        assertFalse(port.contains("FixedConstraintHandle") || port.contains("searchTicksRemaining"),
+            "Docking port facade owns extracted runtime state");
         for (String module : List.of("CargoDockingGeometry.java", "CargoDockingConstraintFactory.java",
-            "CargoDockingConstraintSmoother.java", "CargoDockingGroupKey.java")) {
+            "CargoDockingConstraintSmoother.java", "CargoDockingGroupKey.java",
+            "CargoDockingStateMachine.java", "CargoDockingPairingService.java",
+            "CargoDockingConstraintController.java", "CargoDockingGroupInventory.java",
+            "CargoDockingPortPersistence.java")) {
             assertTrue(Files.isRegularFile(root.resolve(module)), "Missing docking module: " + module);
         }
     }

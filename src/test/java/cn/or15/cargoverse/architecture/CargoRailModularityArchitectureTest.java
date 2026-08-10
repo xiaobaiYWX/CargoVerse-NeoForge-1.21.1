@@ -31,6 +31,9 @@ class CargoRailModularityArchitectureTest {
             "CargoRailAlignment.java", "CargoRailGroupFactory.java",
             "CargoRailRuntimeRegistry.java", "CargoRailGroupState.java",
             "CargoRailGroupContext.java", "CargoRailMotionContext.java",
+            "CargoRailInterfaceIndex.java", "CargoRailCaptureService.java",
+            "CargoRailCaptureContext.java", "CargoRailAttachmentRestorer.java",
+            "CargoRailAttachmentRestoreContext.java",
             "RailGroup.java", "RailConnection.java", "Projection.java"
         )) {
             assertTrue(Files.isRegularFile(blockEntities.resolve(module)), "Missing rail module: " + module);
@@ -46,6 +49,11 @@ class CargoRailModularityArchitectureTest {
                 "Rail module depends statically on the lifecycle manager: " + source.getFileName());
         }
         String runtime = Files.readString(blockEntities.resolve("CargoRailLevelRuntime.java"));
+        assertTrue(runtime.lines().count() <= 520,
+            "CargoRailLevelRuntime grew beyond its remaining orchestration boundary");
+        assertFalse(runtime.contains("CargoRailRestoreQueue<"));
+        assertFalse(runtime.contains("Map<SpatialCell"));
+        assertFalse(runtime.contains("Map<BlockPos, Cooldown>"));
         for (String state : List.of("rails", "interfaces", "connectionIndex", "connections",
             "topologyRuntime", "restoreQueue", "interfacesByCell", "cellByInterface", "cooldowns")) {
             assertTrue(runtime.contains("private final") && !runtime.contains("    final Map<BlockPos, CargoRailBlockEntity> " + state),
