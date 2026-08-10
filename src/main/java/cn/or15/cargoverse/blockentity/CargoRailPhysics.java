@@ -42,7 +42,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-import static cn.or15.cargoverse.blockentity.CargoRailManager.*;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.*;
 import static cn.or15.cargoverse.blockentity.CargoRailTypes.*;
 
 /** Stateless rail projection, coordinate-frame, and physics-constraint operations. */

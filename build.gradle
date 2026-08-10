@@ -109,6 +109,25 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// Keep the GameTest scene reproducible without checking a binary structure file
+// into source control. This is a compressed 9x5x9 empty structure template.
+def generatedGameTestResources = layout.buildDirectory.dir('generated/resources/gametest')
+def generateGameTestStructures = tasks.register('generateGameTestStructures') {
+    def target = generatedGameTestResources.map {
+        it.file('data/cargoverse/structure/rail_empty.nbt')
+    }
+    outputs.file(target)
+    doLast {
+        File output = target.get().asFile
+        output.parentFile.mkdirs()
+        output.bytes = Base64.decoder.decode(
+            'H4sIAAAAAAAEACWKuwqAMBAEV3wmIv6PtbWl/SknHMYoyVV+vQkWyzLMWKBEP5PSyiHK7YExGlRRXi6RJWDS6vwG7UOOVdkmLDpUC12M4RLPe6BDJ5KQ8mZz937GHCXq2Kuo8M/4ADfMyU9yAAAA'
+        )
+    }
+}
+sourceSets.main.resources.srcDir(generatedGameTestResources)
+tasks.named('processResources').configure { dependsOn(generateGameTestStructures) }
+
 // ModDev wires the Minecraft/NeoForge classpath directly to the main source set.
 // Add it at task level so Gradle keeps the normal test output and JUnit entries
 // while tests can still compile against Minecraft classes.
@@ -321,6 +340,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
+neoForge.ideSyncTask generateGameTestStructures
 neoForge.ideSyncTask tasks.named("extractCreateJarJar")
 neoForge.ideSyncTask tasks.named("extractCreateAeronauticsJarJar")
 neoForge.ideSyncTask tasks.named("extractSableJarJar")

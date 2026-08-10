@@ -42,42 +42,45 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-import static cn.or15.cargoverse.blockentity.CargoRailManager.*;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.*;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
 import static cn.or15.cargoverse.blockentity.CargoRailTypes.*;
 
-import static cn.or15.cargoverse.blockentity.CargoRailManager.*;
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
-import static cn.or15.cargoverse.blockentity.CargoRailTypes.*;
 
 /** Owns rail-group topology materialization, power state, and affected connection reconciliation. */
 final class CargoRailGroupController {
     private final CargoRailLevelRuntime runtime;
+    private final Map<BlockPos, RailGroup> groupByRail = new HashMap<>();
+    private final Map<BlockPos, List<RailGroup>> groupsAtNode = new HashMap<>();
+    private final Map<UUID, RailGroup> groupsByPath = new HashMap<>();
+    private final List<RailGroup> groups = new ArrayList<>();
+    private final Map<UUID, Long> lastGroupTick = new HashMap<>();
+    private final Map<UUID, Boolean> poweredByPath = new HashMap<>();
+    private final List<RailEndpoint> captureEndpoints = new ArrayList<>();
 
     CargoRailGroupController(CargoRailLevelRuntime runtime) {
         this.runtime = runtime;
     }
 
     void ensureGroups(ServerLevel level) {
-        CargoRailTopologyRuntime.Update update = this.runtime.topologyRuntime.poll(
-            () -> CargoRailPathSavedData.get(level).all());
+        CargoRailTopologyRuntime.Update update = this.runtime.pollTopology(level);
         if (update == null) return;
         if (!update.full()) {
             rebuildAffectedComponents(level, update);
             return;
         }
-        this.runtime.groupByRail.clear();
-        this.runtime.groupsAtNode.clear();
-        this.runtime.groupsByPath.clear();
-        this.runtime.groups.clear();
-        this.runtime.captureEndpoints.clear();
-        this.runtime.lastGroupTick.clear();
-        this.runtime.rails.entrySet().removeIf(entry -> !isRail(entry.getValue()));
+        this.groupByRail.clear();
+        this.groupsAtNode.clear();
+        this.groupsByPath.clear();
+        this.groups.clear();
+        this.captureEndpoints.clear();
+        this.lastGroupTick.clear();
+        this.runtime.pruneInvalidRails();
 
         addGroups(update.allPaths());
-        Set<UUID> livePaths = this.runtime.groupsByPath.keySet();
-        this.runtime.poweredByPath.keySet().retainAll(livePaths);
-        addCaptureEndpoints(this.runtime.groups);
+        Set<UUID> livePaths = this.groupsByPath.keySet();
+        this.poweredByPath.keySet().retainAll(livePaths);
+        addCaptureEndpoints(this.groups);
         this.reconcileConnections(level, null);
     }
 
@@ -90,12 +93,12 @@ final class CargoRailGroupController {
 
         removeGroups(replacedPathIds);
         addGroups(current.paths());
-        this.runtime.captureEndpoints.removeIf(endpoint -> replacedPathIds.contains(endpoint.group().pathId));
+        this.captureEndpoints.removeIf(endpoint -> replacedPathIds.contains(endpoint.group().pathId));
         List<RailGroup> rebuilt = current.pathIds().stream()
-            .map(this.runtime.groupsByPath::get).filter(java.util.Objects::nonNull).toList();
+            .map(this.groupsByPath::get).filter(java.util.Objects::nonNull).toList();
         addCaptureEndpoints(rebuilt);
-        this.runtime.poweredByPath.keySet().removeIf(id -> oldPathIds.contains(id) && !current.pathIds().contains(id));
-        this.runtime.lastGroupTick.keySet().removeIf(replacedPathIds::contains);
+        this.poweredByPath.keySet().removeIf(id -> oldPathIds.contains(id) && !current.pathIds().contains(id));
+        this.lastGroupTick.keySet().removeIf(replacedPathIds::contains);
         this.reconcileConnections(level, replacedPathIds);
     }
 
@@ -104,7 +107,7 @@ final class CargoRailGroupController {
         Set<BlockPos> visited = new HashSet<>(seeds);
         List<BlockPos> pending = new ArrayList<>(seeds);
         for (int index = 0; index < pending.size(); index++) {
-            for (RailGroup group : this.runtime.groupsAtNode.getOrDefault(pending.get(index), List.of())) {
+            for (RailGroup group : this.groupsAtNode.getOrDefault(pending.get(index), List.of())) {
                 if (!pathIds.add(group.pathId)) continue;
                 for (BlockPos member : group.members) {
                     if (visited.add(member)) pending.add(member);
@@ -116,21 +119,21 @@ final class CargoRailGroupController {
 
     private void removeGroups(Set<UUID> pathIds) {
         if (pathIds.isEmpty()) return;
-        List<RailGroup> removed = this.runtime.groups.stream()
+        List<RailGroup> removed = this.groups.stream()
             .filter(group -> pathIds.contains(group.pathId)).toList();
-        this.runtime.groups.removeAll(removed);
+        this.groups.removeAll(removed);
         for (RailGroup group : removed) {
-            this.runtime.groupsByPath.remove(group.pathId, group);
+            this.groupsByPath.remove(group.pathId, group);
             for (BlockPos node : group.members) {
-                List<RailGroup> incident = this.runtime.groupsAtNode.get(node);
+                List<RailGroup> incident = this.groupsAtNode.get(node);
                 if (incident != null) {
                     incident.remove(group);
-                    if (incident.isEmpty()) this.runtime.groupsAtNode.remove(node);
+                    if (incident.isEmpty()) this.groupsAtNode.remove(node);
                 }
-                if (this.runtime.groupByRail.get(node) == group) {
-                    List<RailGroup> remaining = this.runtime.groupsAtNode.getOrDefault(node, List.of());
-                    if (remaining.isEmpty()) this.runtime.groupByRail.remove(node);
-                    else this.runtime.groupByRail.put(node, remaining.getFirst());
+                if (this.groupByRail.get(node) == group) {
+                    List<RailGroup> remaining = this.groupsAtNode.getOrDefault(node, List.of());
+                    if (remaining.isEmpty()) this.groupByRail.remove(node);
+                    else this.groupByRail.put(node, remaining.getFirst());
                 }
             }
         }
@@ -139,19 +142,19 @@ final class CargoRailGroupController {
     private void addGroups(Iterable<CargoRailPathSavedData.Path> paths) {
         for (CargoRailPathSavedData.Path path : paths) {
             List<BlockPos> nodes = path.nodes();
-            if (nodes.stream().anyMatch(pos -> !this.runtime.rails.containsKey(pos))) continue;
-            CargoRailBlockEntity firstEntity = this.runtime.rails.get(path.startNode());
+            if (nodes.stream().anyMatch(pos -> !this.runtime.hasRail(pos))) continue;
+            CargoRailBlockEntity firstEntity = this.runtime.railAt(path.startNode());
             SubLevel owner = subLevel(firstEntity);
             if (owner != null && !(owner instanceof ServerSubLevel)) continue;
-            if (!sameSubLevel(subLevel(this.runtime.rails.get(path.endNode())), owner)) continue;
+            if (!sameSubLevel(subLevel(this.runtime.railAt(path.endNode())), owner)) continue;
             ServerSubLevel main = owner instanceof ServerSubLevel serverSubLevel ? serverSubLevel : null;
             if (main != null && main.getUniqueId() == null) continue;
-            RailGroup group = RailGroup.createPath(main, path, nodes);
-            this.runtime.groups.add(group);
-            this.runtime.groupsByPath.put(group.pathId, group);
+            RailGroup group = CargoRailGroupFactory.createPath(main, path, nodes);
+            this.groups.add(group);
+            this.groupsByPath.put(group.pathId, group);
             for (BlockPos node : nodes) {
-                this.runtime.groupsAtNode.computeIfAbsent(node, ignored -> new ArrayList<>()).add(group);
-                this.runtime.groupByRail.putIfAbsent(node, group);
+                this.groupsAtNode.computeIfAbsent(node, ignored -> new ArrayList<>()).add(group);
+                this.groupByRail.putIfAbsent(node, group);
             }
         }
     }
@@ -160,10 +163,10 @@ final class CargoRailGroupController {
         for (RailGroup group : candidates) {
             BlockPos start = group.members.getFirst();
             BlockPos end = group.members.getLast();
-            if (this.runtime.groupsAtNode.getOrDefault(start, List.of()).size() == 1)
-                this.runtime.captureEndpoints.add(new RailEndpoint(group, start, group.minT));
-            if (!end.equals(start) && this.runtime.groupsAtNode.getOrDefault(end, List.of()).size() == 1)
-                this.runtime.captureEndpoints.add(new RailEndpoint(group, end, group.maxT));
+            if (this.groupsAtNode.getOrDefault(start, List.of()).size() == 1)
+                this.captureEndpoints.add(new RailEndpoint(group, start, group.minT));
+            if (!end.equals(start) && this.groupsAtNode.getOrDefault(end, List.of()).size() == 1)
+                this.captureEndpoints.add(new RailEndpoint(group, end, group.maxT));
         }
     }
 
@@ -171,7 +174,7 @@ final class CargoRailGroupController {
         // POWERED is a property of an individual node. A path becomes
         // movable only when both of its endpoints are powered.
         for (BlockPos member : group.members) {
-            CargoRailBlockEntity rail = this.runtime.rails.get(member);
+            CargoRailBlockEntity rail = this.runtime.railAt(member);
             if (!isRail(rail)) continue;
             BlockState state = rail.getBlockState();
             boolean powered = level.hasNeighborSignal(member);
@@ -180,10 +183,10 @@ final class CargoRailGroupController {
             }
         }
         boolean powered = group.members.size() == 2 && group.members.stream().allMatch(member -> {
-            CargoRailBlockEntity rail = this.runtime.rails.get(member);
+            CargoRailBlockEntity rail = this.runtime.railAt(member);
             return isRail(rail) && rail.getBlockState().getValue(CargoRailBlock.POWERED);
         });
-        this.runtime.poweredByPath.put(group.pathId, powered);
+        this.poweredByPath.put(group.pathId, powered);
     }
 
     void reconcileConnections(ServerLevel level, Set<UUID> affectedPathIds) {
@@ -191,10 +194,10 @@ final class CargoRailGroupController {
         List<BlockPos> release = new ArrayList<>();
         Map<BlockPos, RailConnection> candidates = new LinkedHashMap<>();
         if (affectedPathIds == null) {
-            candidates.putAll(this.runtime.connections);
+            candidates.putAll(this.runtime.connectionMapSnapshot());
         } else {
             for (UUID pathId : affectedPathIds) {
-                candidates.putAll(this.runtime.connectionIndex.forPath(pathId));
+                candidates.putAll(this.runtime.connectionsForPath(pathId));
             }
         }
         for (Map.Entry<BlockPos, RailConnection> entry : candidates.entrySet()) {
@@ -209,5 +212,33 @@ final class CargoRailGroupController {
         }
         for (BlockPos interfacePos : release) this.runtime.release(level, interfacePos, gameTime, null, false);
     }
-}
 
+    List<RailGroup> groupsAt(BlockPos node) {
+        return this.groupsAtNode.getOrDefault(node, List.of());
+    }
+
+    RailGroup groupForPath(UUID pathId) {
+        return this.groupsByPath.get(pathId);
+    }
+
+    int groupCount() {
+        return this.groupsByPath.size();
+    }
+
+    int captureEndpointCount() {
+        return this.captureEndpoints.size();
+    }
+
+    List<RailEndpoint> captureEndpoints() {
+        return List.copyOf(this.captureEndpoints);
+    }
+
+    boolean isPowered(RailGroup group) {
+        return this.poweredByPath.getOrDefault(group.pathId, false);
+    }
+
+    boolean beginGroupTick(RailGroup group, long gameTime) {
+        Long previous = this.lastGroupTick.put(group.pathId, gameTime);
+        return previous == null || previous != gameTime;
+    }
+}

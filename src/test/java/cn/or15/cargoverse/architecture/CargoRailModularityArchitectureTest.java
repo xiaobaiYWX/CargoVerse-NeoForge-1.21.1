@@ -27,9 +27,24 @@ class CargoRailModularityArchitectureTest {
         for (String module : List.of(
             "CargoRailLevelRuntime.java", "CargoRailGroupController.java",
             "CargoRailMotionController.java", "CargoRailPhysics.java", "CargoRailTypes.java",
-            "CargoRailTopologyRuntime.java"
+            "CargoRailTopologyRuntime.java", "CargoRailConstants.java",
+            "CargoRailAlignment.java", "CargoRailGroupFactory.java",
+            "CargoRailRuntimeRegistry.java"
         )) {
             assertTrue(Files.isRegularFile(blockEntities.resolve(module)), "Missing rail module: " + module);
+        }
+        for (Path source : Files.list(blockEntities)
+            .filter(path -> path.getFileName().toString().startsWith("CargoRail"))
+            .filter(path -> path.getFileName().toString().endsWith(".java"))
+            .toList()) {
+            if (source.endsWith("CargoRailManager.java")) continue;
+            assertFalse(Files.readString(source).contains("import static cn.or15.cargoverse.blockentity.CargoRailManager"),
+                "Rail module depends statically on the lifecycle manager: " + source.getFileName());
+        }
+        String runtime = Files.readString(blockEntities.resolve("CargoRailLevelRuntime.java"));
+        for (String state : List.of("rails", "interfaces", "connectionIndex", "connections", "topologyRuntime")) {
+            assertTrue(runtime.contains("private final") && !runtime.contains("    final Map<BlockPos, CargoRailBlockEntity> " + state),
+                "Runtime collection is exposed to sibling modules: " + state);
         }
     }
 }

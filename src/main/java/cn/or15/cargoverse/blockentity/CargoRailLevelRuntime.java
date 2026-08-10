@@ -42,33 +42,75 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-import static cn.or15.cargoverse.blockentity.CargoRailManager.*;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.*;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
 import static cn.or15.cargoverse.blockentity.CargoRailTypes.*;
 
 /** Owns one level's rail groups, attachments, persistence, and motion state. */
 final class CargoRailLevelRuntime {
-    final Map<BlockPos, CargoRailBlockEntity> rails = new HashMap<>();
-    final Map<BlockPos, CargoRailBlockEntity> interfaces = new HashMap<>();
-    final Map<BlockPos, RailGroup> groupByRail = new HashMap<>();
-    final Map<BlockPos, List<RailGroup>> groupsAtNode = new HashMap<>();
-    final Map<UUID, RailGroup> groupsByPath = new HashMap<>();
-    final List<RailGroup> groups = new ArrayList<>();
-    final Map<UUID, Long> lastGroupTick = new HashMap<>();
-    final CargoRailConnectionIndex<RailConnection> connectionIndex = new CargoRailConnectionIndex<>();
-    final Map<BlockPos, RailConnection> connections = this.connectionIndex.byInterface();
-    final Map<UUID, Boolean> poweredByPath = new HashMap<>();
+    private final Map<BlockPos, CargoRailBlockEntity> rails = new HashMap<>();
+    private final Map<BlockPos, CargoRailBlockEntity> interfaces = new HashMap<>();
+    private final CargoRailConnectionIndex<RailConnection> connectionIndex = new CargoRailConnectionIndex<>();
+    private final Map<BlockPos, RailConnection> connections = this.connectionIndex.byInterface();
     final CargoRailRestoreQueue<CargoRailAttachmentSavedData.Attachment> restoreQueue = new CargoRailRestoreQueue<>();
-    final List<RailEndpoint> captureEndpoints = new ArrayList<>();
     final Map<SpatialCell, Map<BlockPos, InterfaceCandidate>> interfacesByCell = new HashMap<>();
     final Map<BlockPos, SpatialCell> cellByInterface = new HashMap<>();
     final Map<BlockPos, Cooldown> cooldowns = new HashMap<>();
-    final CargoRailTopologyRuntime topologyRuntime = new CargoRailTopologyRuntime();
+    private final CargoRailTopologyRuntime topologyRuntime = new CargoRailTopologyRuntime();
     final CargoRailMotionController motionController = new CargoRailMotionController(this);
     final CargoRailGroupController groupController = new CargoRailGroupController(this);
     boolean restoreQueueInitialized;
     long lastRestoreProcessTick = Long.MIN_VALUE;
     long lastCaptureTick = Long.MIN_VALUE;
+
+    void register(ServerLevel level, CargoRailBlockEntity blockEntity) {
+        boolean rail = blockEntity.getBlockState().getBlock() instanceof CargoRailBlock;
+        Map<BlockPos, CargoRailBlockEntity> target = rail ? this.rails : this.interfaces;
+        if (target.putIfAbsent(blockEntity.getBlockPos().immutable(), blockEntity) == null && rail) {
+            List<CargoRailPathSavedData.Path> adjacent =
+                CargoRailPathSavedData.get(level).pathsAtNode(blockEntity.getBlockPos());
+            blockEntity.synchronizePaths(adjacent);
+            this.addTopologyPaths(adjacent);
+            this.markTopologyDirty(blockEntity.getBlockPos());
+        } else if (!rail) {
+            this.updateInterfaceIndex(level, blockEntity);
+            this.expediteRestore(blockEntity.getBlockPos());
+        }
+    }
+
+    void unregister(ServerLevel level, CargoRailBlockEntity blockEntity) {
+        BlockPos pos = blockEntity.getBlockPos();
+        if (this.rails.remove(pos, blockEntity)) this.markTopologyDirty(pos);
+        if (this.interfaces.get(pos) == blockEntity) {
+            this.persistBeforeInterfaceUnload(level, pos);
+            this.interfaces.remove(pos, blockEntity);
+            this.removeInterfaceIndex(pos);
+            this.releaseByInterface(level, pos, level.getGameTime(), false);
+        }
+    }
+
+    CargoRailTopologyRuntime.Update pollTopology(ServerLevel level) {
+        return this.topologyRuntime.poll(() -> CargoRailPathSavedData.get(level).all());
+    }
+
+    void pruneInvalidRails() { this.rails.entrySet().removeIf(entry -> !isRail(entry.getValue())); }
+    boolean hasRail(BlockPos pos) { return this.rails.containsKey(pos); }
+    CargoRailBlockEntity railAt(BlockPos pos) { return this.rails.get(pos); }
+    CargoRailBlockEntity interfaceAt(BlockPos pos) { return this.interfaces.get(pos); }
+    List<RailConnection> connectionSnapshot() { return List.copyOf(this.connections.values()); }
+    Map<BlockPos, RailConnection> connectionMapSnapshot() { return Map.copyOf(this.connections); }
+    Map<BlockPos, RailConnection> connectionsForPath(UUID pathId) {
+        return Map.copyOf(this.connectionIndex.forPath(pathId));
+    }
+    RailConnection connectionForCargo(UUID cargoId) { return this.connectionIndex.forCargo(cargoId); }
+    Set<BlockPos> connectionPositionsForPath(UUID pathId) {
+        return Set.copyOf(this.connectionIndex.forPath(pathId).keySet());
+    }
+    boolean beginCaptureTick(long gameTime) {
+        if (this.lastCaptureTick == gameTime) return false;
+        this.lastCaptureTick = gameTime;
+        return true;
+    }
 
     void markTopologyDirty(BlockPos node) {
         this.topologyRuntime.markDirty(node);
@@ -92,6 +134,26 @@ final class CargoRailLevelRuntime {
 
     void synchronizeGroupPower(ServerLevel level, RailGroup group) {
         this.groupController.synchronizeGroupPower(level, group);
+    }
+
+    List<RailGroup> groupsAt(BlockPos node) {
+        return this.groupController.groupsAt(node);
+    }
+
+    boolean beginGroupTick(RailGroup group, long gameTime) {
+        return this.groupController.beginGroupTick(group, gameTime);
+    }
+
+    RailGroup groupForPath(UUID pathId) {
+        return this.groupController.groupForPath(pathId);
+    }
+
+    int groupCount() {
+        return this.groupController.groupCount();
+    }
+
+    int captureEndpointCount() {
+        return this.groupController.captureEndpointCount();
     }
 
     void restorePersistentAttachments(ServerLevel level, long gameTime) {
@@ -127,7 +189,7 @@ final class CargoRailLevelRuntime {
     private RestoreResult restoreOne(ServerLevel level,
                                      CargoRailAttachmentSavedData.Attachment attachment) {
         if (this.connections.containsKey(attachment.interfacePos())) return RestoreResult.SUCCESS;
-        RailGroup group = this.groupsByPath.get(attachment.pathId());
+        RailGroup group = this.groupController.groupForPath(attachment.pathId());
         CargoRailBlockEntity interfaceEntity = this.interfaces.get(attachment.interfacePos());
         if (group == null || !isInterface(interfaceEntity)) return RestoreResult.RETRY;
         if (group.axis != attachment.axis() || !group.mainId.equals(attachment.mainId())) {
@@ -264,9 +326,9 @@ final class CargoRailLevelRuntime {
         RailTransition best = null;
         Set<RailGroup> candidates = Collections.newSetFromMap(new IdentityHashMap<>());
         for (BlockPos member : current.members) {
-            candidates.addAll(this.groupsAtNode.getOrDefault(member, List.of()));
+            candidates.addAll(this.groupController.groupsAt(member));
             for (Direction direction : Direction.values()) {
-                candidates.addAll(this.groupsAtNode.getOrDefault(member.relative(direction), List.of()));
+                candidates.addAll(this.groupController.groupsAt(member.relative(direction)));
             }
         }
         for (RailGroup candidate : candidates) {
@@ -331,7 +393,7 @@ final class CargoRailLevelRuntime {
         Set<UUID> captured = new HashSet<>();
         int radius = Math.max(1,
             (int) Math.ceil(CAPTURE_ENDPOINT_RANGE / INTERFACE_INDEX_CELL_SIZE));
-        for (RailEndpoint endpoint : this.captureEndpoints) {
+        for (RailEndpoint endpoint : this.groupController.captureEndpoints()) {
             // captureEndpoints is rebuilt with the path graph, but paths can
             // be edited between scheduled searches.  Revalidate the endpoint
             // here so a stale entry can never turn an interior node into an
@@ -381,7 +443,7 @@ final class CargoRailLevelRuntime {
                 }
             }
             if (best == null) continue;
-            RailAlignment alignment = RailAlignment.create(level, endpoint.group(), best.cargo(),
+            CargoRailAlignment alignment = CargoRailAlignment.create(endpoint.group(), best.cargo(),
                 best.entity(), bestProjection);
             if (alignment == null) continue;
             RailConnection connection = new RailConnection(best.cargo(), endpoint.group().mainId,
@@ -393,7 +455,7 @@ final class CargoRailLevelRuntime {
     }
 
     private boolean isOpenCaptureEndpoint(RailEndpoint endpoint) {
-        RailGroup liveGroup = this.groupsByPath.get(endpoint.group().pathId);
+        RailGroup liveGroup = this.groupController.groupForPath(endpoint.group().pathId);
         if (liveGroup != endpoint.group() || endpoint.group().members.isEmpty()) return false;
         BlockPos start = endpoint.group().members.getFirst();
         BlockPos end = endpoint.group().members.getLast();
@@ -402,7 +464,7 @@ final class CargoRailLevelRuntime {
         boolean isEnd = endpoint.node().equals(end)
             && Math.abs(endpoint.t() - endpoint.group().maxT) < 1.0E-6D;
         if (!isStart && !isEnd) return false;
-        List<RailGroup> incident = this.groupsAtNode.getOrDefault(endpoint.node(), List.of());
+        List<RailGroup> incident = this.groupController.groupsAt(endpoint.node());
         return incident.size() == 1 && incident.getFirst() == endpoint.group()
             && isRail(this.rails.get(endpoint.node()));
     }
@@ -442,7 +504,7 @@ final class CargoRailLevelRuntime {
     }
 
     RailGroup findHoldingGroup(ServerLevel level, RailConnection connection) {
-        RailGroup group = this.groupsByPath.get(connection.pathId);
+        RailGroup group = this.groupController.groupForPath(connection.pathId);
         if (group == null || !group.mainId.equals(connection.mainId)) return null;
         CargoRailBlockEntity interfaceEntity = this.interfaces.get(connection.interfacePos);
         if (!isInterface(interfaceEntity)) return null;
@@ -518,7 +580,7 @@ final class CargoRailLevelRuntime {
     }
 
     boolean isGroupPowered(RailGroup group) {
-        return this.poweredByPath.getOrDefault(group.pathId, false);
+        return this.groupController.isPowered(group);
     }
 
     void releaseByInterface(ServerLevel level, BlockPos interfacePos, long gameTime,
@@ -532,7 +594,7 @@ final class CargoRailLevelRuntime {
         RailConnection connection = this.connections.get(interfacePos);
         CargoRailBlockEntity interfaceEntity = this.interfaces.get(interfacePos);
         if (connection == null || !isInterface(interfaceEntity)) return;
-        RailGroup group = this.groupsByPath.get(connection.pathId);
+        RailGroup group = this.groupController.groupForPath(connection.pathId);
         if (group == null) return;
         Projection projection = projectInterface(level, group, interfaceEntity);
         if (projection != null && withinHoldingRange(group, projection)) {
@@ -579,5 +641,3 @@ final class CargoRailLevelRuntime {
         this.motionController.applySlidingDamping(level);
     }
 }
-
-

@@ -42,90 +42,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
-
-import static cn.or15.cargoverse.blockentity.CargoRailManager.*;
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.*;
 
 /** Rail runtime state models and the short-lived capture alignment transition. */
 final class CargoRailTypes {
     private CargoRailTypes() {}
-
-    /** Short-lived Fixed constraints that move the captured interface onto the rail before locking/sliding. */
-    static final class RailAlignment {
-        private final double railT;
-        private final Vector3d railAnchorLocal;
-        private final Vector3d interfaceLocal;
-        private final Vector3d initialRelativePosition;
-        private final Quaterniond initialRelativeOrientation;
-        private final Quaterniond targetRelativeOrientation;
-        private int ticksRemaining = ALIGNMENT_TICKS;
-
-        private RailAlignment(double railT, Vector3d railAnchorLocal,
-                              Vector3d interfaceLocal,
-                              Vector3d initialRelativePosition,
-                              Quaterniond initialRelativeOrientation,
-                              Quaterniond targetRelativeOrientation) {
-            this.railT = railT;
-            this.railAnchorLocal = railAnchorLocal;
-            this.interfaceLocal = interfaceLocal;
-            this.initialRelativePosition = initialRelativePosition;
-            this.initialRelativeOrientation = initialRelativeOrientation;
-            this.targetRelativeOrientation = targetRelativeOrientation;
-        }
-
-        static RailAlignment create(ServerLevel level,
-                                    RailGroup group,
-                                    ServerSubLevel cargo,
-                                    CargoRailBlockEntity interfaceEntity,
-                                    Projection projection) {
-            Direction facing = interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING);
-            Quaterniond initialOrientation = inverseMainOrientation(group)
-                .mul(cargo.logicalPose().orientation());
-            // The exact target body pose follows directly from the same two
-            // local frames subsequently handed to Generic. This is valid for
-            // every mounting plane and avoids composing world-space corrective
-            // rotations with sub-level-local rotations.
-            Quaterniond railFrame = frameForAxes(projection.axisLocal, projection.normalLocal);
-            Quaterniond cargoFrame = interfaceFrame(facing, projection.interfaceAxisSign);
-            Quaterniond targetOrientation = new Quaterniond(railFrame)
-                .mul(new Quaterniond(cargoFrame).invert()).normalize();
-
-            // FixedConstraint anchors are body-local. Convert the initial
-            // world-space separation into cargo-local coordinates before it is
-            // used to make the first alignment step position-preserving.
-            Vector3d initialPosition = new Vector3d(projection.closestGlobal)
-                .sub(projection.interfaceGlobal);
-            new Quaterniond(cargo.logicalPose().orientation()).invert().transform(initialPosition);
-            return new RailAlignment(projection.t, new Vector3d(projection.railAnchorLocal),
-                new Vector3d(projection.interfaceLocal), initialPosition,
-                initialOrientation, targetOrientation);
-        }
-
-        PhysicsConstraintHandle step(ServerLevel level, RailGroup group, ServerSubLevel cargo) {
-            double progress = 1.0D - (this.ticksRemaining - 1.0D) / ALIGNMENT_TICKS;
-            double rotationProgress = Math.max(0.0D, Math.min(1.0D, progress * 2.0D));
-            Vector3d railAnchor = new Vector3d(this.railAnchorLocal);
-            Vector3d cargoAnchor = new Vector3d(this.interfaceLocal)
-                .fma(1.0D - progress, this.initialRelativePosition);
-            Quaterniond relativeOrientation = new Quaterniond(this.initialRelativeOrientation)
-                .slerp(this.targetRelativeOrientation, rotationProgress);
-            try {
-                PhysicsConstraintHandle handle = SubLevelContainer.getContainer(level).physicsSystem().getPipeline()
-                    .addConstraint(group.main, cargo,
-                        new FixedConstraintConfiguration(railAnchor, cargoAnchor, relativeOrientation));
-                this.ticksRemaining--;
-                return handle;
-            } catch (RuntimeException exception) {
-                CargoVerseMod.LOGGER.warn("[CargoRail] Failed to create alignment constraint", exception);
-                return null;
-            }
-        }
-
-        boolean isDone() {
-            return this.ticksRemaining <= 0;
-        }
-    }
 
     static final class RailConnection {
         final ServerSubLevel cargo;
@@ -136,13 +57,13 @@ final class CargoRailTypes {
         final BlockPos interfacePos;
         RailConnectionState state;
         PhysicsConstraintHandle handle;
-        RailAlignment alignment;
+        CargoRailAlignment alignment;
         final Map<UUID, RailMassOverride> massOverrides = new HashMap<>();
         long nextCenterWarningNanos;
 
         RailConnection(ServerSubLevel cargo, UUID mainId, UUID pathId, BlockPos groupController, BlockPos railMemberPos,
                        BlockPos interfacePos, RailConnectionState state,
-                       PhysicsConstraintHandle handle, RailAlignment alignment) {
+                       PhysicsConstraintHandle handle, CargoRailAlignment alignment) {
             this.cargo = cargo;
             this.mainId = mainId;
             this.pathId = pathId;
@@ -236,7 +157,7 @@ final class CargoRailTypes {
         final BlockPos controller;
         final CargoRailPathGeometry path;
 
-        private RailGroup(ServerSubLevel main, UUID pathId, Direction.Axis axis, Vector3d axisLocal,
+        RailGroup(ServerSubLevel main, UUID pathId, Direction.Axis axis, Vector3d axisLocal,
                           Vector3d originLocal, double minT, double maxT,
                           List<BlockPos> members, BlockPos controller,
                           CargoRailPathGeometry path) {
@@ -253,40 +174,10 @@ final class CargoRailTypes {
             this.path = path;
         }
 
-        static RailGroup create(ServerSubLevel main, Direction.Axis axis, List<BlockPos> members) {
-            BlockPos controller = members.stream().min(BlockPos::compareTo).orElseThrow();
-            Vector3d axisLocal = axisVector(axis);
-            Vector3d origin = railAxisOrigin(controller, axis);
-            double min = Double.POSITIVE_INFINITY;
-            double max = Double.NEGATIVE_INFINITY;
-            for (BlockPos member : members) {
-                double t = new Vector3d(center(member)).sub(origin).dot(axisLocal);
-                min = Math.min(min, t - 0.5D);
-                max = Math.max(max, t + 0.5D);
-            }
-            return new RailGroup(main, UUID.randomUUID(), axis, axisLocal, origin, min, max, members, controller, null);
-        }
-
-        static RailGroup createPath(ServerSubLevel main, CargoRailPathSavedData.Path stored,
-                                    List<BlockPos> ownedMembers) {
-            BlockPos controller = ownedMembers.stream().min(BlockPos::compareTo).orElseThrow();
-            CargoRailPathGeometry path = CargoRailPathGeometry.create(stored);
-            Vector3d startAxis = new Vector3d(path.startTangent);
-            Direction.Axis axis = dominantAxis(startAxis);
-            return new RailGroup(main, stored.id(), axis, startAxis, new Vector3d(path.start), 0.0D,
-                path.totalLength, ownedMembers, controller, path);
-        }
-
         RailGroupId id() {
             return new RailGroupId(this.mainId, this.pathId);
         }
     }
 
-    static Direction.Axis dominantAxis(Vector3d vector) {
-        double x=Math.abs(vector.x), y=Math.abs(vector.y), z=Math.abs(vector.z);
-        return x >= y && x >= z ? Direction.Axis.X : y >= z ? Direction.Axis.Y : Direction.Axis.Z;
-    }
-
     record RailTransition(RailGroup group, Projection projection) {}
 }
-

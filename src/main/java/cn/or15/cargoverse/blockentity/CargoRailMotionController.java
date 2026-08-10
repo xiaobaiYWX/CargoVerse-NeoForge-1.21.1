@@ -42,13 +42,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-import static cn.or15.cargoverse.blockentity.CargoRailManager.*;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.*;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
 import static cn.or15.cargoverse.blockentity.CargoRailTypes.*;
 
-import static cn.or15.cargoverse.blockentity.CargoRailManager.*;
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
-import static cn.or15.cargoverse.blockentity.CargoRailTypes.*;
 
 /** Owns rail damping and temporary center-of-mass overrides. */
 final class CargoRailMotionController {
@@ -60,7 +57,7 @@ final class CargoRailMotionController {
 
     void applySlidingDamping(ServerLevel level) {
         PhysicsPipeline pipeline = SubLevelContainer.getContainer(level).physicsSystem().getPipeline();
-        for (RailConnection connection : this.runtime.connections.values()) {
+        for (RailConnection connection : this.runtime.connectionSnapshot()) {
             if (connection.state == RailConnectionState.ALIGNING
                 || connection.handle == null
                 || !connection.handle.isValid()
@@ -72,7 +69,7 @@ final class CargoRailMotionController {
             }
 
             RailGroup group = this.runtime.findHoldingGroup(level, connection);
-            CargoRailBlockEntity interfaceEntity = this.runtime.interfaces.get(connection.interfacePos);
+            CargoRailBlockEntity interfaceEntity = this.runtime.interfaceAt(connection.interfacePos);
             if (group == null || !group.mainId.equals(connection.mainId)
                 || !isInterface(interfaceEntity)
                 || subLevel(interfaceEntity) != connection.cargo) {
