@@ -5,6 +5,89 @@ plugins {
     id 'idea'
 }
 
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.Comparator
+import java.util.zip.ZipFile
+import java.util.jar.Attributes
+import java.util.jar.JarOutputStream
+import java.util.jar.Manifest
+
+abstract class ExtractJarJarTask extends DefaultTask {
+    @Input
+    abstract Property<String> getArchiveName()
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract ConfigurableFileCollection getSourceFiles()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction
+    void extract() {
+        File archive = sourceFiles.files.find { it.isFile() && it.name == archiveName.get() }
+        if (archive == null) {
+            throw new GradleException("Unable to resolve ${archiveName.get()} from the configured classpath")
+        }
+
+        File targetDir = outputDirectory.get().asFile
+        if (targetDir.exists()) {
+            Files.walk(targetDir.toPath()).withCloseable { paths ->
+                paths.sorted(Comparator.reverseOrder()).forEach(Files::delete)
+            }
+        }
+        Files.createDirectories(targetDir.toPath())
+        new ZipFile(archive).withCloseable { zip ->
+            zip.entries().findAll { !it.directory && it.name.startsWith('META-INF/jarjar/') && it.name.endsWith('.jar') }
+                    .each { entry ->
+                        File target = new File(targetDir, new File(entry.name).name)
+                        zip.getInputStream(entry).withCloseable { input ->
+                            Files.copy(input, target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                        }
+                    }
+        }
+    }
+}
+
+/**
+ * Collapses the test runtime classpath into one ASCII-path JAR. This avoids a
+ * Windows/JDK launcher issue where Gradle's worker argument file corrupts
+ * non-ASCII workspace paths before the test JVM starts.
+ */
+abstract class TestClasspathJarTask extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getRuntimeClasspath()
+
+    @OutputFile
+    abstract RegularFileProperty getOutputFile()
+
+    @TaskAction
+    void createClasspathJar() {
+        File target = outputFile.get().asFile
+        Files.createDirectories(target.parentFile.toPath())
+
+        Manifest manifest = new Manifest()
+        manifest.mainAttributes.put(Attributes.Name.MANIFEST_VERSION, '1.0')
+        manifest.mainAttributes.put(Attributes.Name.CLASS_PATH,
+                runtimeClasspath.files.collect { it.toURI().toASCIIString() }.join(' '))
+
+        new JarOutputStream(Files.newOutputStream(target.toPath()), manifest).close()
+    }
+}
+
 tasks.named('wrapper', Wrapper).configure {
     // Define wrapper values here so as to not have to always do so when updating gradlew.properties.
     // Switching this to Wrapper.DistributionType.ALL will download the full gradle sources that comes with
@@ -24,6 +107,13 @@ sourceSets.main.resources {
     // Exclude common development only resources from finalized outputs
     exclude("**/*.bbmodel") // BlockBench project files
     exclude("src/generated/**/.cache") // datagen cache files
+}
+
+// ModDev wires the Minecraft/NeoForge classpath directly to the main source set.
+// Add it at task level so Gradle keeps the normal test output and JUnit entries
+// while tests can still compile against Minecraft classes.
+tasks.named('compileTestJava', JavaCompile).configure {
+    classpath += sourceSets.main.compileClasspath
 }
 
 repositories {
@@ -118,6 +208,24 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+
+    // Keep Jar-in-Jar extraction inputs isolated from compileClasspath. The latter also
+    // contains the extracted outputs, which would make Gradle infer circular task inputs.
+    createJarJarSource {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+    createAeronauticsJarJarSource {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+    sableJarJarSource {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
 }
 
 dependencies {
@@ -136,6 +244,10 @@ dependencies {
     compileOnly ftbLibraryDependency
     compileOnly ftbTeamsDependency
     compileOnly ftbQuestsDependency
+
+    createJarJarSource createDependency
+    createAeronauticsJarJarSource aeronauticsDependency
+    sableJarJarSource sableDependency
     compileOnly files(
             "build/extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar",
             "build/extracted-create/flywheel-neoforge-1.21.1-1.0.6.jar",
@@ -154,72 +266,28 @@ dependencies {
     localRuntime ftbLibraryDependency
     localRuntime ftbTeamsDependency
     localRuntime ftbQuestsDependency
+
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
-tasks.register("extractCreateJarJar") {
-    def outputDir = layout.buildDirectory.dir("extracted-create")
-    outputs.dir(outputDir)
-
-    doLast {
-        def targetDir = outputDir.get().asFile
-        targetDir.mkdirs()
-        def bundled = configurations.compileClasspath.files.find {
-            it.exists() && it.name == "create-${create_version}.jar"
-        }
-        if (bundled == null) {
-            throw new GradleException("Unable to resolve the Create jar from compileClasspath")
-        }
-        zipTree(bundled).matching { include "META-INF/jarjar/*.jar" }.files.each { nested ->
-            copy {
-                from nested
-                into targetDir
-            }
-        }
-    }
+tasks.register("extractCreateJarJar", ExtractJarJarTask) {
+    archiveName.set("create-${create_version}.jar")
+    sourceFiles.from(configurations.named("createJarJarSource"))
+    outputDirectory.set(layout.buildDirectory.dir("extracted-create"))
 }
 
-tasks.register("extractCreateAeronauticsJarJar") {
-    def outputDir = layout.buildDirectory.dir("extracted-create-aeronautics")
-    outputs.dir(outputDir)
-
-    doLast {
-        def targetDir = outputDir.get().asFile
-        targetDir.mkdirs()
-        def bundled = configurations.compileClasspath.files.find {
-            it.exists() && it.name == "create-aeronautics-${create_aeronautics_version}.jar"
-        }
-        if (bundled == null) {
-            throw new GradleException("Unable to find bundled Create Aeronautics jar on compileClasspath")
-        }
-        zipTree(bundled).matching { include "META-INF/jarjar/*.jar" }.files.each { nested ->
-            copy {
-                from nested
-                into targetDir
-            }
-        }
-    }
+tasks.register("extractCreateAeronauticsJarJar", ExtractJarJarTask) {
+    archiveName.set("create-aeronautics-${create_aeronautics_version}.jar")
+    sourceFiles.from(configurations.named("createAeronauticsJarJarSource"))
+    outputDirectory.set(layout.buildDirectory.dir("extracted-create-aeronautics"))
 }
 
-tasks.register("extractSableJarJar") {
-    def outputDir = layout.buildDirectory.dir("extracted-sable")
-    outputs.dir(outputDir)
-
-    doLast {
-        def targetDir = outputDir.get().asFile
-        targetDir.mkdirs()
-        def bundled = configurations.compileClasspath.files.find {
-            it.exists() && it.name == "sable-${sable_version}.jar"
-        }
-        if (bundled == null) {
-            throw new GradleException("Unable to resolve the Sable jar from compileClasspath")
-        }
-        zipTree(bundled).matching { include "META-INF/jarjar/*.jar" }.files.each { nested ->
-            copy {
-                from nested
-                into targetDir
-            }
-        }
-    }
+tasks.register("extractSableJarJar", ExtractJarJarTask) {
+    archiveName.set("sable-${sable_version}.jar")
+    sourceFiles.from(configurations.named("sableJarJarSource"))
+    outputDirectory.set(layout.buildDirectory.dir("extracted-sable"))
 }
 
 tasks.named("compileJava").configure {
@@ -273,6 +341,32 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+def testClasspathJar = tasks.register('testClasspathJar', TestClasspathJarTask) {
+    runtimeClasspath.from(sourceSets.test.output)
+    runtimeClasspath.from(sourceSets.test.runtimeClasspath)
+    runtimeClasspath.from(sourceSets.main.runtimeClasspath)
+    def projectKey = Integer.toUnsignedString(project.projectDir.absolutePath.hashCode())
+    outputFile.set(new File(gradle.gradleUserHomeDir,
+            "cargoverse/test-classpath/${project.name}-${projectKey}.jar"))
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    dependsOn testClasspathJar
+    classpath = files(testClasspathJar.flatMap { it.outputFile })
+    systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat 'full'
+    }
+}
+
+tasks.register('verifyCargoVerse') {
+    group = 'verification'
+    description = 'Runs the fast CargoVerse verification suite used during development and CI.'
+    dependsOn tasks.named('test')
 }
 
 tasks.named('jar', Jar).configure {
