@@ -5,7 +5,6 @@ import cn.or15.cargoverse.cargo.CargoDisplayInfo;
 import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
 import cn.or15.cargoverse.cargo.CargoMassFormatter;
 import cn.or15.cargoverse.client.CargoDescriptionText;
-import cn.or15.cargoverse.client.preview.CargoStructurePreview;
 import cn.or15.cargoverse.client.preview.ShipSensorRangePreview;
 import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
 import cn.or15.cargoverse.menu.CargoPricePreview;
@@ -28,6 +27,10 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import cn.or15.cargoverse.client.screen.ShipIdentifierListItems.PreviewEntry;
+import cn.or15.cargoverse.client.screen.ShipIdentifierListItems.PriceMultiplierEntry;
+import cn.or15.cargoverse.client.screen.ShipIdentifierListItems.TaskListEntry;
 
 public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifierMenu> {
     private static final int BG_WIDTH = 620;
@@ -106,8 +109,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     private static final int ADMIN_SIZE_Y = 246;
 
     private boolean configMode;
-    private Component hoveredAffixTooltip;
-    private Component hoveredCargoTypeTooltip;
+    private final CargoIconTooltipState iconTooltips = new CargoIconTooltipState();
 
     private EditBox addTaskBox;
     private EditBox tradePointIdBox;
@@ -132,7 +134,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private List<PreviewEntry> previewEntries = List.of();
     private int selectedIndex = -1;
-    private int scrollOffset = 0;
+    private final CargoScrollArea useListScroll = new CargoScrollArea(USE_ROWS_VISIBLE);
     private final CargoDescriptionPanel descriptionPanel = new CargoDescriptionPanel();
     private String feedbackMessage = "";
     private boolean feedbackSuccess = true;
@@ -325,7 +327,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         }
         this.previewEntries = out;
         this.selectedIndex = out.isEmpty() ? -1 : Mth.clamp(this.selectedIndex, 0, out.size() - 1);
-        this.scrollOffset = 0;
+        this.useListScroll.reset(out.size());
         refreshBuybackButton();
     }
 
@@ -482,16 +484,12 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
                 return true;
             }
         } else if (this.previewEntries.size() > USE_ROWS_VISIBLE) {
-            Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
+            CargoScreenLayout.Rect list = CargoScreenLayout.fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
             int relX = (int) mouseX - this.leftPos - list.x();
             int relY = (int) mouseY - this.topPos - list.y();
             if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
-                int maxOffset = Math.max(0, this.previewEntries.size() - USE_ROWS_VISIBLE);
-                if (scrollY > 0) {
-                    this.scrollOffset = Math.max(0, this.scrollOffset - 1);
-                } else if (scrollY < 0) {
-                    this.scrollOffset = Math.min(maxOffset, this.scrollOffset + 1);
-                }
+                this.useListScroll.setItemCount(this.previewEntries.size());
+                this.useListScroll.scroll(scrollY);
                 return true;
             }
         }
@@ -512,12 +510,12 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
                 }
             }
         } else {
-            Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
+            CargoScreenLayout.Rect list = CargoScreenLayout.fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
             int relX = (int) mouseX - this.leftPos - list.x();
             int relY = (int) mouseY - this.topPos - list.y();
             if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
                 int row = relY / USE_ROW_H;
-                int index = this.scrollOffset + row;
+                int index = this.useListScroll.indexAt(relY, USE_ROW_H);
                 if (index >= 0 && index < this.previewEntries.size()) {
                     this.selectedIndex = index;
                     this.descriptionPanel.reset();
@@ -568,16 +566,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.hoveredAffixTooltip = null;
-        this.hoveredCargoTypeTooltip = null;
+        this.iconTooltips.clear();
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
-        if (this.hoveredAffixTooltip != null) {
-            graphics.renderTooltip(this.font, this.hoveredAffixTooltip, mouseX, mouseY);
-        } else if (this.hoveredCargoTypeTooltip != null) {
-            graphics.renderTooltip(this.font, this.hoveredCargoTypeTooltip, mouseX, mouseY);
-        }
+        this.iconTooltips.render(graphics, this.font, mouseX, mouseY);
     }
 
     @Override
@@ -624,7 +617,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawCargoModel(GuiGraphics graphics) {
-        Rect model = contentArea(MODEL_X, MODEL_Y, MODEL_W, MODEL_H, 5, 5);
+        CargoScreenLayout.Rect model = CargoScreenLayout.contentArea(MODEL_X, MODEL_Y, MODEL_W, MODEL_H, 5, 5);
         TaskListEntry selected = selectedTaskPoolEntry();
         if (selected == null) {
             graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xA9B7C6, false);
@@ -632,7 +625,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         }
         int titleY = model.y() + model.height() - 12;
         int previewHeight = Math.max(80, titleY - model.y() - 4);
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), model.y(), model.width(), previewHeight, 0xA9B7C6, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + model.y());
+        CargoModelPreviewPanel.render(graphics, this.font,
+            this.menu.getStructurePreview(selected.cargoDefinitionId()), model, model.y(), previewHeight,
+            0xA9B7C6, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER,
+            this.leftPos, this.topPos);
         graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), titleY, 0xFFFFFF, false);
     }
 
@@ -674,11 +670,11 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawPreviewList(GuiGraphics graphics) {
-        Rect list = fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
+        CargoScreenLayout.Rect list = CargoScreenLayout.fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
         int textPad = 6;
         int rows = Math.max(1, Math.min(USE_ROWS_VISIBLE, list.height() / USE_ROW_H));
         for (int i = 0; i < rows; i++) {
-            int index = this.scrollOffset + i;
+            int index = this.useListScroll.offset() + i;
             int x = list.x();
             int y = list.y() + i * USE_ROW_H;
             boolean selected = index == this.selectedIndex;
@@ -698,7 +694,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawUseCargoModel(GuiGraphics graphics) {
-        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
+        CargoScreenLayout.Rect model = CargoScreenLayout.contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         PreviewEntry selected = selectedPreviewEntry();
         if (selected == null) {
             graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xD0D0D0, false);
@@ -709,7 +705,10 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         int infoY = model.y() + model.height() - 80;
         int previewHeight = Math.max(90, infoY - model.y() - 8) + 15;
         int previewY = model.y() + CARGO_PREVIEW_Y_OFFSET;
-        CargoStructurePreview.draw(graphics, this.font, this.menu.getStructurePreview(selected.cargoDefinitionId()), model.x(), previewY, model.width(), previewHeight, 0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, this.leftPos + model.x(), this.topPos + previewY);
+        CargoModelPreviewPanel.render(graphics, this.font,
+            this.menu.getStructurePreview(selected.cargoDefinitionId()), model, previewY, previewHeight,
+            0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER,
+            this.leftPos, this.topPos);
         this.descriptionPanel.render(graphics, this.font, selected.snapshot().cargoDescription(), model.x(), infoY, model.width(), 7);
         drawTerminalFeedback(graphics);
     }
@@ -725,7 +724,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawAcceptedCargoTypes(GuiGraphics graphics, int mouseX, int mouseY) {
-        Rect panel = contentArea(USE_MODEL_X, USE_ACCEPTED_TYPES_Y, USE_MODEL_W, USE_ACCEPTED_TYPES_H, 6, 2);
+        CargoScreenLayout.Rect panel = CargoScreenLayout.contentArea(USE_MODEL_X, USE_ACCEPTED_TYPES_Y, USE_MODEL_W, USE_ACCEPTED_TYPES_H, 6, 2);
         Component hovered = CargoTypeIconPanel.render(
             graphics,
             this.font,
@@ -738,16 +737,14 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             mouseX - this.leftPos,
             mouseY - this.topPos
         );
-        if (hovered != null) {
-            this.hoveredCargoTypeTooltip = hovered;
-        }
+        this.iconTooltips.setCargoType(hovered);
     }
 
     private void drawTerminalFeedback(GuiGraphics graphics) {
         if (this.feedbackMessage.isBlank()) {
             return;
         }
-        Rect model = contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
+        CargoScreenLayout.Rect model = CargoScreenLayout.contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         int x = model.x();
         int y = model.y() + 4;
         int width = model.width() - 12;
@@ -764,7 +761,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawUseCargoDetails(GuiGraphics graphics, int mouseX, int mouseY) {
-        Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
+        CargoScreenLayout.Rect detail = CargoScreenLayout.contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = detail.y();
         PreviewEntry selected = selectedPreviewEntry();
         if (selected == null) {
@@ -833,10 +830,8 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             mouseX - this.leftPos,
             mouseY - this.topPos
         );
-        if (cargoTypeHover != null) {
-            this.hoveredCargoTypeTooltip = cargoTypeHover;
-        }
-        this.hoveredAffixTooltip = CargoAffixIconRenderer.render(
+        this.iconTooltips.setCargoType(cargoTypeHover);
+        this.iconTooltips.setAffix(CargoAffixIconRenderer.render(
             graphics,
             this.font,
             text("detail.affixes", ""),
@@ -848,38 +843,17 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
             mouseX - this.leftPos,
             mouseY - this.topPos,
             0xC8A8FF
-        );
+        ));
     }
 
     private void drawTerminalDetails(GuiGraphics graphics, int startY) {
-        Rect detail = contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
+        CargoScreenLayout.Rect detail = CargoScreenLayout.contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         int y = startY;
         List<String> lines = List.of(text("footer.tradePointId", effectiveTradePointLabel()));
         for (String line : lines) {
             graphics.drawString(this.font, trim(line, detail.width()), detail.x(), y, 0xF2F2F2, false);
             y += 12;
         }
-    }
-
-    private static Rect contentArea(int x, int y, int width, int height, int padX, int padY) {
-        Rect fill = fillArea(x, y, width, height);
-        int contentX = fill.x() + padX;
-        int contentY = fill.y() + padY;
-        int contentW = Math.max(0, fill.width() - padX * 2);
-        int contentH = Math.max(0, fill.height() - padY * 2);
-        return new Rect(contentX, contentY, contentW, contentH);
-    }
-
-    private static Rect fillArea(int x, int y, int width, int height) {
-        int border = UiSkin.CAROVERSE_PANEL_BORDER;
-        int contentX = x + border;
-        int contentY = y + border;
-        int contentW = Math.max(0, width - border * 2);
-        int contentH = Math.max(0, height - border * 2);
-        return new Rect(contentX, contentY, contentW, contentH);
-    }
-
-    private record Rect(int x, int y, int width, int height) {
     }
 
     private void blitPanel(GuiGraphics graphics, int x, int y, int width, int height) {
@@ -1138,18 +1112,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
     private static String text(String key, Object... args) {
         return tr(key, args).getString();
-    }
-
-    private record PreviewEntry(long shipId, String cargoDefinitionId, String cargoType, String cargoLevel, String title, double mass, CargoInstanceSnapshot snapshot, CargoPricePreview pricePreview) {
-        boolean isAvailable() {
-            return this.shipId > 0L && (this.pricePreview == null || this.pricePreview.available());
-        }
-    }
-
-    private record TaskListEntry(String cargoDefinitionId, String title) {
-    }
-
-    private record PriceMultiplierEntry(String cargoType, String multiplier) {
     }
 
     private record InfoLine(String text, int color) {

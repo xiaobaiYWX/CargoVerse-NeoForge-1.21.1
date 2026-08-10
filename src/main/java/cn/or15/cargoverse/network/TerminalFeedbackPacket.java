@@ -6,11 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.lang.reflect.Method;
 
 public record TerminalFeedbackPacket(String terminal, boolean success, String message) implements CustomPacketPayload {
     public static final String SELL_TERMINAL = "sell";
@@ -38,21 +34,7 @@ public record TerminalFeedbackPacket(String terminal, boolean success, String me
     }
 
     public static void handle(TerminalFeedbackPacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
-                handleClient(packet);
-            }
-        });
-    }
-
-    private static void handleClient(TerminalFeedbackPacket packet) {
-        try {
-            Class<?> clientClass = Class.forName("cn.or15.cargoverse.client.screen.TerminalFeedbackClient");
-            Method handle = clientClass.getMethod("handle", String.class, boolean.class, String.class);
-            handle.invoke(null, packet.terminal(), packet.success(), packet.message());
-        } catch (ReflectiveOperationException ignored) {
-            // Client-only screen code is intentionally resolved lazily.
-        }
+        context.enqueueWork(() -> ClientPacketDispatcher.terminalFeedback(packet.terminal(), packet.success(), packet.message()));
     }
 
     private static String limit(String value, int maxLength) {

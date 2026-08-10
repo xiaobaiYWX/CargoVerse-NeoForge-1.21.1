@@ -6,11 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.lang.reflect.Method;
 
 public record CargoDamageFlashPacket(
     long shipId,
@@ -39,17 +35,6 @@ public record CargoDamageFlashPacket(
     }
 
     public static void handle(CargoDamageFlashPacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (FMLEnvironment.dist != Dist.CLIENT) {
-                return;
-            }
-            try {
-                Class<?> renderer = Class.forName("cn.or15.cargoverse.client.CargoDamageFlashRenderer");
-                Method receive = renderer.getMethod("receive", CargoDamageFlashPacket.class);
-                receive.invoke(null, packet);
-            } catch (ReflectiveOperationException ignored) {
-                // Client-only rendering is resolved lazily on dedicated servers.
-            }
-        });
+        context.enqueueWork(() -> ClientPacketDispatcher.flashCargoDamage(packet));
     }
 }

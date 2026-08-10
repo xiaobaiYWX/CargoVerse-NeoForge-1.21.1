@@ -38,7 +38,7 @@ public final class CargoRailBlockEntity extends BlockEntity {
         if (path.equals(paths.get(path.id()))) return;
         paths.put(path.id(), path);
         setChanged();
-        if (level instanceof ServerLevel sl) CargoRailManager.pathChanged(sl);
+        if (level instanceof ServerLevel sl) CargoRailManager.pathChanged(sl, worldPosition);
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 

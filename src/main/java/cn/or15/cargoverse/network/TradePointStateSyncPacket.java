@@ -9,11 +9,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.lang.reflect.Method;
 
 public record TradePointStateSyncPacket(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) implements CustomPacketPayload {
     public static final Type<TradePointStateSyncPacket> TYPE =
@@ -36,24 +32,6 @@ public record TradePointStateSyncPacket(BlockPos pos, TradePointEconomyHelper.Tr
     }
 
     public static void handle(TradePointStateSyncPacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
-                handleClient(packet);
-            }
-        });
-    }
-
-    private static void handleClient(TradePointStateSyncPacket packet) {
-        try {
-            Class<?> screenClass = Class.forName("cn.or15.cargoverse.client.screen.TradePointTerminalScreen");
-            Method handle = screenClass.getMethod(
-                "handleStateSync",
-                BlockPos.class,
-                TradePointEconomyHelper.TradePointSnapshot.class
-            );
-            handle.invoke(null, packet.pos(), packet.snapshot());
-        } catch (ReflectiveOperationException ignored) {
-            // Client-only screen code is intentionally resolved lazily.
-        }
+        context.enqueueWork(() -> ClientPacketDispatcher.syncTradePointState(packet.pos(), packet.snapshot()));
     }
 }

@@ -105,7 +105,7 @@ final class CargoRailManager {
                     || path.endNode().equals(blockEntity.getBlockPos()))
                 .toList();
             blockEntity.synchronizePaths(adjacent);
-            state.groupsDirty = true;
+            state.markTopologyDirty(blockEntity.getBlockPos());
         } else if (!rail) {
             state.updateInterfaceIndex(level, blockEntity);
             state.expediteRestore(blockEntity.getBlockPos());
@@ -169,7 +169,7 @@ final class CargoRailManager {
         if (state == null) return;
         BlockPos pos = blockEntity.getBlockPos();
         if (state.rails.remove(pos, blockEntity)) {
-            state.groupsDirty = true;
+            state.markTopologyDirty(pos);
         }
         if (state.interfaces.get(pos) == blockEntity) {
             state.persistBeforeInterfaceUnload(level, pos);
@@ -179,10 +179,10 @@ final class CargoRailManager {
         }
     }
 
-    static void pathChanged(ServerLevel level) {
+    static void pathChanged(ServerLevel level, BlockPos pos) {
         LevelState state = LEVELS.get(level);
         if (state != null) {
-            state.groupsDirty = true;
+            state.markTopologyDirty(pos);
             state.expediteAllRestores();
         }
     }
@@ -199,7 +199,8 @@ final class CargoRailManager {
         }
         LevelState state = LEVELS.get(level);
         if (state == null) return;
-        state.groupsDirty = true;
+        state.markTopologyDirty(removedPaths.stream()
+            .flatMap(path -> path.nodes().stream()).toList());
         List<BlockPos> affectedInterfaces = removedPathIds.stream()
             .flatMap(pathId -> state.connectionIndex.forPath(pathId).keySet().stream())
             .distinct().toList();
@@ -224,7 +225,8 @@ final class CargoRailManager {
         LevelState state = LEVELS.get(level);
         if (state == null) return;
         if (rail) {
-            state.groupsDirty = true;
+            state.markTopologyDirty(removedPaths.stream()
+                .flatMap(path -> path.nodes().stream()).toList());
             Set<UUID> removedPathIds = removedPaths.stream().map(CargoRailPathSavedData.Path::id)
                 .collect(java.util.stream.Collectors.toSet());
             Set<BlockPos> affected = new HashSet<>();
@@ -261,14 +263,29 @@ final class CargoRailManager {
         final Map<SpatialCell, Map<BlockPos, InterfaceCandidate>> interfacesByCell = new HashMap<>();
         final Map<BlockPos, SpatialCell> cellByInterface = new HashMap<>();
         final Map<BlockPos, Cooldown> cooldowns = new HashMap<>();
-        boolean groupsDirty = true;
+        final Set<BlockPos> dirtyTopologyNodes = new HashSet<>();
+        boolean fullTopologyRebuild = true;
         boolean restoreQueueInitialized;
         long lastRestoreProcessTick = Long.MIN_VALUE;
         long lastCaptureTick = Long.MIN_VALUE;
 
+        void markTopologyDirty(BlockPos node) {
+            if (node != null) this.dirtyTopologyNodes.add(node.immutable());
+        }
+
+        void markTopologyDirty(Iterable<BlockPos> nodes) {
+            if (nodes == null) return;
+            for (BlockPos node : nodes) markTopologyDirty(node);
+        }
+
         void ensureGroups(ServerLevel level) {
-            if (!this.groupsDirty) return;
-            this.groupsDirty = false;
+            if (!this.fullTopologyRebuild && this.dirtyTopologyNodes.isEmpty()) return;
+            if (!this.fullTopologyRebuild) {
+                rebuildAffectedComponents(level);
+                return;
+            }
+            this.fullTopologyRebuild = false;
+            this.dirtyTopologyNodes.clear();
             this.groupByRail.clear();
             this.groupsAtNode.clear();
             this.groupsByPath.clear();
@@ -277,7 +294,73 @@ final class CargoRailManager {
             this.lastGroupTick.clear();
             this.rails.entrySet().removeIf(entry -> !isRail(entry.getValue()));
 
-            for (CargoRailPathSavedData.Path path : CargoRailPathSavedData.get(level).all()) {
+            CargoRailTopologyIndex topology = new CargoRailTopologyIndex(CargoRailPathSavedData.get(level).all());
+            addGroups(topology.allPaths());
+            Set<UUID> livePaths = this.groupsByPath.keySet();
+            this.poweredByPath.keySet().retainAll(livePaths);
+            addCaptureEndpoints(this.groups);
+            this.reconcileConnections(level);
+        }
+
+        private void rebuildAffectedComponents(ServerLevel level) {
+            Set<BlockPos> seeds = Set.copyOf(this.dirtyTopologyNodes);
+            this.dirtyTopologyNodes.clear();
+            CargoRailTopologyIndex topology = new CargoRailTopologyIndex(CargoRailPathSavedData.get(level).all());
+            CargoRailTopologyIndex.Component current = topology.componentFrom(seeds);
+            Set<UUID> oldPathIds = oldComponentPathIds(seeds);
+            Set<UUID> replacedPathIds = new HashSet<>(oldPathIds);
+            replacedPathIds.addAll(current.pathIds());
+
+            removeGroups(replacedPathIds);
+            addGroups(current.paths());
+            this.captureEndpoints.removeIf(endpoint -> replacedPathIds.contains(endpoint.group.pathId));
+            List<RailGroup> rebuilt = current.pathIds().stream()
+                .map(this.groupsByPath::get).filter(java.util.Objects::nonNull).toList();
+            addCaptureEndpoints(rebuilt);
+            this.poweredByPath.keySet().removeIf(id -> oldPathIds.contains(id) && !current.pathIds().contains(id));
+            this.lastGroupTick.keySet().removeIf(replacedPathIds::contains);
+            this.reconcileConnections(level);
+        }
+
+        private Set<UUID> oldComponentPathIds(Set<BlockPos> seeds) {
+            Set<UUID> pathIds = new HashSet<>();
+            Set<BlockPos> visited = new HashSet<>(seeds);
+            List<BlockPos> pending = new ArrayList<>(seeds);
+            for (int index = 0; index < pending.size(); index++) {
+                for (RailGroup group : this.groupsAtNode.getOrDefault(pending.get(index), List.of())) {
+                    if (!pathIds.add(group.pathId)) continue;
+                    for (BlockPos member : group.members) {
+                        if (visited.add(member)) pending.add(member);
+                    }
+                }
+            }
+            return pathIds;
+        }
+
+        private void removeGroups(Set<UUID> pathIds) {
+            if (pathIds.isEmpty()) return;
+            List<RailGroup> removed = this.groups.stream()
+                .filter(group -> pathIds.contains(group.pathId)).toList();
+            this.groups.removeAll(removed);
+            for (RailGroup group : removed) {
+                this.groupsByPath.remove(group.pathId, group);
+                for (BlockPos node : group.members) {
+                    List<RailGroup> incident = this.groupsAtNode.get(node);
+                    if (incident != null) {
+                        incident.remove(group);
+                        if (incident.isEmpty()) this.groupsAtNode.remove(node);
+                    }
+                    if (this.groupByRail.get(node) == group) {
+                        List<RailGroup> remaining = this.groupsAtNode.getOrDefault(node, List.of());
+                        if (remaining.isEmpty()) this.groupByRail.remove(node);
+                        else this.groupByRail.put(node, remaining.getFirst());
+                    }
+                }
+            }
+        }
+
+        private void addGroups(Iterable<CargoRailPathSavedData.Path> paths) {
+            for (CargoRailPathSavedData.Path path : paths) {
                 List<BlockPos> nodes = path.nodes();
                 if (nodes.stream().anyMatch(pos -> !this.rails.containsKey(pos))) continue;
                 CargoRailBlockEntity firstEntity = this.rails.get(path.startNode());
@@ -294,19 +377,17 @@ final class CargoRailManager {
                     this.groupByRail.putIfAbsent(node, group);
                 }
             }
-            Set<UUID> livePaths = this.groupsByPath.keySet();
-            this.poweredByPath.keySet().retainAll(livePaths);
-            for (RailGroup group : this.groups) {
+        }
+
+        private void addCaptureEndpoints(Iterable<RailGroup> candidates) {
+            for (RailGroup group : candidates) {
                 BlockPos start = group.members.getFirst();
                 BlockPos end = group.members.getLast();
-                if (this.groupsAtNode.getOrDefault(start, List.of()).size() == 1) {
+                if (this.groupsAtNode.getOrDefault(start, List.of()).size() == 1)
                     this.captureEndpoints.add(new RailEndpoint(group, start, group.minT));
-                }
-                if (!end.equals(start) && this.groupsAtNode.getOrDefault(end, List.of()).size() == 1) {
+                if (!end.equals(start) && this.groupsAtNode.getOrDefault(end, List.of()).size() == 1)
                     this.captureEndpoints.add(new RailEndpoint(group, end, group.maxT));
-                }
             }
-            this.reconcileConnections(level);
         }
 
         void synchronizeGroupPower(ServerLevel level, RailGroup group) {
@@ -587,7 +668,7 @@ final class CargoRailManager {
                 // here so a stale entry can never turn an interior node into an
                 // ingress point for one tick.
                 if (!this.isOpenCaptureEndpoint(endpoint)) continue;
-                PathHit endpointHit = endpoint.group.path.sample(endpoint.t);
+                CargoRailPathGeometry.Hit endpointHit = endpoint.group.path.sample(endpoint.t);
                 Vector3d endpointGlobal = projectGlobal(level, endpointHit.point);
                 InterfaceCandidate best = null;
                 Projection bestProjection = null;
@@ -1062,7 +1143,7 @@ final class CargoRailManager {
 
     private static Projection projectionAtSample(ServerLevel level, RailGroup group,
                                                  CargoRailBlockEntity interfaceEntity,
-                                                 PathHit sample, double interfaceAxisSign) {
+                                                 CargoRailPathGeometry.Hit sample, double interfaceAxisSign) {
         Vector3d interfaceLocal = interfaceAnchorLocal(interfaceEntity);
         Vector3d closestGlobal = projectGlobal(level, sample.point);
         Vector3d globalAxis = projectGlobal(level, new Vector3d(sample.point).add(sample.tangent))
@@ -1181,7 +1262,7 @@ final class CargoRailManager {
         Vector3d interfaceGlobal = projectGlobal(level, interfaceLocal);
         Vector3d mainLocal = group.main == null ? new Vector3d(interfaceGlobal)
             : group.main.logicalPose().transformPositionInverse(interfaceGlobal, new Vector3d());
-        PathHit hit = group.path.project(mainLocal);
+        CargoRailPathGeometry.Hit hit = group.path.project(mainLocal);
         Vector3d closestGlobal = projectGlobal(level, hit.point);
         Vector3d globalAxisEnd = projectGlobal(level, new Vector3d(hit.point).add(hit.tangent));
         Vector3d globalAxis = globalAxisEnd.sub(closestGlobal, new Vector3d()).normalize();
@@ -1545,12 +1626,12 @@ final class CargoRailManager {
         final double maxT;
         final List<BlockPos> members;
         final BlockPos controller;
-        final PathGeometry path;
+        final CargoRailPathGeometry path;
 
         private RailGroup(ServerSubLevel main, UUID pathId, Direction.Axis axis, Vector3d axisLocal,
                           Vector3d originLocal, double minT, double maxT,
                           List<BlockPos> members, BlockPos controller,
-                          PathGeometry path) {
+                          CargoRailPathGeometry path) {
             this.main = main;
             this.mainId = main == null ? STATIC_WORLD_ID : main.getUniqueId();
             this.pathId = pathId;
@@ -1581,7 +1662,7 @@ final class CargoRailManager {
         static RailGroup createPath(ServerSubLevel main, CargoRailPathSavedData.Path stored,
                                     List<BlockPos> ownedMembers) {
             BlockPos controller = ownedMembers.stream().min(BlockPos::compareTo).orElseThrow();
-            PathGeometry path = PathGeometry.create(stored);
+            CargoRailPathGeometry path = CargoRailPathGeometry.create(stored);
             Vector3d startAxis = new Vector3d(path.startTangent);
             Direction.Axis axis = dominantAxis(startAxis);
             return new RailGroup(main, stored.id(), axis, startAxis, new Vector3d(path.start), 0.0D,
@@ -1597,110 +1678,6 @@ final class CargoRailManager {
         double x=Math.abs(vector.x), y=Math.abs(vector.y), z=Math.abs(vector.z);
         return x >= y && x >= z ? Direction.Axis.X : y >= z ? Direction.Axis.Y : Direction.Axis.Z;
     }
-
-    /** One continuous 3D line-arc-line centerline with a single cumulative distance parameter. */
-    private static final class PathGeometry {
-        final Vector3d start, entry, exit, end, center;
-        final Vector3d startNormal, endNormal, radialStart, radialEnd, startTangent;
-        final double radius, firstLength, arcLength, lastLength, totalLength;
-
-        private PathGeometry(CargoRailPathSavedData.Path path) {
-            start=vector(path.startPoint()); entry=vector(path.entry()); exit=vector(path.exit());
-            end=vector(path.endPoint()); center=vector(path.center());
-            startNormal=directionVector(path.startFace());
-            radialStart=new Vector3d(entry).sub(center); radialEnd=new Vector3d(exit).sub(center);
-            radius=path.curved()?radialStart.length():0.0D;
-            firstLength=start.distance(entry); arcLength=path.curved()?radius*Math.PI*0.5D:0.0D;
-            lastLength=exit.distance(end);
-            totalLength=path.curved()?firstLength+arcLength+lastLength:start.distance(end);
-            startTangent=firstLength>1.0E-8D?new Vector3d(entry).sub(start).normalize()
-                : path.curved()?new Vector3d(radialEnd).normalize():new Vector3d(end).sub(start).normalize();
-            if (path.curved()) {
-                endNormal=directionVector(path.endFace());
-            } else {
-                endNormal=directionVector(path.endFace());
-            }
-        }
-        static PathGeometry create(CargoRailPathSavedData.Path path){return new PathGeometry(path);}
-
-        boolean curved(){return radius>=1.0E-8D;}
-        double arcStart(){return firstLength;}
-        double arcEnd(){return firstLength+arcLength;}
-        boolean isArcDistance(double distance){return curved()&&distance>arcStart()+1.0E-5D&&distance<arcEnd()-1.0E-5D;}
-
-        PathHit sample(double distance) {
-            double d=Math.max(0.0D,Math.min(totalLength,distance));
-            if(!curved())return sampleLine(start,end,d,0,startNormal,endNormal);
-            if(d<firstLength&&firstLength>1.0E-8D)return sampleLine(start,entry,d,0,startNormal,startNormal);
-            if(d<=firstLength+arcLength){
-                double angle=(d-firstLength)/radius;
-                double progress=angle/(Math.PI*.5D);
-                Vector3d point=new Vector3d(center).fma(Math.cos(angle),radialStart).fma(Math.sin(angle),radialEnd);
-                Vector3d tangent=new Vector3d(radialStart).mul(-Math.sin(angle)).fma(Math.cos(angle),radialEnd).normalize();
-                Vector3d normal=slerpNormal(startNormal,endNormal,progress,tangent);
-                return new PathHit(d,physicalPoint(point,normal),tangent,normal,0.0D);
-            }
-            return sampleLine(exit,end,d-(firstLength+arcLength),firstLength+arcLength,endNormal,endNormal);
-        }
-
-        private static PathHit sampleLine(Vector3d from,Vector3d to,double distance,double offset,
-                                          Vector3d fromNormal,Vector3d toNormal){
-            Vector3d delta=new Vector3d(to).sub(from);double length=delta.length();
-            if(length<1.0E-8D){
-                Vector3d normal=new Vector3d(fromNormal).normalize();
-                return new PathHit(offset,physicalPoint(from,normal),new Vector3d(1,0,0),normal,0.0D);
-            }
-            double local=Math.max(0.0D,Math.min(length,distance));
-            Vector3d tangent=delta.div(length,new Vector3d());
-            Vector3d normal=slerpNormal(fromNormal,toNormal,local/length,tangent);
-            return new PathHit(offset+local,physicalPoint(new Vector3d(from).fma(local,tangent),normal),tangent,normal,0.0D);
-        }
-
-        PathHit project(Vector3d point) {
-            if(radius<1.0E-8D)return projectLine(point,start,end,0,startNormal,endNormal);
-            PathHit best=firstLength>1.0E-8D?projectLine(point,start,entry,0,startNormal,startNormal):null;
-            Vector3d u=new Vector3d(radialStart).normalize(), v=new Vector3d(radialEnd).normalize();
-            Vector3d delta=new Vector3d(point).sub(center);
-            double angle=Math.max(0,Math.min(Math.PI*.5,Math.atan2(delta.dot(v),delta.dot(u))));
-            double progress=angle/(Math.PI*.5);
-            Vector3d arcPoint=new Vector3d(center).fma(Math.cos(angle),radialStart).fma(Math.sin(angle),radialEnd);
-            Vector3d tangent=new Vector3d(radialStart).mul(-Math.sin(angle)).fma(Math.cos(angle),radialEnd).normalize();
-            Vector3d normal=slerpNormal(startNormal,endNormal,progress,tangent);
-            Vector3d physicalArcPoint=physicalPoint(arcPoint,normal);
-            best=nearer(best,new PathHit(firstLength+angle*radius,physicalArcPoint,tangent,normal,physicalArcPoint.distanceSquared(point)));
-            if(lastLength>1.0E-8D)best=nearer(best,projectLine(point,exit,end,firstLength+arcLength,endNormal,endNormal));
-            return best;
-        }
-        private static PathHit projectLine(Vector3d point,Vector3d from,Vector3d to,double offset,
-                                           Vector3d fromNormal,Vector3d toNormal){
-            Vector3d delta=new Vector3d(to).sub(from);double length=delta.length();
-            if(length<1.0E-8D){
-                Vector3d normal=new Vector3d(fromNormal).normalize();
-                Vector3d physical=physicalPoint(from,normal);
-                return new PathHit(offset,physical,new Vector3d(1,0,0),normal,physical.distanceSquared(point));
-            }
-            Vector3d tangent=delta.div(length,new Vector3d());double distance=Math.max(0,Math.min(length,new Vector3d(point).sub(from).dot(tangent)));
-            Vector3d projected=new Vector3d(from).fma(distance,tangent);
-            Vector3d normal=slerpNormal(fromNormal,toNormal,distance/length,tangent);
-            Vector3d physical=physicalPoint(projected,normal);
-            return new PathHit(offset+distance,physical,tangent,normal,physical.distanceSquared(point));
-        }
-        private static Vector3d physicalPoint(Vector3d modelPoint,Vector3d normal){
-            return new Vector3d(modelPoint).fma(-PHYSICS_RAIL_NORMAL_OFFSET,normal);
-        }
-        private static Vector3d slerpNormal(Vector3d from,Vector3d to,double t,Vector3d tangent){
-            Vector3d n=new Vector3d(from).mul(1-t).fma(t,to);
-            n.sub(new Vector3d(tangent).mul(n.dot(tangent)));
-            if(n.lengthSquared()<1.0E-8D)n.set(from);
-            return n.normalize();
-        }
-        private static PathHit nearer(PathHit a,PathHit b){return a==null||b.distanceSquared<a.distanceSquared?b:a;}
-        private static Vector3d vector(Vec3 v){return new Vector3d(v.x,v.y,v.z);}
-        private static Vector3d directionVector(Direction d){return new Vector3d(d.getStepX(),d.getStepY(),d.getStepZ());}
-    }
-
-    private record PathHit(double distanceAlong, Vector3d point, Vector3d tangent,
-                           Vector3d normal, double distanceSquared) {}
 
     private record RailTransition(RailGroup group, Projection projection) {}
 }

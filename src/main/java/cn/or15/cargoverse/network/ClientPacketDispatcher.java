@@ -1,0 +1,68 @@
+package cn.or15.cargoverse.network;
+
+import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import net.minecraft.core.BlockPos;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Common-side bridge for client-bound payloads.
+ *
+ * <p>The network package must remain safe to load on a dedicated server, so it
+ * cannot reference client classes directly. The physical client installs one
+ * handler during client initialization; payload handlers then make a normal
+ * virtual call instead of resolving a client class through reflection for
+ * every received packet.</p>
+ */
+public final class ClientPacketDispatcher {
+    private static final Handler NOOP = new Handler() {
+    };
+
+    private static volatile Handler handler = NOOP;
+
+    public static void bind(Handler clientHandler) {
+        handler = Objects.requireNonNull(clientHandler, "clientHandler");
+    }
+
+    public static void updateCargoInfo(boolean found, List<String> lines) {
+        handler.updateCargoInfo(found, lines);
+    }
+
+    public static void flashCargoDamage(CargoDamageFlashPacket packet) {
+        handler.flashCargoDamage(packet);
+    }
+
+    public static void updateCargoSpawnerStock(BlockPos pos, Map<String, Integer> remainingStocks) {
+        handler.updateCargoSpawnerStock(pos, remainingStocks);
+    }
+
+    public static void terminalFeedback(String terminal, boolean success, String message) {
+        handler.terminalFeedback(terminal, success, message);
+    }
+
+    public static void syncTradePointState(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+        handler.syncTradePointState(pos, snapshot);
+    }
+
+    public interface Handler {
+        default void updateCargoInfo(boolean found, List<String> lines) {
+        }
+
+        default void flashCargoDamage(CargoDamageFlashPacket packet) {
+        }
+
+        default void updateCargoSpawnerStock(BlockPos pos, Map<String, Integer> remainingStocks) {
+        }
+
+        default void terminalFeedback(String terminal, boolean success, String message) {
+        }
+
+        default void syncTradePointState(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+        }
+    }
+
+    private ClientPacketDispatcher() {
+    }
+}

@@ -22,7 +22,7 @@ final class TradePointDynamicStateService {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return new TradePointEconomySavedData.TradePointDynamicState(tradePointId, 0, 0, 1.0D, List.of());
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
-        TradePointEconomySavedData.TradePointState active = TradePointEconomyHelper.recoveredState(level, tradePointId);
+        TradePointEconomySavedData.TradePointState active = TradePointDayProcessor.recoveredState(level, tradePointId);
         int signature = definitionSignature(definition);
         TradePointEconomySavedData.TradePointDynamicState current = data.dynamicState(tradePointId);
         if (current == null || current.definitionSignature() != signature) {
@@ -68,7 +68,7 @@ final class TradePointDynamicStateService {
         definition.outputResources().forEach((type, resource) -> outputs.put(type,
             Math.min(resource.stockMax(), Math.max(0.0D, state.outputCargoUnits().getOrDefault(type, 0.0D)))));
         if (!inputs.equals(state.inputsCargoUnits()) || !outputs.equals(state.outputCargoUnits()))
-            data.put(TradePointEconomyHelper.copyStateWithInventories(state, inputs, outputs));
+            data.put(TradePointInventoryService.copyStateWithInventories(state, inputs, outputs));
     }
 
     private static TradePointEconomySavedData.TradePointDynamicState rebuild(String id,

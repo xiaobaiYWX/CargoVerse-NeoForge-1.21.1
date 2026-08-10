@@ -7,11 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -56,20 +52,6 @@ public record CargoSpawnerStockUpdatePacket(BlockPos pos, Map<String, Integer> r
     }
 
     public static void handle(CargoSpawnerStockUpdatePacket packet, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
-                handleClient(packet);
-            }
-        });
-    }
-
-    private static void handleClient(CargoSpawnerStockUpdatePacket packet) {
-        try {
-            Class<?> screenClass = Class.forName("cn.or15.cargoverse.client.screen.CargoSpawnerScreen");
-            Method handle = screenClass.getMethod("handleStockUpdate", BlockPos.class, Map.class);
-            handle.invoke(null, packet.pos(), packet.remainingStocks());
-        } catch (ReflectiveOperationException ignored) {
-            // Client-only screen code is intentionally resolved lazily.
-        }
+        context.enqueueWork(() -> ClientPacketDispatcher.updateCargoSpawnerStock(packet.pos(), packet.remainingStocks()));
     }
 }
