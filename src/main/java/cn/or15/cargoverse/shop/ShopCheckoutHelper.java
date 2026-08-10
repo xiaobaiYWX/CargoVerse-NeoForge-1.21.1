@@ -4,7 +4,8 @@ import cn.or15.cargoverse.blockentity.ShopTerminalBlockEntity;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointInventoryService;
+import cn.or15.cargoverse.trade.TradePointTransactionService;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -93,7 +94,7 @@ public final class ShopCheckoutHelper {
         }
 
         for (Map.Entry<String, Long> requirement : requiredCargoUnits.entrySet()) {
-            if (TradePointEconomyHelper.outputCargoUnits(player.serverLevel(), terminal.effectiveTradePointId(), requirement.getKey()) < requirement.getValue()) {
+            if (!TradePointInventoryService.hasOutputUnits(player.serverLevel(), terminal.effectiveTradePointId(), requirement.getKey(), Math.toIntExact(requirement.getValue()))) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.purchase_limit"));
             }
         }
@@ -113,7 +114,7 @@ public final class ShopCheckoutHelper {
             receipts.add(result.receipt());
         }
 
-        if (!TradePointEconomyHelper.consumeOutputCargoUnits(
+        if (!TradePointInventoryService.consumeOutputUnits(
             player.serverLevel(),
             terminal.effectiveTradePointId(),
             requiredCargoUnits
@@ -124,7 +125,7 @@ public final class ShopCheckoutHelper {
         receipts.forEach(CurrencyService.PaymentReceipt::complete);
         terminal.setPendingOutput(output);
         for (Map.Entry<String, Long> entry : tradeValueByCargoType.entrySet()) {
-            TradePointEconomyHelper.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), Math.toIntExact(entry.getValue()), Math.toIntExact(unitsByCargoType.getOrDefault(entry.getKey(), 0L)));
+            TradePointTransactionService.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), Math.toIntExact(entry.getValue()), Math.toIntExact(unitsByCargoType.getOrDefault(entry.getKey(), 0L)));
         }
         return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));
     }

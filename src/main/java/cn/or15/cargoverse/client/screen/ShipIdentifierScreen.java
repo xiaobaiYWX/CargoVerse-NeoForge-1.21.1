@@ -33,6 +33,8 @@ import cn.or15.cargoverse.client.screen.ShipIdentifierListItems.PriceMultiplierE
 import cn.or15.cargoverse.client.screen.ShipIdentifierListItems.TaskListEntry;
 
 public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifierMenu> {
+    private record InfoLine(String text, int color) {
+    }
     private static final int BG_WIDTH = 620;
     private static final int BG_HEIGHT = 340;
     private static final String LANG = "screen.cargoverse.sell_terminal.";
@@ -598,75 +600,55 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private void drawTaskPool(GuiGraphics graphics) {
-        for (int i = 0; i < EDIT_ROWS_VISIBLE; i++) {
-            int index = this.taskPoolScrollOffset + i;
-            int x = EDIT_LIST_X;
-            int y = EDIT_LIST_Y + i * EDIT_ROW_H;
-            boolean selected = index == this.selectedTaskPoolIndex;
-            if (selected) {
-                graphics.fill(x, y, x + EDIT_LIST_W, y + EDIT_ROW_H - 2, 0xFF355A8A);
-            }
-
-            if (index >= this.taskPoolEntries.size()) {
-                continue;
-            }
-
-            TaskListEntry entry = this.taskPoolEntries.get(index);
-            graphics.drawString(this.font, trim(entry.title(), 118), x + 22, y + 5, selected ? 0xFFFFFF : 0x202020, false);
-        }
+        CargoConfigPreviewPanel.renderList(graphics, this.font, this.taskPoolEntries,
+            this.taskPoolScrollOffset, this.selectedTaskPoolIndex, EDIT_LIST_X, EDIT_LIST_Y,
+            EDIT_LIST_W, EDIT_ROW_H, EDIT_ROWS_VISIBLE, null, value -> trim(value, 118));
     }
 
     private void drawCargoModel(GuiGraphics graphics) {
         CargoScreenLayout.Rect model = CargoScreenLayout.contentArea(MODEL_X, MODEL_Y, MODEL_W, MODEL_H, 5, 5);
         TaskListEntry selected = selectedTaskPoolEntry();
-        if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xA9B7C6, false);
-            return;
-        }
-        int titleY = model.y() + model.height() - 12;
-        int previewHeight = Math.max(80, titleY - model.y() - 4);
-        CargoModelPreviewPanel.render(graphics, this.font,
-            this.menu.getStructurePreview(selected.cargoDefinitionId()), model, model.y(), previewHeight,
-            0xA9B7C6, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER,
-            this.leftPos, this.topPos);
-        graphics.drawString(this.font, trim(selected.title(), model.width()), model.x(), titleY, 0xFFFFFF, false);
+        CargoConfigPreviewPanel.renderModel(graphics, this.font, selected,
+            selected == null ? null : this.menu.getStructurePreview(selected.cargoDefinitionId()),
+            model, 0, 0xA9B7C6, text("label.no_cargo_selected"),
+            text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER,
+            this.leftPos, this.topPos, value -> trim(value, model.width()));
     }
 
     private void drawCargoInfo(GuiGraphics graphics) {
-        int y = INFO_Y + 8;
         TaskListEntry selected = selectedTaskPoolEntry();
         if (selected == null) {
-            graphics.drawString(this.font, text("label.no_cargo_selected"), INFO_X + 6, y, 0x444444, false);
+            CargoConfigPreviewPanel.renderInfo(graphics, this.font, INFO_X + 6, INFO_Y + 8,
+                INFO_W - 12, INFO_H, text("label.no_cargo_selected"), List.of(),
+                value -> trim(value, INFO_W - 12));
             return;
         }
 
         CargoInstanceSnapshot snapshot = cargoSnapshotFor(selected.cargoDefinitionId());
         if (snapshot.isEmpty()) {
-            graphics.drawString(this.font, trim(text("missing_cargo_definition", selected.cargoDefinitionId()), INFO_W - 12), INFO_X + 6, y, 0xAA2222, false);
+            CargoConfigPreviewPanel.renderInfo(graphics, this.font, INFO_X + 6, INFO_Y + 8,
+                INFO_W - 12, INFO_H, "", List.of(new CargoConfigPreviewPanel.Line(
+                    text("missing_cargo_definition", selected.cargoDefinitionId()), 0xAA2222)),
+                value -> trim(value, INFO_W - 12));
             return;
         }
 
         CargoDisplayInfo info = CargoDisplayInfo.fromSnapshot(-1L, selected.cargoDefinitionId(), snapshot, "active", snapshot.maxIntegrity(), snapshot.maxIntegrity(), snapshot.maxIntegrity() > 0.0D ? 1.0D : -1.0D, 0L);
-        List<InfoLine> lines = List.of(
-            new InfoLine(text("info.id", info.cargoDefinitionId()), 0x5B421F),
-            new InfoLine(text("info.name", info.title()), 0x8A5A12),
-            new InfoLine(text("info.template", snapshot.templateId()), 0x4A6173),
-            new InfoLine(text("info.type", cargoTypeName(info.cargoType())), 0x356B82),
-            new InfoLine(text("info.level", info.cargoLevel()), 0x356B82),
-            new InfoLine(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
-            new InfoLine(text("info.base_buy_price", info.baseBuyPrice()), 0x8A6812),
-            new InfoLine(text("info.base_sell_price", info.baseSellPrice()), 0x8A6812),
-            new InfoLine(text("info.currency", info.definitionCurrencyText()), 0x27734A),
-            new InfoLine(text("info.max_owned", info.maxOwned()), 0x356B82),
-            new InfoLine(text("info.affixes", info.affixIds().size()), 0x72458F)
+        List<CargoConfigPreviewPanel.Line> lines = List.of(
+            new CargoConfigPreviewPanel.Line(text("info.id", info.cargoDefinitionId()), 0x5B421F),
+            new CargoConfigPreviewPanel.Line(text("info.name", info.title()), 0x8A5A12),
+            new CargoConfigPreviewPanel.Line(text("info.template", snapshot.templateId()), 0x4A6173),
+            new CargoConfigPreviewPanel.Line(text("info.type", cargoTypeName(info.cargoType())), 0x356B82),
+            new CargoConfigPreviewPanel.Line(text("info.level", info.cargoLevel()), 0x356B82),
+            new CargoConfigPreviewPanel.Line(text("info.weight", CargoMassFormatter.format(info.mass())), 0x356B82),
+            new CargoConfigPreviewPanel.Line(text("info.base_buy_price", info.baseBuyPrice()), 0x8A6812),
+            new CargoConfigPreviewPanel.Line(text("info.base_sell_price", info.baseSellPrice()), 0x8A6812),
+            new CargoConfigPreviewPanel.Line(text("info.currency", info.definitionCurrencyText()), 0x27734A),
+            new CargoConfigPreviewPanel.Line(text("info.max_owned", info.maxOwned()), 0x356B82),
+            new CargoConfigPreviewPanel.Line(text("info.affixes", info.affixIds().size()), 0x72458F)
         );
-        for (InfoLine line : lines) {
-            graphics.drawString(this.font, trim(line.text(), INFO_W - 12), INFO_X + 6, y, line.color(), false);
-            y += 12;
-            if (y > INFO_Y + INFO_H - 12) {
-                break;
-            }
-        }
+        CargoConfigPreviewPanel.renderInfo(graphics, this.font, INFO_X + 6, INFO_Y + 8,
+            INFO_W - 12, INFO_H, "", lines, value -> trim(value, INFO_W - 12));
     }
 
     private void drawPreviewList(GuiGraphics graphics) {
@@ -1114,8 +1096,6 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         return tr(key, args).getString();
     }
 
-    private record InfoLine(String text, int color) {
-    }
 }
 
 

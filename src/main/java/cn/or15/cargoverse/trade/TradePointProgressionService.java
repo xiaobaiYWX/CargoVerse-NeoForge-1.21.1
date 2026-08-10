@@ -1,11 +1,23 @@
 package cn.or15.cargoverse.trade;
 
+import net.minecraft.server.level.ServerLevel;
+
 import java.util.Arrays;
 
 /** Owns prosperity and activity-window progression. */
-final class TradePointProgressionService {
+public final class TradePointProgressionService {
 
     private TradePointProgressionService() {
+    }
+
+    public static double currentProsperity(ServerLevel level, String tradePointId) {
+        return TradePointDayProcessor.recoveredState(level, tradePointId).prosperity();
+    }
+
+    public static int initialListCount(ServerLevel level, String tradePointId) {
+        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        return definition.listCountForLevel(
+            TradePointDayProcessor.recoveredState(level, tradePointId).prosperityLevel());
     }
 
     static ProsperityProgress addProsperityExperience(

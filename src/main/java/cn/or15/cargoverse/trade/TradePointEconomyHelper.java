@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 /** Public trade-point facade and wire snapshot types. */
 public final class TradePointEconomyHelper {
@@ -22,53 +21,8 @@ public final class TradePointEconomyHelper {
         return TradePointDynamicStateService.get(level, tradePointId).maximumListCount();
     }
 
-    public static double currentBuyModifier(ServerLevel level, String tradePointId,
-                                            String cargoDefinitionId, String cargoType) {
-        return TradePointPricingService.currentBuyModifier(level, tradePointId, cargoType);
-    }
-
-    public static double currentSellModifier(ServerLevel level, String tradePointId,
-                                             String cargoDefinitionId, String cargoType) {
-        return TradePointPricingService.currentSellModifier(level, tradePointId, cargoType);
-    }
-
-    public static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoType) {
-        return TradePointPricingService.shopPriceModifier(level, tradePointId, cargoType);
-    }
-
-    public static int deltaPercent(double current, double previous) {
-        return TradePointPricingService.deltaPercent(current, previous);
-    }
-
-    public static double currentProsperity(ServerLevel level, String tradePointId) {
-        return TradePointDayProcessor.recoveredState(level, tradePointId).prosperity();
-    }
-
-    public static int initialListCount(ServerLevel level, String tradePointId) {
-        TradePointDefinition definition = tradePointDefinition(level, tradePointId);
-        return definition.listCountForLevel(TradePointDayProcessor.recoveredState(level, tradePointId).prosperityLevel());
-    }
-
-    public static double outputCargoUnits(ServerLevel level, String tradePointId, String cargoType) {
-        return TradePointInventoryService.outputUnits(level, tradePointId, cargoType);
-    }
-
-    public static boolean consumeOutputCargoUnits(ServerLevel level, String tradePointId,
-                                                  String cargoType, int requiredUnits) {
-        return TradePointInventoryService.consumeOutputUnits(level, tradePointId, cargoType, requiredUnits);
-    }
-
-    public static boolean consumeOutputCargoUnits(ServerLevel level, String tradePointId,
-                                                  Map<String, Long> requiredUnitsByCargoType) {
-        return TradePointInventoryService.consumeOutputUnits(level, tradePointId, requiredUnitsByCargoType);
-    }
-
     public static TradePointDefinition definition(ServerLevel level, String tradePointId) {
         return tradePointDefinition(level, tradePointId);
-    }
-
-    public static boolean advanceTradeDays(ServerLevel level, String tradePointId, int days) {
-        return TradePointDayProcessor.advanceTradeDays(level, tradePointId, days);
     }
 
     public static TradePointSnapshot snapshot(ServerLevel level, String tradePointId) {
@@ -127,32 +81,6 @@ public final class TradePointEconomyHelper {
             && effectiveId.equals(terminal.effectiveTradePointId())) return true;
         data.unregisterTradePoint(effectiveId, registration.dimensionId(), pos);
         return false;
-    }
-
-    public static void recordPurchase(ServerLevel level, String tradePointId,
-                                      String cargoDefinitionId, String cargoType, int tradeValue) {
-        TradePointTransactionService.recordPurchase(level, tradePointId, cargoType, tradeValue);
-    }
-
-    public static void recordSale(ServerLevel level, String tradePointId, String cargoDefinitionId,
-                                  String cargoType, int tradeValue) {
-        TradePointTransactionService.recordSale(level, tradePointId, cargoType, tradeValue, 0, 0);
-    }
-
-    public static void recordSale(ServerLevel level, String tradePointId, String cargoDefinitionId,
-                                  String cargoType, int tradeValue, int tradePointExperience) {
-        TradePointTransactionService.recordSale(level, tradePointId, cargoType, tradeValue, tradePointExperience, 0);
-    }
-
-    public static void recordSale(ServerLevel level, String tradePointId, String cargoDefinitionId,
-                                  String cargoType, int tradeValue, int tradePointExperience, int cargoUnits) {
-        TradePointTransactionService.recordSale(level, tradePointId, cargoType, tradeValue,
-            tradePointExperience, cargoUnits);
-    }
-
-    public static void recordShopSale(ServerLevel level, String tradePointId,
-                                      String cargoType, int tradeValue, int units) {
-        TradePointTransactionService.recordShopSale(level, tradePointId, cargoType, tradeValue, units);
     }
 
     static TradePointDefinition tradePointDefinition(ServerLevel level, String tradePointId) {

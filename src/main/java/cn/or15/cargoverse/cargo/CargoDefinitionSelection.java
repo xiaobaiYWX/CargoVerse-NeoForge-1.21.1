@@ -4,7 +4,7 @@ import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointPricingService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -152,8 +152,8 @@ public final class CargoDefinitionSelection {
         }
         String cargoType = spawner.displayedCargoType(id);
         int baseBuyPrice = definition.variant(cargoType).baseBuyPrice();
-        int current = Math.max(0, (int) Math.round(baseBuyPrice * TradePointEconomyHelper.currentBuyModifier(level, tradePointId, id, cargoType)));
-        int delta = baseBuyPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(current, baseBuyPrice);
+        int current = Math.max(0, (int) Math.round(baseBuyPrice * TradePointPricingService.currentBuyModifier(level, tradePointId, cargoType)));
+        int delta = baseBuyPrice <= 0 ? 0 : TradePointPricingService.deltaPercent(current, baseBuyPrice);
         return new CargoPricePreview(CurrencyService.displayName(definition.currencyId()), current, baseBuyPrice, delta, 1.0D, true, "");
     }
 

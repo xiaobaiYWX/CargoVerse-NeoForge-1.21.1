@@ -102,10 +102,9 @@ public final class TradeBuybackHelper {
         CargoRemovalHelper.remove(level, match.runtimeEntry().shipId());
         clearSpawnerIfMatched(level, match.runtimeEntry());
         repository.clearOwned(ownerId, match.runtimeEntry().shipId());
-        TradePointEconomyHelper.recordSale(
+        TradePointTransactionService.recordSale(
             level,
             effectiveTradePointId(sensor),
-            match.runtimeEntry().cargoDefinitionId(),
             match.cargoType(),
             payout,
             tradePointExperience,
@@ -227,7 +226,7 @@ public final class TradeBuybackHelper {
         String cargoDefinitionId = runtimeEntry.cargoDefinitionId();
         double tradePointMultiplier = level == null
             ? 1.0D
-            : TradePointEconomyHelper.currentSellModifier(level, effectiveTradePointId(sensor), cargoDefinitionId, cargoType);
+            : TradePointPricingService.currentSellModifier(level, effectiveTradePointId(sensor), cargoType);
         return applyIntegrity(
             Math.max(0, (int) Math.round(runtimeEntry.snapshot().baseSellPrice() * tradePointMultiplier)),
             runtimeEntry
@@ -240,13 +239,13 @@ public final class TradeBuybackHelper {
                                                        String cargoType) {
         String tradePointId = effectiveTradePointId(sensor);
         String cargoDefinitionId = runtimeEntry.cargoDefinitionId();
-        double currentTradePointMultiplier = TradePointEconomyHelper.currentSellModifier(level, tradePointId, cargoDefinitionId, cargoType);
+        double currentTradePointMultiplier = TradePointPricingService.currentSellModifier(level, tradePointId, cargoType);
         int marketPrice = runtimeEntry.snapshot().baseSellPrice();
         int currentPrice = applyIntegrity(
             Math.max(0, (int) Math.round(marketPrice * currentTradePointMultiplier)),
             runtimeEntry
         );
-        int deltaPercent = marketPrice <= 0 ? 0 : TradePointEconomyHelper.deltaPercent(currentPrice, marketPrice);
+        int deltaPercent = marketPrice <= 0 ? 0 : TradePointPricingService.deltaPercent(currentPrice, marketPrice);
         String invalidReason = runtimeEntry == null || !runtimeEntry.isInvalid() ? "" : safe(runtimeEntry.invalidReason());
         return new CargoPricePreview(
             CurrencyService.displayName(runtimeEntry.snapshot().currencyId()),

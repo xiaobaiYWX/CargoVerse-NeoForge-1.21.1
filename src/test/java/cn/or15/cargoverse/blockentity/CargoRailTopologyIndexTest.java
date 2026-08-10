@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -35,6 +36,28 @@ class CargoRailTopologyIndexTest {
             Set.of(new BlockPos(10, 0, 0), new BlockPos(20, 0, 0)));
 
         assertEquals(Set.of(left.id(), right.id()), component.pathIds());
+    }
+
+    @Test
+    void runtimeReadsAllPathsOnlyDuringInitialIndexBuild() {
+        CargoRailTopologyRuntime runtime = new CargoRailTopologyRuntime();
+        AtomicInteger fullReads = new AtomicInteger();
+        CargoRailTopologyRuntime.Update initial = runtime.poll(() -> {
+            fullReads.incrementAndGet();
+            return List.of();
+        });
+        CargoRailPathSavedData.Path path = path(BlockPos.ZERO, new BlockPos(10, 0, 0));
+        runtime.addPaths(List.of(path));
+        runtime.markDirty(BlockPos.ZERO);
+
+        CargoRailTopologyRuntime.Update incremental = runtime.poll(() -> {
+            throw new AssertionError("incremental topology update must not rescan all saved paths");
+        });
+
+        assertEquals(1, fullReads.get());
+        assertEquals(true, initial.full());
+        assertEquals(false, incremental.full());
+        assertEquals(Set.of(path.id()), incremental.component().pathIds());
     }
 
     private static CargoRailPathSavedData.Path path(BlockPos start, BlockPos end) {

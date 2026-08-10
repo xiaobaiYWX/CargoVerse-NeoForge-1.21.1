@@ -6,7 +6,7 @@ import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
 import cn.or15.cargoverse.menu.CargoSpawnerMenu;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointProgressionService;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,7 +85,7 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                     : 0;
                 buf.writeUtf(CargoShippingLicense.progress(licenseExperience).currentLevel(), 16);
                 buf.writeVarInt(level instanceof ServerLevel serverLevel
-                    ? (int) TradePointEconomyHelper.currentProsperity(serverLevel, spawner.getTradePointId()) : 0);
+                    ? (int) TradePointProgressionService.currentProsperity(serverLevel, spawner.getTradePointId()) : 0);
                 CargoSpawnerMenu.writePricePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel

@@ -10,7 +10,7 @@ import cn.or15.cargoverse.ship.CargoDefinitionSpawner;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStatsSavedData;
 import cn.or15.cargoverse.trade.CargoType;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -190,7 +190,7 @@ public final class CargoVerseCommands {
 
     private static int advanceTradePoint(CommandSourceStack source, String tradePointId, int days) {
         int safeDays = Math.max(1, Math.min(10_000, days));
-        if (!TradePointEconomyHelper.advanceTradeDays(source.getLevel(), tradePointId, safeDays)) {
+        if (!TradePointDayProcessor.advanceTradeDays(source.getLevel(), tradePointId, safeDays)) {
             source.sendFailure(Component.translatable("command.cargoverse.trade_point.advance.not_found", tradePointId));
             return 0;
         }

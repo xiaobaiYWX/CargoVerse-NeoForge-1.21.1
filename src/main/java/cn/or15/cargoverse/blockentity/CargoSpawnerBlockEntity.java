@@ -10,6 +10,8 @@ import cn.or15.cargoverse.trade.CargoSaleDefinition;
 import cn.or15.cargoverse.trade.CargoType;
 import cn.or15.cargoverse.trade.TradePointDefinition;
 import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointInventoryService;
+import cn.or15.cargoverse.trade.TradePointProgressionService;
 import cn.or15.cargoverse.trade.TradePointEconomySavedData;
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
@@ -256,7 +258,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         String cargoType = this.visibleCargoTypes.getOrDefault(id, cargoTypeFromSaleSlot(id));
         int cargoUnits = definition.cargoUnits(cargoType);
         if (cargoUnits <= 0) return false;
-        return TradePointEconomyHelper.consumeOutputCargoUnits(
+        return TradePointInventoryService.consumeOutputUnits(
             serverLevel,
             effectiveTradePointId(),
             cargoType,
@@ -272,7 +274,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         String cargoType = this.visibleCargoTypes.getOrDefault(id, cargoTypeFromSaleSlot(id));
         int cargoUnits = definition.cargoUnits(cargoType);
         if (cargoUnits <= 0) return 0;
-        double units = TradePointEconomyHelper.outputCargoUnits(serverLevel, effectiveTradePointId(), cargoType);
+        double units = TradePointInventoryService.outputUnits(serverLevel, effectiveTradePointId(), cargoType);
         return (int) Math.min(Integer.MAX_VALUE, Math.floor(units / cargoUnits));
     }
 
@@ -393,7 +395,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             return 0.0D;
         }
         syncTradePointDefinitionCache(serverLevel);
-        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
+        return TradePointProgressionService.currentProsperity(serverLevel, effectiveTradePointId());
     }
 
     private void ensureSaleRound() {

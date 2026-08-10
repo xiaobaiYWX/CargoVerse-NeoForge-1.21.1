@@ -6,11 +6,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Owns atomic reads and mutations of a trade point's shared cargo-unit inventory. */
-final class TradePointInventoryService {
+public final class TradePointInventoryService {
     private TradePointInventoryService() {
     }
 
-    static double outputUnits(ServerLevel level, String tradePointId, String cargoType) {
+    public static double outputUnits(ServerLevel level, String tradePointId, String cargoType) {
         return TradePointDayProcessor.recoveredState(level, tradePointId).outputCargoUnits()
             .getOrDefault(CargoType.normalize(cargoType), 0.0D);
     }
@@ -27,16 +27,16 @@ final class TradePointInventoryService {
             state.outputCargoUnits().getOrDefault(CargoType.normalize(cargoType), 0.0D));
     }
 
-    static boolean hasOutputUnits(ServerLevel level, String tradePointId, String cargoType, int requiredUnits) {
+    public static boolean hasOutputUnits(ServerLevel level, String tradePointId, String cargoType, int requiredUnits) {
         return requiredUnits <= 0 || outputUnits(level, tradePointId, cargoType) >= requiredUnits;
     }
 
-    static boolean consumeOutputUnits(ServerLevel level, String tradePointId, String cargoType, int requiredUnits) {
+    public static boolean consumeOutputUnits(ServerLevel level, String tradePointId, String cargoType, int requiredUnits) {
         return consumeOutputUnits(level, tradePointId,
             Map.of(CargoType.normalize(cargoType), Math.max(0L, requiredUnits)));
     }
 
-    static boolean consumeOutputUnits(ServerLevel level, String tradePointId,
+    public static boolean consumeOutputUnits(ServerLevel level, String tradePointId,
                                       Map<String, Long> requiredUnitsByCargoType) {
         if (requiredUnitsByCargoType == null || requiredUnitsByCargoType.isEmpty()) return true;
         if (!TradePointEconomyHelper.isTradePointActive(level, tradePointId)) return false;

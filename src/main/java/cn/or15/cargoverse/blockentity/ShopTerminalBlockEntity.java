@@ -10,6 +10,9 @@ import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointInventoryService;
+import cn.or15.cargoverse.trade.TradePointPricingService;
+import cn.or15.cargoverse.trade.TradePointProgressionService;
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -149,7 +152,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         }
         ShopDefinition.Commodity commodity = definition.commodities().get(commodityIndex);
         int cargoUnits = Math.max(1, commodity.cargoUnits());
-        double availableUnits = TradePointEconomyHelper.outputCargoUnits(serverLevel, effectiveTradePointId(), commodity.cargoType());
+        double availableUnits = TradePointInventoryService.outputUnits(serverLevel, effectiveTradePointId(), commodity.cargoType());
         return (int) Math.min(Integer.MAX_VALUE, Math.floor(Math.max(0.0D, availableUnits) / cargoUnits));
     }
 
@@ -359,7 +362,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             return commodity.price();
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(0, (int) Math.round(commodity.price() * TradePointEconomyHelper.shopPriceModifier(serverLevel, effectiveTradePointId(), commodity.cargoType())));
+        return Math.max(0, (int) Math.round(commodity.price() * TradePointPricingService.shopPriceModifier(serverLevel, effectiveTradePointId(), commodity.cargoType())));
     }
 
     public boolean isProsperityUnlocked(ShopDefinition.Commodity commodity) {
@@ -378,7 +381,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             return 0.0D;
         }
         syncTradePointDefinitionCache(serverLevel);
-        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
+        return TradePointProgressionService.currentProsperity(serverLevel, effectiveTradePointId());
     }
 
     private boolean hasBoundTradePoint() {
@@ -393,7 +396,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
             return 0;
         }
         syncTradePointDefinitionCache(serverLevel);
-        return Math.max(0, TradePointEconomyHelper.initialListCount(serverLevel, effectiveTradePointId()));
+        return Math.max(0, TradePointProgressionService.initialListCount(serverLevel, effectiveTradePointId()));
     }
 
     private void syncTradePointDefinitionCache() {

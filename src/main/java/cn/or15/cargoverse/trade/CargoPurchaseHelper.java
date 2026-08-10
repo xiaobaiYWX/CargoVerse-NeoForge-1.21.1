@@ -101,7 +101,7 @@ public final class CargoPurchaseHelper {
             System.currentTimeMillis(), new CompoundTag(), initialIntegrity, initialIntegrity,
             CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), paymentItemId, price),
             spawner.getBlockPos().getX(), spawner.getBlockPos().getY(), spawner.getBlockPos().getZ()));
-        TradePointEconomyHelper.recordPurchase(level, effectiveTradePointId(spawner), safeCargoDefinitionId, cargoType, price);
+        TradePointTransactionService.recordPurchase(level, effectiveTradePointId(spawner), cargoType, price);
         FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
 
         return PurchaseResult.success(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
@@ -153,7 +153,7 @@ public final class CargoPurchaseHelper {
 
     private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String saleSlotKey, String cargoDefinitionId, CargoDefinition definition) {
         String cargoType = spawner.displayedCargoType(saleSlotKey);
-        double tradePointMultiplier = TradePointEconomyHelper.currentBuyModifier(level, effectiveTradePointId(spawner), cargoDefinitionId, cargoType);
+        double tradePointMultiplier = TradePointPricingService.currentBuyModifier(level, effectiveTradePointId(spawner), cargoType);
         return Math.max(0, (int) Math.round(definition.variant(cargoType).baseBuyPrice() * tradePointMultiplier));
     }
 

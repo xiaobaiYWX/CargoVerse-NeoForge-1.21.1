@@ -6,20 +6,20 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Applies purchases, buybacks, and shop sales to authoritative state. */
-final class TradePointTransactionService {
+public final class TradePointTransactionService {
     private TradePointTransactionService() {}
 
-    static void recordPurchase(ServerLevel level, String tradePointId, String cargoType, int tradeValue) {
+    public static void recordPurchase(ServerLevel level, String tradePointId, String cargoType, int tradeValue) {
         recordTrade(level, tradePointId, cargoType, Math.max(0, tradeValue), true, 0, 0);
     }
 
-    static void recordSale(ServerLevel level, String tradePointId, String cargoType, int tradeValue,
+    public static void recordSale(ServerLevel level, String tradePointId, String cargoType, int tradeValue,
                            int tradePointExperience, int cargoUnits) {
         recordTrade(level, tradePointId, cargoType, Math.max(0, tradeValue), false,
             Math.max(0, tradePointExperience), Math.max(0, cargoUnits));
     }
 
-    static void recordShopSale(ServerLevel level, String tradePointId, String cargoType,
+    public static void recordShopSale(ServerLevel level, String tradePointId, String cargoType,
                                int tradeValue, int units) {
         if (!TradePointEconomyHelper.isTradePointActive(level, tradePointId)) return;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);

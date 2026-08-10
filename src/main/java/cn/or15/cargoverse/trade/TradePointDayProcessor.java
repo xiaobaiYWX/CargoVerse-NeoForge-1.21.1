@@ -12,7 +12,7 @@ import java.util.Map;
  * activity and price recovery are delegated to their domain services so a
  * long-unvisited point is solved in bounded work rather than one loop per day.</p>
  */
-final class TradePointDayProcessor {
+public final class TradePointDayProcessor {
 
     private TradePointDayProcessor() {
     }
@@ -32,7 +32,7 @@ final class TradePointDayProcessor {
         return recovered;
     }
 
-    static boolean advanceTradeDays(ServerLevel level, String tradePointId, int days) {
+    public static boolean advanceTradeDays(ServerLevel level, String tradePointId, int days) {
         int safeDays = Math.max(1, Math.min(10_000, days));
         if (!TradePointEconomyHelper.isTradePointActive(level, tradePointId)) {
             return false;

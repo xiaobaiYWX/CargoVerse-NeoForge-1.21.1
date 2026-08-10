@@ -23,6 +23,7 @@ public final class CargoRailPathSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_cargo_rail_paths";
     private static final int DATA_VERSION = 3;
     private final Map<UUID, Path> paths = new LinkedHashMap<>();
+    private final Map<BlockPos, Map<UUID, Path>> pathsByNode = new LinkedHashMap<>();
 
     public static CargoRailPathSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
@@ -48,7 +49,7 @@ public final class CargoRailPathSavedData extends SavedData {
                 discarded = true;
                 continue;
             }
-            data.paths.put(path.id(), path);
+            data.addToIndexes(path);
             connections.put(NodePair.of(path.startNode(), path.endNode()), Boolean.TRUE);
             degrees.merge(path.startNode(), 1, Integer::sum);
             degrees.merge(path.endNode(), 1, Integer::sum);
@@ -68,24 +69,25 @@ public final class CargoRailPathSavedData extends SavedData {
         Vec3 center = arc == null ? path.startPoint() : arc.center();
         Path stored = new Path(UUID.randomUUID(), start.immutable(), end.immutable(),
             path.startPoint(), path.endPoint(), entry, exit, center, startFace, endFace);
-        paths.put(stored.id(), stored);
+        addToIndexes(stored);
         setDirty();
         return stored;
     }
 
     public synchronized List<Path> all() { return new ArrayList<>(paths.values()); }
 
+    public synchronized List<Path> pathsAtNode(BlockPos node) {
+        Map<UUID, Path> incident = pathsByNode.get(node);
+        return incident == null ? List.of() : List.copyOf(incident.values());
+    }
+
     public synchronized boolean canConnect(BlockPos node) {
-        int degree = 0;
-        for (Path path : paths.values()) {
-            if (path.startNode().equals(node) || path.endNode().equals(node)) degree++;
-            if (degree >= CargoRailBlockEntity.MAX_ADJACENT_PATHS) return false;
-        }
-        return true;
+        Map<UUID, Path> incident = pathsByNode.get(node);
+        return incident == null || incident.size() < CargoRailBlockEntity.MAX_ADJACENT_PATHS;
     }
 
     public synchronized boolean hasConnection(BlockPos first, BlockPos second) {
-        for (Path path : paths.values()) {
+        for (Path path : pathsAtNode(first)) {
             if (path.startNode().equals(first) && path.endNode().equals(second)
                 || path.startNode().equals(second) && path.endNode().equals(first)) return true;
         }
@@ -93,14 +95,31 @@ public final class CargoRailPathSavedData extends SavedData {
     }
 
     public synchronized List<Path> removeNode(BlockPos pos) {
-        List<Path> removed = paths.values().stream()
-            .filter(path -> path.startNode().equals(pos) || path.endNode().equals(pos))
-            .toList();
+        List<Path> removed = pathsAtNode(pos);
         if (!removed.isEmpty()) {
-            for (Path path : removed) paths.remove(path.id());
+            for (Path path : removed) removeFromIndexes(path);
             setDirty();
         }
         return removed;
+    }
+
+    private void addToIndexes(Path path) {
+        paths.put(path.id(), path);
+        pathsByNode.computeIfAbsent(path.startNode(), ignored -> new LinkedHashMap<>()).put(path.id(), path);
+        pathsByNode.computeIfAbsent(path.endNode(), ignored -> new LinkedHashMap<>()).put(path.id(), path);
+    }
+
+    private void removeFromIndexes(Path path) {
+        paths.remove(path.id());
+        removeNodeIndex(path.startNode(), path.id());
+        removeNodeIndex(path.endNode(), path.id());
+    }
+
+    private void removeNodeIndex(BlockPos node, UUID pathId) {
+        Map<UUID, Path> incident = pathsByNode.get(node);
+        if (incident == null) return;
+        incident.remove(pathId);
+        if (incident.isEmpty()) pathsByNode.remove(node);
     }
 
     @Override

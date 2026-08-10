@@ -6,30 +6,30 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Owns all dynamic price calculations and daily price recovery. */
-final class TradePointPricingService {
+public final class TradePointPricingService {
 
     private TradePointPricingService() {
     }
 
-    static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoType) {
+    public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoType) {
         TradePointEconomySavedData.CargoTypeEconomyState stats = recoveredStats(level, tradePointId, cargoType);
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
         return clamp(stats.buyModifier(), definition) * definition.outputResource(stats.cargoType()).sellPriceModifier();
     }
 
-    static double currentSellModifier(ServerLevel level, String tradePointId, String cargoType) {
+    public static double currentSellModifier(ServerLevel level, String tradePointId, String cargoType) {
         TradePointEconomySavedData.CargoTypeEconomyState stats = recoveredStats(level, tradePointId, cargoType);
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
         return clamp(stats.sellModifier(), definition) * definition.inputResource(stats.cargoType()).buyPriceModifier();
     }
 
-    static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoType) {
+    public static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoType) {
         return TradePointEconomyHelper.tradePointDefinition(level, tradePointId)
             .outputResource(cargoType)
             .sellPriceModifier();
     }
 
-    static int deltaPercent(double current, double previous) {
+    public static int deltaPercent(double current, double previous) {
         if (previous <= 0.0D) {
             return 0;
         }

@@ -3,6 +3,7 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointProgressionService;
 import cn.or15.cargoverse.trade.TradePointDefinition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -122,7 +123,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
             return 0.0D;
         }
         syncTradePointDefinitionCache(serverLevel);
-        return TradePointEconomyHelper.currentProsperity(serverLevel, effectiveTradePointId());
+        return TradePointProgressionService.currentProsperity(serverLevel, effectiveTradePointId());
     }
 
     private static String normalize(String value, int maxLength) {
