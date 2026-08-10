@@ -1,7 +1,7 @@
 {
   "required": false,
   "minVersion": "0.8",
-  "package": "cn.or15.vstrade.mixin",
+  "package": "cn.or15.cargoverse.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "minecraft.StructureStartMixin",

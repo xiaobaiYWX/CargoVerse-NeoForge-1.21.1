@@ -1,0 +1,275 @@
+package cn.or15.cargoverse.physics;
+
+import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.cargo.CargoBoxSavedData;
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3i;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.storage.HoldingSubLevel;
+import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
+    static final SableCargoPhysicsAdapter INSTANCE = new SableCargoPhysicsAdapter();
+    private static final String PROVIDER = "sable";
+
+    private SableCargoPhysicsAdapter() {
+    }
+
+    @Override
+    public AssemblyResult assembleCargoBox(ServerLevel level,
+                                           long cargoBoxId,
+                                           CargoBoxSavedData.CargoBoxEntry entry,
+                                           List<BlockPos> blockPositions) {
+        if (level == null || entry == null || blockPositions == null || blockPositions.isEmpty()) {
+            return AssemblyResult.skipped("Cargo box has no blocks to assemble");
+        }
+
+        try {
+            Bounds bounds = Bounds.from(blockPositions);
+            BoundingBox3i boundingBox = new BoundingBox3i(
+                bounds.minX, bounds.minY, bounds.minZ,
+                bounds.maxX, bounds.maxY, bounds.maxZ
+            );
+            ServerSubLevel subLevel = SubLevelAssemblyHelper.assembleBlocks(
+                level,
+                entry.origin() == null ? blockPositions.get(0) : entry.origin(),
+                blockPositions,
+                boundingBox
+            );
+            if (subLevel == null) {
+                return AssemblyResult.skipped("Sable returned no sublevel");
+            }
+
+            setSubLevelName(subLevel, entry.customName());
+            UUID uniqueId = ensureUniqueId(subLevel);
+            writeUserData(subLevel, cargoBoxId, entry);
+            int runtimeId = subLevel.getRuntimeId();
+            return AssemblyResult.success(PROVIDER, uniqueId.toString(), runtimeId);
+        } catch (Throwable throwable) {
+            CargoVerseMod.LOGGER.warn("Unable to assemble cargo box {} with Sable", cargoBoxId, throwable);
+            return AssemblyResult.skipped(throwable.getClass().getSimpleName() + ": " + throwable.getMessage());
+        }
+    }
+
+    @Override
+    public boolean removeCargoBox(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+        ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
+        if (subLevel == null) {
+            requestHoldingSubLevelLoad(level, entry);
+            return false;
+        }
+
+        try {
+            ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+            container.removeSubLevel(subLevel, SubLevelRemovalReason.REMOVED);
+            return true;
+        } catch (Throwable throwable) {
+            CargoVerseMod.LOGGER.warn("Unable to remove Sable cargo box {}", entry.physicsId(), throwable);
+            return false;
+        }
+    }
+
+    private static void requestHoldingSubLevelLoad(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+        if (level == null || entry == null) return;
+        try {
+            UUID uniqueId = UUID.fromString(entry.physicsId());
+            HoldingSubLevel holding = SubLevelContainer.getContainer(level).getHoldingChunkMap().getHoldingSubLevel(uniqueId);
+            if (holding != null && holding.pointer() != null) {
+                ChunkPos chunk = holding.pointer().chunkPos();
+                level.getChunk(chunk.x, chunk.z);
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Invalid or absent Sable UUID; there is no physical structure that can be resolved.
+        }
+    }
+
+    @Override
+    public Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxAt(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+        if (metadata == null || pos == null) {
+            return null;
+        }
+
+        if (level != null) {
+            Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> plotMatch = findCargoBoxBySablePlot(level, metadata, pos);
+            if (plotMatch != null) {
+                return plotMatch;
+            }
+
+        }
+
+        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> staticMatch = CargoPhysicsAdapter.super.findCargoBoxAt(level, metadata, pos);
+        if (staticMatch == null) {
+            return null;
+        }
+        return PROVIDER.equals(staticMatch.getValue().physicsProvider()) ? null : staticMatch;
+    }
+
+    @Override
+    public Optional<CargoPhysicsState> getState(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+        ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
+        if (subLevel == null) {
+            return Optional.empty();
+        }
+
+        try {
+            var pose = subLevel.logicalPose();
+            var position = pose.position();
+            var orientation = pose.orientation();
+            var linearVelocity = subLevel.latestLinearVelocity;
+            var angularVelocity = subLevel.latestAngularVelocity;
+            RigidBodyHandle handle = RigidBodyHandle.of(subLevel);
+            if (handle != null && handle.isValid()) {
+                linearVelocity = new org.joml.Vector3d(handle.getLinearVelocity());
+                angularVelocity = new org.joml.Vector3d(handle.getAngularVelocity());
+            }
+
+            return Optional.of(new CargoPhysicsState(
+                position.x(), position.y(), position.z(),
+                linearVelocity.x(), linearVelocity.y(), linearVelocity.z(),
+                angularVelocity.x(), angularVelocity.y(), angularVelocity.z(),
+                orientation.x(), orientation.y(), orientation.z(), orientation.w()
+            ));
+        } catch (Throwable throwable) {
+            CargoVerseMod.LOGGER.debug("Unable to read Sable cargo box state {}", entry.physicsId(), throwable);
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public boolean hasPhysicsStructureInArea(ServerLevel level, BlockPos origin, Vec3i size) {
+        if (level == null || origin == null || size == null || size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
+            return false;
+        }
+
+        try {
+            double epsilon = 0.0001D;
+            BoundingBox3d queryBounds = new BoundingBox3d(
+                origin.getX() + epsilon,
+                origin.getY() + epsilon,
+                origin.getZ() + epsilon,
+                origin.getX() + size.getX() - epsilon,
+                origin.getY() + size.getY() - epsilon,
+                origin.getZ() + size.getZ() - epsilon
+            );
+            for (SubLevel subLevel : SubLevelContainer.getContainer(level).queryIntersecting(queryBounds)) {
+                if (subLevel != null && !subLevel.isRemoved()) {
+                    return true;
+                }
+            }
+        } catch (Throwable throwable) {
+            CargoVerseMod.LOGGER.warn("Unable to check Sable physics occupancy before cargo spawn at {}", origin, throwable);
+        }
+        return false;
+    }
+
+    private Optional<ServerSubLevel> findSubLevel(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+        if (level == null || entry == null || entry.physicsId() == null || entry.physicsId().isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            UUID uniqueId = UUID.fromString(entry.physicsId());
+            SubLevel subLevel = SubLevelContainer.getContainer(level).getSubLevel(uniqueId);
+            if (!(subLevel instanceof ServerSubLevel serverSubLevel) || serverSubLevel.isRemoved()) {
+                return Optional.empty();
+            }
+            return Optional.of(serverSubLevel);
+        } catch (IllegalArgumentException ignored) {
+            return Optional.empty();
+        }
+    }
+
+    private static Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxBySablePlot(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+        try {
+            var plot = SubLevelContainer.getContainer(level).getPlot(new ChunkPos(pos));
+            if (plot == null) {
+                return null;
+            }
+            SubLevel subLevel = plot.getSubLevel();
+            if (!(subLevel instanceof ServerSubLevel serverSubLevel) || serverSubLevel.isRemoved()) {
+                return null;
+            }
+            CompoundTag userData = serverSubLevel.getUserDataTag();
+            if (userData == null || !userData.contains("VsTradeCargoBoxId")) {
+                return null;
+            }
+            long cargoBoxId = userData.getLong("VsTradeCargoBoxId");
+            CargoBoxSavedData.CargoBoxEntry entry = metadata.get(cargoBoxId);
+            return entry == null ? null : Map.entry(cargoBoxId, entry);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+
+    private static void setSubLevelName(ServerSubLevel subLevel, String name) {
+        if (name == null || name.isBlank()) {
+            return;
+        }
+        subLevel.setName(name);
+    }
+
+    private static UUID ensureUniqueId(ServerSubLevel subLevel) {
+        UUID uniqueId = subLevel.getUniqueId();
+        if (uniqueId != null) {
+            return uniqueId;
+        }
+        uniqueId = UUID.randomUUID();
+        subLevel.setUniqueId(uniqueId);
+        return uniqueId;
+    }
+
+    private static void writeUserData(ServerSubLevel subLevel, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+        CompoundTag tag = subLevel.getUserDataTag();
+        if (tag == null) {
+            tag = new CompoundTag();
+        } else {
+            tag = tag.copy();
+        }
+        tag.putLong("VsTradeCargoBoxId", cargoBoxId);
+        tag.putString("VsTradeRuntimeId", safe(entry.runtimeId()));
+        tag.putString("VsTradeOwnerId", safe(entry.ownerId()));
+        tag.putString("VsTradeCargoDefinitionId", safe(entry.presetId()));
+        tag.putString("VsTradePresetId", safe(entry.presetId()));
+        tag.putString("VsTradeCargoType", safe(entry.cargoType()));
+        subLevel.setUserDataTag(tag);
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
+    }
+
+    private record Bounds(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        static Bounds from(List<BlockPos> positions) {
+            int minX = Integer.MAX_VALUE;
+            int minY = Integer.MAX_VALUE;
+            int minZ = Integer.MAX_VALUE;
+            int maxX = Integer.MIN_VALUE;
+            int maxY = Integer.MIN_VALUE;
+            int maxZ = Integer.MIN_VALUE;
+            for (BlockPos pos : positions) {
+                minX = Math.min(minX, pos.getX());
+                minY = Math.min(minY, pos.getY());
+                minZ = Math.min(minZ, pos.getZ());
+                maxX = Math.max(maxX, pos.getX());
+                maxY = Math.max(maxY, pos.getY());
+                maxZ = Math.max(maxZ, pos.getZ());
+            }
+            return new Bounds(minX, minY, minZ, maxX, maxY, maxZ);
+        }
+    }
+}

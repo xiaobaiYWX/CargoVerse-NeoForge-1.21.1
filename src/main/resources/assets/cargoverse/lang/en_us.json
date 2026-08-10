@@ -213,7 +213,7 @@
   "message.cargoverse.buyback.invalid_currency": "Invalid payout currency ID: %s",
   "message.cargoverse.buyback.sold_with_payout": "Sold cargo %s and received %s x%s",
   "message.cargoverse.buyback.sold": "Sold cargo %s",
-  "itemGroup.cargoverse.main": "Caroverse",
+  "itemGroup.cargoverse.main": "CargoVerse",
   "affix.cargoverse.time_limit.name": "Time Limit",
   "affix.cargoverse.time_limit.description": "Must be delivered within the configured time.",
   "affix.cargoverse.moisture_proof.name": "Keep Dry",
