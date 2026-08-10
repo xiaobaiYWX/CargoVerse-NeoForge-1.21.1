@@ -15,13 +15,13 @@ public final class TradePointInventoryService {
             .getOrDefault(CargoType.normalize(cargoType), 0.0D);
     }
 
-    static double inputUnits(TradePointEconomySavedData.TradePointState state, String cargoType) {
+    static double inputUnits(TradePointState state, String cargoType) {
         if (state == null) return 0.0D;
         return Math.max(0.0D,
             state.inputsCargoUnits().getOrDefault(CargoType.normalize(cargoType), 0.0D));
     }
 
-    static double outputUnits(TradePointEconomySavedData.TradePointState state, String cargoType) {
+    static double outputUnits(TradePointState state, String cargoType) {
         if (state == null) return 0.0D;
         return Math.max(0.0D,
             state.outputCargoUnits().getOrDefault(CargoType.normalize(cargoType), 0.0D));
@@ -43,7 +43,7 @@ public final class TradePointInventoryService {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return false;
 
-        TradePointEconomySavedData.TradePointState state =
+        TradePointState state =
             TradePointDayProcessor.recoveredState(level, tradePointId);
         Map<String, Long> requirements = normalizeRequirements(requiredUnitsByCargoType);
         if (requirements == null) return false;
@@ -123,12 +123,12 @@ public final class TradePointInventoryService {
         return new Recovery(Map.copyOf(inputs), Map.copyOf(outputs));
     }
 
-    static TradePointEconomySavedData.TradePointState copyStateWithInventories(
-        TradePointEconomySavedData.TradePointState state,
+    static TradePointState copyStateWithInventories(
+        TradePointState state,
         Map<String, Double> inputs,
         Map<String, Double> outputs
     ) {
-        return new TradePointEconomySavedData.TradePointState(
+        return new TradePointState(
             state.tradePointId(), state.prosperityLevel(), state.prosperityExperience(), state.activity(),
             state.totalTradeValue(), state.totalCargoBought(), state.totalCargoSold(), state.lastTradeGameTime(),
             state.inactiveDays(), state.pendingTradeValue(), state.pendingTradeCount(), state.pendingCargoBought(),

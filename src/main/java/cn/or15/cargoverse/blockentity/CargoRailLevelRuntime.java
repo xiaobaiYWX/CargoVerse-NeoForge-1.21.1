@@ -1,67 +1,61 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.block.CargoRailBlock;
-import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
-import cn.or15.cargoverse.mixin.sable.MassTrackerAccessor;
-import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
-import dev.ryanhcode.sable.api.physics.constraint.ConstraintJointAxis;
 import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle;
-import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintHandle;
-import dev.ryanhcode.sable.api.physics.constraint.GenericConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.constraint.GenericConstraintHandle;
-import dev.ryanhcode.sable.api.physics.mass.MassTracker;
-import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import dev.ryanhcode.sable.sublevel.SubLevel;
-import dev.ryanhcode.sable.util.LevelAccelerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Quaterniond;
-import org.joml.Matrix3d;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 
-import static cn.or15.cargoverse.blockentity.CargoRailConstants.*;
-import static cn.or15.cargoverse.blockentity.CargoRailPhysics.*;
-import static cn.or15.cargoverse.blockentity.CargoRailTypes.*;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.CAPTURE_DISTANCE;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.CAPTURE_ENDPOINT_RANGE;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.INTERFACE_INDEX_CELL_SIZE;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.MAX_LATERAL_HOLD_ERROR;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.RECAPTURE_COOLDOWN;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.RESTORE_BUDGET_PER_TICK;
+import static cn.or15.cargoverse.blockentity.CargoRailConstants.RESTORE_MAX_BACKOFF;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.captureVelocitySafe;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.createFixedConstraint;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.createSlidingConstraint;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.interfaceAnchorLocal;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.interfaceAxisCompatible;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.isInterface;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.isRail;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.nearestMember;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.projectGlobal;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.projectInterface;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.subLevel;
+import static cn.or15.cargoverse.blockentity.CargoRailPhysics.withinHoldingRange;
 
 /** Owns one level's rail groups, attachments, persistence, and motion state. */
-final class CargoRailLevelRuntime {
+final class CargoRailLevelRuntime implements CargoRailGroupContext, CargoRailMotionContext {
     private final Map<BlockPos, CargoRailBlockEntity> rails = new HashMap<>();
     private final Map<BlockPos, CargoRailBlockEntity> interfaces = new HashMap<>();
     private final CargoRailConnectionIndex<RailConnection> connectionIndex = new CargoRailConnectionIndex<>();
     private final Map<BlockPos, RailConnection> connections = this.connectionIndex.byInterface();
-    final CargoRailRestoreQueue<CargoRailAttachmentSavedData.Attachment> restoreQueue = new CargoRailRestoreQueue<>();
-    final Map<SpatialCell, Map<BlockPos, InterfaceCandidate>> interfacesByCell = new HashMap<>();
-    final Map<BlockPos, SpatialCell> cellByInterface = new HashMap<>();
-    final Map<BlockPos, Cooldown> cooldowns = new HashMap<>();
+    private final CargoRailRestoreQueue<CargoRailAttachmentSavedData.Attachment> restoreQueue = new CargoRailRestoreQueue<>();
+    private final Map<SpatialCell, Map<BlockPos, InterfaceCandidate>> interfacesByCell = new HashMap<>();
+    private final Map<BlockPos, SpatialCell> cellByInterface = new HashMap<>();
+    private final Map<BlockPos, Cooldown> cooldowns = new HashMap<>();
     private final CargoRailTopologyRuntime topologyRuntime = new CargoRailTopologyRuntime();
-    final CargoRailMotionController motionController = new CargoRailMotionController(this);
-    final CargoRailGroupController groupController = new CargoRailGroupController(this);
-    boolean restoreQueueInitialized;
-    long lastRestoreProcessTick = Long.MIN_VALUE;
-    long lastCaptureTick = Long.MIN_VALUE;
+    private final CargoRailMotionController motionController = new CargoRailMotionController(this);
+    private final CargoRailGroupController groupController = new CargoRailGroupController(this);
+    private boolean restoreQueueInitialized;
+    private long lastRestoreProcessTick = Long.MIN_VALUE;
+    private long lastCaptureTick = Long.MIN_VALUE;
 
     void register(ServerLevel level, CargoRailBlockEntity blockEntity) {
         boolean rail = blockEntity.getBlockState().getBlock() instanceof CargoRailBlock;
@@ -89,17 +83,17 @@ final class CargoRailLevelRuntime {
         }
     }
 
-    CargoRailTopologyRuntime.Update pollTopology(ServerLevel level) {
+    public CargoRailTopologyRuntime.Update pollTopology(ServerLevel level) {
         return this.topologyRuntime.poll(() -> CargoRailPathSavedData.get(level).all());
     }
 
-    void pruneInvalidRails() { this.rails.entrySet().removeIf(entry -> !isRail(entry.getValue())); }
-    boolean hasRail(BlockPos pos) { return this.rails.containsKey(pos); }
-    CargoRailBlockEntity railAt(BlockPos pos) { return this.rails.get(pos); }
-    CargoRailBlockEntity interfaceAt(BlockPos pos) { return this.interfaces.get(pos); }
-    List<RailConnection> connectionSnapshot() { return List.copyOf(this.connections.values()); }
-    Map<BlockPos, RailConnection> connectionMapSnapshot() { return Map.copyOf(this.connections); }
-    Map<BlockPos, RailConnection> connectionsForPath(UUID pathId) {
+    public void pruneInvalidRails() { this.rails.entrySet().removeIf(entry -> !isRail(entry.getValue())); }
+    public boolean hasRail(BlockPos pos) { return this.rails.containsKey(pos); }
+    public CargoRailBlockEntity railAt(BlockPos pos) { return this.rails.get(pos); }
+    public CargoRailBlockEntity interfaceAt(BlockPos pos) { return this.interfaces.get(pos); }
+    public List<RailConnection> connectionSnapshot() { return List.copyOf(this.connections.values()); }
+    public Map<BlockPos, RailConnection> connectionMapSnapshot() { return Map.copyOf(this.connections); }
+    public Map<BlockPos, RailConnection> connectionsForPath(UUID pathId) {
         return Map.copyOf(this.connectionIndex.forPath(pathId));
     }
     RailConnection connectionForCargo(UUID cargoId) { return this.connectionIndex.forCargo(cargoId); }
@@ -503,7 +497,7 @@ final class CargoRailLevelRuntime {
         return this.connectionIndex.containsCargo(cargo.getUniqueId());
     }
 
-    RailGroup findHoldingGroup(ServerLevel level, RailConnection connection) {
+    public RailGroup findHoldingGroup(ServerLevel level, RailConnection connection) {
         RailGroup group = this.groupController.groupForPath(connection.pathId);
         if (group == null || !group.mainId.equals(connection.mainId)) return null;
         CargoRailBlockEntity interfaceEntity = this.interfaces.get(connection.interfacePos);
@@ -602,8 +596,8 @@ final class CargoRailLevelRuntime {
         }
     }
 
-    void release(ServerLevel level, BlockPos interfacePos, long gameTime, RailGroupId groupId,
-                 boolean removePersistent) {
+    public void release(ServerLevel level, BlockPos interfacePos, long gameTime, RailGroupId groupId,
+                        boolean removePersistent) {
         RailConnection connection = this.connections.get(interfacePos);
         if (connection != null) this.unindexConnection(connection);
         if (connection != null && connection.handle != null && connection.handle.isValid()) {

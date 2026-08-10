@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoDataAccessArchitectureTest {
@@ -37,5 +38,13 @@ class CargoDataAccessArchitectureTest {
             }
         }
         assertTrue(violations.isEmpty(), "Legacy package references: " + violations);
+    }
+
+    @Test
+    void shippingTerminalUsesTheOwnerIndex() throws Exception {
+        String terminal = CargoVerseTestKit.read(CargoVerseTestKit.projectRoot().resolve(
+            "src/main/java/cn/or15/cargoverse/blockentity/ShippingTerminalBlockEntity.java"));
+        assertTrue(terminal.contains("repository.ownedBy(player.getUUID())"));
+        assertFalse(terminal.contains("repository.all()"), "Shipping terminal must not scan the full cargo repository");
     }
 }

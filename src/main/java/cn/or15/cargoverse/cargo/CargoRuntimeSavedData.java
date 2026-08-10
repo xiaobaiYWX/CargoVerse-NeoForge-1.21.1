@@ -10,6 +10,7 @@ import cn.or15.cargoverse.maintenance.SavedDataLimits;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,6 +23,7 @@ public class CargoRuntimeSavedData extends SavedData {
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Map<Long, Entry> entriesByShipId = new LinkedHashMap<>();
+    private final Map<UUID, Set<Long>> shipIdsByOwner = new LinkedHashMap<>();
     private final Map<Long, Entry> scheduledAffixEntries = new LinkedHashMap<>();
     private final Map<Long, Entry> invalidEntries = new LinkedHashMap<>();
     private final Map<Long, Entry> burningEntries = new LinkedHashMap<>();
@@ -86,15 +88,28 @@ public class CargoRuntimeSavedData extends SavedData {
             return 0;
         }
         int count = 0;
-        for (Entry entry : entries.values()) {
-            if (Objects.equals(ownerId, entry.ownerId())
-                && safeCargoDefinitionId.equals(entry.cargoDefinitionId())
-                && entry.isActive()
-                && entry.shipId() > 0L) {
+        for (Entry entry : entriesOwnedBy(ownerId)) {
+            if (safeCargoDefinitionId.equals(entry.cargoDefinitionId())
+                && entry.isActive()) {
                 count++;
             }
         }
         return count;
+    }
+
+    public List<Entry> entriesOwnedBy(UUID ownerId) {
+        Set<Long> shipIds = shipIdsByOwner.get(ownerId);
+        if (shipIds == null || shipIds.isEmpty()) {
+            return List.of();
+        }
+        List<Entry> result = new ArrayList<>(shipIds.size());
+        for (long shipId : shipIds) {
+            Entry entry = entriesByShipId.get(shipId);
+            if (entry != null && Objects.equals(ownerId, entry.ownerId())) {
+                result.add(entry);
+            }
+        }
+        return List.copyOf(result);
     }
 
     public List<Entry> allEntries() {
@@ -167,6 +182,7 @@ public class CargoRuntimeSavedData extends SavedData {
             iterator.remove();
             orphanedSinceGameTime.remove(candidate.getKey());
             if (entry.shipId() > 0L) {
+                removeOwnerIndex(entry.ownerId(), entry.shipId());
                 entriesByShipId.remove(entry.shipId(), entry);
                 invalidEntries.remove(entry.shipId(), entry);
                 burningEntries.remove(entry.shipId(), entry);
@@ -189,6 +205,7 @@ public class CargoRuntimeSavedData extends SavedData {
         }
         if (entries.remove(key(entry.ownerId(), entry.entryId())) != null) {
             orphanedSinceGameTime.remove(key(entry.ownerId(), entry.entryId()));
+            removeOwnerIndex(entry.ownerId(), shipId);
             entriesByShipId.remove(shipId);
             invalidEntries.remove(shipId);
             burningEntries.remove(shipId);
@@ -231,11 +248,13 @@ public class CargoRuntimeSavedData extends SavedData {
         if (!entries.containsKey(key) && entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         Entry previous = entries.put(key, entry);
         if (previous != null && previous.shipId() > 0L && previous.shipId() != entry.shipId()) {
+            removeOwnerIndex(previous.ownerId(), previous.shipId());
             entriesByShipId.remove(previous.shipId(), previous);
             invalidEntries.remove(previous.shipId(), previous);
             burningEntries.remove(previous.shipId(), previous);
         }
         if (entry.shipId() > 0L) {
+            shipIdsByOwner.computeIfAbsent(entry.ownerId(), ignored -> new LinkedHashSet<>()).add(entry.shipId());
             entriesByShipId.put(entry.shipId(), entry);
             if (entry.isInvalid()) {
                 invalidEntries.put(entry.shipId(), entry);
@@ -249,6 +268,17 @@ public class CargoRuntimeSavedData extends SavedData {
             }
         }
         updateAffixScheduleIndex(previous, entry);
+    }
+
+    private void removeOwnerIndex(UUID ownerId, long shipId) {
+        Set<Long> shipIds = shipIdsByOwner.get(ownerId);
+        if (shipIds == null) {
+            return;
+        }
+        shipIds.remove(shipId);
+        if (shipIds.isEmpty()) {
+            shipIdsByOwner.remove(ownerId);
+        }
     }
 
     private void updateAffixScheduleIndex(Entry previous, Entry current) {

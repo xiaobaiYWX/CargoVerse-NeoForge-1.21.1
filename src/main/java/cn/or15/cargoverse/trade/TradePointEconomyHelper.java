@@ -13,7 +13,7 @@ import java.util.List;
 public final class TradePointEconomyHelper {
     private TradePointEconomyHelper() {}
 
-    public static List<TradePointEconomySavedData.SaleSlot> saleSlots(ServerLevel level, String tradePointId) {
+    public static List<TradePointSaleSlot> saleSlots(ServerLevel level, String tradePointId) {
         return TradePointDynamicStateService.get(level, tradePointId).saleSlots();
     }
 
@@ -27,7 +27,7 @@ public final class TradePointEconomyHelper {
 
     public static TradePointSnapshot snapshot(ServerLevel level, String tradePointId) {
         TradePointDefinition definition = tradePointDefinition(level, tradePointId);
-        TradePointEconomySavedData.TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
+        TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         int nextRequirement = definition.prosperityRequirementForNextLevel(state.prosperityLevel());
         int recentTradeCount = Arrays.stream(state.recentDailyTradeCounts()).sum();
         long ticksPerDay = Math.max(1L, definition.ticksPerDay());
@@ -71,7 +71,7 @@ public final class TradePointEconomyHelper {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return false;
         String effectiveId = TradePointIds.effective(tradePointId);
-        TradePointEconomySavedData.TradePointRegistration registration = data.registrationFor(effectiveId);
+        TradePointRegistration registration = data.registrationFor(effectiveId);
         if (registration == null || registration.definitionId().isBlank()
             || !level.dimension().location().toString().equals(registration.dimensionId())) return false;
         BlockPos pos = registration.pos();

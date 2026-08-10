@@ -108,13 +108,14 @@ final class CargoDockingConnectorGroupManager {
         if (!(port.getLevel() instanceof ServerLevel level)) return;
         CargoDockingGroupKey oldKey = CargoDockingPortIndex.previousGroupKey(level, port.getBlockPos());
         if (oldKey != null) {
-            GroupRuntime runtime = runtime(level, oldKey);
-            if (runtime.peerStructure != null) disconnect(level, oldKey);
-            else setOff(level, oldKey);
+            GroupRuntime runtime = runtimeIfPresent(level, oldKey);
+            if (runtime != null) {
+                if (runtime.peerStructure != null) disconnect(level, oldKey, runtime);
+                else setOff(level, oldKey, runtime);
+            }
         }
         CargoDockingPortIndex.update(level, port);
-        LEVELS.getOrDefault(level, Map.of()).entrySet()
-            .removeIf(entry -> members(level, entry.getKey()).isEmpty());
+        removeIfEmpty(level, oldKey);
     }
 
     static void physicalDockLost(CargoDockingPortBlockEntity port) {
@@ -127,16 +128,27 @@ final class CargoDockingConnectorGroupManager {
         findOwningGroup(level, port.getBlockPos()).ifPresent(owner -> disconnect(level, owner));
     }
 
-    static void removed(CargoDockingPortBlockEntity port) {
-        if (!(port.getLevel() instanceof ServerLevel level)) return;
-        CargoDockingGroupKey key = key(port);
+    static CargoDockingGroupKey removed(CargoDockingPortBlockEntity port) {
+        if (!(port.getLevel() instanceof ServerLevel level)) return null;
+        CargoDockingGroupKey key = CargoDockingPortIndex.previousGroupKey(level, port.getBlockPos());
+        if (key == null) key = key(port);
         if (key == null) {
-            findOwningGroup(level, port.getBlockPos()).ifPresent(owner -> disconnect(level, owner));
-            return;
+            findOwningGroup(level, port.getBlockPos()).ifPresent(owner -> disconnectIfPresent(level, owner));
+            return null;
         }
-        GroupRuntime runtime = runtime(level, key);
+        GroupRuntime runtime = runtimeIfPresent(level, key);
+        if (runtime == null) return key;
         runtime.poweredSources.remove(port.getBlockPos());
-        if (port.getBlockPos().equals(runtime.mainPort)) disconnect(level, key);
+        if (port.getBlockPos().equals(runtime.mainPort)) disconnect(level, key, runtime);
+        return key;
+    }
+
+    static void removeIfEmpty(ServerLevel level, CargoDockingGroupKey key) {
+        if (key == null || !members(level, key).isEmpty()) return;
+        Map<CargoDockingGroupKey, GroupRuntime> runtimes = LEVELS.get(level);
+        if (runtimes == null) return;
+        runtimes.remove(key);
+        if (runtimes.isEmpty()) LEVELS.remove(level);
     }
 
     private static void setSearching(ServerLevel level, CargoDockingGroupKey key) {
@@ -148,7 +160,10 @@ final class CargoDockingConnectorGroupManager {
     }
 
     private static void setOff(ServerLevel level, CargoDockingGroupKey key) {
-        GroupRuntime runtime = runtime(level, key);
+        setOff(level, key, runtime(level, key));
+    }
+
+    private static void setOff(ServerLevel level, CargoDockingGroupKey key, GroupRuntime runtime) {
         runtime.state = CargoDockingConnectorBlock.ConnectorState.OFF;
         runtime.peerStructure = null;
         runtime.mainPort = null;
@@ -156,10 +171,18 @@ final class CargoDockingConnectorGroupManager {
     }
 
     private static void disconnect(ServerLevel level, CargoDockingGroupKey key) {
-        GroupRuntime runtime = runtime(level, key);
+        disconnect(level, key, runtime(level, key));
+    }
+
+    private static void disconnectIfPresent(ServerLevel level, CargoDockingGroupKey key) {
+        GroupRuntime runtime = runtimeIfPresent(level, key);
+        if (runtime != null) disconnect(level, key, runtime);
+    }
+
+    private static void disconnect(ServerLevel level, CargoDockingGroupKey key, GroupRuntime runtime) {
         CargoDockingPortBlockEntity main = find(level, runtime.mainPort);
         if (main != null) main.clearPhysicalDockLocal();
-        setOff(level, key);
+        setOff(level, key, runtime);
     }
 
     private static void applyState(ServerLevel level, CargoDockingGroupKey key, CargoDockingConnectorBlock.ConnectorState state) {
@@ -204,6 +227,11 @@ final class CargoDockingConnectorGroupManager {
     private static GroupRuntime runtime(ServerLevel level, CargoDockingGroupKey key) {
         return LEVELS.computeIfAbsent(level, ignored -> new HashMap<>())
             .computeIfAbsent(key, ignored -> new GroupRuntime());
+    }
+
+    private static GroupRuntime runtimeIfPresent(ServerLevel level, CargoDockingGroupKey key) {
+        Map<CargoDockingGroupKey, GroupRuntime> runtimes = LEVELS.get(level);
+        return runtimes == null ? null : runtimes.get(key);
     }
 
     private static void cleanupPoweredSources(ServerLevel level, CargoDockingGroupKey key, GroupRuntime runtime) {

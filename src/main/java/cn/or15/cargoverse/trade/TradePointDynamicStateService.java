@@ -18,13 +18,13 @@ final class TradePointDynamicStateService {
 
     private TradePointDynamicStateService() {}
 
-    static TradePointEconomySavedData.TradePointDynamicState get(ServerLevel level, String tradePointId) {
+    static TradePointDynamicState get(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data == null) return new TradePointEconomySavedData.TradePointDynamicState(tradePointId, 0, 0, 1.0D, List.of());
+        if (data == null) return new TradePointDynamicState(tradePointId, 0, 0, 1.0D, List.of());
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
-        TradePointEconomySavedData.TradePointState active = TradePointDayProcessor.recoveredState(level, tradePointId);
+        TradePointState active = TradePointDayProcessor.recoveredState(level, tradePointId);
         int signature = definitionSignature(definition);
-        TradePointEconomySavedData.TradePointDynamicState current = data.dynamicState(tradePointId);
+        TradePointDynamicState current = data.dynamicState(tradePointId);
         if (current == null || current.definitionSignature() != signature) {
             reconcileInventoryTypes(data, active, definition);
             current = rebuild(tradePointId, definition, signature, active.activity());
@@ -32,7 +32,7 @@ final class TradePointDynamicStateService {
         } else {
             double multiplier = outputMultiplier(definition, active.activity());
             if (Double.compare(multiplier, current.outputMultiplier()) != 0) {
-                current = new TradePointEconomySavedData.TradePointDynamicState(current.tradePointId(),
+                current = new TradePointDynamicState(current.tradePointId(),
                     current.definitionSignature(), current.maximumListCount(), multiplier, current.saleSlots());
                 data.putDynamicState(current);
             }
@@ -56,7 +56,7 @@ final class TradePointDynamicStateService {
     }
 
     private static void reconcileInventoryTypes(TradePointEconomySavedData data,
-                                                TradePointEconomySavedData.TradePointState state,
+                                                TradePointState state,
                                                 TradePointDefinition definition) {
         Map<String, Double> inputs = new LinkedHashMap<>();
         definition.consumedResources().forEach((type, resource) -> {
@@ -71,10 +71,10 @@ final class TradePointDynamicStateService {
             data.put(TradePointInventoryService.copyStateWithInventories(state, inputs, outputs));
     }
 
-    private static TradePointEconomySavedData.TradePointDynamicState rebuild(String id,
+    private static TradePointDynamicState rebuild(String id,
         TradePointDefinition definition, int signature, double activity) {
         int target = definition.maximumListCount();
-        List<TradePointEconomySavedData.SaleSlot> slots = new ArrayList<>();
+        List<TradePointSaleSlot> slots = new ArrayList<>();
         Set<String> exact = new HashSet<>();
         Set<String> levelTypes = new HashSet<>();
         Random random = new Random(31L * id.hashCode() + signature);
@@ -93,13 +93,13 @@ final class TradePointDynamicStateService {
                     }).filter(entry -> !exact.contains(entry.cargoDefinitionId() + "|" + output.getKey())).toList();
                 if (candidates.isEmpty()) continue;
                 CargoSaleDefinition.CargoEntry picked = weightedPick(candidates, random);
-                slots.add(new TradePointEconomySavedData.SaleSlot(picked.cargoDefinitionId(), output.getKey(),
+                slots.add(new TradePointSaleSlot(picked.cargoDefinitionId(), output.getKey(),
                     Math.max(picked.requiredProsperity(), output.getValue().requiredProsperity()), false));
                 exact.add(picked.cargoDefinitionId() + "|" + output.getKey());
                 levelTypes.add(levelType);
             }
         }
-        return new TradePointEconomySavedData.TradePointDynamicState(id, signature, target,
+        return new TradePointDynamicState(id, signature, target,
             outputMultiplier(definition, activity), slots);
     }
 
@@ -109,7 +109,7 @@ final class TradePointDynamicStateService {
     }
 
     private static void addAnySupportedSlot(CargoSaleDefinition.CargoEntry entry, TradePointDefinition definition,
-                                             List<TradePointEconomySavedData.SaleSlot> slots, Set<String> exact, Random random) {
+                                             List<TradePointSaleSlot> slots, Set<String> exact, Random random) {
         CargoDefinition cargo = CargoDefinitionReloadListener.INSTANCE.get(entry.cargoDefinitionId());
         if (cargo == null) return;
         List<String> types = cargo.cargoTypes().keySet().stream().filter(definition.outputResources()::containsKey).toList();
@@ -121,7 +121,7 @@ final class TradePointDynamicStateService {
             if (roll < 0) { type = candidate; break; }
         }
         if (!exact.add(entry.cargoDefinitionId() + "|" + type)) return;
-        slots.add(new TradePointEconomySavedData.SaleSlot(entry.cargoDefinitionId(), type,
+        slots.add(new TradePointSaleSlot(entry.cargoDefinitionId(), type,
             Math.max(entry.requiredProsperity(), definition.outputResource(type).requiredProsperity()), true));
     }
 

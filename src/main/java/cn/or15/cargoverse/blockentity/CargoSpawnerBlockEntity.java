@@ -10,6 +10,7 @@ import cn.or15.cargoverse.trade.CargoSaleDefinition;
 import cn.or15.cargoverse.trade.CargoType;
 import cn.or15.cargoverse.trade.TradePointDefinition;
 import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointSaleSlot;
 import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointProgressionService;
 import cn.or15.cargoverse.trade.TradePointEconomySavedData;
@@ -210,7 +211,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
     public Map<String, Integer> currentRequiredProsperity() {
         if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) return Map.of();
         Map<String, Integer> out = new LinkedHashMap<>();
-        for (TradePointEconomySavedData.SaleSlot slot : TradePointEconomyHelper.saleSlots(serverLevel, effectiveTradePointId())) {
+        for (TradePointSaleSlot slot : TradePointEconomyHelper.saleSlots(serverLevel, effectiveTradePointId())) {
             out.put(saleSlotKey(slot.cargoDefinitionId(), slot.cargoType()), slot.requiredProsperity());
         }
         return Map.copyOf(out);
@@ -404,7 +405,7 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
             return;
         }
         if (!(this.level instanceof ServerLevel serverLevel)) return;
-        List<TradePointEconomySavedData.SaleSlot> sharedSlots = TradePointEconomyHelper.saleSlots(serverLevel, effectiveTradePointId());
+        List<TradePointSaleSlot> sharedSlots = TradePointEconomyHelper.saleSlots(serverLevel, effectiveTradePointId());
         List<String> sharedKeys = sharedSlots.stream().map(slot -> saleSlotKey(slot.cargoDefinitionId(), slot.cargoType())).toList();
         Map<String, String> sharedTypes = new LinkedHashMap<>();
         sharedSlots.forEach(slot -> sharedTypes.put(saleSlotKey(slot.cargoDefinitionId(), slot.cargoType()), slot.cargoType()));

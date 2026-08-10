@@ -11,7 +11,6 @@ import java.util.UUID;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.axisVector;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.center;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.railAxisOrigin;
-import static cn.or15.cargoverse.blockentity.CargoRailTypes.RailGroup;
 
 /** Creates immutable group descriptions from topology data. */
 final class CargoRailGroupFactory {

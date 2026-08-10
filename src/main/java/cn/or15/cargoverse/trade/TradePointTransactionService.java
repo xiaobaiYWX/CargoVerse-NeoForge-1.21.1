@@ -26,15 +26,15 @@ public final class TradePointTransactionService {
         if (data == null) return;
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
         long gameTime = level.getGameTime();
-        TradePointEconomySavedData.TradePointState state = TradePointDayProcessor.recover(
+        TradePointState state = TradePointDayProcessor.recover(
             data.getOrCreate(TradePointIds.effective(tradePointId), gameTime, definition), gameTime, definition);
         String type = CargoType.normalize(cargoType);
         int safeUnits = Math.max(0, units);
         int safeValue = Math.max(0, tradeValue);
-        Map<String, TradePointEconomySavedData.CargoTypeEconomyState> economy = new LinkedHashMap<>(state.cargoTypeEconomy());
-        TradePointEconomySavedData.CargoTypeEconomyState stats = economy.getOrDefault(type,
-            TradePointEconomySavedData.CargoTypeEconomyState.empty(type));
-        economy.put(type, new TradePointEconomySavedData.CargoTypeEconomyState(type, stats.buyModifier(),
+        Map<String, CargoTypeEconomyState> economy = new LinkedHashMap<>(state.cargoTypeEconomy());
+        CargoTypeEconomyState stats = economy.getOrDefault(type,
+            CargoTypeEconomyState.empty(type));
+        economy.put(type, new CargoTypeEconomyState(type, stats.buyModifier(),
             stats.sellModifier(), stats.previousBuyModifier(), stats.previousSellModifier(),
             stats.pendingBuyTrades(), stats.pendingSellTrades(), stats.boughtCount(),
             stats.soldCount() + safeUnits, stats.tradeValue() + safeValue, gameTime));
@@ -52,7 +52,7 @@ public final class TradePointTransactionService {
         if (data == null) return;
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
         long gameTime = level.getGameTime();
-        TradePointEconomySavedData.TradePointState state = TradePointDayProcessor.recover(
+        TradePointState state = TradePointDayProcessor.recover(
             data.getOrCreate(TradePointIds.effective(tradePointId), gameTime, definition), gameTime, definition);
         String cargoType = CargoType.normalize(cargoTypeValue);
         TradePointDefinition.ResourceDefinition resource = tradePointSoldCargo
@@ -63,10 +63,10 @@ public final class TradePointTransactionService {
         TradePointProgressionService.ProsperityProgress progress =
             TradePointProgressionService.addProsperityExperience(definition, state.prosperityLevel(),
                 state.prosperityExperience(), addedExperience);
-        Map<String, TradePointEconomySavedData.CargoTypeEconomyState> economy = new LinkedHashMap<>(state.cargoTypeEconomy());
-        TradePointEconomySavedData.CargoTypeEconomyState stats = economy.getOrDefault(cargoType,
-            TradePointEconomySavedData.CargoTypeEconomyState.empty(cargoType));
-        economy.put(cargoType, new TradePointEconomySavedData.CargoTypeEconomyState(cargoType,
+        Map<String, CargoTypeEconomyState> economy = new LinkedHashMap<>(state.cargoTypeEconomy());
+        CargoTypeEconomyState stats = economy.getOrDefault(cargoType,
+            CargoTypeEconomyState.empty(cargoType));
+        economy.put(cargoType, new CargoTypeEconomyState(cargoType,
             stats.buyModifier(), stats.sellModifier(), stats.previousBuyModifier(), stats.previousSellModifier(),
             stats.pendingBuyTrades() + (tradePointSoldCargo ? 1 : 0),
             stats.pendingSellTrades() + (tradePointSoldCargo ? 0 : 1),
@@ -85,13 +85,13 @@ public final class TradePointTransactionService {
             state.pendingCargoSold() + (tradePointSoldCargo ? 1 : 0), Map.copyOf(inputs), Map.copyOf(economy)));
     }
 
-    private static TradePointEconomySavedData.TradePointState copyState(
-        TradePointEconomySavedData.TradePointState state, int prosperityLevel, double prosperityExperience,
+    private static TradePointState copyState(
+        TradePointState state, int prosperityLevel, double prosperityExperience,
         long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime,
         long pendingTradeValue, int pendingTradeCount, int pendingCargoBought, int pendingCargoSold,
-        Map<String, Double> inputs, Map<String, TradePointEconomySavedData.CargoTypeEconomyState> economy
+        Map<String, Double> inputs, Map<String, CargoTypeEconomyState> economy
     ) {
-        return new TradePointEconomySavedData.TradePointState(state.tradePointId(), prosperityLevel,
+        return new TradePointState(state.tradePointId(), prosperityLevel,
             prosperityExperience, state.activity(), totalTradeValue, totalCargoBought, totalCargoSold,
             lastTradeGameTime, state.inactiveDays(), pendingTradeValue, pendingTradeCount,
             pendingCargoBought, pendingCargoSold, state.lastProcessedDay(), state.recentDailyTradeCounts(),

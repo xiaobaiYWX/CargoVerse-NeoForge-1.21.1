@@ -79,7 +79,7 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
         FreightElectromagnetBlock.MagnetState state = this.getMagnetState();
         if (state == FreightElectromagnetBlock.MagnetState.OFF) {
             if (this.otherPos != null || this.constraint != null) this.clearDock();
-            this.targetPos = null;
+            this.setTargetPos(null);
             return;
         }
         if (state == FreightElectromagnetBlock.MagnetState.CONNECTED) {
@@ -99,7 +99,7 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
             }
             guideTogether(serverLevel, this, target);
         } else {
-            this.targetPos = null;
+            this.setTargetPos(null);
             if (Math.floorMod(serverLevel.getGameTime() + this.worldPosition.asLong(), SEARCH_INTERVAL) == 0L) {
                 this.findNearestBoard(serverLevel);
             }
@@ -140,17 +140,17 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
     @Override
     public void remove() {
         if (this.level instanceof ServerLevel serverLevel) {
-            FreightMagnetIndex.unregister(serverLevel, this.worldPosition);
             FreightMagnetIndex.clearReferencesTo(serverLevel, this.worldPosition);
         }
         this.clearDock();
+        FreightMagnetIndex.unregister(this.level, this.worldPosition);
         super.remove();
     }
 
     private void findNearestBoard(ServerLevel level) {
         FreightMagnetBlockEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;
-        for (FreightMagnetBlockEntity candidate : FreightMagnetIndex.all(level)) {
+        for (FreightMagnetBlockEntity candidate : FreightMagnetIndex.nearby(level, this, SEARCH_RANGE)) {
             if (!candidate.isBoard() || !this.canPair(candidate)) continue;
             double distance = globalTipDistance(level, this, candidate);
             if (distance <= SEARCH_RANGE && distance < nearestDistance) {
@@ -158,7 +158,7 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
                 nearestDistance = distance;
             }
         }
-        this.targetPos = nearest == null ? null : nearest.worldPosition;
+        this.setTargetPos(nearest == null ? null : nearest.worldPosition);
     }
 
     private boolean canPair(FreightMagnetBlockEntity other) {
@@ -188,9 +188,10 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
         if (handle == null) return;
         this.constraint = handle;
         this.otherPos = other.worldPosition;
-        this.targetPos = null;
+        this.setTargetPos(null);
         other.constraint = handle;
         other.otherPos = this.worldPosition;
+        FreightMagnetIndex.recordPair(serverLevel, this, other);
         CargoFixedConstraintIndex.register(serverLevel, handle, first, second);
         this.setGroupMagnetState(FreightElectromagnetBlock.MagnetState.CONNECTED);
         this.notifyUpdate();
@@ -209,11 +210,21 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
         if (old != null && this.level instanceof ServerLevel serverLevel) {
             CargoFixedConstraintIndex.unregister(serverLevel, old);
         }
+        if (this.level instanceof ServerLevel serverLevel) {
+            FreightMagnetIndex.clearPair(serverLevel, this.worldPosition);
+        }
         if (old != null && old.isValid()) old.remove();
         this.constraint = null;
         this.otherPos = null;
-        this.targetPos = null;
+        this.setTargetPos(null);
         this.notifyUpdate();
+    }
+
+    private void setTargetPos(BlockPos target) {
+        this.targetPos = target == null ? null : target.immutable();
+        if (this.level instanceof ServerLevel serverLevel) {
+            FreightMagnetIndex.setTarget(serverLevel, this.worldPosition, this.targetPos);
+        }
     }
 
     private FreightMagnetBlockEntity getTarget() {
@@ -271,7 +282,7 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
         for (FreightMagnetBlockEntity magnet : group) {
             magnet.setMagnetState(state);
             if (state != FreightElectromagnetBlock.MagnetState.SEARCHING) {
-                magnet.targetPos = null;
+                magnet.setTargetPos(null);
                 magnet.searchTicksRemaining = 0;
             }
         }

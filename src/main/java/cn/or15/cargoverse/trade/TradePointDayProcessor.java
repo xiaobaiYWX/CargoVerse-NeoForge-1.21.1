@@ -17,15 +17,15 @@ public final class TradePointDayProcessor {
     private TradePointDayProcessor() {
     }
 
-    static TradePointEconomySavedData.TradePointState recoveredState(ServerLevel level, String tradePointId) {
+    static TradePointState recoveredState(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
         String effectiveId = TradePointIds.effective(tradePointId);
         if (data == null) {
-            return TradePointEconomySavedData.TradePointState.initial(effectiveId, 0L, definition);
+            return TradePointState.initial(effectiveId, 0L, definition);
         }
         long gameTime = level.getGameTime();
-        TradePointEconomySavedData.TradePointState recovered = recover(
+        TradePointState recovered = recover(
             data.getOrCreate(effectiveId, gameTime, definition), gameTime, definition
         );
         data.put(recovered);
@@ -44,7 +44,7 @@ public final class TradePointDayProcessor {
         String effectiveId = TradePointIds.effective(tradePointId);
         TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, effectiveId);
         long gameTime = level.getGameTime();
-        TradePointEconomySavedData.TradePointState current = recover(
+        TradePointState current = recover(
             data.getOrCreate(effectiveId, gameTime, definition), gameTime, definition
         );
         long advancedDay = current.lastProcessedDay() > Long.MAX_VALUE - safeDays
@@ -52,15 +52,15 @@ public final class TradePointDayProcessor {
         long period = Math.max(1L, definition.ticksPerDay());
         long syntheticGameTime = advancedDay > Long.MAX_VALUE / period
             ? Long.MAX_VALUE : advancedDay * period;
-        TradePointEconomySavedData.TradePointState advanced = recover(current, syntheticGameTime, definition);
+        TradePointState advanced = recover(current, syntheticGameTime, definition);
         data.put(copyWithLastProcessedDay(
             advanced, TradePointEconomySavedData.dayIndex(gameTime, period)
         ));
         return true;
     }
 
-    static TradePointEconomySavedData.TradePointState recover(
-        TradePointEconomySavedData.TradePointState state,
+    static TradePointState recover(
+        TradePointState state,
         long gameTime,
         TradePointDefinition definition
     ) {
@@ -92,12 +92,12 @@ public final class TradePointDayProcessor {
         int inactiveDays = hadTrade
             ? saturatedIntAdd(0, elapsedDays - 1L)
             : saturatedIntAdd(state.inactiveDays(), elapsedDays);
-        Map<String, TradePointEconomySavedData.CargoTypeEconomyState> economy =
+        Map<String, CargoTypeEconomyState> economy =
             TradePointPricingService.recoverPrices(
                 new LinkedHashMap<>(state.cargoTypeEconomy()), definition, elapsedDays, activity.firstDayActivity()
             );
 
-        return new TradePointEconomySavedData.TradePointState(
+        return new TradePointState(
             state.tradePointId(), state.prosperityLevel(), state.prosperityExperience(), activity.activity(),
             state.totalTradeValue(), state.totalCargoBought(), state.totalCargoSold(), state.lastTradeGameTime(),
             inactiveDays, 0L, 0, 0, 0, currentDay, activity.recentDailyTradeCounts(),
@@ -111,10 +111,10 @@ public final class TradePointDayProcessor {
         return result >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) result;
     }
 
-    private static TradePointEconomySavedData.TradePointState copyWithLastProcessedDay(
-        TradePointEconomySavedData.TradePointState state, long day
+    private static TradePointState copyWithLastProcessedDay(
+        TradePointState state, long day
     ) {
-        return new TradePointEconomySavedData.TradePointState(
+        return new TradePointState(
             state.tradePointId(), state.prosperityLevel(), state.prosperityExperience(), state.activity(),
             state.totalTradeValue(), state.totalCargoBought(), state.totalCargoSold(), state.lastTradeGameTime(),
             state.inactiveDays(), state.pendingTradeValue(), state.pendingTradeCount(), state.pendingCargoBought(),

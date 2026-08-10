@@ -5,6 +5,7 @@ import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.config.CargoVerseConfig;
 import cn.or15.cargoverse.trade.TradePointEconomySavedData;
+import cn.or15.cargoverse.trade.TradePointCleanupResult;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
@@ -51,7 +52,7 @@ public final class SavedDataCleanupManager {
         ServerLevel overworld = server.overworld();
         long gameTime = overworld.getGameTime();
 
-        TradePointEconomySavedData.CleanupResult tradePointResult = new TradePointEconomySavedData.CleanupResult(0, 0);
+        TradePointCleanupResult tradePointResult = new TradePointCleanupResult(0, 0);
         TradePointEconomySavedData tradePointData = TradePointEconomySavedData.get(overworld);
         if (tradePointData != null) {
             tradePointResult = tradePointData.cleanup(

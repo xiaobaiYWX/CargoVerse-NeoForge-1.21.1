@@ -47,7 +47,8 @@ final class CargoDockingPortIndex {
     }
 
     static List<CargoDockingPortBlockEntity> members(ServerLevel level, CargoDockingGroupKey key) {
-        LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
+        LevelIndex index = LEVELS.get(level);
+        if (index == null) return List.of();
         return index.resolve(level, index.byGroup.getOrDefault(key, Set.of()));
     }
 

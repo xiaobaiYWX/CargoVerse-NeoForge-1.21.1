@@ -59,14 +59,8 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
         int score = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         long activeSinceTick = 0L;
 
-        for (CargoInstanceRepository.CargoInstance instance : repository.all()) {
+        for (CargoInstanceRepository.CargoInstance instance : repository.ownedBy(player.getUUID())) {
             CargoRuntimeSavedData.Entry runtimeEntry = instance.runtime();
-            if (!player.getUUID().equals(runtimeEntry.ownerId())) {
-                continue;
-            }
-            if (runtimeEntry.shipId() <= 0L) {
-                continue;
-            }
 
             CargoDisplayInfo info = CargoDisplayInfo.fromInstance(runtimeEntry.shipId(), runtimeEntry);
             if (!runtimeEntry.isInvalid()) {

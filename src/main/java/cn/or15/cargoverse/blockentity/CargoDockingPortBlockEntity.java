@@ -173,9 +173,12 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
     @Override
     public void remove() {
-        CargoDockingConnectorGroupManager.removed(this);
+        CargoDockingGroupKey removedGroup = CargoDockingConnectorGroupManager.removed(this);
         this.unDock();
         unregisterPort(this.level, this.worldPosition);
+        if (this.level instanceof ServerLevel serverLevel) {
+            CargoDockingConnectorGroupManager.removeIfEmpty(serverLevel, removedGroup);
+        }
         super.remove();
     }
 

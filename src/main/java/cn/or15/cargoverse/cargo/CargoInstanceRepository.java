@@ -66,6 +66,10 @@ public final class CargoInstanceRepository {
         return List.copyOf(result);
     }
 
+    public List<CargoInstance> ownedBy(UUID ownerId) {
+        return join(runtime.entriesOwnedBy(ownerId));
+    }
+
     public List<CargoInstance> scheduledAffixes() { return join(runtime.scheduledAffixEntries()); }
     public List<CargoInstance> invalid() { return join(runtime.invalidEntries()); }
     public List<CargoInstance> burning() { return join(runtime.burningEntries()); }

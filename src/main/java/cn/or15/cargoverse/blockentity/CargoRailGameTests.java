@@ -14,7 +14,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.UUID;
 
-import static cn.or15.cargoverse.blockentity.CargoRailTypes.RailGroup;
 
 /** Server-world regression coverage for rail lifecycle and incremental runtime state. */
 @GameTestHolder("cargoverse")

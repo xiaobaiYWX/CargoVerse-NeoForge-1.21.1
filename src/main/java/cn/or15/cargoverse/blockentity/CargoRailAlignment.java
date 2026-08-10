@@ -15,8 +15,6 @@ import static cn.or15.cargoverse.blockentity.CargoRailConstants.ALIGNMENT_TICKS;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.frameForAxes;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.interfaceFrame;
 import static cn.or15.cargoverse.blockentity.CargoRailPhysics.inverseMainOrientation;
-import static cn.or15.cargoverse.blockentity.CargoRailTypes.Projection;
-import static cn.or15.cargoverse.blockentity.CargoRailTypes.RailGroup;
 
 /** Short-lived fixed constraint that moves a captured interface onto its rail. */
 final class CargoRailAlignment {

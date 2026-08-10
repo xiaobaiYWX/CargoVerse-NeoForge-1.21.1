@@ -26,13 +26,17 @@ class CargoRailModularityArchitectureTest {
         }
         for (String module : List.of(
             "CargoRailLevelRuntime.java", "CargoRailGroupController.java",
-            "CargoRailMotionController.java", "CargoRailPhysics.java", "CargoRailTypes.java",
+            "CargoRailMotionController.java", "CargoRailPhysics.java",
             "CargoRailTopologyRuntime.java", "CargoRailConstants.java",
             "CargoRailAlignment.java", "CargoRailGroupFactory.java",
-            "CargoRailRuntimeRegistry.java"
+            "CargoRailRuntimeRegistry.java", "CargoRailGroupState.java",
+            "CargoRailGroupContext.java", "CargoRailMotionContext.java",
+            "RailGroup.java", "RailConnection.java", "Projection.java"
         )) {
             assertTrue(Files.isRegularFile(blockEntities.resolve(module)), "Missing rail module: " + module);
         }
+        assertFalse(Files.exists(blockEntities.resolve("CargoRailTypes.java")),
+            "Rail domain models returned to a nested type container");
         for (Path source : Files.list(blockEntities)
             .filter(path -> path.getFileName().toString().startsWith("CargoRail"))
             .filter(path -> path.getFileName().toString().endsWith(".java"))
@@ -42,9 +46,37 @@ class CargoRailModularityArchitectureTest {
                 "Rail module depends statically on the lifecycle manager: " + source.getFileName());
         }
         String runtime = Files.readString(blockEntities.resolve("CargoRailLevelRuntime.java"));
-        for (String state : List.of("rails", "interfaces", "connectionIndex", "connections", "topologyRuntime")) {
+        for (String state : List.of("rails", "interfaces", "connectionIndex", "connections",
+            "topologyRuntime", "restoreQueue", "interfacesByCell", "cellByInterface", "cooldowns")) {
             assertTrue(runtime.contains("private final") && !runtime.contains("    final Map<BlockPos, CargoRailBlockEntity> " + state),
                 "Runtime collection is exposed to sibling modules: " + state);
+        }
+
+        String physics = Files.readString(blockEntities.resolve("CargoRailPhysics.java"));
+        assertFalse(manager.contains("import static cn.or15.cargoverse.blockentity.CargoRailPhysics"),
+            "Lifecycle manager statically depends on physics implementation");
+        assertFalse(physics.contains("CargoRailManager"),
+            "Physics implementation depends on lifecycle manager");
+        assertFalse(manager.contains("CargoRailTypes") || physics.contains("CargoRailTypes"),
+            "Removed nested model container is still referenced");
+
+        String groups = Files.readString(blockEntities.resolve("CargoRailGroupController.java"));
+        String motion = Files.readString(blockEntities.resolve("CargoRailMotionController.java"));
+        assertTrue(groups.contains("private final CargoRailGroupContext runtime"));
+        assertTrue(groups.contains("private final CargoRailGroupState state"));
+        assertFalse(groups.contains("CargoRailLevelRuntime"),
+            "Group controller depends on the complete level runtime");
+        assertTrue(motion.contains("private final CargoRailMotionContext runtime"));
+        assertFalse(motion.contains("CargoRailLevelRuntime"),
+            "Motion controller depends on the complete level runtime");
+
+        String groupState = Files.readString(blockEntities.resolve("CargoRailGroupState.java"));
+        for (String mutableState : List.of("groupsAtNode", "groupsByPath",
+            "groups", "lastGroupTick", "poweredByPath", "captureEndpoints")) {
+            assertTrue(groupState.contains("private final") && groupState.contains(mutableState),
+                "Group state is not encapsulated: " + mutableState);
+            assertFalse(groups.contains("private final Map") && groups.contains(mutableState),
+                "Group controller owns mutable group state: " + mutableState);
         }
     }
 }
