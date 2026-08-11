@@ -25,7 +25,7 @@ class FreightMagnetIndexArchitectureTest {
                 "Missing incremental freight magnet index: " + state);
         }
         assertTrue(index.contains("record StructurePair("));
-        assertTrue(magnet.contains("FreightMagnetIndex.nearby(level, this, SEARCH_RANGE)"));
+        assertTrue(magnet.contains("FreightMagnetIndex.nearby(level, this, FreightMagnetGeometry.SEARCH_RANGE)"));
         assertTrue(magnet.contains("FreightMagnetIndex.recordPair(serverLevel, this, other)"));
         assertFalse(magnet.contains("FreightMagnetIndex.all("));
 

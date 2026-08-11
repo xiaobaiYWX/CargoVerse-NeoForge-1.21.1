@@ -2,7 +2,7 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.menu.TradePointTerminalMenu;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record TradePointStateSyncPacket(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) implements CustomPacketPayload {
+public record TradePointStateSyncPacket(BlockPos pos, TradePointSnapshot snapshot) implements CustomPacketPayload {
     public static final Type<TradePointStateSyncPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "trade_point_state_sync"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TradePointStateSyncPacket> STREAM_CODEC =

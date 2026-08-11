@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.block.ShopTerminalBlock;
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.menu.ShopTerminalMenu;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -8,12 +7,8 @@ import cn.or15.cargoverse.shop.ShopDefinition;
 import cn.or15.cargoverse.shop.ShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
-import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
-import cn.or15.cargoverse.trade.TradePointInventoryService;
-import cn.or15.cargoverse.trade.TradePointPricingService;
+import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.trade.TradePointProgressionService;
-import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -31,26 +26,20 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.Block;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider {
-    private String shopDefinitionId = "";
-    private String tradePointId = "";
-    private String cachedTradePointDefinitionId = "";
-    private int appliedListCapacity = -1;
-    private final List<String> visibleCommodityIds = new ArrayList<>();
-    private final List<ItemStack> pendingOutput = new ArrayList<>();
+    private final ShopTerminalCatalog catalog = new ShopTerminalCatalog();
+    private final ShopTerminalOutputInventory outputInventory = new ShopTerminalOutputInventory();
+    private final ShopTerminalPricing pricing = new ShopTerminalPricing();
 
     public ShopTerminalBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.SHOP_TERMINAL.get(), pos, blockState);
     }
 
     public void open(ServerPlayer player) {
-        ShopDefinition definition = ShopDefinitionReloadListener.INSTANCE.get(this.shopDefinitionId);
+        ShopDefinition definition = ShopDefinitionReloadListener.INSTANCE.get(this.catalog.shopDefinitionId());
         syncTradePointDefinitionCache(player.serverLevel());
         ensureVisibleCommodities(definition);
         boolean adminMode = CargoVerseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
@@ -59,7 +48,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         player.openMenu(this, buf -> ShopTerminalMenu.writeSnapshot(
             buf,
             this.worldPosition,
-            this.shopDefinitionId,
+            this.catalog.shopDefinitionId(),
             effectiveTradePointId(),
             definition,
             currentVisibleCommodityIds(definition),
@@ -71,42 +60,29 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void useOutputSide(ServerPlayer player) {
-        if (this.pendingOutput.isEmpty()) {
+        if (!this.outputInventory.claim(player)) {
             player.displayClientMessage(Component.translatable("message.cargoverse.shop.output.empty"), true);
             return;
         }
-        for (ItemStack stack : this.pendingOutput) {
-            if (stack.isEmpty()) {
-                continue;
-            }
-            ItemStack remaining = stack.copy();
-            if (!player.getInventory().add(remaining) && !remaining.isEmpty()) {
-                player.drop(remaining, false);
-            } else if (!remaining.isEmpty()) {
-                player.drop(remaining, false);
-            }
-        }
-        this.pendingOutput.clear();
         markUpdated();
         player.displayClientMessage(Component.translatable("message.cargoverse.shop.output.claimed"), true);
     }
 
     public String getShopDefinitionId() {
-        return this.shopDefinitionId;
+        return this.catalog.shopDefinitionId();
     }
 
     public void setShopDefinitionId(String shopDefinitionId) {
-        this.shopDefinitionId = normalize(shopDefinitionId, 256);
-        clearVisibleCommodities();
+        this.catalog.setShopDefinitionId(shopDefinitionId);
         markUpdated();
     }
 
     public String getTradePointId() {
-        return this.tradePointId;
+        return this.catalog.tradePointId();
     }
 
     public String effectiveTradePointId() {
-        return this.tradePointId;
+        return this.catalog.tradePointId();
     }
 
     public boolean isTradePointBound() {
@@ -114,22 +90,14 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void bindGeneratedTradePoint(String tradePointId, String tradePointDefinitionId) {
-        String normalized = TradePointIds.normalize(tradePointId);
-        if (normalized.isBlank() || (normalized.equals(this.tradePointId) && !this.shopDefinitionId.isBlank())) {
-            return;
-        }
-        this.tradePointId = normalized;
-        this.cachedTradePointDefinitionId = normalize(tradePointDefinitionId, 256);
-        selectShopDefinition(this.cachedTradePointDefinitionId);
-        clearVisibleCommodities();
-        setChanged();
+        if (this.catalog.bindGenerated(tradePointId, tradePointDefinitionId, this.worldPosition)) setChanged();
     }
 
     public void setConfig(String tradePointId) {
-        this.tradePointId = TradePointIds.normalize(tradePointId);
+        this.catalog.setTradePointId(tradePointId);
         syncTradePointDefinitionCache();
-        selectShopDefinition(this.cachedTradePointDefinitionId);
-        clearVisibleCommodities();
+        this.catalog.selectShopDefinition(this.worldPosition);
+        this.catalog.clearVisible();
         markUpdated();
     }
 
@@ -138,32 +106,17 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public int availablePurchases(int commodityIndex, ShopDefinition definition) {
-        if (definition == null
-            || commodityIndex < 0
-            || commodityIndex >= definition.commodities().size()
-            || !this.visibleCommodityIds.contains(definition.commodities().get(commodityIndex).id())
-            || !(this.level instanceof ServerLevel serverLevel)
-            || !hasBoundTradePoint()) {
-            return 0;
-        }
-        ShopDefinition.Commodity commodity = definition.commodities().get(commodityIndex);
-        int cargoUnits = Math.max(1, commodity.cargoUnits());
-        double availableUnits = TradePointInventoryService.outputUnits(serverLevel, effectiveTradePointId(), commodity.cargoType());
-        return (int) Math.min(Integer.MAX_VALUE, Math.floor(Math.max(0.0D, availableUnits) / cargoUnits));
+        if (!(this.level instanceof ServerLevel serverLevel)) return 0;
+        return this.pricing.availablePurchases(serverLevel, effectiveTradePointId(), this.catalog,
+            commodityIndex, definition, hasBoundTradePoint());
     }
 
     public boolean hasPendingOutput() {
-        return this.pendingOutput.stream().anyMatch(stack -> !stack.isEmpty());
+        return this.outputInventory.hasOutput();
     }
 
     public void setPendingOutput(List<ItemStack> stacks) {
-        this.pendingOutput.clear();
-        if (stacks != null) {
-            stacks.stream()
-                .filter(stack -> stack != null && !stack.isEmpty())
-                .map(ItemStack::copy)
-                .forEach(this.pendingOutput::add);
-        }
+        this.outputInventory.replace(stacks);
         markUpdated();
     }
 
@@ -180,22 +133,16 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         super.saveAdditional(tag, registries);
         syncTradePointDefinitionCache();
         ShopTerminalPersistence.save(tag, registries, new ShopTerminalPersistence.State(
-            this.shopDefinitionId, this.tradePointId, this.cachedTradePointDefinitionId,
-            this.appliedListCapacity, List.copyOf(this.visibleCommodityIds), List.copyOf(this.pendingOutput)));
+            this.catalog.shopDefinitionId(), this.catalog.tradePointId(), this.catalog.cachedTradePointDefinitionId(),
+            this.catalog.appliedListCapacity(), this.catalog.visibleCommodityIds(), this.outputInventory.snapshot()));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         ShopTerminalPersistence.State state = ShopTerminalPersistence.load(tag, registries);
-        this.shopDefinitionId = state.shopDefinitionId();
-        this.tradePointId = state.tradePointId();
-        this.cachedTradePointDefinitionId = state.cachedTradePointDefinitionId();
-        this.appliedListCapacity = state.appliedListCapacity();
-        this.visibleCommodityIds.clear();
-        this.visibleCommodityIds.addAll(state.visibleCommodityIds());
-        this.pendingOutput.clear();
-        this.pendingOutput.addAll(state.pendingOutput());
+        this.catalog.load(state);
+        this.outputInventory.replace(state.pendingOutput());
         syncOutputState();
     }
 
@@ -212,7 +159,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new ShopTerminalMenu(containerId, inventory, this.worldPosition, this.shopDefinitionId, effectiveTradePointId(), java.util.List.of(), false, "S");
+        return new ShopTerminalMenu(containerId, inventory, this.worldPosition, this.catalog.shopDefinitionId(), effectiveTradePointId(), java.util.List.of(), false, "S");
     }
 
     @Override
@@ -225,114 +172,24 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private static String normalize(String value, int maxLength) {
-        if (value == null) {
-            return "";
-        }
-        String trimmed = value.trim();
-        return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
-    }
-
     private void ensureVisibleCommodities(ShopDefinition definition) {
-        if (!hasBoundTradePoint() || definition == null || definition.commodities().isEmpty()) {
-            return;
-        }
-        double prosperity = currentProsperity();
-        int size = definition.commodities().size();
-        java.util.Set<String> validIds = definition.commodities().stream().map(ShopDefinition.Commodity::id).collect(java.util.stream.Collectors.toSet());
-        boolean changed = this.visibleCommodityIds.removeIf(id -> !validIds.contains(id));
-        int currentCapacity = resolvedBaseListCount();
-        if (this.appliedListCapacity >= 0 && currentCapacity <= this.appliedListCapacity) {
-            if (changed) {
-                setChanged();
-            }
-            return;
-        }
-        List<Integer> candidates = new ArrayList<>();
-        for (int i = 0; i < definition.commodities().size(); i++) {
-            if (isProsperityUnlocked(definition.commodities().get(i), prosperity)
-                && !this.visibleCommodityIds.contains(definition.commodities().get(i).id())) {
-                candidates.add(i);
-            }
-        }
-        int count = Math.min(currentCapacity, this.visibleCommodityIds.size() + candidates.size());
-        Random random = new Random(growthSeed(definition, this.visibleCommodityIds.size()));
-        while (this.visibleCommodityIds.size() < count && !candidates.isEmpty()) {
-            int selectedCandidate = pickWeightedCandidate(definition, candidates, random);
-            int commodityIndex = candidates.remove(selectedCandidate).intValue();
-            this.visibleCommodityIds.add(definition.commodities().get(commodityIndex).id());
-            changed = true;
-        }
-        this.appliedListCapacity = currentCapacity;
-        changed = true;
-        if (changed) {
-            setChanged();
-        }
-    }
-
-    private long growthSeed(ShopDefinition definition, int existingCount) {
-        long seed = this.worldPosition.asLong();
-        seed = seed * 31L + this.tradePointId.hashCode();
-        seed = seed * 31L + definition.id().hashCode();
-        seed = seed * 31L + existingCount;
-        return seed;
-    }
-
-    private int pickWeightedCandidate(ShopDefinition definition, List<Integer> candidates, Random random) {
-        int totalWeight = 0;
-        for (int index : candidates) {
-            totalWeight += appearanceTickets(definition.commodities().get(index).weight());
-        }
-        int roll = random.nextInt(Math.max(1, totalWeight));
-        for (int i = 0; i < candidates.size(); i++) {
-            roll -= appearanceTickets(definition.commodities().get(candidates.get(i)).weight());
-            if (roll < 0) {
-                return i;
-            }
-        }
-        return candidates.size() - 1;
-    }
-
-    private int appearanceTickets(int weight) {
-        return Math.max(1, 1000 / Math.max(1, weight));
-    }
-
-    private void clearVisibleCommodities() {
-        this.visibleCommodityIds.clear();
-        this.appliedListCapacity = -1;
+        if (this.catalog.synchronize(definition, hasBoundTradePoint(), currentProsperity(),
+            resolvedBaseListCount(), this.worldPosition)) setChanged();
     }
 
     public List<String> currentVisibleCommodityIds(ShopDefinition definition) {
         ensureVisibleCommodities(definition);
-        return List.copyOf(this.visibleCommodityIds);
-    }
-
-    private static int commodityIndex(ShopDefinition definition, String id) {
-        if (definition == null || id == null) return -1;
-        for (int i = 0; i < definition.commodities().size(); i++) {
-            if (id.equals(definition.commodities().get(i).id())) return i;
-        }
-        return -1;
+        return this.catalog.visibleCommodityIds();
     }
 
     public int resolvedPrice(int commodityIndex, ShopDefinition definition) {
-        if (definition == null || commodityIndex < 0 || commodityIndex >= definition.commodities().size()) {
-            return 0;
-        }
-        ShopDefinition.Commodity commodity = definition.commodities().get(commodityIndex);
-        if (!(this.level instanceof ServerLevel serverLevel)) {
-            return commodity.price();
-        }
-        syncTradePointDefinitionCache(serverLevel);
-        return Math.max(0, (int) Math.round(commodity.price() * TradePointPricingService.shopPriceModifier(serverLevel, effectiveTradePointId(), commodity.cargoType())));
+        ServerLevel serverLevel = this.level instanceof ServerLevel value ? value : null;
+        if (serverLevel != null) syncTradePointDefinitionCache(serverLevel);
+        return this.pricing.resolvedPrice(serverLevel, effectiveTradePointId(), commodityIndex, definition);
     }
 
     public boolean isProsperityUnlocked(ShopDefinition.Commodity commodity) {
-        return isProsperityUnlocked(commodity, currentProsperity());
-    }
-
-    private boolean isProsperityUnlocked(ShopDefinition.Commodity commodity, double prosperity) {
-        return commodity != null && prosperity >= commodity.requiredProsperity();
+        return ShopTerminalPricing.isProsperityUnlocked(commodity, currentProsperity());
     }
 
     private double currentProsperity() {
@@ -347,10 +204,10 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private boolean hasBoundTradePoint() {
-        if (this.tradePointId.isBlank() || !(this.level instanceof ServerLevel serverLevel)) {
+        if (this.catalog.tradePointId().isBlank() || !(this.level instanceof ServerLevel serverLevel)) {
             return false;
         }
-        return TradePointEconomyHelper.isTradePointActive(serverLevel, effectiveTradePointId());
+        return TradePointRegistrationService.isActive(serverLevel, effectiveTradePointId());
     }
 
     private int resolvedBaseListCount() {
@@ -368,49 +225,12 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void syncTradePointDefinitionCache(ServerLevel serverLevel) {
-        if (this.tradePointId.isBlank()) {
-            return;
-        }
-        String resolved = TradePointEconomyHelper.registeredDefinitionId(serverLevel, effectiveTradePointId());
-        if (!resolved.equals(this.cachedTradePointDefinitionId)) {
-            this.cachedTradePointDefinitionId = resolved;
-            setChanged();
-        }
-    }
-
-    private void selectShopDefinition(String tradePointDefinitionId) {
-        if (tradePointDefinitionId == null || tradePointDefinitionId.isBlank()) {
-            this.shopDefinitionId = "";
-            return;
-        }
-        long seed = this.worldPosition.asLong();
-        seed = seed * 31L + this.tradePointId.hashCode();
-        seed = seed * 31L + tradePointDefinitionId.hashCode();
-        this.shopDefinitionId = normalize(
-            TradePointDefinitionReloadListener.INSTANCE.get(tradePointDefinitionId).selectShopDefinition(seed),
-            256
-        );
+        if (this.catalog.tradePointId().isBlank()) return;
+        String resolved = TradePointRegistrationService.registeredDefinitionId(serverLevel, effectiveTradePointId());
+        if (this.catalog.updateCachedTradePointDefinition(resolved)) setChanged();
     }
 
     private void syncOutputState() {
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-        BlockState state = this.level.getBlockState(this.worldPosition);
-        if (!state.hasProperty(ShopTerminalBlock.HAS_OUTPUT)) {
-            return;
-        }
-        boolean hasOutput = hasPendingOutput();
-        if (state.getValue(ShopTerminalBlock.HAS_OUTPUT) != hasOutput) {
-            this.level.setBlock(this.worldPosition, state.setValue(ShopTerminalBlock.HAS_OUTPUT, hasOutput), Block.UPDATE_CLIENTS);
-        }
-        BlockPos extensionPos = this.worldPosition.relative(state.getValue(ShopTerminalBlock.FACING).getClockWise());
-        BlockState extensionState = this.level.getBlockState(extensionPos);
-        if (extensionState.hasProperty(ShopTerminalBlock.EXTENSION)
-            && extensionState.getValue(ShopTerminalBlock.EXTENSION)
-            && extensionState.hasProperty(ShopTerminalBlock.HAS_OUTPUT)
-            && extensionState.getValue(ShopTerminalBlock.HAS_OUTPUT) != hasOutput) {
-            this.level.setBlock(extensionPos, extensionState.setValue(ShopTerminalBlock.HAS_OUTPUT, hasOutput), Block.UPDATE_CLIENTS);
-        }
+        this.outputInventory.synchronizeBlockState(this.level, this.worldPosition);
     }
 }

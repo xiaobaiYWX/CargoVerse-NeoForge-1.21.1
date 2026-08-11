@@ -39,7 +39,7 @@ public final class TradePointInventoryService {
     public static boolean consumeOutputUnits(ServerLevel level, String tradePointId,
                                       Map<String, Long> requiredUnitsByCargoType) {
         if (requiredUnitsByCargoType == null || requiredUnitsByCargoType.isEmpty()) return true;
-        if (!TradePointEconomyHelper.isTradePointActive(level, tradePointId)) return false;
+        if (!TradePointRegistrationService.isActive(level, tradePointId)) return false;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return false;
 

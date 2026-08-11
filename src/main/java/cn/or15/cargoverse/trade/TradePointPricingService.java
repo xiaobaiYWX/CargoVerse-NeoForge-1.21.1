@@ -13,18 +13,18 @@ public final class TradePointPricingService {
 
     public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoType) {
         CargoTypeEconomyState stats = recoveredStats(level, tradePointId, cargoType);
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         return clamp(stats.buyModifier(), definition) * definition.outputResource(stats.cargoType()).sellPriceModifier();
     }
 
     public static double currentSellModifier(ServerLevel level, String tradePointId, String cargoType) {
         CargoTypeEconomyState stats = recoveredStats(level, tradePointId, cargoType);
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         return clamp(stats.sellModifier(), definition) * definition.inputResource(stats.cargoType()).buyPriceModifier();
     }
 
     public static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoType) {
-        return TradePointEconomyHelper.tradePointDefinition(level, tradePointId)
+        return TradePointDefinitionResolver.resolve(level, tradePointId)
             .outputResource(cargoType)
             .sellPriceModifier();
     }

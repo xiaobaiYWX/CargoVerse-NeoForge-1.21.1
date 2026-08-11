@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.network;
 
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -42,7 +42,7 @@ public final class ClientPacketDispatcher {
         handler.terminalFeedback(terminal, success, message);
     }
 
-    public static void syncTradePointState(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+    public static void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
         handler.syncTradePointState(pos, snapshot);
     }
 
@@ -59,7 +59,7 @@ public final class ClientPacketDispatcher {
         default void terminalFeedback(String terminal, boolean success, String message) {
         }
 
-        default void syncTradePointState(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+        default void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
         }
     }
 

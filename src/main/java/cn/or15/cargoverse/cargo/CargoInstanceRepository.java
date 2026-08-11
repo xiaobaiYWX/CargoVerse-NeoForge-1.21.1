@@ -89,7 +89,7 @@ public final class CargoInstanceRepository {
     public int cleanupPhysicalOrphans(Set<Long> validRuntimeIds, long gameTime, long retentionTicks) {
         if (physical == null) return 0;
         List<Long> removed = physical.cleanupOrphans(validRuntimeIds, gameTime, retentionTicks);
-        removed.forEach(CargoSpatialIndex::remove);
+        removed.forEach(id -> CargoSpatialIndex.remove(this.level, id));
         return removed.size();
     }
 
@@ -111,7 +111,7 @@ public final class CargoInstanceRepository {
     public void clearPhysical(long shipId) {
         if (physical != null && shipId > 0L) {
             physical.clear(shipId);
-            CargoSpatialIndex.remove(shipId);
+            CargoSpatialIndex.remove(this.level, shipId);
         }
     }
 

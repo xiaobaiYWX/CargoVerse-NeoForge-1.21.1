@@ -2,7 +2,7 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointProgressionService;
 import cn.or15.cargoverse.trade.TradePointDefinition;
 import net.minecraft.core.BlockPos;
@@ -38,7 +38,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     @Override
-    protected CompoundTag buildCandidateTag(ScannedShip scanned) {
+    protected CompoundTag buildCandidateTag(ShipSensorScanResult scanned) {
         CompoundTag tag = new CompoundTag();
         tag.putLong("ShipId", scanned.shipId());
         tag.putString("ShipName", scanned.slug());
@@ -63,7 +63,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
 
     public boolean acceptsCargoType(String cargoType) {
         if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return false;
-        TradePointDefinition.ResourceDefinition resource = TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId())
+        TradePointDefinition.ResourceDefinition resource = TradePointDefinitionResolver.resolve(serverLevel, effectiveTradePointId())
             .inputResource(cargoType);
         return resource != null && currentProsperity() >= resource.requiredProsperity();
     }
@@ -71,7 +71,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     public List<String> acceptedCargoTypes() {
         if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return List.of();
         double prosperity = currentProsperity();
-        return TradePointEconomyHelper.definition(serverLevel, effectiveTradePointId()).consumedResources().entrySet().stream()
+        return TradePointDefinitionResolver.resolve(serverLevel, effectiveTradePointId()).consumedResources().entrySet().stream()
             .filter(entry -> prosperity >= entry.getValue().requiredProsperity())
             .map(Map.Entry::getKey)
             .toList();
@@ -126,10 +126,6 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         return TradePointProgressionService.currentProsperity(serverLevel, effectiveTradePointId());
     }
 
-    private static String normalize(String value, int maxLength) {
-        String safe = value == null ? "" : value.trim();
-        return safe.length() > maxLength ? safe.substring(0, maxLength) : safe;
-    }
 }
 
 

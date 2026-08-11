@@ -40,6 +40,21 @@ class CargoSpatialIndexTest {
     }
 
     @Test
+    void removingAndReaddingMovementEntryPreservesUniqueRoundRobinMembership() {
+        CargoSpatialIndex.LevelIndex index = new CargoSpatialIndex.LevelIndex();
+        CargoBoxSavedData.CargoBoxEntry metadata = entry();
+        for (long id = 1L; id <= 3L; id++) {
+            index.putResolved(new CargoSpatialIndex.IndexedCargo(id, metadata, null, id, 0, 0), 10L);
+        }
+
+        index.remove(2L);
+        index.putResolved(new CargoSpatialIndex.IndexedCargo(2L, metadata, null, 2, 0, 0), 10L);
+
+        assertEquals(List.of(1L, 3L, 2L), index.pollDueMovement(10L, 3));
+        assertTrue(index.pollDueMovement(10L, 3).isEmpty());
+    }
+
+    @Test
     void savedMetadataCanBeReadInStableBoundedBatches() {
         CargoBoxSavedData metadata = new CargoBoxSavedData();
         for (long id = 1L; id <= 5L; id++) metadata.put(id, entry());

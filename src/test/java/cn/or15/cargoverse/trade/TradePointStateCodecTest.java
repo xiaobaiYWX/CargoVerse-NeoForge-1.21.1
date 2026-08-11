@@ -38,7 +38,7 @@ class TradePointStateCodecTest {
     }
 
     @Test
-    void obsoleteDevelopmentFormatIsDiscarded() {
+    void unsupportedDataVersionIsDiscarded() {
         CompoundTag root = new CompoundTag();
         root.putInt("DataVersion", 5);
         TradePointStateCodec.Snapshot decoded = TradePointStateCodec.decode(root);

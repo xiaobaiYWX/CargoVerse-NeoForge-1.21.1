@@ -3,7 +3,8 @@ package cn.or15.cargoverse.network;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.TradePointTerminalBlockEntity;
 import cn.or15.cargoverse.menu.TradePointTerminalMenu;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.network.dto.TradePointSnapshot;
+import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -49,7 +50,7 @@ public record RequestTradePointStateSyncPacket(BlockPos pos) implements CustomPa
             if (!(blockEntity instanceof TradePointTerminalBlockEntity terminal)) {
                 return;
             }
-            TradePointEconomyHelper.TradePointSnapshot snapshot = TradePointEconomyHelper.snapshot(level, terminal.effectiveTradePointId());
+            TradePointSnapshot snapshot = TradePointSnapshotFactory.create(level, terminal.effectiveTradePointId());
             PacketDistributor.sendToPlayer(player, new TradePointStateSyncPacket(packet.pos(), snapshot));
         });
     }

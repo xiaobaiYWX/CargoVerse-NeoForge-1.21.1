@@ -21,10 +21,10 @@ public final class TradePointTransactionService {
 
     public static void recordShopSale(ServerLevel level, String tradePointId, String cargoType,
                                int tradeValue, int units) {
-        if (!TradePointEconomyHelper.isTradePointActive(level, tradePointId)) return;
+        if (!TradePointRegistrationService.isActive(level, tradePointId)) return;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return;
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         long gameTime = level.getGameTime();
         TradePointState state = TradePointDayProcessor.recover(
             data.getOrCreate(TradePointIds.effective(tradePointId), gameTime, definition), gameTime, definition);
@@ -47,10 +47,10 @@ public final class TradePointTransactionService {
     private static void recordTrade(ServerLevel level, String tradePointId, String cargoTypeValue,
                                     int tradeValue, boolean tradePointSoldCargo,
                                     int tradePointExperience, int cargoUnits) {
-        if (!TradePointEconomyHelper.isTradePointActive(level, tradePointId)) return;
+        if (!TradePointRegistrationService.isActive(level, tradePointId)) return;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return;
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         long gameTime = level.getGameTime();
         TradePointState state = TradePointDayProcessor.recover(
             data.getOrCreate(TradePointIds.effective(tradePointId), gameTime, definition), gameTime, definition);

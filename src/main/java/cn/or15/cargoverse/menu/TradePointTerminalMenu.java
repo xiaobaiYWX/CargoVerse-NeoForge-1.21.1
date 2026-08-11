@@ -1,7 +1,8 @@
 package cn.or15.cargoverse.menu;
 
 import cn.or15.cargoverse.registry.ModMenus;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.network.dto.TradePointSnapshot;
+import cn.or15.cargoverse.network.dto.TradePointSupplyEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,14 +21,14 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
     private final int prosperityLevel;
     private final double activity;
     private final boolean adminMode;
-    private final TradePointEconomyHelper.TradePointSnapshot snapshot;
+    private final TradePointSnapshot snapshot;
 
     public TradePointTerminalMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(containerId, inventory, buf.readBlockPos(), buf.readUtf(64), buf.readUtf(64), buf.readUtf(256), readSnapshot(buf), buf.readBoolean());
     }
 
     public TradePointTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String instanceId, String tradePointId, String tradePointDefinitionId, int prosperityLevel, double activity, boolean adminMode) {
-        this(containerId, inventory, blockPos, instanceId, tradePointId, tradePointDefinitionId, TradePointEconomyHelper.TradePointSnapshot.empty(tradePointDefinitionId, prosperityLevel, activity), adminMode);
+        this(containerId, inventory, blockPos, instanceId, tradePointId, tradePointDefinitionId, TradePointSnapshot.empty(tradePointDefinitionId, prosperityLevel, activity), adminMode);
     }
 
     public TradePointTerminalMenu(int containerId,
@@ -36,14 +37,14 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
                                   String instanceId,
                                   String tradePointId,
                                   String tradePointDefinitionId,
-                                  TradePointEconomyHelper.TradePointSnapshot snapshot,
+                                  TradePointSnapshot snapshot,
                                   boolean adminMode) {
         super(ModMenus.TRADE_POINT_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.instanceId = instanceId == null ? "" : instanceId;
         this.tradePointId = tradePointId == null ? "" : tradePointId;
         this.tradePointDefinitionId = tradePointDefinitionId == null ? "" : tradePointDefinitionId;
-        this.snapshot = snapshot == null ? TradePointEconomyHelper.TradePointSnapshot.empty(this.tradePointDefinitionId, 0, 0.0D) : snapshot;
+        this.snapshot = snapshot == null ? TradePointSnapshot.empty(this.tradePointDefinitionId, 0, 0.0D) : snapshot;
         this.prosperityLevel = Math.max(0, this.snapshot.prosperityLevel());
         this.activity = Math.max(0.0D, this.snapshot.activity());
         this.adminMode = adminMode;
@@ -54,17 +55,17 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
                                      String instanceId,
                                      String tradePointId,
                                      String tradePointDefinitionId,
-                                     TradePointEconomyHelper.TradePointSnapshot snapshot,
+                                     TradePointSnapshot snapshot,
                                      boolean adminMode) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(instanceId == null ? "" : instanceId, 64);
         buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
         buf.writeUtf(tradePointDefinitionId == null ? "" : tradePointDefinitionId, 256);
-        writeSnapshotData(buf, snapshot == null ? TradePointEconomyHelper.TradePointSnapshot.empty(tradePointDefinitionId, 0, 0.0D) : snapshot);
+        writeSnapshotData(buf, snapshot == null ? TradePointSnapshot.empty(tradePointDefinitionId, 0, 0.0D) : snapshot);
         buf.writeBoolean(adminMode);
     }
 
-    public static void writeSnapshotData(FriendlyByteBuf buf, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+    public static void writeSnapshotData(FriendlyByteBuf buf, TradePointSnapshot snapshot) {
         buf.writeUtf(snapshot.displayName() == null ? "" : snapshot.displayName(), 256);
         buf.writeVarInt(Math.max(0, snapshot.prosperityLevel()));
         buf.writeDouble(Math.max(0.0D, snapshot.prosperityExperience()));
@@ -81,7 +82,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         writeStrings(buf, snapshot.consumedResources(), 32);
     }
 
-    public static TradePointEconomyHelper.TradePointSnapshot readSnapshot(FriendlyByteBuf buf) {
+    public static TradePointSnapshot readSnapshot(FriendlyByteBuf buf) {
         String displayName = buf.readUtf(256);
         int prosperityLevel = buf.readVarInt();
         double prosperityExperience = buf.readDouble();
@@ -92,11 +93,11 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         long ticksPerDay = buf.readVarLong();
         int initialListCount = buf.readVarInt();
         int displayCount = buf.readVarInt();
-        List<TradePointEconomyHelper.SupplyEntry> supplyEntries = readSupplyEntries(buf);
-        List<TradePointEconomyHelper.SupplyEntry> outputCargoUnitsEntries = readSupplyEntries(buf);
+        List<TradePointSupplyEntry> supplyEntries = readSupplyEntries(buf);
+        List<TradePointSupplyEntry> outputCargoUnitsEntries = readSupplyEntries(buf);
         List<String> outputResources = readStrings(buf);
         List<String> consumedResources = readStrings(buf);
-        return new TradePointEconomyHelper.TradePointSnapshot(
+        return new TradePointSnapshot(
             displayName,
             prosperityLevel,
             prosperityExperience,
@@ -114,22 +115,22 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         );
     }
 
-    private static void writeSupplyEntries(FriendlyByteBuf buf, List<TradePointEconomyHelper.SupplyEntry> entries) {
-        List<TradePointEconomyHelper.SupplyEntry> safeEntries = entries == null ? List.of() : entries;
+    private static void writeSupplyEntries(FriendlyByteBuf buf, List<TradePointSupplyEntry> entries) {
+        List<TradePointSupplyEntry> safeEntries = entries == null ? List.of() : entries;
         buf.writeVarInt(Math.min(64, safeEntries.size()));
         for (int i = 0; i < Math.min(64, safeEntries.size()); i++) {
-            TradePointEconomyHelper.SupplyEntry entry = safeEntries.get(i);
+            TradePointSupplyEntry entry = safeEntries.get(i);
             buf.writeUtf(entry.cargoType() == null ? "" : entry.cargoType(), 32);
             buf.writeDouble(Math.max(0.0D, entry.supply()));
             buf.writeDouble(Math.max(0.0D, entry.maxSupply()));
         }
     }
 
-    private static List<TradePointEconomyHelper.SupplyEntry> readSupplyEntries(FriendlyByteBuf buf) {
+    private static List<TradePointSupplyEntry> readSupplyEntries(FriendlyByteBuf buf) {
         int count = Math.min(64, Math.max(0, buf.readVarInt()));
-        List<TradePointEconomyHelper.SupplyEntry> out = new ArrayList<>(count);
+        List<TradePointSupplyEntry> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            out.add(new TradePointEconomyHelper.SupplyEntry(buf.readUtf(32), buf.readDouble(), buf.readDouble()));
+            out.add(new TradePointSupplyEntry(buf.readUtf(32), buf.readDouble(), buf.readDouble()));
         }
         return List.copyOf(out);
     }
@@ -157,7 +158,7 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
     public String getTradePointDefinitionId() { return this.tradePointDefinitionId; }
     public int getProsperityLevel() { return this.prosperityLevel; }
     public double getActivity() { return this.activity; }
-    public TradePointEconomyHelper.TradePointSnapshot getSnapshot() { return this.snapshot; }
+    public TradePointSnapshot getSnapshot() { return this.snapshot; }
     public boolean isAdminMode() { return this.adminMode; }
 
     @Override

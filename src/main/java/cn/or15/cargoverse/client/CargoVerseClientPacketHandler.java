@@ -5,7 +5,7 @@ import cn.or15.cargoverse.client.screen.TerminalFeedbackClient;
 import cn.or15.cargoverse.client.screen.TradePointTerminalScreen;
 import cn.or15.cargoverse.network.CargoDamageFlashPacket;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -36,7 +36,7 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     }
 
     @Override
-    public void syncTradePointState(BlockPos pos, TradePointEconomyHelper.TradePointSnapshot snapshot) {
+    public void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
         TradePointTerminalScreen.handleStateSync(pos, snapshot);
     }
 

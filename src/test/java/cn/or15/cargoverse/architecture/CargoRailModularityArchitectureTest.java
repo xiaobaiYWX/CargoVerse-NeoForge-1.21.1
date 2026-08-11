@@ -34,6 +34,8 @@ class CargoRailModularityArchitectureTest {
             "CargoRailInterfaceIndex.java", "CargoRailCaptureService.java",
             "CargoRailCaptureContext.java", "CargoRailAttachmentRestorer.java",
             "CargoRailAttachmentRestoreContext.java",
+            "CargoRailConnectionLifecycle.java", "CargoRailConnectionContext.java",
+            "CargoRailTransitionService.java", "CargoRailTransitionContext.java",
             "RailGroup.java", "RailConnection.java", "Projection.java"
         )) {
             assertTrue(Files.isRegularFile(blockEntities.resolve(module)), "Missing rail module: " + module);
@@ -49,11 +51,14 @@ class CargoRailModularityArchitectureTest {
                 "Rail module depends statically on the lifecycle manager: " + source.getFileName());
         }
         String runtime = Files.readString(blockEntities.resolve("CargoRailLevelRuntime.java"));
-        assertTrue(runtime.lines().count() <= 520,
+        assertTrue(runtime.lines().count() <= 300,
             "CargoRailLevelRuntime grew beyond its remaining orchestration boundary");
         assertFalse(runtime.contains("CargoRailRestoreQueue<"));
         assertFalse(runtime.contains("Map<SpatialCell"));
         assertFalse(runtime.contains("Map<BlockPos, Cooldown>"));
+        assertFalse(runtime.contains("private RailTransition findPathTransition("));
+        assertFalse(runtime.contains("boolean switchToFixed("));
+        assertFalse(runtime.contains("CargoRailAttachmentSavedData.get(level).put("));
         for (String state : List.of("rails", "interfaces", "connectionIndex", "connections",
             "topologyRuntime", "restoreQueue", "interfacesByCell", "cellByInterface", "cooldowns")) {
             assertTrue(runtime.contains("private final") && !runtime.contains("    final Map<BlockPos, CargoRailBlockEntity> " + state),
@@ -77,6 +82,12 @@ class CargoRailModularityArchitectureTest {
         assertTrue(motion.contains("private final CargoRailMotionContext runtime"));
         assertFalse(motion.contains("CargoRailLevelRuntime"),
             "Motion controller depends on the complete level runtime");
+        String lifecycle = Files.readString(blockEntities.resolve("CargoRailConnectionLifecycle.java"));
+        String transitions = Files.readString(blockEntities.resolve("CargoRailTransitionService.java"));
+        assertTrue(lifecycle.contains("private final CargoRailConnectionContext context"));
+        assertTrue(transitions.contains("private final CargoRailTransitionContext context"));
+        assertFalse(lifecycle.contains("CargoRailLevelRuntime"));
+        assertFalse(transitions.contains("CargoRailLevelRuntime"));
 
         String groupState = Files.readString(blockEntities.resolve("CargoRailGroupState.java"));
         for (String mutableState : List.of("groupsAtNode", "groupsByPath",

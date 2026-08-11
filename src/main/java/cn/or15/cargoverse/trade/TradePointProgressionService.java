@@ -15,7 +15,7 @@ public final class TradePointProgressionService {
     }
 
     public static int initialListCount(ServerLevel level, String tradePointId) {
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         return definition.listCountForLevel(
             TradePointDayProcessor.recoveredState(level, tradePointId).prosperityLevel());
     }

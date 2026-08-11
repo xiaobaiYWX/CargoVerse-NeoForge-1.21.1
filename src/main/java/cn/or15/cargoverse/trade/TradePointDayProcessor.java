@@ -19,7 +19,7 @@ public final class TradePointDayProcessor {
 
     static TradePointState recoveredState(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         String effectiveId = TradePointIds.effective(tradePointId);
         if (data == null) {
             return TradePointState.initial(effectiveId, 0L, definition);
@@ -34,7 +34,7 @@ public final class TradePointDayProcessor {
 
     public static boolean advanceTradeDays(ServerLevel level, String tradePointId, int days) {
         int safeDays = Math.max(1, Math.min(10_000, days));
-        if (!TradePointEconomyHelper.isTradePointActive(level, tradePointId)) {
+        if (!TradePointRegistrationService.isActive(level, tradePointId)) {
             return false;
         }
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
@@ -42,7 +42,7 @@ public final class TradePointDayProcessor {
             return false;
         }
         String effectiveId = TradePointIds.effective(tradePointId);
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, effectiveId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, effectiveId);
         long gameTime = level.getGameTime();
         TradePointState current = recover(
             data.getOrCreate(effectiveId, gameTime, definition), gameTime, definition

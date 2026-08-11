@@ -12,7 +12,7 @@ public class ShipVelocityBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     @Override
-    protected CompoundTag buildCandidateTag(ScannedShip scanned) {
+    protected CompoundTag buildCandidateTag(ShipSensorScanResult scanned) {
         CompoundTag tag = new CompoundTag();
         tag.putLong("ShipId", scanned.shipId());
         tag.putString("ShipName", scanned.slug());

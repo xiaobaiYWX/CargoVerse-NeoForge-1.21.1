@@ -13,15 +13,23 @@ import java.util.Random;
 import java.util.Set;
 
 /** Owns definition-derived, rebuildable trade-point state. */
-final class TradePointDynamicStateService {
+public final class TradePointDynamicStateService {
     private static final List<String> SALE_LEVEL_ORDER = List.of("S", "M", "L", "X", "XL", "SP");
 
     private TradePointDynamicStateService() {}
 
+    public static List<TradePointSaleSlot> saleSlots(ServerLevel level, String tradePointId) {
+        return get(level, tradePointId).saleSlots();
+    }
+
+    public static int maximumListCount(ServerLevel level, String tradePointId) {
+        return get(level, tradePointId).maximumListCount();
+    }
+
     static TradePointDynamicState get(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return new TradePointDynamicState(tradePointId, 0, 0, 1.0D, List.of());
-        TradePointDefinition definition = TradePointEconomyHelper.tradePointDefinition(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         TradePointState active = TradePointDayProcessor.recoveredState(level, tradePointId);
         int signature = definitionSignature(definition);
         TradePointDynamicState current = data.dynamicState(tradePointId);

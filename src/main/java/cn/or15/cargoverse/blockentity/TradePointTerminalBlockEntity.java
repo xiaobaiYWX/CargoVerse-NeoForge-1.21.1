@@ -3,7 +3,9 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.menu.TradePointTerminalMenu;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.trade.TradePointEconomyHelper;
+import cn.or15.cargoverse.network.dto.TradePointSnapshot;
+import cn.or15.cargoverse.trade.TradePointRegistrationService;
+import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointStructureInstanceSavedData;
 import net.minecraft.core.BlockPos;
@@ -38,11 +40,11 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         ensureIds();
         registerDefinition();
         boolean adminMode = CargoVerseAdminModeSavedData.get(player.serverLevel()).isEnabled(player.getUUID());
-        TradePointEconomyHelper.TradePointSnapshot snapshot = TradePointEconomyHelper.TradePointSnapshot.empty(this.tradePointDefinitionId, 0, 0.0D);
+        TradePointSnapshot snapshot = TradePointSnapshot.empty(this.tradePointDefinitionId, 0, 0.0D);
         if (this.level instanceof ServerLevel serverLevel) {
-            snapshot = TradePointEconomyHelper.snapshot(serverLevel, effectiveTradePointId());
+            snapshot = TradePointSnapshotFactory.create(serverLevel, effectiveTradePointId());
         }
-        final TradePointEconomyHelper.TradePointSnapshot finalSnapshot = snapshot;
+        final TradePointSnapshot finalSnapshot = snapshot;
         player.openMenu(this, buf -> TradePointTerminalMenu.writeSnapshot(
             buf,
             this.worldPosition,
@@ -163,14 +165,14 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
 
     private void registerDefinition() {
         if (this.level instanceof ServerLevel serverLevel) {
-            TradePointEconomyHelper.registerDefinition(serverLevel, effectiveTradePointId(), this.tradePointDefinitionId, this.worldPosition);
+            TradePointRegistrationService.register(serverLevel, effectiveTradePointId(), this.tradePointDefinitionId, this.worldPosition);
         }
     }
 
     public void unregisterDefinition() {
         ensureIds();
         if (this.level instanceof ServerLevel serverLevel) {
-            TradePointEconomyHelper.unregisterDefinition(serverLevel, effectiveTradePointId(), this.worldPosition);
+            TradePointRegistrationService.unregister(serverLevel, effectiveTradePointId(), this.worldPosition);
         }
     }
 

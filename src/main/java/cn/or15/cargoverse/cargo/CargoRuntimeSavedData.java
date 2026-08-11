@@ -10,11 +10,9 @@ import cn.or15.cargoverse.maintenance.SavedDataLimits;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -22,13 +20,8 @@ public class CargoRuntimeSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_cargo_runtime";
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
-    private final Map<Long, Entry> entriesByShipId = new LinkedHashMap<>();
-    private final Map<UUID, Set<Long>> shipIdsByOwner = new LinkedHashMap<>();
-    private final Map<Long, Entry> scheduledAffixEntries = new LinkedHashMap<>();
-    private final Map<Long, Entry> invalidEntries = new LinkedHashMap<>();
-    private final Map<Long, Entry> burningEntries = new LinkedHashMap<>();
+    private final CargoRuntimeIndex index = new CargoRuntimeIndex();
     private final Map<String, Long> orphanedSinceGameTime = new LinkedHashMap<>();
-    private long affixScheduleVersion;
 
     static CargoRuntimeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
@@ -46,7 +39,7 @@ public class CargoRuntimeSavedData extends SavedData {
             if (!(element instanceof CompoundTag entryTag)) {
                 continue;
             }
-            Entry entry = Entry.fromTag(entryTag);
+            Entry entry = CargoRuntimeEntryCodec.decode(entryTag);
             data.putInternal(entry);
         }
         ListTag orphanList = tag.getList("OrphanedEntries", Tag.TAG_COMPOUND);
@@ -76,7 +69,7 @@ public class CargoRuntimeSavedData extends SavedData {
     }
 
     public Entry findByShipId(long shipId) {
-        return shipId <= 0L ? null : entriesByShipId.get(shipId);
+        return index.find(shipId);
     }
 
     public int countActiveByCargoDefinition(UUID ownerId, String cargoDefinitionId) {
@@ -95,18 +88,7 @@ public class CargoRuntimeSavedData extends SavedData {
     }
 
     public List<Entry> entriesOwnedBy(UUID ownerId) {
-        Set<Long> shipIds = shipIdsByOwner.get(ownerId);
-        if (shipIds == null || shipIds.isEmpty()) {
-            return List.of();
-        }
-        List<Entry> result = new ArrayList<>(shipIds.size());
-        for (long shipId : shipIds) {
-            Entry entry = entriesByShipId.get(shipId);
-            if (entry != null && Objects.equals(ownerId, entry.ownerId())) {
-                result.add(entry);
-            }
-        }
-        return List.copyOf(result);
+        return index.ownedBy(ownerId);
     }
 
     public List<Entry> allEntries() {
@@ -114,23 +96,23 @@ public class CargoRuntimeSavedData extends SavedData {
     }
 
     public List<Entry> scheduledAffixEntries() {
-        return new ArrayList<>(scheduledAffixEntries.values());
+        return index.scheduledAffixes();
     }
 
     public List<Entry> invalidEntries() {
-        return new ArrayList<>(invalidEntries.values());
+        return index.invalid();
     }
 
     public List<Entry> burningEntries() {
-        return new ArrayList<>(burningEntries.values());
+        return index.burning();
     }
 
     public long affixScheduleVersion() {
-        return affixScheduleVersion;
+        return index.scheduleVersion();
     }
 
     public Set<Long> shipIdsSnapshot() {
-        return new HashSet<>(entriesByShipId.keySet());
+        return index.shipIds();
     }
 
     public int cleanupOrphans(Set<Long> validCargoBoxIds, long gameTime, long retentionTicks) {
@@ -161,15 +143,7 @@ public class CargoRuntimeSavedData extends SavedData {
             }
             iterator.remove();
             orphanedSinceGameTime.remove(candidate.getKey());
-            if (entry.shipId() > 0L) {
-                removeOwnerIndex(entry.ownerId(), entry.shipId());
-                entriesByShipId.remove(entry.shipId(), entry);
-                invalidEntries.remove(entry.shipId(), entry);
-                burningEntries.remove(entry.shipId(), entry);
-                if (scheduledAffixEntries.remove(entry.shipId()) != null) {
-                    affixScheduleVersion++;
-                }
-            }
+            index.remove(entry);
             removed++;
         }
         if (changed || removed > 0) {
@@ -185,13 +159,7 @@ public class CargoRuntimeSavedData extends SavedData {
         }
         if (entries.remove(key(entry.ownerId(), entry.entryId())) != null) {
             orphanedSinceGameTime.remove(key(entry.ownerId(), entry.entryId()));
-            removeOwnerIndex(entry.ownerId(), shipId);
-            entriesByShipId.remove(shipId);
-            invalidEntries.remove(shipId);
-            burningEntries.remove(shipId);
-            if (scheduledAffixEntries.remove(shipId) != null) {
-                affixScheduleVersion++;
-            }
+            index.remove(entry);
             setDirty();
         }
     }
@@ -202,7 +170,7 @@ public class CargoRuntimeSavedData extends SavedData {
         ListTag list = new ListTag();
         for (Entry entry : entries.values()) {
             if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
-            list.add(entry.toTag());
+            list.add(CargoRuntimeEntryCodec.encode(entry));
         }
         tag.put("Entries", list);
         ListTag orphanList = new ListTag();
@@ -225,73 +193,7 @@ public class CargoRuntimeSavedData extends SavedData {
         String key = key(entry.ownerId(), entry.entryId());
         if (!entries.containsKey(key) && entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         Entry previous = entries.put(key, entry);
-        if (previous != null && previous.shipId() > 0L && previous.shipId() != entry.shipId()) {
-            removeOwnerIndex(previous.ownerId(), previous.shipId());
-            entriesByShipId.remove(previous.shipId(), previous);
-            invalidEntries.remove(previous.shipId(), previous);
-            burningEntries.remove(previous.shipId(), previous);
-        }
-        if (entry.shipId() > 0L) {
-            shipIdsByOwner.computeIfAbsent(entry.ownerId(), ignored -> new LinkedHashSet<>()).add(entry.shipId());
-            entriesByShipId.put(entry.shipId(), entry);
-            if (entry.isInvalid()) {
-                invalidEntries.put(entry.shipId(), entry);
-            } else {
-                invalidEntries.remove(entry.shipId());
-            }
-            if (isBurning(entry)) {
-                burningEntries.put(entry.shipId(), entry);
-            } else {
-                burningEntries.remove(entry.shipId());
-            }
-        }
-        updateAffixScheduleIndex(previous, entry);
-    }
-
-    private void removeOwnerIndex(UUID ownerId, long shipId) {
-        Set<Long> shipIds = shipIdsByOwner.get(ownerId);
-        if (shipIds == null) {
-            return;
-        }
-        shipIds.remove(shipId);
-        if (shipIds.isEmpty()) {
-            shipIdsByOwner.remove(ownerId);
-        }
-    }
-
-    private void updateAffixScheduleIndex(Entry previous, Entry current) {
-        boolean previousScheduled = isAffixScheduled(previous);
-        boolean currentScheduled = isAffixScheduled(current);
-        boolean identityChanged = previousScheduled != currentScheduled
-            || (previousScheduled && currentScheduled && (
-                previous.shipId() != current.shipId()
-                    || !Objects.equals(previous.cargoDefinitionId(), current.cargoDefinitionId())
-                    || !Objects.equals(previous.snapshot().affixIdsRaw(), current.snapshot().affixIdsRaw())
-            ));
-
-        if (previousScheduled && (identityChanged || !currentScheduled)) {
-            scheduledAffixEntries.remove(previous.shipId());
-        }
-        if (currentScheduled) {
-            scheduledAffixEntries.put(current.shipId(), current);
-        }
-        if (identityChanged) {
-            affixScheduleVersion++;
-        }
-    }
-
-    private static boolean isAffixScheduled(Entry entry) {
-        return entry != null
-            && entry.shipId() > 0L
-            && entry.isActive()
-            && !entry.snapshot().affixIdsRaw().isBlank();
-    }
-
-    private static boolean isBurning(Entry entry) {
-        if (entry == null || !entry.isActive() || entry.affixState() == null) return false;
-        String key = "cargoverse:flammable";
-        return entry.affixState().contains(key, Tag.TAG_COMPOUND)
-            && entry.affixState().getCompound(key).getBoolean("burning");
+        index.put(previous, entry);
     }
 
     private static String safe(String value) {
@@ -362,52 +264,6 @@ public class CargoRuntimeSavedData extends SavedData {
             return maxIntegrity <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
         }
 
-        CompoundTag toTag() {
-            CompoundTag tag = new CompoundTag();
-            tag.putUUID("OwnerId", ownerId);
-            tag.putLong("EntryId", entryId);
-            tag.putString("RuntimeId", runtimeId);
-            tag.putString("CargoDefinitionId", cargoDefinitionId);
-            tag.putLong("ShipId", shipId);
-            tag.putString("Status", status == null ? "" : status);
-            tag.putString("InvalidReason", invalidReason == null ? "" : invalidReason);
-            tag.putLong("SpawnGameTime", spawnGameTime);
-            tag.putLong("StatusSinceEpochMillis", Math.max(0L, statusSinceEpochMillis));
-            tag.put("AffixState", affixState == null ? new CompoundTag() : affixState.copy());
-            tag.putDouble("Integrity", integrity);
-            tag.putDouble("MaxIntegrity", maxIntegrity);
-            tag.put("Snapshot", (snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot).toTag());
-            tag.putInt("SpawnerX", spawnerX);
-            tag.putInt("SpawnerY", spawnerY);
-            tag.putInt("SpawnerZ", spawnerZ);
-            return tag;
-        }
-
-        static Entry fromTag(CompoundTag tag) {
-            double maxIntegrity = tag.contains("MaxIntegrity", Tag.TAG_DOUBLE)
-                ? Math.max(0.0D, tag.getDouble("MaxIntegrity"))
-                : 100.0D;
-            double integrity = tag.contains("Integrity", Tag.TAG_DOUBLE)
-                ? Math.max(0.0D, Math.min(maxIntegrity, tag.getDouble("Integrity")))
-                : maxIntegrity;
-            CargoInstanceSnapshot snapshot = CargoInstanceSnapshot.fromTag(SavedDataLimits.compound(tag, "Snapshot"));
-            return new Entry(
-                tag.getUUID("OwnerId"),
-                tag.getLong("EntryId"),
-                safe(SavedDataLimits.string(tag, "RuntimeId")), safe(SavedDataLimits.string(tag, "CargoDefinitionId")),
-                tag.getLong("ShipId"),
-                safe(SavedDataLimits.string(tag, "Status")), safe(SavedDataLimits.string(tag, "InvalidReason")),
-                tag.getLong("SpawnGameTime"),
-                tag.contains("StatusSinceEpochMillis", Tag.TAG_LONG) ? tag.getLong("StatusSinceEpochMillis") : System.currentTimeMillis(),
-                SavedDataLimits.compound(tag, "AffixState"),
-                integrity,
-                maxIntegrity,
-                snapshot,
-                tag.getInt("SpawnerX"),
-                tag.getInt("SpawnerY"),
-                tag.getInt("SpawnerZ")
-            );
-        }
     }
 }
 

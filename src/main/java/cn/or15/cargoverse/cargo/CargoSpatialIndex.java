@@ -7,11 +7,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -40,9 +40,10 @@ public final class CargoSpatialIndex {
         index.resolveAndPut(level, cargoBoxId, entry);
     }
 
-    static void remove(long cargoBoxId) {
-        if (cargoBoxId <= 0L) return;
-        for (LevelIndex index : List.copyOf(LEVEL_INDEXES.values())) index.remove(cargoBoxId);
+    static void remove(ServerLevel level, long cargoBoxId) {
+        if (level == null || cargoBoxId <= 0L) return;
+        LevelIndex index = LEVEL_INDEXES.get(level);
+        if (index != null) index.remove(cargoBoxId);
     }
 
     public static List<IndexedCargo> query(ServerLevel level,
@@ -71,7 +72,7 @@ public final class CargoSpatialIndex {
         private final Map<Long, IndexedCargo> cargoById = new HashMap<>();
         private final Map<Long, Long> chunkByCargoId = new HashMap<>();
         private final Map<Long, Set<Long>> cargoIdsByChunk = new HashMap<>();
-        private final ArrayDeque<Long> movementQueue = new ArrayDeque<>();
+        private final LinkedHashSet<Long> movementQueue = new LinkedHashSet<>();
         private final Map<Long, Long> nextMovementRefresh = new HashMap<>();
         private long initialBuildCursor;
         private boolean initialBuildComplete;
@@ -129,7 +130,7 @@ public final class CargoSpatialIndex {
                 this.removeFromChunk(previousChunk, cargoBoxId);
             }
             this.cargoIdsByChunk.computeIfAbsent(nextChunk, ignored -> new HashSet<>()).add(cargoBoxId);
-            if (this.cargoById.put(cargoBoxId, cargo) == null) this.movementQueue.addLast(cargoBoxId);
+            if (this.cargoById.put(cargoBoxId, cargo) == null) this.movementQueue.add(cargoBoxId);
             this.nextMovementRefresh.put(cargoBoxId, nextRefreshTick);
         }
 
@@ -138,15 +139,16 @@ public final class CargoSpatialIndex {
             Long chunk = this.chunkByCargoId.remove(cargoBoxId);
             if (chunk != null) this.removeFromChunk(chunk, cargoBoxId);
             this.nextMovementRefresh.remove(cargoBoxId);
-            this.movementQueue.removeIf(id -> id == cargoBoxId);
+            this.movementQueue.remove(cargoBoxId);
         }
 
         List<Long> pollDueMovement(long gameTime, int budget) {
             int attempts = Math.min(Math.max(0, budget), this.movementQueue.size());
             List<Long> due = new ArrayList<>(attempts);
             for (int i = 0; i < attempts; i++) {
-                long cargoBoxId = this.movementQueue.removeFirst();
-                this.movementQueue.addLast(cargoBoxId);
+                long cargoBoxId = this.movementQueue.getFirst();
+                this.movementQueue.remove(cargoBoxId);
+                this.movementQueue.add(cargoBoxId);
                 if (gameTime >= this.nextMovementRefresh.getOrDefault(cargoBoxId, Long.MIN_VALUE)) {
                     this.nextMovementRefresh.put(cargoBoxId,
                         gameTime + MOVEMENT_REFRESH_INTERVAL_TICKS);
