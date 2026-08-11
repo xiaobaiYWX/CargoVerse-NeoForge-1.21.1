@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "cargoverse:cargo_docking_connector",
+    "cargoverse:heavy_docking_interface",
+    "cargoverse:heavy_docking_interface_part",
+    "cargoverse:heavy_connection_point",
     "cargoverse:cargo_rail",
     "cargoverse:cargo_rail_node_side",
     "cargoverse:cargo_rail_interface"

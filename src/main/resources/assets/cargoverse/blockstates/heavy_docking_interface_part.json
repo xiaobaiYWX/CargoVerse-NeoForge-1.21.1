@@ -1,0 +1,8 @@
+{
+  "multipart": [
+    { "when": { "facing": "east" }, "apply": { "model": "cargoverse:block/heavy_docking_interface_part" } },
+    { "when": { "facing": "south" }, "apply": { "model": "cargoverse:block/heavy_docking_interface_part", "y": 90 } },
+    { "when": { "facing": "west" }, "apply": { "model": "cargoverse:block/heavy_docking_interface_part", "y": 180 } },
+    { "when": { "facing": "north" }, "apply": { "model": "cargoverse:block/heavy_docking_interface_part", "y": 270 } }
+  ]
+}

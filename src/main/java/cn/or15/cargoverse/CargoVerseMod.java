@@ -32,6 +32,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.simibubi.create.api.stress.BlockStressValues;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 @Mod(CargoVerseMod.MOD_ID)
 public class CargoVerseMod {
@@ -46,6 +48,7 @@ public class CargoVerseMod {
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
         ModMenus.MENUS.register(modBus);
         modBus.addListener(CargoVerseNetwork::register);
+        modBus.addListener(this::commonSetup);
         NeoForge.EVENT_BUS.addListener(CargoValueConstantsReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointDefinitionReloadListener::onAddReloadListeners);
@@ -63,6 +66,11 @@ public class CargoVerseMod {
             LOGGER.info("[CargoVerse] FTB Quests integration enabled");
         }
         LOGGER.info("[CargoVerse] Cargo trading module bootstrap");
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> BlockStressValues.IMPACTS.register(
+            ModBlocks.HEAVY_DOCKING_INTERFACE.get(), () -> 8.0D));
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {

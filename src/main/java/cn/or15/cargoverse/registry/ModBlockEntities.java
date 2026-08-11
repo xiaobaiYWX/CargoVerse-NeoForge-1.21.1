@@ -11,6 +11,8 @@ import cn.or15.cargoverse.blockentity.ShippingTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoRailBlockEntity;
+import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
+import cn.or15.cargoverse.blockentity.HeavyConnectionPointBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -63,6 +65,24 @@ public final class ModBlockEntities {
                 CargoDockingPortBlockEntity::new,
                 ModBlocks.CARGO_DOCKING_PORT.get(),
                 ModBlocks.CARGO_DOCKING_CONNECTOR.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RotaryDockingConnectorBlockEntity>> HEAVY_DOCKING_INTERFACE =
+        BLOCK_ENTITY_TYPES.register(
+            "heavy_docking_interface",
+            () -> BlockEntityType.Builder.of(
+                RotaryDockingConnectorBlockEntity::new,
+                ModBlocks.HEAVY_DOCKING_INTERFACE.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeavyConnectionPointBlockEntity>> HEAVY_CONNECTION_POINT =
+        BLOCK_ENTITY_TYPES.register(
+            "heavy_connection_point",
+            () -> BlockEntityType.Builder.of(
+                HeavyConnectionPointBlockEntity::new,
+                ModBlocks.HEAVY_CONNECTION_POINT.get()
             ).build(null)
         );
 

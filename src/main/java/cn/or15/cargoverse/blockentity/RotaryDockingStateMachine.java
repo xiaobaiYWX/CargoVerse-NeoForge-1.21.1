@@ -1,0 +1,116 @@
+package cn.or15.cargoverse.blockentity;
+
+import net.minecraft.server.level.ServerLevel;
+
+/** Converts a signed finite Create rotation stroke into docking lifecycle transitions. */
+final class RotaryDockingStateMachine {
+    private static final float SPEED_EPSILON = 1.0E-3F;
+    private final RotaryDockingConnectorBlockEntity connector;
+    private final RotaryDockingActuator actuator = new RotaryDockingActuator();
+    private final RotaryDockingPairingService pairing;
+    private RotaryDockingState state = RotaryDockingState.DISCONNECTED;
+
+    RotaryDockingStateMachine(RotaryDockingConnectorBlockEntity connector,
+                              RotaryDockingPairingService pairing) {
+        this.connector = connector;
+        this.pairing = pairing;
+    }
+
+    void tick(ServerLevel level, float signedRpm) {
+        if (this.pairing.isConnected() && !this.pairing.connectionValid(level)) {
+            this.pairing.disconnect(level);
+            this.state = this.actuator.fullyEngaged()
+                ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED;
+        }
+
+        if (signedRpm > SPEED_EPSILON) {
+            this.tickPositive(level, signedRpm);
+        } else if (signedRpm < -SPEED_EPSILON) {
+            this.tickNegative(level, signedRpm);
+        } else if (!this.pairing.isConnected()) {
+            if (this.actuator.fullyEngaged() && this.pairing.hasCandidate()) {
+                this.pairing.searchAndCapture(level);
+                if (this.pairing.canCommit(level) && this.pairing.commit(level)) {
+                    this.setState(RotaryDockingState.CONNECTED);
+                } else {
+                    this.setState(RotaryDockingState.SEARCHING);
+                }
+            } else if (!this.actuator.fullyEngaged()) {
+                this.pairing.cancelCandidate(level);
+                this.setState(RotaryDockingState.DISCONNECTED);
+            }
+        }
+    }
+
+    RotaryDockingState state() {
+        return this.state;
+    }
+
+    double progress() {
+        return this.actuator.progress();
+    }
+
+    void load(double progress) {
+        this.actuator.loadProgress(progress);
+        this.state = this.actuator.fullyEngaged()
+            ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED;
+    }
+
+    void forceDisconnect(ServerLevel level) {
+        this.pairing.disconnect(level);
+        this.setState(this.actuator.fullyEngaged()
+            ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED);
+    }
+
+    private void tickPositive(ServerLevel level, float signedRpm) {
+        if (this.pairing.isConnected()) {
+            this.actuator.update(signedRpm);
+            this.setState(RotaryDockingState.CONNECTED);
+            return;
+        }
+        if (this.actuator.fullyEngaged()) {
+            if (this.pairing.hasCandidate()) {
+                this.pairing.searchAndCapture(level);
+                if (this.pairing.canCommit(level) && this.pairing.commit(level)) {
+                    this.setState(RotaryDockingState.CONNECTED);
+                } else {
+                    this.setState(RotaryDockingState.SEARCHING);
+                }
+                return;
+            }
+            this.setState(RotaryDockingState.ENGAGED_EMPTY);
+            return;
+        }
+        this.setState(RotaryDockingState.SEARCHING);
+        this.pairing.searchAndCapture(level);
+        this.actuator.update(signedRpm);
+        if (!this.actuator.fullyEngaged()) return;
+        if (this.pairing.canCommit(level) && this.pairing.commit(level)) {
+            this.setState(RotaryDockingState.CONNECTED);
+        } else {
+            this.setState(this.pairing.hasCandidate()
+                ? RotaryDockingState.SEARCHING : RotaryDockingState.ENGAGED_EMPTY);
+        }
+    }
+
+    private void tickNegative(ServerLevel level, float signedRpm) {
+        this.pairing.cancelCandidate(level);
+        this.actuator.update(signedRpm);
+        if (this.pairing.isConnected()) {
+            if (this.actuator.fullyReleased()) {
+                this.pairing.disconnect(level);
+                this.setState(RotaryDockingState.DISCONNECTED);
+            } else {
+                this.setState(RotaryDockingState.UNLOCKING);
+            }
+        } else {
+            this.setState(RotaryDockingState.DISCONNECTED);
+        }
+    }
+
+    private void setState(RotaryDockingState next) {
+        if (this.state == next) return;
+        this.state = next;
+        this.connector.onDockingStateChanged(next);
+    }
+}

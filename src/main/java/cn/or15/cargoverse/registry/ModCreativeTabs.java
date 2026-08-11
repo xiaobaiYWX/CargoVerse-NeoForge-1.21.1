@@ -27,6 +27,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SHOP_TERMINAL.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
                 output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
+                output.accept(ModItems.HEAVY_DOCKING_INTERFACE.get());
+                output.accept(ModItems.HEAVY_CONNECTION_POINT.get());
                 output.accept(ModItems.CARGO_DOCKING_PORT.get());
                 output.accept(ModItems.FREIGHT_ELECTROMAGNET.get());
                 output.accept(ModItems.MAGNETIC_BOARD.get());
