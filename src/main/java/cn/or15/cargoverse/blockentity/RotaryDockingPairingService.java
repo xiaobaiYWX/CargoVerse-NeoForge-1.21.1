@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.blockentity;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 /** Captures a passive point inside the interface part's local alignment range. */
@@ -9,8 +8,8 @@ final class RotaryDockingPairingService {
 
     private final RotaryDockingConnectorBlockEntity connector;
     private final RotaryDockingConstraintController constraints;
-    private BlockPos candidatePos;
-    private BlockPos connectedPos;
+    private RotaryDockingEndpointIdentity candidateIdentity;
+    private RotaryDockingEndpointIdentity connectedIdentity;
 
     RotaryDockingPairingService(RotaryDockingConnectorBlockEntity connector,
                                 RotaryDockingConstraintController constraints) {
@@ -28,16 +27,18 @@ final class RotaryDockingPairingService {
         if (candidate == null) {
             return;
         }
-        if (!RotaryDockingPortIndex.reserve(level, candidate.getBlockPos(),
+        RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(candidate);
+        if (identity == null || !RotaryDockingPortIndex.reserve(level, identity,
             this.connector.getBlockPos())) {
             return;
         }
         if (!this.constraints.capture(level, candidate)) {
-            RotaryDockingPortIndex.release(level, candidate.getBlockPos(),
+            RotaryDockingPortIndex.release(level, identity,
                 this.connector.getBlockPos());
             return;
         }
-        this.candidatePos = candidate.getBlockPos().immutable();
+        this.candidateIdentity = identity;
+        this.connector.onPairingIdentityChanged();
     }
 
     boolean canCommit(ServerLevel level) {
@@ -50,48 +51,103 @@ final class RotaryDockingPairingService {
         HeavyConnectionPointBlockEntity candidate = this.resolveCandidate(level);
         if (candidate == null || !this.canCommit(level)) return false;
         if (!this.constraints.promote(level, candidate)) return false;
-        this.connectedPos = candidate.getBlockPos().immutable();
-        this.candidatePos = null;
+        this.connectedIdentity = this.candidateIdentity;
+        this.candidateIdentity = null;
+        this.connector.onPairingIdentityChanged();
         return true;
     }
 
     boolean connectionValid(ServerLevel level) {
-        if (!this.constraints.isValid() || this.connectedPos == null) return false;
-        return level.getBlockEntity(this.connectedPos) instanceof HeavyConnectionPointBlockEntity passive
-            && RotaryDockingGeometry.differentBodies(this.connector, passive);
+        if (!this.constraints.isValid() || this.connectedIdentity == null) return false;
+        RotaryDockingEndpointIdentity.Resolution resolved = this.connectedIdentity.resolve(level);
+        return resolved.status() == RotaryDockingEndpointIdentity.Status.FOUND
+            && RotaryDockingGeometry.differentBodies(this.connector, resolved.point());
     }
 
     void disconnect(ServerLevel level) {
-        if (this.connectedPos != null) {
-            RotaryDockingPortIndex.release(level, this.connectedPos, this.connector.getBlockPos());
+        if (this.connectedIdentity != null) {
+            RotaryDockingPortIndex.release(level, this.connectedIdentity, this.connector.getBlockPos());
         }
-        if (this.candidatePos != null) {
-            RotaryDockingPortIndex.release(level, this.candidatePos, this.connector.getBlockPos());
+        if (this.candidateIdentity != null) {
+            RotaryDockingPortIndex.release(level, this.candidateIdentity, this.connector.getBlockPos());
         }
         this.constraints.clear();
-        this.connectedPos = null;
-        this.candidatePos = null;
+        this.connectedIdentity = null;
+        this.candidateIdentity = null;
+        this.connector.onPairingIdentityChanged();
     }
 
     void cancelCandidate(ServerLevel level) {
-        if (this.candidatePos != null) {
-            RotaryDockingPortIndex.release(level, this.candidatePos, this.connector.getBlockPos());
+        if (this.candidateIdentity != null) {
+            RotaryDockingPortIndex.release(level, this.candidateIdentity, this.connector.getBlockPos());
         }
         this.constraints.clearTemporary();
-        this.candidatePos = null;
+        this.candidateIdentity = null;
+        this.connector.onPairingIdentityChanged();
     }
 
     boolean hasCandidate() {
-        return this.candidatePos != null && this.constraints.hasTemporary();
+        return this.candidateIdentity != null && this.constraints.hasTemporary();
     }
 
     boolean isConnected() {
-        return this.constraints.isValid() && this.connectedPos != null;
+        return this.constraints.isValid() && this.connectedIdentity != null;
     }
 
-    boolean isConnectedTo(BlockPos passive) {
-        return passive != null && (passive.equals(this.connectedPos)
-            || passive.equals(this.candidatePos));
+    boolean isConnectedTo(RotaryDockingEndpointIdentity passive) {
+        return passive != null && (passive.equals(this.connectedIdentity)
+            || passive.equals(this.candidateIdentity));
+    }
+
+    RotaryDockingRestoreRecord restoreRecord() {
+        if (this.connectedIdentity != null) {
+            return new RotaryDockingRestoreRecord(this.connectedIdentity,
+                RotaryDockingRestoreRecord.Phase.CONNECTED);
+        }
+        return this.candidateIdentity == null ? null
+            : new RotaryDockingRestoreRecord(this.candidateIdentity,
+                RotaryDockingRestoreRecord.Phase.CANDIDATE);
+    }
+
+    RotaryDockingRestoreRecord suspendForRestore(ServerLevel level) {
+        RotaryDockingRestoreRecord record = this.restoreRecord();
+        if (record == null) return null;
+        if (this.connectedIdentity != null) {
+            RotaryDockingPortIndex.release(level, this.connectedIdentity, this.connector.getBlockPos());
+        }
+        if (this.candidateIdentity != null) {
+            RotaryDockingPortIndex.release(level, this.candidateIdentity, this.connector.getBlockPos());
+        }
+        this.constraints.clear();
+        this.connectedIdentity = null;
+        this.candidateIdentity = null;
+        return record;
+    }
+
+    boolean restoreCandidate(ServerLevel level, HeavyConnectionPointBlockEntity passive) {
+        if (!this.geometryCompatible(level, passive)) return false;
+        RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(passive);
+        if (identity == null || !RotaryDockingPortIndex.reserve(
+            level, identity, this.connector.getBlockPos())) return false;
+        if (!this.constraints.capture(level, passive)) {
+            RotaryDockingPortIndex.release(level, identity, this.connector.getBlockPos());
+            return false;
+        }
+        this.candidateIdentity = identity;
+        return true;
+    }
+
+    boolean restoreConnected(ServerLevel level, HeavyConnectionPointBlockEntity passive) {
+        if (!this.geometryCompatible(level, passive)) return false;
+        RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(passive);
+        if (identity == null || !RotaryDockingPortIndex.reserve(
+            level, identity, this.connector.getBlockPos())) return false;
+        if (!this.constraints.restoreRotary(level, passive)) {
+            RotaryDockingPortIndex.release(level, identity, this.connector.getBlockPos());
+            return false;
+        }
+        this.connectedIdentity = identity;
+        return true;
     }
 
     private HeavyConnectionPointBlockEntity findNearest(ServerLevel level) {
@@ -110,18 +166,21 @@ final class RotaryDockingPairingService {
     }
 
     private HeavyConnectionPointBlockEntity resolveCandidate(ServerLevel level) {
-        if (this.candidatePos == null) return null;
-        if (!(level.getBlockEntity(this.candidatePos) instanceof HeavyConnectionPointBlockEntity passive)
-            || !this.isCapturedCompatible(level, passive)) {
+        if (this.candidateIdentity == null) return null;
+        RotaryDockingEndpointIdentity.Resolution resolved = this.candidateIdentity.resolve(level);
+        if (resolved.status() != RotaryDockingEndpointIdentity.Status.FOUND
+            || !this.isCapturedCompatible(level, resolved.point())) {
             this.cancelCandidate(level);
             return null;
         }
-        return passive;
+        return resolved.point();
     }
 
     private boolean isAvailable(ServerLevel level, HeavyConnectionPointBlockEntity passive) {
-        return passive != null
-            && !RotaryDockingPortIndex.isReserved(level, passive.getBlockPos())
+        RotaryDockingEndpointIdentity identity = passive == null
+            ? null : RotaryDockingEndpointIdentity.from(passive);
+        return identity != null
+            && !RotaryDockingPortIndex.isReserved(level, identity)
             && this.geometryCompatible(level, passive);
     }
 

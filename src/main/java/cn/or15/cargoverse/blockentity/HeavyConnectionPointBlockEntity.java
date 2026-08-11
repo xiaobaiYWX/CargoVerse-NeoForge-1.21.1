@@ -42,7 +42,7 @@ public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
     @Override
     public void remove() {
         if (this.level instanceof ServerLevel serverLevel) {
-            RotaryDockingPortIndex.pointRemoved(serverLevel, this.worldPosition);
+            RotaryDockingPortIndex.pointRemoved(serverLevel, this);
         }
         super.remove();
     }

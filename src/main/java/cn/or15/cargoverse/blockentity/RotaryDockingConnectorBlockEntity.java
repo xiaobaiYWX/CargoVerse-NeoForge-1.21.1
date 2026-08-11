@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,15 +22,18 @@ import java.util.List;
 public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     implements DockingEndpoint {
     private static final String ENGAGEMENT_PROGRESS = "EngagementProgress";
+    private static final String RESTORE_RECORD = "RestoreRecord";
     private final RotaryDockingConstraintController constraints;
     private final RotaryDockingPairingService pairing;
     private final RotaryDockingStateMachine stateMachine;
+    private final RotaryDockingRestorer restorer;
 
     public RotaryDockingConnectorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), pos, state);
         this.constraints = new RotaryDockingConstraintController(this);
         this.pairing = new RotaryDockingPairingService(this, this.constraints);
         this.stateMachine = new RotaryDockingStateMachine(this, this.pairing);
+        this.restorer = new RotaryDockingRestorer(this, this.pairing, this.stateMachine);
     }
 
     @Override
@@ -40,6 +44,7 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     public void tick() {
         super.tick();
         if (this.level instanceof ServerLevel serverLevel) {
+            if (this.restorer.process(serverLevel)) return;
             this.stateMachine.tick(serverLevel, this.getSignedActuationSpeed());
         }
     }
@@ -62,6 +67,14 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
         return this.pairing.isConnected();
     }
 
+    boolean hasTemporaryAlignment() {
+        return this.constraints.hasTemporary();
+    }
+
+    boolean alignmentComplete() {
+        return this.constraints.alignmentComplete();
+    }
+
     public void prepareForWrenchRotation() {
         if (this.level instanceof ServerLevel serverLevel) this.pairing.cancelCandidate(serverLevel);
     }
@@ -81,22 +94,38 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
         this.notifyUpdate();
     }
 
-    void onPassivePortLost(BlockPos passive) {
-        if (this.level instanceof ServerLevel serverLevel && this.pairing.isConnectedTo(passive)) {
+    void onPassivePortUnavailable(RotaryDockingEndpointIdentity passive, boolean retryable) {
+        if (!(this.level instanceof ServerLevel serverLevel)
+            || !this.pairing.isConnectedTo(passive)) return;
+        if (!retryable) {
             this.stateMachine.forceDisconnect(serverLevel);
+            return;
         }
+        RotaryDockingRestoreRecord record = this.pairing.suspendForRestore(serverLevel);
+        if (record != null) this.restorer.begin(record);
+    }
+
+    void onPairingIdentityChanged() {
+        this.setChanged();
     }
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putDouble(ENGAGEMENT_PROGRESS, this.stateMachine.progress());
+        RotaryDockingRestoreRecord record = this.restorer.pendingRecord();
+        if (record == null) record = this.pairing.restoreRecord();
+        if (record != null) tag.put(RESTORE_RECORD, record.toTag());
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        this.stateMachine.load(tag.getDouble(ENGAGEMENT_PROGRESS));
+        RotaryDockingRestoreRecord record = tag.contains(RESTORE_RECORD, Tag.TAG_COMPOUND)
+            ? RotaryDockingRestoreRecord.fromTag(tag.getCompound(RESTORE_RECORD)) : null;
+        this.restorer.load(record);
+        this.stateMachine.load(tag.getDouble(ENGAGEMENT_PROGRESS),
+            record == null ? null : record.phase());
     }
 
     @Override

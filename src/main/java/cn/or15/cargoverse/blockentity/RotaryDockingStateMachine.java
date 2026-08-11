@@ -50,10 +50,38 @@ final class RotaryDockingStateMachine {
         return this.actuator.progress();
     }
 
-    void load(double progress) {
+    void load(double progress, RotaryDockingRestoreRecord.Phase restorePhase) {
         this.actuator.loadProgress(progress);
-        this.state = this.actuator.fullyEngaged()
-            ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED;
+        if (restorePhase != null) {
+            this.state = restorePhase == RotaryDockingRestoreRecord.Phase.CONNECTED
+                ? RotaryDockingState.CONNECTED : RotaryDockingState.SEARCHING;
+        } else {
+            this.state = this.actuator.fullyEngaged()
+                ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED;
+        }
+    }
+
+    void beginRestore(RotaryDockingRestoreRecord.Phase phase) {
+        this.setState(phase == RotaryDockingRestoreRecord.Phase.CONNECTED
+            ? RotaryDockingState.CONNECTED : RotaryDockingState.SEARCHING);
+    }
+
+    void finishConnectedRestore() {
+        this.setState(RotaryDockingState.CONNECTED);
+    }
+
+    void finishCandidateRestore() {
+        this.setState(RotaryDockingState.SEARCHING);
+    }
+
+    void restoreFailed(RotaryDockingRestoreRecord.Phase phase) {
+        if (phase == RotaryDockingRestoreRecord.Phase.CONNECTED) {
+            this.actuator.loadProgress(1.0D);
+            this.setState(RotaryDockingState.ENGAGED_EMPTY);
+            return;
+        }
+        this.setState(this.actuator.fullyEngaged()
+            ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED);
     }
 
     void forceDisconnect(ServerLevel level) {

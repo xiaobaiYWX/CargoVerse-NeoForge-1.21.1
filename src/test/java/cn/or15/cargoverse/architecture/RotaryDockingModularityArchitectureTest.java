@@ -19,13 +19,18 @@ class RotaryDockingModularityArchitectureTest {
             "RotaryDockingStateMachine.java", "RotaryDockingPairingService.java",
             "RotaryDockingGeometry.java", "RotaryDockingConstraintFactory.java",
             "RotaryDockingConstraintController.java", "RotaryDockingAlignment.java",
-            "RotaryDockingPortIndex.java")) {
+            "RotaryDockingPortIndex.java", "RotaryDockingEndpointIdentity.java",
+            "RotaryDockingRestoreRecord.java", "RotaryDockingRestorer.java")) {
             assertTrue(Files.isRegularFile(root.resolve(module)), "Missing rotary docking module: " + module);
         }
 
         String facade = Files.readString(root.resolve("RotaryDockingConnectorBlockEntity.java"));
         assertTrue(facade.contains("extends KineticBlockEntity"));
         assertTrue(facade.contains("this.stateMachine.tick(serverLevel, this.getSignedActuationSpeed())"));
+        assertTrue(facade.contains("tag.put(RESTORE_RECORD, record.toTag())"),
+            "The connector must persist its logical endpoint identity and recovery phase");
+        assertTrue(facade.contains("this.restorer.process(serverLevel)"),
+            "Runtime ticking must give persisted connection restoration priority");
         assertTrue(facade.contains(
             "convertToDirection(this.getSpeed(), this.dockingFacing().getOpposite())"),
             "Engagement RPM sign must be oriented from the interface-facing direction");
@@ -58,6 +63,8 @@ class RotaryDockingModularityArchitectureTest {
             "Model north-face normals must not restrict heavy docking capture");
         assertTrue(pairing.contains("bearingAxesWithinCaptureAngle("),
             "Capture must reject connection points whose West-East axes differ too much");
+        assertTrue(pairing.contains("RotaryDockingEndpointIdentity"),
+            "Pairing must identify moving endpoints by structure UUID and local position");
 
         String geometry = Files.readString(root.resolve("RotaryDockingGeometry.java"));
         assertTrue(geometry.contains("BEARING_REAR_OFFSET = 3.0D / 16.0D"));
@@ -90,6 +97,16 @@ class RotaryDockingModularityArchitectureTest {
         String stateMachine = Files.readString(root.resolve("RotaryDockingStateMachine.java"));
         assertTrue(stateMachine.contains("this.pairing.cancelCandidate(level)"),
             "Stopping before full closure must release the temporary lock");
+
+        String identity = Files.readString(root.resolve("RotaryDockingEndpointIdentity.java"));
+        assertTrue(identity.contains("structureId") && identity.contains("localPos"));
+        assertTrue(identity.contains("getPlot().getCenterBlock()"),
+            "Moving endpoint positions must be stored relative to their Sable plot");
+        String restorer = Files.readString(root.resolve("RotaryDockingRestorer.java"));
+        assertTrue(restorer.contains("MAX_ATTEMPTS") && restorer.contains("MAX_BACKOFF_TICKS"),
+            "Connection restoration must have bounded retry work and backoff");
+        assertTrue(restorer.contains("restoreConnected") && restorer.contains("restoreFailed"),
+            "Restoration must rebuild the bearing or explicitly degrade state");
 
         String actuator = Files.readString(root.resolve("RotaryDockingActuator.java"));
         assertTrue(actuator.contains("DEFAULT_THRESHOLD_TURNS = 8.0D"),

@@ -50,6 +50,15 @@ final class RotaryDockingConstraintController {
         return true;
     }
 
+    boolean restoreRotary(ServerLevel level, HeavyConnectionPointBlockEntity passive) {
+        if (this.hasTemporary() || this.isValid()) return false;
+        RotaryConstraintHandle created = RotaryDockingConstraintFactory.create(
+            level, this.connector, passive);
+        if (created == null) return false;
+        this.persistentHandle = created;
+        return true;
+    }
+
     boolean isValid() {
         return this.persistentHandle != null && this.persistentHandle.isValid();
     }

@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -36,7 +35,7 @@ final class RotaryDockingPortIndex {
         int radius = Math.max(1, Mth.ceil(range / 16.0D));
         int centerX = Mth.floor(center.x) >> 4;
         int centerZ = Mth.floor(center.z) >> 4;
-        Set<BlockPos> candidates = new HashSet<>();
+        Set<RotaryDockingEndpointIdentity> candidates = new HashSet<>();
         for (int x = centerX - radius; x <= centerX + radius; x++) {
             for (int z = centerZ - radius; z <= centerZ + radius; z++) {
                 candidates.addAll(index.byGlobalChunk.getOrDefault(ChunkPos.asLong(x, z), Set.of()));
@@ -45,32 +44,38 @@ final class RotaryDockingPortIndex {
         return index.resolve(level, candidates);
     }
 
-    static boolean reserve(ServerLevel level, BlockPos point, BlockPos interfacePos) {
+    static boolean reserve(ServerLevel level, RotaryDockingEndpointIdentity point,
+                           BlockPos interfacePos) {
         LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
-        BlockPos existing = index.interfaceByPoint.putIfAbsent(point.immutable(), interfacePos.immutable());
+        BlockPos existing = index.interfaceByPoint.putIfAbsent(point, interfacePos.immutable());
         return existing == null || existing.equals(interfacePos);
     }
 
-    static void release(ServerLevel level, BlockPos point, BlockPos interfacePos) {
+    static void release(ServerLevel level, RotaryDockingEndpointIdentity point,
+                        BlockPos interfacePos) {
         LevelIndex index = LEVELS.get(level);
         if (index == null) return;
         index.interfaceByPoint.remove(point, interfacePos);
         removeIfEmpty(level, index);
     }
 
-    static boolean isReserved(ServerLevel level, BlockPos point) {
+    static boolean isReserved(ServerLevel level, RotaryDockingEndpointIdentity point) {
         LevelIndex index = LEVELS.get(level);
         return index != null && index.interfaceByPoint.containsKey(point);
     }
 
-    static void pointRemoved(ServerLevel level, BlockPos point) {
+    static void pointRemoved(ServerLevel level, HeavyConnectionPointBlockEntity point) {
         LevelIndex index = LEVELS.get(level);
         if (index == null) return;
-        BlockPos active = index.interfaceByPoint.remove(point);
-        index.remove(point);
+        RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
+        if (identity == null) return;
+        BlockPos active = index.interfaceByPoint.remove(identity);
+        index.remove(identity);
         if (active != null
             && level.getBlockEntity(active) instanceof RotaryDockingConnectorBlockEntity connector) {
-            connector.onPassivePortLost(point);
+            boolean stillPresent = level.getBlockState(point.getBlockPos())
+                .is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_CONNECTION_POINT.get());
+            connector.onPassivePortUnavailable(identity, stillPresent);
         }
         removeIfEmpty(level, index);
     }
@@ -80,44 +85,50 @@ final class RotaryDockingPortIndex {
     }
 
     private static final class LevelIndex {
-        private final Set<BlockPos> positions = new HashSet<>();
-        private final Map<Long, Set<BlockPos>> byGlobalChunk = new HashMap<>();
-        private final Map<BlockPos, Long> globalChunkByPosition = new HashMap<>();
-        private final Map<BlockPos, BlockPos> interfaceByPoint = new HashMap<>();
+        private final Map<RotaryDockingEndpointIdentity, BlockPos> positions = new HashMap<>();
+        private final Map<Long, Set<RotaryDockingEndpointIdentity>> byGlobalChunk = new HashMap<>();
+        private final Map<RotaryDockingEndpointIdentity, Long> globalChunkByPosition = new HashMap<>();
+        private final Map<RotaryDockingEndpointIdentity, BlockPos> interfaceByPoint = new HashMap<>();
 
         void update(ServerLevel level, HeavyConnectionPointBlockEntity point) {
+            RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
+            if (identity == null) return;
             BlockPos pos = point.getBlockPos().immutable();
-            this.positions.add(pos);
+            this.positions.put(identity, pos);
             Vec3 global = Sable.HELPER.projectOutOfSubLevel(level,
                 Vec3.atCenterOf(point.dockingBlockPos()));
             long chunk = ChunkPos.asLong(Mth.floor(global.x) >> 4, Mth.floor(global.z) >> 4);
-            Long previous = this.globalChunkByPosition.put(pos, chunk);
-            if (previous != null && previous != chunk) removeFrom(this.byGlobalChunk, previous, pos);
-            this.byGlobalChunk.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(pos);
+            Long previous = this.globalChunkByPosition.put(identity, chunk);
+            if (previous != null && previous != chunk) removeFrom(this.byGlobalChunk, previous, identity);
+            this.byGlobalChunk.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(identity);
         }
 
-        List<HeavyConnectionPointBlockEntity> resolve(ServerLevel level, Iterable<BlockPos> positions) {
+        List<HeavyConnectionPointBlockEntity> resolve(ServerLevel level,
+                                                       Iterable<RotaryDockingEndpointIdentity> identities) {
             List<HeavyConnectionPointBlockEntity> result = new ArrayList<>();
-            List<BlockPos> stale = new ArrayList<>();
-            for (BlockPos pos : positions) {
-                BlockEntity blockEntity = level.getBlockEntity(pos);
-                if (blockEntity instanceof HeavyConnectionPointBlockEntity point) result.add(point);
-                else stale.add(pos);
+            List<RotaryDockingEndpointIdentity> stale = new ArrayList<>();
+            for (RotaryDockingEndpointIdentity identity : identities) {
+                RotaryDockingEndpointIdentity.Resolution resolution = identity.resolve(level);
+                if (resolution.status() == RotaryDockingEndpointIdentity.Status.FOUND) {
+                    result.add(resolution.point());
+                } else if (resolution.status() == RotaryDockingEndpointIdentity.Status.INVALID) {
+                    stale.add(identity);
+                }
             }
             stale.forEach(this::remove);
             return result;
         }
 
-        void remove(BlockPos pos) {
-            this.positions.remove(pos);
-            Long chunk = this.globalChunkByPosition.remove(pos);
-            if (chunk != null) removeFrom(this.byGlobalChunk, chunk, pos);
+        void remove(RotaryDockingEndpointIdentity identity) {
+            this.positions.remove(identity);
+            Long chunk = this.globalChunkByPosition.remove(identity);
+            if (chunk != null) removeFrom(this.byGlobalChunk, chunk, identity);
         }
 
-        private static <K> void removeFrom(Map<K, Set<BlockPos>> index, K key, BlockPos pos) {
-            Set<BlockPos> members = index.get(key);
+        private static <K, V> void removeFrom(Map<K, Set<V>> index, K key, V value) {
+            Set<V> members = index.get(key);
             if (members == null) return;
-            members.remove(pos);
+            members.remove(value);
             if (members.isEmpty()) index.remove(key);
         }
     }

@@ -103,6 +103,24 @@ final class CargoDockingPortIndex {
         return index == null ? null : index.owningGroup(passivePortPos);
     }
 
+    static CargoDockingGroupKey supportOwner(ServerLevel level, BlockPos passivePortPos) {
+        LevelIndex index = LEVELS.get(level);
+        return index == null ? null : index.supportOwner(passivePortPos);
+    }
+
+    static void recordSupportOwner(ServerLevel level, BlockPos passivePortPos,
+                                   CargoDockingGroupKey groupKey) {
+        if (level == null || passivePortPos == null || groupKey == null) return;
+        LEVELS.computeIfAbsent(level, ignored -> new LevelIndex())
+            .recordSupportOwner(passivePortPos, groupKey);
+    }
+
+    static void clearSupportOwner(ServerLevel level, BlockPos passivePortPos,
+                                  CargoDockingGroupKey expectedGroup) {
+        LevelIndex index = LEVELS.get(level);
+        if (index != null) index.clearSupportOwner(passivePortPos, expectedGroup);
+    }
+
     static void clearOwningGroup(ServerLevel level, BlockPos passivePortPos,
                                  CargoDockingGroupKey expectedGroup) {
         LevelIndex index = LEVELS.get(level);
@@ -148,6 +166,7 @@ final class CargoDockingPortIndex {
         private final Map<BlockPos, Set<BlockPos>> referencesByTarget = new HashMap<>();
         private final Map<StructurePair, Set<BlockPos>> docksByStructures = new HashMap<>();
         private final Map<BlockPos, CargoDockingGroupKey> owningGroupByPassivePort = new HashMap<>();
+        private final Map<BlockPos, CargoDockingGroupKey> supportOwnerByPassivePort = new HashMap<>();
 
         private void update(ServerLevel level, CargoDockingPortBlockEntity port) {
             BlockPos pos = port.getBlockPos().immutable();
@@ -211,6 +230,20 @@ final class CargoDockingPortIndex {
             else this.owningGroupByPassivePort.remove(passivePortPos, expectedGroup);
         }
 
+        void recordSupportOwner(BlockPos passivePortPos, CargoDockingGroupKey groupKey) {
+            this.supportOwnerByPassivePort.put(passivePortPos.immutable(), groupKey);
+        }
+
+        CargoDockingGroupKey supportOwner(BlockPos passivePortPos) {
+            return passivePortPos == null ? null : this.supportOwnerByPassivePort.get(passivePortPos);
+        }
+
+        void clearSupportOwner(BlockPos passivePortPos, CargoDockingGroupKey expectedGroup) {
+            if (passivePortPos == null) return;
+            if (expectedGroup == null) this.supportOwnerByPassivePort.remove(passivePortPos);
+            else this.supportOwnerByPassivePort.remove(passivePortPos, expectedGroup);
+        }
+
         void remove(BlockPos pos) {
             this.positions.remove(pos);
             Long chunk = this.globalChunkByPosition.remove(pos);
@@ -221,6 +254,7 @@ final class CargoDockingPortIndex {
             Set<BlockPos> sources = this.referencesByTarget.remove(pos);
             if (sources != null) sources.forEach(this.peerByPort::remove);
             this.owningGroupByPassivePort.remove(pos);
+            this.supportOwnerByPassivePort.remove(pos);
         }
 
         private static <K> void removeFrom(Map<K, Set<BlockPos>> index, K key, BlockPos pos) {
