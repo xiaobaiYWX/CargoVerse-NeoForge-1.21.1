@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.Set;
 
 /**
  * The single server-side access point for cargo instances.
@@ -38,6 +37,7 @@ public final class CargoInstanceRepository {
 
     public CargoInstance findByShipId(long shipId) {
         CargoRuntimeSavedData.Entry runtimeEntry = runtime.findByShipId(shipId);
+        if (runtimeEntry != null) CargoRuntimeLocationIndex.record(level, shipId);
         CargoBoxSavedData.CargoBoxEntry physicalEntry = physical == null ? null : physical.get(shipId);
         return runtimeEntry == null && physicalEntry == null ? null : new CargoInstance(shipId, runtimeEntry, physicalEntry);
     }
@@ -60,14 +60,6 @@ public final class CargoInstanceRepository {
             : CargoSpatialIndex.query(level, physical, minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public List<CargoInstance> all() {
-        List<CargoInstance> result = new ArrayList<>();
-        for (CargoRuntimeSavedData.Entry entry : runtime.allEntries()) {
-            result.add(new CargoInstance(entry.shipId(), entry, physical == null ? null : physical.get(entry.shipId())));
-        }
-        return List.copyOf(result);
-    }
-
     public List<CargoInstance> ownedBy(UUID ownerId) {
         return join(runtime.entriesOwnedBy(ownerId));
     }
@@ -75,20 +67,33 @@ public final class CargoInstanceRepository {
     public List<CargoInstance> scheduledAffixes() { return join(runtime.scheduledAffixEntries()); }
     public List<CargoInstance> invalid() { return join(runtime.invalidEntries()); }
     public List<CargoInstance> burning() { return join(runtime.burningEntries()); }
+    public List<CargoInstance> cleanupCandidates(int budget) { return join(runtime.cleanupCandidates(budget)); }
     public long affixScheduleVersion() { return runtime.affixScheduleVersion(); }
     public int countActive(UUID ownerId, String definitionId) { return runtime.countActiveByCargoDefinition(ownerId, definitionId); }
-    public void saveRuntime(CargoRuntimeSavedData.Entry entry) { runtime.putEntry(entry); }
-    public void clearOwned(UUID ownerId, long shipId) { runtime.clearByShipId(ownerId, shipId); }
-    public void queuePhysicalRemoval(long shipId) { if (physical != null) physical.queueRemoval(shipId); }
-    public Set<Long> pendingPhysicalRemovals() { return physical == null ? Set.of() : physical.pendingRemovalsSnapshot(); }
-    public Set<Long> physicalIds() { return physical == null ? Set.of() : physical.cargoBoxIdsSnapshot(); }
-    public Set<Long> runtimeShipIds() { return runtime.shipIdsSnapshot(); }
-    public int cleanupRuntimeOrphans(Set<Long> validPhysicalIds, long gameTime, long retentionTicks) {
-        return runtime.cleanupOrphans(validPhysicalIds, gameTime, retentionTicks);
+    public void saveRuntime(CargoRuntimeSavedData.Entry entry) {
+        runtime.putEntry(entry);
+        if (entry != null && entry.shipId() > 0L) CargoRuntimeLocationIndex.record(level, entry.shipId());
     }
-    public int cleanupPhysicalOrphans(Set<Long> validRuntimeIds, long gameTime, long retentionTicks) {
+    public void clearOwned(UUID ownerId, long shipId) {
+        runtime.clearByShipId(ownerId, shipId);
+        CargoRuntimeLocationIndex.forget(level, shipId);
+    }
+    public void queuePhysicalRemoval(long shipId) {
+        if (physical != null) physical.queueRemoval(shipId, level.dimension().location().toString());
+    }
+    public List<CargoBoxSavedData.PendingRemoval> pollPendingPhysicalRemovals(int budget) {
+        return physical == null ? List.of() : physical.pollPendingRemovals(budget);
+    }
+    public boolean hasPhysical(long shipId) { return physical != null && physical.get(shipId) != null; }
+    public boolean hasRuntime(long shipId) { return runtime.findByShipId(shipId) != null; }
+    public int cleanupRuntimeOrphans(long gameTime, long retentionTicks, int budget) {
+        return runtime.cleanupOrphans(id -> physical != null && physical.get(id) != null,
+            gameTime, retentionTicks, budget);
+    }
+    public int cleanupPhysicalOrphans(java.util.function.LongPredicate runtimeExists,
+                                      long gameTime, long retentionTicks, int budget) {
         if (physical == null) return 0;
-        List<Long> removed = physical.cleanupOrphans(validRuntimeIds, gameTime, retentionTicks);
+        List<Long> removed = physical.cleanupOrphans(runtimeExists, gameTime, retentionTicks, budget);
         removed.forEach(id -> CargoSpatialIndex.remove(this.level, id));
         return removed.size();
     }

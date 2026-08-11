@@ -18,6 +18,7 @@ class CargoDataAccessArchitectureTest {
             String normalized = source.toString().replace('\\', '/');
             if (normalized.endsWith("/cargo/CargoInstanceRepository.java")
                 || normalized.endsWith("/cargo/CargoRuntimeSavedData.java")
+                || normalized.endsWith("/cargo/CargoRuntimeLocationIndex.java")
                 || normalized.endsWith("/cargo/CargoBoxSavedData.java")) {
                 continue;
             }

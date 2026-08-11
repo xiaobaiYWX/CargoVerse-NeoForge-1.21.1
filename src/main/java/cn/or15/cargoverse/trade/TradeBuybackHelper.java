@@ -9,7 +9,6 @@ import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoRuntimeSavedData;
 import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.currency.CurrencyService;
-import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
@@ -20,10 +19,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 

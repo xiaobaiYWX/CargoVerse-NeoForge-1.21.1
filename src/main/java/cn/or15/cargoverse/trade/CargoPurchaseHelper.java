@@ -2,7 +2,6 @@ package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
-import cn.or15.cargoverse.cargo.CargoBoxSavedData;
 import cn.or15.cargoverse.cargo.CargoDefinition;
 import cn.or15.cargoverse.cargo.CargoDefinitionReloadListener;
 import cn.or15.cargoverse.cargo.CargoRuntimeSavedData;

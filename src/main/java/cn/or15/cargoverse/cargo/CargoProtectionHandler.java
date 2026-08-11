@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
-import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

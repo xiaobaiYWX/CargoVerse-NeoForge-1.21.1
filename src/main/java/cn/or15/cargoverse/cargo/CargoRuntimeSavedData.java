@@ -8,20 +8,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
+import java.util.function.LongPredicate;
 
 public class CargoRuntimeSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_cargo_runtime";
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final CargoRuntimeIndex index = new CargoRuntimeIndex();
-    private final Map<String, Long> orphanedSinceGameTime = new LinkedHashMap<>();
+    private final CargoRuntimeOrphanTracker orphanTracker = new CargoRuntimeOrphanTracker();
 
     static CargoRuntimeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(CargoRuntimeSavedData::new, CargoRuntimeSavedData::load), DATA_NAME);
@@ -42,16 +41,7 @@ public class CargoRuntimeSavedData extends SavedData {
             Entry entry = CargoRuntimeEntryCodec.decode(entryTag);
             data.putInternal(entry);
         }
-        ListTag orphanList = tag.getList("OrphanedEntries", Tag.TAG_COMPOUND);
-        for (int i = 0; i < Math.min(orphanList.size(), SavedDataLimits.MAX_ORPHANS); i++) {
-            Tag element = orphanList.get(i);
-            if (element instanceof CompoundTag row) {
-                String entryKey = safe(row.getString("EntryKey"));
-                if (!entryKey.isBlank() && data.entries.containsKey(entryKey)) {
-                    data.orphanedSinceGameTime.put(entryKey, Math.max(0L, row.getLong("SinceGameTime")));
-                }
-            }
-        }
+        data.orphanTracker.load(tag.getList("OrphanedEntries", Tag.TAG_COMPOUND), data.entries::containsKey);
         return data;
     }
 
@@ -91,10 +81,6 @@ public class CargoRuntimeSavedData extends SavedData {
         return index.ownedBy(ownerId);
     }
 
-    public List<Entry> allEntries() {
-        return new ArrayList<>(entries.values());
-    }
-
     public List<Entry> scheduledAffixEntries() {
         return index.scheduledAffixes();
     }
@@ -107,42 +93,37 @@ public class CargoRuntimeSavedData extends SavedData {
         return index.burning();
     }
 
+    public List<Entry> cleanupCandidates(int budget) {
+        return index.pollCleanupCandidates(budget);
+    }
+
     public long affixScheduleVersion() {
         return index.scheduleVersion();
     }
 
-    public Set<Long> shipIdsSnapshot() {
-        return index.shipIds();
-    }
-
-    public int cleanupOrphans(Set<Long> validCargoBoxIds, long gameTime, long retentionTicks) {
-        if (retentionTicks <= 0L) {
-            return 0;
-        }
-        Set<Long> validIds = validCargoBoxIds == null ? Set.of() : validCargoBoxIds;
+    public int cleanupOrphans(LongPredicate hasPhysicalCargo, long gameTime, long retentionTicks, int budget) {
+        if (retentionTicks <= 0L || budget <= 0) return 0;
         int removed = 0;
         boolean changed = false;
-        var iterator = entries.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<String, Entry> candidate = iterator.next();
-            Entry entry = candidate.getValue();
-            boolean missingMetadata = entry.shipId() > 0L && !validIds.contains(entry.shipId());
+        for (String entryKey : orphanTracker.poll(budget)) {
+            Entry entry = entries.get(entryKey);
+            if (entry == null) continue;
+            boolean missingMetadata = entry.shipId() > 0L
+                && (hasPhysicalCargo == null || !hasPhysicalCargo.test(entry.shipId()));
             boolean detachedInactive = entry.shipId() <= 0L && !entry.isActive();
             if (!missingMetadata && !detachedInactive) {
-                changed |= orphanedSinceGameTime.remove(candidate.getKey()) != null;
+                changed |= orphanTracker.clearOrphanMark(entryKey);
                 continue;
             }
-            Long orphanedSince = orphanedSinceGameTime.get(candidate.getKey());
+            Long orphanedSince = orphanTracker.orphanedSince(entryKey);
             if (orphanedSince == null) {
                 orphanedSince = Math.max(0L, gameTime);
-                orphanedSinceGameTime.put(candidate.getKey(), orphanedSince);
+                orphanTracker.markOrphaned(entryKey, orphanedSince);
                 changed = true;
             }
-            if (!expired(gameTime, orphanedSince, retentionTicks)) {
-                continue;
-            }
-            iterator.remove();
-            orphanedSinceGameTime.remove(candidate.getKey());
+            if (!expired(gameTime, orphanedSince, retentionTicks)) continue;
+            entries.remove(entryKey);
+            orphanTracker.remove(entryKey);
             index.remove(entry);
             removed++;
         }
@@ -158,7 +139,8 @@ public class CargoRuntimeSavedData extends SavedData {
             return;
         }
         if (entries.remove(key(entry.ownerId(), entry.entryId())) != null) {
-            orphanedSinceGameTime.remove(key(entry.ownerId(), entry.entryId()));
+            String entryKey = key(entry.ownerId(), entry.entryId());
+            orphanTracker.remove(entryKey);
             index.remove(entry);
             setDirty();
         }
@@ -173,15 +155,7 @@ public class CargoRuntimeSavedData extends SavedData {
             list.add(CargoRuntimeEntryCodec.encode(entry));
         }
         tag.put("Entries", list);
-        ListTag orphanList = new ListTag();
-        for (Map.Entry<String, Long> entry : orphanedSinceGameTime.entrySet()) {
-            if (orphanList.size() >= SavedDataLimits.MAX_ORPHANS) break;
-            CompoundTag row = new CompoundTag();
-            row.putString("EntryKey", entry.getKey());
-            row.putLong("SinceGameTime", Math.max(0L, entry.getValue()));
-            orphanList.add(row);
-        }
-        tag.put("OrphanedEntries", orphanList);
+        tag.put("OrphanedEntries", orphanTracker.save());
         return tag;
     }
 
@@ -193,6 +167,7 @@ public class CargoRuntimeSavedData extends SavedData {
         String key = key(entry.ownerId(), entry.entryId());
         if (!entries.containsKey(key) && entries.size() >= SavedDataLimits.MAX_ENTRIES) return;
         Entry previous = entries.put(key, entry);
+        orphanTracker.track(key);
         index.put(previous, entry);
     }
 

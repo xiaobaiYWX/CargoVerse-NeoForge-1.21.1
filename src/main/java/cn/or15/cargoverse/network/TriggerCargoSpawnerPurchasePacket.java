@@ -2,7 +2,6 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
 import cn.or15.cargoverse.trade.CargoPurchaseHelper;
 import cn.or15.cargoverse.menu.CargoSpawnerMenu;
 import net.minecraft.core.BlockPos;

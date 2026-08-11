@@ -2,7 +2,6 @@ package cn.or15.cargoverse.block;
 
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
-import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradeBuybackHelper;
@@ -74,7 +73,7 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override

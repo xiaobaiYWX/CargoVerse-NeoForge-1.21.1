@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 public final class CargoStructurePreview {
     private CargoStructurePreview() {
@@ -64,7 +65,8 @@ public final class CargoStructurePreview {
 
                 pose.pushPose();
                 pose.translate(block.x(), block.y(), block.z());
-                minecraft.getBlockRenderer().renderSingleBlock(state, pose, graphics.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                minecraft.getBlockRenderer().renderSingleBlock(state, pose, graphics.bufferSource(),
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
                 pose.popPose();
             }
             graphics.flush();

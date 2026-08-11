@@ -2,9 +2,9 @@ package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,7 +39,7 @@ public final class DockingConnectorAnimationCompat {
         }
 
         TextureAtlasSprite sprite = minecraft.getModelManager()
-            .getAtlas(TextureAtlas.LOCATION_BLOCKS)
+            .getAtlas(InventoryMenu.BLOCK_ATLAS)
             .getSprite(SEARCH_TEXTURE);
         try {
             markSpriteActive.invoke(sodiumSpriteUtil, sprite);

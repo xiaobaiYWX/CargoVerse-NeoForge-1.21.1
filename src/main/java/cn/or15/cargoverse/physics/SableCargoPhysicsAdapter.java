@@ -134,8 +134,8 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             var angularVelocity = subLevel.latestAngularVelocity;
             RigidBodyHandle handle = RigidBodyHandle.of(subLevel);
             if (handle != null && handle.isValid()) {
-                linearVelocity = new org.joml.Vector3d(handle.getLinearVelocity());
-                angularVelocity = new org.joml.Vector3d(handle.getAngularVelocity());
+                linearVelocity = handle.getLinearVelocity(new org.joml.Vector3d());
+                angularVelocity = handle.getAngularVelocity(new org.joml.Vector3d());
             }
 
             return Optional.of(new CargoPhysicsState(

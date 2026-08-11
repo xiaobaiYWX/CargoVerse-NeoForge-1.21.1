@@ -3,20 +3,32 @@ package cn.or15.cargoverse.maintenance;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+import cn.or15.cargoverse.cargo.CargoBoxSavedData;
+import cn.or15.cargoverse.cargo.CargoRuntimeLocationIndex;
 import cn.or15.cargoverse.config.CargoVerseConfig;
 import cn.or15.cargoverse.trade.TradePointEconomySavedData;
 import cn.or15.cargoverse.trade.TradePointCleanupResult;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
-import java.util.HashSet;
-import java.util.Set;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public final class SavedDataCleanupManager {
     private static final long TICKS_PER_DAY = 24000L;
     private static final long MILLIS_PER_DAY = 86_400_000L;
     private static final int PENDING_REMOVAL_INTERVAL_TICKS = 20;
     private static final int MAX_PENDING_REMOVALS_PER_PASS = 64;
+    private static final int MAX_STATUS_CLEANUPS_PER_LEVEL = 128;
+    private static final int MAX_RUNTIME_ORPHAN_CHECKS_PER_LEVEL = 128;
+    private static final int MAX_PHYSICAL_ORPHAN_CHECKS = 128;
+    private static final Map<MinecraftServer, Integer> LEGACY_DIMENSION_CURSORS = new WeakHashMap<>();
 
     private SavedDataCleanupManager() {
     }
@@ -37,15 +49,15 @@ public final class SavedDataCleanupManager {
 
     private static void retryPendingCargoRemovals(MinecraftServer server) {
         CargoInstanceRepository repository = CargoInstanceRepository.get(server.overworld());
-        int attempted = 0;
-        for (long cargoBoxId : repository.pendingPhysicalRemovals()) {
-            if (attempted++ >= MAX_PENDING_REMOVALS_PER_PASS) break;
-            for (ServerLevel level : server.getAllLevels()) {
-                if (CargoRemovalHelper.remove(level, cargoBoxId)) {
-                    break;
-                }
-            }
+        List<ServerLevel> levels = new ArrayList<>();
+        server.getAllLevels().forEach(levels::add);
+        int legacyCursor = LEGACY_DIMENSION_CURSORS.getOrDefault(server, 0);
+        for (CargoBoxSavedData.PendingRemoval pending
+            : repository.pollPendingPhysicalRemovals(MAX_PENDING_REMOVALS_PER_PASS)) {
+            ServerLevel target = resolvePendingLevel(server, levels, pending, legacyCursor);
+            if (target != null) CargoRemovalHelper.remove(target, pending.cargoBoxId());
         }
+        if (!levels.isEmpty()) LEGACY_DIMENSION_CURSORS.put(server, (legacyCursor + 1) % levels.size());
     }
 
     private static void cleanup(MinecraftServer server) {
@@ -62,23 +74,23 @@ public final class SavedDataCleanupManager {
         }
 
         CargoInstanceRepository overworldRepository = CargoInstanceRepository.get(overworld);
-        Set<Long> cargoBoxIds = overworldRepository.physicalIds();
         long cargoRetentionTicks = retentionTicks(CargoVerseConfig.cargoOrphanRetentionDays());
-        Set<Long> runtimeShipIds = new HashSet<>();
         int removedRuntimeEntries = 0;
         int removedExpiredCargo = 0;
         for (ServerLevel level : server.getAllLevels()) {
             CargoInstanceRepository repository = CargoInstanceRepository.get(level);
             removedExpiredCargo += cleanupExpiredCargo(
-                server,
+                level,
                 repository,
                 retentionMillis(CargoVerseConfig.invalidCargoRetentionDays()),
                 retentionMillis(CargoVerseConfig.inactiveCargoRetentionDays())
             );
-            removedRuntimeEntries += repository.cleanupRuntimeOrphans(cargoBoxIds, level.getGameTime(), cargoRetentionTicks);
-            runtimeShipIds.addAll(repository.runtimeShipIds());
+            removedRuntimeEntries += repository.cleanupRuntimeOrphans(
+                level.getGameTime(), cargoRetentionTicks, MAX_RUNTIME_ORPHAN_CHECKS_PER_LEVEL);
         }
-        int removedCargoBoxes = overworldRepository.cleanupPhysicalOrphans(runtimeShipIds, gameTime, cargoRetentionTicks);
+        int removedCargoBoxes = overworldRepository.cleanupPhysicalOrphans(
+            id -> CargoRuntimeLocationIndex.exists(server, id), gameTime, cargoRetentionTicks,
+            MAX_PHYSICAL_ORPHAN_CHECKS);
 
         if (tradePointResult.removedTradePoints() > 0
             || tradePointResult.removedCargoTypeEconomyStates() > 0
@@ -96,14 +108,16 @@ public final class SavedDataCleanupManager {
         }
     }
 
-    private static int cleanupExpiredCargo(MinecraftServer server,
+    private static int cleanupExpiredCargo(ServerLevel level,
                                            CargoInstanceRepository repository,
                                            long invalidRetentionMillis,
                                            long inactiveRetentionMillis) {
         long now = System.currentTimeMillis();
         int removed = 0;
-        for (CargoInstanceRepository.CargoInstance instance : repository.all()) {
+        for (CargoInstanceRepository.CargoInstance instance
+            : repository.cleanupCandidates(MAX_STATUS_CLEANUPS_PER_LEVEL)) {
             var entry = instance.runtime();
+            if (entry == null) continue;
             long retentionMillis;
             if (entry.isInvalid()) {
                 retentionMillis = invalidRetentionMillis;
@@ -118,21 +132,28 @@ public final class SavedDataCleanupManager {
                 continue;
             }
             if (entry.shipId() > 0L) {
-                boolean removedPhysical = false;
-                for (ServerLevel level : server.getAllLevels()) {
-                    if (CargoRemovalHelper.remove(level, entry.shipId())) {
-                        removedPhysical = true;
-                        break;
-                    }
+                boolean removedPhysical = CargoRemovalHelper.remove(level, entry.shipId());
+                if (!removedPhysical && instance.physical() != null
+                    && "sable".equals(instance.physical().physicsProvider())) {
+                    repository.queuePhysicalRemoval(entry.shipId());
+                    removedPhysical = true;
                 }
-                if (!removedPhysical) {
-                    continue;
-                }
+                if (!removedPhysical) continue;
                 repository.clearOwned(entry.ownerId(), entry.shipId());
                 removed++;
             }
         }
         return removed;
+    }
+
+    private static ServerLevel resolvePendingLevel(MinecraftServer server, List<ServerLevel> levels,
+                                                   CargoBoxSavedData.PendingRemoval pending,
+                                                   int legacyCursor) {
+        ResourceLocation dimensionId = ResourceLocation.tryParse(pending.dimensionId());
+        if (dimensionId != null) {
+            return server.getLevel(ResourceKey.create(Registries.DIMENSION, dimensionId));
+        }
+        return levels.isEmpty() ? null : levels.get(Math.floorMod(legacyCursor, levels.size()));
     }
 
     private static long retentionTicks(int days) {

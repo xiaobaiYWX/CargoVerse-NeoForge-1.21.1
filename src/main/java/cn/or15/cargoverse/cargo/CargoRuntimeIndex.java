@@ -3,7 +3,6 @@ package cn.or15.cargoverse.cargo;
 import net.minecraft.nbt.Tag;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,6 +17,7 @@ final class CargoRuntimeIndex {
     private final Map<Long, CargoRuntimeSavedData.Entry> scheduledAffixes = new LinkedHashMap<>();
     private final Map<Long, CargoRuntimeSavedData.Entry> invalid = new LinkedHashMap<>();
     private final Map<Long, CargoRuntimeSavedData.Entry> burning = new LinkedHashMap<>();
+    private final Map<Long, CargoRuntimeSavedData.Entry> cleanupCandidates = new LinkedHashMap<>();
     private long scheduleVersion;
 
     CargoRuntimeSavedData.Entry find(long shipId) {
@@ -47,12 +47,20 @@ final class CargoRuntimeIndex {
         return new ArrayList<>(burning.values());
     }
 
-    Set<Long> shipIds() {
-        return new HashSet<>(byShipId.keySet());
-    }
-
     long scheduleVersion() {
         return scheduleVersion;
+    }
+
+    List<CargoRuntimeSavedData.Entry> pollCleanupCandidates(int budget) {
+        int count = Math.min(Math.max(0, budget), cleanupCandidates.size());
+        List<CargoRuntimeSavedData.Entry> result = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            Map.Entry<Long, CargoRuntimeSavedData.Entry> first = cleanupCandidates.entrySet().iterator().next();
+            cleanupCandidates.remove(first.getKey());
+            cleanupCandidates.put(first.getKey(), first.getValue());
+            result.add(first.getValue());
+        }
+        return List.copyOf(result);
     }
 
     void put(CargoRuntimeSavedData.Entry previous, CargoRuntimeSavedData.Entry current) {
@@ -67,6 +75,7 @@ final class CargoRuntimeIndex {
             byShipId.put(current.shipId(), current);
             updateConditional(invalid, current.shipId(), current, current.isInvalid());
             updateConditional(burning, current.shipId(), current, isBurning(current));
+            updateConditional(cleanupCandidates, current.shipId(), current, !current.isActive());
         }
         updateAffixSchedule(previous, current);
     }
@@ -77,6 +86,7 @@ final class CargoRuntimeIndex {
         byShipId.remove(entry.shipId(), entry);
         invalid.remove(entry.shipId(), entry);
         burning.remove(entry.shipId(), entry);
+        cleanupCandidates.remove(entry.shipId(), entry);
         if (scheduledAffixes.remove(entry.shipId()) != null) scheduleVersion++;
     }
 

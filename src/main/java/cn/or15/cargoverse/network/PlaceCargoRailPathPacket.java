@@ -9,6 +9,7 @@ import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -16,7 +17,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -52,7 +52,7 @@ public record PlaceCargoRailPathPacket(BlockPos start, Direction.Axis startAxis,
             if (!(context.player() instanceof ServerPlayer player)
                 || !player.getMainHandItem().is(ModItems.CARGO_RAIL.get())) return;
             ServerLevel level = player.serverLevel();
-            if (!level.hasChunkAt(packet.start) || !level.hasChunkAt(packet.end)
+            if (!hasChunk(level, packet.start) || !hasChunk(level, packet.end)
                 // The first node was selected earlier and may legitimately be
                 // up to one complete rail section away. Only the node being
                 // clicked to confirm this packet is subject to player reach;
@@ -107,6 +107,11 @@ public record PlaceCargoRailPathPacket(BlockPos start, Direction.Axis startAxis,
 
     private static boolean hasNodeItem(ServerPlayer player) {
         return player.getInventory().items.stream().anyMatch(stack -> stack.is(ModItems.CARGO_RAIL_NODE.get()));
+    }
+
+    private static boolean hasChunk(ServerLevel level, BlockPos pos) {
+        return level.hasChunk(SectionPos.blockToSectionCoord(pos.getX()),
+            SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     private static void consumeNodeItem(ServerPlayer player) {

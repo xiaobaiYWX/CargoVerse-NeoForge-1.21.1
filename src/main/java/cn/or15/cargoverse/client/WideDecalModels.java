@@ -56,7 +56,7 @@ public final class WideDecalModels {
 
         @Override
         public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random) {
-            return scale(originalModel.getQuads(state, side, random));
+            return scale(originalModel.getQuads(state, side, random, ModelData.EMPTY, null));
         }
 
         @Override

@@ -106,11 +106,6 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-    }
-
-    @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
         return new ShipIdentifierMenu(containerId, inventory, this.worldPosition);
     }
