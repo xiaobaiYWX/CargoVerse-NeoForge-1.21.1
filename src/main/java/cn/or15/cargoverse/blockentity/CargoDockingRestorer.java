@@ -25,6 +25,11 @@ final class CargoDockingRestorer {
         this.attempts = 0;
     }
 
+    void begin(CargoDockingEndpointIdentity endpoint) {
+        this.load(endpoint);
+        if (endpoint != null) this.connector.setChanged();
+    }
+
     boolean process(ServerLevel level) {
         if (this.pending == null) return false;
         CargoDockingPortIndex.register(level, this.connector.getBlockPos());

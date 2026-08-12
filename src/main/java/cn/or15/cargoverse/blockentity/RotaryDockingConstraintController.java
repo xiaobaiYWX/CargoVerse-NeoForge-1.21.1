@@ -48,6 +48,14 @@ final class RotaryDockingConstraintController {
     }
 
     void rejectFinal() {
+        if (this.finalizationMain && this.finalizationGroup != null) {
+            this.finalizationGroup.rejectAll();
+        } else {
+            this.markFinalRejected();
+        }
+    }
+
+    void markFinalRejected() {
         this.finalRejected = true;
     }
 
@@ -72,12 +80,8 @@ final class RotaryDockingConstraintController {
         return this.finalizationGroup != null;
     }
 
-    boolean alignmentMain(ServerLevel level) {
-        return RotaryDockingAlignmentCoordinator.isMain(level, this);
-    }
-
-    boolean finalizationMain() {
-        return this.finalizationMain;
+    boolean mayPrepareFinalization(ServerLevel level) {
+        return RotaryDockingAlignmentCoordinator.mayPrepareFinalization(level, this);
     }
 
     void clearFinalization() {

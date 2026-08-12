@@ -35,6 +35,13 @@ final class RotaryDockingGeometry {
             && bearingAxisAngleDegrees(level, first, second) <= FINAL_LOCK_AXIS_ANGLE_DEGREES;
     }
 
+    /** Ranks candidates before any guidance has changed either structure's pose. */
+    static double captureError(ServerLevel level, DockingEndpoint first,
+                               DockingEndpoint second) {
+        return captureDistance(level, first, second) / RotaryDockingPairingService.CAPTURE_RADIUS
+            + bearingAxisAngleDegrees(level, first, second) / MAX_CAPTURE_AXIS_ANGLE_DEGREES;
+    }
+
     static Vec3 bearingPosition(BlockPos pos, Direction facing) {
         return bearingPosition(pos, facing, BEARING_UP_OFFSET);
     }

@@ -10,6 +10,7 @@ final class RotaryDockingPairingService {
     private final RotaryDockingConstraintController constraints;
     private RotaryDockingEndpointIdentity candidateIdentity;
     private RotaryDockingEndpointIdentity connectedIdentity;
+    private boolean recaptureBlockedUntilReleased;
 
     RotaryDockingPairingService(RotaryDockingConnectorBlockEntity connector,
                                 RotaryDockingConstraintController constraints) {
@@ -18,7 +19,7 @@ final class RotaryDockingPairingService {
     }
 
     void searchAndCapture(ServerLevel level) {
-        if (this.constraints.hasFinalization()) return;
+        if (this.recaptureBlockedUntilReleased || this.constraints.hasFinalization()) return;
         HeavyConnectionPointBlockEntity candidate = this.resolveCandidate(level);
         if (candidate != null) {
             if (!this.constraints.align(level, candidate)) this.cancelCandidate(level);
@@ -47,13 +48,13 @@ final class RotaryDockingPairingService {
         if (candidate != null && this.constraints.isValid()) return true;
         if (candidate == null) return false;
         if (this.constraints.alignmentComplete(level)
-            && this.constraints.alignmentMain(level)) {
+            && this.constraints.mayPrepareFinalization(level)) {
             RotaryDockingAlignmentCoordinator.prepareFinalization(level, this.constraints);
         }
         if (!this.constraints.readyForIndependentCommit()) return false;
-        if (!this.constraints.finalizationMain()
-            && !RotaryDockingGeometry.withinFinalLockTolerance(
+        if (!RotaryDockingGeometry.withinFinalLockTolerance(
                 level, this.connector, candidate)) {
+            this.recaptureBlockedUntilReleased = true;
             this.constraints.rejectFinal();
             return false;
         }
@@ -67,7 +68,13 @@ final class RotaryDockingPairingService {
     }
 
     boolean finalLockTimedOut(ServerLevel level) {
-        return this.constraints.consumeFinalRejection();
+        boolean rejected = this.constraints.consumeFinalRejection();
+        if (rejected) this.recaptureBlockedUntilReleased = true;
+        return rejected;
+    }
+
+    void onFullyReleased() {
+        this.recaptureBlockedUntilReleased = false;
     }
 
     boolean commit(ServerLevel level) {
@@ -121,8 +128,12 @@ final class RotaryDockingPairingService {
         if (this.candidateIdentity != null) {
             RotaryDockingPortIndex.release(level, this.candidateIdentity, this.connector.getBlockPos());
         }
-        this.constraints.clearTemporary(level);
-        this.constraints.clearFinalization();
+        if (this.candidateIdentity != null && this.constraints.isValid()) {
+            this.constraints.clear(level);
+        } else {
+            this.constraints.clearTemporary(level);
+            this.constraints.clearFinalization();
+        }
         this.candidateIdentity = null;
         this.connector.onPairingIdentityChanged();
     }

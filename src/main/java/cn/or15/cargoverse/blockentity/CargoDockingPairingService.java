@@ -19,6 +19,7 @@ final class CargoDockingPairingService {
     private final CargoDockingConstraintController constraints;
     private BlockPos otherPortPos;
     private BlockPos magnetTargetPos;
+    private CargoDockingEndpointIdentity logicalPeer;
 
     CargoDockingPairingService(CargoDockingPortBlockEntity port,
                                CargoDockingConstraintController constraints) {
@@ -64,6 +65,11 @@ final class CargoDockingPairingService {
         if (!(this.port.getLevel() instanceof ServerLevel level) || other == null
             || other.getLevel() != level || this.hasOtherPort()) return;
         if (!this.constraints.connect(level, other)) return;
+        this.logicalPeer = CargoDockingEndpointIdentity.from(other);
+        if (this.logicalPeer == null) {
+            this.constraints.clear();
+            return;
+        }
         this.otherPortPos = other.getBlockPos().immutable();
         other.pairingService().otherPortPos = this.port.getBlockPos().immutable();
         other.pairingService().magnetTargetPos = null;
@@ -93,8 +99,15 @@ final class CargoDockingPairingService {
     }
 
     CargoDockingEndpointIdentity restoreIdentity() {
-        return this.port.isActiveConnector() && this.hasOtherPort()
-            ? CargoDockingEndpointIdentity.from(this.otherPort()) : null;
+        return this.port.isActiveConnector() ? this.logicalPeer : null;
+    }
+
+    CargoDockingEndpointIdentity suspendForRestore() {
+        CargoDockingEndpointIdentity identity = this.logicalPeer;
+        if (identity == null) return null;
+        this.clearRuntimeState();
+        this.logicalPeer = identity;
+        return identity;
     }
 
     boolean canLockWith(CargoDockingPortBlockEntity other) {
@@ -118,6 +131,13 @@ final class CargoDockingPairingService {
     }
 
     boolean clearLocal() {
+        boolean changed = this.clearRuntimeState();
+        if (this.logicalPeer != null) changed = true;
+        this.logicalPeer = null;
+        return changed;
+    }
+
+    private boolean clearRuntimeState() {
         boolean changed = this.constraints.hasState()
             || this.otherPortPos != null || this.magnetTargetPos != null;
         this.constraints.clear();

@@ -141,11 +141,13 @@ final class RotaryDockingStateMachine {
         if (this.pairing.isConnected()) {
             if (this.actuator.fullyReleased()) {
                 this.pairing.disconnect(level);
+                this.pairing.onFullyReleased();
                 this.setState(RotaryDockingState.DISCONNECTED);
             } else {
                 this.setState(RotaryDockingState.UNLOCKING);
             }
         } else {
+            if (this.actuator.fullyReleased()) this.pairing.onFullyReleased();
             this.setState(RotaryDockingState.DISCONNECTED);
         }
     }

@@ -26,21 +26,28 @@ final class RotaryDockingAlignmentCoordinator {
             level, ignored -> new java.util.HashMap<>());
         AlignmentGroup group = groups.get(key);
         if (group == null) {
-            RotaryDockingAlignment alignment = RotaryDockingAlignment.create(level, first, second);
-            if (alignment == null) return false;
-            FixedConstraintHandle handle = alignment.step(level, first, second);
-            if (handle == null) return false;
-            group = new AlignmentGroup(alignment, handle, first, second, participant);
+            group = new AlignmentGroup(level.getGameTime());
             groups.put(key, group);
         }
         group.participants.put(participant, Boolean.TRUE);
+        group.passives.put(participant, (HeavyConnectionPointBlockEntity) second);
         participant.attachAlignment(key);
         return true;
     }
 
     static boolean align(ServerLevel level, RotaryDockingConstraintController participant) {
         AlignmentGroup group = group(level, participant);
-        if (group == null || !group.hasValidHandle()) return false;
+        if (group == null) return false;
+        if (!group.sealed) {
+            // Give every block entity on this structure pair one server tick to enroll.
+            // Selection therefore uses pre-guidance geometry, not block-entity tick order.
+            if (level.getGameTime() <= group.createdTick) return true;
+            if (!group.seal(level)) {
+                discard(level, participant.alignmentKey(), group);
+                return false;
+            }
+        }
+        if (!group.hasValidHandle()) return false;
         if (group.alignment.isDone()) return true;
         long tick = level.getGameTime();
         if (group.lastStepTick == tick) return true;
@@ -56,18 +63,20 @@ final class RotaryDockingAlignmentCoordinator {
     static boolean hasTemporary(ServerLevel level,
                                 RotaryDockingConstraintController participant) {
         AlignmentGroup group = group(level, participant);
-        return group != null && group.hasValidHandle();
+        return group != null && (!group.sealed || group.hasValidHandle());
     }
 
     static boolean alignmentComplete(ServerLevel level,
                                      RotaryDockingConstraintController participant) {
         AlignmentGroup group = group(level, participant);
-        return group != null && group.hasValidHandle() && group.alignment.isDone();
+        return group != null && group.sealed && group.hasValidHandle()
+            && group.alignment.isDone();
     }
 
-    static boolean isMain(ServerLevel level, RotaryDockingConstraintController participant) {
+    static boolean mayPrepareFinalization(ServerLevel level,
+                                          RotaryDockingConstraintController participant) {
         AlignmentGroup group = group(level, participant);
-        return group != null && group.main == participant;
+        return group != null && group.sealed && group.main == participant;
     }
 
     /** Ends physical guidance only; every participant commits its own final constraint later. */
@@ -77,10 +86,12 @@ final class RotaryDockingAlignmentCoordinator {
         if (group == null || !group.alignment.isDone()) return false;
         StructurePair key = participant.alignmentKey();
         if (group.handle != null && group.handle.isValid()) group.handle.remove();
-        FinalizationGroup finalization = new FinalizationGroup(group.main);
-        for (RotaryDockingConstraintController member
-            : java.util.List.copyOf(group.participants.keySet())) {
-            member.attachFinalization(finalization, member == group.main);
+        RotaryDockingConstraintController selectedMain = group.main;
+        var members = java.util.List.copyOf(group.participants.keySet());
+        FinalizationGroup finalization = new FinalizationGroup(selectedMain, members);
+        for (RotaryDockingConstraintController member : members) {
+            member.attachFinalization(finalization, member == selectedMain);
+            if (selectedMain == null) member.rejectFinal();
             member.detachAlignment();
         }
         Map<StructurePair, AlignmentGroup> groups = LEVELS.get(level);
@@ -99,7 +110,13 @@ final class RotaryDockingAlignmentCoordinator {
         if (groups == null) return;
         AlignmentGroup group = groups.get(key);
         if (group == null) return;
+        boolean removedMain = group.main == participant;
         group.participants.remove(participant);
+        group.passives.remove(participant);
+        if (removedMain) {
+            discard(level, key, group);
+            return;
+        }
         if (!group.participants.isEmpty()) return;
         if (group.handle != null && group.handle.isValid()) group.handle.remove();
         groups.remove(key);
@@ -112,6 +129,19 @@ final class RotaryDockingAlignmentCoordinator {
         Map<StructurePair, AlignmentGroup> groups = LEVELS.get(level);
         AlignmentGroup group = key == null || groups == null ? null : groups.get(key);
         return group != null && group.participants.containsKey(participant) ? group : null;
+    }
+
+    private static void discard(ServerLevel level, StructurePair key, AlignmentGroup group) {
+        if (group.handle != null && group.handle.isValid()) group.handle.remove();
+        for (RotaryDockingConstraintController member
+            : java.util.List.copyOf(group.participants.keySet())) {
+            member.detachAlignment();
+        }
+        Map<StructurePair, AlignmentGroup> groups = LEVELS.get(level);
+        if (groups != null) {
+            groups.remove(key);
+            if (groups.isEmpty()) LEVELS.remove(level);
+        }
     }
 
     private static UUID bodyId(DockingEndpoint endpoint) {
@@ -137,38 +167,87 @@ final class RotaryDockingAlignmentCoordinator {
 
     static final class FinalizationGroup {
         private final RotaryDockingConstraintController main;
+        private final java.util.List<RotaryDockingConstraintController> members;
 
-        private FinalizationGroup(RotaryDockingConstraintController main) {
+        private FinalizationGroup(RotaryDockingConstraintController main,
+                                  java.util.List<RotaryDockingConstraintController> members) {
             this.main = main;
+            this.members = members;
         }
 
         boolean mainLocked() {
-            return this.main.isValid();
+            return this.main != null && this.main.isValid();
+        }
+
+        void rejectAll() {
+            for (RotaryDockingConstraintController member : this.members) {
+                member.markFinalRejected();
+            }
         }
     }
 
     private static final class AlignmentGroup {
-        private final RotaryDockingAlignment alignment;
-        private final DockingEndpoint first;
-        private final DockingEndpoint second;
-        private final RotaryDockingConstraintController main;
+        private final long createdTick;
         private final Map<RotaryDockingConstraintController, Boolean> participants =
             new IdentityHashMap<>();
+        private final Map<RotaryDockingConstraintController, HeavyConnectionPointBlockEntity> passives =
+            new IdentityHashMap<>();
+        private RotaryDockingAlignment alignment;
+        private DockingEndpoint first;
+        private DockingEndpoint second;
+        private RotaryDockingConstraintController main;
+        private boolean sealed;
         private FixedConstraintHandle handle;
         private long lastStepTick = Long.MIN_VALUE;
 
-        private AlignmentGroup(RotaryDockingAlignment alignment, FixedConstraintHandle handle,
-                               DockingEndpoint first, DockingEndpoint second,
-                               RotaryDockingConstraintController main) {
-            this.alignment = alignment;
-            this.handle = handle;
-            this.first = first;
-            this.second = second;
-            this.main = main;
+        private AlignmentGroup(long createdTick) {
+            this.createdTick = createdTick;
         }
 
         private boolean hasValidHandle() {
             return this.handle != null && this.handle.isValid();
+        }
+
+        private boolean seal(ServerLevel level) {
+            this.main = this.selectInitialMain(level);
+            HeavyConnectionPointBlockEntity passive = this.passives.get(this.main);
+            if (this.main == null || passive == null) return false;
+            this.first = this.main.connector();
+            this.second = passive;
+            this.alignment = RotaryDockingAlignment.create(level, this.first, this.second);
+            if (this.alignment == null) return false;
+            this.handle = this.alignment.step(level, this.first, this.second);
+            this.lastStepTick = level.getGameTime();
+            this.sealed = this.handle != null;
+            return this.sealed;
+        }
+
+        private RotaryDockingConstraintController selectInitialMain(ServerLevel level) {
+            RotaryDockingConstraintController best = null;
+            double bestError = Double.MAX_VALUE;
+            for (RotaryDockingConstraintController member : this.participants.keySet()) {
+                HeavyConnectionPointBlockEntity passive = this.passives.get(member);
+                if (passive == null) continue;
+                double error = RotaryDockingGeometry.captureError(
+                    level, member.connector(), passive);
+                if (error < bestError
+                    || (error == bestError && comparePosition(member, best) < 0)) {
+                    best = member;
+                    bestError = error;
+                }
+            }
+            return best;
+        }
+
+        private static int comparePosition(RotaryDockingConstraintController first,
+                                           RotaryDockingConstraintController second) {
+            if (second == null) return -1;
+            var a = first.connector().getBlockPos();
+            var b = second.connector().getBlockPos();
+            int x = Integer.compare(a.getX(), b.getX());
+            if (x != 0) return x;
+            int y = Integer.compare(a.getY(), b.getY());
+            return y != 0 ? y : Integer.compare(a.getZ(), b.getZ());
         }
     }
 }

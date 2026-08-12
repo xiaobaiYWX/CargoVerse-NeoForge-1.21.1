@@ -98,6 +98,13 @@ class RotaryDockingModularityArchitectureTest {
             "Each structure pair must share one temporary alignment handle");
         assertFalse(coordinator.contains("installPersistent("),
             "The shared alignment coordinator must not install final constraints for members");
+        assertTrue(coordinator.contains("createdTick")
+                && coordinator.contains("selectInitialMain(level)"),
+            "The unique guide main must be selected from pre-guidance candidate geometry");
+        assertTrue(coordinator.contains("group.main == participant"),
+            "Only the fixed main may complete shared guidance");
+        assertTrue(coordinator.contains("rejectAll()"),
+            "Failure of the unique main must reject every waiting subordinate");
         assertTrue(pairing.contains("readyForIndependentCommit()"),
             "Each interface must commit only after its own engagement stroke completes");
         assertTrue(controllerSource.contains("RotaryConstraintHandle persistentHandle"));
@@ -112,6 +119,9 @@ class RotaryDockingModularityArchitectureTest {
         assertTrue(bearingFactory.contains("ServerSubLevel firstBody =")
             && bearingFactory.contains("? body : null"),
             "Static-world controller constraints must pass a null first physics body to Sable");
+        assertTrue(bearingFactory.contains("transform(globalAxis")
+                && bearingFactory.contains("invert().transform(globalAxis"),
+            "Current-position subordinate bearings must begin with coincident world axes");
 
         String stateMachine = Files.readString(root.resolve("RotaryDockingStateMachine.java"));
         assertTrue(stateMachine.contains("this.pairing.cancelCandidate(level)"),

@@ -50,7 +50,7 @@ final class CargoDockingStateMachine {
         }
         if (this.pairing.hasOtherPort()) {
             if (!this.pairing.isDockStillValid()) {
-                CargoDockingConnectorGroupManager.physicalDockLost(this.port);
+                this.port.suspendPairingForRestore();
             } else {
                 this.pairing.smooth(level);
                 CargoDockingConnectorGroupManager.refreshSupports(this.port);
@@ -100,6 +100,7 @@ final class CargoDockingStateMachine {
 
     void markConnectedLocal() {
         this.searchTicksRemaining = 0;
+        this.magnetPoweredLastTick = true;
         this.port.setConnectorState(CargoDockingConnectorBlock.ConnectorState.CONNECTED);
         this.port.setChanged();
     }

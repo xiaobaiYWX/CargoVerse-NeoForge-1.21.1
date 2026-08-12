@@ -122,6 +122,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.pairingService.reset();
     }
 
+    void suspendPairingForRestore() {
+        CargoDockingEndpointIdentity endpoint = this.pairingService.suspendForRestore();
+        if (endpoint != null) this.restorer.begin(endpoint);
+    }
+
     void clearSearchTimer() {
         this.stateMachine.clearSearchTimer();
     }
@@ -136,6 +141,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
     CargoDockingPairingService pairingService() {
         return this.pairingService;
+    }
+
+    CargoDockingEndpointIdentity pendingRestoreIdentity() {
+        return this.restorer.pendingIdentity();
     }
 
     public Direction getFacing() {
