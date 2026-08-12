@@ -74,5 +74,10 @@ class CargoDockingModularityArchitectureTest {
         assertTrue(restore.contains("CargoDockingPortIndex.supportOwner("));
         assertTrue(restore.contains("directionsOpposed("));
         assertTrue(restore.contains("tipsWithin("));
+        String stateMachine = Files.readString(root.resolve("CargoDockingStateMachine.java"));
+        int logicalPeer = stateMachine.indexOf("if (this.pairing.hasLogicalPeer())");
+        int normalSearch = stateMachine.indexOf("if (this.isMagnetPowered())");
+        assertTrue(logicalPeer >= 0 && normalSearch > logicalPeer,
+            "Logical docking recovery must run before ordinary target search");
     }
 }

@@ -35,6 +35,15 @@ final class CargoDockingStateMachine {
             }
             if (state == CargoDockingConnectorBlock.ConnectorState.CONNECTED
                 && !CargoDockingConnectorGroupManager.isPhysicalMain(this.port)) return;
+            if (this.pairing.hasLogicalPeer()) {
+                if (!this.pairing.hasOtherPort() || !this.pairing.isDockStillValid()) {
+                    this.port.suspendPairingForRestore();
+                } else {
+                    this.pairing.smooth(level);
+                    CargoDockingConnectorGroupManager.refreshSupports(this.port);
+                }
+                return;
+            }
         }
 
         boolean magnetPowered = this.isMagnetPowered();
@@ -49,12 +58,7 @@ final class CargoDockingStateMachine {
             return;
         }
         if (this.pairing.hasOtherPort()) {
-            if (!this.pairing.isDockStillValid()) {
-                this.port.suspendPairingForRestore();
-            } else {
-                this.pairing.smooth(level);
-                CargoDockingConnectorGroupManager.refreshSupports(this.port);
-            }
+            this.pairing.smooth(level);
             this.finishSearchTick();
             return;
         }

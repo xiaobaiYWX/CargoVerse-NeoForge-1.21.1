@@ -72,8 +72,12 @@ final class RotaryDockingConstraintController {
     }
 
     boolean readyForIndependentCommit() {
-        return this.finalizationGroup != null
-            && (this.finalizationMain || this.finalizationGroup.mainLocked());
+        if (this.finalizationGroup == null) return false;
+        RotaryDockingAlignmentCoordinator.FinalizationGroup.State state =
+            this.finalizationGroup.state();
+        return state != RotaryDockingAlignmentCoordinator.FinalizationGroup.State.MAIN_FAILED
+            && (this.finalizationMain
+                || state == RotaryDockingAlignmentCoordinator.FinalizationGroup.State.MAIN_LOCKED);
     }
 
     boolean hasFinalization() {
@@ -84,7 +88,25 @@ final class RotaryDockingConstraintController {
         return RotaryDockingAlignmentCoordinator.mayPrepareFinalization(level, this);
     }
 
+    boolean finalizationMain() {
+        return this.finalizationMain;
+    }
+
+    boolean finalizationCommitted() {
+        if (this.finalizationGroup == null) return false;
+        if (!this.finalizationGroup.committed(this)) return false;
+        // Successful members retain the group reference only when they are the main;
+        // the main must keep it so a later disconnect can fail pending subordinates.
+        if (!this.finalizationMain) this.detachFinalization();
+        return true;
+    }
+
     void clearFinalization() {
+        if (this.finalizationGroup != null) this.finalizationGroup.aborted(this);
+        this.detachFinalization();
+    }
+
+    private void detachFinalization() {
         this.finalizationGroup = null;
         this.finalizationMain = false;
     }

@@ -47,11 +47,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private final CargoIconTooltipState iconTooltips = new CargoIconTooltipState();
     private final CargoSpawnerUsePanel usePanel;
     private final CargoSpawnerConfigAccess configAccess;
+    private final CargoSpawnerInputController input;
 
     public CargoSpawnerScreen(CargoSpawnerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.usePanel = new CargoSpawnerUsePanel(menu, this.state, this.iconTooltips);
         this.configAccess = new CargoSpawnerConfigAccess(menu);
+        this.input = new CargoSpawnerInputController(this.state, this.usePanel);
         CargoVerseGuiScaleGuard.acquire(BG_WIDTH, BG_HEIGHT);
         this.imageWidth = BG_WIDTH;
         this.imageHeight = BG_HEIGHT;
@@ -205,61 +207,17 @@ private void addTasks() {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (!this.configMode && isDescriptionArea(mouseX, mouseY)) {
-            scrollDescription(scrollY, selectedDisplayedTask());
-            return true;
-        }
-        if (this.configMode) {
-            int relX = (int) mouseX - this.leftPos - EDIT_LIST_X;
-            int relY = (int) mouseY - this.topPos - EDIT_LIST_Y;
-            if (relX >= 0 && relX < EDIT_LIST_W && relY >= 0 && relY < EDIT_LIST_H) {
-                if (scrollY > 0) {
-                    setTaskPoolScrollOffset(this.state.taskOffset() - 1);
-                } else if (scrollY < 0) {
-                    setTaskPoolScrollOffset(this.state.taskOffset() + 1);
-                }
-                return true;
-            }
-        } else if (this.state.displayed().size() > USE_ROWS_VISIBLE) {
-            CargoScreenLayout.Rect list = CargoScreenLayout.fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
-            int relX = (int) mouseX - this.leftPos - list.x();
-            int relY = (int) mouseY - this.topPos - list.y();
-            if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
-                this.state.useScroll().setItemCount(this.state.displayed().size());
-                this.state.useScroll().scroll(scrollY);
-                return true;
-            }
-        }
+        if (this.input.scroll(this.font, this.configMode, this.leftPos, this.topPos,
+            mouseX, mouseY, scrollY)) return true;
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.configMode) {
-            int relX = (int) mouseX - this.leftPos - EDIT_LIST_X;
-            int relY = (int) mouseY - this.topPos - EDIT_LIST_Y;
-            if (relX >= 0 && relX < EDIT_LIST_W && relY >= 0 && relY < EDIT_LIST_H) {
-                int row = relY / EDIT_ROW_H;
-                int index = this.state.taskOffset() + row;
-                if (index >= 0 && index < this.state.taskPool().size()) {
-                    this.state.selectTask(index);
-                    updateSelectedWeightBox();
-                    return true;
-                }
-            }
-        } else {
-            CargoScreenLayout.Rect list = CargoScreenLayout.fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
-            int relX = (int) mouseX - this.leftPos - list.x();
-            int relY = (int) mouseY - this.topPos - list.y();
-            if (relX >= 0 && relX < list.width() && relY >= 0 && relY < list.height()) {
-                int row = relY / USE_ROW_H;
-                int index = this.state.useScroll().indexAt(relY, USE_ROW_H);
-                if (index >= 0 && index < this.state.displayed().size()) {
-                    this.state.selectDisplayed(index);
-                    updateBuyButtonState();
-                    return true;
-                }
-            }
+        if (this.input.click(this.configMode, this.leftPos, this.topPos, mouseX, mouseY)) {
+            updateSelectedWeightBox();
+            updateBuyButtonState();
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
@@ -282,10 +240,8 @@ private void addTasks() {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (button == 0 && !this.configMode && isDescriptionArea(mouseX, mouseY) && Math.abs(dragY) >= 1.0D) {
-            scrollDescription(dragY > 0 ? 1.0D : -1.0D, selectedDisplayedTask());
-            return true;
-        }
+        if (this.input.drag(this.font, this.configMode, this.leftPos, this.topPos,
+            mouseX, mouseY, button, dragY)) return true;
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
@@ -322,14 +278,6 @@ private void addTasks() {
         } else {
             this.usePanel.render(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
         }
-    }
-
-private boolean isDescriptionArea(double mouseX, double mouseY) {
-        return this.usePanel.isDescriptionArea(mouseX, mouseY, this.leftPos, this.topPos);
-    }
-
-    private void scrollDescription(double scrollY, TaskListEntry selected) {
-        this.usePanel.scrollDescription(this.font, scrollY);
     }
 
 private void blitPanel(GuiGraphics graphics, int x, int y, int width, int height) {
@@ -456,4 +404,3 @@ private static Component tr(String key, Object... args) {
     }
 
 }
-

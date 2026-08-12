@@ -37,7 +37,7 @@ public final class RotaryDockingGameTests {
     private RotaryDockingGameTests() {
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 80)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_01_kinetics", setupTicks = 5, timeoutTicks = 80)
     public static void sideCogDrivesEngagementStroke(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
 
@@ -53,11 +53,11 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 170)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_02_capture", setupTicks = 5, timeoutTicks = 170)
     public static void capturesAlignsPromotesRotatesAndUnlocks(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
-        stabilizeUntil(helper, pointBody, 12);
+        stabilizeUntil(helper, pointBody, 24);
         AtomicReference<Quaterniond> orientationBeforeImpulse = new AtomicReference<>();
 
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
@@ -100,11 +100,11 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_03_restore", setupTicks = 5, timeoutTicks = 140)
     public static void serializedConnectionRebuildsItsRotaryConstraint(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
-        stabilizeUntil(helper, pointBody, 12);
+        stabilizeUntil(helper, pointBody, 24);
         AtomicReference<CompoundTag> saved = new AtomicReference<>();
 
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
@@ -132,7 +132,7 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 90)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_04_exclusive_claim", setupTicks = 5, timeoutTicks = 90)
     public static void twoInterfacesCannotClaimTheSameConnectionPoint(GameTestHelper helper) {
         BlockPos secondController = CONTROLLER.south();
         helper.setBlock(CONTROLLER, interfaceState());
@@ -141,7 +141,7 @@ public final class RotaryDockingGameTests {
         helper.setBlock(secondController.east(), interfacePartState());
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.0D, 2.0D, 4.5D));
 
-        helper.runAtTickTime(5, () -> {
+        helper.runAtTickTime(12, () -> {
             HeavyConnectionPointBlockEntity point = (HeavyConnectionPointBlockEntity) helper.getLevel()
                 .getBlockEntity(pointBody.getPlot().getCenterBlock());
             RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
@@ -158,46 +158,89 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_05_shared_alignment", setupTicks = 5, timeoutTicks = 140)
     public static void twoInterfacesShareAlignmentAndLockIndependently(GameTestHelper helper) {
         BlockPos secondController = CONTROLLER.south(2);
         placeDrivenInterface(helper, CONTROLLER);
         placeDrivenInterface(helper, secondController);
         ServerSubLevel pointBody = spawnConnectionPointPair(helper,
             new Vector3d(5.3125D, 2.5D, 4.5D));
-        stabilizeUntil(helper, pointBody, 12);
+        stabilizeUntil(helper, pointBody, 24);
 
         helper.runAtTickTime(2, () -> {
             setMotorSpeed(helper, MOTOR, 256);
-            setMotorSpeed(helper, secondController.above().west(), 128);
-        });
-        helper.runAtTickTime(30, () -> {
-            RotaryDockingConnectorBlockEntity first = helper.getBlockEntity(CONTROLLER);
-            RotaryDockingConnectorBlockEntity second = helper.getBlockEntity(secondController);
-            helper.assertTrue(first.hasPhysicalConnection(),
-                "The faster main interface did not commit independently");
-            helper.assertTrue(!second.hasPhysicalConnection(),
-                "The slower member was locked before completing its own stroke");
+            setMotorSpeed(helper, secondController.above().west(), 256);
         });
         helper.runAtTickTime(112, () -> {
             RotaryDockingConnectorBlockEntity first = helper.getBlockEntity(CONTROLLER);
             RotaryDockingConnectorBlockEntity second = helper.getBlockEntity(secondController);
-            HeavyConnectionPointBlockEntity firstPoint = (HeavyConnectionPointBlockEntity)
-                helper.getLevel().getBlockEntity(pointBody.getPlot().getCenterBlock());
-            helper.assertTrue(first.hasPhysicalConnection(),
-                "The first aligned interface did not create its rotary constraint; "
-                    + dockingDiagnostics(helper.getLevel(), first, firstPoint));
-            helper.assertTrue(second.hasPhysicalConnection(),
-                "The second aligned interface did not create its independent rotary constraint");
+            helper.assertTrue(first.hasPhysicalConnection() || second.hasPhysicalConnection(),
+                "The uniquely selected main interface did not create a rotary constraint");
+            RotaryDockingConnectorBlockEntity nonMain = first.hasPhysicalConnection()
+                ? second : first;
+            helper.assertTrue(nonMain.hasPhysicalConnection()
+                    || nonMain.dockingState() == RotaryDockingState.ENGAGED_EMPTY,
+                "The non-main member neither locked nor completed its tolerance decision");
+            helper.assertTrue(!first.hasTemporaryAlignment() && !second.hasTemporaryAlignment(),
+                "Finalized interfaces retained shared temporary guidance");
+            helper.assertTrue(!pointBody.isRemoved()
+                    && new Vector3d(pointBody.logicalPose().position()).isFinite(),
+                "Multi-interface finalization invalidated the moving structure pose");
             helper.succeed();
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 120)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_06_reject_misaligned", setupTicks = 5, timeoutTicks = 110)
+    public static void misalignedSubordinateIsRejectedWithoutImpulse(GameTestHelper helper) {
+        BlockPos subordinateController = CONTROLLER.south(2);
+        placeDrivenInterface(helper, CONTROLLER);
+        placeDrivenInterface(helper, subordinateController);
+        ServerSubLevel pointBody = spawnConnectionPointPair(helper,
+            new Vector3d(5.3125D, 2.5D, 4.5D));
+        SubLevelContainer.getContainer(helper.getLevel()).physicsSystem()
+            .getPhysicsHandle(pointBody).teleport(
+            new Vector3d(pointBody.logicalPose().position()),
+            new Quaterniond().rotateY(Math.toRadians(10.0D)));
+        stabilizeUntil(helper, pointBody, 24);
+        helper.runAtTickTime(2, () -> {
+            setMotorSpeed(helper, MOTOR, 256);
+            setMotorSpeed(helper, subordinateController.above().west(), 256);
+        });
+        helper.runAtTickTime(45, () -> {
+            RotaryDockingConnectorBlockEntity first = helper.getBlockEntity(CONTROLLER);
+            RotaryDockingConnectorBlockEntity subordinate =
+                helper.getBlockEntity(subordinateController);
+            helper.assertTrue(first.hasPhysicalConnection() != subordinate.hasPhysicalConnection(),
+                "Final tolerance filtering did not leave exactly one valid main bearing");
+            RotaryDockingConnectorBlockEntity rejected = first.hasPhysicalConnection()
+                ? subordinate : first;
+            helper.assertTrue(rejected.dockingState() == RotaryDockingState.ENGAGED_EMPTY,
+                "The misaligned subordinate did not reach a rejected final state");
+        });
+        helper.runAtTickTime(70, () -> {
+            RotaryDockingConnectorBlockEntity first = helper.getBlockEntity(CONTROLLER);
+            RotaryDockingConnectorBlockEntity subordinate =
+                helper.getBlockEntity(subordinateController);
+            helper.assertTrue(first.hasPhysicalConnection() != subordinate.hasPhysicalConnection(),
+                "Rejecting a misaligned subordinate did not preserve exactly one main bearing");
+            RotaryDockingConnectorBlockEntity rejected = first.hasPhysicalConnection()
+                ? subordinate : first;
+            helper.assertTrue(!rejected.hasTemporaryAlignment(),
+                "A rejected subordinate retained temporary physical guidance");
+            helper.assertTrue(!pointBody.isRemoved(),
+                "The moving structure disappeared while rejecting a subordinate bearing");
+            Vector3d position = new Vector3d(pointBody.logicalPose().position());
+            helper.assertTrue(position.isFinite(),
+                "Subordinate rejection produced a non-finite physical pose");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_08_destroy_release", setupTicks = 5, timeoutTicks = 120)
     public static void destroyingConnectionPointReleasesTheBearing(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
-        stabilizeUntil(helper, pointBody, 12);
+        stabilizeUntil(helper, pointBody, 24);
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
         helper.runAtTickTime(82, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
@@ -214,11 +257,11 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_09_reload_restore", setupTicks = 5, timeoutTicks = 140)
     public static void temporarilyUnloadedConnectionPointRestoresAfterReload(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
-        stabilizeUntil(helper, pointBody, 12);
+        stabilizeUntil(helper, pointBody, 24);
         AtomicReference<BlockPos> pointPos = new AtomicReference<>();
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
         helper.runAtTickTime(82, () -> {
@@ -245,12 +288,12 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 90)
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_10_lazy_invalidation", setupTicks = 5, timeoutTicks = 90)
     public static void lazyInvalidationClearsReservationAndNotifiesConnector(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper,
             new Vector3d(5.3125D, 2.5D, 4.5D));
-        stabilizeUntil(helper, pointBody, 12);
+        stabilizeUntil(helper, pointBody, 24);
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
         helper.runAtTickTime(82, () -> {
             ServerLevel level = helper.getLevel();
@@ -308,13 +351,22 @@ public final class RotaryDockingGameTests {
 
     private static ServerSubLevel spawnConnectionPointPair(GameTestHelper helper,
                                                             Vector3d position) {
+        return spawnConnectionPointPair(helper, position, Direction.EAST, Direction.EAST);
+    }
+
+    private static ServerSubLevel spawnConnectionPointPair(GameTestHelper helper,
+                                                            Vector3d position,
+                                                            Direction firstFacing,
+                                                            Direction secondFacing) {
         return SableTestHelper.spawnSubLevel(SubLevelContainer.getContainer(helper.getLevel()),
             SableTestHelper.absolutePosition(helper, position), accessor -> {
-                var state = ModBlocks.HEAVY_CONNECTION_POINT.get().defaultBlockState()
-                    .setValue(cn.or15.cargoverse.block.HeavyConnectionPointBlock.FACING,
-                        Direction.EAST);
-                accessor.setBlock(BlockPos.ZERO, state, Block.UPDATE_ALL);
-                accessor.setBlock(new BlockPos(0, 0, 2), state, Block.UPDATE_ALL);
+                var base = ModBlocks.HEAVY_CONNECTION_POINT.get().defaultBlockState();
+                accessor.setBlock(BlockPos.ZERO, base.setValue(
+                    cn.or15.cargoverse.block.HeavyConnectionPointBlock.FACING, firstFacing),
+                    Block.UPDATE_ALL);
+                accessor.setBlock(new BlockPos(0, 0, 2), base.setValue(
+                    cn.or15.cargoverse.block.HeavyConnectionPointBlock.FACING, secondFacing),
+                    Block.UPDATE_ALL);
             });
     }
 

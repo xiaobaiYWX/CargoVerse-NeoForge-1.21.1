@@ -27,6 +27,11 @@ final class RotaryDockingStateMachine {
             this.setState(this.actuator.fullyEngaged()
                 ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED);
         }
+        if (this.pairing.abortFailedFinalization(level)) {
+            this.setState(this.actuator.fullyEngaged()
+                ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED);
+            return;
+        }
 
         if (signedRpm > SPEED_EPSILON) {
             this.tickPositive(level, signedRpm);
@@ -102,6 +107,12 @@ final class RotaryDockingStateMachine {
         if (this.pairing.isConnected()) {
             this.actuator.update(signedRpm);
             this.setState(RotaryDockingState.CONNECTED);
+            return;
+        }
+        if (this.pairing.recaptureBlockedUntilReleased()) {
+            this.actuator.update(signedRpm);
+            this.setState(this.actuator.fullyEngaged()
+                ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED);
             return;
         }
         if (this.actuator.fullyEngaged()) {

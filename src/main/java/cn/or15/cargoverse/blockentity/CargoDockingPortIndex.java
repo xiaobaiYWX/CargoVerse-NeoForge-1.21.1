@@ -81,8 +81,12 @@ final class CargoDockingPortIndex {
         if (structures != null) {
             Set<BlockPos> members = index.docksByStructures
                 .computeIfAbsent(structures, ignored -> new HashSet<>());
-            members.add(first.getBlockPos().immutable());
-            members.add(second.getBlockPos().immutable());
+            BlockPos firstPos = first.getBlockPos().immutable();
+            BlockPos secondPos = second.getBlockPos().immutable();
+            members.add(firstPos);
+            members.add(secondPos);
+            index.structurePairByPort.put(firstPos, structures);
+            index.structurePairByPort.put(secondPos, structures);
         }
     }
 
@@ -165,6 +169,7 @@ final class CargoDockingPortIndex {
         private final Map<BlockPos, BlockPos> peerByPort = new HashMap<>();
         private final Map<BlockPos, Set<BlockPos>> referencesByTarget = new HashMap<>();
         private final Map<StructurePair, Set<BlockPos>> docksByStructures = new HashMap<>();
+        private final Map<BlockPos, StructurePair> structurePairByPort = new HashMap<>();
         private final Map<BlockPos, CargoDockingGroupKey> owningGroupByPassivePort = new HashMap<>();
         private final Map<BlockPos, CargoDockingGroupKey> supportOwnerByPassivePort = new HashMap<>();
 
@@ -212,8 +217,8 @@ final class CargoDockingPortIndex {
         private void clearPeer(BlockPos source) {
             BlockPos target = this.peerByPort.remove(source);
             if (target != null) removeFrom(this.referencesByTarget, target, source);
-            for (Set<BlockPos> docks : this.docksByStructures.values()) docks.remove(source);
-            this.docksByStructures.entrySet().removeIf(entry -> entry.getValue().isEmpty());
+            StructurePair pair = this.structurePairByPort.remove(source);
+            if (pair != null) removeFrom(this.docksByStructures, pair, source);
         }
 
         void recordOwningGroup(BlockPos passivePortPos, CargoDockingGroupKey groupKey) {
@@ -252,7 +257,13 @@ final class CargoDockingPortIndex {
             if (group != null) removeFrom(this.byGroup, group, pos);
             clearPeer(pos);
             Set<BlockPos> sources = this.referencesByTarget.remove(pos);
-            if (sources != null) sources.forEach(this.peerByPort::remove);
+            if (sources != null) {
+                for (BlockPos source : sources) {
+                    this.peerByPort.remove(source);
+                    StructurePair pair = this.structurePairByPort.remove(source);
+                    if (pair != null) removeFrom(this.docksByStructures, pair, source);
+                }
+            }
             this.owningGroupByPassivePort.remove(pos);
             this.supportOwnerByPassivePort.remove(pos);
         }

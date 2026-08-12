@@ -105,8 +105,20 @@ class RotaryDockingModularityArchitectureTest {
             "Only the fixed main may complete shared guidance");
         assertTrue(coordinator.contains("rejectAll()"),
             "Failure of the unique main must reject every waiting subordinate");
+        assertTrue(coordinator.contains("WAITING_FOR_MAIN")
+                && coordinator.contains("MAIN_LOCKED")
+                && coordinator.contains("MAIN_FAILED"),
+            "Finalization must retain an explicit monotonic main lifecycle");
+        assertTrue(coordinator.contains("if (this.state == State.MAIN_FAILED) return false;")
+                && coordinator.contains("this.state == State.WAITING_FOR_MAIN"),
+            "A failed finalization group must never be committed back to MAIN_LOCKED");
+        assertFalse(facade.contains("ForTest"),
+            "GameTest assembly must not expand the production rotary-docking facade");
         assertTrue(pairing.contains("readyForIndependentCommit()"),
             "Each interface must commit only after its own engagement stroke completes");
+        assertTrue(pairing.contains("!this.constraints.finalizationMain()")
+                && pairing.contains("withinFinalLockTolerance"),
+            "Only subordinate interfaces may be rejected by the final tolerance filter");
         assertTrue(controllerSource.contains("RotaryConstraintHandle persistentHandle"));
         assertTrue(controllerSource.contains("this.persistentHandle = created;"));
         assertTrue(controllerSource.indexOf("this.persistentHandle = created;")
@@ -124,6 +136,8 @@ class RotaryDockingModularityArchitectureTest {
             "Current-position subordinate bearings must begin with coincident world axes");
 
         String stateMachine = Files.readString(root.resolve("RotaryDockingStateMachine.java"));
+        assertTrue(stateMachine.contains("abortFailedFinalization(level)"),
+            "Waiting subordinates must observe main failure before completing their stroke");
         assertTrue(stateMachine.contains("this.pairing.cancelCandidate(level)"),
             "Stopping before full closure must release the temporary lock");
         assertTrue(stateMachine.contains("RotaryDockingEndpointStatus.WAITING")

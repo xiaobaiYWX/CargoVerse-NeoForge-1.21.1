@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 /** Backoff-driven reconstruction of a persisted cargo docking constraint. */
 final class CargoDockingRestorer {
     private static final int MAX_ATTEMPTS = 120;
-    private static final long MAX_BACKOFF_TICKS = 200L;
+    private static final long MAX_BACKOFF_TICKS = 20L;
 
     private final CargoDockingPortBlockEntity connector;
     private final CargoDockingPairingService pairing;

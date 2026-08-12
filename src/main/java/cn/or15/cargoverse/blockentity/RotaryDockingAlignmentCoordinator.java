@@ -12,6 +12,8 @@ import java.util.WeakHashMap;
 /** Owns one temporary alignment constraint per pair of physical structures. */
 final class RotaryDockingAlignmentCoordinator {
     private static final UUID WORLD_BODY = new UUID(0L, 0L);
+    private static final long ENROLLMENT_TICKS = 5L;
+    private static final double MAIN_ERROR_TIE_EPSILON = 1.0E-6D;
     private static final Map<ServerLevel, Map<StructurePair, AlignmentGroup>> LEVELS =
         new WeakHashMap<>();
 
@@ -39,9 +41,10 @@ final class RotaryDockingAlignmentCoordinator {
         AlignmentGroup group = group(level, participant);
         if (group == null) return false;
         if (!group.sealed) {
-            // Give every block entity on this structure pair one server tick to enroll.
+            // Give Sable endpoint registration and every Create network on this
+            // structure pair a short deterministic window to enroll before guidance.
             // Selection therefore uses pre-guidance geometry, not block-entity tick order.
-            if (level.getGameTime() <= group.createdTick) return true;
+            if (level.getGameTime() <= group.createdTick + ENROLLMENT_TICKS) return true;
             if (!group.seal(level)) {
                 discard(level, participant.alignmentKey(), group);
                 return false;
@@ -166,21 +169,55 @@ final class RotaryDockingAlignmentCoordinator {
     }
 
     static final class FinalizationGroup {
-        private final RotaryDockingConstraintController main;
-        private final java.util.List<RotaryDockingConstraintController> members;
-
-        private FinalizationGroup(RotaryDockingConstraintController main,
-                                  java.util.List<RotaryDockingConstraintController> members) {
-            this.main = main;
-            this.members = members;
+        enum State {
+            WAITING_FOR_MAIN,
+            MAIN_LOCKED,
+            MAIN_FAILED
         }
 
-        boolean mainLocked() {
-            return this.main != null && this.main.isValid();
+        private final RotaryDockingConstraintController main;
+        private final Map<RotaryDockingConstraintController, Boolean> pending =
+            new IdentityHashMap<>();
+        private State state = State.WAITING_FOR_MAIN;
+
+        FinalizationGroup(RotaryDockingConstraintController main,
+                          java.util.List<RotaryDockingConstraintController> members) {
+            this.main = main;
+            for (RotaryDockingConstraintController member : members) {
+                this.pending.put(member, Boolean.TRUE);
+            }
+        }
+
+        State state() {
+            return this.state;
+        }
+
+        boolean committed(RotaryDockingConstraintController member) {
+            if (this.state == State.MAIN_FAILED) return false;
+            if (member == this.main && this.state == State.WAITING_FOR_MAIN) {
+                this.state = State.MAIN_LOCKED;
+            }
+            this.pending.remove(member);
+            return true;
+        }
+
+        void aborted(RotaryDockingConstraintController member) {
+            if (member == this.main) {
+                this.fail();
+            } else {
+                this.pending.remove(member);
+            }
         }
 
         void rejectAll() {
-            for (RotaryDockingConstraintController member : this.members) {
+            this.fail();
+        }
+
+        private void fail() {
+            if (this.state == State.MAIN_FAILED) return;
+            this.state = State.MAIN_FAILED;
+            for (RotaryDockingConstraintController member
+                : java.util.List.copyOf(this.pending.keySet())) {
                 member.markFinalRejected();
             }
         }
@@ -230,8 +267,9 @@ final class RotaryDockingAlignmentCoordinator {
                 if (passive == null) continue;
                 double error = RotaryDockingGeometry.captureError(
                     level, member.connector(), passive);
-                if (error < bestError
-                    || (error == bestError && comparePosition(member, best) < 0)) {
+                if (error < bestError - MAIN_ERROR_TIE_EPSILON
+                    || (Math.abs(error - bestError) <= MAIN_ERROR_TIE_EPSILON
+                        && comparePosition(member, best) < 0)) {
                     best = member;
                     bestError = error;
                 }

@@ -19,8 +19,8 @@ class CargoTerminalScreenModularityArchitectureTest {
         String spawner = Files.readString(SCREENS.resolve("CargoSpawnerScreen.java"));
         String tradePoint = Files.readString(SCREENS.resolve("TradePointTerminalScreen.java"));
 
-        assertTrue(identifier.lines().count() <= 550, "ShipIdentifierScreen grew beyond its orchestration boundary");
-        assertTrue(spawner.lines().count() <= 550, "CargoSpawnerScreen grew beyond its orchestration boundary");
+        assertTrue(identifier.lines().count() <= 460, "ShipIdentifierScreen grew beyond its orchestration boundary");
+        assertTrue(spawner.lines().count() <= 425, "CargoSpawnerScreen grew beyond its orchestration boundary");
         assertTrue(tradePoint.lines().count() <= 150,
             "TradePointTerminalScreen grew beyond its orchestration boundary");
         assertTrue(identifier.contains("this.usePanel.render("));
@@ -53,11 +53,13 @@ class CargoTerminalScreenModularityArchitectureTest {
             "ShipIdentifierScreenState.java",
             "ShipIdentifierUsePanel.java",
             "ShipIdentifierRangePreviewController.java",
+            "ShipIdentifierInputController.java",
             "CargoSpawnerScreenLayout.java",
             "CargoSpawnerScreenState.java",
             "CargoSpawnerUsePanel.java",
             "CargoSpawnerConfigAccess.java",
             "CargoSpawnerPurchasePolicy.java",
+            "CargoSpawnerInputController.java",
             "CargoStockPanel.java",
             "TradePointScreenLayout.java",
             "TradePointCargoIconRenderer.java",

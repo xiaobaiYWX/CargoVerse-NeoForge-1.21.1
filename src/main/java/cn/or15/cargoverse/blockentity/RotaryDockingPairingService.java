@@ -19,7 +19,8 @@ final class RotaryDockingPairingService {
     }
 
     void searchAndCapture(ServerLevel level) {
-        if (this.recaptureBlockedUntilReleased || this.constraints.hasFinalization()) return;
+        if (this.recaptureBlockedUntilReleased) return;
+        if (this.constraints.hasFinalization()) return;
         HeavyConnectionPointBlockEntity candidate = this.resolveCandidate(level);
         if (candidate != null) {
             if (!this.constraints.align(level, candidate)) this.cancelCandidate(level);
@@ -52,7 +53,8 @@ final class RotaryDockingPairingService {
             RotaryDockingAlignmentCoordinator.prepareFinalization(level, this.constraints);
         }
         if (!this.constraints.readyForIndependentCommit()) return false;
-        if (!RotaryDockingGeometry.withinFinalLockTolerance(
+        if (!this.constraints.finalizationMain()
+            && !RotaryDockingGeometry.withinFinalLockTolerance(
                 level, this.connector, candidate)) {
             this.recaptureBlockedUntilReleased = true;
             this.constraints.rejectFinal();
@@ -73,17 +75,32 @@ final class RotaryDockingPairingService {
         return rejected;
     }
 
+    boolean abortFailedFinalization(ServerLevel level) {
+        if (!this.constraints.hasFinalization()) return false;
+        if (!this.constraints.consumeFinalRejection()) return false;
+        this.recaptureBlockedUntilReleased = true;
+        this.cancelCandidate(level);
+        return true;
+    }
+
     void onFullyReleased() {
         this.recaptureBlockedUntilReleased = false;
+    }
+
+    boolean recaptureBlockedUntilReleased() {
+        return this.recaptureBlockedUntilReleased;
     }
 
     boolean commit(ServerLevel level) {
         HeavyConnectionPointBlockEntity candidate = this.resolveCandidate(level);
         if (candidate == null || !this.canCommit(level)) return false;
         if (!this.constraints.isValid() && !this.constraints.promote(level, candidate)) return false;
+        if (!this.constraints.finalizationCommitted()) {
+            this.constraints.clear(level);
+            return false;
+        }
         this.connectedIdentity = this.candidateIdentity;
         this.candidateIdentity = null;
-        this.constraints.clearFinalization();
         this.connector.onPairingIdentityChanged();
         return true;
     }
@@ -107,6 +124,14 @@ final class RotaryDockingPairingService {
             return RotaryDockingEndpointStatus.INVALID;
         }
         if (this.connectedIdentity != null) return RotaryDockingEndpointStatus.VALID;
+        // Shared guidance may move a slow member outside the original capture
+        // radius. Finalization owns that candidate until its own actuator closes;
+        // at full travel the normal geometry/final-tolerance checks apply again.
+        if (this.connector.engagementProgress() < 1.0D
+            && (this.constraints.hasTemporary(level)
+                || this.constraints.hasFinalization())) {
+            return RotaryDockingEndpointStatus.VALID;
+        }
         return this.geometryCompatible(level, resolved.point())
             ? RotaryDockingEndpointStatus.VALID : RotaryDockingEndpointStatus.INVALID;
     }

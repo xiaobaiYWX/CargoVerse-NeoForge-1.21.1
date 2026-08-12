@@ -31,6 +31,10 @@ final class CargoDockingPairingService {
         return this.otherPortPos != null && this.constraints.isValid();
     }
 
+    boolean hasLogicalPeer() {
+        return this.logicalPeer != null;
+    }
+
     boolean hasTarget() {
         return this.magnetTargetPos != null;
     }
