@@ -53,6 +53,7 @@ final class CargoDockingStateMachine {
                 CargoDockingConnectorGroupManager.physicalDockLost(this.port);
             } else {
                 this.pairing.smooth(level);
+                CargoDockingConnectorGroupManager.refreshSupports(this.port);
             }
             this.finishSearchTick();
             return;

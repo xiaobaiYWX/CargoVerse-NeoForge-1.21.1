@@ -68,4 +68,5 @@ final class RotaryDockingAlignment {
     boolean isDone() {
         return this.ticksRemaining <= 0;
     }
+
 }

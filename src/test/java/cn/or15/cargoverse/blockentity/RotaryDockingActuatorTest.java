@@ -40,11 +40,11 @@ class RotaryDockingActuatorTest {
     void defaultStrokeKeepsAUsefulSearchWindowAtMaximumRpm() {
         RotaryDockingActuator actuator = new RotaryDockingActuator();
 
-        for (int tick = 0; tick < 30; tick++) actuator.update(256.0F);
+        for (int tick = 0; tick < 12; tick++) actuator.update(256.0F);
         assertFalse(actuator.fullyEngaged(),
             "The search stroke must outlast the twelve-tick temporary alignment");
 
-        for (int tick = 30; tick < 38; tick++) actuator.update(256.0F);
+        for (int tick = 12; tick < 19; tick++) actuator.update(256.0F);
         assertTrue(actuator.fullyEngaged());
     }
 }

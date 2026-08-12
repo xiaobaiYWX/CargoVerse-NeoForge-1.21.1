@@ -70,7 +70,7 @@ public class CargoVerseMod {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> BlockStressValues.IMPACTS.register(
-            ModBlocks.HEAVY_DOCKING_INTERFACE.get(), () -> 8.0D));
+            ModBlocks.HEAVY_DOCKING_INTERFACE.get(), () -> 6.0D));
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {

@@ -15,12 +15,24 @@ final class RotaryDockingGeometry {
     private static final double BEARING_UP_OFFSET = 2.0D / 16.0D;
     private static final double CONNECTION_POINT_UP_OFFSET = 4.0D / 16.0D;
     static final double MAX_CAPTURE_AXIS_ANGLE_DEGREES = 30.0D;
+    static final double FINAL_LOCK_POSITION_TOLERANCE = 0.25D;
+    static final double FINAL_LOCK_AXIS_ANGLE_DEGREES = 5.0D;
 
     private RotaryDockingGeometry() {
     }
 
     static double captureDistance(ServerLevel level, DockingEndpoint first, DockingEndpoint second) {
         return globalCenter(level, first).distanceTo(globalCenter(level, second));
+    }
+
+    static boolean withinFinalLockTolerance(ServerLevel level, DockingEndpoint first,
+                                            DockingEndpoint second) {
+        Vec3 firstAnchor = Sable.HELPER.projectOutOfSubLevel(level,
+            first.dockingSurfacePosition());
+        Vec3 secondAnchor = Sable.HELPER.projectOutOfSubLevel(level,
+            second.dockingSurfacePosition());
+        return firstAnchor.distanceTo(secondAnchor) <= FINAL_LOCK_POSITION_TOLERANCE
+            && bearingAxisAngleDegrees(level, first, second) <= FINAL_LOCK_AXIS_ANGLE_DEGREES;
     }
 
     static Vec3 bearingPosition(BlockPos pos, Direction facing) {

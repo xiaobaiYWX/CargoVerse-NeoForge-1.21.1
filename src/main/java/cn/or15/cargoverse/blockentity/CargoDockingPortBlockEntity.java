@@ -26,6 +26,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private final CargoDockingPairingService pairingService;
     private final CargoDockingStateMachine stateMachine;
     private final CargoDockingGroupInventory groupInventory;
+    private final CargoDockingRestorer restorer;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -33,6 +34,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.pairingService = new CargoDockingPairingService(this, this.constraintController);
         this.stateMachine = new CargoDockingStateMachine(this, this.pairingService);
         this.groupInventory = new CargoDockingGroupInventory(this);
+        this.restorer = new CargoDockingRestorer(this, this.pairingService);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
@@ -47,7 +49,10 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level instanceof ServerLevel serverLevel) this.stateMachine.tick(serverLevel);
+        if (this.level instanceof ServerLevel serverLevel) {
+            if (this.restorer.process(serverLevel)) return;
+            this.stateMachine.tick(serverLevel);
+        }
     }
 
     @Override
@@ -208,14 +213,16 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         CargoDockingPortPersistence.write(tag, registries, this.isActiveConnector(),
-            this.stateMachine, this.groupInventory);
+            this.stateMachine, this.groupInventory,
+            this.restorer.pendingIdentity() != null ? this.restorer.pendingIdentity()
+                : this.pairingService.restoreIdentity());
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         CargoDockingPortPersistence.read(tag, registries, this.isActiveConnector(),
-            this.stateMachine, this.groupInventory);
+            this.stateMachine, this.groupInventory, this.restorer);
     }
 
     public SubLevel getLatestSubLevel() {

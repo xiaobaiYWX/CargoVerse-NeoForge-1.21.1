@@ -7,10 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /** Matches visual group connectors to unique passive ports on the physically docked structure. */
@@ -29,7 +27,7 @@ final class CargoDockingSupportValidator {
             || mainConnector == null || mainPassive == null) {
             return CargoDockingSupportSnapshot.mainOnly(mainConnector, mainPassive);
         }
-        List<Edge> edges = new ArrayList<>();
+        List<Candidate> edges = new ArrayList<>();
         for (CargoDockingPortBlockEntity connector : CargoDockingPortIndex.members(level, group)) {
             if (!connector.isActiveConnectorForGroup()
                 || connector.getBlockPos().equals(mainConnector)) continue;
@@ -41,21 +39,46 @@ final class CargoDockingSupportValidator {
                 double distance = CargoDockingGeometry.tipDistance(level, connector, passive);
                 double limit = retained ? RETAIN_DISTANCE : ENTRY_DISTANCE;
                 if (distance <= limit && CargoDockingGeometry.directionsOpposed(level, connector, passive)) {
-                    edges.add(new Edge(connector.getBlockPos().immutable(),
-                        passive.getBlockPos().immutable(), distance));
+                    edges.add(new Candidate(connector.getBlockPos().immutable(),
+                        passive.getBlockPos().immutable(), distance, retained));
                 }
             }
         }
-        edges.sort(Comparator.comparingDouble(Edge::distance)
-            .thenComparingLong(edge -> edge.connector().asLong())
+        return new CargoDockingSupportSnapshot(mainConnector, mainPassive,
+            maximumMatching(edges));
+    }
+
+    static Map<BlockPos, BlockPos> maximumMatching(List<Candidate> input) {
+        List<Candidate> edges = new ArrayList<>(input == null ? List.of() : input);
+        edges.sort(Comparator.comparing(Candidate::retained).reversed()
+            .thenComparingDouble(Candidate::distance)
             .thenComparingLong(edge -> edge.passive().asLong()));
-        Map<BlockPos, BlockPos> matches = new HashMap<>();
-        Set<BlockPos> usedPassives = new HashSet<>();
-        for (Edge edge : edges) {
-            if (matches.containsKey(edge.connector()) || !usedPassives.add(edge.passive())) continue;
-            matches.put(edge.connector(), edge.passive());
+        Map<BlockPos, List<Candidate>> candidates = new HashMap<>();
+        for (Candidate edge : edges) {
+            candidates.computeIfAbsent(edge.connector(), ignored -> new ArrayList<>()).add(edge);
         }
-        return new CargoDockingSupportSnapshot(mainConnector, mainPassive, matches);
+        Map<BlockPos, BlockPos> connectorByPassive = new HashMap<>();
+        candidates.keySet().stream().sorted(Comparator.comparingLong(BlockPos::asLong))
+            .forEach(connector -> assign(connector, new java.util.HashSet<>(),
+                candidates, connectorByPassive));
+        Map<BlockPos, BlockPos> matches = new HashMap<>();
+        connectorByPassive.forEach((passive, connector) -> matches.put(connector, passive));
+        return Map.copyOf(matches);
+    }
+
+    private static boolean assign(BlockPos connector, java.util.Set<BlockPos> visitedConnectors,
+                                  Map<BlockPos, List<Candidate>> candidates,
+                                  Map<BlockPos, BlockPos> connectorByPassive) {
+        if (!visitedConnectors.add(connector)) return false;
+        for (Candidate edge : candidates.getOrDefault(connector, List.of())) {
+            BlockPos displaced = connectorByPassive.get(edge.passive());
+            if (displaced == null || assign(displaced, visitedConnectors,
+                candidates, connectorByPassive)) {
+                connectorByPassive.put(edge.passive(), connector);
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean eligible(ServerLevel level, CargoDockingGroupKey group,
@@ -70,6 +93,6 @@ final class CargoDockingSupportValidator {
         return supportOwner == null || supportOwner.equals(group);
     }
 
-    private record Edge(BlockPos connector, BlockPos passive, double distance) {
+    record Candidate(BlockPos connector, BlockPos passive, double distance, boolean retained) {
     }
 }

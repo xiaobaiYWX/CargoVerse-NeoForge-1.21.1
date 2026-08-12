@@ -26,6 +26,7 @@ class CargoDockingModularityArchitectureTest {
         assertFalse(groups.contains("runtimes.entrySet().stream()"),
             "Passive port ownership must use the reverse index");
         assertTrue(index.contains("owningGroupByPassivePort"));
+        assertTrue(index.contains("supportOwnerByPassivePort"));
         assertTrue(groups.contains("static void removeIfEmpty("));
         String removal = groups.substring(groups.indexOf("static CargoDockingGroupKey removed("),
             groups.indexOf("static void removeIfEmpty("));
@@ -54,8 +55,24 @@ class CargoDockingModularityArchitectureTest {
             "CargoDockingConstraintSmoother.java", "CargoDockingGroupKey.java",
             "CargoDockingStateMachine.java", "CargoDockingPairingService.java",
             "CargoDockingConstraintController.java", "CargoDockingGroupInventory.java",
-            "CargoDockingPortPersistence.java")) {
+            "CargoDockingPortPersistence.java", "CargoDockingSupportValidator.java",
+            "CargoDockingSupportSnapshot.java", "CargoDockingCapacity.java",
+            "CargoDockingLoadMonitor.java", "CargoDockingPhysicsMonitor.java",
+            "CargoDockingPhysicsEvents.java", "CargoDockingEndpointIdentity.java",
+            "CargoDockingRestorer.java")) {
             assertTrue(Files.isRegularFile(root.resolve(module)), "Missing docking module: " + module);
         }
+        assertFalse(port.contains("getJointImpulses("),
+            "Solver impulse sampling must stay out of the block-entity tick facade");
+        String monitor = Files.readString(root.resolve("CargoDockingLoadMonitor.java"));
+        assertTrue(monitor.contains("getJointImpulses("));
+        assertTrue(monitor.contains("CargoDockingCapacity.evaluate("));
+        String pairing = Files.readString(root.resolve("CargoDockingPairingService.java"));
+        String restore = pairing.substring(pairing.indexOf("boolean restore("),
+            pairing.indexOf("CargoDockingEndpointIdentity restoreIdentity("));
+        assertTrue(restore.contains("CargoDockingConnectorGroupManager.canPair("));
+        assertTrue(restore.contains("CargoDockingPortIndex.supportOwner("));
+        assertTrue(restore.contains("directionsOpposed("));
+        assertTrue(restore.contains("tipsWithin("));
     }
 }

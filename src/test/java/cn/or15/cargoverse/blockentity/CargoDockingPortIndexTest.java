@@ -28,4 +28,21 @@ class CargoDockingPortIndexTest {
         index.remove(passivePort);
         assertNull(index.owningGroup(passivePort));
     }
+
+    @Test
+    void visualSupportOwnershipDoesNotReplacePhysicalOwnership() {
+        CargoDockingPortIndex.LevelIndex index = new CargoDockingPortIndex.LevelIndex();
+        BlockPos passivePort = new BlockPos(7, 8, 9);
+        CargoDockingGroupKey physical = new CargoDockingGroupKey(UUID.randomUUID(), "physical");
+        CargoDockingGroupKey support = new CargoDockingGroupKey(UUID.randomUUID(), "support");
+
+        index.recordOwningGroup(passivePort, physical);
+        index.recordSupportOwner(passivePort, support);
+        assertEquals(physical, index.owningGroup(passivePort));
+        assertEquals(support, index.supportOwner(passivePort));
+
+        index.clearSupportOwner(passivePort, support);
+        assertNull(index.supportOwner(passivePort));
+        assertEquals(physical, index.owningGroup(passivePort));
+    }
 }

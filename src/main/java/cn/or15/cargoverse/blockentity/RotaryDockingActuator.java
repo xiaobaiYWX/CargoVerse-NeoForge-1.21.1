@@ -2,7 +2,7 @@ package cn.or15.cargoverse.blockentity;
 
 /** Integrates signed Create RPM into a bounded mechanical engagement stroke. */
 final class RotaryDockingActuator {
-    static final double DEFAULT_THRESHOLD_TURNS = 8.0D;
+    static final double DEFAULT_THRESHOLD_TURNS = 4.0D;
     private static final double TICKS_PER_MINUTE = 20.0D * 60.0D;
 
     private final double thresholdTurns;

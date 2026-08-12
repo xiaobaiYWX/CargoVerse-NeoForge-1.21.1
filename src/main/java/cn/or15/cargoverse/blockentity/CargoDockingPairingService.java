@@ -13,6 +13,7 @@ import static cn.or15.cargoverse.blockentity.CargoDockingGeometry.tipsWithin;
 /** Finds, guides, connects, validates, and disconnects docking port pairs. */
 final class CargoDockingPairingService {
     static final double LOCK_DISTANCE = 0.20D;
+    static final double RESTORE_DISTANCE = 0.25D;
     static final double MAGNET_PAIR_DISTANCE = 5.0D;
     private final CargoDockingPortBlockEntity port;
     private final CargoDockingConstraintController constraints;
@@ -48,6 +49,8 @@ final class CargoDockingPairingService {
             || other.getLevel() != this.port.getLevel()) return false;
         if (!this.port.isActiveConnector() || !other.isPassivePort()) return false;
         if (!CargoDockingConnectorGroupManager.canPair(this.port, other)) return false;
+        if (this.port.getLevel() instanceof ServerLevel level
+            && CargoDockingPortIndex.supportOwner(level, other.getBlockPos()) != null) return false;
         if (!this.port.isMagnetPowered() || this.hasOtherPort() || other.hasOtherPort()) return false;
         SubLevel selfSubLevel = this.port.getLatestSubLevel();
         SubLevel otherSubLevel = other.getLatestSubLevel();
@@ -69,6 +72,29 @@ final class CargoDockingPairingService {
         CargoDockingConnectorGroupManager.onPhysicalDock(this.port, other);
         this.port.notifyUpdate();
         other.notifyUpdate();
+    }
+
+    boolean restore(ServerLevel level, CargoDockingPortBlockEntity other) {
+        if (other == null || other.getLevel() != level || !this.port.isActiveConnector()
+            || !other.isPassivePort() || this.hasOtherPort() || other.hasOtherPort()) return false;
+        if (!CargoDockingConnectorGroupManager.canPair(this.port, other)) return false;
+        CargoDockingGroupKey currentGroup = CargoDockingGroupKey.from(this.port);
+        CargoDockingGroupKey supportOwner = CargoDockingPortIndex.supportOwner(
+            level, other.getBlockPos());
+        if (supportOwner != null && !supportOwner.equals(currentGroup)) return false;
+        SubLevel self = this.port.getLatestSubLevel();
+        SubLevel peer = other.getLatestSubLevel();
+        if (self == null || peer == null || sameSubLevel(self, peer)
+            || this.port.getFacing().getOpposite() != other.getFacing()) return false;
+        if (!directionsOpposed(level, this.port, other)
+            || !tipsWithin(level, this.port, other, RESTORE_DISTANCE)) return false;
+        this.setDock(other);
+        return this.hasOtherPort();
+    }
+
+    CargoDockingEndpointIdentity restoreIdentity() {
+        return this.port.isActiveConnector() && this.hasOtherPort()
+            ? CargoDockingEndpointIdentity.from(this.otherPort()) : null;
     }
 
     boolean canLockWith(CargoDockingPortBlockEntity other) {

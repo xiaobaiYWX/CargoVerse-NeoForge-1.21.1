@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.command;
 
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
+import cn.or15.cargoverse.blockentity.CargoDockingPhysicsMonitor;
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoDefinition;
 import cn.or15.cargoverse.cargo.CargoDefinitionReloadListener;
@@ -14,6 +15,8 @@ import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import dev.ryanhcode.sable.api.command.SubLevelArgumentType;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -107,6 +110,15 @@ public final class CargoVerseCommands {
                                 StringArgumentType.getString(context, "tradePointId"),
                                 IntegerArgumentType.getInteger(context, "days")
                             ))))))
+            .then(Commands.literal("physics")
+                .then(Commands.literal("monitor")
+                    .then(Commands.argument("structure", SubLevelArgumentType.singleSubLevel())
+                        .then(Commands.argument("time", IntegerArgumentType.integer(1, 3600))
+                            .executes(context -> monitorPhysics(
+                                context.getSource(),
+                                SubLevelArgumentType.getSingleSubLevel(context, "structure"),
+                                IntegerArgumentType.getInteger(context, "time")
+                            ))))))
             .then(Commands.literal("summon")
                 .then(Commands.argument("cargoDefinitionId", ResourceLocationArgument.id())
                     .suggests((context, builder) -> suggestCargoDefinitions(builder))
@@ -122,6 +134,13 @@ public final class CargoVerseCommands {
                                 StringArgumentType.getString(context, "cargoType"),
                                 BlockPosArgument.getLoadedBlockPos(context, "pos")
                             )))))));
+    }
+
+    private static int monitorPhysics(CommandSourceStack source, ServerSubLevel structure, int seconds)
+        throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        CargoDockingPhysicsMonitor.start(player, structure.getUniqueId(), seconds);
+        return 1;
     }
 
     private static int reset(CommandSourceStack source, Collection<ServerPlayer> targets) {

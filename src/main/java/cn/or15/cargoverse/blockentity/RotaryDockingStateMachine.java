@@ -17,10 +17,15 @@ final class RotaryDockingStateMachine {
     }
 
     void tick(ServerLevel level, float signedRpm) {
-        if (this.pairing.isConnected() && !this.pairing.connectionValid(level)) {
+        RotaryDockingEndpointStatus endpointStatus = this.pairing.trackedEndpointStatus(level);
+        if (endpointStatus == RotaryDockingEndpointStatus.WAITING) {
+            this.connector.suspendPairingForRestore(level);
+            return;
+        }
+        if (endpointStatus == RotaryDockingEndpointStatus.INVALID) {
             this.pairing.disconnect(level);
-            this.state = this.actuator.fullyEngaged()
-                ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED;
+            this.setState(this.actuator.fullyEngaged()
+                ? RotaryDockingState.ENGAGED_EMPTY : RotaryDockingState.DISCONNECTED);
         }
 
         if (signedRpm > SPEED_EPSILON) {
@@ -32,6 +37,9 @@ final class RotaryDockingStateMachine {
                 this.pairing.searchAndCapture(level);
                 if (this.pairing.canCommit(level) && this.pairing.commit(level)) {
                     this.setState(RotaryDockingState.CONNECTED);
+                } else if (this.pairing.finalLockTimedOut(level)) {
+                    this.pairing.cancelCandidate(level);
+                    this.setState(RotaryDockingState.ENGAGED_EMPTY);
                 } else {
                     this.setState(RotaryDockingState.SEARCHING);
                 }
@@ -101,6 +109,9 @@ final class RotaryDockingStateMachine {
                 this.pairing.searchAndCapture(level);
                 if (this.pairing.canCommit(level) && this.pairing.commit(level)) {
                     this.setState(RotaryDockingState.CONNECTED);
+                } else if (this.pairing.finalLockTimedOut(level)) {
+                    this.pairing.cancelCandidate(level);
+                    this.setState(RotaryDockingState.ENGAGED_EMPTY);
                 } else {
                     this.setState(RotaryDockingState.SEARCHING);
                 }
@@ -115,6 +126,9 @@ final class RotaryDockingStateMachine {
         if (!this.actuator.fullyEngaged()) return;
         if (this.pairing.canCommit(level) && this.pairing.commit(level)) {
             this.setState(RotaryDockingState.CONNECTED);
+        } else if (this.pairing.finalLockTimedOut(level)) {
+            this.pairing.cancelCandidate(level);
+            this.setState(RotaryDockingState.ENGAGED_EMPTY);
         } else {
             this.setState(this.pairing.hasCandidate()
                 ? RotaryDockingState.SEARCHING : RotaryDockingState.ENGAGED_EMPTY);

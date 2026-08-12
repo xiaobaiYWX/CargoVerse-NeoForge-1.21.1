@@ -68,11 +68,13 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     }
 
     boolean hasTemporaryAlignment() {
-        return this.constraints.hasTemporary();
+        return this.level instanceof ServerLevel serverLevel
+            && this.constraints.hasTemporary(serverLevel);
     }
 
     boolean alignmentComplete() {
-        return this.constraints.alignmentComplete();
+        return this.level instanceof ServerLevel serverLevel
+            && this.constraints.alignmentComplete(serverLevel);
     }
 
     public void prepareForWrenchRotation() {
@@ -102,6 +104,11 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
             return;
         }
         RotaryDockingRestoreRecord record = this.pairing.suspendForRestore(serverLevel);
+        if (record != null) this.restorer.begin(record);
+    }
+
+    void suspendPairingForRestore(ServerLevel level) {
+        RotaryDockingRestoreRecord record = this.pairing.suspendForRestore(level);
         if (record != null) this.restorer.begin(record);
     }
 

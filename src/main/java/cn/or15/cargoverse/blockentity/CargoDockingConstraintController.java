@@ -31,6 +31,18 @@ final class CargoDockingConstraintController {
         return this.handle != null || this.smoother != null;
     }
 
+    FixedConstraintHandle currentHandle() {
+        return this.handle;
+    }
+
+    boolean isAligning() {
+        return this.smoother != null;
+    }
+
+    void breakConstraint() {
+        if (this.handle != null && this.handle.isValid()) this.handle.remove();
+    }
+
     void smooth(ServerLevel level, CargoDockingPortBlockEntity other) {
         if (this.smoother == null || other == null) return;
         FixedConstraintHandle next = this.smoother.step(level, this.port, other);

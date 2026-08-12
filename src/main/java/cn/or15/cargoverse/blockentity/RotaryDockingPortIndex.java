@@ -69,15 +69,9 @@ final class RotaryDockingPortIndex {
         if (index == null) return;
         RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
         if (identity == null) return;
-        BlockPos active = index.interfaceByPoint.remove(identity);
-        index.remove(identity);
-        if (active != null
-            && level.getBlockEntity(active) instanceof RotaryDockingConnectorBlockEntity connector) {
-            boolean stillPresent = level.getBlockState(point.getBlockPos())
-                .is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_CONNECTION_POINT.get());
-            connector.onPassivePortUnavailable(identity, stillPresent);
-        }
-        removeIfEmpty(level, index);
+        boolean stillPresent = level.getBlockState(point.getBlockPos())
+            .is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_CONNECTION_POINT.get());
+        invalidate(level, index, identity, stillPresent);
     }
 
     private static void removeIfEmpty(ServerLevel level, LevelIndex index) {
@@ -115,7 +109,7 @@ final class RotaryDockingPortIndex {
                     stale.add(identity);
                 }
             }
-            stale.forEach(this::remove);
+            stale.forEach(identity -> invalidate(level, this, identity, false));
             return result;
         }
 
@@ -131,5 +125,17 @@ final class RotaryDockingPortIndex {
             members.remove(value);
             if (members.isEmpty()) index.remove(key);
         }
+    }
+
+    private static void invalidate(ServerLevel level, LevelIndex index,
+                                   RotaryDockingEndpointIdentity identity,
+                                   boolean retryable) {
+        BlockPos active = index.interfaceByPoint.remove(identity);
+        index.remove(identity);
+        if (active != null
+            && level.getBlockEntity(active) instanceof RotaryDockingConnectorBlockEntity connector) {
+            connector.onPassivePortUnavailable(identity, retryable);
+        }
+        removeIfEmpty(level, index);
     }
 }

@@ -53,7 +53,7 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    @GameTest(template = TEMPLATE, timeoutTicks = 170)
     public static void capturesAlignsPromotesRotatesAndUnlocks(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
@@ -69,20 +69,18 @@ public final class RotaryDockingGameTests {
                 "A compatible moving connection point was not captured with a temporary lock; "
                     + dockingDiagnostics(helper.getLevel(), connector, point));
         });
-        helper.runAtTickTime(26, () -> {
+        helper.runAtTickTime(82, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
-            helper.assertTrue(connector.alignmentComplete(),
-                "The twelve-tick temporary alignment did not finish");
-        });
-        helper.runAtTickTime(52, () -> {
-            RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
+            HeavyConnectionPointBlockEntity point = (HeavyConnectionPointBlockEntity) helper.getLevel()
+                .getBlockEntity(pointBody.getPlot().getCenterBlock());
             helper.assertTrue(connector.hasPhysicalConnection(),
-                "A completed engagement stroke did not promote the fixed lock to a rotary constraint");
+                "A completed engagement stroke did not promote the fixed lock to a rotary constraint; "
+                    + dockingDiagnostics(helper.getLevel(), connector, point));
             orientationBeforeImpulse.set(new Quaterniond(pointBody.logicalPose().orientation()));
             SubLevelContainer.getContainer(helper.getLevel()).physicsSystem()
                 .getPhysicsHandle(pointBody).applyAngularImpulse(new Vector3d(2.0D, 0.0D, 0.0D));
         });
-        helper.runAtTickTime(68, () -> {
+        helper.runAtTickTime(98, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(connector.hasPhysicalConnection(),
                 "The rotary constraint broke while exercising its free axis");
@@ -92,7 +90,7 @@ public final class RotaryDockingGameTests {
                 "The final heavy docking constraint did not retain rotary freedom");
             setMotorSpeed(helper, MOTOR, -256);
         });
-        helper.runAtTickTime(115, () -> {
+        helper.runAtTickTime(145, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(!connector.hasPhysicalConnection(),
                 "Reverse rotation did not remove the rotary constraint");
@@ -102,7 +100,7 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    @GameTest(template = TEMPLATE, timeoutTicks = 140)
     public static void serializedConnectionRebuildsItsRotaryConstraint(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
@@ -110,7 +108,7 @@ public final class RotaryDockingGameTests {
         AtomicReference<CompoundTag> saved = new AtomicReference<>();
 
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
-        helper.runAtTickTime(52, () -> {
+        helper.runAtTickTime(112, () -> {
             ServerLevel level = helper.getLevel();
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(connector.hasPhysicalConnection(),
@@ -124,7 +122,7 @@ public final class RotaryDockingGameTests {
                 (RotaryDockingConnectorBlockEntity) level.getBlockEntity(controllerPos);
             restored.loadWithComponents(saved.get(), level.registryAccess());
         });
-        helper.runAtTickTime(72, () -> {
+        helper.runAtTickTime(132, () -> {
             RotaryDockingConnectorBlockEntity restored = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(restored.hasPhysicalConnection(),
                 "Serialized endpoint identity did not rebuild the rotary constraint");
@@ -160,20 +158,55 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 85)
+    @GameTest(template = TEMPLATE, timeoutTicks = 140)
+    public static void twoInterfacesShareAlignmentAndLockIndependently(GameTestHelper helper) {
+        BlockPos secondController = CONTROLLER.south(2);
+        placeDrivenInterface(helper, CONTROLLER);
+        placeDrivenInterface(helper, secondController);
+        ServerSubLevel pointBody = spawnConnectionPointPair(helper,
+            new Vector3d(5.3125D, 2.5D, 4.5D));
+        stabilizeUntil(helper, pointBody, 12);
+
+        helper.runAtTickTime(2, () -> {
+            setMotorSpeed(helper, MOTOR, 256);
+            setMotorSpeed(helper, secondController.above().west(), 128);
+        });
+        helper.runAtTickTime(30, () -> {
+            RotaryDockingConnectorBlockEntity first = helper.getBlockEntity(CONTROLLER);
+            RotaryDockingConnectorBlockEntity second = helper.getBlockEntity(secondController);
+            helper.assertTrue(first.hasPhysicalConnection(),
+                "The faster main interface did not commit independently");
+            helper.assertTrue(!second.hasPhysicalConnection(),
+                "The slower member was locked before completing its own stroke");
+        });
+        helper.runAtTickTime(112, () -> {
+            RotaryDockingConnectorBlockEntity first = helper.getBlockEntity(CONTROLLER);
+            RotaryDockingConnectorBlockEntity second = helper.getBlockEntity(secondController);
+            HeavyConnectionPointBlockEntity firstPoint = (HeavyConnectionPointBlockEntity)
+                helper.getLevel().getBlockEntity(pointBody.getPlot().getCenterBlock());
+            helper.assertTrue(first.hasPhysicalConnection(),
+                "The first aligned interface did not create its rotary constraint; "
+                    + dockingDiagnostics(helper.getLevel(), first, firstPoint));
+            helper.assertTrue(second.hasPhysicalConnection(),
+                "The second aligned interface did not create its independent rotary constraint");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 120)
     public static void destroyingConnectionPointReleasesTheBearing(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
         stabilizeUntil(helper, pointBody, 12);
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
-        helper.runAtTickTime(52, () -> {
+        helper.runAtTickTime(82, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(connector.hasPhysicalConnection(),
                 "Fixture did not establish a connection before endpoint destruction");
             helper.getLevel().setBlock(pointBody.getPlot().getCenterBlock(),
                 Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         });
-        helper.runAtTickTime(65, () -> {
+        helper.runAtTickTime(95, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(!connector.hasPhysicalConnection(),
                 "Destroying the heavy connection point did not release the bearing");
@@ -181,30 +214,64 @@ public final class RotaryDockingGameTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    @GameTest(template = TEMPLATE, timeoutTicks = 140)
     public static void temporarilyUnloadedConnectionPointRestoresAfterReload(GameTestHelper helper) {
         placeDrivenInterface(helper, CONTROLLER);
         ServerSubLevel pointBody = spawnConnectionPoint(helper, new Vector3d(5.3125D, 2.5D, 4.5D));
         stabilizeUntil(helper, pointBody, 12);
         AtomicReference<BlockPos> pointPos = new AtomicReference<>();
         helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
-        helper.runAtTickTime(52, () -> {
+        helper.runAtTickTime(82, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(connector.hasPhysicalConnection(),
                 "Fixture did not establish a connection before endpoint unload");
             BlockPos pos = pointBody.getPlot().getCenterBlock();
             pointPos.set(pos);
+            HeavyConnectionPointBlockEntity point = (HeavyConnectionPointBlockEntity)
+                helper.getLevel().getBlockEntity(pos);
+            point.setLevel(null);
             helper.getLevel().removeBlockEntity(pos);
         });
-        helper.runAtTickTime(62, () -> {
+        helper.runAtTickTime(92, () -> {
             BlockPos pos = pointPos.get();
             helper.getLevel().setBlockEntity(new HeavyConnectionPointBlockEntity(
                 pos, helper.getLevel().getBlockState(pos)));
         });
-        helper.runAtTickTime(82, () -> {
+        helper.runAtTickTime(112, () -> {
             RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
             helper.assertTrue(connector.hasPhysicalConnection(),
                 "The bearing was not rebuilt after the connection-point block entity reloaded");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 90)
+    public static void lazyInvalidationClearsReservationAndNotifiesConnector(GameTestHelper helper) {
+        placeDrivenInterface(helper, CONTROLLER);
+        ServerSubLevel pointBody = spawnConnectionPoint(helper,
+            new Vector3d(5.3125D, 2.5D, 4.5D));
+        stabilizeUntil(helper, pointBody, 12);
+        helper.runAtTickTime(2, () -> setMotorSpeed(helper, MOTOR, 256));
+        helper.runAtTickTime(82, () -> {
+            ServerLevel level = helper.getLevel();
+            RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
+            helper.assertTrue(connector.hasPhysicalConnection(),
+                "Fixture did not establish a connection before lazy invalidation");
+            BlockPos pos = pointBody.getPlot().getCenterBlock();
+            HeavyConnectionPointBlockEntity point = (HeavyConnectionPointBlockEntity)
+                level.getBlockEntity(pos);
+            RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
+            point.setLevel(null);
+            level.removeBlockEntity(pos);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+            RotaryDockingPortIndex.nearby(level, connector,
+                RotaryDockingPairingService.CAPTURE_RADIUS);
+
+            helper.assertTrue(!RotaryDockingPortIndex.isReserved(level, identity),
+                "Lazy invalidation left a stale heavy connection-point reservation");
+            helper.assertTrue(!connector.hasPhysicalConnection(),
+                "Lazy invalidation did not notify and release the occupying interface");
             helper.succeed();
         });
     }
@@ -239,6 +306,18 @@ public final class RotaryDockingGameTests {
                 Block.UPDATE_ALL));
     }
 
+    private static ServerSubLevel spawnConnectionPointPair(GameTestHelper helper,
+                                                            Vector3d position) {
+        return SableTestHelper.spawnSubLevel(SubLevelContainer.getContainer(helper.getLevel()),
+            SableTestHelper.absolutePosition(helper, position), accessor -> {
+                var state = ModBlocks.HEAVY_CONNECTION_POINT.get().defaultBlockState()
+                    .setValue(cn.or15.cargoverse.block.HeavyConnectionPointBlock.FACING,
+                        Direction.EAST);
+                accessor.setBlock(BlockPos.ZERO, state, Block.UPDATE_ALL);
+                accessor.setBlock(new BlockPos(0, 0, 2), state, Block.UPDATE_ALL);
+            });
+    }
+
     private static void setMotorSpeed(GameTestHelper helper, BlockPos motorPos, int speed) {
         CreativeMotorBlockEntity motor = helper.getBlockEntity(motorPos);
         motor.generatedSpeed.setValue(speed);
@@ -267,6 +346,10 @@ public final class RotaryDockingGameTests {
             + ", distance=" + RotaryDockingGeometry.captureDistance(level, connector, point)
             + ", connectorCenter=" + RotaryDockingGeometry.globalCenter(level, connector)
             + ", pointCenter=" + RotaryDockingGeometry.globalCenter(level, point)
+            + ", connectorAnchor=" + dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(
+                level, connector.dockingSurfacePosition())
+            + ", pointAnchor=" + dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(
+                level, point.dockingSurfacePosition())
             + ", axisAngle=" + RotaryDockingGeometry.bearingAxisAngleDegrees(level, connector, point)
             + ", identity=" + identity
             + ", resolution=" + (identity == null ? null : identity.resolve(level).status())

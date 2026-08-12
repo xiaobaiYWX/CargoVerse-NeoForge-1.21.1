@@ -10,6 +10,9 @@ public final class CargoVerseConfig {
     public static final ModConfigSpec.IntValue cargoOrphanRetentionDays;
     public static final ModConfigSpec.IntValue invalidCargoRetentionDays;
     public static final ModConfigSpec.IntValue inactiveCargoRetentionDays;
+    public static final ModConfigSpec.DoubleValue dockingLinearCapacityPerConnector;
+    public static final ModConfigSpec.DoubleValue dockingAngularCapacityPerConnector;
+    public static final ModConfigSpec.IntValue dockingOverloadGraceTicks;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -30,6 +33,18 @@ public final class CargoVerseConfig {
         inactiveCargoRetentionDays = builder
             .comment("Real-world days to retain cargo in a non-active, non-invalid status before removing its physical structure and saved data. Set to 0 to disable this cleanup.")
             .defineInRange("inactiveCargoRetentionDays", 14, 0, 36500);
+        builder.pop();
+
+        builder.push("cargoDockingOverload");
+        dockingLinearCapacityPerConnector = builder
+            .comment("Equivalent linear force capacity contributed by each geometrically valid cargo docking connector.")
+            .defineInRange("linearCapacityPerConnector", 100000.0D, 1.0D, Double.MAX_VALUE);
+        dockingAngularCapacityPerConnector = builder
+            .comment("Equivalent angular torque capacity contributed by each geometrically valid cargo docking connector.")
+            .defineInRange("angularCapacityPerConnector", 100000.0D, 1.0D, Double.MAX_VALUE);
+        dockingOverloadGraceTicks = builder
+            .comment("Game ticks to ignore joint impulses after the twelve-tick docking alignment completes.")
+            .defineInRange("graceTicks", 2, 0, 200);
         builder.pop();
 
         SPEC = builder.build();
@@ -56,5 +71,17 @@ public final class CargoVerseConfig {
 
     public static int inactiveCargoRetentionDays() {
         return inactiveCargoRetentionDays.get();
+    }
+
+    public static double dockingLinearCapacityPerConnector() {
+        return dockingLinearCapacityPerConnector.get();
+    }
+
+    public static double dockingAngularCapacityPerConnector() {
+        return dockingAngularCapacityPerConnector.get();
+    }
+
+    public static int dockingOverloadGraceTicks() {
+        return dockingOverloadGraceTicks.get();
     }
 }

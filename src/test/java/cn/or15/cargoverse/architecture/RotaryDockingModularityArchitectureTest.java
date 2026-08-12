@@ -19,8 +19,10 @@ class RotaryDockingModularityArchitectureTest {
             "RotaryDockingStateMachine.java", "RotaryDockingPairingService.java",
             "RotaryDockingGeometry.java", "RotaryDockingConstraintFactory.java",
             "RotaryDockingConstraintController.java", "RotaryDockingAlignment.java",
+            "RotaryDockingAlignmentCoordinator.java",
             "RotaryDockingPortIndex.java", "RotaryDockingEndpointIdentity.java",
-            "RotaryDockingRestoreRecord.java", "RotaryDockingRestorer.java")) {
+            "RotaryDockingEndpointStatus.java", "RotaryDockingRestoreRecord.java",
+            "RotaryDockingRestorer.java")) {
             assertTrue(Files.isRegularFile(root.resolve(module)), "Missing rotary docking module: " + module);
         }
 
@@ -43,6 +45,12 @@ class RotaryDockingModularityArchitectureTest {
         assertFalse(facade.toLowerCase().contains("redstone"),
             "The rotary connector must be controlled only by signed kinetics");
         assertTrue(facade.lines().count() <= 180, "Rotary docking facade became a monolith");
+
+        String bootstrap = Files.readString(CargoVerseTestKit.projectRoot()
+            .resolve("src/main/java/cn/or15/cargoverse/CargoVerseMod.java"));
+        assertTrue(bootstrap.contains(
+            "ModBlocks.HEAVY_DOCKING_INTERFACE.get(), () -> 6.0D"),
+            "The heavy interface must apply a 6 SU Create stress impact");
 
         String pairing = Files.readString(root.resolve("RotaryDockingPairingService.java"));
         assertTrue(pairing.contains("RotaryDockingPortIndex.nearby("));
@@ -76,15 +84,26 @@ class RotaryDockingModularityArchitectureTest {
         assertTrue(geometry.contains("return firstLevel != secondLevel"),
             "A world-fixed heavy interface must be compatible with a moving connection point");
         assertTrue(geometry.contains("MAX_CAPTURE_AXIS_ANGLE_DEGREES = 30.0D"));
+        assertTrue(geometry.contains("FINAL_LOCK_POSITION_TOLERANCE = 0.25D"));
+        assertTrue(geometry.contains("FINAL_LOCK_AXIS_ANGLE_DEGREES = 5.0D"));
         assertTrue(geometry.contains("CONNECTION_POINT_UP_OFFSET = 4.0D / 16.0D"),
             "The connection-point bearing must use model coordinate 5,12,8");
 
         String controllerSource = Files.readString(root.resolve("RotaryDockingConstraintController.java"));
-        assertTrue(controllerSource.contains("FixedConstraintHandle temporaryHandle"));
+        String coordinator = Files.readString(root.resolve("RotaryDockingAlignmentCoordinator.java"));
+        assertFalse(controllerSource.contains("FixedConstraintHandle temporaryHandle"),
+            "Individual interfaces must not own competing temporary fixed constraints");
+        assertTrue(coordinator.contains("Map<StructurePair, AlignmentGroup>"));
+        assertTrue(coordinator.contains("FixedConstraintHandle handle"),
+            "Each structure pair must share one temporary alignment handle");
+        assertFalse(coordinator.contains("installPersistent("),
+            "The shared alignment coordinator must not install final constraints for members");
+        assertTrue(pairing.contains("readyForIndependentCommit()"),
+            "Each interface must commit only after its own engagement stroke completes");
         assertTrue(controllerSource.contains("RotaryConstraintHandle persistentHandle"));
         assertTrue(controllerSource.contains("this.persistentHandle = created;"));
         assertTrue(controllerSource.indexOf("this.persistentHandle = created;")
-            < controllerSource.indexOf("this.clearTemporary();"),
+            < controllerSource.indexOf("this.clearTemporary(level);"),
             "Bearing promotion must install the persistent handle before releasing alignment");
 
         String alignment = Files.readString(root.resolve("RotaryDockingAlignment.java"));
@@ -97,6 +116,11 @@ class RotaryDockingModularityArchitectureTest {
         String stateMachine = Files.readString(root.resolve("RotaryDockingStateMachine.java"));
         assertTrue(stateMachine.contains("this.pairing.cancelCandidate(level)"),
             "Stopping before full closure must release the temporary lock");
+        assertTrue(stateMachine.contains("RotaryDockingEndpointStatus.WAITING")
+            && stateMachine.contains("suspendPairingForRestore(level)"),
+            "Temporarily unavailable endpoints must enter restoration instead of disconnecting");
+        assertTrue(stateMachine.contains("RotaryDockingEndpointStatus.INVALID"),
+            "Only permanently invalid endpoints may be disconnected immediately");
 
         String identity = Files.readString(root.resolve("RotaryDockingEndpointIdentity.java"));
         assertTrue(identity.contains("structureId") && identity.contains("localPos"));
@@ -107,9 +131,16 @@ class RotaryDockingModularityArchitectureTest {
             "Connection restoration must have bounded retry work and backoff");
         assertTrue(restorer.contains("restoreConnected") && restorer.contains("restoreFailed"),
             "Restoration must rebuild the bearing or explicitly degrade state");
+        String index = Files.readString(root.resolve("RotaryDockingPortIndex.java"));
+        assertTrue(index.contains("invalidate(level, this, identity, false)"),
+            "Lazy invalidation must use the unified endpoint cleanup path");
+        assertTrue(index.contains("index.interfaceByPoint.remove(identity)"),
+            "Unified endpoint invalidation must release occupancy");
+        assertTrue(index.contains("connector.onPassivePortUnavailable(identity, retryable)"),
+            "Unified endpoint invalidation must notify the occupying interface");
 
         String actuator = Files.readString(root.resolve("RotaryDockingActuator.java"));
-        assertTrue(actuator.contains("DEFAULT_THRESHOLD_TURNS = 8.0D"),
+        assertTrue(actuator.contains("DEFAULT_THRESHOLD_TURNS = 4.0D"),
             "The engagement stroke must leave enough time for discovery and temporary alignment");
 
         Path blockRoot = CargoVerseTestKit.projectRoot()
