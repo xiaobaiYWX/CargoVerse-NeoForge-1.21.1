@@ -111,12 +111,6 @@ public final class CurrencyService {
         return item == null ? currencyId : item.getDescription().getString();
     }
 
-    /** Returns the item id clients should use to render a currency name or icon. */
-    public static String displayItemId(String currencyId) {
-        ResourceLocation id = displayItem(currencyId);
-        return id == null ? (currencyId == null ? "" : currencyId.trim()) : id.toString();
-    }
-
     private static ResourceLocation displayItem(String currencyId) {
         CurrencyDefinition group = CurrencyDefinitionReloadListener.INSTANCE.get(currencyId);
         if (group != null) return group.baseItem();

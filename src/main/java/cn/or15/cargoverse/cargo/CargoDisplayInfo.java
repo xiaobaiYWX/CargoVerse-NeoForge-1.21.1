@@ -117,34 +117,6 @@ public record CargoDisplayInfo(
         );
     }
 
-    public CargoDisplayInfo withMass(double resolvedMass) {
-        return new CargoDisplayInfo(
-            this.cargoBoxId,
-            this.cargoDefinitionId,
-            this.title,
-            this.cargoType,
-            this.cargoLevel,
-            this.cargoUnits,
-            this.affixIds,
-            this.affixNameKeys,
-            this.baseBuyPrice,
-            this.baseSellPrice,
-            this.licenseExperience,
-            this.currencyId,
-            this.maxOwned,
-            this.integrity,
-            this.maxIntegrity,
-            this.integrityRatio,
-            this.status,
-            this.invalidReason,
-            this.purchaseCurrencyId,
-            this.purchasePrice,
-            Double.isFinite(resolvedMass) && resolvedMass >= 0.0D ? resolvedMass : this.mass,
-            this.spawnGameTime,
-            this.ownerId
-        );
-    }
-
     public String purchasePriceText() {
         if (this.purchaseCurrencyId.isBlank() && this.purchasePrice <= 0) {
             return "-";
@@ -196,17 +168,6 @@ public record CargoDisplayInfo(
             return 0;
         }
         return CargoIntegrityReward.apply(this.licenseExperience, this.integrityRatio);
-    }
-
-    public String affixDisplayText(String noneText, String separator) {
-        if (this.affixNameKeys.isEmpty()) {
-            return noneText;
-        }
-        List<String> names = new ArrayList<>();
-        for (String key : this.affixNameKeys) {
-            names.add(key.startsWith("affix.") ? net.minecraft.network.chat.Component.translatable(key).getString() : key);
-        }
-        return String.join(separator, names);
     }
 
     public static String priceText(String itemId, int count) {

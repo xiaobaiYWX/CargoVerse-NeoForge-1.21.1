@@ -48,7 +48,6 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         player.openMenu(this, buf -> TradePointTerminalMenu.writeSnapshot(
             buf,
             this.worldPosition,
-            this.instanceId,
             this.tradePointId,
             this.tradePointDefinitionId,
             finalSnapshot,
@@ -139,7 +138,9 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new TradePointTerminalMenu(containerId, inventory, this.worldPosition, this.instanceId, this.tradePointId, this.tradePointDefinitionId, 0, 0.0D, false);
+        return new TradePointTerminalMenu(containerId, inventory, this.worldPosition,
+            this.tradePointId, this.tradePointDefinitionId,
+            TradePointSnapshot.empty(this.tradePointDefinitionId, 0, 0.0D), false);
     }
 
     @Override

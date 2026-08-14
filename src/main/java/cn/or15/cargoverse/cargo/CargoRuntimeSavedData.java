@@ -223,18 +223,6 @@ public class CargoRuntimeSavedData extends SavedData {
             return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, shipId, status, invalidReason, spawnGameTime, statusSinceEpochMillis, affixState == null ? new CompoundTag() : affixState.copy(), safeIntegrity, safeMax, snapshot, spawnerX, spawnerY, spawnerZ);
         }
 
-        public Entry withSnapshot(CargoInstanceSnapshot snapshot) {
-            CargoInstanceSnapshot safeSnapshot = snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot;
-            double resolvedMaxIntegrity = safeSnapshot.maxIntegrity();
-            double resolvedIntegrity = resolvedMaxIntegrity <= 0.0D
-                ? 0.0D
-                : maxIntegrity <= 0.0D ? resolvedMaxIntegrity : Math.min(resolvedMaxIntegrity, integrity);
-            return new Entry(ownerId, entryId, runtimeId, cargoDefinitionId, shipId,
-                status, invalidReason, spawnGameTime, statusSinceEpochMillis,
-                affixState == null ? new CompoundTag() : affixState.copy(), resolvedIntegrity, resolvedMaxIntegrity,
-                safeSnapshot, spawnerX, spawnerY, spawnerZ);
-        }
-
         public double integrityRatio() {
             return maxIntegrity <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity));
         }

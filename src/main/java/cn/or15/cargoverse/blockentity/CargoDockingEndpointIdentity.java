@@ -29,13 +29,12 @@ record CargoDockingEndpointIdentity(UUID structureId, BlockPos localPos) {
     Resolution resolve(ServerLevel level) {
         if (!(SubLevelContainer.getContainer(level).getSubLevel(this.structureId)
             instanceof ServerSubLevel subLevel)) return new Resolution(Status.WAITING, null);
-        BlockPos absolute = subLevel.getPlot().getCenterBlock().offset(this.localPos);
-        if (!level.isLoaded(absolute)) return new Resolution(Status.WAITING, null);
-        if (level.getBlockEntity(absolute) instanceof CargoDockingPortBlockEntity port
+        var accessor = subLevel.getPlot().getEmbeddedLevelAccessor();
+        if (accessor.getBlockEntity(this.localPos) instanceof CargoDockingPortBlockEntity port
             && port.isPassivePort() && this.equals(from(port))) {
             return new Resolution(Status.FOUND, port);
         }
-        if (level.getBlockState(absolute)
+        if (accessor.getBlockState(this.localPos)
             .is(cn.or15.cargoverse.registry.ModBlocks.CARGO_DOCKING_PORT.get())) {
             return new Resolution(Status.WAITING, null);
         }

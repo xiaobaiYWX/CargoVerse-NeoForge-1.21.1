@@ -32,8 +32,9 @@ public final class CargoDockingGameTests {
     @GameTest(template = TEMPLATE, batch = "sable_ordinary_01_lock", setupTicks = 5, timeoutTicks = 80)
     public static void connectorLocksAndSurvivesLoadMonitorArming(GameTestHelper helper) {
         ServerSubLevel connectorBody = spawnConnector(helper, new Vector3d(4.0D, 2.0D, 4.0D));
-        spawnPassive(helper, new Vector3d(5.0D, 2.0D, 4.0D));
+        ServerSubLevel passiveBody = spawnPassive(helper, new Vector3d(5.0D, 2.0D, 4.0D));
         BlockPos connectorPos = connectorBody.getPlot().getCenterBlock();
+        BlockPos passivePos = passiveBody.getPlot().getCenterBlock();
 
         helper.runAtTickTime(2, () -> {
             CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
@@ -50,6 +51,9 @@ public final class CargoDockingGameTests {
             helper.assertTrue(connector.connectorState()
                     == CargoDockingConnectorBlock.ConnectorState.CONNECTED,
                 "Cargo docking connector did not remain visually connected");
+            CargoDockingPortBlockEntity passive = requireDockingPort(helper, passivePos, "passive port");
+            helper.assertTrue(passive.portVisualState() == CargoDockingPortVisualState.NORMAL,
+                "Fully aligned passive port did not finish in its closed NORMAL pose");
             helper.succeed();
         });
     }
@@ -77,7 +81,7 @@ public final class CargoDockingGameTests {
         ServerSubLevel connectorBody = spawnConnector(helper, new Vector3d(4.0D, 2.0D, 4.0D));
         spawnPassive(helper, new Vector3d(5.0D, 2.0D, 4.0D));
         BlockPos connectorPos = connectorBody.getPlot().getCenterBlock();
-        AtomicReference<CompoundTag> saved = new AtomicReference<>();
+        AtomicReference<CargoDockingPortBlockEntity> restoredReference = new AtomicReference<>();
 
         helper.runAtTickTime(2, () -> {
             CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
@@ -87,42 +91,46 @@ public final class CargoDockingGameTests {
             CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
             connector.handleRedstoneSignal(false);
         });
-        helper.runAtTickTime(28, () -> {
+        helper.startSequence().thenWaitUntil(() -> {
             ServerLevel level = helper.getLevel();
             CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
             helper.assertTrue(connector.hasOtherPort(),
                 "Fixture did not establish a connection before reload simulation");
-
+            CargoDockingPortBlockEntity connectedPassive = connector.getOtherPort();
+            double preBreakDistance = connectedPassive == null ? Double.POSITIVE_INFINITY
+                : CargoDockingGeometry.tipDistance(level, connector, connectedPassive);
+            helper.assertTrue(preBreakDistance <= CargoDockingPairingService.RESTORE_DISTANCE,
+                "Fixture connection was not inside restore tolerance before handle loss; tipDistance="
+                    + preBreakDistance);
+        }).thenExecute(() -> {
+            ServerLevel level = helper.getLevel();
+            CargoDockingPortBlockEntity connector = requireDockingPort(helper, connectorPos, "connector");
             connector.constraintController().breakConstraint();
             helper.assertTrue(!connector.hasOtherPort(),
                 "Runtime handle remained valid after simulated physics shutdown");
             connector.tick();
             helper.assertTrue(connector.pendingRestoreIdentity() != null,
                 "A lost runtime handle did not enter restore before normal search processing");
-            saved.set(connector.saveWithoutMetadata(level.registryAccess()));
-            helper.assertTrue(saved.get().contains("RestoreEndpoint", net.minecraft.nbt.Tag.TAG_COMPOUND),
+            CompoundTag saved = connector.saveWithoutMetadata(level.registryAccess());
+            helper.assertTrue(saved.contains("RestoreEndpoint", net.minecraft.nbt.Tag.TAG_COMPOUND),
                 "Logical endpoint was lost when the runtime handle became invalid");
 
             connector.onChunkUnloaded();
             level.removeBlockEntity(connectorPos);
             CargoDockingPortBlockEntity restored = new CargoDockingPortBlockEntity(
                 connectorPos, level.getBlockState(connectorPos));
-            restored.loadWithComponents(saved.get(), level.registryAccess());
+            restored.loadWithComponents(saved, level.registryAccess());
             level.setBlockEntity(restored);
-            helper.assertTrue(restored.pendingRestoreIdentity() != null,
-                "Serialized logical endpoint was not loaded into the restorer");
-        });
-        helper.runAtTickTime(45, () -> helper.succeedWhen(() -> {
-            CargoDockingPortBlockEntity restored = requireDockingPort(helper, connectorPos,
-                "restored connector");
+            restoredReference.set(restored);
+        }).thenWaitUntil(() -> {
+            CargoDockingPortBlockEntity restored = restoredReference.get();
             helper.assertTrue(restored.hasOtherPort(),
-                "Saved logical endpoint did not rebuild the lost fixed constraint; pending="
-                    + restored.pendingRestoreIdentity()
-                    + ", state=" + restored.connectorState());
+                "Registered connector did not restore its constraint; pending="
+                    + restored.pendingRestoreIdentity() + ", state=" + restored.connectorState());
             helper.assertTrue(restored.connectorState()
                     == CargoDockingConnectorBlock.ConnectorState.CONNECTED,
                 "Restored connector did not return to CONNECTED state");
-        }));
+        }).thenSucceed();
     }
 
     private static ServerSubLevel spawnConnector(GameTestHelper helper, Vector3d position) {

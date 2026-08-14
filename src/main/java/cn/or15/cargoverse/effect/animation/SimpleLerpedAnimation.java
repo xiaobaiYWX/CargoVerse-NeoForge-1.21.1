@@ -23,10 +23,6 @@ public final class SimpleLerpedAnimation {
         return new SimpleLerpedAnimation(initialValue, unitsPerTick, SimpleAnimationMode.LINEAR);
     }
 
-    public static SimpleLerpedAnimation exponential(double initialValue, double smoothing) {
-        return new SimpleLerpedAnimation(initialValue, smoothing, SimpleAnimationMode.EXPONENTIAL);
-    }
-
     public SimpleLerpedAnimation configure(double chaseSpeed, SimpleAnimationMode mode) {
         if (!Double.isFinite(chaseSpeed) || chaseSpeed < 0.0D) {
             throw new IllegalArgumentException("chaseSpeed must be finite and non-negative");

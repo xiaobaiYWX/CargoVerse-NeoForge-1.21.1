@@ -33,20 +33,6 @@ import static cn.or15.cargoverse.blockentity.CargoRailConstants.SLIDING_LOCKS;
 final class CargoRailPhysics {
     private CargoRailPhysics() {}
 
-    static Projection projectionAtSample(ServerLevel level, RailGroup group,
-                                                 CargoRailBlockEntity interfaceEntity,
-                                                 CargoRailPathGeometry.Hit sample, double interfaceAxisSign) {
-        Vector3d interfaceLocal = interfaceAnchorLocal(interfaceEntity);
-        Vector3d closestGlobal = projectGlobal(level, sample.point);
-        Vector3d globalAxis = projectGlobal(level, new Vector3d(sample.point).add(sample.tangent))
-            .sub(closestGlobal).normalize();
-        return new Projection(sample.distanceAlong, 0.0D, projectGlobal(level, group.originLocal),
-            globalAxis, interfaceLocal, new Vector3d(closestGlobal), new Vector3d(closestGlobal),
-            new Vector3d(sample.point), new Vector3d(sample.tangent), new Vector3d(sample.normal),
-            interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING),
-            interfaceAxisSign);
-    }
-
     static GenericConstraintHandle createSlidingConstraint(ServerLevel level,
                                                                    RailGroup group,
                                                                    ServerSubLevel cargo,
@@ -251,14 +237,6 @@ final class CargoRailPhysics {
             : Sable.HELPER.getContaining(blockEntity.getLevel(), blockEntity.getBlockPos());
     }
 
-    static boolean isCompatibleRail(CargoRailBlockEntity blockEntity,
-                                            Direction.Axis axis,
-                                            SubLevel owner) {
-        return isRail(blockEntity)
-            && blockEntity.getBlockState().getValue(CargoRailBlock.AXIS) == axis
-            && sameSubLevel(subLevel(blockEntity), owner);
-    }
-
     static boolean isRail(CargoRailBlockEntity blockEntity) {
         return blockEntity != null
             && !blockEntity.isRemoved()
@@ -275,14 +253,6 @@ final class CargoRailPhysics {
         if (first == second) return true;
         if (first == null || second == null) return false;
         return first.getUniqueId() != null && first.getUniqueId().equals(second.getUniqueId());
-    }
-
-    static Direction[] axisDirections(Direction.Axis axis) {
-        return switch (axis) {
-            case X -> new Direction[]{Direction.WEST, Direction.EAST};
-            case Y -> new Direction[]{Direction.DOWN, Direction.UP};
-            case Z -> new Direction[]{Direction.NORTH, Direction.SOUTH};
-        };
     }
 
     static Vector3d axisVector(Direction.Axis axis) {

@@ -42,10 +42,4 @@ public final class CargoAffixHelper {
         return String.join(",", ordered);
     }
 
-    public static String mergeAffixIds(String presetAffixesRaw, String taskAffixesRaw) {
-        List<String> merged = new ArrayList<>();
-        merged.addAll(parseAffixIds(presetAffixesRaw));
-        merged.addAll(parseAffixIds(taskAffixesRaw));
-        return serializeAffixIds(merged);
-    }
 }

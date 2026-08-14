@@ -3,6 +3,7 @@ package cn.or15.cargoverse.blockentity;
 import net.minecraft.core.BlockPos;
 
 import java.util.Map;
+import java.util.HashSet;
 import java.util.Set;
 
 /** Immutable one-to-one visual support assignment for a connected docking group. */
@@ -27,5 +28,11 @@ record CargoDockingSupportSnapshot(BlockPos mainConnector, BlockPos mainPassive,
 
     Set<BlockPos> secondaryPassivePorts() {
         return Set.copyOf(this.secondaryMatches.values());
+    }
+
+    Set<BlockPos> allPassivePorts() {
+        Set<BlockPos> ports = new HashSet<>(this.secondaryMatches.values());
+        if (this.mainPassive != null) ports.add(this.mainPassive);
+        return Set.copyOf(ports);
     }
 }

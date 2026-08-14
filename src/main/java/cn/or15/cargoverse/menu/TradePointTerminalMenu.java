@@ -15,50 +15,39 @@ import java.util.List;
 
 public class TradePointTerminalMenu extends AbstractContainerMenu {
     private final BlockPos blockPos;
-    private final String instanceId;
     private final String tradePointId;
     private final String tradePointDefinitionId;
     private final int prosperityLevel;
-    private final double activity;
     private final boolean adminMode;
     private final TradePointSnapshot snapshot;
 
     public TradePointTerminalMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
-        this(containerId, inventory, buf.readBlockPos(), buf.readUtf(64), buf.readUtf(64), buf.readUtf(256), readSnapshot(buf), buf.readBoolean());
-    }
-
-    public TradePointTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos, String instanceId, String tradePointId, String tradePointDefinitionId, int prosperityLevel, double activity, boolean adminMode) {
-        this(containerId, inventory, blockPos, instanceId, tradePointId, tradePointDefinitionId, TradePointSnapshot.empty(tradePointDefinitionId, prosperityLevel, activity), adminMode);
+        this(containerId, inventory, buf.readBlockPos(), buf.readUtf(64), buf.readUtf(256), readSnapshot(buf), buf.readBoolean());
     }
 
     public TradePointTerminalMenu(int containerId,
                                   Inventory inventory,
                                   BlockPos blockPos,
-                                  String instanceId,
                                   String tradePointId,
                                   String tradePointDefinitionId,
                                   TradePointSnapshot snapshot,
                                   boolean adminMode) {
         super(ModMenus.TRADE_POINT_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
-        this.instanceId = instanceId == null ? "" : instanceId;
         this.tradePointId = tradePointId == null ? "" : tradePointId;
         this.tradePointDefinitionId = tradePointDefinitionId == null ? "" : tradePointDefinitionId;
         this.snapshot = snapshot == null ? TradePointSnapshot.empty(this.tradePointDefinitionId, 0, 0.0D) : snapshot;
         this.prosperityLevel = Math.max(0, this.snapshot.prosperityLevel());
-        this.activity = Math.max(0.0D, this.snapshot.activity());
         this.adminMode = adminMode;
     }
 
     public static void writeSnapshot(FriendlyByteBuf buf,
                                      BlockPos blockPos,
-                                     String instanceId,
                                      String tradePointId,
                                      String tradePointDefinitionId,
                                      TradePointSnapshot snapshot,
                                      boolean adminMode) {
         buf.writeBlockPos(blockPos);
-        buf.writeUtf(instanceId == null ? "" : instanceId, 64);
         buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
         buf.writeUtf(tradePointDefinitionId == null ? "" : tradePointDefinitionId, 256);
         writeSnapshotData(buf, snapshot == null ? TradePointSnapshot.empty(tradePointDefinitionId, 0, 0.0D) : snapshot);
@@ -153,11 +142,9 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
     }
 
     public BlockPos getBlockPos() { return this.blockPos; }
-    public String getInstanceId() { return this.instanceId; }
     public String getTradePointId() { return this.tradePointId; }
     public String getTradePointDefinitionId() { return this.tradePointDefinitionId; }
     public int getProsperityLevel() { return this.prosperityLevel; }
-    public double getActivity() { return this.activity; }
     public TradePointSnapshot getSnapshot() { return this.snapshot; }
     public boolean isAdminMode() { return this.adminMode; }
 

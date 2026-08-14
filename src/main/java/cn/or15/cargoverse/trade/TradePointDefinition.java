@@ -138,11 +138,6 @@ public record TradePointDefinition(
         return this.upgradeRequirements.length;
     }
 
-    public int prosperityRequirementSumToLevel(int level) {
-        int safeLevel = clampInt(level, 0, this.upgradeRequirements.length);
-        return Arrays.stream(this.upgradeRequirements, 0, safeLevel).sum();
-    }
-
     public int listCountForLevel(int level) {
         int index = clampInt(level, 0, this.upgradeListCounts.length - 1);
         return Math.max(0, this.upgradeListCounts[index]);

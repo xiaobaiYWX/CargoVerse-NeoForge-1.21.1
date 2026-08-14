@@ -51,6 +51,20 @@ public final class CargoVerseClient {
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking_interface_part"));
     public static final ModelResourceLocation HEAVY_CONNECTION_POINT = ModelResourceLocation.standalone(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_connection_point"));
+    public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
+        "cargo_docking_connector/connector_lock");
+    public static final ModelResourceLocation[] CARGO_DOCKING_CONNECTOR_HANDLES = {
+        standaloneBlockModel("cargo_docking_connector/handle_0"),
+        standaloneBlockModel("cargo_docking_connector/handle_1"),
+        standaloneBlockModel("cargo_docking_connector/handle_2"),
+        standaloneBlockModel("cargo_docking_connector/handle_3")
+    };
+    public static final ModelResourceLocation[] CARGO_DOCKING_PORT_GRAPPLES = {
+        standaloneBlockModel("cargo_docking_port/grapple_0"),
+        standaloneBlockModel("cargo_docking_port/grapple_1"),
+        standaloneBlockModel("cargo_docking_port/grapple_2"),
+        standaloneBlockModel("cargo_docking_port/grapple_3")
+    };
 
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
@@ -63,6 +77,13 @@ public final class CargoVerseClient {
         event.register(HEAVY_DOCKING_MAIN);
         event.register(HEAVY_DOCKING_PART);
         event.register(HEAVY_CONNECTION_POINT);
+        event.register(CARGO_DOCKING_CONNECTOR_LOCK);
+        for (ModelResourceLocation handle : CARGO_DOCKING_CONNECTOR_HANDLES) {
+            event.register(handle);
+        }
+        for (ModelResourceLocation grapple : CARGO_DOCKING_PORT_GRAPPLES) {
+            event.register(grapple);
+        }
     }
 
     @SubscribeEvent
@@ -101,6 +122,11 @@ public final class CargoVerseClient {
     }
 
     private CargoVerseClient() {
+    }
+
+    private static ModelResourceLocation standaloneBlockModel(String path) {
+        return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
+            CargoVerseMod.MOD_ID, "block/" + path));
     }
 }
 

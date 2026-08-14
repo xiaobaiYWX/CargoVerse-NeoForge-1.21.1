@@ -84,8 +84,6 @@ public final class CargoInstanceRepository {
     public List<CargoBoxSavedData.PendingRemoval> pollPendingPhysicalRemovals(int budget) {
         return physical == null ? List.of() : physical.pollPendingRemovals(budget);
     }
-    public boolean hasPhysical(long shipId) { return physical != null && physical.get(shipId) != null; }
-    public boolean hasRuntime(long shipId) { return runtime.findByShipId(shipId) != null; }
     public int cleanupRuntimeOrphans(long gameTime, long retentionTicks, int budget) {
         return runtime.cleanupOrphans(id -> physical != null && physical.get(id) != null,
             gameTime, retentionTicks, budget);

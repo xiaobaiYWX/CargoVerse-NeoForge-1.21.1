@@ -1,5 +1,11 @@
-﻿{
-  "parent": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off"
+{
+  "parent": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off",
+  "display": {
+    "thirdperson_righthand": {"scale": [0.3, 0.3, 0.3]},
+    "thirdperson_lefthand": {"scale": [0.3, 0.3, 0.3]},
+    "firstperson_righthand": {"scale": [0.3, 0.3, 0.3]},
+    "firstperson_lefthand": {"scale": [0.3, 0.3, 0.3]},
+    "ground": {"translation": [0, 5, 0], "scale": [0.3, 0.3, 0.3]},
+    "gui": {"rotation": [0, 45, 0], "scale": [0.5, 0.5, 0.5]}
+  }
 }
-
-

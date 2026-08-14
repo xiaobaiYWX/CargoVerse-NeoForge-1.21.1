@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "0": "cargoverse:block/cargo_docking_connector/cargo_docking_connector",
+    "particle": "cargoverse:block/cargo_docking_connector/cargo_docking_connector"
+  },
+  "elements": [
+    {
+      "from": [14, 8, 6],
+      "to": [16, 16, 10],
+      "faces": {
+        "north": {"uv": [10, 9, 11, 13], "texture": "#0"},
+        "east": {"uv": [6, 10.5, 8, 14.5], "texture": "#0"},
+        "south": {"uv": [10, 9, 11, 13], "texture": "#0"},
+        "west": {"uv": [6, 10.5, 8, 14.5], "texture": "#0"},
+        "up": {"uv": [13, 13, 11, 12], "rotation": 90, "texture": "#0"},
+        "down": {"uv": [13, 13, 11, 12], "rotation": 270, "texture": "#0"}
+      }
+    }
+  ]
+}

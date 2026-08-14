@@ -48,18 +48,38 @@ final class CargoDockingGroupInventory {
 
     int slotAt(Vec3 hitLocation) {
         if (hitLocation == null) return -1;
-        double firstDistance = hitLocation.distanceToSqr(this.worldPosition(true));
-        double secondDistance = hitLocation.distanceToSqr(this.worldPosition(false));
+        double firstDistance = this.nearestDistanceSquared(hitLocation, true);
+        double secondDistance = this.nearestDistanceSquared(hitLocation, false);
         if (firstDistance <= HIT_RADIUS_SQUARED && firstDistance <= secondDistance) return 0;
         return secondDistance <= HIT_RADIUS_SQUARED ? 1 : -1;
     }
 
-    Vec3 worldPosition(boolean firstSlot) {
-        return Vec3.atLowerCornerOf(this.port.getBlockPos()).add(this.localPosition(firstSlot));
+    private double nearestDistanceSquared(Vec3 hitLocation, boolean firstSlot) {
+        int side = this.nearestSide(hitLocation, firstSlot);
+        return side < 0 ? Double.POSITIVE_INFINITY
+            : hitLocation.distanceToSqr(this.worldPosition(firstSlot, side));
     }
 
-    Vec3 localPosition(boolean firstSlot) {
+    int nearestSide(Vec3 hitLocation, boolean firstSlot) {
+        if (hitLocation == null) return -1;
+        double nearest = Double.POSITIVE_INFINITY;
+        int nearestSide = -1;
+        for (int side = 0; side < CargoDockingConnectorTransform.SIDE_SLOT_FACE_COUNT; side++) {
+            double distance = hitLocation.distanceToSqr(this.worldPosition(firstSlot, side));
+            if (distance < nearest) {
+                nearest = distance;
+                nearestSide = side;
+            }
+        }
+        return nearestSide;
+    }
+
+    Vec3 worldPosition(boolean firstSlot, int side) {
+        return Vec3.atLowerCornerOf(this.port.getBlockPos()).add(this.localPosition(firstSlot, side));
+    }
+
+    Vec3 localPosition(boolean firstSlot, int side) {
         return CargoDockingConnectorTransform.transformPosition(
-            this.port.getFacing(), CargoDockingConnectorTransform.canonicalSlotPosition(firstSlot));
+            this.port.getFacing(), CargoDockingConnectorTransform.canonicalSlotPosition(firstSlot, side));
     }
 }

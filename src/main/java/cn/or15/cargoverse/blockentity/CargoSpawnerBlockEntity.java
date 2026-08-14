@@ -162,10 +162,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
         return CargoSpawnerSaleRound.definitionIdFromKey(saleSlotKey);
     }
 
-    public static String cargoTypeFromSaleSlot(String saleSlotKey) {
-        return CargoSpawnerSaleRound.cargoTypeFromKey(saleSlotKey);
-    }
-
     public int remainingStock(String saleSlotKey) {
         ensureSaleRound();
         return availableCargoCount(saleSlotKey);
@@ -240,10 +236,6 @@ public class CargoSpawnerBlockEntity extends BlockEntity implements MenuProvider
 
     public long getLastSpawnedShipId() {
         return lastSpawnedShipId;
-    }
-
-    public String getLastResult() {
-        return lastResult;
     }
 
     public void clearLastSpawnedData(String resultMessage) {

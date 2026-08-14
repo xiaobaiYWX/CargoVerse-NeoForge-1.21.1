@@ -51,10 +51,6 @@ public final class TradePointEconomySavedData extends SavedData {
         if (this.dynamicStates.put(state)) setDirty();
     }
 
-    public void invalidateDynamicState(String tradePointId) {
-        if (this.dynamicStates.remove(tradePointId)) setDirty();
-    }
-
     public String definitionIdFor(String tradePointId) {
         TradePointRegistration registration = this.registrations.get(tradePointId);
         return registration == null ? "" : registration.definitionId();

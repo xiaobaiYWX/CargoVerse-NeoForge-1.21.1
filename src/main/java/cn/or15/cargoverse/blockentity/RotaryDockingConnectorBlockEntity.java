@@ -42,7 +42,6 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     public void tick() {
         super.tick();
         if (this.level instanceof ServerLevel serverLevel) {
-            RotaryDockingLegacyOrientation.repair(this, serverLevel);
             if (this.restorer.process(serverLevel)) return;
             this.stateMachine.tick(serverLevel, this.getSignedActuationSpeed());
         } else if (this.level != null && this.level.isClientSide) {

@@ -201,17 +201,6 @@ final class CargoDockingConnectorGroupManager {
         removeIfEmpty(level, oldKey);
     }
 
-    static void physicalDockLost(CargoDockingPortBlockEntity port) {
-        if (!(port.getLevel() instanceof ServerLevel level)) return;
-        CargoDockingGroupKey key = key(port);
-        if (key != null) {
-            disconnect(level, key);
-            return;
-        }
-        CargoDockingGroupKey owner = CargoDockingPortIndex.owningGroup(level, port.getBlockPos());
-        if (owner != null) disconnect(level, owner);
-    }
-
     static CargoDockingGroupKey removed(CargoDockingPortBlockEntity port) {
         if (!(port.getLevel() instanceof ServerLevel level)) return null;
         CargoDockingGroupKey key = CargoDockingPortIndex.previousGroupKey(level, port.getBlockPos());
@@ -312,6 +301,9 @@ final class CargoDockingConnectorGroupManager {
             if (active.isEmpty()) ACTIVE_LOAD_GROUPS.remove(level);
         }
         if (runtime.supportSnapshot != null) {
+            for (BlockPos passive : runtime.supportSnapshot.allPassivePorts()) {
+                setPassiveVisualState(level, passive, CargoDockingPortVisualState.READY);
+            }
             for (BlockPos passive : runtime.supportSnapshot.secondaryPassivePorts()) {
                 CargoDockingPortIndex.clearSupportOwner(level, passive, key);
             }
@@ -328,7 +320,13 @@ final class CargoDockingConnectorGroupManager {
                                              CargoDockingSupportSnapshot next) {
         CargoDockingSupportSnapshot previous = runtime.supportSnapshot;
         Set<BlockPos> nextPassives = next.secondaryPassivePorts();
+        Set<BlockPos> nextAllPassives = next.allPassivePorts();
         if (previous != null) {
+            for (BlockPos passive : previous.allPassivePorts()) {
+                if (!nextAllPassives.contains(passive)) {
+                    setPassiveVisualState(level, passive, CargoDockingPortVisualState.READY);
+                }
+            }
             for (BlockPos passive : previous.secondaryPassivePorts()) {
                 if (!nextPassives.contains(passive)) {
                     CargoDockingPortIndex.clearSupportOwner(level, passive, key);
@@ -337,6 +335,9 @@ final class CargoDockingConnectorGroupManager {
         }
         for (BlockPos passive : nextPassives) {
             CargoDockingPortIndex.recordSupportOwner(level, passive, key);
+        }
+        for (BlockPos passive : nextAllPassives) {
+            setPassiveVisualState(level, passive, CargoDockingPortVisualState.NORMAL);
         }
         runtime.supportSnapshot = next;
         for (CargoDockingPortBlockEntity member : members(level, key)) {
@@ -349,6 +350,12 @@ final class CargoDockingConnectorGroupManager {
     private static GroupRuntime runtime(ServerLevel level, CargoDockingGroupKey key) {
         return LEVELS.computeIfAbsent(level, ignored -> new HashMap<>())
             .computeIfAbsent(key, ignored -> new GroupRuntime());
+    }
+
+    private static void setPassiveVisualState(ServerLevel level, BlockPos pos,
+                                              CargoDockingPortVisualState state) {
+        CargoDockingPortBlockEntity passive = find(level, pos);
+        if (passive != null && passive.isPassivePort()) passive.setPortVisualState(state);
     }
 
     private static GroupRuntime runtimeIfPresent(ServerLevel level, CargoDockingGroupKey key) {

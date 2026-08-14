@@ -5,7 +5,6 @@ import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.trade.TradePointPricingService;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
@@ -58,37 +57,6 @@ public final class CargoDefinitionSelection {
             try {
                 out.put(parts[0].trim(), Math.max(1, Integer.parseInt(parts[1].trim())));
             } catch (NumberFormatException ignored) {
-            }
-        }
-        return out;
-    }
-
-    public static String serializeCargoDefinitionWeights(Map<String, Integer> weights) {
-        if (weights == null || weights.isEmpty()) {
-            return "";
-        }
-        List<String> out = new ArrayList<>();
-        for (Map.Entry<String, Integer> entry : weights.entrySet()) {
-            if (ResourceLocation.tryParse(entry.getKey()) != null) {
-                out.add(entry.getKey() + "=" + Math.max(1, entry.getValue() == null ? 1 : entry.getValue()));
-            }
-        }
-        return String.join(", ", out);
-    }
-
-    public static List<String> findPurchasableCargoDefinitionIds(ServerLevel level, BlockPos pos, CargoSpawnerBlockEntity spawner) {
-        return level == null || pos == null || spawner == null ? List.of() : parseCargoDefinitionIds(spawner.getCargoDefinitionIdsRaw());
-    }
-
-    public static Map<String, CargoPricePreview> buildCargoDefinitionPricePreviews(ServerLevel level, CargoSpawnerBlockEntity spawner, String rawIds) {
-        Map<String, CargoPricePreview> out = new LinkedHashMap<>();
-        if (level == null || spawner == null) {
-            return out;
-        }
-        for (String id : parseCargoDefinitionIds(rawIds)) {
-            CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(id);
-            if (definition != null) {
-                out.put(id, pricePreview(level, spawner, id, definition));
             }
         }
         return out;

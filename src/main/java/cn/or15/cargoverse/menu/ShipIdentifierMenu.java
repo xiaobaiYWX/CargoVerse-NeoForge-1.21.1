@@ -89,10 +89,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.tradePointId;
     }
 
-    public int getRadius() {
-        return Math.max(this.widthX, this.widthY);
-    }
-
     public int getWidthX() {
         return this.widthX;
     }
@@ -115,10 +111,6 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
 
     public int getScanOffsetZ() {
         return this.scanOffsetZ;
-    }
-
-    public int getHeight() {
-        return this.widthZ;
     }
 
     public List<BuybackPreviewEntry> getPreviewEntries() {

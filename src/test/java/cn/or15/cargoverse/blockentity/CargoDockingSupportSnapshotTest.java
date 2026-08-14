@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,6 +26,7 @@ class CargoDockingSupportSnapshotTest {
         assertTrue(snapshot.connectorValid(secondary));
         assertFalse(snapshot.connectorValid(new BlockPos(0, 4, 0)));
         assertEquals(1, snapshot.secondaryPassivePorts().size());
+        assertEquals(Set.of(mainPassive, secondaryPassive), snapshot.allPassivePorts());
     }
 
     @Test

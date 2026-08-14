@@ -1,0 +1,47 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Made with Blockbench",
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "cargoverse:block/cargo_docking_connector/cargo_docking_connector",
+		"particle": "cargoverse:block/cargo_docking_connector/cargo_docking_connector"
+	},
+	"elements": [
+		{
+			"from": [6, 1, 6],
+			"to": [10, 13, 10],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 10, 6]},
+			"faces": {
+				"north": {"uv": [8, 6, 10, 12], "texture": "#0"},
+				"east": {"uv": [8, 6, 10, 12], "texture": "#0"},
+				"south": {"uv": [8, 6, 10, 12], "texture": "#0"},
+				"west": {"uv": [8, 6, 10, 12], "texture": "#0"},
+				"up": {"uv": [2, 16, 0, 14], "texture": "#0"},
+				"down": {"uv": [2, 16, 0, 14], "texture": "#0"}
+			}
+		},
+		{
+			"from": [2, 13, 2],
+			"to": [14, 16, 14],
+			"rotation": {"angle": 0, "axis": "y", "origin": [10, 13, 8]},
+			"faces": {
+				"north": {"uv": [6, 4.5, 12, 6], "texture": "#0"},
+				"east": {"uv": [6, 4.5, 12, 6], "texture": "#0"},
+				"south": {"uv": [6, 4.5, 12, 6], "texture": "#0"},
+				"west": {"uv": [6, 4.5, 12, 6], "texture": "#0"},
+				"up": {"uv": [12, 6, 6, 0], "texture": "#0"},
+				"down": {"uv": [12, 6, 6, 0], "texture": "#0"}
+			}
+		}
+	],
+	"display": {},
+	"groups": [
+		{
+			"name": "connector_lock",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [0, 1]
+		}
+	]
+}

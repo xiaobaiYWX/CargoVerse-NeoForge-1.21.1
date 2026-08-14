@@ -36,7 +36,6 @@ public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
     public void tick() {
         super.tick();
         if (this.level instanceof ServerLevel serverLevel) {
-            RotaryDockingLegacyOrientation.repair(this, serverLevel);
             RotaryDockingPortIndex.register(serverLevel, this);
         }
     }

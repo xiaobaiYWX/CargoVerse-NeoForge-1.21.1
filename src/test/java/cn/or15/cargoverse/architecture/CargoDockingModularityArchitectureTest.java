@@ -49,6 +49,9 @@ class CargoDockingModularityArchitectureTest {
         assertTrue(port.contains("this.stateMachine.tick(serverLevel)"));
         assertTrue(port.contains("this.pairingService.setDock(other)"));
         assertTrue(port.contains("CargoDockingPortPersistence.write("));
+        assertTrue(port.contains("this.restorer.process(level)")
+                && port.contains("this.restorer.scheduleAfterRegistration(server)"),
+            "Persisted constraints must get an eager safe restore attempt before the next physics step");
         assertFalse(port.contains("FixedConstraintHandle") || port.contains("searchTicksRemaining"),
             "Docking port facade owns extracted runtime state");
         for (String module : List.of("CargoDockingGeometry.java", "CargoDockingConstraintFactory.java",
@@ -59,9 +62,16 @@ class CargoDockingModularityArchitectureTest {
             "CargoDockingSupportSnapshot.java", "CargoDockingCapacity.java",
             "CargoDockingLoadMonitor.java", "CargoDockingPhysicsMonitor.java",
             "CargoDockingPhysicsEvents.java", "CargoDockingEndpointIdentity.java",
-            "CargoDockingRestorer.java")) {
+            "CargoDockingRestorer.java", "CargoDockingPortVisualController.java")) {
             assertTrue(Files.isRegularFile(root.resolve(module)), "Missing docking module: " + module);
         }
+        String endpoint = Files.readString(root.resolve("CargoDockingEndpointIdentity.java"));
+        assertTrue(endpoint.contains("getEmbeddedLevelAccessor()"),
+            "Persisted Sable endpoints must resolve through local plot storage, not backing chunk visibility");
+        assertFalse(endpoint.contains("level.getBlockEntity(absolute)"));
+        String restorer = Files.readString(root.resolve("CargoDockingRestorer.java"));
+        assertTrue(restorer.contains("level.getServer().execute("));
+        assertTrue(restorer.contains("level.getBlockEntity(this.connector.getBlockPos()) == this.connector"));
         assertFalse(port.contains("getJointImpulses("),
             "Solver impulse sampling must stay out of the block-entity tick facade");
         String monitor = Files.readString(root.resolve("CargoDockingLoadMonitor.java"));

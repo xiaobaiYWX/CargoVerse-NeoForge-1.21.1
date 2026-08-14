@@ -31,7 +31,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CargoDockingPortBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
-
     private static final VoxelShape SHAPE = Shapes.block();
 
     public CargoDockingPortBlock() {
@@ -39,8 +38,7 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
             .strength(3.0F, 12.0F)
             .noOcclusion()
             .pushReaction(PushReaction.BLOCK));
-        this.registerDefaultState(this.stateDefinition.any()
-            .setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
@@ -93,9 +91,11 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        if (level.isClientSide || blockEntityType != ModBlockEntities.CARGO_DOCKING_PORT.get()) {
-            return null;
-        }
-        return (tickerLevel, pos, tickerState, blockEntity) -> CargoDockingPortBlockEntity.serverTick(tickerLevel, pos, tickerState, (CargoDockingPortBlockEntity) blockEntity);
+        if (blockEntityType != ModBlockEntities.CARGO_DOCKING_PORT.get()) return null;
+        return (tickerLevel, pos, tickerState, blockEntity) -> {
+            CargoDockingPortBlockEntity port = (CargoDockingPortBlockEntity) blockEntity;
+            if (tickerLevel.isClientSide) CargoDockingPortBlockEntity.clientTick(tickerLevel, pos, tickerState, port);
+            else CargoDockingPortBlockEntity.serverTick(tickerLevel, pos, tickerState, port);
+        };
     }
 }

@@ -57,10 +57,10 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
 
             setSubLevelName(subLevel, entry.customName());
             UUID uniqueId = ensureUniqueId(subLevel);
-            writeUserData(subLevel, cargoBoxId, entry);
+            writeUserData(subLevel, cargoBoxId);
             int runtimeId = subLevel.getRuntimeId();
             return AssemblyResult.success(PROVIDER, uniqueId.toString(), runtimeId);
-        } catch (Throwable throwable) {
+        } catch (RuntimeException throwable) {
             CargoVerseMod.LOGGER.warn("Unable to assemble cargo box {} with Sable", cargoBoxId, throwable);
             return AssemblyResult.skipped(throwable.getClass().getSimpleName() + ": " + throwable.getMessage());
         }
@@ -78,7 +78,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
             container.removeSubLevel(subLevel, SubLevelRemovalReason.REMOVED);
             return true;
-        } catch (Throwable throwable) {
+        } catch (RuntimeException throwable) {
             CargoVerseMod.LOGGER.warn("Unable to remove Sable cargo box {}", entry.physicsId(), throwable);
             return false;
         }
@@ -144,7 +144,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
                 angularVelocity.x(), angularVelocity.y(), angularVelocity.z(),
                 orientation.x(), orientation.y(), orientation.z(), orientation.w()
             ));
-        } catch (Throwable throwable) {
+        } catch (RuntimeException throwable) {
             CargoVerseMod.LOGGER.debug("Unable to read Sable cargo box state {}", entry.physicsId(), throwable);
             return Optional.empty();
         }
@@ -171,7 +171,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
                     return true;
                 }
             }
-        } catch (Throwable throwable) {
+        } catch (RuntimeException throwable) {
             CargoVerseMod.LOGGER.warn("Unable to check Sable physics occupancy before cargo spawn at {}", origin, throwable);
         }
         return false;
@@ -210,7 +210,8 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             long cargoBoxId = userData.getLong("VsTradeCargoBoxId");
             CargoBoxSavedData.CargoBoxEntry entry = metadata.get(cargoBoxId);
             return entry == null ? null : Map.entry(cargoBoxId, entry);
-        } catch (Throwable ignored) {
+        } catch (RuntimeException exception) {
+            CargoVerseMod.LOGGER.debug("Unable to resolve Sable plot at {}", pos, exception);
             return null;
         }
     }
@@ -233,7 +234,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         return uniqueId;
     }
 
-    private static void writeUserData(ServerSubLevel subLevel, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+    private static void writeUserData(ServerSubLevel subLevel, long cargoBoxId) {
         CompoundTag tag = subLevel.getUserDataTag();
         if (tag == null) {
             tag = new CompoundTag();
@@ -241,16 +242,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             tag = tag.copy();
         }
         tag.putLong("VsTradeCargoBoxId", cargoBoxId);
-        tag.putString("VsTradeRuntimeId", safe(entry.runtimeId()));
-        tag.putString("VsTradeOwnerId", safe(entry.ownerId()));
-        tag.putString("VsTradeCargoDefinitionId", safe(entry.presetId()));
-        tag.putString("VsTradePresetId", safe(entry.presetId()));
-        tag.putString("VsTradeCargoType", safe(entry.cargoType()));
         subLevel.setUserDataTag(tag);
-    }
-
-    private static String safe(String value) {
-        return value == null ? "" : value;
     }
 
     private record Bounds(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {

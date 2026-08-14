@@ -1,24 +1,10 @@
 {
   "multipart": [
-    { "when": { "facing": "north", "connector_state": "off" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off", "x": 90, "y": 0 } },
-    { "when": { "facing": "east", "connector_state": "off" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off", "x": 90, "y": 90 } },
-    { "when": { "facing": "south", "connector_state": "off" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off", "x": 90, "y": 180 } },
-    { "when": { "facing": "west", "connector_state": "off" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off", "x": 90, "y": 270 } },
-    { "when": { "facing": "up", "connector_state": "off" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off" } },
-    { "when": { "facing": "down", "connector_state": "off" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_off", "x": 180 } },
-
-    { "when": { "facing": "north", "connector_state": "searching" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_searching", "x": 90, "y": 0 } },
-    { "when": { "facing": "east", "connector_state": "searching" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_searching", "x": 90, "y": 90 } },
-    { "when": { "facing": "south", "connector_state": "searching" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_searching", "x": 90, "y": 180 } },
-    { "when": { "facing": "west", "connector_state": "searching" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_searching", "x": 90, "y": 270 } },
-    { "when": { "facing": "up", "connector_state": "searching" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_searching" } },
-    { "when": { "facing": "down", "connector_state": "searching" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_searching", "x": 180 } },
-
-    { "when": { "facing": "north", "connector_state": "connected" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_connected", "x": 90, "y": 0 } },
-    { "when": { "facing": "east", "connector_state": "connected" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_connected", "x": 90, "y": 90 } },
-    { "when": { "facing": "south", "connector_state": "connected" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_connected", "x": 90, "y": 180 } },
-    { "when": { "facing": "west", "connector_state": "connected" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_connected", "x": 90, "y": 270 } },
-    { "when": { "facing": "up", "connector_state": "connected" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_connected" } },
-    { "when": { "facing": "down", "connector_state": "connected" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/cargo_docking_connector_connected", "x": 180 } }
+    { "when": { "facing": "north" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/base", "x": 90, "y": 0 } },
+    { "when": { "facing": "east" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/base", "x": 90, "y": 90 } },
+    { "when": { "facing": "south" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/base", "x": 90, "y": 180 } },
+    { "when": { "facing": "west" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/base", "x": 90, "y": 270 } },
+    { "when": { "facing": "up" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/base" } },
+    { "when": { "facing": "down" }, "apply": { "model": "cargoverse:block/cargo_docking_connector/base", "x": 180 } }
   ]
 }

@@ -48,6 +48,7 @@ final class CargoDockingConstraintController {
         FixedConstraintHandle next = this.smoother.step(level, this.port, other);
         if (next == null) {
             this.smoother = null;
+            other.setPortVisualState(CargoDockingPortVisualState.NORMAL);
             return;
         }
         FixedConstraintHandle previous = this.handle;
@@ -58,8 +59,9 @@ final class CargoDockingConstraintController {
         register(level, next, this.port, other);
         if (this.smoother.isDone()) {
             this.smoother = null;
-            this.port.notifyUpdate();
-            other.notifyUpdate();
+            other.setPortVisualState(CargoDockingPortVisualState.NORMAL);
+            this.port.setChanged();
+            other.setChanged();
         }
     }
 

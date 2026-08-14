@@ -152,10 +152,17 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        if (level.isClientSide || blockEntityType != ModBlockEntities.CARGO_DOCKING_PORT.get()) {
+        if (blockEntityType != ModBlockEntities.CARGO_DOCKING_PORT.get()) {
             return null;
         }
-        return (tickerLevel, pos, tickerState, blockEntity) -> CargoDockingPortBlockEntity.serverTick(tickerLevel, pos, tickerState, (CargoDockingPortBlockEntity) blockEntity);
+        return (tickerLevel, pos, tickerState, blockEntity) -> {
+            CargoDockingPortBlockEntity connector = (CargoDockingPortBlockEntity) blockEntity;
+            if (tickerLevel.isClientSide) {
+                CargoDockingPortBlockEntity.clientTick(tickerLevel, pos, tickerState, connector);
+            } else {
+                CargoDockingPortBlockEntity.serverTick(tickerLevel, pos, tickerState, connector);
+            }
+        };
     }
 
     private void updatePoweredState(Level level, BlockPos pos, BlockState state) {

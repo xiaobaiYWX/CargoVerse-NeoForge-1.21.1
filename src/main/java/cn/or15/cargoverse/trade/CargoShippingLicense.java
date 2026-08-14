@@ -16,18 +16,6 @@ public final class CargoShippingLicense {
     private CargoShippingLicense() {
     }
 
-    public static int scoreForCargoLevel(String cargoLevel) {
-        return switch (CargoLevel.normalize(cargoLevel)) {
-            case "S" -> 10;
-            case "M" -> 25;
-            case "L" -> 50;
-            case "X" -> 100;
-            case "XL" -> 200;
-            case "SP" -> 150;
-            default -> 0;
-        };
-    }
-
     public static boolean canPurchase(String licenseLevel, String cargoLevel) {
         String required = CargoLevel.normalize(cargoLevel);
         if ("SP".equals(required)) {
