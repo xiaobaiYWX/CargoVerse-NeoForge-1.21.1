@@ -20,6 +20,7 @@ import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.registry.ModCreativeTabs;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.registry.ModMenus;
+import cn.or15.cargoverse.registry.ModParticles;
 import cn.or15.cargoverse.shop.ShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.ShippingStatsConfigReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
@@ -47,6 +48,7 @@ public class CargoVerseMod {
         ModCreativeTabs.TABS.register(modBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
         ModMenus.MENUS.register(modBus);
+        ModParticles.PARTICLE_TYPES.register(modBus);
         modBus.addListener(CargoVerseNetwork::register);
         modBus.addListener(this::commonSetup);
         NeoForge.EVENT_BUS.addListener(CargoValueConstantsReloadListener::onAddReloadListeners);

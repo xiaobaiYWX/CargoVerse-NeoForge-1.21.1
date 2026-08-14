@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
+import cn.or15.cargoverse.block.HeavyDockingOrientation;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -35,6 +36,7 @@ public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
     public void tick() {
         super.tick();
         if (this.level instanceof ServerLevel serverLevel) {
+            RotaryDockingLegacyOrientation.repair(this, serverLevel);
             RotaryDockingPortIndex.register(serverLevel, this);
         }
     }
@@ -62,14 +64,20 @@ public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
         return this.dockingFacing();
     }
 
+    Direction dockingUp() {
+        return HeavyDockingOrientation.resolvedUp(this.dockingFacing(),
+            this.getBlockState().getValue(HeavyConnectionPointBlock.MOUNT_FACE));
+    }
+
     @Override
     public Vec3 dockingSurfacePosition() {
         return RotaryDockingGeometry.connectionPointBearingPosition(
-            this.worldPosition, this.dockingFacing());
+            this.worldPosition, this.dockingFacing(), this.dockingUp());
     }
 
     @Override
     public SubLevel dockingSubLevel() {
         return this.level == null ? null : Sable.HELPER.getContaining(this.level, this.worldPosition);
     }
+
 }

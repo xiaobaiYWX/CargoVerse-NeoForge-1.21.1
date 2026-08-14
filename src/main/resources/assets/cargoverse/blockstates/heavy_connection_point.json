@@ -1,8 +1,5 @@
 {
-  "multipart": [
-    { "when": { "facing": "east" }, "apply": { "model": "cargoverse:block/heavy_connection_point" } },
-    { "when": { "facing": "south" }, "apply": { "model": "cargoverse:block/heavy_connection_point", "y": 90 } },
-    { "when": { "facing": "west" }, "apply": { "model": "cargoverse:block/heavy_connection_point", "y": 180 } },
-    { "when": { "facing": "north" }, "apply": { "model": "cargoverse:block/heavy_connection_point", "y": 270 } }
-  ]
+  "variants": {
+    "": { "model": "cargoverse:block/heavy_connection_point" }
+  }
 }

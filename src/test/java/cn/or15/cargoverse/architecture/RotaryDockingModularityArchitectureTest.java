@@ -178,8 +178,14 @@ class RotaryDockingModularityArchitectureTest {
         assertTrue(controller.contains("public InteractionResult onWrenched("));
         assertTrue(controller.contains("connector.hasPhysicalConnection()"),
             "Wrench rotation must be rejected while a physical connection exists");
-        assertTrue(controller.contains("oldFacing.getClockWise(Direction.Axis.Y)"),
-            "Wrench rotation must stay in the horizontal placement plane");
+        assertTrue(controller.contains("context.getClickedFace()"),
+            "The clicked placement cell must remain the controller origin for all six faces");
+        assertTrue(controller.contains("HeavyDockingOrientation.placementForward(context, mountFace)")
+                && controller.contains("HeavyDockingOrientation.rotateClockwise(oldFacing, mountFace)"),
+            "Placement and wrench rotation must use the same mounting-plane frame");
+        assertTrue(controller.contains("pos.relative(state.getValue(FACING))")
+                && controller.contains("setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE"),
+            "The second half must be placed from the controller's forward axis and copy its frame");
         assertTrue(controller.contains("KineticBlockEntity.switchToBlockState("),
             "Rotating the controller must rebuild its Create kinetic state safely");
         assertTrue(controller.contains("return dockingFacing.getAxis();"),
@@ -204,7 +210,11 @@ class RotaryDockingModularityArchitectureTest {
             "Block.box(1.0D, 0.0D, 0.0D, 9.0D, 16.0D, 16.0D)"));
         assertTrue(connectionPointBlock.contains("getCollisionShape("));
         assertTrue(connectionPointBlock.contains("shapeFor(state.getValue(FACING))"),
-            "Heavy connection-point collision must follow its horizontal model rotation");
+            "Heavy connection-point collision must follow its six-way model rotation");
+        assertTrue(connectionPointBlock.contains("context.getClickedFace()")
+                && connectionPointBlock.contains("case UP -> UP_SHAPE")
+                && connectionPointBlock.contains("case DOWN -> DOWN_SHAPE"),
+            "Heavy connection points must place and collide on all six faces");
         assertTrue(Files.isRegularFile(root.resolve("HeavyConnectionPointBlockEntity.java")));
 
         String legacyPort = Files.readString(root.resolve("CargoDockingPortBlockEntity.java"));

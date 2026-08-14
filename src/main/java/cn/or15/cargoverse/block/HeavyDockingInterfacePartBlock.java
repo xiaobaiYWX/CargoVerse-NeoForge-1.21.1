@@ -22,12 +22,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class HeavyDockingInterfacePartBlock extends Block
     implements com.simibubi.create.content.equipment.wrench.IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final DirectionProperty MOUNT_FACE = DirectionProperty.create("mount_face");
     private static final ThreadLocal<Boolean> CONTROLLER_CLEANUP = ThreadLocal.withInitial(() -> false);
     private static final VoxelShape SHAPE = Shapes.block();
 
     public HeavyDockingInterfacePartBlock() {
         super(Properties.of().strength(3.0F, 12.0F).noOcclusion().pushReaction(PushReaction.BLOCK));
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any()
+            .setValue(FACING, Direction.NORTH).setValue(MOUNT_FACE, Direction.UP));
     }
 
     @Override
@@ -37,7 +39,7 @@ public final class HeavyDockingInterfacePartBlock extends Block
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -68,7 +70,9 @@ public final class HeavyDockingInterfacePartBlock extends Block
             BlockPos controllerPos = pos.relative(state.getValue(FACING).getOpposite());
             BlockState controller = level.getBlockState(controllerPos);
             if (controller.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE.get())
-                && controller.getValue(RotaryDockingConnectorBlock.FACING) == state.getValue(FACING)) {
+                && controller.getValue(RotaryDockingConnectorBlock.FACING) == state.getValue(FACING)
+                && controller.getValue(RotaryDockingConnectorBlock.MOUNT_FACE)
+                    == state.getValue(MOUNT_FACE)) {
                 level.destroyBlock(controllerPos, true);
             }
         }
@@ -82,7 +86,9 @@ public final class HeavyDockingInterfacePartBlock extends Block
             state.getValue(FACING).getOpposite());
         BlockState controllerState = context.getLevel().getBlockState(controllerPos);
         if (!(controllerState.getBlock() instanceof RotaryDockingConnectorBlock controller)
-            || controllerState.getValue(RotaryDockingConnectorBlock.FACING) != state.getValue(FACING)) {
+            || controllerState.getValue(RotaryDockingConnectorBlock.FACING) != state.getValue(FACING)
+            || controllerState.getValue(RotaryDockingConnectorBlock.MOUNT_FACE)
+                != state.getValue(MOUNT_FACE)) {
             return net.minecraft.world.InteractionResult.PASS;
         }
         return controller.rotateAssembly(context.getLevel(), controllerPos, controllerState);
@@ -90,7 +96,8 @@ public final class HeavyDockingInterfacePartBlock extends Block
 
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)))
+            .setValue(MOUNT_FACE, rotation.rotate(state.getValue(MOUNT_FACE)));
     }
 
     @Override
@@ -100,6 +107,6 @@ public final class HeavyDockingInterfacePartBlock extends Block
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, MOUNT_FACE);
     }
 }

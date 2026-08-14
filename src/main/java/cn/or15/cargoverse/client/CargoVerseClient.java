@@ -10,6 +10,8 @@ import cn.or15.cargoverse.client.screen.TradePointTerminalScreen;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
+import cn.or15.cargoverse.client.renderer.HeavyDockingInterfaceRenderer;
+import cn.or15.cargoverse.client.renderer.HeavyConnectionPointRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,11 +20,18 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import cn.or15.cargoverse.registry.ModParticles;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoVerseClient {
+    @SubscribeEvent
+    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+        ModParticles.registerProviders(event);
+    }
+
     public static final ModelResourceLocation CARGO_RAIL_TRACK_LEFT = ModelResourceLocation.standalone(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_track/cargo_rail_track_left"));
     public static final ModelResourceLocation CARGO_RAIL_TRACK_RIGHT = ModelResourceLocation.standalone(
@@ -33,6 +42,15 @@ public final class CargoVerseClient {
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_node/cargo_rail_off"));
     public static final ModelResourceLocation CARGO_RAIL_NODE_ON = ModelResourceLocation.standalone(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_node/cargo_rail_on"));
+    public static final ModelResourceLocation HEAVY_DOCKING_CONNECTOR_ROD =
+        ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
+            CargoVerseMod.MOD_ID, "block/heavy_docking/connector_rod"));
+    public static final ModelResourceLocation HEAVY_DOCKING_MAIN = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking"));
+    public static final ModelResourceLocation HEAVY_DOCKING_PART = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking_interface_part"));
+    public static final ModelResourceLocation HEAVY_CONNECTION_POINT = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_connection_point"));
 
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
@@ -41,6 +59,10 @@ public final class CargoVerseClient {
         event.register(CARGO_RAIL_TRACK_SUBSTRUCTURE);
         event.register(CARGO_RAIL_NODE_OFF);
         event.register(CARGO_RAIL_NODE_ON);
+        event.register(HEAVY_DOCKING_CONNECTOR_ROD);
+        event.register(HEAVY_DOCKING_MAIN);
+        event.register(HEAVY_DOCKING_PART);
+        event.register(HEAVY_CONNECTION_POINT);
     }
 
     @SubscribeEvent
@@ -74,6 +96,8 @@ public final class CargoVerseClient {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_RAIL.get(), CargoRailRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), HeavyConnectionPointRenderer::new);
     }
 
     private CargoVerseClient() {

@@ -22,14 +22,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Independently placed passive endpoint used only by the heavy docking system. */
 public final class HeavyConnectionPointBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final DirectionProperty MOUNT_FACE = DirectionProperty.create("mount_face");
     private static final VoxelShape EAST_SHAPE = Block.box(1.0D, 0.0D, 0.0D, 9.0D, 16.0D, 16.0D);
     private static final VoxelShape SOUTH_SHAPE = Block.box(0.0D, 0.0D, 1.0D, 16.0D, 16.0D, 9.0D);
     private static final VoxelShape WEST_SHAPE = Block.box(7.0D, 0.0D, 0.0D, 15.0D, 16.0D, 16.0D);
     private static final VoxelShape NORTH_SHAPE = Block.box(0.0D, 0.0D, 7.0D, 16.0D, 16.0D, 15.0D);
+    private static final VoxelShape UP_SHAPE = Block.box(0.0D, 1.0D, 0.0D, 16.0D, 9.0D, 16.0D);
+    private static final VoxelShape DOWN_SHAPE = Block.box(0.0D, 7.0D, 0.0D, 16.0D, 15.0D, 16.0D);
 
     public HeavyConnectionPointBlock() {
         super(Properties.of().strength(3.0F, 12.0F).noOcclusion().pushReaction(PushReaction.BLOCK));
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any()
+            .setValue(FACING, Direction.NORTH).setValue(MOUNT_FACE, Direction.UP));
     }
 
     @Override
@@ -39,7 +43,7 @@ public final class HeavyConnectionPointBlock extends BaseEntityBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -56,8 +60,10 @@ public final class HeavyConnectionPointBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING,
-            context.getHorizontalDirection().getOpposite());
+        Direction mountFace = context.getClickedFace();
+        return this.defaultBlockState()
+            .setValue(FACING, HeavyDockingOrientation.placementForward(context, mountFace))
+            .setValue(MOUNT_FACE, mountFace);
     }
 
     @Override
@@ -78,7 +84,8 @@ public final class HeavyConnectionPointBlock extends BaseEntityBlock {
 
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)))
+            .setValue(MOUNT_FACE, rotation.rotate(state.getValue(MOUNT_FACE)));
     }
 
     @Override
@@ -88,7 +95,7 @@ public final class HeavyConnectionPointBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, MOUNT_FACE);
     }
 
     private static VoxelShape shapeFor(Direction facing) {
@@ -97,7 +104,8 @@ public final class HeavyConnectionPointBlock extends BaseEntityBlock {
             case SOUTH -> SOUTH_SHAPE;
             case WEST -> WEST_SHAPE;
             case NORTH -> NORTH_SHAPE;
-            default -> EAST_SHAPE;
+            case UP -> UP_SHAPE;
+            case DOWN -> DOWN_SHAPE;
         };
     }
 }

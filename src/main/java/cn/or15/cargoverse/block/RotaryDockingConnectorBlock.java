@@ -21,10 +21,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -34,11 +37,13 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
     implements IBE<RotaryDockingConnectorBlockEntity>, ICogWheel {
     public static final EnumProperty<VisualState> DOCKING_STATE =
         EnumProperty.create("docking_state", VisualState.class);
+    public static final DirectionProperty MOUNT_FACE = DirectionProperty.create("mount_face");
     private static final VoxelShape SHAPE = Shapes.block();
 
     public RotaryDockingConnectorBlock() {
         super(Properties.of().strength(3.0F, 12.0F).noOcclusion().pushReaction(PushReaction.BLOCK));
-        this.registerDefaultState(this.defaultBlockState().setValue(DOCKING_STATE, VisualState.OFF));
+        this.registerDefaultState(this.defaultBlockState()
+            .setValue(DOCKING_STATE, VisualState.OFF).setValue(MOUNT_FACE, Direction.UP));
     }
 
     @Override
@@ -69,8 +74,10 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction mountFace = context.getClickedFace();
         BlockState state = this.defaultBlockState()
-            .setValue(FACING, context.getHorizontalDirection().getOpposite())
+            .setValue(FACING, HeavyDockingOrientation.placementForward(context, mountFace))
+            .setValue(MOUNT_FACE, mountFace)
             .setValue(DOCKING_STATE, VisualState.OFF);
         BlockPos partPos = context.getClickedPos().relative(state.getValue(FACING));
         return context.getLevel().getBlockState(partPos).canBeReplaced(context) ? state : null;
@@ -83,7 +90,8 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
         level.setBlock(pos.relative(state.getValue(FACING)),
             cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get()
                 .defaultBlockState().setValue(HeavyDockingInterfacePartBlock.FACING,
-                    state.getValue(FACING)),
+                    state.getValue(FACING)).setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE,
+                    state.getValue(MOUNT_FACE)),
             Block.UPDATE_ALL);
     }
 
@@ -94,7 +102,9 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
             BlockPos partPos = pos.relative(state.getValue(FACING));
             BlockState part = level.getBlockState(partPos);
             if (part.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get())
-                && part.getValue(HeavyDockingInterfacePartBlock.FACING) == state.getValue(FACING)) {
+                && part.getValue(HeavyDockingInterfacePartBlock.FACING) == state.getValue(FACING)
+                && part.getValue(HeavyDockingInterfacePartBlock.MOUNT_FACE)
+                    == state.getValue(MOUNT_FACE)) {
                 HeavyDockingInterfacePartBlock.removeFromController(level, partPos);
             }
         }
@@ -112,12 +122,14 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
             return InteractionResult.PASS;
         }
         Direction oldFacing = controllerState.getValue(FACING);
-        Direction newFacing = oldFacing.getClockWise(Direction.Axis.Y);
+        Direction mountFace = controllerState.getValue(MOUNT_FACE);
+        Direction newFacing = HeavyDockingOrientation.rotateClockwise(oldFacing, mountFace);
         BlockPos oldPartPos = controllerPos.relative(oldFacing);
         BlockPos newPartPos = controllerPos.relative(newFacing);
         BlockState oldPart = level.getBlockState(oldPartPos);
         if (!oldPart.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get())
             || oldPart.getValue(HeavyDockingInterfacePartBlock.FACING) != oldFacing
+            || oldPart.getValue(HeavyDockingInterfacePartBlock.MOUNT_FACE) != mountFace
             || !level.getBlockState(newPartPos).canBeReplaced()) return InteractionResult.PASS;
 
         if (level.getBlockEntity(controllerPos) instanceof RotaryDockingConnectorBlockEntity connector
@@ -132,7 +144,8 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
         KineticBlockEntity.switchToBlockState(level, controllerPos, rotated);
         level.setBlock(newPartPos,
             cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get()
-                .defaultBlockState().setValue(HeavyDockingInterfacePartBlock.FACING, newFacing),
+                .defaultBlockState().setValue(HeavyDockingInterfacePartBlock.FACING, newFacing)
+                .setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE, mountFace),
             Block.UPDATE_ALL);
         com.simibubi.create.content.equipment.wrench.IWrenchable.playRotateSound(level, controllerPos);
         return InteractionResult.SUCCESS;
@@ -140,7 +153,7 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -152,7 +165,18 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(DOCKING_STATE);
+        builder.add(DOCKING_STATE, MOUNT_FACE);
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)))
+            .setValue(MOUNT_FACE, rotation.rotate(state.getValue(MOUNT_FACE)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return this.rotate(state, mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override

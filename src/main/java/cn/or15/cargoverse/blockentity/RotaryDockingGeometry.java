@@ -43,16 +43,26 @@ final class RotaryDockingGeometry {
     }
 
     static Vec3 bearingPosition(BlockPos pos, Direction facing) {
-        return bearingPosition(pos, facing, BEARING_UP_OFFSET);
+        return bearingPosition(pos, facing, Direction.UP, BEARING_UP_OFFSET);
     }
 
     static Vec3 connectionPointBearingPosition(BlockPos pos, Direction facing) {
-        return bearingPosition(pos, facing, CONNECTION_POINT_UP_OFFSET);
+        return bearingPosition(pos, facing, Direction.UP, CONNECTION_POINT_UP_OFFSET);
     }
 
-    private static Vec3 bearingPosition(BlockPos pos, Direction facing, double upOffset) {
+    static Vec3 bearingPosition(BlockPos pos, Direction facing, Direction up) {
+        return bearingPosition(pos, facing, up, BEARING_UP_OFFSET);
+    }
+
+    static Vec3 connectionPointBearingPosition(BlockPos pos, Direction facing, Direction up) {
+        return bearingPosition(pos, facing, up, CONNECTION_POINT_UP_OFFSET);
+    }
+
+    private static Vec3 bearingPosition(BlockPos pos, Direction facing, Direction up,
+                                        double upOffset) {
         Vec3 rear = Vec3.atLowerCornerOf(facing.getNormal()).scale(-BEARING_REAR_OFFSET);
-        return Vec3.atCenterOf(pos).add(rear).add(0.0D, upOffset, 0.0D);
+        Vec3 modelUp = Vec3.atLowerCornerOf(up.getNormal()).scale(upOffset);
+        return Vec3.atCenterOf(pos).add(rear).add(modelUp);
     }
 
     static boolean differentBodies(DockingEndpoint first, DockingEndpoint second) {

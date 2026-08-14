@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.RotaryDockingConnectorBlock;
+import cn.or15.cargoverse.block.HeavyDockingOrientation;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -12,12 +13,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
-
 /** Create kinetic facade for the finite-stroke rotary docking subsystem. */
 public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     implements DockingEndpoint {
@@ -27,6 +26,7 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     private final RotaryDockingPairingService pairing;
     private final RotaryDockingStateMachine stateMachine;
     private final RotaryDockingRestorer restorer;
+    private final RotaryDockingClientAnimation clientAnimation = new RotaryDockingClientAnimation();
 
     public RotaryDockingConnectorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), pos, state);
@@ -35,20 +35,20 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
         this.stateMachine = new RotaryDockingStateMachine(this, this.pairing);
         this.restorer = new RotaryDockingRestorer(this, this.pairing, this.stateMachine);
     }
-
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
-
     @Override
     public void tick() {
         super.tick();
         if (this.level instanceof ServerLevel serverLevel) {
+            RotaryDockingLegacyOrientation.repair(this, serverLevel);
             if (this.restorer.process(serverLevel)) return;
             this.stateMachine.tick(serverLevel, this.getSignedActuationSpeed());
+        } else if (this.level != null && this.level.isClientSide) {
+            this.clientAnimation.tick(this.getSignedActuationSpeed());
         }
     }
-
     @Override
     public void remove() {
         if (this.level instanceof ServerLevel serverLevel) this.stateMachine.forceDisconnect(serverLevel);
@@ -62,16 +62,18 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     public double engagementProgress() {
         return this.stateMachine.progress();
     }
-
+    public float renderedEngagementProgress(float partialTick) {
+        return this.level != null && this.level.isClientSide
+            ? this.clientAnimation.value(partialTick)
+            : (float) this.stateMachine.progress();
+    }
     public boolean hasPhysicalConnection() {
         return this.pairing.isConnected();
     }
-
     boolean hasTemporaryAlignment() {
         return this.level instanceof ServerLevel serverLevel
             && this.constraints.hasTemporary(serverLevel);
     }
-
     boolean alignmentComplete() {
         return this.level instanceof ServerLevel serverLevel
             && this.constraints.alignmentComplete(serverLevel);
@@ -89,7 +91,7 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
             if (blockState.getValue(RotaryDockingConnectorBlock.DOCKING_STATE) != visual) {
                 this.level.setBlock(this.worldPosition,
                     blockState.setValue(RotaryDockingConnectorBlock.DOCKING_STATE, visual),
-                    Block.UPDATE_CLIENTS);
+                    net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
             }
         }
         this.setChanged();
@@ -133,6 +135,9 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
         this.restorer.load(record);
         this.stateMachine.load(tag.getDouble(ENGAGEMENT_PROGRESS),
             record == null ? null : record.phase());
+        if (clientPacket || this.level != null && this.level.isClientSide) {
+            this.clientAnimation.snapTo(this.stateMachine.progress());
+        }
     }
 
     @Override
@@ -152,7 +157,10 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
 
     @Override
     public Vec3 dockingSurfacePosition() {
-        return RotaryDockingGeometry.bearingPosition(this.interfacePartPos(), this.dockingFacing());
+        Direction facing = this.dockingFacing();
+        return RotaryDockingGeometry.bearingPosition(
+            this.interfacePartPos(), facing, HeavyDockingOrientation.resolvedUp(facing,
+                this.getBlockState().getValue(RotaryDockingConnectorBlock.MOUNT_FACE)));
     }
 
     @Override
