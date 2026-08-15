@@ -46,7 +46,8 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
                 return cached;
             }
         }
-        CargoStructurePreviewSnapshot loaded = load(level, definition.template(), cargoType, definition.variant(cargoType).affixes(), definition.variant(cargoType).mass());
+        CargoDefinition.CargoTypeVariant variant = definition.variant(cargoType);
+        CargoStructurePreviewSnapshot loaded = load(level, variant.template(), cargoType, variant.affixes(), variant.mass());
         synchronized (CACHE) {
             CACHE.put(key, loaded);
         }

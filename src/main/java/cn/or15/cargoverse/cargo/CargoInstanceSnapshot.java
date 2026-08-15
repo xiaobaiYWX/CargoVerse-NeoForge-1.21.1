@@ -77,7 +77,7 @@ public record CargoInstanceSnapshot(
             CURRENT_VERSION,
             definition.displayName(),
             definition.cargoDescription(),
-            definition.template() == null ? "" : definition.template().toString(),
+            variant.template() == null ? "" : variant.template().toString(),
             cargoType,
             definition.cargoLevel(),
             variant.cargoUnits(),

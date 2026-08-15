@@ -1,22 +1,34 @@
 package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.trade.CargoType;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.resources.ResourceLocation;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public record CargoValueConstants(
     Map<String, CargoTypeConstant> cargoTypes,
-    Map<String, CargoLevelConstant> cargoLevels
+    Map<String, CargoLevelConstant> cargoLevels,
+    Map<String, List<CargoAffixDefinition>> cargoTypeAffixes
 ) {
-    public static final CargoValueConstants EMPTY = new CargoValueConstants(Map.of(), Map.of());
+    public static final CargoValueConstants EMPTY = new CargoValueConstants(Map.of(), Map.of(), Map.of());
 
     public CargoValueConstants {
         cargoTypes = cargoTypes == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(cargoTypes));
         cargoLevels = cargoLevels == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(cargoLevels));
+        if (cargoTypeAffixes == null) {
+            cargoTypeAffixes = Map.of();
+        } else {
+            Map<String, List<CargoAffixDefinition>> copied = new LinkedHashMap<>();
+            cargoTypeAffixes.forEach((type, affixes) -> copied.put(type, List.copyOf(affixes)));
+            cargoTypeAffixes = Collections.unmodifiableMap(copied);
+        }
     }
 
     public static CargoValueConstants fromJson(JsonObject json) {
@@ -60,7 +72,8 @@ public record CargoValueConstants(
                 requiredNonNegativeInt(value, "cargo_units", "cargo level " + level)
             ));
         }
-        return new CargoValueConstants(types, levels);
+        Map<String, List<CargoAffixDefinition>> affixes = parseCargoTypeAffixes(json);
+        return new CargoValueConstants(types, levels, affixes);
     }
 
     public CargoTypeConstant cargoType(String cargoType) {
@@ -69,6 +82,56 @@ public record CargoValueConstants(
 
     public CargoLevelConstant cargoLevel(String cargoLevel) {
         return this.cargoLevels.getOrDefault(CargoLevel.normalize(cargoLevel), CargoLevelConstant.IDENTITY);
+    }
+
+    public List<CargoAffixDefinition> cargoTypeAffixes(String cargoType) {
+        return this.cargoTypeAffixes.getOrDefault(CargoType.normalize(cargoType), List.of());
+    }
+
+    private static Map<String, List<CargoAffixDefinition>> parseCargoTypeAffixes(JsonObject json) {
+        if (!json.has("cargo_type_affixes")) return Map.of();
+        if (!json.get("cargo_type_affixes").isJsonObject()) {
+            throw new IllegalArgumentException("cargo_type_affixes must be an object");
+        }
+
+        Map<String, List<CargoAffixDefinition>> out = new LinkedHashMap<>();
+        ResourceLocation owner = ResourceLocation.fromNamespaceAndPath("cargoverse", "cargo_value_constants/default");
+        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject("cargo_type_affixes").entrySet()) {
+            String type = CargoType.normalize(entry.getKey());
+            if (!type.equals(entry.getKey())) {
+                throw new IllegalArgumentException("Unknown or non-canonical cargo type in cargo_type_affixes: " + entry.getKey());
+            }
+            if (out.containsKey(type)) {
+                throw new IllegalArgumentException("Duplicate cargo type affix entry after normalization: " + entry.getKey());
+            }
+            if (!entry.getValue().isJsonArray()) {
+                throw new IllegalArgumentException("cargo_type_affixes." + type + " must be an array");
+            }
+
+            JsonArray array = entry.getValue().getAsJsonArray();
+            if (array.size() > CargoAffixHelper.MAX_AFFIXES) {
+                throw new IllegalArgumentException("cargo_type_affixes." + type + " exceeds the maximum of "
+                    + CargoAffixHelper.MAX_AFFIXES + " affixes");
+            }
+            List<CargoAffixDefinition> definitions = new ArrayList<>();
+            List<String> ids = new ArrayList<>();
+            for (JsonElement element : array) {
+                if (element == null || !element.isJsonObject()) {
+                    throw new IllegalArgumentException("Every entry in cargo_type_affixes." + type + " must be an object");
+                }
+                JsonObject affixJson = element.getAsJsonObject();
+                String rawId = CargoDefinition.requiredString(affixJson, "id");
+                CargoAffixDefinition definition = CargoDefinition.parseInlineAffix(owner, rawId, affixJson);
+                String id = definition.id().getPath();
+                if (ids.contains(id)) {
+                    throw new IllegalArgumentException("Duplicate affix " + id + " in cargo_type_affixes." + type);
+                }
+                ids.add(id);
+                definitions.add(definition);
+            }
+            out.put(type, List.copyOf(definitions));
+        }
+        return Collections.unmodifiableMap(out);
     }
 
     private static int requiredNonNegativeInt(JsonObject json, String field, String owner) {

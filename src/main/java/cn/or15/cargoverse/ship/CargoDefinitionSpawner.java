@@ -62,7 +62,11 @@ public final class CargoDefinitionSpawner {
             return SpawnResult.failure("Cargo definition not found: " + cargoDefinitionId);
         }
 
-        ResourceLocation templateId = definition.template();
+        String resolvedCargoType = normalize(cargoTypeOverride);
+        if (resolvedCargoType.isBlank()) resolvedCargoType = definition.cargoType();
+        resolvedCargoType = CargoType.normalize(resolvedCargoType);
+
+        ResourceLocation templateId = definition.template(resolvedCargoType);
         if (templateId == null) {
             return SpawnResult.failure("Invalid template id: " + cargoDefinitionId);
         }
@@ -86,9 +90,6 @@ public final class CargoDefinitionSpawner {
 
         StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
 
-        String resolvedCargoType = normalize(cargoTypeOverride);
-        if (resolvedCargoType.isBlank()) resolvedCargoType = definition.cargoType();
-        resolvedCargoType = CargoType.normalize(resolvedCargoType);
         List<String> resolvedAffixes = CargoAffixHelper.parseAffixIds(affixIdsRaw);
 
         boolean placed = template.placeInWorld(level, origin, origin, settings, level.random, Block.UPDATE_ALL);

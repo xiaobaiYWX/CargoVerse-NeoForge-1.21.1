@@ -29,5 +29,88 @@
     "X": { "price_multiplier": 8.5, "license_multiplier": 6.0, "prosperity_multiplier": 6.0, "mass_multiplier": 7.0, "cargo_units": 80 },
     "XL": { "price_multiplier": 15.0, "license_multiplier": 10.0, "prosperity_multiplier": 10.0, "mass_multiplier": 10.0, "cargo_units": 160 },
     "SP": { "price_multiplier": 1.0, "license_multiplier": 1.0, "prosperity_multiplier": 1.0, "mass_multiplier": 1.0, "cargo_units": 10 }
+  },
+  "cargo_type_affixes": {
+    "agriculture": [
+      {
+        "id": "time_limit",
+        "time_tick": 48000
+      }
+    ],
+    "fuel_resource": [
+      {
+        "id": "flammable",
+        "ignition_temperature": 100.0,
+        "sunlight_threshold": 12,
+        "sunlight_heat_per_second": 1.0,
+        "hot_biome_temperature_threshold": 1.5,
+        "hot_biome_heat_per_second": 1.0,
+        "cold_biome_temperature_threshold": 0.15,
+        "cold_biome_cooling_per_second": 1.0,
+        "shade_cooling_per_second": 0.5,
+        "burning_damage_per_second": 2.0
+      }
+    ],
+    "component": [
+      {
+        "id": "fragile",
+        "speed_delta_threshold": 10.0,
+        "damage_amount": 5.0
+      }
+    ],
+    "electronics": [
+      {
+        "id": "moisture_proof",
+        "damage_per_second": 2.0
+      },
+      {
+        "id": "fragile",
+        "speed_delta_threshold": 10.0,
+        "damage_amount": 5.0
+      }
+    ],
+    "medical": [
+      {
+        "id": "time_limit",
+        "time_tick": 24000
+      },
+      {
+        "id": "cold_chain",
+        "damage_per_second": 1.0
+      }
+    ],
+    "luxury": [
+      {
+        "id": "keep_upright",
+        "damage_per_second": 2.0,
+        "min_up_dot": 0.7
+      },
+      {
+        "id": "fragile",
+        "speed_delta_threshold": 10.0,
+        "damage_amount": 10.0
+      }
+    ],
+    "research_sample": [
+      {
+        "id": "time_limit",
+        "time_tick": 24000
+      },
+      {
+        "id": "fragile",
+        "speed_delta_threshold": 10.0,
+        "damage_amount": 10.0
+      },
+      {
+        "id": "keep_upright",
+        "damage_per_second": 2.0,
+        "min_up_dot": 0.7
+      },
+      {
+        "id": "light_sensitive",
+        "light_threshold": 7,
+        "damage_per_second": 1.0
+      }
+    ]
   }
 }
