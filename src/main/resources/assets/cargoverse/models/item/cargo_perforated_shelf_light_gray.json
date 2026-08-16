@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "cargoverse:block/cargo_perforated_plate/cargo_perforated_plate"
-  }
+  "parent": "cargoverse:block/cargo_perforated_plate/horizontal_item"
 }
