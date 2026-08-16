@@ -1673,105 +1673,37 @@
   ],
   "display": {
     "thirdperson_righthand": {
-      "translation": [
-        -2.5,
-        2.5,
-        0
-      ],
-      "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
+      "translation": [-2.5, 2.5, 0],
+      "scale": [0.3, 0.3, 0.3]
     },
     "thirdperson_lefthand": {
-      "translation": [
-        2.5,
-        2.5,
-        0
-      ],
-      "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
+      "translation": [2.5, 2.5, 0],
+      "scale": [0.3, 0.3, 0.3]
     },
     "firstperson_righthand": {
-      "translation": [
-        -0.75,
-        0.5,
-        0
-      ],
-      "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
+      "translation": [-0.75, 0.5, 0],
+      "scale": [0.3, 0.3, 0.3]
     },
     "firstperson_lefthand": {
-      "translation": [
-        0.75,
-        0.5,
-        0
-      ],
-      "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
+      "translation": [0.75, 0.5, 0],
+      "scale": [0.3, 0.3, 0.3]
     },
     "ground": {
-      "translation": [
-        -2.5,
-        1.75,
-        0
-      ],
-      "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
+      "translation": [-2.5, 1.75, 0],
+      "scale": [0.3, 0.3, 0.3]
     },
     "gui": {
-      "rotation": [
-        25,
-        -45,
-        0
-      ],
-      "translation": [
-        -2,
-        1.5,
-        0
-      ],
-      "scale": [
-        0.4,
-        0.4,
-        0.4
-      ]
+      "rotation": [25, -45, 0],
+      "translation": [-2, 1.5, 0],
+      "scale": [0.4, 0.4, 0.4]
     },
     "fixed": {
-      "translation": [
-        -3,
-        0,
-        0
-      ],
-      "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
+      "translation": [-3, 0, 0],
+      "scale": [0.3, 0.3, 0.3]
     },
     "on_shelf": {
-      "translation": [
-        0,
-        0,
-        0.75
-      ],
-      "scale": [
-        0.3,
-        0.3,
-        0.3
-      ]
+      "translation": [0, 0, 0.75],
+      "scale": [0.3, 0.3, 0.3]
     }
   },
   "groups": [

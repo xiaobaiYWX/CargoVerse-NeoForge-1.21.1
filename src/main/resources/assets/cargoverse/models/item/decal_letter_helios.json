@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"cargoverse:block/decal/letter_helios"}}
+{"parent":"cargoverse:item/decal_letter_base","textures":{"layer0":"cargoverse:block/decal/letter_helios"}}

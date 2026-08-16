@@ -1,1 +1,3 @@
-{ "parent": "cargoverse:block/cargo_rail_track/cargo_rail_track" }
+{
+  "parent": "cargoverse:block/cargo_rail_track/cargo_rail_track"
+}

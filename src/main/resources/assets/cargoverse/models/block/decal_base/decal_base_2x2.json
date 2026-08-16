@@ -1,1 +1,1 @@
-{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"#decal"},"elements":[{"from":[-8,-8,15.98],"to":[24,24,15.99],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"#decal"},"elements":[{"from":[-8,-8,15],"to":[24,24,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}
