@@ -94,7 +94,7 @@ public final class CargoPerforatedShelfBlock extends Block implements SimpleWate
             return false;
         }
         if (neighbourState.getBlock() instanceof CargoPerforatedShelfBlock) {
-            return neighbourState.getValue(FACING) == state.getValue(FACING);
+            return neighbourState.getValue(FACING).getAxis() == state.getValue(FACING).getAxis();
         }
         return neighbourState.is(BlockTags.WALLS)
             || neighbourState.isFaceSturdy(level, neighbourPos, direction.getOpposite());
@@ -124,7 +124,7 @@ public final class CargoPerforatedShelfBlock extends Block implements SimpleWate
     @Override
     protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
         if (adjacentState.getBlock() instanceof CargoPerforatedShelfBlock
-            && adjacentState.getValue(FACING) == state.getValue(FACING)
+            && adjacentState.getValue(FACING).getAxis() == state.getValue(FACING).getAxis()
             && state.getValue(CONNECTION_BY_DIRECTION.get(direction))
             && adjacentState.getValue(CONNECTION_BY_DIRECTION.get(direction.getOpposite()))) {
             return true;
