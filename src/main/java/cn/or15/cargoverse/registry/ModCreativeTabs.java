@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -52,6 +53,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CARGO_BLOCK_PURPLE.get());
                 output.accept(ModItems.CARGO_BLOCK_BROWN.get());
                 output.accept(ModItems.CARGO_MASS_PLACEHOLDER.get());
+                for (DyeColor color : DyeColor.values()) {
+                    output.accept(ModItems.CARGO_PERFORATED_PLATES.get(color).get());
+                }
+                for (DyeColor color : DyeColor.values()) {
+                    output.accept(ModItems.CARGO_PERFORATED_SHELVES.get(color).get());
+                }
                 ModBlocks.DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 ModBlocks.MANUFACTURER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 ModBlocks.MANUFACTURER_LETTER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));

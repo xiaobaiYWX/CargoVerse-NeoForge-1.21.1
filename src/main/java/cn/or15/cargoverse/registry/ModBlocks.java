@@ -6,6 +6,7 @@ import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoSpawnerBlock;
 import cn.or15.cargoverse.block.CargoTemplateBlock;
 import cn.or15.cargoverse.block.CargoMassPlaceholderBlock;
+import cn.or15.cargoverse.block.CargoPerforatedShelfBlock;
 import cn.or15.cargoverse.block.ShipIdentifierBlock;
 import cn.or15.cargoverse.block.ShipVelocityBlock;
 import cn.or15.cargoverse.block.ShopTerminalBlock;
@@ -27,8 +28,12 @@ import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
 import cn.or15.cargoverse.block.HeavyDockingInterfacePartBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.LinkedHashMap;
@@ -144,6 +149,12 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> ENDERITE_CORE =
         BLOCKS.register("enderite_core", EnderiteCoreBlock::new);
 
+    public static final Map<DyeColor, DeferredHolder<Block, Block>> CARGO_PERFORATED_PLATES =
+        registerCargoPerforatedPlates(false);
+
+    public static final Map<DyeColor, DeferredHolder<Block, Block>> CARGO_PERFORATED_SHELVES =
+        registerCargoPerforatedPlates(true);
+
     public static final List<String> DECAL_TYPES = List.of(
         "none", "agriculture", "livestock", "ore", "wood", "stone", "fuel_resource", "textile",
         "security", "component", "machinery", "electronics", "chemical", "construction",
@@ -168,6 +179,27 @@ public final class ModBlocks {
 
     private static DeferredHolder<Block, Block> registerCargoBlock(String id, MapColor mapColor) {
         return BLOCKS.register(id, () -> new CargoTemplateBlock(mapColor, SoundType.COPPER));
+    }
+
+    private static Map<DyeColor, DeferredHolder<Block, Block>> registerCargoPerforatedPlates(boolean horizontal) {
+        Map<DyeColor, DeferredHolder<Block, Block>> blocks = new LinkedHashMap<>();
+        for (DyeColor color : DyeColor.values()) {
+            String id = (horizontal ? "cargo_perforated_shelf_" : "cargo_perforated_plate_") + color.getName();
+            blocks.put(color, BLOCKS.register(id, () -> horizontal
+                ? new CargoPerforatedShelfBlock(cargoPerforatedPlateProperties(color))
+                : new IronBarsBlock(cargoPerforatedPlateProperties(color))));
+        }
+        return Map.copyOf(blocks);
+    }
+
+    private static BlockBehaviour.Properties cargoPerforatedPlateProperties(DyeColor color) {
+        return BlockBehaviour.Properties.of()
+            .mapColor(color.getMapColor())
+            .strength(-1.0F, 3600000.0F)
+            .sound(SoundType.COPPER_GRATE)
+            .noOcclusion()
+            .noLootTable()
+            .pushReaction(PushReaction.BLOCK);
     }
 
     private static Map<String, DeferredHolder<Block, Block>> registerDecals() {

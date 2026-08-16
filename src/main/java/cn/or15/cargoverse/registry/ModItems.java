@@ -4,6 +4,7 @@ import cn.or15.cargoverse.CargoVerseMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -119,6 +120,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_MASS_PLACEHOLDER =
         registerBlockItem("cargo_mass_placeholder", ModBlocks.CARGO_MASS_PLACEHOLDER);
 
+    public static final Map<DyeColor, DeferredHolder<Item, Item>> CARGO_PERFORATED_PLATES =
+        registerColoredBlockItems("cargo_perforated_plate_", ModBlocks.CARGO_PERFORATED_PLATES);
+
+    public static final Map<DyeColor, DeferredHolder<Item, Item>> CARGO_PERFORATED_SHELVES =
+        registerColoredBlockItems("cargo_perforated_shelf_", ModBlocks.CARGO_PERFORATED_SHELVES);
+
     public static final Map<String, DeferredHolder<Item, Item>> DECALS = registerDecalItems();
     public static final DeferredHolder<Item, Item> CARGO_TYPE_DECAL_MARKER = registerBlockItem("cargo_type_decal_marker", ModBlocks.CARGO_TYPE_DECAL_MARKER);
     public static final DeferredHolder<Item, Item> AFFIX_DECAL_MARKER = registerBlockItem("affix_decal_marker", ModBlocks.AFFIX_DECAL_MARKER);
@@ -131,6 +138,13 @@ public final class ModItems {
         Map<String, DeferredHolder<Item, Item>> decals = new LinkedHashMap<>();
         ModBlocks.DECALS.forEach((type, block) -> decals.put(type, registerBlockItem("decal_" + type, block)));
         return Map.copyOf(decals);
+    }
+
+    private static Map<DyeColor, DeferredHolder<Item, Item>> registerColoredBlockItems(
+        String prefix, Map<DyeColor, DeferredHolder<Block, Block>> blocks) {
+        Map<DyeColor, DeferredHolder<Item, Item>> items = new LinkedHashMap<>();
+        blocks.forEach((color, block) -> items.put(color, registerBlockItem(prefix + color.getName(), block)));
+        return Map.copyOf(items);
     }
 
     private ModItems() {

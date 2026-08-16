@@ -1,0 +1,19 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "cargoverse:block/cargo_perforated_plate/cargo_perforated_plate",
+    "plate": "cargoverse:block/cargo_perforated_plate/cargo_perforated_plate",
+    "edge": "cargoverse:block/cargo_perforated_plate/cargo_perforated_plate_edge"
+  },
+  "elements": [
+    {"from": [8, 0, 8], "to": [8, 16, 9], "faces": {
+      "west": {"uv": [8, 0, 7, 16], "texture": "#plate", "tintindex": 0},
+      "east": {"uv": [7, 0, 8, 16], "texture": "#plate", "tintindex": 0}
+    }},
+    {"from": [7, 0, 9], "to": [9, 16, 9], "faces": {
+      "north": {"uv": [9, 0, 7, 16], "texture": "#plate", "tintindex": 0},
+      "south": {"uv": [7, 0, 9, 16], "texture": "#plate", "tintindex": 0}
+    }}
+  ]
+}

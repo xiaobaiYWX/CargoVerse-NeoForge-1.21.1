@@ -1,0 +1,160 @@
+{
+    "ambientocclusion":  false,
+    "render_type":  "minecraft:cutout",
+    "textures":  {
+                     "particle":  "cargoverse:block/cargo_perforated_plate/cargo_perforated_plate",
+                     "plate":  "cargoverse:block/cargo_perforated_plate/cargo_perforated_plate",
+                     "edge":  "cargoverse:block/cargo_perforated_plate/cargo_perforated_plate"
+                 },
+    "elements":  [
+                     {
+                         "from":  [
+                                      8,
+                                      8,
+                                      0
+                                  ],
+                         "to":  [
+                                    8,
+                                    16,
+                                    16
+                                ],
+                         "faces":  {
+                                       "west":  {
+                                                    "uv":  [
+                                                               8,
+                                                               0,
+                                                               0,
+                                                               16
+                                                           ],
+                                                    "texture":  "#plate",
+                                                    "rotation":  90,
+                                                    "tintindex":  0
+                                                },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               0,
+                                                               8,
+                                                               16
+                                                           ],
+                                                    "texture":  "#plate",
+                                                    "rotation":  90,
+                                                    "tintindex":  0
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7,
+                                      9,
+                                      0
+                                  ],
+                         "to":  [
+                                    9,
+                                    16,
+                                    16
+                                ],
+                         "faces":  {
+                                       "up":  {
+                                                  "uv":  [
+                                                             7,
+                                                             0,
+                                                             9,
+                                                             16
+                                                         ],
+                                                  "texture":  "#edge",
+                                                  "cullface":  "up",
+                                                  "tintindex":  0
+                                              },
+                                       "south":  {
+                                                     "uv":  [
+                                                                9,
+                                                                9,
+                                                                7,
+                                                                16
+                                                            ],
+                                                     "texture":  "#edge",
+                                                     "tintindex":  0
+                                                 },
+                                       "north":  {
+                                                     "uv":  [
+                                                                7,
+                                                                9,
+                                                                9,
+                                                                16
+                                                            ],
+                                                     "texture":  "#edge",
+                                                     "tintindex":  0
+                                                 }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7,
+                                      9,
+                                      15.999
+                                  ],
+                         "to":  [
+                                    9,
+                                    16,
+                                    15.999
+                                ],
+                         "faces":  {
+                                       "south":  {
+                                                     "uv":  [
+                                                                9,
+                                                                9,
+                                                                7,
+                                                                16
+                                                            ],
+                                                     "texture":  "#edge",
+                                                     "tintindex":  0
+                                                 },
+                                       "north":  {
+                                                     "uv":  [
+                                                                7,
+                                                                9,
+                                                                9,
+                                                                16
+                                                            ],
+                                                     "texture":  "#edge",
+                                                     "tintindex":  0
+                                                 }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7,
+                                      9,
+                                      0.001
+                                  ],
+                         "to":  [
+                                    9,
+                                    16,
+                                    0.001
+                                ],
+                         "faces":  {
+                                       "south":  {
+                                                     "uv":  [
+                                                                9,
+                                                                9,
+                                                                7,
+                                                                16
+                                                            ],
+                                                     "texture":  "#edge",
+                                                     "tintindex":  0
+                                                 },
+                                       "north":  {
+                                                     "uv":  [
+                                                                7,
+                                                                9,
+                                                                9,
+                                                                16
+                                                            ],
+                                                     "texture":  "#edge",
+                                                     "tintindex":  0
+                                                 }
+                                   }
+                     }
+                 ]
+}
