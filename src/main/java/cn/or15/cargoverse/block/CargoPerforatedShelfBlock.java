@@ -67,7 +67,7 @@ public final class CargoPerforatedShelfBlock extends Block implements SimpleWate
         BlockPos pos = context.getClickedPos();
         BlockGetter level = context.getLevel();
         BlockState state = defaultBlockState()
-            .setValue(FACING, context.getHorizontalDirection().getOpposite())
+            .setValue(FACING, context.getHorizontalDirection().getClockWise())
             .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
 
         for (Direction direction : Direction.values()) {
