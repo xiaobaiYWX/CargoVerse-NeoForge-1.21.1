@@ -76,7 +76,15 @@ class CargoDockingModularityArchitectureTest {
             "Solver impulse sampling must stay out of the block-entity tick facade");
         String monitor = Files.readString(root.resolve("CargoDockingLoadMonitor.java"));
         assertTrue(monitor.contains("getJointImpulses("));
-        assertTrue(monitor.contains("CargoDockingCapacity.evaluate("));
+        assertTrue(monitor.contains("CargoDockingCapacity.evaluateInto("));
+        assertTrue(groups.contains("ACTIVE_LOAD_TARGETS"));
+        assertTrue(groups.contains("QUEUED_BREAKS_BY_LEVEL"));
+        assertFalse(groups.contains("Set.copyOf(active)"));
+        assertFalse(groups.contains("List.copyOf(targets)"));
+        assertTrue(monitor.indexOf("new Vector3d()") < monitor.indexOf("for (CargoDockingConnectorGroupManager.LoadTarget"));
+        String supportValidator = Files.readString(root.resolve("CargoDockingSupportValidator.java"));
+        assertTrue(supportValidator.contains("retainedMatches"));
+        assertTrue(supportValidator.contains("unmatchedConnectors"));
         String pairing = Files.readString(root.resolve("CargoDockingPairingService.java"));
         String restore = pairing.substring(pairing.indexOf("boolean restore("),
             pairing.indexOf("CargoDockingEndpointIdentity restoreIdentity("));

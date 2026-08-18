@@ -32,8 +32,9 @@ record RotaryDockingEndpointIdentity(UUID structureId, BlockPos localPos) {
             instanceof ServerSubLevel subLevel)) return new Resolution(Status.WAITING, null);
         BlockPos absolute = subLevel.getPlot().getCenterBlock().offset(this.localPos);
         if (!level.isLoaded(absolute)) return new Resolution(Status.WAITING, null);
-        if (level.getBlockEntity(absolute) instanceof HeavyConnectionPointBlockEntity point
-            && this.equals(from(point))) return new Resolution(Status.FOUND, point);
+        if (level.getBlockEntity(absolute) instanceof HeavyConnectionPointBlockEntity point) {
+            return new Resolution(Status.FOUND, point);
+        }
         if (level.getBlockState(absolute)
             .is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_CONNECTION_POINT.get())) {
             return new Resolution(Status.WAITING, null);

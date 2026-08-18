@@ -31,7 +31,7 @@ record CargoDockingEndpointIdentity(UUID structureId, BlockPos localPos) {
             instanceof ServerSubLevel subLevel)) return new Resolution(Status.WAITING, null);
         var accessor = subLevel.getPlot().getEmbeddedLevelAccessor();
         if (accessor.getBlockEntity(this.localPos) instanceof CargoDockingPortBlockEntity port
-            && port.isPassivePort() && this.equals(from(port))) {
+            && port.isPassivePort()) {
             return new Resolution(Status.FOUND, port);
         }
         if (accessor.getBlockState(this.localPos)

@@ -27,15 +27,15 @@ class CargoDockingAnimationArchitectureTest {
         assertEquals("cargoverse:block/cargo_docking_connector/cargo_docking_connector",
             lock.getAsJsonObject("textures").get("0").getAsString());
         JsonObject display = item.getAsJsonObject("display");
-        assertEquals(0.3D, display.getAsJsonObject("firstperson_righthand")
+        assertEquals(0.4D, display.getAsJsonObject("firstperson_righthand")
             .getAsJsonArray("scale").get(0).getAsDouble());
-        assertEquals(0.3D, display.getAsJsonObject("thirdperson_righthand")
+        assertEquals(0.375D, display.getAsJsonObject("thirdperson_righthand")
             .getAsJsonArray("scale").get(0).getAsDouble());
-        assertEquals(45.0D, display.getAsJsonObject("gui")
+        assertEquals(225.0D, display.getAsJsonObject("gui")
             .getAsJsonArray("rotation").get(1).getAsDouble());
-        assertEquals(0.5D, display.getAsJsonObject("gui")
+        assertEquals(0.625D, display.getAsJsonObject("gui")
             .getAsJsonArray("scale").get(0).getAsDouble());
-        assertEquals(5.0D, display.getAsJsonObject("ground")
+        assertEquals(3.0D, display.getAsJsonObject("ground")
             .getAsJsonArray("translation").get(1).getAsDouble());
         for (int index = 0; index < 4; index++) {
             JsonObject handle = model(models.resolve("handle_" + index + ".json"));

@@ -121,7 +121,7 @@ public record CargoValueConstants(
                 }
                 JsonObject affixJson = element.getAsJsonObject();
                 String rawId = CargoDefinition.requiredString(affixJson, "id");
-                CargoAffixDefinition definition = CargoDefinition.parseInlineAffix(owner, rawId, affixJson);
+                CargoAffixDefinition definition = CargoDefinition.parseAffixDefinition(owner, rawId, affixJson);
                 String id = definition.id().getPath();
                 if (ids.contains(id)) {
                     throw new IllegalArgumentException("Duplicate affix " + id + " in cargo_type_affixes." + type);

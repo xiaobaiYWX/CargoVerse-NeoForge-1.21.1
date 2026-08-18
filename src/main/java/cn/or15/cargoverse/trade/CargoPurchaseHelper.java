@@ -146,7 +146,7 @@ public final class CargoPurchaseHelper {
 
     private static List<String> invalidAffixes(CargoDefinition definition, String cargoType) {
         return CargoAffixHelper.parseAffixIds(mergedAffixes(definition.variant(cargoType))).stream()
-            .filter(affixId -> definition.inlineAffix(cargoType, affixId) == null)
+            .filter(affixId -> definition.affixDefinition(cargoType, affixId) == null)
             .toList();
     }
 

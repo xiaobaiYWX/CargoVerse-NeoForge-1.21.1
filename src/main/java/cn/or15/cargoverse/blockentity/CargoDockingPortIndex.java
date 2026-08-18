@@ -21,19 +21,21 @@ import java.util.WeakHashMap;
 
 /** Incremental spatial, group-membership, and physical-pair index for docking ports. */
 final class CargoDockingPortIndex {
+    private static final int MOVEMENT_REFRESH_BUDGET = 256;
     private static final Map<Level, LevelIndex> LEVELS = new WeakHashMap<>();
 
     private CargoDockingPortIndex() {
     }
 
-    static void register(Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel) || pos == null) return;
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof CargoDockingPortBlockEntity port) update(serverLevel, port);
+    static void register(ServerLevel level, CargoDockingPortBlockEntity port) {
+        if (level == null || port == null) return;
+        LEVELS.computeIfAbsent(level, ignored -> new LevelIndex()).register(level, port);
     }
 
     static void update(ServerLevel level, CargoDockingPortBlockEntity port) {
-        LEVELS.computeIfAbsent(level, ignored -> new LevelIndex()).update(level, port);
+        LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
+        index.registerIfAbsent(level, port);
+        index.updateGroup(port);
     }
 
     static void unregister(Level level, BlockPos pos) {
@@ -56,15 +58,21 @@ final class CargoDockingPortIndex {
                                                      CargoDockingPortBlockEntity source,
                                                      double range) {
         LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
-        index.update(level, source);
-        Vec3 center = globalPosition(level, source);
+        index.registerIfAbsent(level, source);
+        index.spatial.refreshBudget(level.getGameTime(), MOVEMENT_REFRESH_BUDGET,
+            structureId -> DockingEndpointSpatialTracker.sableTransform(level, structureId));
+        BlockPos sourcePos = source.getBlockPos();
+        index.spatial.refreshStructure(sourcePos, level.getGameTime(),
+            structureId -> DockingEndpointSpatialTracker.sableTransform(level, structureId));
+        Vec3 center = index.spatial.globalPosition(sourcePos);
+        if (center == null) center = globalPosition(level, source);
         int radius = Math.max(1, Mth.ceil(range / 16.0D));
         int centerX = Mth.floor(center.x) >> 4;
         int centerZ = Mth.floor(center.z) >> 4;
         Set<BlockPos> candidates = new HashSet<>();
         for (int x = centerX - radius; x <= centerX + radius; x++) {
             for (int z = centerZ - radius; z <= centerZ + radius; z++) {
-                candidates.addAll(index.byGlobalChunk.getOrDefault(ChunkPos.asLong(x, z), Set.of()));
+                candidates.addAll(index.spatial.inChunk(ChunkPos.asLong(x, z)));
             }
         }
         List<CargoDockingPortBlockEntity> result = index.resolve(level, candidates);
@@ -162,8 +170,8 @@ final class CargoDockingPortIndex {
 
     static final class LevelIndex {
         private final Set<BlockPos> positions = new HashSet<>();
-        private final Map<Long, Set<BlockPos>> byGlobalChunk = new HashMap<>();
-        private final Map<BlockPos, Long> globalChunkByPosition = new HashMap<>();
+        private final DockingEndpointSpatialTracker<BlockPos> spatial =
+            new DockingEndpointSpatialTracker<>();
         private final Map<CargoDockingGroupKey, Set<BlockPos>> byGroup = new HashMap<>();
         private final Map<BlockPos, CargoDockingGroupKey> groupByPosition = new HashMap<>();
         private final Map<BlockPos, BlockPos> peerByPort = new HashMap<>();
@@ -173,15 +181,23 @@ final class CargoDockingPortIndex {
         private final Map<BlockPos, CargoDockingGroupKey> owningGroupByPassivePort = new HashMap<>();
         private final Map<BlockPos, CargoDockingGroupKey> supportOwnerByPassivePort = new HashMap<>();
 
-        private void update(ServerLevel level, CargoDockingPortBlockEntity port) {
+        private void register(ServerLevel level, CargoDockingPortBlockEntity port) {
             BlockPos pos = port.getBlockPos().immutable();
             this.positions.add(pos);
-            Vec3 global = globalPosition(level, port);
-            long chunk = ChunkPos.asLong(Mth.floor(global.x) >> 4, Mth.floor(global.z) >> 4);
-            Long oldChunk = this.globalChunkByPosition.put(pos, chunk);
-            if (oldChunk != null && oldChunk != chunk) removeFrom(this.byGlobalChunk, oldChunk, pos);
-            this.byGlobalChunk.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(pos);
+            SubLevel subLevel = port.getLatestSubLevel();
+            UUID structureId = subLevel == null ? null : subLevel.getUniqueId();
+            Vec3 localPosition = port.getDockingSurfacePosition();
+            this.spatial.register(pos, structureId, localPosition,
+                globalPosition(level, port));
+            this.updateGroup(port);
+        }
 
+        private void registerIfAbsent(ServerLevel level, CargoDockingPortBlockEntity port) {
+            if (!this.spatial.contains(port.getBlockPos())) this.register(level, port);
+        }
+
+        private void updateGroup(CargoDockingPortBlockEntity port) {
+            BlockPos pos = port.getBlockPos().immutable();
             CargoDockingGroupKey next = CargoDockingGroupKey.from(port);
             CargoDockingGroupKey previous = next == null
                 ? this.groupByPosition.remove(pos) : this.groupByPosition.put(pos, next);
@@ -251,8 +267,7 @@ final class CargoDockingPortIndex {
 
         void remove(BlockPos pos) {
             this.positions.remove(pos);
-            Long chunk = this.globalChunkByPosition.remove(pos);
-            if (chunk != null) removeFrom(this.byGlobalChunk, chunk, pos);
+            this.spatial.unregister(pos);
             CargoDockingGroupKey group = this.groupByPosition.remove(pos);
             if (group != null) removeFrom(this.byGroup, group, pos);
             clearPeer(pos);

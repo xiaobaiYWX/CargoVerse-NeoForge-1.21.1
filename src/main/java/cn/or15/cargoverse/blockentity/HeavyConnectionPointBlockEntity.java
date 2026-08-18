@@ -19,6 +19,8 @@ import java.util.List;
 /** Passive endpoint used exclusively by the heavy docking system. */
 public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
     implements DockingEndpoint {
+    private RotaryDockingEndpointIdentity indexedIdentity;
+
     public HeavyConnectionPointBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), pos, state);
     }
@@ -33,19 +35,30 @@ public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level instanceof ServerLevel serverLevel) {
-            RotaryDockingPortIndex.register(serverLevel, this);
-        }
+    public void onLoad() {
+        super.onLoad();
+        if (!(this.level instanceof ServerLevel serverLevel)) return;
+        this.registerEndpoint(serverLevel);
+        serverLevel.getServer().execute(() -> {
+            if (this.indexedIdentity == null
+                && serverLevel.getBlockEntity(this.worldPosition) == this) {
+                this.registerEndpoint(serverLevel);
+            }
+        });
     }
 
     @Override
     public void remove() {
         if (this.level instanceof ServerLevel serverLevel) {
-            RotaryDockingPortIndex.pointRemoved(serverLevel, this);
+            RotaryDockingPortIndex.pointRemoved(serverLevel, this, this.indexedIdentity);
         }
         super.remove();
+    }
+
+    private void registerEndpoint(ServerLevel level) {
+        if (this.indexedIdentity == null) {
+            this.indexedIdentity = RotaryDockingPortIndex.register(level, this);
+        }
     }
 
     @Override

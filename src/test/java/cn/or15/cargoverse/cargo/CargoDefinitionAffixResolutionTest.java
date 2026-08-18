@@ -25,6 +25,9 @@ class CargoDefinitionAffixResolutionTest {
 
         CargoDefinition definition = definition(constants, """
             "blocked_affixes": ["cargoverse:moisture_proof"],
+            "base_affixes": [
+              { "id": "moisture_proof", "damage_per_second": 9.0 }
+            ],
             "cargo_type": {
               "electronics": {
                 "template": "cargoverse:test/electronics_template",
@@ -34,14 +37,16 @@ class CargoDefinitionAffixResolutionTest {
             """);
 
         assertEquals(List.of("moisture_proof"), definition.blockedAffixes());
-        assertEquals(List.of("fragile"), definition.variant("electronics").affixes());
+        assertEquals(List.of("moisture_proof"), definition.baseAffixes());
+        assertEquals(List.of("fragile", "moisture_proof"), definition.variant("electronics").affixes());
         assertEquals("cargoverse:test/template", definition.template().toString());
         assertEquals("cargoverse:test/electronics_template", definition.template("electronics").toString());
         assertEquals(
             "cargoverse:test/electronics_template",
             CargoInstanceSnapshot.capture(definition, "electronics", 10.0D, "", 0).templateId()
         );
-        assertEquals(5.0D, definition.inlineAffix("electronics", "fragile").params().get("damage_amount").getAsDouble());
+        assertEquals(5.0D, definition.affixDefinition("electronics", "fragile").params().get("damage_amount").getAsDouble());
+        assertEquals(9.0D, definition.affixDefinition("electronics", "moisture_proof").params().get("damage_per_second").getAsDouble());
     }
 
     @Test
@@ -82,6 +87,31 @@ class CargoDefinitionAffixResolutionTest {
             """);
 
         assertEquals(definition.template(), definition.template("electronics"));
+    }
+
+    @Test
+    void rejectsFinalAffixCountAboveLimit() {
+        CargoValueConstants constants = constants("""
+            "electronics": [
+              { "id": "time_limit" },
+              { "id": "moisture_proof" },
+              { "id": "cold_proof" },
+              { "id": "keep_upright" },
+              { "id": "fragile" }
+            ]
+            """);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
+            definition(constants, """
+              "base_affixes": [
+                { "id": "cold_chain" }
+              ],
+              "cargo_type": {
+                "electronics": { "weight": 1 }
+              }
+              """));
+
+        assertTrue(error.getMessage().contains("Final affix count"));
     }
 
     private static CargoValueConstants constants(String affixes) {

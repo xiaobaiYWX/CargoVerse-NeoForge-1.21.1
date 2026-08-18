@@ -12,22 +12,31 @@ final class CargoDockingLoadMonitor {
 
     static void postPhysics(ServerLevel level, double timeStep) {
         if (level == null || !(timeStep > 0.0D)) return;
+        Vector3d linearImpulse = new Vector3d();
+        Vector3d angularImpulse = new Vector3d();
+        CargoDockingCapacity.Sample load = new CargoDockingCapacity.Sample();
+        double linearCapacity = CargoVerseConfig.dockingLinearCapacityPerConnector();
+        double angularCapacity = CargoVerseConfig.dockingAngularCapacityPerConnector();
         for (CargoDockingConnectorGroupManager.LoadTarget target
             : CargoDockingConnectorGroupManager.loadTargets(level)) {
-            Vector3d linearImpulse = new Vector3d();
-            Vector3d angularImpulse = new Vector3d();
+            if (!target.ready(level.getGameTime())) continue;
+            linearImpulse.zero();
+            angularImpulse.zero();
             try {
-                if (!target.handle().isValid()) continue;
+                if (!target.handle().isValid()) {
+                    target.resetOverloadSamples();
+                    continue;
+                }
                 target.handle().getJointImpulses(linearImpulse, angularImpulse);
             } catch (RuntimeException ignored) {
+                target.resetOverloadSamples();
                 continue;
             }
-            CargoDockingCapacity.Load load = CargoDockingCapacity.evaluate(
+            CargoDockingCapacity.evaluateInto(
                 linearImpulse, angularImpulse, timeStep, target.validConnectorCount(),
-                CargoVerseConfig.dockingLinearCapacityPerConnector(),
-                CargoVerseConfig.dockingAngularCapacityPerConnector());
+                linearCapacity, angularCapacity, load);
             CargoDockingPhysicsMonitor.sample(level, target, load);
-            if (load.overloaded()
+            if (target.recordLoadRatio(load.valid() ? load.ratio() : 0.0D)
                 && CargoDockingConnectorGroupManager.queueOverloadBreak(level, target.group())) {
                 CargoVerseMod.LOGGER.warn(
                     "[CargoDocking] Overload broke group {}: connectors={}, linearLoad={}, angularLoad={}, ratio={}",

@@ -10,6 +10,7 @@ final class RotaryDockingPairingService {
     private final RotaryDockingConstraintController constraints;
     private RotaryDockingEndpointIdentity candidateIdentity;
     private RotaryDockingEndpointIdentity connectedIdentity;
+    private HeavyConnectionPointBlockEntity resolvedPoint;
     private boolean recaptureBlockedUntilReleased;
 
     RotaryDockingPairingService(RotaryDockingConnectorBlockEntity connector,
@@ -41,6 +42,7 @@ final class RotaryDockingPairingService {
             return;
         }
         this.candidateIdentity = identity;
+        this.resolvedPoint = candidate;
         this.connector.onPairingIdentityChanged();
     }
 
@@ -116,7 +118,7 @@ final class RotaryDockingPairingService {
             && !this.constraints.hasFinalization() && !this.constraints.isValid()) {
             return RotaryDockingEndpointStatus.INVALID;
         }
-        RotaryDockingEndpointIdentity.Resolution resolved = identity.resolve(level);
+        RotaryDockingEndpointIdentity.Resolution resolved = this.resolveTracked(level, identity);
         if (resolved.status() == RotaryDockingEndpointIdentity.Status.WAITING) {
             return RotaryDockingEndpointStatus.WAITING;
         }
@@ -146,6 +148,7 @@ final class RotaryDockingPairingService {
         this.constraints.clear(level);
         this.connectedIdentity = null;
         this.candidateIdentity = null;
+        this.resolvedPoint = null;
         this.connector.onPairingIdentityChanged();
     }
 
@@ -160,6 +163,7 @@ final class RotaryDockingPairingService {
             this.constraints.clearFinalization();
         }
         this.candidateIdentity = null;
+        this.resolvedPoint = null;
         this.connector.onPairingIdentityChanged();
     }
 
@@ -202,6 +206,7 @@ final class RotaryDockingPairingService {
         this.constraints.clear(level);
         this.connectedIdentity = null;
         this.candidateIdentity = null;
+        this.resolvedPoint = null;
         return record;
     }
 
@@ -215,6 +220,7 @@ final class RotaryDockingPairingService {
             return false;
         }
         this.candidateIdentity = identity;
+        this.resolvedPoint = passive;
         return true;
     }
 
@@ -228,6 +234,7 @@ final class RotaryDockingPairingService {
             return false;
         }
         this.connectedIdentity = identity;
+        this.resolvedPoint = passive;
         return true;
     }
 
@@ -248,7 +255,8 @@ final class RotaryDockingPairingService {
 
     private HeavyConnectionPointBlockEntity resolveCandidate(ServerLevel level) {
         if (this.candidateIdentity == null) return null;
-        RotaryDockingEndpointIdentity.Resolution resolved = this.candidateIdentity.resolve(level);
+        RotaryDockingEndpointIdentity.Resolution resolved =
+            this.resolveTracked(level, this.candidateIdentity);
         return resolved.status() == RotaryDockingEndpointIdentity.Status.FOUND
             && (this.constraints.isValid()
                 || this.constraints.hasFinalization()
@@ -276,5 +284,18 @@ final class RotaryDockingPairingService {
             && RotaryDockingGeometry.bearingAxesWithinCaptureAngle(
                 level, this.connector, passive)
             && RotaryDockingGeometry.captureDistance(level, this.connector, passive) <= CAPTURE_RADIUS;
+    }
+
+    private RotaryDockingEndpointIdentity.Resolution resolveTracked(
+        ServerLevel level, RotaryDockingEndpointIdentity identity) {
+        if (this.resolvedPoint != null && !this.resolvedPoint.isRemoved()
+            && this.resolvedPoint.getLevel() == level) {
+            return new RotaryDockingEndpointIdentity.Resolution(
+                RotaryDockingEndpointIdentity.Status.FOUND, this.resolvedPoint);
+        }
+        RotaryDockingEndpointIdentity.Resolution resolution = identity.resolve(level);
+        this.resolvedPoint = resolution.status() == RotaryDockingEndpointIdentity.Status.FOUND
+            ? resolution.point() : null;
+        return resolution;
     }
 }

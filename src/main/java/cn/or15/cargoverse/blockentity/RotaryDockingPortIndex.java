@@ -17,19 +17,26 @@ import java.util.WeakHashMap;
 
 /** Spatial and occupancy index owned exclusively by the heavy docking system. */
 final class RotaryDockingPortIndex {
+    private static final int MOVEMENT_REFRESH_BUDGET = 256;
     private static final Map<ServerLevel, LevelIndex> LEVELS = new WeakHashMap<>();
 
     private RotaryDockingPortIndex() {
     }
 
-    static void register(ServerLevel level, HeavyConnectionPointBlockEntity point) {
-        LEVELS.computeIfAbsent(level, ignored -> new LevelIndex()).update(level, point);
+    static RotaryDockingEndpointIdentity register(ServerLevel level,
+                                                   HeavyConnectionPointBlockEntity point) {
+        RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
+        if (identity == null) return null;
+        LEVELS.computeIfAbsent(level, ignored -> new LevelIndex()).register(level, point, identity);
+        return identity;
     }
 
     static List<HeavyConnectionPointBlockEntity> nearby(ServerLevel level,
                                                          DockingEndpoint source,
                                                          double range) {
         LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
+        index.spatial.refreshBudget(level.getGameTime(), MOVEMENT_REFRESH_BUDGET,
+            structureId -> DockingEndpointSpatialTracker.sableTransform(level, structureId));
         Vec3 center = Sable.HELPER.projectOutOfSubLevel(level,
             Vec3.atCenterOf(source.dockingBlockPos()));
         int radius = Math.max(1, Mth.ceil(range / 16.0D));
@@ -38,7 +45,7 @@ final class RotaryDockingPortIndex {
         Set<RotaryDockingEndpointIdentity> candidates = new HashSet<>();
         for (int x = centerX - radius; x <= centerX + radius; x++) {
             for (int z = centerZ - radius; z <= centerZ + radius; z++) {
-                candidates.addAll(index.byGlobalChunk.getOrDefault(ChunkPos.asLong(x, z), Set.of()));
+                candidates.addAll(index.spatial.inChunk(ChunkPos.asLong(x, z)));
             }
         }
         return index.resolve(level, candidates);
@@ -64,11 +71,10 @@ final class RotaryDockingPortIndex {
         return index != null && index.interfaceByPoint.containsKey(point);
     }
 
-    static void pointRemoved(ServerLevel level, HeavyConnectionPointBlockEntity point) {
+    static void pointRemoved(ServerLevel level, HeavyConnectionPointBlockEntity point,
+                             RotaryDockingEndpointIdentity identity) {
         LevelIndex index = LEVELS.get(level);
-        if (index == null) return;
-        RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
-        if (identity == null) return;
+        if (index == null || identity == null) return;
         boolean stillPresent = level.getBlockState(point.getBlockPos())
             .is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_CONNECTION_POINT.get());
         invalidate(level, index, identity, stillPresent);
@@ -80,21 +86,17 @@ final class RotaryDockingPortIndex {
 
     private static final class LevelIndex {
         private final Map<RotaryDockingEndpointIdentity, BlockPos> positions = new HashMap<>();
-        private final Map<Long, Set<RotaryDockingEndpointIdentity>> byGlobalChunk = new HashMap<>();
-        private final Map<RotaryDockingEndpointIdentity, Long> globalChunkByPosition = new HashMap<>();
+        private final DockingEndpointSpatialTracker<RotaryDockingEndpointIdentity> spatial =
+            new DockingEndpointSpatialTracker<>();
         private final Map<RotaryDockingEndpointIdentity, BlockPos> interfaceByPoint = new HashMap<>();
 
-        void update(ServerLevel level, HeavyConnectionPointBlockEntity point) {
-            RotaryDockingEndpointIdentity identity = RotaryDockingEndpointIdentity.from(point);
-            if (identity == null) return;
+        void register(ServerLevel level, HeavyConnectionPointBlockEntity point,
+                      RotaryDockingEndpointIdentity identity) {
             BlockPos pos = point.getBlockPos().immutable();
             this.positions.put(identity, pos);
-            Vec3 global = Sable.HELPER.projectOutOfSubLevel(level,
-                Vec3.atCenterOf(point.dockingBlockPos()));
-            long chunk = ChunkPos.asLong(Mth.floor(global.x) >> 4, Mth.floor(global.z) >> 4);
-            Long previous = this.globalChunkByPosition.put(identity, chunk);
-            if (previous != null && previous != chunk) removeFrom(this.byGlobalChunk, previous, identity);
-            this.byGlobalChunk.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(identity);
+            Vec3 localPosition = Vec3.atCenterOf(point.dockingBlockPos());
+            this.spatial.register(identity, identity.structureId(), localPosition,
+                Sable.HELPER.projectOutOfSubLevel(level, localPosition));
         }
 
         List<HeavyConnectionPointBlockEntity> resolve(ServerLevel level,
@@ -115,8 +117,7 @@ final class RotaryDockingPortIndex {
 
         void remove(RotaryDockingEndpointIdentity identity) {
             this.positions.remove(identity);
-            Long chunk = this.globalChunkByPosition.remove(identity);
-            if (chunk != null) removeFrom(this.byGlobalChunk, chunk, identity);
+            this.spatial.unregister(identity);
         }
 
         private static <K, V> void removeFrom(Map<K, Set<V>> index, K key, V value) {

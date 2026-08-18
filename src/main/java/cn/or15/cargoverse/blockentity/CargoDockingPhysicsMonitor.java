@@ -27,7 +27,7 @@ public final class CargoDockingPhysicsMonitor {
     }
 
     static void sample(ServerLevel level, CargoDockingConnectorGroupManager.LoadTarget target,
-                       CargoDockingCapacity.Load load) {
+                       CargoDockingCapacity.Sample load) {
         if (level == null || target == null || load == null || !load.valid()) return;
         Map<UUID, Session> sessions = SESSIONS.get(level);
         if (sessions == null || sessions.isEmpty()) return;

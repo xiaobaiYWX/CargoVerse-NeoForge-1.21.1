@@ -45,7 +45,6 @@ final class CargoDockingRestorer {
 
     boolean process(ServerLevel level) {
         if (this.pending == null) return false;
-        CargoDockingPortIndex.register(level, this.connector.getBlockPos());
         long now = level.getGameTime();
         if (now < this.nextAttemptTick) return true;
         CargoDockingEndpointIdentity.Resolution resolution = this.pending.resolve(level);

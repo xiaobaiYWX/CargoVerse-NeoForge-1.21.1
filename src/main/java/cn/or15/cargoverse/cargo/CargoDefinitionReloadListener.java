@@ -60,14 +60,14 @@ public final class CargoDefinitionReloadListener extends SimpleJsonResourceReloa
         return get(id) != null;
     }
 
-    public CargoAffixDefinition getInlineAffix(String cargoDefinitionId, String affixId) {
+    public CargoAffixDefinition getAffixDefinition(String cargoDefinitionId, String affixId) {
         CargoDefinition definition = get(cargoDefinitionId);
-        return definition == null ? null : definition.inlineAffix(affixId);
+        return definition == null ? null : definition.affixDefinition(affixId);
     }
 
-    public CargoAffixDefinition getInlineAffix(String cargoDefinitionId, String cargoType, String affixId) {
+    public CargoAffixDefinition getAffixDefinition(String cargoDefinitionId, String cargoType, String affixId) {
         CargoDefinition definition = get(cargoDefinitionId);
-        return definition == null ? null : definition.inlineAffix(cargoType, affixId);
+        return definition == null ? null : definition.affixDefinition(cargoType, affixId);
     }
 
     public Collection<CargoDefinition> all() {

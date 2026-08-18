@@ -20,7 +20,6 @@ final class CargoDockingStateMachine {
     }
 
     void tick(ServerLevel level) {
-        CargoDockingPortIndex.register(level, this.port.getBlockPos());
         if (this.port.isPassivePort() && !this.pairing.hasOtherPort()
             && CargoDockingPortIndex.owningGroup(level, this.port.getBlockPos()) == null
             && CargoDockingPortIndex.supportOwner(level, this.port.getBlockPos()) == null) {

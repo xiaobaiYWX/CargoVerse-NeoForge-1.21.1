@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,7 +18,8 @@ import java.util.WeakHashMap;
 
 final class CargoDockingConnectorGroupManager {
     private static final Map<ServerLevel, Map<CargoDockingGroupKey, GroupRuntime>> LEVELS = new WeakHashMap<>();
-    private static final Map<ServerLevel, Set<CargoDockingGroupKey>> ACTIVE_LOAD_GROUPS = new WeakHashMap<>();
+    private static final Map<ServerLevel, Map<CargoDockingGroupKey, LoadTarget>> ACTIVE_LOAD_TARGETS = new WeakHashMap<>();
+    private static final Map<ServerLevel, Set<CargoDockingGroupKey>> QUEUED_BREAKS_BY_LEVEL = new WeakHashMap<>();
 
     private CargoDockingConnectorGroupManager() {
     }
@@ -86,7 +88,10 @@ final class CargoDockingConnectorGroupManager {
         firstRuntime.loadMonitoringReadyTick = Long.MAX_VALUE;
         firstRuntime.overloadQueued = false;
         CargoDockingPortIndex.recordOwningGroup(level, firstRuntime.passivePort, firstKey);
-        ACTIVE_LOAD_GROUPS.computeIfAbsent(level, ignored -> new HashSet<>()).add(firstKey);
+        firstRuntime.loadTarget = new LoadTarget(firstKey, targetStructure,
+            first.constraintController().currentHandle(), 1, Long.MAX_VALUE);
+        ACTIVE_LOAD_TARGETS.computeIfAbsent(level, ignored -> new HashMap<>())
+            .put(firstKey, firstRuntime.loadTarget);
         applyState(level, firstKey, CargoDockingConnectorBlock.ConnectorState.CONNECTED);
     }
 
@@ -101,34 +106,18 @@ final class CargoDockingConnectorGroupManager {
         CargoDockingSupportSnapshot next = CargoDockingSupportValidator.validate(
             level, key, runtime.peerStructure, runtime.mainPort, runtime.passivePort,
             runtime.supportSnapshot);
-        applySupportSnapshot(level, key, runtime, next);
+        if (next != runtime.supportSnapshot) applySupportSnapshot(level, key, runtime, next);
         runtime.nextSupportValidationTick = level.getGameTime() + 10L;
         if (runtime.loadMonitoringReadyTick == Long.MAX_VALUE) {
             runtime.loadMonitoringReadyTick = level.getGameTime()
                 + CargoVerseConfig.dockingOverloadGraceTicks();
         }
+        updateLoadTarget(source, runtime);
     }
 
-    static List<LoadTarget> loadTargets(ServerLevel level) {
-        Set<CargoDockingGroupKey> active = ACTIVE_LOAD_GROUPS.get(level);
-        if (active == null || active.isEmpty()) return List.of();
-        List<LoadTarget> targets = new java.util.ArrayList<>();
-        for (CargoDockingGroupKey key : Set.copyOf(active)) {
-            GroupRuntime runtime = runtimeIfPresent(level, key);
-            if (runtime == null) continue;
-            if (runtime.state != CargoDockingConnectorBlock.ConnectorState.CONNECTED
-                || runtime.overloadQueued
-                || level.getGameTime() < runtime.loadMonitoringReadyTick) continue;
-            CargoDockingPortBlockEntity main = find(level, runtime.mainPort);
-            FixedConstraintHandle handle = main == null ? null
-                : main.constraintController().currentHandle();
-            int count = runtime.supportSnapshot == null
-                ? 0 : runtime.supportSnapshot.validConnectorCount();
-            if (handle != null && handle.isValid() && count > 0) {
-                targets.add(new LoadTarget(key, runtime.peerStructure, handle, count));
-            }
-        }
-        return List.copyOf(targets);
+    static Collection<LoadTarget> loadTargets(ServerLevel level) {
+        Map<CargoDockingGroupKey, LoadTarget> targets = ACTIVE_LOAD_TARGETS.get(level);
+        return targets == null ? List.of() : targets.values();
     }
 
     static boolean queueOverloadBreak(ServerLevel level, CargoDockingGroupKey key) {
@@ -136,23 +125,23 @@ final class CargoDockingConnectorGroupManager {
         if (runtime == null || runtime.overloadQueued
             || runtime.state != CargoDockingConnectorBlock.ConnectorState.CONNECTED) return false;
         runtime.overloadQueued = true;
+        QUEUED_BREAKS_BY_LEVEL.computeIfAbsent(level, ignored -> new HashSet<>()).add(key);
         CargoDockingPortBlockEntity main = find(level, runtime.mainPort);
         if (main != null) main.constraintController().breakConstraint();
         return true;
     }
 
     static void processOverloadBreaks(ServerLevel level) {
-        Set<CargoDockingGroupKey> active = ACTIVE_LOAD_GROUPS.get(level);
-        if (active == null || active.isEmpty()) return;
-        List<CargoDockingGroupKey> queued = new java.util.ArrayList<>();
-        for (CargoDockingGroupKey key : Set.copyOf(active)) {
-            GroupRuntime runtime = runtimeIfPresent(level, key);
-            if (runtime != null && runtime.overloadQueued) queued.add(key);
-        }
-        for (CargoDockingGroupKey key : queued) {
+        Set<CargoDockingGroupKey> queued = QUEUED_BREAKS_BY_LEVEL.get(level);
+        if (queued == null || queued.isEmpty()) return;
+        var iterator = queued.iterator();
+        while (iterator.hasNext()) {
+            CargoDockingGroupKey key = iterator.next();
+            iterator.remove();
             GroupRuntime runtime = runtimeIfPresent(level, key);
             if (runtime != null) disconnect(level, key, runtime);
         }
+        QUEUED_BREAKS_BY_LEVEL.remove(level);
     }
 
     static int validConnectorCount(ServerLevel level, CargoDockingGroupKey key) {
@@ -224,11 +213,8 @@ final class CargoDockingConnectorGroupManager {
         GroupRuntime removed = runtimes.remove(key);
         if (removed != null) clearOwnership(level, key, removed);
         if (runtimes.isEmpty()) LEVELS.remove(level);
-        Set<CargoDockingGroupKey> active = ACTIVE_LOAD_GROUPS.get(level);
-        if (active != null) {
-            active.remove(key);
-            if (active.isEmpty()) ACTIVE_LOAD_GROUPS.remove(level);
-        }
+        removeLoadTarget(level, key);
+        removeQueuedBreak(level, key);
     }
 
     private static void setSearching(ServerLevel level, CargoDockingGroupKey key) {
@@ -295,11 +281,9 @@ final class CargoDockingConnectorGroupManager {
 
     private static void clearOwnership(ServerLevel level, CargoDockingGroupKey key,
                                        GroupRuntime runtime) {
-        Set<CargoDockingGroupKey> active = ACTIVE_LOAD_GROUPS.get(level);
-        if (active != null) {
-            active.remove(key);
-            if (active.isEmpty()) ACTIVE_LOAD_GROUPS.remove(level);
-        }
+        removeLoadTarget(level, key);
+        removeQueuedBreak(level, key);
+        runtime.loadTarget = null;
         if (runtime.supportSnapshot != null) {
             for (BlockPos passive : runtime.supportSnapshot.allPassivePorts()) {
                 setPassiveVisualState(level, passive, CargoDockingPortVisualState.READY);
@@ -352,6 +336,26 @@ final class CargoDockingConnectorGroupManager {
             .computeIfAbsent(key, ignored -> new GroupRuntime());
     }
 
+    private static void updateLoadTarget(CargoDockingPortBlockEntity main, GroupRuntime runtime) {
+        if (runtime.loadTarget == null || runtime.supportSnapshot == null) return;
+        runtime.loadTarget.update(runtime.peerStructure, main.constraintController().currentHandle(),
+            runtime.supportSnapshot.validConnectorCount(), runtime.loadMonitoringReadyTick);
+    }
+
+    private static void removeLoadTarget(ServerLevel level, CargoDockingGroupKey key) {
+        Map<CargoDockingGroupKey, LoadTarget> targets = ACTIVE_LOAD_TARGETS.get(level);
+        if (targets == null) return;
+        targets.remove(key);
+        if (targets.isEmpty()) ACTIVE_LOAD_TARGETS.remove(level);
+    }
+
+    private static void removeQueuedBreak(ServerLevel level, CargoDockingGroupKey key) {
+        Set<CargoDockingGroupKey> queued = QUEUED_BREAKS_BY_LEVEL.get(level);
+        if (queued == null) return;
+        queued.remove(key);
+        if (queued.isEmpty()) QUEUED_BREAKS_BY_LEVEL.remove(level);
+    }
+
     private static void setPassiveVisualState(ServerLevel level, BlockPos pos,
                                               CargoDockingPortVisualState state) {
         CargoDockingPortBlockEntity passive = find(level, pos);
@@ -380,10 +384,52 @@ final class CargoDockingConnectorGroupManager {
         private long nextSupportValidationTick;
         private long loadMonitoringReadyTick = Long.MAX_VALUE;
         private boolean overloadQueued;
+        private LoadTarget loadTarget;
     }
 
-    record LoadTarget(CargoDockingGroupKey group, UUID peerStructure, FixedConstraintHandle handle,
-                      int validConnectorCount) {
+    static final class LoadTarget {
+        private static final int REQUIRED_OVERLOAD_SAMPLES = 3;
+        private final CargoDockingGroupKey group;
+        private UUID peerStructure;
+        private FixedConstraintHandle handle;
+        private int validConnectorCount;
+        private long readyTick;
+        private int overloadSamples;
+
+        LoadTarget(CargoDockingGroupKey group, UUID peerStructure,
+                   FixedConstraintHandle handle, int validConnectorCount, long readyTick) {
+            this.group = group;
+            this.update(peerStructure, handle, validConnectorCount, readyTick);
+        }
+
+        CargoDockingGroupKey group() { return this.group; }
+        FixedConstraintHandle handle() { return this.handle; }
+        int validConnectorCount() { return this.validConnectorCount; }
+        boolean ready(long gameTime) { return gameTime >= this.readyTick; }
+
+        private void update(UUID peerStructure, FixedConstraintHandle handle,
+                            int validConnectorCount, long readyTick) {
+            if (java.util.Objects.equals(this.peerStructure, peerStructure)
+                && this.handle == handle
+                && this.validConnectorCount == validConnectorCount
+                && this.readyTick == readyTick) return;
+            this.peerStructure = peerStructure;
+            this.handle = handle;
+            this.validConnectorCount = validConnectorCount;
+            this.readyTick = readyTick;
+            this.resetOverloadSamples();
+        }
+
+        boolean recordLoadRatio(double ratio) {
+            if (!Double.isFinite(ratio) || ratio < 1.0D) {
+                this.resetOverloadSamples();
+                return false;
+            }
+            return ++this.overloadSamples >= REQUIRED_OVERLOAD_SAMPLES;
+        }
+
+        void resetOverloadSamples() { this.overloadSamples = 0; }
+
         boolean involves(UUID structureId) {
             return structureId != null && (structureId.equals(this.group.structureId())
                 || structureId.equals(this.peerStructure));

@@ -25,6 +25,7 @@ public record CargoDefinition(
     int maxOwned,
     int maxIntegrity,
     List<String> blockedAffixes,
+    List<String> baseAffixes,
     List<String> tags
 ) {
     public static CargoDefinition fromJson(ResourceLocation id, JsonObject json) {
@@ -37,18 +38,23 @@ public record CargoDefinition(
         if (json.has("blocked_affixes") && !json.get("blocked_affixes").isJsonArray()) {
             throw new IllegalArgumentException("blocked_affixes must be an array in cargo definition " + id);
         }
+        if (json.has("base_affixes") && !json.get("base_affixes").isJsonArray()) {
+            throw new IllegalArgumentException("base_affixes must be an array in cargo definition " + id);
+        }
         List<String> blockedAffixes = parseBlockedAffixes(json.getAsJsonArray("blocked_affixes"));
+        ResolvedAffixes baseAffixes = parseBaseAffixes(id, json.getAsJsonArray("base_affixes"));
         return new CargoDefinition(
             id,
             template,
             optionalString(json, "display_name", optionalString(json, "default_name", id.getPath())),
             optionalString(json, "cargo_description", ""),
             cargoLevel,
-            parseCargoTypes(id, template, cargoLevel, json, Set.copyOf(blockedAffixes), constants),
+            parseCargoTypes(id, template, cargoLevel, json, Set.copyOf(blockedAffixes), baseAffixes, constants),
             optionalString(json, "currency_id", optionalString(json, "payment_item_id", "")),
             Math.max(1, optionalInt(json, "max_owned", 1)),
             Math.max(1, optionalInt(json, "max_integrity", 100)),
             blockedAffixes,
+            baseAffixes.ids(),
             parseStringList(json.getAsJsonArray("tags"))
         );
     }
@@ -70,25 +76,26 @@ public record CargoDefinition(
         return this.cargoTypes.keySet().stream().findFirst().orElse(CargoType.NONE.id());
     }
 
-    public CargoAffixDefinition inlineAffix(String affixId) {
+    public CargoAffixDefinition affixDefinition(String affixId) {
         String key = affixId == null ? "" : affixId.trim();
         if (key.isBlank()) return null;
         for (CargoTypeVariant variant : this.cargoTypes.values()) {
-            CargoAffixDefinition definition = variant.inlineAffixes().get(key);
+            CargoAffixDefinition definition = variant.affixDefinitions().get(key);
             if (definition != null) return definition;
         }
         return null;
     }
 
-    public CargoAffixDefinition inlineAffix(String cargoType, String affixId) {
+    public CargoAffixDefinition affixDefinition(String cargoType, String affixId) {
         String key = affixId == null ? "" : affixId.trim();
-        return key.isBlank() ? null : variant(cargoType).inlineAffixes().get(key);
+        return key.isBlank() ? null : variant(cargoType).affixDefinitions().get(key);
     }
 
     private static Map<String, CargoTypeVariant> parseCargoTypes(ResourceLocation definitionId,
                                                                   ResourceLocation defaultTemplate,
                                                                   String cargoLevel, JsonObject json,
                                                                   Set<String> blockedAffixes,
+                                                                  ResolvedAffixes baseAffixes,
                                                                   CargoValueConstants constants) {
         if (json == null || !json.has("cargo_type") || !json.get("cargo_type").isJsonObject()) {
             throw new IllegalArgumentException("Missing required cargo_type object in cargo definition " + definitionId);
@@ -103,7 +110,9 @@ public record CargoDefinition(
                     + definitionId + "; define initial affixes in cargo_value_constants.default.cargo_type_affixes"
                     + " and use root blocked_affixes for container capabilities");
             }
-            ResolvedAffixes resolvedAffixes = resolveDefaultAffixes(cargoType, blockedAffixes, constants);
+            ResolvedAffixes resolvedAffixes = resolveAffixes(
+                definitionId, cargoType, blockedAffixes, baseAffixes, constants
+            );
             out.put(cargoType, new CargoTypeVariant(
                 cargoType,
                 cargoLevel,
@@ -205,8 +214,37 @@ public record CargoDefinition(
         return List.copyOf(out);
     }
 
-    private static ResolvedAffixes resolveDefaultAffixes(String cargoType, Set<String> blockedAffixes,
-                                                         CargoValueConstants constants) {
+    private static ResolvedAffixes parseBaseAffixes(ResourceLocation definitionId, JsonArray array) {
+        if (array == null) return new ResolvedAffixes(List.of(), Map.of());
+        if (array.size() > CargoAffixHelper.MAX_AFFIXES) {
+            throw new IllegalArgumentException("base_affixes exceeds the maximum of "
+                + CargoAffixHelper.MAX_AFFIXES + " in cargo definition " + definitionId);
+        }
+        List<String> ids = new ArrayList<>();
+        Map<String, CargoAffixDefinition> definitions = new LinkedHashMap<>();
+        for (JsonElement element : array) {
+            if (element == null || !element.isJsonObject()) {
+                throw new IllegalArgumentException("Every base_affixes entry must be an object in cargo definition "
+                    + definitionId);
+            }
+            JsonObject affixJson = element.getAsJsonObject();
+            String rawId = requiredString(affixJson, "id");
+            CargoAffixDefinition definition = parseAffixDefinition(definitionId, rawId, affixJson);
+            String id = definition.id().getPath();
+            if (ids.contains(id)) {
+                throw new IllegalArgumentException("Duplicate base affix " + id + " in cargo definition "
+                    + definitionId);
+            }
+            ids.add(id);
+            definitions.put(id, definition);
+            definitions.put(definition.id().toString(), definition);
+        }
+        return new ResolvedAffixes(List.copyOf(ids), Collections.unmodifiableMap(definitions));
+    }
+
+    private static ResolvedAffixes resolveAffixes(ResourceLocation definitionId, String cargoType,
+                                                  Set<String> blockedAffixes, ResolvedAffixes baseAffixes,
+                                                  CargoValueConstants constants) {
         List<String> ids = new ArrayList<>();
         Map<String, CargoAffixDefinition> definitions = new LinkedHashMap<>();
         for (CargoAffixDefinition definition : constants.cargoTypeAffixes(cargoType)) {
@@ -215,6 +253,16 @@ public record CargoDefinition(
             ids.add(id);
             definitions.put(id, definition);
             definitions.put(definition.id().toString(), definition);
+        }
+        for (String id : baseAffixes.ids()) {
+            CargoAffixDefinition definition = baseAffixes.definitions().get(id);
+            if (!ids.contains(id)) ids.add(id);
+            definitions.put(id, definition);
+            definitions.put(definition.id().toString(), definition);
+        }
+        if (ids.size() > CargoAffixHelper.MAX_AFFIXES) {
+            throw new IllegalArgumentException("Final affix count for cargo type " + cargoType + " exceeds the maximum of "
+                + CargoAffixHelper.MAX_AFFIXES + " in cargo definition " + definitionId);
         }
         return new ResolvedAffixes(List.copyOf(ids), Collections.unmodifiableMap(definitions));
     }
@@ -230,7 +278,7 @@ public record CargoDefinition(
 
     private record ResolvedAffixes(List<String> ids, Map<String, CargoAffixDefinition> definitions) {}
 
-    static CargoAffixDefinition parseInlineAffix(ResourceLocation definitionId, String idRaw, JsonObject json) {
+    static CargoAffixDefinition parseAffixDefinition(ResourceLocation definitionId, String idRaw, JsonObject json) {
         String id = idRaw == null ? "" : idRaw.trim();
         if (id.isBlank()) {
             throw new IllegalArgumentException("Missing affix id in cargo definition " + definitionId);
@@ -380,7 +428,7 @@ public record CargoDefinition(
         double licenseModifier,
         double prosperityModifier,
         List<String> affixes,
-        Map<String, CargoAffixDefinition> inlineAffixes
+        Map<String, CargoAffixDefinition> affixDefinitions
     ) {
         public static final CargoTypeVariant EMPTY = new CargoTypeVariant(
             CargoType.NONE.id(), CargoLevel.DEFAULT, null, 1,
@@ -397,7 +445,7 @@ public record CargoDefinition(
             licenseModifier = clampModifier(licenseModifier);
             prosperityModifier = clampModifier(prosperityModifier);
             affixes = affixes == null ? List.of() : List.copyOf(affixes);
-            inlineAffixes = inlineAffixes == null ? Map.of() : Map.copyOf(inlineAffixes);
+            affixDefinitions = affixDefinitions == null ? Map.of() : Map.copyOf(affixDefinitions);
         }
 
         public double mass() {

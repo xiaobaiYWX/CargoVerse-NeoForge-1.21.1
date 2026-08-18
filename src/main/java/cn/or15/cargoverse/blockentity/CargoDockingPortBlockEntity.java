@@ -54,7 +54,14 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
-    @Override public void onLoad() { super.onLoad(); if (this.level instanceof ServerLevel level) this.restorer.process(level); }
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.level instanceof ServerLevel level) {
+            CargoDockingPortIndex.register(level, this);
+            this.restorer.process(level);
+        }
+    }
 
     @Override public void setLevel(Level level) { super.setLevel(level); if (level instanceof ServerLevel server) this.restorer.scheduleAfterRegistration(server); }
 

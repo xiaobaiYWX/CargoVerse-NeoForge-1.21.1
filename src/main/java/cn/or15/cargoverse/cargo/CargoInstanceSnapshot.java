@@ -186,7 +186,7 @@ public record CargoInstanceSnapshot(
     private static String captureAffixes(CargoDefinition definition, String cargoType, List<String> affixIds) {
         JsonArray array = new JsonArray();
         for (String key : affixIds) {
-            CargoAffixDefinition affix = definition.inlineAffix(cargoType, key);
+            CargoAffixDefinition affix = definition.affixDefinition(cargoType, key);
             if (affix == null) continue;
             JsonObject json = new JsonObject();
             json.addProperty("key", key);

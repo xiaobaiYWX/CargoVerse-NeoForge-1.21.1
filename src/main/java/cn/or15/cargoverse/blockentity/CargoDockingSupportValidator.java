@@ -9,6 +9,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /** Matches visual group connectors to unique passive ports on the physically docked structure. */
@@ -27,25 +29,48 @@ final class CargoDockingSupportValidator {
             || mainConnector == null || mainPassive == null) {
             return CargoDockingSupportSnapshot.mainOnly(mainConnector, mainPassive);
         }
-        List<Candidate> edges = new ArrayList<>();
+        Map<BlockPos, BlockPos> retainedMatches = new HashMap<>();
+        Set<BlockPos> retainedPassives = new HashSet<>();
+        List<CargoDockingPortBlockEntity> unmatchedConnectors = new ArrayList<>();
         for (CargoDockingPortBlockEntity connector : CargoDockingPortIndex.members(level, group)) {
             if (!connector.isActiveConnectorForGroup()
                 || connector.getBlockPos().equals(mainConnector)) continue;
+            BlockPos retainedPos = previous == null ? null
+                : previous.secondaryMatches().get(connector.getBlockPos());
+            CargoDockingPortBlockEntity retained = retainedPos == null ? null
+                : dockingPort(level, retainedPos);
+            if (retained != null && !retainedPassives.contains(retainedPos)
+                && eligible(level, group, peerStructure, retained, mainPassive)
+                && CargoDockingGeometry.tipDistance(level, connector, retained) <= RETAIN_DISTANCE
+                && CargoDockingGeometry.directionsOpposed(level, connector, retained)) {
+                BlockPos connectorPos = connector.getBlockPos().immutable();
+                BlockPos passivePos = retained.getBlockPos().immutable();
+                retainedMatches.put(connectorPos, passivePos);
+                retainedPassives.add(passivePos);
+            } else {
+                unmatchedConnectors.add(connector);
+            }
+        }
+        if (unmatchedConnectors.isEmpty()) {
+            return snapshotOrPrevious(mainConnector, mainPassive, retainedMatches, previous);
+        }
+
+        List<Candidate> edges = new ArrayList<>();
+        for (CargoDockingPortBlockEntity connector : unmatchedConnectors) {
             for (CargoDockingPortBlockEntity passive
-                : CargoDockingPortIndex.nearby(level, connector, RETAIN_DISTANCE)) {
+                : CargoDockingPortIndex.nearby(level, connector, ENTRY_DISTANCE)) {
                 if (!eligible(level, group, peerStructure, passive, mainPassive)) continue;
-                boolean retained = previous != null
-                    && passive.getBlockPos().equals(previous.secondaryMatches().get(connector.getBlockPos()));
+                if (retainedPassives.contains(passive.getBlockPos())) continue;
                 double distance = CargoDockingGeometry.tipDistance(level, connector, passive);
-                double limit = retained ? RETAIN_DISTANCE : ENTRY_DISTANCE;
-                if (distance <= limit && CargoDockingGeometry.directionsOpposed(level, connector, passive)) {
+                if (distance <= ENTRY_DISTANCE
+                    && CargoDockingGeometry.directionsOpposed(level, connector, passive)) {
                     edges.add(new Candidate(connector.getBlockPos().immutable(),
-                        passive.getBlockPos().immutable(), distance, retained));
+                        passive.getBlockPos().immutable(), distance, false));
                 }
             }
         }
-        return new CargoDockingSupportSnapshot(mainConnector, mainPassive,
-            maximumMatching(edges));
+        retainedMatches.putAll(maximumMatching(edges));
+        return snapshotOrPrevious(mainConnector, mainPassive, retainedMatches, previous);
     }
 
     static Map<BlockPos, BlockPos> maximumMatching(List<Candidate> input) {
@@ -91,6 +116,19 @@ final class CargoDockingSupportValidator {
         if (CargoDockingPortIndex.owningGroup(level, passive.getBlockPos()) != null) return false;
         CargoDockingGroupKey supportOwner = CargoDockingPortIndex.supportOwner(level, passive.getBlockPos());
         return supportOwner == null || supportOwner.equals(group);
+    }
+
+    private static CargoDockingPortBlockEntity dockingPort(ServerLevel level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity port ? port : null;
+    }
+
+    private static CargoDockingSupportSnapshot snapshotOrPrevious(
+        BlockPos mainConnector, BlockPos mainPassive, Map<BlockPos, BlockPos> matches,
+        CargoDockingSupportSnapshot previous) {
+        if (previous != null && mainConnector.equals(previous.mainConnector())
+            && mainPassive.equals(previous.mainPassive())
+            && matches.equals(previous.secondaryMatches())) return previous;
+        return new CargoDockingSupportSnapshot(mainConnector, mainPassive, matches);
     }
 
     record Candidate(BlockPos connector, BlockPos passive, double distance, boolean retained) {
