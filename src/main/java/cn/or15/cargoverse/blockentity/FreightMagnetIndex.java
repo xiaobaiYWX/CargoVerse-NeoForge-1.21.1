@@ -21,17 +21,19 @@ import java.util.WeakHashMap;
 
 /** Incremental spatial, reference, and structure-pair index for freight magnets. */
 final class FreightMagnetIndex {
+    private static final int MOVEMENT_REFRESH_BUDGET = 256;
     private static final Map<ServerLevel, LevelIndex> LEVELS = new WeakHashMap<>();
 
     private FreightMagnetIndex() {
     }
 
-    static void register(Level level, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel) || pos == null) return;
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof FreightMagnetBlockEntity magnet) {
-            LEVELS.computeIfAbsent(serverLevel, ignored -> new LevelIndex()).update(serverLevel, magnet);
-        }
+    static boolean register(ServerLevel level, FreightMagnetBlockEntity magnet) {
+        if (level == null || magnet == null) return false;
+        UUID structureId = structureId(magnet);
+        if (structureId == null) return false;
+        LEVELS.computeIfAbsent(level, ignored -> new LevelIndex())
+            .register(level, magnet, structureId);
+        return true;
     }
 
     static void unregister(Level level, BlockPos pos) {
@@ -46,15 +48,21 @@ final class FreightMagnetIndex {
                                                   FreightMagnetBlockEntity source,
                                                   double range) {
         LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
-        index.update(level, source);
-        Vec3 center = globalPosition(level, source.getBlockPos());
+        UUID sourceStructure = structureId(source);
+        if (sourceStructure != null) index.register(level, source, sourceStructure);
+        index.spatial.refreshBudget(level.getGameTime(), MOVEMENT_REFRESH_BUDGET,
+            structureId -> DockingEndpointSpatialTracker.sableTransform(level, structureId));
+        index.spatial.refreshStructure(source.getBlockPos(), level.getGameTime(),
+            structureId -> DockingEndpointSpatialTracker.sableTransform(level, structureId));
+        Vec3 center = index.spatial.globalPosition(source.getBlockPos());
+        if (center == null) center = globalPosition(level, source.getBlockPos());
         int radius = Math.max(1, Mth.ceil(range / 16.0D));
         int centerX = Mth.floor(center.x) >> 4;
         int centerZ = Mth.floor(center.z) >> 4;
         Set<BlockPos> candidates = new HashSet<>();
         for (int x = centerX - radius; x <= centerX + radius; x++) {
             for (int z = centerZ - radius; z <= centerZ + radius; z++) {
-                candidates.addAll(index.byGlobalChunk.getOrDefault(ChunkPos.asLong(x, z), Set.of()));
+                candidates.addAll(index.spatial.inChunk(ChunkPos.asLong(x, z)));
             }
         }
         List<FreightMagnetBlockEntity> result = index.resolve(level, candidates);
@@ -70,10 +78,12 @@ final class FreightMagnetIndex {
     static void recordPair(ServerLevel level, FreightMagnetBlockEntity first,
                            FreightMagnetBlockEntity second) {
         LevelIndex index = LEVELS.computeIfAbsent(level, ignored -> new LevelIndex());
-        index.update(level, first);
-        index.update(level, second);
+        UUID firstStructure = structureId(first);
+        UUID secondStructure = structureId(second);
+        if (firstStructure != null) index.register(level, first, firstStructure);
+        if (secondStructure != null) index.register(level, second, secondStructure);
         index.recordPair(first.getBlockPos(), second.getBlockPos(),
-            StructurePair.of(structureId(first), structureId(second)));
+            StructurePair.of(firstStructure, secondStructure));
     }
 
     static void clearPair(ServerLevel level, BlockPos source) {
@@ -110,22 +120,22 @@ final class FreightMagnetIndex {
 
     static final class LevelIndex {
         private final Set<BlockPos> positions = new HashSet<>();
-        private final Map<Long, Set<BlockPos>> byGlobalChunk = new HashMap<>();
-        private final Map<BlockPos, Long> globalChunkByPosition = new HashMap<>();
+        private final DockingEndpointSpatialTracker<BlockPos> spatial =
+            new DockingEndpointSpatialTracker<>();
         private final Map<BlockPos, BlockPos> targetByMagnet = new HashMap<>();
         private final Map<BlockPos, BlockPos> peerByMagnet = new HashMap<>();
         private final Map<BlockPos, Set<BlockPos>> referencesByTarget = new HashMap<>();
         private final Map<StructurePair, Set<BlockPos>> docksByStructures = new HashMap<>();
         private final Map<BlockPos, StructurePair> structurePairByMagnet = new HashMap<>();
 
-        private void update(ServerLevel level, FreightMagnetBlockEntity magnet) {
+        private void register(ServerLevel level, FreightMagnetBlockEntity magnet, UUID structureId) {
             BlockPos pos = magnet.getBlockPos().immutable();
             this.positions.add(pos);
-            Vec3 global = globalPosition(level, pos);
-            long chunk = ChunkPos.asLong(Mth.floor(global.x) >> 4, Mth.floor(global.z) >> 4);
-            Long previous = this.globalChunkByPosition.put(pos, chunk);
-            if (previous != null && previous != chunk) removeFrom(this.byGlobalChunk, previous, pos);
-            this.byGlobalChunk.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(pos);
+            Vec3 localPosition = Vec3.atCenterOf(pos);
+            if (!this.spatial.matches(pos, structureId, localPosition)) {
+                this.spatial.register(pos, structureId, localPosition,
+                    globalPosition(level, pos));
+            }
         }
 
         private List<FreightMagnetBlockEntity> resolve(ServerLevel level, Iterable<BlockPos> positions) {
@@ -213,8 +223,7 @@ final class FreightMagnetIndex {
 
         private void remove(BlockPos pos) {
             this.positions.remove(pos);
-            Long chunk = this.globalChunkByPosition.remove(pos);
-            if (chunk != null) removeFrom(this.byGlobalChunk, chunk, pos);
+            this.spatial.unregister(pos);
             setTarget(pos, null);
             clearPair(pos);
             Set<BlockPos> sources = this.referencesByTarget.remove(pos);

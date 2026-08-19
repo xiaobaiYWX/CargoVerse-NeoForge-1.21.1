@@ -21,8 +21,10 @@ class DockingEndpointSpatialArchitectureTest {
 
         assertFalse(ordinaryState.contains("CargoDockingPortIndex.register("),
             "Ordinary ports must not update their spatial index from every BE tick");
-        assertFalse(heavyPoint.contains("public void tick()"),
-            "Passive heavy points need no per-tick spatial registration");
+        assertTrue(heavyPoint.contains("point.indexedIdentity == null"),
+            "Passive heavy points must retry only while Sable identity is unavailable");
+        assertFalse(heavyPoint.contains("getServer().execute("),
+            "A one-shot server task cannot guarantee late Sable registration");
         assertTrue(ordinaryIndex.contains("DockingEndpointSpatialTracker<BlockPos>"));
         assertTrue(heavyIndex.contains(
             "DockingEndpointSpatialTracker<RotaryDockingEndpointIdentity>"));

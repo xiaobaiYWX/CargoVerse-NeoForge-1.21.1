@@ -27,6 +27,9 @@ public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   HeavyConnectionPointBlockEntity point) {
+        if (level instanceof ServerLevel serverLevel && point.indexedIdentity == null) {
+            point.registerEndpoint(serverLevel);
+        }
         point.tick();
     }
 
@@ -39,12 +42,6 @@ public final class HeavyConnectionPointBlockEntity extends SmartBlockEntity
         super.onLoad();
         if (!(this.level instanceof ServerLevel serverLevel)) return;
         this.registerEndpoint(serverLevel);
-        serverLevel.getServer().execute(() -> {
-            if (this.indexedIdentity == null
-                && serverLevel.getBlockEntity(this.worldPosition) == this) {
-                this.registerEndpoint(serverLevel);
-            }
-        });
     }
 
     @Override

@@ -27,9 +27,10 @@ final class CargoDockingPortIndex {
     private CargoDockingPortIndex() {
     }
 
-    static void register(ServerLevel level, CargoDockingPortBlockEntity port) {
-        if (level == null || port == null) return;
+    static boolean register(ServerLevel level, CargoDockingPortBlockEntity port) {
+        if (level == null || port == null || structureId(port) == null) return false;
         LEVELS.computeIfAbsent(level, ignored -> new LevelIndex()).register(level, port);
+        return true;
     }
 
     static void update(ServerLevel level, CargoDockingPortBlockEntity port) {
@@ -193,7 +194,13 @@ final class CargoDockingPortIndex {
         }
 
         private void registerIfAbsent(ServerLevel level, CargoDockingPortBlockEntity port) {
-            if (!this.spatial.contains(port.getBlockPos())) this.register(level, port);
+            SubLevel subLevel = port.getLatestSubLevel();
+            UUID structureId = subLevel == null ? null : subLevel.getUniqueId();
+            if (structureId == null) return;
+            Vec3 localPosition = port.getDockingSurfacePosition();
+            if (!this.spatial.matches(port.getBlockPos(), structureId, localPosition)) {
+                this.register(level, port);
+            }
         }
 
         private void updateGroup(CargoDockingPortBlockEntity port) {

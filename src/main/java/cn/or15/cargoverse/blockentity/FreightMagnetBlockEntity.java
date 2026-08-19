@@ -32,12 +32,15 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
     private FixedConstraintHandle constraint;
     private int searchTicksRemaining;
     private boolean redstonePowered;
+    private boolean spatialIndexed;
 
     public FreightMagnetBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FREIGHT_MAGNET.get(), pos, state);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, FreightMagnetBlockEntity magnet) {
+        if (level instanceof ServerLevel serverLevel && !magnet.spatialIndexed)
+            magnet.spatialIndexed = FreightMagnetIndex.register(serverLevel, magnet);
         magnet.tick();
     }
 
@@ -46,10 +49,16 @@ public final class FreightMagnetBlockEntity extends SmartBlockEntity {
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.level instanceof ServerLevel serverLevel)
+            this.spatialIndexed = FreightMagnetIndex.register(serverLevel, this);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (!(this.level instanceof ServerLevel serverLevel)) return;
-        FreightMagnetIndex.register(serverLevel, this.worldPosition);
 
         if (this.isBoard()) {
             if (this.otherPos != null && (this.constraint == null || !this.constraint.isValid() || this.getOther() == null)) {

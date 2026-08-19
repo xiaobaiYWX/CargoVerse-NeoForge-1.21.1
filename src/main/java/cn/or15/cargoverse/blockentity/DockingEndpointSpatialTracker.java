@@ -62,8 +62,10 @@ final class DockingEndpointSpatialTracker<K> {
         return entry == null ? null : entry.globalPosition;
     }
 
-    boolean contains(K key) {
-        return this.entries.containsKey(key);
+    boolean matches(K key, UUID structureId, Vec3 localPosition) {
+        Entry entry = this.entries.get(key);
+        return entry != null && equals(entry.structureId, structureId)
+            && entry.localPosition.equals(localPosition);
     }
 
     private UUID structureId(K key) {

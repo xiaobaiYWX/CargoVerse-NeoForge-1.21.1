@@ -33,10 +33,11 @@ final class CargoRailAttachmentRestorer {
         if (this.lastProcessTick == gameTime) return;
         this.lastProcessTick = gameTime;
         int budget = RESTORE_BUDGET_PER_TICK;
-        for (Map.Entry<BlockPos, CargoRailRestoreQueue.Entry<CargoRailAttachmentSavedData.Attachment>> queued : this.queue.snapshot()) {
+        while (budget-- > 0) {
+            Map.Entry<BlockPos, CargoRailRestoreQueue.Entry<CargoRailAttachmentSavedData.Attachment>> queued =
+                this.queue.pollDue(gameTime);
+            if (queued == null) break;
             CargoRailRestoreQueue.Entry<CargoRailAttachmentSavedData.Attachment> pending = queued.getValue();
-            if (pending.nextAttemptTick > gameTime) continue;
-            if (budget-- <= 0) break;
             RestoreResult result = restoreOne(level, pending.value);
             if (result == RestoreResult.SUCCESS) {
                 this.queue.remove(queued.getKey(), pending);
@@ -44,7 +45,7 @@ final class CargoRailAttachmentRestorer {
                 this.queue.remove(queued.getKey(), pending);
                 CargoRailAttachmentSavedData.get(level).removeInterface(pending.value.interfacePos());
             } else {
-                pending.backoff(gameTime, RESTORE_MAX_BACKOFF);
+                this.queue.retry(queued.getKey(), pending, gameTime, RESTORE_MAX_BACKOFF);
             }
         }
     }

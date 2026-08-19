@@ -128,6 +128,8 @@ class RotaryDockingModularityArchitectureTest {
         String alignment = Files.readString(root.resolve("RotaryDockingAlignment.java"));
         String bearingFactory = Files.readString(root.resolve("RotaryDockingConstraintFactory.java"));
         assertTrue(alignment.contains("firstBody == null") && alignment.contains("new Quaterniond()"));
+        assertTrue(bearingFactory.contains("new RotaryConstraintConfiguration("),
+            "Final heavy connections must remain rotary rather than fixed constraints");
         assertTrue(bearingFactory.contains("ServerSubLevel firstBody =")
             && bearingFactory.contains("? body : null"),
             "Static-world controller constraints must pass a null first physics body to Sable");

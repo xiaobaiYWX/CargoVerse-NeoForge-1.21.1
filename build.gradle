@@ -182,6 +182,7 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
+            gameDirectory = project.file('run-gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -380,8 +381,17 @@ tasks.named('test', Test).configure {
     systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
     testLogging {
         events 'failed', 'skipped'
-        exceptionFormat 'full'
+        exceptionFormat = 'full'
     }
+}
+
+tasks.register('cleanGameTestState', Delete) {
+    delete layout.projectDirectory.dir('run-gametest/world')
+    delete layout.projectDirectory.dir('run-gametest/.sable')
+}
+
+tasks.named('runGameTestServer').configure {
+    dependsOn tasks.named('cleanGameTestState')
 }
 
 tasks.register('verifyCargoVerse') {

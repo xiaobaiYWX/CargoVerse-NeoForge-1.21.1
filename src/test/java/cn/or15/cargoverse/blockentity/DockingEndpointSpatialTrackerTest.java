@@ -85,4 +85,17 @@ class DockingEndpointSpatialTrackerTest {
         assertEquals(2, tracker.inChunk(ChunkPos.asLong(1, 0)).size());
         assertEquals(1, tracker.inChunk(ChunkPos.asLong(0, 0)).size());
     }
+
+    @Test
+    void unresolvedRegistrationCanBeUpgradedToAMovingStructure() {
+        DockingEndpointSpatialTracker<String> tracker = new DockingEndpointSpatialTracker<>();
+        UUID structure = UUID.randomUUID();
+        tracker.register("endpoint", null, Vec3.ZERO, Vec3.ZERO);
+
+        tracker.register("endpoint", structure, new Vec3(2, 0, 2), Vec3.ZERO);
+        tracker.refreshBudget(50L, 1, ignored -> local -> local.add(32, 0, 0));
+
+        assertTrue(tracker.matches("endpoint", structure, new Vec3(2, 0, 2)));
+        assertEquals(new Vec3(34, 0, 2), tracker.globalPosition("endpoint"));
+    }
 }

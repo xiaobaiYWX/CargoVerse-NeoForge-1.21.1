@@ -30,6 +30,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private final CargoDockingClientAnimation clientAnimation = new CargoDockingClientAnimation();
     private final CargoDockingPortClientAnimation portClientAnimation = new CargoDockingPortClientAnimation();
     private final CargoDockingPortVisualController portVisual = new CargoDockingPortVisualController(this);
+    private boolean endpointIndexed;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.CARGO_DOCKING_PORT.get(), pos, blockState);
@@ -42,6 +43,8 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   CargoDockingPortBlockEntity port) {
+        if (level instanceof ServerLevel server && !port.endpointIndexed)
+            port.endpointIndexed = CargoDockingPortIndex.register(server, port);
         port.tick();
     }
 
@@ -58,7 +61,7 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     public void onLoad() {
         super.onLoad();
         if (this.level instanceof ServerLevel level) {
-            CargoDockingPortIndex.register(level, this);
+            this.endpointIndexed = CargoDockingPortIndex.register(level, this);
             this.restorer.process(level);
         }
     }
