@@ -23,12 +23,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class HeavyConnectionPointBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final DirectionProperty MOUNT_FACE = DirectionProperty.create("mount_face");
-    private static final VoxelShape EAST_SHAPE = Block.box(1.0D, 0.0D, 0.0D, 9.0D, 16.0D, 16.0D);
-    private static final VoxelShape SOUTH_SHAPE = Block.box(0.0D, 0.0D, 1.0D, 16.0D, 16.0D, 9.0D);
-    private static final VoxelShape WEST_SHAPE = Block.box(7.0D, 0.0D, 0.0D, 15.0D, 16.0D, 16.0D);
-    private static final VoxelShape NORTH_SHAPE = Block.box(0.0D, 0.0D, 7.0D, 16.0D, 16.0D, 15.0D);
-    private static final VoxelShape UP_SHAPE = Block.box(0.0D, 1.0D, 0.0D, 16.0D, 9.0D, 16.0D);
-    private static final VoxelShape DOWN_SHAPE = Block.box(0.0D, 7.0D, 0.0D, 16.0D, 15.0D, 16.0D);
+    private static final VoxelShape EAST_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 8.0D, 16.0D, 16.0D);
+    private static final VoxelShape SOUTH_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
+    private static final VoxelShape WEST_SHAPE = Block.box(8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape NORTH_SHAPE = Block.box(0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape UP_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 8.0D, 16.0D);
+    private static final VoxelShape DOWN_SHAPE = Block.box(0.0D, 8.0D, 0.0D, 16.0D, 16.0D, 16.0D);
 
     public HeavyConnectionPointBlock() {
         super(Properties.of().strength(3.0F, 12.0F).noOcclusion().pushReaction(PushReaction.BLOCK));
@@ -62,7 +62,7 @@ public final class HeavyConnectionPointBlock extends BaseEntityBlock {
     public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
         Direction mountFace = context.getClickedFace();
         return this.defaultBlockState()
-            .setValue(FACING, HeavyDockingOrientation.placementConnectionPointFront(context, mountFace))
+            .setValue(FACING, HeavyDockingOrientation.placementFront(context, mountFace))
             .setValue(MOUNT_FACE, mountFace);
     }
 

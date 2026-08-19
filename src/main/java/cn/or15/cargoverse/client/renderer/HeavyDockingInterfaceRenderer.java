@@ -48,7 +48,7 @@ public final class HeavyDockingInterfaceRenderer
         poseStack.translate(-1.0D, 0.0D, 0.0D);
         renderRod(blockEntity, state, partialTick, poseStack, solid, packedLight);
         poseStack.popPose();
-        renderGear(blockEntity, state, forward, poseStack, solid, packedLight);
+        renderGear(blockEntity, state, forward, up, poseStack, solid, packedLight);
     }
 
     private static void renderPartial(PartialModel model, BlockState state, PoseStack poseStack,
@@ -67,9 +67,10 @@ public final class HeavyDockingInterfaceRenderer
     }
 
     private static void renderGear(RotaryDockingConnectorBlockEntity blockEntity,
-                                   BlockState state, Direction forward, PoseStack poseStack,
+                                   BlockState state, Direction forward, Direction up,
+                                   PoseStack poseStack,
                                    VertexConsumer consumer, int light) {
-        Direction.Axis axis = forward.getAxis();
+        Direction.Axis axis = HeavyDockingOrientation.modelRight(forward, up).getAxis();
         Direction axisDirection = Direction.fromAxisAndDirection(
             axis, Direction.AxisDirection.POSITIVE);
         SuperByteBuffer gear = CachedBuffers.partialFacingVertical(
@@ -87,10 +88,9 @@ public final class HeavyDockingInterfaceRenderer
 
     @Override
     public AABB getRenderBoundingBox(RotaryDockingConnectorBlockEntity blockEntity) {
+        Direction side = RotaryDockingConnectorBlock.modelRight(blockEntity.getBlockState());
         return new AABB(blockEntity.getBlockPos())
-            .expandTowards(blockEntity.dockingFacing().getStepX(),
-                blockEntity.dockingFacing().getStepY(),
-                blockEntity.dockingFacing().getStepZ())
+            .expandTowards(side.getStepX(), side.getStepY(), side.getStepZ())
             .inflate(0.125D);
     }
 }

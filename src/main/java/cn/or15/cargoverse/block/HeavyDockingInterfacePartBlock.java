@@ -67,7 +67,8 @@ public final class HeavyDockingInterfacePartBlock extends Block
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !CONTROLLER_CLEANUP.get()) {
-            BlockPos controllerPos = pos.relative(state.getValue(FACING).getOpposite());
+            BlockPos controllerPos = pos.relative(HeavyDockingOrientation.modelRight(
+                state.getValue(FACING), state.getValue(MOUNT_FACE)).getOpposite());
             BlockState controller = level.getBlockState(controllerPos);
             if (controller.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE.get())
                 && controller.getValue(RotaryDockingConnectorBlock.FACING) == state.getValue(FACING)
@@ -82,8 +83,8 @@ public final class HeavyDockingInterfacePartBlock extends Block
     @Override
     public net.minecraft.world.InteractionResult onWrenched(
         BlockState state, net.minecraft.world.item.context.UseOnContext context) {
-        BlockPos controllerPos = context.getClickedPos().relative(
-            state.getValue(FACING).getOpposite());
+        BlockPos controllerPos = context.getClickedPos().relative(HeavyDockingOrientation.modelRight(
+            state.getValue(FACING), state.getValue(MOUNT_FACE)).getOpposite());
         BlockState controllerState = context.getLevel().getBlockState(controllerPos);
         if (!(controllerState.getBlock() instanceof RotaryDockingConnectorBlock controller)
             || controllerState.getValue(RotaryDockingConnectorBlock.FACING) != state.getValue(FACING)

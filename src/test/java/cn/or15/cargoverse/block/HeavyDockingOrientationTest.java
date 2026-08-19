@@ -45,28 +45,20 @@ final class HeavyDockingOrientationTest {
     }
 
     @Test
-    void renderedLocalXMatchesTheStoredStructuralOrConnectionPointFrontAxis() {
-        for (Direction forward : Direction.values()) {
-            Direction up = forward.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
-            var rendered = HeavyDockingOrientation.rotation(forward, up)
-                .transform(new org.joml.Vector3f(1.0F, 0.0F, 0.0F));
-            assertEquals(forward.getStepX(), rendered.x, 1.0E-5F);
-            assertEquals(forward.getStepY(), rendered.y, 1.0E-5F);
-            assertEquals(forward.getStepZ(), rendered.z, 1.0E-5F);
-        }
-    }
-
-    @Test
-    void exportedPositiveZIsThePlayerFacingFront() {
+    void exportedNorthFaceAndPositiveXUseTheDeclaredModelFrame() {
         for (Direction top : Direction.values()) {
             for (Direction front : Direction.values()) {
                 if (top.getAxis() == front.getAxis()) continue;
-                Direction side = HeavyDockingOrientation.sideForFront(front, top);
-                var rotation = HeavyDockingOrientation.rotation(side, top);
-                var renderedFront = rotation.transform(new org.joml.Vector3f(0.0F, 0.0F, 1.0F));
+                Direction right = HeavyDockingOrientation.modelRight(front, top);
+                var rotation = HeavyDockingOrientation.rotation(front, top);
+                var renderedFront = rotation.transform(new org.joml.Vector3f(0.0F, 0.0F, -1.0F));
+                var renderedRight = rotation.transform(new org.joml.Vector3f(1.0F, 0.0F, 0.0F));
                 assertEquals(front.getStepX(), renderedFront.x, 1.0E-5F);
                 assertEquals(front.getStepY(), renderedFront.y, 1.0E-5F);
                 assertEquals(front.getStepZ(), renderedFront.z, 1.0E-5F);
+                assertEquals(right.getStepX(), renderedRight.x, 1.0E-5F);
+                assertEquals(right.getStepY(), renderedRight.y, 1.0E-5F);
+                assertEquals(right.getStepZ(), renderedRight.z, 1.0E-5F);
             }
         }
     }

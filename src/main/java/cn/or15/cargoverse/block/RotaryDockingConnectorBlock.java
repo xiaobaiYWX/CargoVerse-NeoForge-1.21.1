@@ -53,7 +53,7 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
 
     @Override
     public Direction.Axis getRotationAxis(BlockState state) {
-        return inputAxis(state.getValue(FACING));
+        return inputAxis(state.getValue(FACING), state.getValue(MOUNT_FACE));
     }
 
     @Override
@@ -76,10 +76,10 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction mountFace = context.getClickedFace();
         BlockState state = this.defaultBlockState()
-            .setValue(FACING, HeavyDockingOrientation.placementInterfaceSide(context, mountFace))
+            .setValue(FACING, HeavyDockingOrientation.placementFront(context, mountFace))
             .setValue(MOUNT_FACE, mountFace)
             .setValue(DOCKING_STATE, VisualState.OFF);
-        BlockPos partPos = context.getClickedPos().relative(state.getValue(FACING));
+        BlockPos partPos = context.getClickedPos().relative(modelRight(state));
         return context.getLevel().getBlockState(partPos).canBeReplaced(context) ? state : null;
     }
 
@@ -87,7 +87,7 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
     public void setPlacedBy(Level level, BlockPos pos, BlockState state,
                             LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        level.setBlock(pos.relative(state.getValue(FACING)),
+        level.setBlock(pos.relative(modelRight(state)),
             cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get()
                 .defaultBlockState().setValue(HeavyDockingInterfacePartBlock.FACING,
                     state.getValue(FACING)).setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE,
@@ -99,7 +99,7 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                          boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
-            BlockPos partPos = pos.relative(state.getValue(FACING));
+            BlockPos partPos = pos.relative(modelRight(state));
             BlockState part = level.getBlockState(partPos);
             if (part.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get())
                 && part.getValue(HeavyDockingInterfacePartBlock.FACING) == state.getValue(FACING)
@@ -124,8 +124,10 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
         Direction oldFacing = controllerState.getValue(FACING);
         Direction mountFace = controllerState.getValue(MOUNT_FACE);
         Direction newFacing = HeavyDockingOrientation.rotateClockwise(oldFacing, mountFace);
-        BlockPos oldPartPos = controllerPos.relative(oldFacing);
-        BlockPos newPartPos = controllerPos.relative(newFacing);
+        Direction oldRight = HeavyDockingOrientation.modelRight(oldFacing, mountFace);
+        Direction newRight = HeavyDockingOrientation.modelRight(newFacing, mountFace);
+        BlockPos oldPartPos = controllerPos.relative(oldRight);
+        BlockPos newPartPos = controllerPos.relative(newRight);
         BlockState oldPart = level.getBlockState(oldPartPos);
         if (!oldPart.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get())
             || oldPart.getValue(HeavyDockingInterfacePartBlock.FACING) != oldFacing
@@ -215,7 +217,12 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
         }
     }
 
-    public static Direction.Axis inputAxis(Direction dockingFacing) {
-        return dockingFacing.getAxis();
+    public static Direction.Axis inputAxis(Direction front, Direction up) {
+        return HeavyDockingOrientation.modelRight(front, up).getAxis();
+    }
+
+    public static Direction modelRight(BlockState state) {
+        return HeavyDockingOrientation.modelRight(
+            state.getValue(FACING), state.getValue(MOUNT_FACE));
     }
 }

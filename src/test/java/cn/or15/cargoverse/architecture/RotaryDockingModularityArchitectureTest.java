@@ -34,8 +34,8 @@ class RotaryDockingModularityArchitectureTest {
         assertTrue(facade.contains("this.restorer.process(serverLevel)"),
             "Runtime ticking must give persisted connection restoration priority");
         assertTrue(facade.contains(
-            "convertToDirection(this.getSpeed(), this.dockingFacing().getOpposite())"),
-            "Engagement RPM sign must be oriented from the interface-facing direction");
+            "RotaryDockingConnectorBlock.modelRight(this.getBlockState()).getOpposite()"),
+            "Engagement RPM sign must follow the exported model's local X axis");
         assertTrue(facade.contains("return this.interfacePartPos()"),
             "The heavy interface must dock from its automatically placed second half");
         assertFalse(facade.contains("CargoDocking"),
@@ -180,16 +180,16 @@ class RotaryDockingModularityArchitectureTest {
             "Wrench rotation must be rejected while a physical connection exists");
         assertTrue(controller.contains("context.getClickedFace()"),
             "The clicked placement cell must remain the controller origin for all six faces");
-        assertTrue(controller.contains("HeavyDockingOrientation.placementInterfaceSide(context, mountFace)")
+        assertTrue(controller.contains("HeavyDockingOrientation.placementFront(context, mountFace)")
                 && controller.contains("HeavyDockingOrientation.rotateClockwise(oldFacing, mountFace)"),
             "Placement and wrench rotation must use the same mounting-plane frame");
-        assertTrue(controller.contains("pos.relative(state.getValue(FACING))")
+        assertTrue(controller.contains("pos.relative(modelRight(state))")
                 && controller.contains("setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE"),
-            "The second half must be placed from the controller's forward axis and copy its frame");
+            "The second half must be placed on model +X while copying the front/up frame");
         assertTrue(controller.contains("KineticBlockEntity.switchToBlockState("),
             "Rotating the controller must rebuild its Create kinetic state safely");
-        assertTrue(controller.contains("return dockingFacing.getAxis();"),
-            "The cog axis must follow the interface facing like Create's mechanical crafter");
+        assertTrue(controller.contains("HeavyDockingOrientation.modelRight(front, up).getAxis()"),
+            "The cog axis must follow the exported model's local X axis");
         assertTrue(controller.contains("HeavyDockingInterfacePartBlock.removeFromController("),
             "Controlled assembly changes must remove the second half silently");
         assertTrue(Files.isRegularFile(blockRoot.resolve("HeavyDockingInterfacePartBlock.java")));
@@ -207,13 +207,13 @@ class RotaryDockingModularityArchitectureTest {
         String connectionPointBlock = Files.readString(
             blockRoot.resolve("HeavyConnectionPointBlock.java"));
         assertTrue(connectionPointBlock.contains(
-            "Block.box(1.0D, 0.0D, 0.0D, 9.0D, 16.0D, 16.0D)"));
+            "Block.box(0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D)"));
         assertTrue(connectionPointBlock.contains("getCollisionShape("));
         assertTrue(connectionPointBlock.contains("shapeFor(state.getValue(FACING))"),
             "Heavy connection-point collision must follow its six-way model rotation");
         assertTrue(connectionPointBlock.contains("context.getClickedFace()")
                 && connectionPointBlock.contains(
-                    "HeavyDockingOrientation.placementConnectionPointFront(context, mountFace)")
+                    "HeavyDockingOrientation.placementFront(context, mountFace)")
                 && connectionPointBlock.contains("case UP -> UP_SHAPE")
                 && connectionPointBlock.contains("case DOWN -> DOWN_SHAPE"),
             "Heavy connection points must place and collide on all six faces");

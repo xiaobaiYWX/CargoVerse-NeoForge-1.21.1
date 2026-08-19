@@ -168,11 +168,13 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     }
 
     private float getSignedActuationSpeed() {
-        return convertToDirection(this.getSpeed(), this.dockingFacing().getOpposite());
+        return convertToDirection(this.getSpeed(),
+            RotaryDockingConnectorBlock.modelRight(this.getBlockState()).getOpposite());
     }
 
     private BlockPos interfacePartPos() {
-        return this.worldPosition.relative(this.dockingFacing());
+        return this.worldPosition.relative(
+            RotaryDockingConnectorBlock.modelRight(this.getBlockState()));
     }
 
 }
