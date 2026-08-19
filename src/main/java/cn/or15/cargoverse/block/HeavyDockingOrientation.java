@@ -12,7 +12,7 @@ public final class HeavyDockingOrientation {
     }
 
     public static Direction placementForward(BlockPlaceContext context, Direction up) {
-        return BlockPlacementFacing.sixWayFacingPlayer(context);
+        return BlockPlacementFacing.inPlaneFacingPlayer(context, up);
     }
 
     public static Direction rotateClockwise(Direction forward, Direction up) {

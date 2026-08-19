@@ -102,13 +102,7 @@ public final class CargoRailBlock extends BaseEntityBlock {
 
     /** Shared node/interface placement axis constrained to the clicked mounting plane. */
     public static Direction.Axis placementAxis(BlockPlaceContext context, Direction face) {
-        Direction.Axis axis = BlockPlacementFacing.sixWayFacingPlayer(context).getAxis();
-        if (axis != face.getAxis()) return axis;
-        axis = context.getHorizontalDirection().getAxis();
-        for (Direction direction : context.getNearestLookingDirections()) {
-            if (direction.getAxis() != face.getAxis()) return direction.getAxis();
-        }
-        return axis;
+        return BlockPlacementFacing.inPlaneFacingPlayer(context, face).getAxis();
     }
 
     @Override

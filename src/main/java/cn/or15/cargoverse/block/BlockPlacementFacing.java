@@ -44,4 +44,30 @@ public final class BlockPlacementFacing {
         return z > 0.0D ? Direction.SOUTH : Direction.NORTH;
     }
 
+    /** Player-facing direction projected into the plane perpendicular to the mounting face. */
+    public static Direction inPlaneFacingPlayer(BlockPlaceContext context, Direction mountingFace) {
+        Player player = context.getPlayer();
+        if (player != null) {
+            BlockPos pos = context.getClickedPos();
+            double x = mountingFace.getAxis() == Direction.Axis.X
+                ? 0.0D : player.getX() - (pos.getX() + 0.5D);
+            double y = mountingFace.getAxis() == Direction.Axis.Y
+                ? 0.0D : player.getEyeY() - (pos.getY() + 0.5D);
+            double z = mountingFace.getAxis() == Direction.Axis.Z
+                ? 0.0D : player.getZ() - (pos.getZ() + 0.5D);
+            double absX = Math.abs(x);
+            double absY = Math.abs(y);
+            double absZ = Math.abs(z);
+            if (absX >= EPSILON || absY >= EPSILON || absZ >= EPSILON) {
+                if (absX >= absY && absX >= absZ) return x > 0.0D ? Direction.EAST : Direction.WEST;
+                if (absY >= absZ) return y > 0.0D ? Direction.UP : Direction.DOWN;
+                return z > 0.0D ? Direction.SOUTH : Direction.NORTH;
+            }
+        }
+        for (Direction direction : context.getNearestLookingDirections()) {
+            if (direction.getAxis() != mountingFace.getAxis()) return direction.getOpposite();
+        }
+        return mountingFace.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
+    }
+
 }

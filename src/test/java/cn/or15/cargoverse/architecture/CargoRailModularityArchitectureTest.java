@@ -18,7 +18,11 @@ class CargoRailModularityArchitectureTest {
         String slide = Files.readString(root.resolve("block/CargoRailInterfaceBlock.java"));
         String renderer = Files.readString(root.resolve("client/CargoRailRenderer.java"));
         String physics = Files.readString(root.resolve("blockentity/CargoRailPhysics.java"));
+        String heavyOrientation = Files.readString(root.resolve("block/HeavyDockingOrientation.java"));
         assertTrue(node.contains("public static Direction.Axis placementAxis("));
+        assertTrue(node.contains("BlockPlacementFacing.inPlaneFacingPlayer(context, face)")
+                && heavyOrientation.contains("BlockPlacementFacing.inPlaneFacingPlayer(context, up)"),
+            "Rail nodes, slide interfaces and heavy endpoints must share one mounting-plane placement rule");
         assertTrue(slide.contains("CargoRailBlock.placementAxis(context, face)")
                 && slide.contains("builder.add(FACING, AXIS)"),
             "Slide placement must share the node's mounting-plane axis rule");
