@@ -12,14 +12,7 @@ public final class HeavyDockingOrientation {
     }
 
     public static Direction placementForward(BlockPlaceContext context, Direction up) {
-        if (up.getAxis().isVertical()) {
-            return context.getHorizontalDirection().getOpposite();
-        }
-        for (Direction direction : context.getNearestLookingDirections()) {
-            Direction facing = direction.getOpposite();
-            if (facing.getAxis() != up.getAxis()) return facing;
-        }
-        return Direction.UP;
+        return BlockPlacementFacing.sixWayFacingPlayer(context);
     }
 
     public static Direction rotateClockwise(Direction forward, Direction up) {

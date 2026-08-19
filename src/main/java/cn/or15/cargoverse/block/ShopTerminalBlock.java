@@ -90,7 +90,7 @@ public class ShopTerminalBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Direction facing = context.getHorizontalDirection().getOpposite();
+        Direction facing = BlockPlacementFacing.horizontalFacingPlayer(context);
         BlockPos extensionPos = context.getClickedPos().relative(extensionDirection(facing));
         if (!context.getLevel().getWorldBorder().isWithinBounds(extensionPos)
             || !context.getLevel().getBlockState(extensionPos).canBeReplaced(context)) {

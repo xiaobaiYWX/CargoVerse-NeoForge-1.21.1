@@ -66,7 +66,7 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, BlockPlacementFacing.sixWayFacingPlayer(context));
     }
 
     @Override

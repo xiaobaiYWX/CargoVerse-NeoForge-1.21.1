@@ -59,7 +59,7 @@ public class CargoDockingPortBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
-            .setValue(FACING, context.getNearestLookingDirection().getOpposite());
+            .setValue(FACING, BlockPlacementFacing.sixWayFacingPlayer(context));
     }
 
     @Override

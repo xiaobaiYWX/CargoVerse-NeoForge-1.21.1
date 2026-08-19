@@ -88,9 +88,13 @@ public final class CargoRailBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
-        Direction.Axis axis = context.getHorizontalDirection().getAxis();
-        for (Direction direction : context.getNearestLookingDirections()) {
-            if (direction.getAxis() != face.getAxis()) { axis = direction.getAxis(); break; }
+        Direction preferred = BlockPlacementFacing.sixWayFacingPlayer(context);
+        Direction.Axis axis = preferred.getAxis();
+        if (axis == face.getAxis()) {
+            axis = context.getHorizontalDirection().getAxis();
+            for (Direction direction : context.getNearestLookingDirections()) {
+                if (direction.getAxis() != face.getAxis()) { axis = direction.getAxis(); break; }
+            }
         }
         BlockState result = defaultBlockState()
             .setValue(AXIS, axis)

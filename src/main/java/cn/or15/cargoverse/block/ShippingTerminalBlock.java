@@ -52,7 +52,7 @@ public class ShippingTerminalBlock extends AbstractShipSensorBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, BlockPlacementFacing.horizontalFacingPlayer(context));
     }
 
     @Override

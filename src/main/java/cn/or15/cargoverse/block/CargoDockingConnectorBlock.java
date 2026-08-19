@@ -110,7 +110,7 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
-            .setValue(FACING, context.getNearestLookingDirection().getOpposite())
+            .setValue(FACING, BlockPlacementFacing.sixWayFacingPlayer(context))
             .setValue(CONNECTOR_STATE, ConnectorState.OFF);
     }
 
