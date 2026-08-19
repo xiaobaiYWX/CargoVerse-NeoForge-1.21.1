@@ -61,7 +61,7 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING,
-            HeavyDockingOrientation.placementModelFront(context));
+            BlockPlacementFacing.sixWayFacingPlayer(context));
     }
 
     @Override
@@ -81,7 +81,11 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
 
     /** Model U after applying the same fixed-roll six-way transform as the blockstate JSON. */
     public static Direction modelUp(Direction front) {
-        return HeavyDockingOrientation.modelUpForFront(front);
+        return switch (front) {
+            case UP -> Direction.SOUTH;
+            case DOWN -> Direction.NORTH;
+            default -> Direction.UP;
+        };
     }
 
     @Override

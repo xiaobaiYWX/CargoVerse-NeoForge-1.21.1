@@ -60,10 +60,10 @@ public final class HeavyConnectionPointBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
-        HeavyDockingOrientation.Placement orientation = HeavyDockingOrientation.placement(context);
+        Direction mountFace = context.getClickedFace();
         return this.defaultBlockState()
-            .setValue(FACING, orientation.forward())
-            .setValue(MOUNT_FACE, orientation.up());
+            .setValue(FACING, HeavyDockingOrientation.placementForward(context, mountFace))
+            .setValue(MOUNT_FACE, mountFace);
     }
 
     @Override

@@ -11,24 +11,9 @@ public final class HeavyDockingOrientation {
     private HeavyDockingOrientation() {
     }
 
-    /** Builds the fixed-roll six-way model frame used by heavy and rail interfaces. */
-    public static Placement placement(BlockPlaceContext context) {
-        Direction modelFront = placementModelFront(context);
-        Direction modelUp = modelUpForFront(modelFront);
-        return new Placement(forwardForModelFront(modelFront, modelUp), modelUp);
-    }
-
-    public static Direction placementModelFront(BlockPlaceContext context) {
-        return BlockPlacementFacing.sixWayFacingPlayer(context);
-    }
-
-    /** Matches the fixed roll used by a standard block model exported with north as front. */
-    public static Direction modelUpForFront(Direction modelFront) {
-        return switch (modelFront) {
-            case UP -> Direction.SOUTH;
-            case DOWN -> Direction.NORTH;
-            default -> Direction.UP;
-        };
+    public static Direction placementForward(BlockPlaceContext context, Direction up) {
+        Direction modelFront = BlockPlacementFacing.facingPlayerInPlane(context, up);
+        return forwardForModelFront(modelFront, up);
     }
 
     /** Converts the exported model's local north/front into its structural local X axis. */
@@ -72,8 +57,5 @@ public final class HeavyDockingOrientation {
         basis.setColumn(1, y);
         basis.setColumn(2, z);
         return new Quaternionf().setFromNormalized(basis);
-    }
-
-    public record Placement(Direction forward, Direction up) {
     }
 }

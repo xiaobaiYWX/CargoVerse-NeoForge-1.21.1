@@ -178,11 +178,11 @@ class RotaryDockingModularityArchitectureTest {
         assertTrue(controller.contains("public InteractionResult onWrenched("));
         assertTrue(controller.contains("connector.hasPhysicalConnection()"),
             "Wrench rotation must be rejected while a physical connection exists");
-        assertTrue(controller.contains("context.getClickedPos()"),
+        assertTrue(controller.contains("context.getClickedFace()"),
             "The clicked placement cell must remain the controller origin for all six faces");
-        assertTrue(controller.contains("HeavyDockingOrientation.placement(context)")
+        assertTrue(controller.contains("HeavyDockingOrientation.placementForward(context, mountFace)")
                 && controller.contains("HeavyDockingOrientation.rotateClockwise(oldFacing, mountFace)"),
-            "Placement and wrench rotation must use the same local model frame");
+            "Placement and wrench rotation must use the same mounting-plane frame");
         assertTrue(controller.contains("pos.relative(state.getValue(FACING))")
                 && controller.contains("setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE"),
             "The second half must be placed from the controller's forward axis and copy its frame");
@@ -211,7 +211,7 @@ class RotaryDockingModularityArchitectureTest {
         assertTrue(connectionPointBlock.contains("getCollisionShape("));
         assertTrue(connectionPointBlock.contains("shapeFor(state.getValue(FACING))"),
             "Heavy connection-point collision must follow its six-way model rotation");
-        assertTrue(connectionPointBlock.contains("HeavyDockingOrientation.placement(context)")
+        assertTrue(connectionPointBlock.contains("context.getClickedFace()")
                 && connectionPointBlock.contains("case UP -> UP_SHAPE")
                 && connectionPointBlock.contains("case DOWN -> DOWN_SHAPE"),
             "Heavy connection points must place and collide on all six faces");

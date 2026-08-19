@@ -74,10 +74,10 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        HeavyDockingOrientation.Placement orientation = HeavyDockingOrientation.placement(context);
+        Direction mountFace = context.getClickedFace();
         BlockState state = this.defaultBlockState()
-            .setValue(FACING, orientation.forward())
-            .setValue(MOUNT_FACE, orientation.up())
+            .setValue(FACING, HeavyDockingOrientation.placementForward(context, mountFace))
+            .setValue(MOUNT_FACE, mountFace)
             .setValue(DOCKING_STATE, VisualState.OFF);
         BlockPos partPos = context.getClickedPos().relative(state.getValue(FACING));
         return context.getLevel().getBlockState(partPos).canBeReplaced(context) ? state : null;
