@@ -40,7 +40,8 @@ final class CargoRailPhysics {
         Vector3d railAnchor = new Vector3d(projection.railAnchorLocal());
         Vector3d interfaceAnchor = new Vector3d(projection.interfaceLocal());
         Quaterniond railFrame = frameForAxes(projection.axisLocal(), projection.normalLocal());
-        Quaterniond cargoFrame = interfaceFrame(projection.interfaceFacing(), projection.interfaceAxisSign());
+        Quaterniond cargoFrame = interfaceFrame(projection.interfaceFacing(),
+            projection.interfaceAxisSign());
         PhysicsPipeline pipeline = SubLevelContainer.getContainer(level).physicsSystem().getPipeline();
         try {
             return pipeline.addConstraint(
@@ -120,9 +121,9 @@ final class CargoRailPhysics {
         if (globalAxis.lengthSquared() < 1.0E-8D) return null;
         globalAxis.normalize();
         Vector3d interfaceLocal = interfaceAnchorLocal(interfaceEntity);
-        // The piston head (FACING) is the sole active surface. This only selects
-        // the positional anchor; capture deliberately applies no angle or
-        // orientation compatibility checks at this stage.
+        // The transformed model U face is the sole active surface. This only
+        // selects the positional anchor; capture deliberately applies no angle
+        // or orientation compatibility checks at this stage.
         Vector3d interfaceGlobal = projectGlobal(level, interfaceLocal);
         double t = new Vector3d(interfaceGlobal).sub(globalOrigin).dot(globalAxis);
         Vector3d closest = new Vector3d(globalOrigin).fma(t, globalAxis);
@@ -162,14 +163,14 @@ final class CargoRailPhysics {
     }
 
     /**
-     * Deterministic interface-local constraint frame. X is always the model's
-     * S/N axis (optionally reversed to preserve the unsigned rail direction),
-     * Y is opposite the active U face, and Z is therefore the E/W axis. This
-     * frame depends only on block state, never on accumulated rigid-body pose.
+     * Deterministic interface-local constraint frame. X follows the model's
+     * persisted north/front direction (optionally reversed for the unsigned
+     * rail direction), while Y is opposite the transformed U face.
      */
     static Quaterniond interfaceFrame(Direction facing, double axisSign) {
         Vector3d x = interfaceReferenceLocal(facing).mul(axisSign < 0.0D ? -1.0D : 1.0D);
-        Vector3d y = new Vector3d(-facing.getStepX(), -facing.getStepY(), -facing.getStepZ());
+        Direction up = CargoRailInterfaceBlock.modelUp(facing);
+        Vector3d y = new Vector3d(-up.getStepX(), -up.getStepY(), -up.getStepZ());
         return frameFromXY(x, y);
     }
 
@@ -198,8 +199,9 @@ final class CargoRailPhysics {
     static Vector3d interfaceAnchorLocal(CargoRailBlockEntity interfaceEntity) {
         Vector3d center = center(interfaceEntity.getBlockPos());
         Direction facing = interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING);
+        Direction up = CargoRailInterfaceBlock.modelUp(facing);
         return center.fma(0.5D,
-            new Vector3d(facing.getStepX(), facing.getStepY(), facing.getStepZ()));
+            new Vector3d(up.getStepX(), up.getStepY(), up.getStepZ()));
     }
 
     static BlockPos nearestMember(ServerLevel level, RailGroup group, BlockPos interfacePos) {
@@ -282,10 +284,7 @@ final class CargoRailPhysics {
     }
 
     static Vector3d interfaceReferenceLocal(Direction facing) {
-        // FACING is the model's U normal. This perpendicular reference is its
-        // S/N axis after applying the same six-way block-state transform.
-        Direction reference = facing.getAxis() == Direction.Axis.Y ? Direction.NORTH : Direction.UP;
-        return new Vector3d(reference.getStepX(), reference.getStepY(), reference.getStepZ());
+        return new Vector3d(facing.getStepX(), facing.getStepY(), facing.getStepZ());
     }
 
     static boolean interfaceAxisCompatible(ServerLevel level,

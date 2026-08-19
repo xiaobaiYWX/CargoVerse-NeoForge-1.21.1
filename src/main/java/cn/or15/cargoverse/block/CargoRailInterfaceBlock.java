@@ -22,13 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 
-/**
- * Cargo-side anchor for the future rail capture system.
- *
- * <p>This first version deliberately contains no block entity, scanning, or
- * constraint behavior. Its six-way facing is persisted for the later capture
- * geometry.</p>
- */
+/** Cargo-side rail anchor. FACING is the exported model's north/front direction. */
 public final class CargoRailInterfaceBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
@@ -38,7 +32,7 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
             .strength(2.5F, 10.0F)
             .sound(SoundType.METAL)
             .noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
@@ -66,7 +60,8 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, BlockPlacementFacing.sixWayFacingPlayer(context));
+        return defaultBlockState().setValue(FACING,
+            BlockPlacementFacing.sixWayFacingPlayer(context));
     }
 
     @Override
@@ -82,6 +77,15 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
+    }
+
+    /** Model U after applying the same fixed-roll six-way transform as the blockstate JSON. */
+    public static Direction modelUp(Direction front) {
+        return switch (front) {
+            case UP -> Direction.SOUTH;
+            case DOWN -> Direction.NORTH;
+            default -> Direction.UP;
+        };
     }
 
     @Override

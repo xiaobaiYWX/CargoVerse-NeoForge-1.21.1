@@ -18,10 +18,19 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public abstract class AbstractShipSensorBlock extends BaseEntityBlock {
     protected AbstractShipSensorBlock() {
-        super(Properties.of()
+        this(false);
+    }
+
+    protected AbstractShipSensorBlock(boolean noOcclusion) {
+        super(properties(noOcclusion));
+    }
+
+    private static Properties properties(boolean noOcclusion) {
+        Properties properties = Properties.of()
             .strength(-1.0F, 3600000.0F)
             .noLootTable()
-            .pushReaction(PushReaction.BLOCK));
+            .pushReaction(PushReaction.BLOCK);
+        return noOcclusion ? properties.noOcclusion() : properties;
     }
 
     @Override

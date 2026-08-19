@@ -23,7 +23,7 @@ public class ShippingTerminalBlock extends AbstractShipSensorBlock {
     public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public ShippingTerminalBlock() {
-        super();
+        super(true);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 

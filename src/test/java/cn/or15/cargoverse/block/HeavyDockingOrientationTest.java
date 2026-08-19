@@ -43,4 +43,14 @@ final class HeavyDockingOrientationTest {
         assertNotEquals(Direction.UP,
             HeavyDockingOrientation.rotateClockwise(Direction.UP, Direction.UP));
     }
+
+    @Test
+    void modelNorthFacesPlayerWhileStructuralAxisStaysInMountingPlane() {
+        assertEquals(Direction.WEST,
+            HeavyDockingOrientation.forwardForModelFront(Direction.SOUTH, Direction.UP));
+        assertEquals(Direction.EAST,
+            HeavyDockingOrientation.forwardForModelFront(Direction.NORTH, Direction.UP));
+        assertEquals(Direction.DOWN,
+            HeavyDockingOrientation.forwardForModelFront(Direction.NORTH, Direction.EAST));
+    }
 }
