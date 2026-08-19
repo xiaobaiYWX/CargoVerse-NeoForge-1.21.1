@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import cn.or15.cargoverse.block.CargoRailBlock;
+import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
 import cn.or15.cargoverse.registry.ModItems;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.phys.Vec3;
@@ -43,6 +44,7 @@ public final class CargoRailRenderer implements BlockEntityRenderer<CargoRailBlo
     /** Geometry is immutable after path creation; mirror Create and bake it once instead of sampling every frame. */
     private static final Map<CargoRailBlockEntity, Map<UUID, CachedTrack>> BAKED_TRACKS = new WeakHashMap<>();
     private static final ItemStack TRACK_MODEL = new ItemStack(ModItems.CARGO_RAIL.get());
+    private static final ItemStack INTERFACE_MODEL = new ItemStack(ModItems.CARGO_RAIL_INTERFACE.get());
     public CargoRailRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override public void render(CargoRailBlockEntity rail, float partialTick, PoseStack poseStack,
@@ -109,24 +111,39 @@ public final class CargoRailRenderer implements BlockEntityRenderer<CargoRailBlo
     private static void renderNode(CargoRailBlockEntity rail, PoseStack poseStack,
                                    MultiBufferSource buffers, int light, int overlay) {
         var state = rail.getBlockState();
+        if (state.getBlock() instanceof CargoRailInterfaceBlock) {
+            renderOrientedModel(state.getValue(CargoRailInterfaceBlock.AXIS),
+                state.getValue(CargoRailInterfaceBlock.FACING),
+                Minecraft.getInstance().getModelManager().getModel(CargoVerseClient.CARGO_RAIL_INTERFACE),
+                INTERFACE_MODEL, poseStack, buffers, light, overlay);
+            return;
+        }
         if (!(state.getBlock() instanceof CargoRailBlock)) return;
         Direction.Axis axis = state.getValue(CargoRailBlock.AXIS);
         Direction face = state.getValue(CargoRailBlock.FACING);
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(
+            state.getValue(CargoRailBlock.POWERED)
+                ? CargoVerseClient.CARGO_RAIL_NODE_ON : CargoVerseClient.CARGO_RAIL_NODE_OFF);
+        renderOrientedModel(axis, face, model, TRACK_MODEL, poseStack, buffers, light, overlay);
+    }
+
+    private static void renderOrientedModel(Direction.Axis axis, Direction face,
+                                            BakedModel model, ItemStack stack,
+                                            PoseStack poseStack, MultiBufferSource buffers,
+                                            int light, int overlay) {
         Vec3 tangent = axisVector(axis);
         Vec3 normal = direction(face);
+        if (Math.abs(normal.dot(tangent)) > 0.5D) return;
         Vec3 side = normal.cross(tangent).normalize();
         Matrix3f basis = new Matrix3f();
         basis.setColumn(0, (float) side.x, (float) side.y, (float) side.z);
         basis.setColumn(1, (float) normal.x, (float) normal.y, (float) normal.z);
         basis.setColumn(2, (float) tangent.x, (float) tangent.y, (float) tangent.z);
-        BakedModel model = Minecraft.getInstance().getModelManager().getModel(
-            state.getValue(CargoRailBlock.POWERED)
-                ? CargoVerseClient.CARGO_RAIL_NODE_ON : CargoVerseClient.CARGO_RAIL_NODE_OFF);
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.5D, 0.5D);
         poseStack.mulPose(new Quaternionf().setFromNormalized(basis));
         Minecraft.getInstance().getItemRenderer().render(
-            TRACK_MODEL, ItemDisplayContext.NONE, false, poseStack, buffers, light, overlay, model);
+            stack, ItemDisplayContext.NONE, false, poseStack, buffers, light, overlay, model);
         poseStack.popPose();
     }
 

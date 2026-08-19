@@ -88,14 +88,7 @@ public final class CargoRailBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
-        Direction preferred = BlockPlacementFacing.sixWayFacingPlayer(context);
-        Direction.Axis axis = preferred.getAxis();
-        if (axis == face.getAxis()) {
-            axis = context.getHorizontalDirection().getAxis();
-            for (Direction direction : context.getNearestLookingDirections()) {
-                if (direction.getAxis() != face.getAxis()) { axis = direction.getAxis(); break; }
-            }
-        }
+        Direction.Axis axis = placementAxis(context, face);
         BlockState result = defaultBlockState()
             .setValue(AXIS, axis)
             .setValue(FACING, face)
@@ -105,6 +98,17 @@ public final class CargoRailBlock extends BaseEntityBlock {
         return context.getLevel().getBlockState(context.getClickedPos().relative(side)).canBeReplaced(context)
             && context.getLevel().getBlockState(context.getClickedPos().relative(side.getOpposite())).canBeReplaced(context)
             ? result : null;
+    }
+
+    /** Shared node/interface placement axis constrained to the clicked mounting plane. */
+    public static Direction.Axis placementAxis(BlockPlaceContext context, Direction face) {
+        Direction.Axis axis = BlockPlacementFacing.sixWayFacingPlayer(context).getAxis();
+        if (axis != face.getAxis()) return axis;
+        axis = context.getHorizontalDirection().getAxis();
+        for (Direction direction : context.getNearestLookingDirections()) {
+            if (direction.getAxis() != face.getAxis()) return direction.getAxis();
+        }
+        return axis;
     }
 
     @Override

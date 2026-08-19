@@ -42,7 +42,8 @@ final class CargoRailAlignment {
         Quaterniond initialOrientation = inverseMainOrientation(group)
             .mul(cargo.logicalPose().orientation());
         Quaterniond railFrame = frameForAxes(projection.axisLocal(), projection.normalLocal());
-        Quaterniond cargoFrame = interfaceFrame(facing, projection.interfaceAxisSign());
+        Quaterniond cargoFrame = interfaceFrame(facing, projection.interfaceAxis(),
+            projection.interfaceAxisSign());
         Quaterniond targetOrientation = new Quaterniond(railFrame)
             .mul(new Quaterniond(cargoFrame).invert()).normalize();
         Vector3d initialPosition = new Vector3d(projection.closestGlobal())

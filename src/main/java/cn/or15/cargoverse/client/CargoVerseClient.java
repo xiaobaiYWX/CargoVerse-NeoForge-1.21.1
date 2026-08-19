@@ -42,6 +42,9 @@ public final class CargoVerseClient {
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_node/cargo_rail_off"));
     public static final ModelResourceLocation CARGO_RAIL_NODE_ON = ModelResourceLocation.standalone(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_node/cargo_rail_on"));
+    public static final ModelResourceLocation CARGO_RAIL_INTERFACE = ModelResourceLocation.standalone(
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
+            "block/cargo_rail_interface/cargo_rail_interface"));
     public static final ModelResourceLocation HEAVY_DOCKING_CONNECTOR_ROD =
         ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
             CargoVerseMod.MOD_ID, "block/heavy_docking/connector_rod"));
@@ -73,6 +76,7 @@ public final class CargoVerseClient {
         event.register(CARGO_RAIL_TRACK_SUBSTRUCTURE);
         event.register(CARGO_RAIL_NODE_OFF);
         event.register(CARGO_RAIL_NODE_ON);
+        event.register(CARGO_RAIL_INTERFACE);
         event.register(HEAVY_DOCKING_CONNECTOR_ROD);
         event.register(HEAVY_DOCKING_MAIN);
         event.register(HEAVY_DOCKING_PART);

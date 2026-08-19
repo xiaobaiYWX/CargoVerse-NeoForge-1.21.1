@@ -12,6 +12,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoRailModularityArchitectureTest {
     @Test
+    void slideInterfaceSharesNodePlacementAndOrientationState() throws Exception {
+        Path root = CargoVerseTestKit.projectRoot().resolve("src/main/java/cn/or15/cargoverse");
+        String node = Files.readString(root.resolve("block/CargoRailBlock.java"));
+        String slide = Files.readString(root.resolve("block/CargoRailInterfaceBlock.java"));
+        String renderer = Files.readString(root.resolve("client/CargoRailRenderer.java"));
+        String physics = Files.readString(root.resolve("blockentity/CargoRailPhysics.java"));
+        assertTrue(node.contains("public static Direction.Axis placementAxis("));
+        assertTrue(slide.contains("CargoRailBlock.placementAxis(context, face)")
+                && slide.contains("builder.add(FACING, AXIS)"),
+            "Slide placement must share the node's mounting-plane axis rule");
+        assertTrue(renderer.contains("state.getValue(CargoRailInterfaceBlock.AXIS)")
+                && renderer.contains("CargoVerseClient.CARGO_RAIL_INTERFACE"),
+            "Slide rendering must use the persisted node-style frame");
+        assertTrue(physics.contains("getValue(CargoRailInterfaceBlock.AXIS)"),
+            "Slide capture physics must use the same persisted axis as rendering");
+    }
+
+    @Test
     void managerRemainsALifecycleOrchestrator() throws Exception {
         Path blockEntities = CargoVerseTestKit.projectRoot()
             .resolve("src/main/java/cn/or15/cargoverse/blockentity");

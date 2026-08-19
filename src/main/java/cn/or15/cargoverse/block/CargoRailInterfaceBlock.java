@@ -20,11 +20,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 
-/** Cargo-side rail anchor. FACING is the exported model's north/front direction. */
+/** Cargo-side rail anchor using the same mounting normal and in-plane axis as a rail node. */
 public final class CargoRailInterfaceBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
 
     public CargoRailInterfaceBlock() {
         super(Properties.of()
@@ -32,7 +34,9 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
             .strength(2.5F, 10.0F)
             .sound(SoundType.METAL)
             .noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any()
+            .setValue(FACING, Direction.UP)
+            .setValue(AXIS, Direction.Axis.Z));
     }
 
     @Override
@@ -42,7 +46,7 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return RenderShape.INVISIBLE;
     }
 
     @Override
@@ -60,13 +64,20 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING,
-            BlockPlacementFacing.sixWayFacingPlayer(context));
+        Direction face = context.getClickedFace();
+        return defaultBlockState()
+            .setValue(FACING, face)
+            .setValue(AXIS, CargoRailBlock.placementAxis(context, face));
     }
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        Direction.Axis axis = state.getValue(AXIS);
+        if (rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90) {
+            if (axis == Direction.Axis.X) axis = Direction.Axis.Z;
+            else if (axis == Direction.Axis.Z) axis = Direction.Axis.X;
+        }
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING))).setValue(AXIS, axis);
     }
 
     @Override
@@ -76,16 +87,7 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
-    }
-
-    /** Model U after applying the same fixed-roll six-way transform as the blockstate JSON. */
-    public static Direction modelUp(Direction front) {
-        return switch (front) {
-            case UP -> Direction.SOUTH;
-            case DOWN -> Direction.NORTH;
-            default -> Direction.UP;
-        };
+        builder.add(FACING, AXIS);
     }
 
     @Override

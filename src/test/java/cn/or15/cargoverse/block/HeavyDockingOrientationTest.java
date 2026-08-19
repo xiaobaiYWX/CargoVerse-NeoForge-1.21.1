@@ -45,12 +45,14 @@ final class HeavyDockingOrientationTest {
     }
 
     @Test
-    void modelNorthFacesPlayerWhileStructuralAxisStaysInMountingPlane() {
-        assertEquals(Direction.WEST,
-            HeavyDockingOrientation.forwardForModelFront(Direction.SOUTH, Direction.UP));
-        assertEquals(Direction.EAST,
-            HeavyDockingOrientation.forwardForModelFront(Direction.NORTH, Direction.UP));
-        assertEquals(Direction.DOWN,
-            HeavyDockingOrientation.forwardForModelFront(Direction.NORTH, Direction.EAST));
+    void renderedLocalXMatchesTheStructuralForwardAxis() {
+        for (Direction forward : Direction.values()) {
+            Direction up = forward.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
+            var rendered = HeavyDockingOrientation.rotation(forward, up)
+                .transform(new org.joml.Vector3f(1.0F, 0.0F, 0.0F));
+            assertEquals(forward.getStepX(), rendered.x, 1.0E-5F);
+            assertEquals(forward.getStepY(), rendered.y, 1.0E-5F);
+            assertEquals(forward.getStepZ(), rendered.z, 1.0E-5F);
+        }
     }
 }

@@ -12,18 +12,7 @@ public final class HeavyDockingOrientation {
     }
 
     public static Direction placementForward(BlockPlaceContext context, Direction up) {
-        Direction modelFront = BlockPlacementFacing.facingPlayerInPlane(context, up);
-        return forwardForModelFront(modelFront, up);
-    }
-
-    /** Converts the exported model's local north/front into its structural local X axis. */
-    static Direction forwardForModelFront(Direction modelFront, Direction up) {
-        var front = modelFront.getNormal();
-        var normal = up.getNormal();
-        return Direction.getNearest(
-            front.getY() * normal.getZ() - front.getZ() * normal.getY(),
-            front.getZ() * normal.getX() - front.getX() * normal.getZ(),
-            front.getX() * normal.getY() - front.getY() * normal.getX());
+        return BlockPlacementFacing.sixWayFacingPlayer(context);
     }
 
     public static Direction rotateClockwise(Direction forward, Direction up) {

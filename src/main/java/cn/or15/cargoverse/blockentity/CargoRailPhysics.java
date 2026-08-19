@@ -40,7 +40,7 @@ final class CargoRailPhysics {
         Vector3d railAnchor = new Vector3d(projection.railAnchorLocal());
         Vector3d interfaceAnchor = new Vector3d(projection.interfaceLocal());
         Quaterniond railFrame = frameForAxes(projection.axisLocal(), projection.normalLocal());
-        Quaterniond cargoFrame = interfaceFrame(projection.interfaceFacing(),
+        Quaterniond cargoFrame = interfaceFrame(projection.interfaceFacing(), projection.interfaceAxis(),
             projection.interfaceAxisSign());
         PhysicsPipeline pipeline = SubLevelContainer.getContainer(level).physicsSystem().getPipeline();
         try {
@@ -132,6 +132,7 @@ final class CargoRailPhysics {
             interfaceLocal, interfaceGlobal, closest, railAnchorLocal, new Vector3d(group.axisLocal),
             new Vector3d(0.0D, 1.0D, 0.0D),
             interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING),
+            interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.AXIS),
             interfaceAxisSign(level, interfaceEntity, globalAxis));
     }
 
@@ -151,6 +152,7 @@ final class CargoRailPhysics {
             projectGlobal(level, group.originLocal), globalAxis, interfaceLocal, interfaceGlobal,
             closestGlobal, hit.point, hit.tangent, hit.normal,
             interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING),
+            interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.AXIS),
             interfaceAxisSign(level, interfaceEntity, globalAxis));
     }
 
@@ -163,14 +165,13 @@ final class CargoRailPhysics {
     }
 
     /**
-     * Deterministic interface-local constraint frame. X follows the model's
-     * persisted north/front direction (optionally reversed for the unsigned
-     * rail direction), while Y is opposite the transformed U face.
+     * Deterministic interface-local constraint frame. X follows the persisted
+     * in-plane rail axis (optionally reversed for the unsigned rail direction),
+     * while Y is opposite the active U face.
      */
-    static Quaterniond interfaceFrame(Direction facing, double axisSign) {
-        Vector3d x = interfaceReferenceLocal(facing).mul(axisSign < 0.0D ? -1.0D : 1.0D);
-        Direction up = CargoRailInterfaceBlock.modelUp(facing);
-        Vector3d y = new Vector3d(-up.getStepX(), -up.getStepY(), -up.getStepZ());
+    static Quaterniond interfaceFrame(Direction facing, Direction.Axis axis, double axisSign) {
+        Vector3d x = interfaceReferenceLocal(axis).mul(axisSign < 0.0D ? -1.0D : 1.0D);
+        Vector3d y = new Vector3d(-facing.getStepX(), -facing.getStepY(), -facing.getStepZ());
         return frameFromXY(x, y);
     }
 
@@ -190,18 +191,17 @@ final class CargoRailPhysics {
     static double interfaceAxisSign(ServerLevel level,
                                             CargoRailBlockEntity interfaceEntity,
                                             Vector3d globalRailAxis) {
-        Direction facing = interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING);
+        Direction.Axis axis = interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.AXIS);
         Vector3d sn = globalDirection(level, center(interfaceEntity.getBlockPos()),
-            interfaceReferenceLocal(facing));
+            interfaceReferenceLocal(axis));
         return sn != null && sn.dot(globalRailAxis) < 0.0D ? -1.0D : 1.0D;
     }
 
     static Vector3d interfaceAnchorLocal(CargoRailBlockEntity interfaceEntity) {
         Vector3d center = center(interfaceEntity.getBlockPos());
         Direction facing = interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING);
-        Direction up = CargoRailInterfaceBlock.modelUp(facing);
         return center.fma(0.5D,
-            new Vector3d(up.getStepX(), up.getStepY(), up.getStepZ()));
+            new Vector3d(facing.getStepX(), facing.getStepY(), facing.getStepZ()));
     }
 
     static BlockPos nearestMember(ServerLevel level, RailGroup group, BlockPos interfacePos) {
@@ -283,16 +283,17 @@ final class CargoRailPhysics {
         return vector.sub(new Vector3d(normal).mul(vector.dot(normal)));
     }
 
-    static Vector3d interfaceReferenceLocal(Direction facing) {
-        return new Vector3d(facing.getStepX(), facing.getStepY(), facing.getStepZ());
+    static Vector3d interfaceReferenceLocal(Direction.Axis axis) {
+        Direction reference = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        return new Vector3d(reference.getStepX(), reference.getStepY(), reference.getStepZ());
     }
 
     static boolean interfaceAxisCompatible(ServerLevel level,
                                                    CargoRailBlockEntity interfaceEntity,
                                                    Projection projection) {
-        Direction facing = interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.FACING);
+        Direction.Axis axis = interfaceEntity.getBlockState().getValue(CargoRailInterfaceBlock.AXIS);
         Vector3d snAxis = globalDirection(level, center(interfaceEntity.getBlockPos()),
-            interfaceReferenceLocal(facing));
+            interfaceReferenceLocal(axis));
         if (snAxis == null) return false;
         return Math.abs(snAxis.dot(projection.globalAxis())) >= MIN_INTERFACE_RAIL_AXIS_DOT;
     }

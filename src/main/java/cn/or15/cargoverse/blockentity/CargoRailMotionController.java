@@ -271,6 +271,7 @@ final class CargoRailMotionController {
         // solver error from becoming the baseline of the next bend.
         generic.setFrame1(new Vector3d(projection.railAnchorLocal()), railFrame);
         generic.setFrame2(new Vector3d(projection.interfaceLocal()),
-            interfaceFrame(projection.interfaceFacing(), projection.interfaceAxisSign()));
+            interfaceFrame(projection.interfaceFacing(), projection.interfaceAxis(),
+                projection.interfaceAxisSign()));
     }
 }

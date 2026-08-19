@@ -6,5 +6,6 @@ import org.joml.Vector3d;
 record Projection(double t, double lateralDistance, Vector3d globalOrigin, Vector3d globalAxis,
                   Vector3d interfaceLocal, Vector3d interfaceGlobal, Vector3d closestGlobal,
                   Vector3d railAnchorLocal, Vector3d axisLocal, Vector3d normalLocal,
-                  Direction interfaceFacing, double interfaceAxisSign) {
+                  Direction interfaceFacing, Direction.Axis interfaceAxis,
+                  double interfaceAxisSign) {
 }
