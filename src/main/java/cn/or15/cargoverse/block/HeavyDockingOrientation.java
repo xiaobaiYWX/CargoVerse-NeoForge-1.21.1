@@ -11,9 +11,15 @@ public final class HeavyDockingOrientation {
     private HeavyDockingOrientation() {
     }
 
-    public static Direction placementForward(BlockPlaceContext context, Direction up) {
+    /** Active interface: exported +Z is the visual front, while stored +X is its side axis. */
+    public static Direction placementInterfaceSide(BlockPlaceContext context, Direction up) {
         Direction front = BlockPlacementFacing.inPlaneFacingPlayer(context, up);
         return sideForFront(front, up);
+    }
+
+    /** Passive connection point: its broad visual front is exported directly on local +X. */
+    public static Direction placementConnectionPointFront(BlockPlaceContext context, Direction up) {
+        return BlockPlacementFacing.inPlaneFacingPlayer(context, up);
     }
 
     /**

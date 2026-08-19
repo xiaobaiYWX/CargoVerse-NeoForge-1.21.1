@@ -45,7 +45,7 @@ final class HeavyDockingOrientationTest {
     }
 
     @Test
-    void renderedLocalXMatchesTheStructuralForwardAxis() {
+    void renderedLocalXMatchesTheStoredStructuralOrConnectionPointFrontAxis() {
         for (Direction forward : Direction.values()) {
             Direction up = forward.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
             var rendered = HeavyDockingOrientation.rotation(forward, up)
