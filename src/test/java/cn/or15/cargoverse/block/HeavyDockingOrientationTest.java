@@ -55,4 +55,19 @@ final class HeavyDockingOrientationTest {
             assertEquals(forward.getStepZ(), rendered.z, 1.0E-5F);
         }
     }
+
+    @Test
+    void exportedPositiveZIsThePlayerFacingFront() {
+        for (Direction top : Direction.values()) {
+            for (Direction front : Direction.values()) {
+                if (top.getAxis() == front.getAxis()) continue;
+                Direction side = HeavyDockingOrientation.sideForFront(front, top);
+                var rotation = HeavyDockingOrientation.rotation(side, top);
+                var renderedFront = rotation.transform(new org.joml.Vector3f(0.0F, 0.0F, 1.0F));
+                assertEquals(front.getStepX(), renderedFront.x, 1.0E-5F);
+                assertEquals(front.getStepY(), renderedFront.y, 1.0E-5F);
+                assertEquals(front.getStepZ(), renderedFront.z, 1.0E-5F);
+            }
+        }
+    }
 }

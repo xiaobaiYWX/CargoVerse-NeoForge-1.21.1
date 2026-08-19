@@ -12,7 +12,21 @@ public final class HeavyDockingOrientation {
     }
 
     public static Direction placementForward(BlockPlaceContext context, Direction up) {
-        return BlockPlacementFacing.inPlaneFacingPlayer(context, up);
+        Direction front = BlockPlacementFacing.inPlaneFacingPlayer(context, up);
+        return sideForFront(front, up);
+    }
+
+    /**
+     * The exported frame is +X side/assembly extension, +Y top and +Z front.
+     * Convert the desired front and top into the structural extension direction.
+     */
+    static Direction sideForFront(Direction front, Direction up) {
+        var a = up.getNormal();
+        var b = front.getNormal();
+        return Direction.getNearest(
+            a.getY() * b.getZ() - a.getZ() * b.getY(),
+            a.getZ() * b.getX() - a.getX() * b.getZ(),
+            a.getX() * b.getY() - a.getY() * b.getX());
     }
 
     public static Direction rotateClockwise(Direction forward, Direction up) {
