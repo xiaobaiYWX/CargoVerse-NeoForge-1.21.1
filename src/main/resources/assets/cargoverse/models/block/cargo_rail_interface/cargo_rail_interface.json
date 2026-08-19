@@ -6,6 +6,7 @@
                          20
                      ],
     "textures":  {
+                     "particle":  "cargoverse:block/cargo_rail_interface/tack_slide",
                      "1":  "cargoverse:block/cargo_rail_interface/tack_slide"
                  },
     "elements":  [

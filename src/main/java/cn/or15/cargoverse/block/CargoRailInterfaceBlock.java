@@ -36,7 +36,8 @@ public final class CargoRailInterfaceBlock extends BaseEntityBlock {
         super(Properties.of()
             .mapColor(MapColor.METAL)
             .strength(2.5F, 10.0F)
-            .sound(SoundType.METAL));
+            .sound(SoundType.METAL)
+            .noOcclusion());
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
     }
 
