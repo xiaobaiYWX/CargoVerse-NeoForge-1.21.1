@@ -25,6 +25,9 @@ import cn.or15.cargoverse.shop.ShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.ShippingStatsConfigReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
+import cn.or15.cargoverse.trademap.marker.TradeMapStructureDiscovery;
+import cn.or15.cargoverse.trademap.marker.TradeMapStructureMarkerRules;
+import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSync;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -55,11 +58,15 @@ public class CargoVerseMod {
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointStructureBindingReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(TradeMapStructureMarkerRules::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShippingStatsConfigReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShopDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CurrencyDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CargoVerseCommands::register);
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
+        NeoForge.EVENT_BUS.addListener(TradeMapStructureDiscovery::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(TradeMapSharedMarkerSync::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(TradeMapSharedMarkerSync::onPlayerChangedDimension);
         NeoForge.EVENT_BUS.addListener(DecalInteractionHandler::onRightClickBlock);
         NeoForge.EVENT_BUS.register(CargoDockingConnectorInteractionHandler.class);
         NeoForge.EVENT_BUS.register(CargoRailPlacementInteractionHandler.class);
@@ -76,6 +83,7 @@ public class CargoVerseMod {
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {
+        TradeMapStructureDiscovery.tick(event.getServer());
         CargoInstanceRepository.tickSpatialIndexes(event.getServer());
         CargoAffixScheduler.tick(event.getServer());
         CargoVisualEffects.tick(event.getServer());

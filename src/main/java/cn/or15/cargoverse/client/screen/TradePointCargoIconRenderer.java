@@ -6,10 +6,11 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Locale;
 
-final class TradePointCargoIconRenderer {
+public final class TradePointCargoIconRenderer {
     private TradePointCargoIconRenderer() {}
 
-    static void render(GuiGraphics graphics, String cargoType, int x, int y, int size) {
+    public static void render(GuiGraphics graphics, String cargoType,
+                              int x, int y, int size) {
         String id = CargoType.normalize(cargoType).toLowerCase(Locale.ROOT);
         ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
             "cargoverse", "textures/gui/cargo_type/" + id + ".png");

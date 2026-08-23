@@ -12,6 +12,7 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyDockingInterfaceRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyConnectionPointRenderer;
+import cn.or15.cargoverse.client.renderer.NavigationMarkRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,12 +22,24 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import cn.or15.cargoverse.registry.ModParticles;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
+import cn.or15.cargoverse.client.trademap.TradeMapClient;
+import cn.or15.cargoverse.client.trademap.TradeMapFillMaterialReloadListener;
+import cn.or15.cargoverse.client.trademap.TradeMapClimateTextureReloadListener;
+import cn.or15.cargoverse.client.trademap.TradeMapTableRenderer;
+import cn.or15.cargoverse.trademap.TradeMapScreenDispatcher;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoVerseClient {
+    @SubscribeEvent
+    public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(TradeMapFillMaterialReloadListener.INSTANCE);
+        event.registerReloadListener(TradeMapClimateTextureReloadListener.INSTANCE);
+    }
+
     @SubscribeEvent
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         ModParticles.registerProviders(event);
@@ -54,6 +67,8 @@ public final class CargoVerseClient {
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking_interface_part"));
     public static final ModelResourceLocation HEAVY_CONNECTION_POINT = ModelResourceLocation.standalone(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_connection_point"));
+    public static final ModelResourceLocation NAVIGATION_MARK_BASE = standaloneBlockModel("navigation_mark/base");
+    public static final ModelResourceLocation NAVIGATION_MARK_ROTOR = standaloneBlockModel("navigation_mark/rotor");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
         "cargo_docking_connector/connector_lock");
     public static final ModelResourceLocation[] CARGO_DOCKING_CONNECTOR_HANDLES = {
@@ -81,6 +96,8 @@ public final class CargoVerseClient {
         event.register(HEAVY_DOCKING_MAIN);
         event.register(HEAVY_DOCKING_PART);
         event.register(HEAVY_CONNECTION_POINT);
+        event.register(NAVIGATION_MARK_BASE);
+        event.register(NAVIGATION_MARK_ROTOR);
         event.register(CARGO_DOCKING_CONNECTOR_LOCK);
         for (ModelResourceLocation handle : CARGO_DOCKING_CONNECTOR_HANDLES) {
             event.register(handle);
@@ -93,6 +110,7 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         ClientPacketDispatcher.bind(CargoVerseClientPacketHandler.INSTANCE);
+        TradeMapScreenDispatcher.bind(TradeMapClient::openScreen);
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
         event.register(ModMenus.SELL_TERMINAL.get(), ShipIdentifierScreen::new);
         event.register(ModMenus.BUY_TERMINAL.get(), CargoSpawnerScreen::new);
@@ -104,6 +122,7 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CargoBlockConnectedTextures.replaceBakedModels(event);
+        TradeMapTableConnectedTextures.replaceBakedModels(event);
         WideDecalModels.replaceBakedModels(event);
     }
 
@@ -121,10 +140,13 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
+            TradeMapTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_RAIL.get(), CargoRailRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), HeavyConnectionPointRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_MARK.get(), NavigationMarkRenderer::new);
     }
 
     private CargoVerseClient() {

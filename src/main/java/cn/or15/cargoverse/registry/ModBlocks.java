@@ -26,6 +26,8 @@ import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
 import cn.or15.cargoverse.block.RotaryDockingConnectorBlock;
 import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
 import cn.or15.cargoverse.block.HeavyDockingInterfacePartBlock;
+import cn.or15.cargoverse.block.TradeMapTableBlock;
+import cn.or15.cargoverse.block.NavigationMarkBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -91,6 +93,12 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CARGO_RAIL_INTERFACE =
         BLOCKS.register("cargo_rail_interface", CargoRailInterfaceBlock::new);
+
+    public static final DeferredHolder<Block, Block> TRADE_MAP_TABLE =
+        BLOCKS.register("trade_map_table", TradeMapTableBlock::new);
+
+    public static final DeferredHolder<Block, Block> NAVIGATION_MARK =
+        BLOCKS.register("navigation_mark", NavigationMarkBlock::new);
 
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_BLACK =
         registerCargoBlock("cargo_block_black", MapColor.COLOR_BLACK);

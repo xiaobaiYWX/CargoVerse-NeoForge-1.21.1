@@ -13,6 +13,8 @@ import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoRailBlockEntity;
 import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
 import cn.or15.cargoverse.blockentity.HeavyConnectionPointBlockEntity;
+import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
+import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -26,6 +28,24 @@ public final class ModBlockEntities {
         BLOCK_ENTITY_TYPES.register(
             "buy_terminal",
             () -> BlockEntityType.Builder.of(CargoSpawnerBlockEntity::new, ModBlocks.BUY_TERMINAL.get()).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradeMapTableBlockEntity>> TRADE_MAP_TABLE =
+        BLOCK_ENTITY_TYPES.register(
+            "trade_map_table",
+            () -> BlockEntityType.Builder.of(
+                TradeMapTableBlockEntity::new,
+                ModBlocks.TRADE_MAP_TABLE.get()
+            ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NavigationMarkBlockEntity>> NAVIGATION_MARK =
+        BLOCK_ENTITY_TYPES.register(
+            "navigation_mark",
+            () -> BlockEntityType.Builder.of(
+                NavigationMarkBlockEntity::new,
+                ModBlocks.NAVIGATION_MARK.get()
+            ).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradePointTerminalBlockEntity>> TRADE_POINT_TERMINAL =

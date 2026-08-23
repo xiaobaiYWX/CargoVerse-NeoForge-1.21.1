@@ -4,7 +4,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CargoVerseNetwork {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "6";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -21,11 +21,29 @@ public final class CargoVerseNetwork {
         registrar.playToServer(RequestCargoInfoPacket.TYPE, RequestCargoInfoPacket.STREAM_CODEC, RequestCargoInfoPacket::handle);
         registrar.playToServer(RequestTradePointStateSyncPacket.TYPE, RequestTradePointStateSyncPacket.STREAM_CODEC, RequestTradePointStateSyncPacket::handle);
         registrar.playToServer(PlaceCargoRailPathPacket.TYPE, PlaceCargoRailPathPacket.STREAM_CODEC, PlaceCargoRailPathPacket::handle);
+        registrar.playToServer(UpdateNavigationMarkSettingsPacket.TYPE,
+            UpdateNavigationMarkSettingsPacket.STREAM_CODEC,
+            UpdateNavigationMarkSettingsPacket::handle);
         registrar.playToClient(CargoInfoResponsePacket.TYPE, CargoInfoResponsePacket.STREAM_CODEC, CargoInfoResponsePacket::handle);
         registrar.playToClient(CargoSpawnerStockUpdatePacket.TYPE, CargoSpawnerStockUpdatePacket.STREAM_CODEC, CargoSpawnerStockUpdatePacket::handle);
         registrar.playToClient(TradePointStateSyncPacket.TYPE, TradePointStateSyncPacket.STREAM_CODEC, TradePointStateSyncPacket::handle);
         registrar.playToClient(TerminalFeedbackPacket.TYPE, TerminalFeedbackPacket.STREAM_CODEC, TerminalFeedbackPacket::handle);
         registrar.playToClient(CargoDamageFlashPacket.TYPE, CargoDamageFlashPacket.STREAM_CODEC, CargoDamageFlashPacket::handle);
+        registrar.playToClient(TradeMapStructureMarkersPacket.TYPE,
+            TradeMapStructureMarkersPacket.STREAM_CODEC,
+            TradeMapStructureMarkersPacket::handle);
+        registrar.playToClient(TradeMapTradePointMarkersPacket.TYPE,
+            TradeMapTradePointMarkersPacket.STREAM_CODEC,
+            TradeMapTradePointMarkersPacket::handle);
+        registrar.playToClient(OpenNavigationMarkScreenPacket.TYPE,
+            OpenNavigationMarkScreenPacket.STREAM_CODEC,
+            OpenNavigationMarkScreenPacket::handle);
+        registrar.playToClient(TradeMapNavigationMarkersPacket.TYPE,
+            TradeMapNavigationMarkersPacket.STREAM_CODEC,
+            TradeMapNavigationMarkersPacket::handle);
+        registrar.playToClient(TradeMapWorldIdentityPacket.TYPE,
+            TradeMapWorldIdentityPacket.STREAM_CODEC,
+            TradeMapWorldIdentityPacket::handle);
     }
 
     private CargoVerseNetwork() {

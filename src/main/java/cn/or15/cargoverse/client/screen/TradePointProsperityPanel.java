@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 
 final class TradePointProsperityPanel {
     private static final int ICON_SIZE = 42;
-    private static final int[] SOURCE_W = {99, 112, 157, 153, 155, 178};
-    private static final int[] SOURCE_H = {81, 101, 109, 126, 150, 173};
+    private static final int[] SOURCE_W = {17, 26, 37, 35, 35, 64};
+    private static final int[] SOURCE_H = {21, 33, 30, 30, 43, 44};
 
     void renderBackground(GuiGraphics graphics, int left, int top) {
         UiSkin.drawCargoVersePanel(graphics, left + TradePointScreenLayout.TOP_X,
@@ -48,7 +48,13 @@ final class TradePointProsperityPanel {
             RenderSystem.enableBlend();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.22F);
         }
-        graphics.blit(texture, x, y, ICON_SIZE, ICON_SIZE, 0.0F, 0.0F,
+        double factor = Math.min(1.0D, ICON_SIZE
+            / (double) Math.max(SOURCE_W[level], SOURCE_H[level]));
+        int width = Math.max(1, (int) Math.round(SOURCE_W[level] * factor));
+        int height = Math.max(1, (int) Math.round(SOURCE_H[level] * factor));
+        int drawX = x + (ICON_SIZE - width) / 2;
+        int drawY = y + (ICON_SIZE - height) / 2;
+        graphics.blit(texture, drawX, drawY, width, height, 0.0F, 0.0F,
             SOURCE_W[level], SOURCE_H[level], SOURCE_W[level], SOURCE_H[level]);
         if (!active) RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }

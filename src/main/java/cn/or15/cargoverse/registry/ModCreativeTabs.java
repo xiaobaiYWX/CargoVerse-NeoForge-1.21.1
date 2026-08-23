@@ -19,6 +19,8 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.BUY_TERMINAL.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.ENDERITE_SLICES.get());
+                output.accept(ModItems.TRADE_MAP_TABLE.get());
+                output.accept(ModItems.NAVIGATION_MARK.get());
                 output.accept(ModItems.ENDERITE_BLOCK.get());
                 output.accept(ModItems.ENDERITE_CORE.get());
                 output.accept(ModItems.BUY_TERMINAL.get());

@@ -18,6 +18,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> ENDERITE_SLICES =
         ITEMS.register("enderite_slices", () -> new Item(new Item.Properties()));
 
+    public static final DeferredHolder<Item, Item> TRADE_MAP_TABLE =
+        registerBlockItem("trade_map_table", ModBlocks.TRADE_MAP_TABLE);
+
+    public static final DeferredHolder<Item, Item> NAVIGATION_MARK =
+        registerBlockItem("navigation_mark", ModBlocks.NAVIGATION_MARK);
+
     public static final DeferredHolder<Item, Item> ENDERITE_BLOCK =
         registerBlockItem("enderite_block", ModBlocks.ENDERITE_BLOCK);
 

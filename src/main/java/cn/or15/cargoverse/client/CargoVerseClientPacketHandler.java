@@ -6,6 +6,12 @@ import cn.or15.cargoverse.client.screen.TradePointTerminalScreen;
 import cn.or15.cargoverse.network.CargoDamageFlashPacket;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.network.dto.TradePointSnapshot;
+import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
+import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
+import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
+import cn.or15.cargoverse.client.trademap.TradeMapClient;
+import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -38,6 +44,40 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
         TradePointTerminalScreen.handleStateSync(pos, snapshot);
+        TradeMapClient.updateTradePointTerminalData(pos, snapshot.prosperityLevel(),
+            snapshot.consumedResources(), snapshot.outputResources());
+    }
+
+    @Override
+    public void syncTradeMapStructureMarkers(
+        List<TradeMapStructureMarkersPacket.Entry> entries) {
+        TradeMapClient.receiveStructureMarkers(entries);
+    }
+
+    @Override
+    public void syncTradeMapTradePointMarkers(
+        List<TradeMapTradePointMarkersPacket.Entry> entries) {
+        TradeMapClient.receiveTradePointMarkers(entries);
+    }
+
+    @Override
+    public void openNavigationMarkScreen(BlockPos pos, String name,
+                                         boolean shared, boolean editable) {
+        Minecraft.getInstance().setScreen(new NavigationMarkScreen(pos, name,
+            shared, editable));
+    }
+
+    @Override
+    public void syncTradeMapNavigationMarkers(
+        List<TradeMapNavigationMarkersPacket.Entry> entries,
+        List<String> removedMarkerIds, boolean fullSnapshot) {
+        TradeMapClient.receiveNavigationMarkers(entries, removedMarkerIds,
+            fullSnapshot);
+    }
+
+    @Override
+    public void syncTradeMapWorldIdentity(String fingerprint) {
+        TradeMapClient.receiveWorldIdentity(fingerprint);
     }
 
     private CargoVerseClientPacketHandler() {

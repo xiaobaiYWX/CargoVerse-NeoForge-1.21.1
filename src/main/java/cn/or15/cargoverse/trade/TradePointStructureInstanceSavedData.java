@@ -17,6 +17,8 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
     private static final int DATA_VERSION = 1;
 
     private final Map<String, Instance> instances = new LinkedHashMap<>();
+    private final Map<InstanceKey, String> instanceIdsByLocation =
+        new LinkedHashMap<>();
 
     public static TradePointStructureInstanceSavedData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
@@ -41,7 +43,10 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
             CompoundTag row = rows.getCompound(i);
             Instance instance = Instance.fromTag(row);
             if (!instance.instanceId().isBlank()) {
-                data.instances.put(instance.instanceId(), instance);
+                Instance previous = data.instances.put(instance.instanceId(),
+                    instance);
+                if (previous != null) data.unindex(previous);
+                data.index(instance);
             }
         }
         return data;
@@ -71,7 +76,9 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
             if (current == null && this.instances.size() >= SavedDataLimits.MAX_ENTRIES) {
                 return;
             }
+            if (current != null) unindex(current);
             this.instances.put(safeId, updated);
+            index(updated);
             setDirty();
         }
     }
@@ -113,6 +120,18 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
         return this.instances.get(safe(instanceId));
     }
 
+    public synchronized Instance find(String structureId, String dimensionId,
+                                      BlockPos origin) {
+        String safeStructure = safe(structureId);
+        String safeDimension = safe(dimensionId);
+        if (safeStructure.isBlank() || safeDimension.isBlank() || origin == null) {
+            return null;
+        }
+        String instanceId = this.instanceIdsByLocation.get(new InstanceKey(
+            safeDimension, safeStructure, origin.asLong()));
+        return instanceId == null ? null : this.instances.get(instanceId);
+    }
+
     @Override
     public synchronized CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("DataVersion", DATA_VERSION);
@@ -132,6 +151,29 @@ public final class TradePointStructureInstanceSavedData extends SavedData {
         return safe.length() <= SavedDataLimits.MAX_STRING_LENGTH
             ? safe
             : safe.substring(0, SavedDataLimits.MAX_STRING_LENGTH);
+    }
+
+    private void index(Instance instance) {
+        InstanceKey key = InstanceKey.of(instance);
+        if (key != null) this.instanceIdsByLocation.putIfAbsent(
+            key, instance.instanceId());
+    }
+
+    private void unindex(Instance instance) {
+        InstanceKey key = InstanceKey.of(instance);
+        if (key != null) this.instanceIdsByLocation.remove(key,
+            instance.instanceId());
+    }
+
+    private record InstanceKey(String dimensionId, String structureId,
+                               long origin) {
+        private static InstanceKey of(Instance instance) {
+            if (instance == null || instance.origin() == null
+                || instance.dimensionId().isBlank()
+                || instance.structureId().isBlank()) return null;
+            return new InstanceKey(instance.dimensionId(), instance.structureId(),
+                instance.origin().asLong());
+        }
     }
 
     public record Instance(

@@ -46,6 +46,32 @@ public final class ClientPacketDispatcher {
         handler.syncTradePointState(pos, snapshot);
     }
 
+    public static void syncTradeMapStructureMarkers(
+        List<TradeMapStructureMarkersPacket.Entry> entries) {
+        handler.syncTradeMapStructureMarkers(entries);
+    }
+
+    public static void syncTradeMapTradePointMarkers(
+        List<TradeMapTradePointMarkersPacket.Entry> entries) {
+        handler.syncTradeMapTradePointMarkers(entries);
+    }
+
+    public static void openNavigationMarkScreen(BlockPos pos, String name,
+                                                boolean shared, boolean editable) {
+        handler.openNavigationMarkScreen(pos, name, shared, editable);
+    }
+
+    public static void syncTradeMapNavigationMarkers(
+        List<TradeMapNavigationMarkersPacket.Entry> entries,
+        List<String> removedMarkerIds, boolean fullSnapshot) {
+        handler.syncTradeMapNavigationMarkers(entries, removedMarkerIds,
+            fullSnapshot);
+    }
+
+    public static void syncTradeMapWorldIdentity(String fingerprint) {
+        handler.syncTradeMapWorldIdentity(fingerprint);
+    }
+
     public interface Handler {
         default void updateCargoInfo(boolean found, List<String> lines) {
         }
@@ -60,6 +86,26 @@ public final class ClientPacketDispatcher {
         }
 
         default void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
+        }
+
+        default void syncTradeMapStructureMarkers(
+            List<TradeMapStructureMarkersPacket.Entry> entries) {
+        }
+
+        default void syncTradeMapTradePointMarkers(
+            List<TradeMapTradePointMarkersPacket.Entry> entries) {
+        }
+
+        default void openNavigationMarkScreen(BlockPos pos, String name,
+                                              boolean shared, boolean editable) {
+        }
+
+        default void syncTradeMapNavigationMarkers(
+            List<TradeMapNavigationMarkersPacket.Entry> entries,
+            List<String> removedMarkerIds, boolean fullSnapshot) {
+        }
+
+        default void syncTradeMapWorldIdentity(String fingerprint) {
         }
     }
 

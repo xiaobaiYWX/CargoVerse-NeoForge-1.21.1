@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "part=main": { "model": "cargoverse:block/empty" },
+    "part=middle": { "model": "cargoverse:block/empty" },
+    "part=upper": { "model": "cargoverse:block/empty" }
+  }
+}
