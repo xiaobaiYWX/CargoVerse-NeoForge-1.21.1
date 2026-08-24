@@ -174,7 +174,7 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
 
     private void ensureVisibleCommodities(ShopDefinition definition) {
         if (this.catalog.synchronize(definition, hasBoundTradePoint(), currentProsperity(),
-            resolvedBaseListCount(), this.worldPosition)) setChanged();
+            resolvedBaseListCount(definition), this.worldPosition)) setChanged();
     }
 
     public List<String> currentVisibleCommodityIds(ShopDefinition definition) {
@@ -210,12 +210,11 @@ public class ShopTerminalBlockEntity extends BlockEntity implements MenuProvider
         return TradePointRegistrationService.isActive(serverLevel, effectiveTradePointId());
     }
 
-    private int resolvedBaseListCount() {
-        if (!(this.level instanceof ServerLevel serverLevel) || !hasBoundTradePoint()) {
+    private int resolvedBaseListCount(ShopDefinition definition) {
+        if (definition == null || !(this.level instanceof ServerLevel) || !hasBoundTradePoint()) {
             return 0;
         }
-        syncTradePointDefinitionCache(serverLevel);
-        return Math.max(0, TradePointProgressionService.initialListCount(serverLevel, effectiveTradePointId()));
+        return definition.catalogSizeForLevel((int) Math.floor(currentProsperity()));
     }
 
     private void syncTradePointDefinitionCache() {

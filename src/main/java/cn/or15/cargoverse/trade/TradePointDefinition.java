@@ -3,6 +3,7 @@ package cn.or15.cargoverse.trade;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
@@ -33,7 +34,6 @@ public record TradePointDefinition(
     long ticksPerDay,
     Map<String, ResourceDefinition> outputResources,
     Map<String, ResourceDefinition> consumedResources,
-    List<ShopDefinitionEntry> shopDefinitions,
     List<CargoSaleDefinition.CargoEntry> saleCargo
 ) {
     public static final int DEFAULT_INITIAL_PROSPERITY_LEVEL = 0;
@@ -59,15 +59,17 @@ public record TradePointDefinition(
             : Arrays.copyOf(upgradeListCounts, upgradeListCounts.length);
         outputResources = outputResources == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(outputResources));
         consumedResources = consumedResources == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(consumedResources));
-        shopDefinitions = shopDefinitions == null ? List.of() : List.copyOf(shopDefinitions);
         saleCargo = saleCargo == null ? List.of() : List.copyOf(saleCargo);
     }
 
     public static TradePointDefinition fromJson(ResourceLocation id, JsonObject json) {
+        rejectLegacyFields(id, json);
         JsonObject activity = object(json, "activity");
         JsonObject dynamicEconomy = object(json, "dynamic_economy");
+        JsonObject sales = requiredObject(id, json, "sales");
+        JsonObject acquisitions = requiredObject(id, json, "acquisitions");
         int[] upgradeRequirements = intArray(json, "upgrade_experience", DEFAULT_PROSPERITY_REQUIREMENTS, 1);
-        int[] upgradeListCounts = intArray(json, "upgrade_list_count", new int[]{3, 5, 9, 13, 20, 30}, 0);
+        int[] upgradeListCounts = intArray(sales, "list_count_by_level", new int[]{3, 5, 9, 13, 20, 30}, 0);
         JsonObject restockRange = object(activity, "restock_quantity_range");
         double minPriceModifier = doubleValue(dynamicEconomy, "min_price_modifier", DEFAULT_MIN_PRICE_MODIFIER);
         double maxPriceModifier = doubleValue(dynamicEconomy, "max_price_modifier", DEFAULT_MAX_PRICE_MODIFIER);
@@ -95,10 +97,9 @@ public record TradePointDefinition(
             Math.max(0.0D, doubleValue(restockRange, "min", 0.0D)),
             Math.max(0.0D, doubleValue(restockRange, "max", 1.5D)),
             Math.max(1L, longValue(json, "ticks_per_day", DEFAULT_TICKS_PER_DAY)),
-            resourceMap(json, "output_resources", true),
-            resourceMap(json, "consumed_resources", false),
-            shopDefinitions(json),
-            saleCargo(json)
+            resourceMap(sales, "resources", true),
+            resourceMap(acquisitions, "resources", false),
+            saleCargo(sales)
         );
     }
 
@@ -124,7 +125,6 @@ public record TradePointDefinition(
             DEFAULT_TICKS_PER_DAY,
             Map.of(),
             Map.of(),
-            List.of(),
             List.of()
         );
     }
@@ -155,50 +155,9 @@ public record TradePointDefinition(
         return this.consumedResources.getOrDefault(CargoType.normalize(cargoType), ResourceDefinition.DEFAULT);
     }
 
-    public String selectShopDefinition(long seed) {
-        if (this.shopDefinitions.isEmpty()) {
-            return "";
-        }
-        long totalWeight = 0L;
-        for (ShopDefinitionEntry entry : this.shopDefinitions) {
-            totalWeight = totalWeight > Long.MAX_VALUE - entry.weight()
-                ? Long.MAX_VALUE
-                : totalWeight + entry.weight();
-        }
-        long roll = Math.floorMod(mix64(seed), Math.max(1L, totalWeight));
-        for (ShopDefinitionEntry entry : this.shopDefinitions) {
-            roll -= entry.weight();
-            if (roll < 0L) {
-                return entry.id();
-            }
-        }
-        return this.shopDefinitions.getLast().id();
-    }
-
-    private static List<ShopDefinitionEntry> shopDefinitions(JsonObject json) {
-        JsonArray array = array(json, "shop_definitions");
-        if (array == null) return List.of();
-        List<ShopDefinitionEntry> out = new ArrayList<>();
-        for (JsonElement element : array) {
-            if (element == null || !element.isJsonObject()) continue;
-            JsonObject row = element.getAsJsonObject();
-            String id = string(row, "id", "");
-            if (ResourceLocation.tryParse(id) == null) continue;
-            out.add(new ShopDefinitionEntry(id, Math.max(1, intValue(row, "weight", 1))));
-        }
-        return List.copyOf(out);
-    }
-
-    private static long mix64(long value) {
-        long mixed = value;
-        mixed = (mixed ^ (mixed >>> 30)) * 0xbf58476d1ce4e5b9L;
-        mixed = (mixed ^ (mixed >>> 27)) * 0x94d049bb133111ebL;
-        return mixed ^ (mixed >>> 31);
-    }
-
-    private static List<CargoSaleDefinition.CargoEntry> saleCargo(JsonObject json) {
-        JsonObject section = object(json, "cargo_sale");
-        JsonArray array = array(section, "cargo");
+    private static List<CargoSaleDefinition.CargoEntry> saleCargo(JsonObject sales) {
+        JsonObject section = object(sales, "cargo_pool");
+        JsonArray array = array(section, "entries");
         if (array == null) return List.of();
         List<CargoSaleDefinition.CargoEntry> out = new ArrayList<>();
         for (JsonElement element : array) {
@@ -214,6 +173,22 @@ public record TradePointDefinition(
             ));
         }
         return List.copyOf(out);
+    }
+
+    private static void rejectLegacyFields(ResourceLocation id, JsonObject json) {
+        for (String key : List.of("upgrade_list_count", "output_resources", "consumed_resources", "cargo_sale", "shop_definitions")) {
+            if (json != null && json.has(key)) {
+                throw new JsonParseException("Trade point " + id + " uses removed field '" + key + "'");
+            }
+        }
+    }
+
+    private static JsonObject requiredObject(ResourceLocation id, JsonObject json, String key) {
+        JsonObject value = object(json, key);
+        if (value == null) {
+            throw new JsonParseException("Trade point " + id + " requires object '" + key + "'");
+        }
+        return value;
     }
 
     private static Map<String, ResourceDefinition> resourceMap(JsonObject json, String key, boolean output) {
@@ -387,10 +362,4 @@ public record TradePointDefinition(
         }
     }
 
-    public record ShopDefinitionEntry(String id, int weight) {
-        public ShopDefinitionEntry {
-            id = id == null ? "" : id.trim();
-            weight = Math.max(1, weight);
-        }
-    }
 }

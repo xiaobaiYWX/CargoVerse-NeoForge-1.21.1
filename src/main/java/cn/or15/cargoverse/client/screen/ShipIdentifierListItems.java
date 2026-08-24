@@ -15,7 +15,6 @@ final class ShipIdentifierListItems {
         }
     }
 
-    record TaskListEntry(String cargoDefinitionId, String title)
-        implements CargoConfigPreviewPanel.Item {}
+    record TaskListEntry(String cargoDefinitionId, String title) {}
     record PriceMultiplierEntry(String cargoType, String multiplier) {}
 }

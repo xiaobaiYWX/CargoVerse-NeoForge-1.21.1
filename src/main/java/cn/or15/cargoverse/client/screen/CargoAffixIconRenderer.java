@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 final class CargoAffixIconRenderer {
-    private static final int ICON_SIZE = 18;
-    private static final int ICON_STEP = 20;
+    private static final int ICON_SIZE = 12;
+    private static final int ICON_STEP = 14;
     private static final Map<String, IconTexture> ICONS = Map.ofEntries(
         icon("time_limit", 16, 21),
         icon("moisture_proof", 32, 32),
@@ -30,10 +30,10 @@ final class CargoAffixIconRenderer {
     static Component render(GuiGraphics graphics, Font font, String label, String noneText,
                             List<String> affixIds, List<String> affixNameKeys,
                             int x, int y, int mouseX, int mouseY, int color) {
-        CargoCompactText.draw(graphics, font, label, x, y + 5, color, false);
+        CargoCompactText.draw(graphics, font, label, x, y + 2, color, false);
         int iconX = x + CargoCompactText.width(font, label) + 3;
         if (affixIds == null || affixIds.isEmpty()) {
-            CargoCompactText.draw(graphics, font, noneText, iconX, y + 5, color, false);
+            CargoCompactText.draw(graphics, font, noneText, iconX, y + 2, color, false);
             return null;
         }
 

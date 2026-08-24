@@ -40,7 +40,8 @@ class ShopTerminalCatalogTest {
     }
 
     private static ShopDefinition definition(ShopDefinition.Commodity... commodities) {
-        return new ShopDefinition(ResourceLocation.fromNamespaceAndPath("cargoverse", "test"), List.of(commodities));
+        return new ShopDefinition(ResourceLocation.fromNamespaceAndPath("cargoverse", "test"),
+            new int[]{2, 3}, List.of(commodities));
     }
 
     private static ShopDefinition.Commodity commodity(String id, double prosperity, int weight) {

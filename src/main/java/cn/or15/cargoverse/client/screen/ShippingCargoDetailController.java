@@ -53,16 +53,19 @@ final class ShippingCargoDetailController {
         renderDetails(graphics, font, cargoList.selectedEntry());
         if (feedback.isBlank()) return;
         int lines = 0;
-        for (FormattedCharSequence line : CargoCompactText.split(font, Component.literal(feedback), ShippingTerminalLayout.INFO_W - 8)) {
-            CargoCompactText.draw(graphics, font, line, ShippingTerminalLayout.INFO_X + 4, 323, feedbackSuccess ? 0x8ED081 : 0xFF8A8A, false);
+        for (FormattedCharSequence line : CargoCompactText.split(font, Component.literal(feedback), ShippingTerminalLayout.INFO_W - 6)) {
+            CargoCompactText.draw(graphics, font, line, ShippingTerminalLayout.INFO_X + 3, 218, feedbackSuccess ? 0x8ED081 : 0xFF8A8A, false);
             if (++lines >= 1) break;
         }
     }
 
     private void renderDetails(GuiGraphics graphics, Font font, ShippingTerminalMenu.CargoEntry selected) {
-        ShippingTerminalLayout.Rect area = ShippingTerminalLayout.contentArea(ShippingTerminalLayout.INFO_X,
-            ShippingTerminalLayout.INFO_Y, ShippingTerminalLayout.INFO_W, ShippingTerminalLayout.INFO_H, 8, 12);
-        if (selected == null) { CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false); return; }
+        CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(ShippingTerminalLayout.INFO_X,
+            ShippingTerminalLayout.INFO_Y, ShippingTerminalLayout.INFO_W, ShippingTerminalLayout.INFO_H, 5, 8);
+        if (selected == null) {
+            CargoEmptyState.render(graphics, font, area.x(), area.y(), area.width(), area.height());
+            return;
+        }
         CargoDisplayInfo info = ShippingCargoListPanel.displayInfo(selected);
         List<String> lines = new ArrayList<>();
         lines.add(text("info.name", info.title()));

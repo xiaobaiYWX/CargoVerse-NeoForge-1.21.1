@@ -11,21 +11,21 @@ import net.minecraft.util.Mth;
 import java.util.Locale;
 
 final class ShippingStatsRadarPanel {
-    private static final int CENTER_X = ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W / 2 - 8;
-    private static final int CENTER_Y = ShippingTerminalLayout.VEHICLE_Y + 108;
-    private static final int RADIUS = 62;
+    private static final int CENTER_X = ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W / 2 - 5;
+    private static final int CENTER_Y = ShippingTerminalLayout.VEHICLE_Y + 72;
+    private static final int RADIUS = 41;
 
     void render(GuiGraphics graphics, Font font, PlayerShippingStatsSavedData.Snapshot stats, ShippingStatsConfig config) {
-        centered(graphics, font, text("stats.shipping_count"), CENTER_X, ShippingTerminalLayout.VEHICLE_Y + 28, 0x9CD7FF);
-        centered(graphics, font, String.valueOf(stats.shippingCount()), CENTER_X, ShippingTerminalLayout.VEHICLE_Y + 39, 0xCDEBFF);
-        centered(graphics, font, text("stats.earned_amount"), ShippingTerminalLayout.VEHICLE_X + 53, ShippingTerminalLayout.VEHICLE_Y + 85, 0xFFD36A);
-        centered(graphics, font, String.valueOf(stats.earnedAmount()), ShippingTerminalLayout.VEHICLE_X + 53, ShippingTerminalLayout.VEHICLE_Y + 96, 0xFFE6A6);
-        centered(graphics, font, text("stats.total_weight"), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 72, ShippingTerminalLayout.VEHICLE_Y + 85, 0xB7E27E);
-        centered(graphics, font, CargoMassFormatter.format(stats.totalWeight()), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 72, ShippingTerminalLayout.VEHICLE_Y + 96, 0xD8F0B3);
-        centered(graphics, font, text("stats.average_integrity"), ShippingTerminalLayout.VEHICLE_X + 84, ShippingTerminalLayout.VEHICLE_Y + 166, 0x85E6B8);
-        centered(graphics, font, Math.round(stats.averageIntegrityRatio() * 100.0D) + "%", ShippingTerminalLayout.VEHICLE_X + 84, ShippingTerminalLayout.VEHICLE_Y + 177, 0xBDF4D9);
-        centered(graphics, font, text("stats.carrier_time"), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 100, ShippingTerminalLayout.VEHICLE_Y + 166, 0xD6B0FF);
-        centered(graphics, font, formatTime(stats.carrierTicks()), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 100, ShippingTerminalLayout.VEHICLE_Y + 177, 0xE8D7FF);
+        centered(graphics, font, text("stats.shipping_count"), CENTER_X, ShippingTerminalLayout.VEHICLE_Y + 19, 0x9CD7FF);
+        centered(graphics, font, String.valueOf(stats.shippingCount()), CENTER_X, ShippingTerminalLayout.VEHICLE_Y + 30, 0xCDEBFF);
+        centered(graphics, font, text("stats.earned_amount"), ShippingTerminalLayout.VEHICLE_X + 36, ShippingTerminalLayout.VEHICLE_Y + 57, 0xFFD36A);
+        centered(graphics, font, String.valueOf(stats.earnedAmount()), ShippingTerminalLayout.VEHICLE_X + 36, ShippingTerminalLayout.VEHICLE_Y + 68, 0xFFE6A6);
+        centered(graphics, font, text("stats.total_weight"), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 48, ShippingTerminalLayout.VEHICLE_Y + 57, 0xB7E27E);
+        centered(graphics, font, CargoMassFormatter.format(stats.totalWeight()), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 48, ShippingTerminalLayout.VEHICLE_Y + 68, 0xD8F0B3);
+        centered(graphics, font, text("stats.average_integrity"), ShippingTerminalLayout.VEHICLE_X + 56, ShippingTerminalLayout.VEHICLE_Y + 111, 0x85E6B8);
+        centered(graphics, font, Math.round(stats.averageIntegrityRatio() * 100.0D) + "%", ShippingTerminalLayout.VEHICLE_X + 56, ShippingTerminalLayout.VEHICLE_Y + 122, 0xBDF4D9);
+        centered(graphics, font, text("stats.carrier_time"), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 67, ShippingTerminalLayout.VEHICLE_Y + 111, 0xD6B0FF);
+        centered(graphics, font, formatTime(stats.carrierTicks()), ShippingTerminalLayout.VEHICLE_X + ShippingTerminalLayout.VEHICLE_W - 67, ShippingTerminalLayout.VEHICLE_Y + 122, 0xE8D7FF);
         for (int ring = 1; ring <= 4; ring++) polygon(graphics, RADIUS * ring / 4, 0x665C462A);
         for (int i = 0; i < 5; i++) { int[] p = point(i, RADIUS); line(graphics, CENTER_X, CENTER_Y, p[0], p[1], 0x885C462A); }
         values(graphics, normalized(stats, config));

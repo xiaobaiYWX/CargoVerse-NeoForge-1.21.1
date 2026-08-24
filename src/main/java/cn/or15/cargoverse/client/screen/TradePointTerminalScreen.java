@@ -53,7 +53,7 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         TradePointSnapshot snapshot = this.stateSync.snapshot();
         this.prosperityPanel.render(graphics, this.font, snapshot);
-        this.inputInventoryPanel.render(graphics, this.font, snapshot);
+        this.inputInventoryPanel.render(graphics, this.font, snapshot, this.leftPos, this.topPos);
         this.infoPanel.render(graphics, this.font, snapshot, this.stateSync.remainingTicks());
         this.outputResourcesPanel.render(graphics, this.font, snapshot);
         this.adminController.renderFooter(graphics, this.font);

@@ -68,30 +68,30 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.configMode = false;
 
         this.spawnOffsetXBox = makeOffsetField(left + ADMIN_FIELD_X, top + ADMIN_OFFSET_Y, initialSpawnOffsetX());
-        this.spawnOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 104, top + ADMIN_OFFSET_Y, initialSpawnOffsetY());
-        this.spawnOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 208, top + ADMIN_OFFSET_Y, initialSpawnOffsetZ());
+        this.spawnOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 69, top + ADMIN_OFFSET_Y, initialSpawnOffsetY());
+        this.spawnOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 139, top + ADMIN_OFFSET_Y, initialSpawnOffsetZ());
         this.tradePointIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_TRADE_POINT_Y, ADMIN_FIELD_W, initialTradePointId(), 64);
         this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, "", 256);
 
-        this.displayCountBox = makeField(left + EDIT_LIST_X + 1, top + DISPLAY_BOX_Y, 72, String.valueOf(initialDisplayCount()), 2);
+        this.displayCountBox = makeField(left + EDIT_LIST_X + 1, top + DISPLAY_BOX_Y, 48, String.valueOf(initialDisplayCount()), 2);
         this.displayCountBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,2}"));
 
-        this.selectedWeightBox = makeField(left + EDIT_LIST_X + 1, top + WEIGHT_BOX_Y, 72, "1", 4);
+        this.selectedWeightBox = makeField(left + EDIT_LIST_X + 1, top + WEIGHT_BOX_Y, 48, "1", 4);
         this.selectedWeightBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,4}"));
         this.modeButton = this.addRenderableWidget(Button.builder(tr("button.config"), button -> toggleMode())
-            .pos(left + USE_CONFIG_BUTTON_X, top + USE_CONFIG_BUTTON_Y).size(72, 20).build());
+            .pos(left + USE_CONFIG_BUTTON_X, top + USE_CONFIG_BUTTON_Y).size(48, 18).build());
         this.buyButton = this.addRenderableWidget(Button.builder(tr("button.buy"), button -> purchaseSelectedTask())
-            .pos(left + USE_BUY_BUTTON_X, top + USE_BUY_BUTTON_Y).size(148, 20).build());
+            .pos(left + USE_BUY_BUTTON_X, top + USE_BUY_BUTTON_Y).size(99, 18).build());
         this.addButton = this.addRenderableWidget(Button.builder(tr("button.add_cargo"), button -> addTasks())
-            .pos(left + EDIT_LIST_X + 77, top + ADD_BUTTON_Y).size(76, 18).build());
+            .pos(left + EDIT_LIST_X + 52, top + ADD_BUTTON_Y).size(50, 16).build());
         this.saveWeightButton = this.addRenderableWidget(Button.builder(tr("button.save_weight"), button -> saveSelectedWeight())
-            .pos(left + EDIT_LIST_X + 77, top + SAVE_BUTTON_Y).size(76, 20).build());
+            .pos(left + EDIT_LIST_X + 52, top + SAVE_BUTTON_Y).size(50, 18).build());
         this.removeButton = this.addRenderableWidget(Button.builder(tr("button.remove_cargo"), button -> removeSelectedTask())
-            .pos(left + EDIT_LIST_X, top + REMOVE_BUTTON_Y).size(75, 18).build());
+            .pos(left + EDIT_LIST_X, top + REMOVE_BUTTON_Y).size(49, 16).build());
         this.exitEditButton = this.addRenderableWidget(Button.builder(tr("button.exit_edit"), button -> exitEditMode())
-            .pos(left + ADMIN_FIELD_X + 208, top + 270).size(96, 20).build());
+            .pos(left + ADMIN_FIELD_X + 139, top + 180).size(64, 18).build());
 
-        this.taskPoolSlider = this.addRenderableWidget(new CargoVerticalScrollSlider(left + EDIT_LIST_X + EDIT_LIST_W + 2, top + EDIT_LIST_Y, 10, EDIT_LIST_H, this::setTaskPoolScrollOffset));
+        this.taskPoolSlider = this.addRenderableWidget(new CargoVerticalScrollSlider(left + EDIT_LIST_X + EDIT_LIST_W + 1, top + EDIT_LIST_Y, 8, EDIT_LIST_H, this::setTaskPoolScrollOffset));
 
         loadEditStateFromBlockEntity();
         rebuildDisplayedTasks();
@@ -99,7 +99,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private EditBox makeField(int x, int y, int width, String value, int maxLength) {
-        EditBox box = new EditBox(this.font, x, y, width, 18, Component.empty());
+        EditBox box = new EditBox(this.font, x, y, width, 16, Component.empty());
         box.setMaxLength(maxLength);
         box.setValue(value);
         this.addRenderableWidget(box);
@@ -107,7 +107,7 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     }
 
     private EditBox makeOffsetField(int x, int y, int value) {
-        EditBox box = makeField(x, y, 54, String.valueOf(value), 4);
+        EditBox box = makeField(x, y, 36, String.valueOf(value), 4);
         box.setFilter(text -> text.isEmpty() || text.matches("-?\\d{0,3}"));
         return box;
     }
@@ -262,12 +262,12 @@ private void addTasks() {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode) {
-            CargoCompactText.draw(graphics, this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 72, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("label.spawn_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 104, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 208, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 48, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 10, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.spawn_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 18, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 9, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 69, ADMIN_OFFSET_Y - 9, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 139, ADMIN_OFFSET_Y - 9, 0xFFFFFF, false);
         } else {
             this.usePanel.render(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
         }

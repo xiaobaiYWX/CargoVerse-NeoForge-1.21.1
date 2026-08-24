@@ -60,6 +60,6 @@ class TradePointInventoryServiceTest {
             "test", "resource_site", 0, 0.0D, 1.0D, 7, 10, 0.15D,
             new int[]{30}, new int[]{3, 5}, 0.7D, 1.3D, 0.03D, 0.05D,
             1.0D, 1.0D, 24_000L, Map.of("goods", output), Map.of("ore", input),
-            List.of(), List.of());
+            List.of());
     }
 }

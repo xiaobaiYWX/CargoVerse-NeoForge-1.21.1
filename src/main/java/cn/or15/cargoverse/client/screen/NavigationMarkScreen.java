@@ -12,10 +12,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Minimal non-container editor; closing the screen commits the current name. */
 public final class NavigationMarkScreen extends Screen {
-    private static final int PANEL_WIDTH = 224;
-    private static final int PANEL_HEIGHT = 112;
-    private static final int FIELD_WIDTH = 190;
-    private static final int FIELD_HEIGHT = 20;
+    private static final int PANEL_WIDTH = 149;
+    private static final int PANEL_HEIGHT = 75;
+    private static final int FIELD_WIDTH = 127;
+    private static final int FIELD_HEIGHT = 18;
     private static final int TEXT = 0xFFE8D7B2;
 
     private final BlockPos blockPos;
@@ -42,7 +42,7 @@ public final class NavigationMarkScreen extends Screen {
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
         this.nameBox = new EditBox(this.font, left + (PANEL_WIDTH - FIELD_WIDTH) / 2,
-            top + 42, FIELD_WIDTH, FIELD_HEIGHT,
+            top + 28, FIELD_WIDTH, FIELD_HEIGHT,
             Component.translatable("screen.cargoverse.navigation_mark.name"));
         this.nameBox.setMaxLength(NavigationMarkBlockEntity.MAX_NAME_LENGTH);
         this.nameBox.setValue(this.originalName);
@@ -54,7 +54,7 @@ public final class NavigationMarkScreen extends Screen {
             this.shared = !this.shared;
             button.setMessage(sharedLabel());
         }).bounds(left + (PANEL_WIDTH - FIELD_WIDTH) / 2,
-            top + 72, FIELD_WIDTH, FIELD_HEIGHT).build();
+            top + 49, FIELD_WIDTH, FIELD_HEIGHT).build();
         this.sharedButton.active = this.editable;
         addWidget(this.sharedButton);
         if (this.editable) {
@@ -72,10 +72,10 @@ public final class NavigationMarkScreen extends Screen {
         int top = (this.height - PANEL_HEIGHT) / 2;
         UiSkin.drawCargoVersePanel(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT);
         graphics.drawCenteredString(this.font, this.title,
-            this.width / 2, top + 11, TEXT);
+            this.width / 2, top + 7, TEXT);
         graphics.drawString(this.font,
             Component.translatable("screen.cargoverse.navigation_mark.name"),
-            left + 17, top + 30, TEXT, false);
+            left + 11, top + 18, TEXT, false);
         if (this.nameBox != null) {
             this.nameBox.render(graphics, mouseX, mouseY, partialTick);
         }

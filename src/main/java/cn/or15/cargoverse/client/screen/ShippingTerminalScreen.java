@@ -28,17 +28,17 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         super.init();
         cargoList.rebuild(menu.getEntries());
         int x = leftPos, y = topPos;
-        addSortButton(x + 500, y + 300, "button.sort_status", ShippingCargoListPanel.SortMode.STATUS);
-        addSortButton(x + 558, y + 300, "button.sort_price", ShippingCargoListPanel.SortMode.PRICE);
-        addSortButton(x + 500, y + 321, "button.sort_type", ShippingCargoListPanel.SortMode.TYPE);
-        addSortButton(x + 558, y + 321, "button.sort_level", ShippingCargoListPanel.SortMode.LEVEL);
+        addSortButton(x + 329, y + 199, "button.sort_status", ShippingCargoListPanel.SortMode.STATUS);
+        addSortButton(x + 368, y + 199, "button.sort_price", ShippingCargoListPanel.SortMode.PRICE);
+        addSortButton(x + 329, y + 213, "button.sort_type", ShippingCargoListPanel.SortMode.TYPE);
+        addSortButton(x + 368, y + 213, "button.sort_level", ShippingCargoListPanel.SortMode.LEVEL);
         detailController.bindDeleteButton(addRenderableWidget(Button.builder(tr("button.delete_cargo"), button -> detailController.deleteSelected())
-            .pos(x + ShippingTerminalLayout.INFO_X, y + 300).size(ShippingTerminalLayout.INFO_W, 20).build()));
+            .pos(x + ShippingTerminalLayout.INFO_X, y + 199).size(ShippingTerminalLayout.INFO_W, 18).build()));
     }
 
     private void addSortButton(int x, int y, String key, ShippingCargoListPanel.SortMode mode) {
         addRenderableWidget(Button.builder(tr(key), button -> { cargoList.sortBy(mode, menu.getEntries()); detailController.selectionChanged(); })
-            .pos(x, y).size(54, 18).build());
+            .pos(x, y).size(36, 14).build());
     }
 
     @Override
@@ -59,7 +59,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
         statsPanel.render(graphics, font, menu.getShippingStats(), menu.getShippingStatsConfig());
         previewPanel.render(graphics, font, menu, cargoList.selectedEntry());
         detailController.render(graphics, font);
-        cargoList.render(graphics, font);
+        cargoList.render(graphics, font, leftPos, topPos);
     }
 
     @Override

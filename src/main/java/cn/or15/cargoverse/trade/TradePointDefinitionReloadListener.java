@@ -20,7 +20,7 @@ public final class TradePointDefinitionReloadListener extends SimpleJsonResource
     private volatile long revision;
 
     private TradePointDefinitionReloadListener() {
-        super(GSON, "trade_points");
+        super(GSON, "trade_points/type");
     }
 
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
@@ -57,13 +57,13 @@ public final class TradePointDefinitionReloadListener extends SimpleJsonResource
     private static ResourceLocation resolveId(String tradePointId) {
         String safe = tradePointId == null ? "" : tradePointId.trim();
         if (safe.isBlank()) {
-            return ResourceLocation.fromNamespaceAndPath("cargoverse", "default");
+            return ResourceLocation.fromNamespaceAndPath("cargoverse", "resource/default");
         }
         ResourceLocation parsed = ResourceLocation.tryParse(safe);
         if (parsed != null) {
             return parsed;
         }
         ResourceLocation namespaced = ResourceLocation.tryParse("cargoverse:" + safe);
-        return namespaced == null ? ResourceLocation.fromNamespaceAndPath("cargoverse", "default") : namespaced;
+        return namespaced == null ? ResourceLocation.fromNamespaceAndPath("cargoverse", "resource/default") : namespaced;
     }
 }

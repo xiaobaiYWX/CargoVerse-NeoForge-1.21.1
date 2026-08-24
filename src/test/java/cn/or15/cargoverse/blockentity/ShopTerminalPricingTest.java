@@ -16,7 +16,7 @@ class ShopTerminalPricingTest {
         ShopDefinition.Commodity commodity = new ShopDefinition.Commodity("ore", "minecraft:stone", "ore",
             "ore", 1, 2, 15, "minecraft:emerald", "S", 3, 1);
         ShopDefinition definition = new ShopDefinition(
-            ResourceLocation.fromNamespaceAndPath("cargoverse", "test"), List.of(commodity));
+            ResourceLocation.fromNamespaceAndPath("cargoverse", "test"), new int[]{3, 5}, List.of(commodity));
         ShopTerminalPricing pricing = new ShopTerminalPricing();
 
         assertEquals(15, pricing.resolvedPrice(null, "test:point", 0, definition));

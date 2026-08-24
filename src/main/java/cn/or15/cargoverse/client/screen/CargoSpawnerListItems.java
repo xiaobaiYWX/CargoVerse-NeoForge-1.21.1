@@ -7,8 +7,7 @@ final class CargoSpawnerListItems {
     private CargoSpawnerListItems() {}
 
     record TaskListEntry(String saleSlotKey, String cargoDefinitionId, String title,
-                         CargoPricePreview pricePreview, int weight, int remainingStock)
-        implements CargoConfigPreviewPanel.Item {
+                         CargoPricePreview pricePreview, int weight, int remainingStock) {
         TaskListEntry withRemainingStock(int stock) {
             return new TaskListEntry(saleSlotKey, cargoDefinitionId, title, pricePreview, weight, stock);
         }

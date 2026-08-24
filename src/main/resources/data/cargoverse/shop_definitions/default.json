@@ -1,4 +1,12 @@
 {
+  "catalog_size_by_level": [
+    3,
+    5,
+    9,
+    13,
+    20,
+    30
+  ],
   "commodity": [
     {
       "item": "cargoverse:cargo_docking_connector",

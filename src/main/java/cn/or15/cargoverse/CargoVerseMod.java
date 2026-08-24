@@ -22,6 +22,7 @@ import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModParticles;
 import cn.or15.cargoverse.shop.ShopDefinitionReloadListener;
+import cn.or15.cargoverse.shop.TradePointShopBindingReloadListener;
 import cn.or15.cargoverse.trade.ShippingStatsConfigReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
@@ -57,6 +58,7 @@ public class CargoVerseMod {
         NeoForge.EVENT_BUS.addListener(CargoValueConstantsReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointDefinitionReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(TradePointShopBindingReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointStructureBindingReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradeMapStructureMarkerRules::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShippingStatsConfigReloadListener::onAddReloadListeners);

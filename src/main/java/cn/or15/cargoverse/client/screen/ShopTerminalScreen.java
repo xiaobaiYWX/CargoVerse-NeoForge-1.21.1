@@ -36,17 +36,17 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         addRenderableWidget(quantityBox);
         if (menu.isAdminMode()) {
             tradePointIdBox = new EditBox(font, leftPos + ShopTerminalLayout.TRADE_POINT_ID_X, topPos + ShopTerminalLayout.TRADE_POINT_ID_Y,
-                ShopTerminalLayout.LIST_W, 18, Component.translatable("screen.cargoverse.shop.tradePointId"));
+                ShopTerminalLayout.LIST_W, 16, Component.translatable("screen.cargoverse.shop.tradePointId"));
             tradePointIdBox.setMaxLength(64);
             tradePointIdBox.setValue(menu.getTradePointId());
             addRenderableWidget(tradePointIdBox);
         }
-        addButton("-", 232, button -> adjustQuantity(-1));
-        addButton("+", 254, button -> adjustQuantity(1));
+        addButton("-", 155, button -> adjustQuantity(-1));
+        addButton("+", 170, button -> adjustQuantity(1));
         addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.shop.button.add_to_cart"), button -> checkoutController.add(selected(), quantity()))
-            .bounds(leftPos + 282, topPos + ShopTerminalLayout.BUTTON_Y, 70, ShopTerminalLayout.BUTTON_H).build());
+            .bounds(leftPos + 188, topPos + ShopTerminalLayout.BUTTON_Y, 47, ShopTerminalLayout.BUTTON_H).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.cargoverse.shop.button.checkout"), button -> checkoutController.checkout())
-            .bounds(leftPos + 354, topPos + ShopTerminalLayout.BUTTON_Y, 49, ShopTerminalLayout.BUTTON_H).build());
+            .bounds(leftPos + 236, topPos + ShopTerminalLayout.BUTTON_Y, 32, ShopTerminalLayout.BUTTON_H).build());
     }
 
     private void addButton(String label, int x, Button.OnPress action) {
@@ -69,15 +69,15 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        label(graphics, "label.trade_list", ShopTerminalLayout.LIST_X + 8, ShopTerminalLayout.LIST_Y + 8);
-        label(graphics, "label.preview", ShopTerminalLayout.PREVIEW_X + 8, ShopTerminalLayout.PREVIEW_Y + 8);
-        label(graphics, "label.info", ShopTerminalLayout.INFO_X + 8, ShopTerminalLayout.INFO_Y + 8);
-        catalog.render(graphics, font, menu.getCommodities());
+        label(graphics, "label.trade_list", ShopTerminalLayout.LIST_X + 5, ShopTerminalLayout.LIST_Y + 5);
+        label(graphics, "label.preview", ShopTerminalLayout.PREVIEW_X + 5, ShopTerminalLayout.PREVIEW_Y + 5);
+        label(graphics, "label.info", ShopTerminalLayout.INFO_X + 5, ShopTerminalLayout.INFO_Y + 5);
+        catalog.render(graphics, font, menu.getCommodities(), leftPos, topPos);
         detailPanel.render(graphics, font, selected());
-        cartRenderer.render(graphics, font, cart, menu.getCommodities());
+        cartRenderer.render(graphics, font, cart, menu.getCommodities(), leftPos, topPos);
         CargoCompactText.draw(graphics, font, checkoutController.feedback(), ShopTerminalLayout.QTY_X,
-            ShopTerminalLayout.BUTTON_Y + ShopTerminalLayout.BUTTON_H + 8, 0xFF9BE087, false);
-        if (menu.isAdminMode()) label(graphics, "label.tradePointId", ShopTerminalLayout.TRADE_POINT_ID_X, ShopTerminalLayout.TRADE_POINT_ID_Y - 11);
+            ShopTerminalLayout.BUTTON_Y + ShopTerminalLayout.BUTTON_H + 5, 0xFF9BE087, false);
+        if (menu.isAdminMode()) label(graphics, "label.tradePointId", ShopTerminalLayout.TRADE_POINT_ID_X, ShopTerminalLayout.TRADE_POINT_ID_Y - 10);
     }
 
     @Override
@@ -91,7 +91,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             int x = (int) mouseX - leftPos, y = (int) mouseY - topPos;
-            String removeId = cartRenderer.removeIdAt(x, y, font, cart, menu.getCommodities());
+            String removeId = cartRenderer.removeIdAt(x, y, cart, menu.getCommodities());
             if (removeId != null) { checkoutController.remove(removeId); return true; }
             if (catalog.selectAt(x, y, menu.getCommodities())) return true;
         }

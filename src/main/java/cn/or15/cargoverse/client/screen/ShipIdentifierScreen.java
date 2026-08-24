@@ -76,34 +76,34 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
 
         this.addTaskBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_DEFINITION_Y, ADMIN_FIELD_W, "", 256);
         this.tradePointIdBox = makeField(left + ADMIN_FIELD_X, top + ADMIN_TRADE_POINT_Y, ADMIN_FIELD_W, this.menu.getTradePointId(), 64);
-        this.priceTypeBox = makeField(left + BUY_TYPE_X, top + BUY_TYPE_Y, 105, "", 128);
-        this.priceMultiplierBox = makeField(left + PRICE_MULTIPLIER_X, top + PRICE_MULTIPLIER_Y, 50, "1.0", 16);
+        this.priceTypeBox = makeField(left + BUY_TYPE_X, top + BUY_TYPE_Y, 71, "", 128);
+        this.priceMultiplierBox = makeField(left + PRICE_MULTIPLIER_X, top + PRICE_MULTIPLIER_Y, 33, "1.0", 16);
         this.priceMultiplierBox.setFilter(text -> text.isEmpty() || text.matches("\\d{0,4}(\\.\\d{0,4})?"));
         this.scanOffsetXBox = makeOffsetField(left + ADMIN_FIELD_X, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetX());
-        this.scanOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 116, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetY());
-        this.scanOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 232, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetZ());
+        this.scanOffsetYBox = makeOffsetField(left + ADMIN_FIELD_X + 77, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetY());
+        this.scanOffsetZBox = makeOffsetField(left + ADMIN_FIELD_X + 155, top + ADMIN_OFFSET_Y, this.menu.getScanOffsetZ());
         this.widthXBox = makeNumericField(left + ADMIN_FIELD_X, top + ADMIN_SIZE_Y, this.menu.getWidthX());
-        this.widthYBox = makeNumericField(left + ADMIN_FIELD_X + 116, top + ADMIN_SIZE_Y, this.menu.getWidthY());
-        this.widthZBox = makeNumericField(left + ADMIN_FIELD_X + 232, top + ADMIN_SIZE_Y, this.menu.getWidthZ());
+        this.widthYBox = makeNumericField(left + ADMIN_FIELD_X + 77, top + ADMIN_SIZE_Y, this.menu.getWidthY());
+        this.widthZBox = makeNumericField(left + ADMIN_FIELD_X + 155, top + ADMIN_SIZE_Y, this.menu.getWidthZ());
 
         this.modeButton = this.addRenderableWidget(Button.builder(tr("button.config"), button -> toggleMode())
-            .pos(left + USE_CONFIG_BUTTON_X, top + USE_CONFIG_BUTTON_Y).size(72, 20).build());
+            .pos(left + USE_CONFIG_BUTTON_X, top + USE_CONFIG_BUTTON_Y).size(48, 18).build());
         this.scanButton = this.addRenderableWidget(Button.builder(tr("button.scan"), button -> scanNow())
-            .pos(left + USE_SCAN_BUTTON_X, top + USE_SCAN_BUTTON_Y).size(73, 20).build());
+            .pos(left + USE_SCAN_BUTTON_X, top + USE_SCAN_BUTTON_Y).size(49, 18).build());
         this.addButton = this.addRenderableWidget(Button.builder(tr("button.add"), button -> addTasks())
-            .pos(left + EDIT_LIST_X + 77, top + ADD_BUTTON_Y).size(76, 18).build());
+            .pos(left + EDIT_LIST_X + 52, top + ADD_BUTTON_Y).size(50, 16).build());
         this.removeButton = this.addRenderableWidget(Button.builder(tr("button.remove"), button -> removeSelectedTask())
-            .pos(left + EDIT_LIST_X, top + REMOVE_BUTTON_Y).size(75, 18).build());
+            .pos(left + EDIT_LIST_X, top + REMOVE_BUTTON_Y).size(49, 16).build());
         this.buybackButton = this.addRenderableWidget(Button.builder(tr("button.buyback"), button -> buybackSelected())
-            .pos(left + USE_BUYBACK_BUTTON_X, top + USE_BUYBACK_BUTTON_Y).size(148, 20).build());
+            .pos(left + USE_BUYBACK_BUTTON_X, top + USE_BUYBACK_BUTTON_Y).size(99, 18).build());
         this.exitEditButton = this.addRenderableWidget(Button.builder(tr("button.exit_edit"), button -> exitEditMode())
-            .pos(left + ADMIN_FIELD_X + 232, top + 290).size(112, 20).build());
+            .pos(left + ADMIN_FIELD_X + 155, top + 193).size(74, 18).build());
         this.previewButton = this.addRenderableWidget(Button.builder(previewButtonLabel(), button -> togglePreview())
-            .pos(left + ADMIN_FIELD_X, top + 290).size(112, 20).build());
+            .pos(left + ADMIN_FIELD_X, top + 193).size(74, 18).build());
         this.addPriceMultiplierButton = this.addRenderableWidget(Button.builder(tr("button.add_multiplier"), button -> addPriceMultiplier())
-            .pos(left + 313, top + 320).size(52, 16).build());
+            .pos(left + 209, top + 213).size(35, 13).build());
         this.removePriceMultiplierButton = this.addRenderableWidget(Button.builder(tr("button.remove_multiplier"), button -> removeSelectedPriceMultiplier())
-            .pos(left + 369, top + 320).size(56, 16).build());
+            .pos(left + 247, top + 213).size(37, 13).build());
 
         loadEditStateFromMenu();
         rebuildPreviewEntries();
@@ -111,7 +111,7 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private EditBox makeField(int x, int y, int width, String value, int maxLength) {
-        EditBox box = new EditBox(this.font, x, y, width, 18, Component.empty());
+        EditBox box = new EditBox(this.font, x, y, width, 16, Component.empty());
         box.setMaxLength(maxLength);
         box.setValue(value == null ? "" : value);
         this.addRenderableWidget(box);
@@ -119,13 +119,13 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
     }
 
     private EditBox makeNumericField(int x, int y, int value) {
-        EditBox box = makeField(x, y, 56, String.valueOf(value), 2);
+        EditBox box = makeField(x, y, 37, String.valueOf(value), 2);
         box.setFilter(text -> text.isEmpty() || text.matches("\\d{0,2}"));
         return box;
     }
 
     private EditBox makeOffsetField(int x, int y, int value) {
-        EditBox box = makeField(x, y, 54, String.valueOf(value), 4);
+        EditBox box = makeField(x, y, 36, String.valueOf(value), 4);
         box.setFilter(text -> text.isEmpty() || text.matches("-?\\d{0,3}"));
         return box;
     }
@@ -326,16 +326,16 @@ private void rebuildPreviewEntries() {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode && canEdit()) {
-            CargoCompactText.draw(graphics, this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 52, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("label.scan_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("label.scan_size"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 27, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
-            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 35, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 10, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.scan_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 18, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 9, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 77, ADMIN_OFFSET_Y - 9, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 155, ADMIN_OFFSET_Y - 9, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.scan_size"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 18, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 9, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 77, ADMIN_SIZE_Y - 9, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 155, ADMIN_SIZE_Y - 9, 0xFFFFFF, false);
         } else {
             this.usePanel.render(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
         }

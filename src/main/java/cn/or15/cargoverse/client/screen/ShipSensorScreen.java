@@ -19,11 +19,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
 public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
-    private static final int BG_WIDTH = 248;
-    private static final int BG_HEIGHT = 236;
+    private static final int BG_WIDTH = 165;
+    private static final int BG_HEIGHT = 157;
     private static final String LANG = "screen.cargoverse.ship_sensor.";
-    private static final int FIELD_WIDTH = 70;
-    private static final int FIELD_HEIGHT = 18;
+    private static final int FIELD_WIDTH = 43;
+    private static final int FIELD_HEIGHT = 16;
     private EditBox sensorIdBox;
     private EditBox tradePointIdBox;
     private EditBox radiusBox;
@@ -49,31 +49,31 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
         String radiusText = sensor == null ? "64" : String.valueOf(sensor.getScanRadius());
         String heightText = sensor == null ? "64" : String.valueOf(sensor.getScanHeight());
 
-        this.sensorIdBox = new EditBox(this.font, left + 58, top + 18, 128, FIELD_HEIGHT, tr("narration.delivery_point_id"));
+        this.sensorIdBox = new EditBox(this.font, left + 41, top + 12, 84, FIELD_HEIGHT, tr("narration.delivery_point_id"));
         this.sensorIdBox.setMaxLength(64);
         this.sensorIdBox.setValue(sensorIdText);
         this.addRenderableWidget(this.sensorIdBox);
 
-        this.tradePointIdBox = new EditBox(this.font, left + 70, top + 40, 166, FIELD_HEIGHT, tr("narration.tradePointId"));
+        this.tradePointIdBox = new EditBox(this.font, left + 47, top + 27, 111, FIELD_HEIGHT, tr("narration.tradePointId"));
         this.tradePointIdBox.setMaxLength(64);
         this.tradePointIdBox.setValue(tradePointIdText);
         this.addRenderableWidget(this.tradePointIdBox);
 
-        this.radiusBox = new EditBox(this.font, left + 70, top + 64, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.radius"));
+        this.radiusBox = new EditBox(this.font, left + 47, top + 43, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.radius"));
         this.radiusBox.setValue(radiusText);
         this.radiusBox.setFilter(this::isNumeric);
         this.addRenderableWidget(this.radiusBox);
 
-        this.heightBox = new EditBox(this.font, left + 166, top + 64, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.height"));
+        this.heightBox = new EditBox(this.font, left + 111, top + 43, FIELD_WIDTH, FIELD_HEIGHT, tr("narration.height"));
         this.heightBox.setValue(heightText);
         this.heightBox.setFilter(this::isNumeric);
         this.addRenderableWidget(this.heightBox);
 
         this.addRenderableWidget(Button.builder(tr("button.apply"), button -> applySettings())
-            .pos(left + 192, top + 18).size(44, 20).build());
+            .pos(left + 128, top + 12).size(30, 16).build());
 
         this.previewButton = this.addRenderableWidget(Button.builder(previewButtonLabel(), button -> togglePreview())
-            .pos(left + 188, top + 178).size(48, 20).build());
+            .pos(left + 125, top + 135).size(33, 16).build());
     }
 
     private void applySettings() {
@@ -97,7 +97,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         UiSkin.drawCargoVersePanel(graphics, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
-        UiSkin.drawCargoVersePanel(graphics, this.leftPos + 8, this.topPos + 48, this.imageWidth - 16, this.imageHeight - 56);
+        UiSkin.drawCargoVersePanel(graphics, this.leftPos + 5, this.topPos + 64, this.imageWidth - 10, this.imageHeight - 69);
     }
 
     @Override
@@ -109,60 +109,62 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        CargoCompactText.draw(graphics, this.font, this.title, 10, 6, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, this.font, this.title, 7, 4, 0xFFFFFF, false);
         AbstractShipSensorBlockEntity sensor = getSensor();
         if (sensor == null) {
-            CargoCompactText.draw(graphics, this.font, text("message.no_sensor_data"), 10, 56, 0xFF7777, false);
+            CargoCompactText.draw(graphics, this.font, trim(text("message.no_sensor_data")), 7, 68, 0xFF7777, false);
             return;
         }
 
-        CargoCompactText.draw(graphics, this.font, text("label.delivery_point_id"), 12, 24, 0xC8D6F0, false);
-        CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), 12, 46, 0xC8D6F0, false);
-        CargoCompactText.draw(graphics, this.font, text("label.radius"), 12, 68, 0xC8D6F0, false);
-        CargoCompactText.draw(graphics, this.font, text("label.height"), 146, 68, 0xC8D6F0, false);
-        CargoCompactText.draw(graphics, this.font, text("label.preview"), 156, 188, 0xC8D6F0, false);
-        CargoCompactText.draw(graphics, this.font, trim(text("label.ships", sensor.getShipCount())), 10, 112, 0xC8D6F0, false);
+        CargoCompactText.draw(graphics, this.font, text("label.delivery_point_id"), 8, 18, 0xC8D6F0, false);
+        CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), 8, 34, 0xC8D6F0, false);
+        CargoCompactText.draw(graphics, this.font, text("label.radius"), 8, 50, 0xC8D6F0, false);
+        CargoCompactText.draw(graphics, this.font, text("label.height"), 98, 50, 0xC8D6F0, false);
+        CargoCompactText.draw(graphics, this.font, trim(text("label.ships", sensor.getShipCount())), 7, 69, 0xC8D6F0, false);
         String primaryLabel = primaryLabel(sensor.getPrimaryData(), sensor.getPrimaryShipId());
-        CargoCompactText.draw(graphics, this.font, trim(text("label.primary_value", primaryLabel)), 10, 124, 0xC8D6F0, false);
+        CargoScrollingText.draw(graphics, this.font, text("label.primary_value", primaryLabel),
+            7, 80, 145, 0xC8D6F0, false, this.leftPos, this.topPos);
 
-        int y = 138;
+        int y = 92;
         CompoundTag primary = sensor.getPrimaryData();
         if (!primary.isEmpty()) {
             y = drawPrimary(graphics, sensor, primary, y);
-            y += 4;
+            y += 2;
         }
 
         List<CompoundTag> candidates = sensor.getCandidates();
-        int max = Math.min(candidates.size(), 3);
-        for (int i = 0; i < max && y < 170; i++) {
+        int max = Math.min(candidates.size(), 1);
+        for (int i = 0; i < max && y < 130; i++) {
             y = drawCandidate(graphics, sensor, candidates.get(i), i, y);
         }
     }
 
     private int drawPrimary(GuiGraphics graphics, AbstractShipSensorBlockEntity sensor, CompoundTag tag, int y) {
-        CargoCompactText.draw(graphics, this.font, text("label.primary"), 10, y, 0xFFE38C, false);
+        CargoCompactText.draw(graphics, this.font, text("label.primary"), 7, y, 0xFFE38C, false);
         return drawSensorFields(graphics, sensor, tag, y + 10);
     }
 
     private int drawCandidate(GuiGraphics graphics, AbstractShipSensorBlockEntity sensor, CompoundTag tag, int index, int y) {
-        CargoCompactText.draw(graphics, this.font, "#" + (index + 1), 10, y, 0xA9B7C6, false);
-        return drawSensorFields(graphics, sensor, tag, y + 10);
+        CargoScrollingText.draw(graphics, this.font, "#" + (index + 1) + " " + formatShipLabel(tag),
+            7, y, 145, 0xA9B7C6, false, this.leftPos, this.topPos);
+        return y + 10;
     }
 
     private int drawSensorFields(GuiGraphics graphics, AbstractShipSensorBlockEntity sensor, CompoundTag tag, int y) {
         if (sensor instanceof ShipIdentifierBlockEntity) {
-            CargoCompactText.draw(graphics, this.font, trim(formatShipLabel(tag)), 22, y, 0xFFFFFF, false);
+            CargoScrollingText.draw(graphics, this.font, formatShipLabel(tag),
+                22, y, 136, 0xFFFFFF, false, this.leftPos, this.topPos);
             CargoCompactText.draw(graphics, this.font, trim(text("label.position", formatVec3(tag, "Pos"))), 22, y + 10, 0xC8D6F0, false);
             CargoCompactText.draw(graphics, this.font, text("label.distance", format(tag.getDouble("Distance"))), 22, y + 20, 0xC8D6F0, false);
             return y + 32;
         }
 
         if (sensor instanceof ShipVelocityBlockEntity) {
-            CargoCompactText.draw(graphics, this.font, trim(formatShipLabel(tag)), 22, y, 0xFFFFFF, false);
+            CargoScrollingText.draw(graphics, this.font, formatShipLabel(tag),
+                22, y, 136, 0xFFFFFF, false, this.leftPos, this.topPos);
             CargoCompactText.draw(graphics, this.font, trim(text("label.velocity", formatVec3(tag, "Vel"))), 22, y + 10, 0xC8D6F0, false);
-            CargoCompactText.draw(graphics, this.font, trim(text("label.rotation", formatQuat(tag))), 22, y + 20, 0xC8D6F0, false);
-            CargoCompactText.draw(graphics, this.font, text("label.distance", format(tag.getDouble("Distance"))), 22, y + 30, 0xC8D6F0, false);
-            return y + 42;
+            CargoCompactText.draw(graphics, this.font, text("label.distance", format(tag.getDouble("Distance"))), 22, y + 20, 0xC8D6F0, false);
+            return y + 32;
         }
 
         CargoCompactText.draw(graphics, this.font, trim(tag.toString()), 22, y, 0xFFFFFF, false);
@@ -179,10 +181,6 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
 
     private String formatVec3(CompoundTag tag, String prefix) {
         return format(tag.getDouble(prefix + "X")) + ", " + format(tag.getDouble(prefix + "Y")) + ", " + format(tag.getDouble(prefix + "Z"));
-    }
-
-    private String formatQuat(CompoundTag tag) {
-        return format(tag.getDouble("RotX")) + ", " + format(tag.getDouble("RotY")) + ", " + format(tag.getDouble("RotZ")) + ", " + format(tag.getDouble("RotW"));
     }
 
     private String formatShipLabel(CompoundTag tag) {
@@ -258,7 +256,7 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
     }
 
     private String trim(String text) {
-        return CargoCompactText.trim(this.font, text, 212);
+        return CargoCompactText.trim(this.font, text, 145);
     }
 
     private void togglePreview() {

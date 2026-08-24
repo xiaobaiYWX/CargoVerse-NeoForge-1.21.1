@@ -21,7 +21,7 @@ import java.util.Map;
 public final class TradePointStructureBindingReloadListener extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final ResourceLocation DEFAULT_DEFINITION =
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "default");
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "resource/default");
     private static final int MAX_WEIGHT = 1_000_000;
     public static final TradePointStructureBindingReloadListener INSTANCE =
         new TradePointStructureBindingReloadListener();

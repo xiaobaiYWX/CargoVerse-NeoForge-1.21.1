@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.shop.ShopDefinition;
-import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
+import cn.or15.cargoverse.shop.TradePointShopBindingReloadListener;
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 
@@ -55,8 +55,8 @@ final class ShopTerminalCatalog {
         long seed = position.asLong();
         seed = seed * 31L + this.tradePointId.hashCode();
         seed = seed * 31L + this.cachedTradePointDefinitionId.hashCode();
-        this.shopDefinitionId = normalize(TradePointDefinitionReloadListener.INSTANCE
-            .get(this.cachedTradePointDefinitionId).selectShopDefinition(seed), 256);
+        this.shopDefinitionId = normalize(TradePointShopBindingReloadListener.INSTANCE
+            .selectDefinition(this.cachedTradePointDefinitionId, seed), 256);
     }
 
     boolean synchronize(ShopDefinition definition, boolean tradePointBound, double prosperity,

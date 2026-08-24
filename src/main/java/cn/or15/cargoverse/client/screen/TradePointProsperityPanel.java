@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 final class TradePointProsperityPanel {
-    private static final int ICON_SIZE = 42;
+    private static final int ICON_SIZE = 28;
     private static final int[] SOURCE_W = {17, 26, 37, 35, 35, 64};
     private static final int[] SOURCE_H = {21, 33, 30, 30, 43, 44};
 
@@ -20,25 +20,25 @@ final class TradePointProsperityPanel {
     void render(GuiGraphics graphics, Font font, TradePointSnapshot snapshot) {
         int level = Math.max(0, Math.min(5, snapshot.prosperityLevel()));
         for (int index = 0; index <= 5; index++) {
-            int x = TradePointScreenLayout.TOP_X + 34 + index * 92;
-            int y = TradePointScreenLayout.TOP_Y + 10;
+            int x = TradePointScreenLayout.TOP_X + 23 + index * 61;
+            int y = TradePointScreenLayout.TOP_Y + 7;
             renderIcon(graphics, index, x, y, index <= level);
             Component name = Component.translatable("screen.cargoverse.trade_point.prosperity.level." + index);
-            centered(graphics, font, trim(font, name, 82), x + ICON_SIZE / 2, y + 48,
+            centered(graphics, font, trim(font, name, 55), x + ICON_SIZE / 2, y + 32,
                 index <= level ? 0xFFEBD8B5 : 0xFF5D5147);
         }
-        int barX = TradePointScreenLayout.TOP_X + 112;
-        int barY = TradePointScreenLayout.TOP_Y + 78;
-        int barW = 380;
+        int barX = TradePointScreenLayout.TOP_X + 75;
+        int barY = TradePointScreenLayout.TOP_Y + 52;
+        int barW = 253;
         double required = snapshot.nextProsperityExperience();
         double progress = required <= 0.0D || required == Integer.MAX_VALUE ? 1.0D
             : Math.max(0.0D, Math.min(1.0D, snapshot.prosperityExperience() / required));
         CargoCompactText.draw(graphics, font, Component.translatable(
             "screen.cargoverse.trade_point.prosperity.level_label", level),
-            TradePointScreenLayout.TOP_X + 18, barY + 2, 0xFFE6D65A, false);
-        graphics.fill(barX, barY, barX + barW, barY + 12, 0xFF9FB7D9);
-        graphics.fill(barX, barY, barX + (int) Math.round(barW * progress), barY + 12, 0xFF4E91F2);
-        CargoCompactText.draw(graphics, font, xpText(snapshot), barX + barW + 8, barY + 2, 0xFFEFEFEF, false);
+            TradePointScreenLayout.TOP_X + 12, barY, 0xFFE6D65A, false);
+        graphics.fill(barX, barY, barX + barW, barY + 8, 0xFF9FB7D9);
+        graphics.fill(barX, barY, barX + (int) Math.round(barW * progress), barY + 8, 0xFF4E91F2);
+        CargoCompactText.draw(graphics, font, xpText(snapshot), barX + barW + 5, barY, 0xFFEFEFEF, false);
     }
 
     private static void renderIcon(GuiGraphics graphics, int level, int x, int y, boolean active) {

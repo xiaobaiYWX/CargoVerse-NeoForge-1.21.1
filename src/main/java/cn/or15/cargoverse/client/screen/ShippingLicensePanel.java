@@ -14,14 +14,14 @@ final class ShippingLicensePanel {
     private static final ResourceLocation LICENSE_XL = texture("license_xl");
 
     void render(GuiGraphics graphics, Font font, CargoShippingLicense.Progress progress) {
-        graphics.blit(icon(progress.currentLevel()), 10, 8, 0, 0, 60, 60, 60, 60);
-        int x = 82, y = 34, width = 214, height = 18;
+        graphics.blit(icon(progress.currentLevel()), 7, 5, 40, 40, 0.0F, 0.0F, 60, 60, 60, 60);
+        int x = 55, y = 23, width = 143, height = 12;
         int percent = (int) Math.round(progress.progressRatio() * 100.0D);
-        CargoCompactText.draw(graphics, font, trim(font, text("license.current_progress", percent), width), x, y - 13, 0xF0F0F0, false);
+        CargoCompactText.draw(graphics, font, trim(font, text("license.current_progress", percent), width), x, y - 10, 0xF0F0F0, false);
         graphics.fill(x, y, x + width, y + height, 0xFFB9CDEA);
         graphics.fill(x, y, x + (int) (width * progress.progressRatio()), y + height, 0xFF4E91F2);
         String next = progress.nextLevel().isBlank() ? text("license.max_level") : text("license.next_level", progress.nextLevel(), progress.remainingScore());
-        CargoCompactText.draw(graphics, font, trim(font, next, width), x, y + height + 8, 0xF0F0F0, false);
+        CargoCompactText.draw(graphics, font, trim(font, next, width), x, y + height + 5, 0xF0F0F0, false);
     }
 
     private static ResourceLocation icon(String level) {

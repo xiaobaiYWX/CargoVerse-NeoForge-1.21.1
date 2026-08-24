@@ -18,29 +18,29 @@ final class TradePointInfoPanel {
         int width = TradePointScreenLayout.INFO_W;
         int inset = TradePointScreenLayout.PANEL_INSET;
         centered(graphics, font, trim(font, Component.literal(snapshot.displayName()), width - inset * 2),
-            x + width / 2, y + 18, 0xFFFFFFFF);
+            x + width / 2, y + 12, 0xFFFFFFFF);
 
-        int activityX = x + 34;
-        int activityY = y + 48;
-        graphics.fill(activityX, activityY - 9, activityX + 90, activityY + 28, 0xFF2A160B);
-        centeredScaled(graphics, font, Component.literal(percent(snapshot.activity())),
-            x + width / 2, activityY + 2, 2.0F, 0xFFFFFFFF);
+        int activityX = x + 23;
+        int activityY = y + 32;
+        graphics.fill(activityX, activityY - 6, activityX + 60, activityY + 19, 0xFF2A160B);
+        centered(graphics, font, Component.literal(percent(snapshot.activity())),
+            x + width / 2, activityY + 2, 0xFFFFFFFF);
         centered(graphics, font, Component.translatable("screen.cargoverse.trade_point.activity"),
-            x + width / 2, activityY + 34, 0xFFEFEFEF);
+            x + width / 2, activityY + 23, 0xFFEFEFEF);
 
-        int infoY = y + 106;
+        int infoY = y + 70;
         CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.recent_trades", snapshot.recentTradeCount()), width - inset * 2),
             x + inset, infoY, 0xFFEFEFEF, false);
         CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.restock_time", ClientTerminalClock.formatTicks(snapshot.ticksPerDay())),
-            width - inset * 2), x + inset, infoY + 14, 0xFFEFEFEF, false);
+            width - inset * 2), x + inset, infoY + 13, 0xFFEFEFEF, false);
         CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), width - inset * 2),
-            x + inset, infoY + 28, 0xFFEFEFEF, false);
+            x + inset, infoY + 26, 0xFFEFEFEF, false);
         CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.next_day", ClientTerminalClock.formatTicks(remainingTicks)),
-            width - inset * 2), x + inset, infoY + 42, 0xFFEFEFEF, false);
+            width - inset * 2), x + inset, infoY + 39, 0xFFEFEFEF, false);
     }
 
     private static String percent(double value) {
@@ -53,15 +53,6 @@ final class TradePointInfoPanel {
 
     private static void centered(GuiGraphics graphics, Font font, Component text, int x, int y, int color) {
         CargoCompactText.centered(graphics, font, text, x, y, color, false);
-    }
-
-    private static void centeredScaled(GuiGraphics graphics, Font font, Component text,
-                                       int x, int y, float scale, int color) {
-        graphics.pose().pushPose();
-        graphics.pose().scale(scale, scale, 1.0F);
-        int scaledX = Math.round((x - font.width(text) * scale / 2.0F) / scale);
-        graphics.drawString(font, text, scaledX, Math.round(y / scale), color, false);
-        graphics.pose().popPose();
     }
 
 }

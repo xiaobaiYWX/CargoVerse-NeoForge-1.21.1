@@ -43,7 +43,7 @@ final class ShippingCargoListPanel {
     }
 
     boolean selectAt(int localX, int localY) {
-        ShippingTerminalLayout.Rect area = listArea();
+        CargoScreenLayout.Rect area = listArea();
         if (!area.contains(localX, localY)) return false;
         int index = scrollOffset + (localY - area.y()) / ShippingTerminalLayout.ROW_HEIGHT;
         if (index < 0 || index >= entries.size()) return false;
@@ -64,8 +64,12 @@ final class ShippingCargoListPanel {
         clampScroll();
     }
 
-    void render(GuiGraphics graphics, Font font) {
-        ShippingTerminalLayout.Rect area = listArea();
+    void render(GuiGraphics graphics, Font font, int screenLeft, int screenTop) {
+        CargoScreenLayout.Rect area = listArea();
+        if (entries.isEmpty()) {
+            CargoEmptyState.render(graphics, font, area.x(), area.y(), area.width(), area.height());
+            return;
+        }
         int rows = Math.max(1, area.height() / ShippingTerminalLayout.ROW_HEIGHT);
         for (int row = 0; row < rows; row++) {
             int index = scrollOffset + row;
@@ -74,11 +78,12 @@ final class ShippingCargoListPanel {
             if (selected) graphics.fill(area.x(), y - 1, area.x() + area.width(), y + ShippingTerminalLayout.ROW_HEIGHT - 2, 0x884E91F2);
             if (index >= entries.size()) continue;
             CargoDisplayInfo info = displayInfo(entries.get(index));
-            int width = area.width() - 12;
-            CargoCompactText.draw(graphics, font, trim(font, info.title(), width), area.x() + 6, y + 2, selected ? 0xFFFFFF : 0xE8E8E8, false);
-            CargoCompactText.draw(graphics, font, trim(font, text("list.level_price", info.cargoLevel(), priceText(info)), width), area.x() + 6, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
+            int width = area.width() - 6;
+            CargoScrollingText.draw(graphics, font, info.title(), area.x() + 3, y + 1, width,
+                selected ? 0xFFFFFF : 0xE8E8E8, false, screenLeft, screenTop);
+            CargoCompactText.draw(graphics, font, trim(font, text("list.level_price", info.cargoLevel(), priceText(info)), width), area.x() + 3, y + 11, selected ? 0xE6D38B : 0xC7B071, false);
             boolean invalid = "invalid".equalsIgnoreCase(info.status());
-            CargoCompactText.draw(graphics, font, trim(font, text(invalid ? "status.invalid" : "status.active"), width), area.x() + 6, y + 26, invalid ? 0xFF7A7A : 0x8ED081, false);
+            CargoCompactText.draw(graphics, font, trim(font, text(invalid ? "status.invalid" : "status.active"), width), area.x() + 3, y + 21, invalid ? 0xFF7A7A : 0x8ED081, false);
         }
     }
 
@@ -94,8 +99,8 @@ final class ShippingCargoListPanel {
         return currency.isBlank() ? String.valueOf(info.purchasePrice()) : currency + " x" + info.purchasePrice();
     }
 
-    private ShippingTerminalLayout.Rect listArea() {
-        return ShippingTerminalLayout.fillArea(ShippingTerminalLayout.LIST_X, ShippingTerminalLayout.LIST_Y,
+    private CargoScreenLayout.Rect listArea() {
+        return CargoScreenLayout.fillArea(ShippingTerminalLayout.LIST_X, ShippingTerminalLayout.LIST_Y,
             ShippingTerminalLayout.LIST_W, ShippingTerminalLayout.LIST_H);
     }
 

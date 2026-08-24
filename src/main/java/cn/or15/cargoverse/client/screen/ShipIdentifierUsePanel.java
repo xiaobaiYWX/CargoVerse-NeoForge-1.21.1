@@ -20,7 +20,6 @@ import static cn.or15.cargoverse.client.screen.ShipIdentifierScreenLayout.*;
 /** Complete use-mode view: list, model, description, details, price, and icon tooltips. */
 final class ShipIdentifierUsePanel {
     private static final String LANG = "screen.cargoverse.sell_terminal.";
-    private record Line(String text, int color) {}
 
     private final ShipIdentifierMenu menu;
     private final ShipIdentifierScreenState state;
@@ -34,28 +33,32 @@ final class ShipIdentifierUsePanel {
     }
 
     void render(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
-        CargoCompactText.draw(graphics, font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
-        CargoCompactText.draw(graphics, font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
-        CargoCompactText.draw(graphics, font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.details"), USE_DETAIL_X, 12, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.cargo_model"), USE_MODEL_X, 12, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.available_cargo"), USE_LIST_X, 12, 0xFFFFFF, false);
         drawDetails(graphics, font, left, top, mouseX, mouseY);
         drawModel(graphics, font, left, top);
         drawAcceptedTypes(graphics, font, left, top, mouseX, mouseY);
-        drawList(graphics, font);
+        drawList(graphics, font, left, top);
     }
 
     boolean isDescriptionArea(double mouseX, double mouseY, int left, int top) {
         return this.state.description().contains(mouseX, mouseY, left, top,
-            USE_MODEL_X, USE_MODEL_Y + USE_MODEL_H - 85, USE_MODEL_W, 85);
+            USE_MODEL_X, USE_MODEL_Y + USE_MODEL_H - 60, USE_MODEL_W, 60);
     }
 
     void scrollDescription(Font font, double scrollY) {
         PreviewEntry selected = this.state.selectedPreview();
         if (selected != null) this.state.description().scroll(font,
-            selected.snapshot().cargoDescription(), USE_MODEL_W - 10, 7, scrollY);
+            selected.snapshot().cargoDescription(), USE_MODEL_W - 10, 5, scrollY);
     }
 
-    private void drawList(GuiGraphics graphics, Font font) {
+    private void drawList(GuiGraphics graphics, Font font, int left, int top) {
         CargoScreenLayout.Rect list = CargoScreenLayout.fillArea(USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
+        if (this.state.previews().isEmpty()) {
+            CargoEmptyState.render(graphics, font, list.x(), list.y(), list.width(), list.height());
+            return;
+        }
         int rows = Math.max(1, Math.min(USE_ROWS_VISIBLE, list.height() / USE_ROW_H));
         for (int row = 0; row < rows; row++) {
             int index = this.state.useScroll().offset() + row;
@@ -66,7 +69,8 @@ final class ShipIdentifierUsePanel {
             PreviewEntry entry = this.state.previews().get(index);
             int primary = entry.isAvailable() ? 0xF2F2F2 : 0x929292;
             int secondary = entry.isAvailable() ? (selected ? 0xFFE08A : 0xD8B85C) : 0x777777;
-            CargoCompactText.draw(graphics, font, trim(font, entry.title(), list.width() - 12), list.x() + 6, y + 4, primary, false);
+            CargoScrollingText.draw(graphics, font, entry.title(), list.x() + 6, y + 4,
+                list.width() - 12, primary, false, left, top);
             CargoPricePreview price = entry.pricePreview() == null ? CargoPricePreview.EMPTY : entry.pricePreview();
             CargoCompactText.draw(graphics, font, trim(font, priceText(LANG, price.currencyId(), price.currentPrice()), list.width() - 12),
                 list.x() + 6, y + 16, secondary, false);
@@ -77,25 +81,25 @@ final class ShipIdentifierUsePanel {
         CargoScreenLayout.Rect model = CargoScreenLayout.contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         PreviewEntry selected = this.state.selectedPreview();
         if (selected == null) {
-            CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xD0D0D0, false);
+            CargoEmptyState.render(graphics, font, model.x(), model.y(), model.width(), model.height());
             drawFeedback(graphics, font);
             return;
         }
-        int infoY = model.y() + model.height() - 80;
+        int infoY = model.y() + model.height() - 58;
         CargoModelPreviewPanel.render(graphics, font, this.menu.getStructurePreview(selected.cargoDefinitionId()),
-            model, model.y() + CARGO_PREVIEW_Y_OFFSET, Math.max(90, infoY - model.y() - 8) + 15,
+            model, model.y() + CARGO_PREVIEW_Y_OFFSET, Math.max(60, infoY - model.y() - 6) + 10,
             0xD0D0D0, text("label.preview_unavailable"), CARGO_PREVIEW_SCALE_MULTIPLIER, left, top);
         this.state.description().render(graphics, font, selected.snapshot().cargoDescription(),
-            model.x(), infoY, model.width(), 7);
+            model.x(), infoY, model.width(), 5);
         drawFeedback(graphics, font);
     }
 
     private void drawAcceptedTypes(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
         CargoScreenLayout.Rect panel = CargoScreenLayout.contentArea(
-            USE_MODEL_X, USE_ACCEPTED_TYPES_Y, USE_MODEL_W, USE_ACCEPTED_TYPES_H, 6, 2);
+            USE_MODEL_X, USE_ACCEPTED_TYPES_Y, USE_MODEL_W, USE_ACCEPTED_TYPES_H, 4, 2);
         this.tooltips.setCargoType(CargoTypeIconPanel.render(graphics, font,
-            Component.literal(text("label.accepted_cargo_types")), Component.literal(text("detail.none")),
-            this.menu.getAcceptedCargoTypes(), panel.x(), panel.y(), panel.width(), mouseX - left, mouseY - top));
+            Component.literal(text("label.accepted_cargo_types")), this.menu.getAcceptedCargoTypes(),
+            panel.x(), panel.y(), panel.width(), panel.height(), mouseX - left, mouseY - top));
     }
 
     private void drawFeedback(GuiGraphics graphics, Font font) {
@@ -112,63 +116,69 @@ final class ShipIdentifierUsePanel {
     }
 
     private void drawDetails(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
-        CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
+        CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 4, 4);
         PreviewEntry selected = this.state.selectedPreview();
         if (selected == null) {
-            CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false);
-            CargoCompactText.draw(graphics, font, trim(font, text("footer.tradePointId", tradePointLabel()), area.width()),
-                area.x(), area.y() + 20, 0xF2F2F2, false);
+            CargoEmptyState.render(graphics, font, area.x(), area.y(), area.width(), area.height());
             return;
         }
         CargoDisplayInfo info = CargoDisplayInfo.fromSnapshot(selected.shipId(), selected.cargoDefinitionId(),
             selected.snapshot(), "active", 0.0D, 0.0D, -1.0D, 0L);
-        List<Line> lines = new ArrayList<>();
-        lines.add(new Line(text("detail.name", selected.title().isBlank() ? info.title() : selected.title()), 0xFFDFAF));
-        int cargoTypeY = area.y() + 15;
-        lines.add(new Line("", 0)); lines.add(new Line("", 0));
+        List<CargoDetailLine> lines = new ArrayList<>();
+        lines.add(line("detail.name", selected.title().isBlank() ? info.title() : selected.title(), 0xFFDFAF));
+        int cargoTypeY = area.y() + 12;
+        lines.add(blankLine()); lines.add(blankLine());
         int adjustedStart = lines.size();
-        lines.add(new Line(text("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel()), 0x9ED9E8));
-        lines.add(new Line(text("detail.cargo_units", info.cargoUnits()), 0x9ED9E8));
-        lines.add(new Line(text("detail.weight", CargoMassFormatter.format(info.mass())), 0x9ED9E8));
-        lines.add(new Line(text("detail.max_owned", info.maxOwned()), 0xC7D7E5));
-        if (info.hasIntegrity()) lines.add(new Line(text("detail.max_integrity", info.maxIntegrity()), 0x8ED081));
-        int affixY = area.y() + lines.size() * 12;
-        lines.add(new Line("", 0)); lines.add(new Line("", 0)); lines.add(new Line("", 0));
+        lines.add(line("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel(), 0x9ED9E8));
+        lines.add(line("detail.cargo_units", info.cargoUnits(), 0x9ED9E8));
+        lines.add(line("detail.weight", CargoMassFormatter.format(info.mass()), 0x9ED9E8));
+        lines.add(line("detail.max_owned", info.maxOwned(), 0xC7D7E5));
+        lines.add(info.hasIntegrity()
+            ? line("detail.max_integrity", info.maxIntegrity(), 0x8ED081)
+            : blankLine());
+        int affixY = area.y() + lines.size() * 10;
+        lines.add(blankLine()); lines.add(blankLine()); lines.add(blankLine());
         int priceStart = lines.size();
-        List<String> prices = previewLines(selected.pricePreview());
-        for (int i = 0; i < prices.size(); i++) lines.add(new Line(prices.get(i),
-            i == 0 ? 0xFFD166 : i == 1 ? marketDeltaColor(selected.pricePreview()) : 0x8ED081));
-        lines.add(new Line("", 0));
-        lines.add(new Line(text("detail.ship_id", selected.isAvailable() ? selected.shipId() : "-"), 0xC7D7E5));
-        lines.add(new Line(text("footer.tradePointId", tradePointLabel()), 0x75C9FF));
+        lines.addAll(previewLines(selected.pricePreview()));
+        lines.add(blankLine());
+        lines.add(line("detail.ship_id", selected.isAvailable() ? selected.shipId() : "-", 0xC7D7E5));
+        lines.add(line("footer.tradePointId", tradePointLabel(), 0x75C9FF));
         int y = area.y();
-        for (int i = 0; i < lines.size() && y <= area.y() + area.height() - 9; i++, y += 12) {
-            Line line = lines.get(i);
-            if (!line.text().isBlank()) CargoCompactText.draw(graphics, font, trim(font, line.text(), area.width()), area.x(),
-                y - (i >= adjustedStart ? 3 : 0) - (i >= priceStart ? 12 : 0), line.color(), false);
+        for (int i = 0; i < lines.size() && y <= area.y() + area.height() - 9; i++, y += 10) {
+            CargoDetailLine line = lines.get(i);
+            if (!line.isEmpty()) line.render(graphics, font, area.x(),
+                y - (i >= adjustedStart ? 2 : 0) - (i >= priceStart ? 10 : 0),
+                area.width(), left, top);
         }
         String cargoLabel = text("detail.cargo_type", "");
         CargoCompactText.draw(graphics, font, cargoLabel, area.x(), cargoTypeY, 0x9ED9E8, false);
         this.tooltips.setCargoType(CargoTypeIconRenderer.render(graphics, List.of(info.cargoType()),
-            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoTypeY - 4, 21, mouseX - left, mouseY - top));
+            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoTypeY - 3, 16, mouseX - left, mouseY - top));
         this.tooltips.setAffix(CargoAffixIconRenderer.render(graphics, font, text("detail.affixes", ""),
             text("detail.none"), info.affixIds(), info.affixNameKeys(), area.x(), affixY - 3,
             mouseX - left, mouseY - top, 0xC8A8FF));
     }
 
-    private List<String> previewLines(CargoPricePreview preview) {
+    private List<CargoDetailLine> previewLines(CargoPricePreview preview) {
         CargoPricePreview safe = preview == null ? CargoPricePreview.EMPTY : preview;
-        List<String> lines = new ArrayList<>();
-        lines.add(text("preview.current_price", priceText(LANG, safe.currencyId(), safe.currentPrice())));
-        lines.add(text("preview.market_delta", deltaText(safe)));
-        if (safe.integrityRatio() >= 0.0D) lines.add(text("preview.integrity", Math.round(safe.integrityRatio() * 100.0D)));
-        if (safe.invalid()) lines.add(text("preview.invalid", safe.invalidReason()));
+        List<CargoDetailLine> lines = new ArrayList<>();
+        lines.add(line("preview.current_price", priceText(LANG, safe.currencyId(), safe.currentPrice()), 0xFFD166));
+        lines.add(line("preview.market_delta", deltaText(safe), marketDeltaColor(safe)));
+        lines.add(safe.integrityRatio() >= 0.0D
+            ? line("preview.integrity", Math.round(safe.integrityRatio() * 100.0D), 0x8ED081)
+            : blankLine());
+        if (safe.invalid()) lines.add(line("preview.invalid", safe.invalidReason(), 0x8ED081));
         return lines;
     }
 
     private String tradePointLabel() {
         String id = safe(this.menu.getTradePointId());
         return id.isBlank() ? this.menu.getBlockPos().getX() + "," + this.menu.getBlockPos().getY() + "," + this.menu.getBlockPos().getZ() : id;
+    }
+
+    private static CargoDetailLine blankLine() { return CargoDetailLine.empty(); }
+    private static CargoDetailLine line(String key, Object value, int color) {
+        return CargoDetailLine.translated(LANG + key, value, color);
     }
 
     private static String text(String key, Object... args) { return CargoTerminalScreenSupport.text(LANG, key, args); }

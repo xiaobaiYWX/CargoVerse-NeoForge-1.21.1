@@ -10,11 +10,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Arrays;
 
 public record ShopDefinition(
     ResourceLocation id,
+    int[] catalogSizeByLevel,
     List<Commodity> commodities
 ) {
+    private static final int[] DEFAULT_CATALOG_SIZE_BY_LEVEL = {3, 5, 9, 13, 20, 30};
+
+    public ShopDefinition {
+        catalogSizeByLevel = catalogSizeByLevel == null || catalogSizeByLevel.length == 0
+            ? Arrays.copyOf(DEFAULT_CATALOG_SIZE_BY_LEVEL, DEFAULT_CATALOG_SIZE_BY_LEVEL.length)
+            : Arrays.copyOf(catalogSizeByLevel, catalogSizeByLevel.length);
+        commodities = commodities == null ? List.of() : List.copyOf(commodities);
+    }
+
     public static ShopDefinition fromJson(ResourceLocation id, JsonObject json) {
         List<Commodity> commodities = new ArrayList<>();
         Set<String> stableIds = new HashSet<>();
@@ -32,7 +43,29 @@ public record ShopDefinition(
                 }
             }
         }
-        return new ShopDefinition(id, List.copyOf(commodities));
+        return new ShopDefinition(id, intArray(json, "catalog_size_by_level"), commodities);
+    }
+
+    public int catalogSizeForLevel(int prosperityLevel) {
+        int index = Math.max(0, Math.min(this.catalogSizeByLevel.length - 1, prosperityLevel));
+        return Math.max(0, this.catalogSizeByLevel[index]);
+    }
+
+    private static int[] intArray(JsonObject json, String key) {
+        if (json == null || !json.has(key) || !json.get(key).isJsonArray()
+            || json.getAsJsonArray(key).isEmpty()) {
+            return Arrays.copyOf(DEFAULT_CATALOG_SIZE_BY_LEVEL, DEFAULT_CATALOG_SIZE_BY_LEVEL.length);
+        }
+        JsonArray array = json.getAsJsonArray(key);
+        int[] values = new int[array.size()];
+        for (int index = 0; index < values.length; index++) {
+            try {
+                values[index] = Math.max(0, array.get(index).getAsInt());
+            } catch (RuntimeException ignored) {
+                values[index] = DEFAULT_CATALOG_SIZE_BY_LEVEL[Math.min(index, DEFAULT_CATALOG_SIZE_BY_LEVEL.length - 1)];
+            }
+        }
+        return values;
     }
 
     public record Commodity(
