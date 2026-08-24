@@ -28,11 +28,11 @@ final class TradePointInputInventoryPanel {
         int x = TradePointScreenLayout.INPUT_X;
         int y = TradePointScreenLayout.INPUT_Y;
         int inset = TradePointScreenLayout.PANEL_INSET;
-        graphics.drawString(font, Component.translatable("screen.cargoverse.trade_point.supply"),
+        CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.trade_point.supply"),
             x + inset, y + inset, 0xFFEBD8B5, false);
         List<TradePointSupplyEntry> entries = snapshot.supplyEntries();
         if (entries.isEmpty()) {
-            graphics.drawString(font, Component.translatable("screen.cargoverse.trade_point.supply.empty")
+            CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.trade_point.supply.empty")
                 .withStyle(ChatFormatting.GRAY), x + inset, y + 42, 0xFFA0A0A0, false);
             return;
         }
@@ -42,14 +42,14 @@ final class TradePointInputInventoryPanel {
             int currentY = rowY + index * 19;
             TradePointCargoIconRenderer.render(graphics, entry.cargoType(), x + inset, currentY - 4, 20);
             Component type = Component.translatable(CargoType.translationKey(entry.cargoType()));
-            graphics.drawString(font, trim(font, type, 82), x + 31, currentY + 1, 0xFFEFEFEF, false);
+            CargoCompactText.draw(graphics, font, trim(font, type, 82), x + 31, currentY + 1, 0xFFEFEFEF, false);
             PROGRESS.render(graphics, x + 75, currentY - 2, entry.supply(), entry.maxSupply());
-            graphics.drawString(font, Component.literal(String.format(Locale.ROOT, "%.0f/%.0f",
+            CargoCompactText.draw(graphics, font, Component.literal(String.format(Locale.ROOT, "%.0f/%.0f",
                 entry.supply(), entry.maxSupply())), x + 248, currentY + 3, 0xFFEFEFEF, false);
         }
     }
 
     private static Component trim(Font font, Component text, int width) {
-        return Component.literal(font.plainSubstrByWidth(text.getString(), width));
+        return CargoCompactText.trim(font, text, width);
     }
 }

@@ -33,12 +33,12 @@ final class TradePointProsperityPanel {
         double required = snapshot.nextProsperityExperience();
         double progress = required <= 0.0D || required == Integer.MAX_VALUE ? 1.0D
             : Math.max(0.0D, Math.min(1.0D, snapshot.prosperityExperience() / required));
-        graphics.drawString(font, Component.translatable(
+        CargoCompactText.draw(graphics, font, Component.translatable(
             "screen.cargoverse.trade_point.prosperity.level_label", level),
             TradePointScreenLayout.TOP_X + 18, barY + 2, 0xFFE6D65A, false);
         graphics.fill(barX, barY, barX + barW, barY + 12, 0xFF9FB7D9);
         graphics.fill(barX, barY, barX + (int) Math.round(barW * progress), barY + 12, 0xFF4E91F2);
-        graphics.drawString(font, xpText(snapshot), barX + barW + 8, barY + 2, 0xFFEFEFEF, false);
+        CargoCompactText.draw(graphics, font, xpText(snapshot), barX + barW + 8, barY + 2, 0xFFEFEFEF, false);
     }
 
     private static void renderIcon(GuiGraphics graphics, int level, int x, int y, boolean active) {
@@ -67,10 +67,10 @@ final class TradePointProsperityPanel {
     }
 
     private static Component trim(Font font, Component text, int width) {
-        return Component.literal(font.plainSubstrByWidth(text.getString(), width));
+        return CargoCompactText.trim(font, text, width);
     }
 
     private static void centered(GuiGraphics graphics, Font font, Component text, int x, int y, int color) {
-        graphics.drawString(font, text, x - font.width(text) / 2, y, color, false);
+        CargoCompactText.centered(graphics, font, text, x, y, color, false);
     }
 }

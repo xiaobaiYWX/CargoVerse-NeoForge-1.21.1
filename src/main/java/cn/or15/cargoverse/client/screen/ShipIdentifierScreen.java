@@ -61,16 +61,9 @@ public class ShipIdentifierScreen extends AbstractContainerScreen<ShipIdentifier
         this.usePanel = new ShipIdentifierUsePanel(menu, this.state, this.iconTooltips);
         this.rangePreview = new ShipIdentifierRangePreviewController(menu.getBlockPos());
         this.input = new ShipIdentifierInputController(this.state, this.usePanel);
-        CargoVerseGuiScaleGuard.acquire(BG_WIDTH, BG_HEIGHT);
         this.imageWidth = BG_WIDTH;
         this.imageHeight = BG_HEIGHT;
         this.inventoryLabelY = this.imageHeight - 94;
-    }
-
-    @Override
-    public void removed() {
-        super.removed();
-        CargoVerseGuiScaleGuard.release();
     }
 
     @Override
@@ -333,16 +326,16 @@ private void rebuildPreviewEntries() {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode && canEdit()) {
-            graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 52, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.scan_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.scan_size"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 27, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 52, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.scan_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.scan_size"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 27, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 116, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 232, ADMIN_SIZE_Y - 13, 0xFFFFFF, false);
         } else {
             this.usePanel.render(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
         }

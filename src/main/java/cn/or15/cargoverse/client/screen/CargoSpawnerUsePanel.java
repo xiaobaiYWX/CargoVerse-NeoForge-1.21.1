@@ -39,9 +39,9 @@ final class CargoSpawnerUsePanel {
     }
 
     void render(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
-        graphics.drawString(font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
-        graphics.drawString(font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
-        graphics.drawString(font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
         drawDetails(graphics, font, left, top, mouseX, mouseY);
         drawModel(graphics, font, left, top);
         drawSellableTypes(graphics, font, left, top, mouseX, mouseY);
@@ -71,11 +71,11 @@ final class CargoSpawnerUsePanel {
             TaskListEntry entry = this.state.displayed().get(index);
             LockState lock = CargoSpawnerPurchasePolicy.evaluate(this.menu, entry);
             int width = area.width() - 40;
-            graphics.drawString(font, trim(font, entry.title(), width), area.x() + 6, y + 3,
+            CargoCompactText.draw(graphics, font, trim(font, entry.title(), width), area.x() + 6, y + 3,
                 lock.locked() ? 0xFF999999 : 0xFFF2F2F2, false);
-            graphics.drawString(font, trim(font, saleText(entry.pricePreview()), width), area.x() + 6, y + 14,
+            CargoCompactText.draw(graphics, font, trim(font, saleText(entry.pricePreview()), width), area.x() + 6, y + 14,
                 lock.insufficientFunds() ? 0xFFE06D6D : lock.locked() ? 0xFF858585 : selected ? 0xFFFFE08A : 0xFFD8B85C, false);
-            if (!lock.reason().isBlank()) graphics.drawString(font, trim(font, lock.reason(), width),
+            if (!lock.reason().isBlank()) CargoCompactText.draw(graphics, font, trim(font, lock.reason(), width),
                 area.x() + 6, y + 25, 0xFF8A8A8A, false);
             RenderSystem.setShaderColor(1, 1, 1, lock.locked() ? 0.42F : 1);
             this.tooltips.setCargoType(CargoTypeIconRenderer.render(graphics,
@@ -83,7 +83,7 @@ final class CargoSpawnerUsePanel {
                 y + 9, 21, mouseX - left, mouseY - top));
             RenderSystem.setShaderColor(1, 1, 1, 1);
             if (lock.soldOut()) graphics.blit(SOLD_OUT, area.x() + (area.width() - 48) / 2,
-                y + 10, 0, 0, 48, 16, 48, 16);
+                y + 10, 48, 16, 0.0F, 0.0F, 48, 16, 48, 16);
         }
     }
 
@@ -91,7 +91,7 @@ final class CargoSpawnerUsePanel {
         CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         TaskListEntry selected = this.state.selectedDisplayed();
         if (selected == null) {
-            graphics.drawString(font, text("label.no_cargo_selected"), area.x(), area.y() + area.height() / 2, 0xD0D0D0, false);
+            CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), area.x(), area.y() + area.height() / 2, 0xD0D0D0, false);
             return;
         }
         int infoY = area.y() + area.height() - 80;
@@ -114,9 +114,9 @@ final class CargoSpawnerUsePanel {
         CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         TaskListEntry selected = this.state.selectedDisplayed();
         if (selected == null) {
-            graphics.drawString(font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false);
+            CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false);
             String tradePoint = safe(this.menu.getTradePointId());
-            graphics.drawString(font, trim(font, text("detail.tradePointId", tradePoint.isBlank() ? "-" : tradePoint), area.width()),
+            CargoCompactText.draw(graphics, font, trim(font, text("detail.tradePointId", tradePoint.isBlank() ? "-" : tradePoint), area.width()),
                 area.x(), area.y() + 20, 0xF2F2F2, false);
             return;
         }
@@ -140,13 +140,13 @@ final class CargoSpawnerUsePanel {
         int y = area.y();
         for (int i = 0; i < lines.size() && y <= area.y() + area.height() - 9; i++, y += 12) {
             Line line = lines.get(i);
-            if (!line.text().isBlank()) graphics.drawString(font, trim(font, line.text(), area.width()), area.x(),
+            if (!line.text().isBlank()) CargoCompactText.draw(graphics, font, trim(font, line.text(), area.width()), area.x(),
                 y - (i >= adjustedStart ? 3 : 0) - (i >= priceStart ? 12 : 0), line.color(), false);
         }
         String cargoLabel = text("detail.cargo_type", "");
-        graphics.drawString(font, cargoLabel, area.x(), cargoTypeY, 0x9ED9E8, false);
+        CargoCompactText.draw(graphics, font, cargoLabel, area.x(), cargoTypeY, 0x9ED9E8, false);
         this.tooltips.setCargoType(CargoTypeIconRenderer.render(graphics, List.of(info.cargoType()),
-            area.x() + font.width(cargoLabel) + 2, cargoTypeY - 4, 21, mouseX - left, mouseY - top));
+            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoTypeY - 4, 21, mouseX - left, mouseY - top));
         this.tooltips.setAffix(CargoAffixIconRenderer.render(graphics, font, text("detail.affixes", ""),
             text("detail.none"), info.affixIds(), info.affixNameKeys(), area.x(), affixY - 3,
             mouseX - left, mouseY - top, 0xC8A8FF));

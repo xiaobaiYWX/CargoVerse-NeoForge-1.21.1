@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -79,16 +80,49 @@ public record TradeMapTableStructure(BlockPos controller, Direction facing,
             && count == width * height;
     }
 
+    /** Lightweight cached-layout validation; it does not perform another BFS. */
+    public boolean isStillComplete(BlockGetter level) {
+        return matchesExpectedLayout(pos -> matchingTable(level, pos, this.facing));
+    }
+
+    boolean matchesExpectedLayout(Predicate<BlockPos> matching) {
+        if (this.size < MIN_SIZE || this.size > MAX_SIZE) return false;
+        for (int v = 0; v < this.size; v++) {
+            for (int u = 0; u < this.size; u++) {
+                if (!matching.test(this.controller.relative(this.right, u)
+                    .relative(this.down, v))) return false;
+            }
+        }
+        Direction left = this.right.getOpposite();
+        Direction up = this.down.getOpposite();
+        for (int index = 0; index < this.size; index++) {
+            if (matching.test(this.controller.relative(this.right, index)
+                .relative(up))) return false;
+            if (matching.test(this.controller.relative(this.right, index)
+                .relative(this.down, this.size))) return false;
+            if (matching.test(this.controller.relative(this.down, index)
+                .relative(left))) return false;
+            if (matching.test(this.controller.relative(this.down, index)
+                .relative(this.right, this.size))) return false;
+        }
+        return true;
+    }
+
     private static void enqueueMatching(BlockGetter level, BlockPos pos,
                                         Direction facing, Set<BlockPos> members,
                                         ArrayDeque<BlockPos> queue) {
         if (members.contains(pos)) return;
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof TradeMapTableBlock
-            && state.hasProperty(TradeMapTableBlock.FACING)
-            && state.getValue(TradeMapTableBlock.FACING) == facing) {
+        if (matchingTable(level, pos, facing)) {
             queue.addLast(pos.immutable());
         }
+    }
+
+    private static boolean matchingTable(BlockGetter level, BlockPos pos,
+                                         Direction facing) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof TradeMapTableBlock
+            && state.hasProperty(TradeMapTableBlock.FACING)
+            && state.getValue(TradeMapTableBlock.FACING) == facing;
     }
 
     private static int projection(BlockPos origin, BlockPos point, Direction axis) {

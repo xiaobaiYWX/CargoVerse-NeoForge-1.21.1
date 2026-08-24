@@ -29,16 +29,16 @@ final class TradePointInfoPanel {
             x + width / 2, activityY + 34, 0xFFEFEFEF);
 
         int infoY = y + 106;
-        graphics.drawString(font, trim(font, Component.translatable(
+        CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.recent_trades", snapshot.recentTradeCount()), width - inset * 2),
             x + inset, infoY, 0xFFEFEFEF, false);
-        graphics.drawString(font, trim(font, Component.translatable(
+        CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.restock_time", ClientTerminalClock.formatTicks(snapshot.ticksPerDay())),
             width - inset * 2), x + inset, infoY + 14, 0xFFEFEFEF, false);
-        graphics.drawString(font, trim(font, Component.translatable(
+        CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), width - inset * 2),
             x + inset, infoY + 28, 0xFFEFEFEF, false);
-        graphics.drawString(font, trim(font, Component.translatable(
+        CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.next_day", ClientTerminalClock.formatTicks(remainingTicks)),
             width - inset * 2), x + inset, infoY + 42, 0xFFEFEFEF, false);
     }
@@ -48,11 +48,11 @@ final class TradePointInfoPanel {
     }
 
     private static Component trim(Font font, Component text, int width) {
-        return Component.literal(font.plainSubstrByWidth(text.getString(), width));
+        return CargoCompactText.trim(font, text, width);
     }
 
     private static void centered(GuiGraphics graphics, Font font, Component text, int x, int y, int color) {
-        graphics.drawString(font, text, x - font.width(text) / 2, y, color, false);
+        CargoCompactText.centered(graphics, font, text, x, y, color, false);
     }
 
     private static void centeredScaled(GuiGraphics graphics, Font font, Component text,
@@ -63,4 +63,5 @@ final class TradePointInfoPanel {
         graphics.drawString(font, text, scaledX, Math.round(y / scale), color, false);
         graphics.pose().popPose();
     }
+
 }

@@ -16,13 +16,12 @@ import java.util.Locale;
 
 /** Standalone map screen coordinating terrain, marker layers and input. */
 final class TradeMapScreen extends Screen {
-    private static final int PAPER = 0xFFE4D19B;
     private static final int INK = 0xFF4B3425;
     private static final int MAP_MARGIN_X = 18;
     private static final int MAP_TOP = 28;
     private static final int MAP_BOTTOM = 22;
-    private static final int MIN_CONTROL_PANEL_WIDTH = 96;
-    private static final int CONTROL_PANEL_GAP = 6;
+    private static final int MAP_ASPECT_WIDTH = 3;
+    private static final int MAP_ASPECT_HEIGHT = 2;
     private static final double MIN_SCALE = 0.125D;
     private static final double MAX_SCALE = 1.0D;
 
@@ -57,17 +56,11 @@ final class TradeMapScreen extends Screen {
                        float partialTick) {
         refreshSourcePosition();
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.fill(0, 0, this.width, this.height, 0xFF160E09);
-        UiSkin.drawCargoVersePanel(graphics, 6, 6,
-            this.width - 12, this.height - 12);
-        int outerInset = 6 + UiSkin.CAROVERSE_PANEL_BORDER;
-        graphics.fill(outerInset, outerInset,
-            this.width - outerInset, this.height - outerInset, PAPER);
-        renderControlPanelBackground(graphics, outerInset);
+        TradeMapViewport viewport = viewport();
         graphics.drawCenteredString(this.font, this.title,
-            (MAP_MARGIN_X + mapRight()) / 2, 14, INK);
-        renderChart(graphics, mouseX, mouseY);
-        renderFooter(graphics);
+            (viewport.left() + viewport.right()) / 2, 14, INK);
+        renderChart(graphics, mouseX, mouseY, viewport);
+        renderFooter(graphics, viewport);
     }
 
     private void refreshSourcePosition() {
@@ -80,20 +73,9 @@ final class TradeMapScreen extends Screen {
             });
     }
 
-    private void renderControlPanelBackground(GuiGraphics graphics,
-                                              int outerInset) {
-        int left = mapRight() + CONTROL_PANEL_GAP;
-        int right = this.width - outerInset;
-        int bottom = this.height - outerInset;
-        if (right > left && bottom > outerInset) {
-            UiSkin.drawCargoVersePanel(graphics, left, outerInset,
-                right - left, bottom - outerInset);
-        }
-    }
-
-    private void renderChart(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderChart(GuiGraphics graphics, int mouseX, int mouseY,
+                             TradeMapViewport viewport) {
         TradeMapStore store = this.controller.store();
-        TradeMapViewport viewport = viewport();
         int border = UiSkin.CAROVERSE_PANEL_BORDER;
         UiSkin.drawCargoVersePanel(graphics,
             viewport.left() - border, viewport.top() - border,
@@ -165,7 +147,7 @@ final class TradeMapScreen extends Screen {
             texture.pixelSize(), texture.pixelSize());
     }
 
-    private void renderFooter(GuiGraphics graphics) {
+    private void renderFooter(GuiGraphics graphics, TradeMapViewport viewport) {
         Component position = Component.translatable(
             "screen.cargoverse.trade_map.position",
             (int) Math.floor(this.centerBlockX),
@@ -173,10 +155,10 @@ final class TradeMapScreen extends Screen {
         Component zoom = Component.translatable(
             "screen.cargoverse.trade_map.zoom",
             String.format(Locale.ROOT, "%.2f", this.scale));
-        graphics.drawString(this.font, position, MAP_MARGIN_X,
+        graphics.drawString(this.font, position, viewport.left(),
             this.height - 17, INK, false);
         graphics.drawString(this.font, zoom,
-            mapRight() - this.font.width(zoom),
+            viewport.right() - this.font.width(zoom),
             this.height - 17, INK, false);
     }
 
@@ -230,14 +212,20 @@ final class TradeMapScreen extends Screen {
     }
 
     private TradeMapViewport viewport() {
-        return TradeMapViewport.create(MAP_MARGIN_X, MAP_TOP,
-            mapRight(), this.height - MAP_BOTTOM,
+        int[] bounds = mapViewportBounds(this.width, this.height);
+        return TradeMapViewport.create(bounds[0], bounds[1], bounds[2], bounds[3],
             this.centerBlockX, this.centerBlockZ, this.scale);
     }
 
-    private int mapRight() {
-        int reserved = Math.max(MIN_CONTROL_PANEL_WIDTH, this.width / 4);
-        return Math.max(MAP_MARGIN_X + 64,
-            this.width - MAP_MARGIN_X - reserved);
+    static int[] mapViewportBounds(int screenWidth, int screenHeight) {
+        int availableWidth = Math.max(1, screenWidth - MAP_MARGIN_X * 2);
+        int availableHeight = Math.max(1, screenHeight - MAP_TOP - MAP_BOTTOM);
+        int units = Math.max(1, Math.min(availableWidth / MAP_ASPECT_WIDTH,
+            availableHeight / MAP_ASPECT_HEIGHT));
+        int mapWidth = Math.min(availableWidth, units * MAP_ASPECT_WIDTH);
+        int mapHeight = Math.min(availableHeight, units * MAP_ASPECT_HEIGHT);
+        int left = (screenWidth - mapWidth) / 2;
+        int top = MAP_TOP + (availableHeight - mapHeight) / 2;
+        return new int[] {left, top, left + mapWidth, top + mapHeight};
     }
 }

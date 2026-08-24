@@ -19,7 +19,8 @@ final class CargoTerminalScreenSupport {
     static String safe(String value) { return value == null ? "" : value.trim(); }
     static String trim(Font font, String text, int width) {
         String safe = text == null ? "" : text;
-        return font.width(safe) <= width ? safe : font.plainSubstrByWidth(safe, width);
+        return CargoCompactText.width(font, safe) <= width
+            ? safe : CargoCompactText.trim(font, safe, width);
     }
     static String parseText(EditBox box, String fallback, int maxLength) {
         String value = box == null ? safe(fallback) : safe(box.getValue());

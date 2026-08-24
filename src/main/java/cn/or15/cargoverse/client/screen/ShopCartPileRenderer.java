@@ -27,7 +27,7 @@ final class ShopCartPileRenderer {
         }
         int x = ShopTerminalLayout.PREVIEW_X + 12, y = ShopTerminalLayout.PREVIEW_Y + 30;
         if (cart.isEmpty()) {
-            graphics.drawString(font, Component.translatable("screen.cargoverse.shop.cart.empty"), x, y, 0xFFB9C9D9, false);
+            CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.shop.cart.empty"), x, y, 0xFFB9C9D9, false);
             return;
         }
         totals(graphics, font, cart, commodities);
@@ -36,10 +36,10 @@ final class ShopCartPileRenderer {
             ShopTerminalMenu.CommodityEntry commodity = byId(commodities, line.getKey());
             if (commodity == null) continue;
             int lineY = y + row * 12;
-            if (lineY > ShopTerminalLayout.PREVIEW_Y + ShopTerminalLayout.PREVIEW_H - 18) { graphics.drawString(font, "...", x, lineY, 0xFFB9C9D9, false); break; }
+            if (lineY > ShopTerminalLayout.PREVIEW_Y + ShopTerminalLayout.PREVIEW_H - 18) { CargoCompactText.draw(graphics, font, "...", x, lineY, 0xFFB9C9D9, false); break; }
             Component text = lineText(commodity, line.getValue());
-            graphics.drawString(font, text, x, lineY, 0xFFFFFFFF, false);
-            graphics.drawString(font, "-", x + font.width(text) + 8, lineY, 0xFFFF9A8A, false);
+            CargoCompactText.draw(graphics, font, text, x, lineY, 0xFFFFFFFF, false);
+            CargoCompactText.draw(graphics, font, "-", x + CargoCompactText.width(font, text) + 8, lineY, 0xFFFF9A8A, false);
             row++;
         }
     }
@@ -51,7 +51,7 @@ final class ShopCartPileRenderer {
             if (commodity == null) continue;
             int currentY = lineY + row * 12;
             if (currentY > ShopTerminalLayout.PREVIEW_Y + ShopTerminalLayout.PREVIEW_H - 18) break;
-            int removeX = lineX + font.width(lineText(commodity, line.getValue())) + 8;
+            int removeX = lineX + CargoCompactText.width(font, lineText(commodity, line.getValue())) + 8;
             if (x >= removeX && x < removeX + 10 && y >= currentY && y < currentY + 10) return line.getKey();
             row++;
         }
@@ -63,7 +63,7 @@ final class ShopCartPileRenderer {
         cart.quantities().forEach((id, units) -> { ShopTerminalMenu.CommodityEntry item = byId(commodities, id); if (item != null) totals.merge(item.currencyId(), item.price() * units, Integer::sum); });
         int row = 0, y = ShopTerminalLayout.PREVIEW_Y + ShopTerminalLayout.PREVIEW_H - 32;
         for (Map.Entry<String, Integer> total : totals.entrySet()) {
-            graphics.drawString(font, Component.translatable("screen.cargoverse.shop.cart.total", ShopItemPresentation.price(total.getKey(), total.getValue())), ShopTerminalLayout.PREVIEW_X + 12, y + row++ * 12, 0xFFE8D36A, false);
+            CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.shop.cart.total", ShopItemPresentation.price(total.getKey(), total.getValue())), ShopTerminalLayout.PREVIEW_X + 12, y + row++ * 12, 0xFFE8D36A, false);
         }
     }
 

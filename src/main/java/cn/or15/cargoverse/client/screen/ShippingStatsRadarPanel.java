@@ -51,7 +51,7 @@ final class ShippingStatsRadarPanel {
     private int[] valuePoint(int index, double[] values) { return point(index, (int) Math.round(RADIUS * Mth.clamp(values[index], 0, 1))); }
     private int[] point(int index, int radius) { double angle = Math.toRadians(-90 + index * 72); return new int[] { CENTER_X + (int) Math.round(Math.cos(angle) * radius), CENTER_Y + (int) Math.round(Math.sin(angle) * radius) }; }
     private void line(GuiGraphics g, int x0, int y0, int x1, int y1, int color) { int steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); if (steps == 0) { g.fill(x0, y0, x0 + 1, y0 + 1, color); return; } for (int i = 0; i <= steps; i++) { int x = x0 + (x1 - x0) * i / steps, y = y0 + (y1 - y0) * i / steps; g.fill(x, y, x + 1, y + 1, color); } }
-    private void centered(GuiGraphics g, Font f, String value, int x, int y, int color) { g.drawString(f, value, x - f.width(value) / 2, y, color, false); }
+    private void centered(GuiGraphics g, Font f, String value, int x, int y, int color) { CargoCompactText.centered(g, f, value, x, y, color, false); }
     private String formatTime(long ticks) { if (ticks <= 0) return "00:00"; long seconds = ticks / 20, minutes = seconds / 60; return minutes < 100 ? String.format(Locale.ROOT, "%02d:%02d", minutes, seconds % 60) : String.format(Locale.ROOT, "%dh%02d", minutes / 60, minutes % 60); }
     private static String text(String key) { return Component.translatable("screen.cargoverse.shipping_terminal." + key).getString(); }
 }

@@ -24,10 +24,11 @@ final class CargoDescriptionPanel {
         List<FormattedCharSequence> lines = lines(font, description, width);
         this.scrollOffset = clampOffset(lines.size(), visibleLines);
         for (int i = 0; i < visibleLines && this.scrollOffset + i < lines.size(); i++) {
-            graphics.drawString(font, lines.get(this.scrollOffset + i), x, y + i * LINE_HEIGHT, TEXT_COLOR, false);
+            CargoCompactText.draw(graphics, font, lines.get(this.scrollOffset + i),
+                x, y + i * LINE_HEIGHT, TEXT_COLOR, false);
         }
         if (lines.size() > visibleLines) {
-            graphics.drawString(font, "↕", x + width - 7, y, HINT_COLOR, false);
+            CargoCompactText.draw(graphics, font, "↕", x + width - 7, y, HINT_COLOR, false);
         }
     }
 
@@ -51,6 +52,7 @@ final class CargoDescriptionPanel {
     }
 
     private static List<FormattedCharSequence> lines(Font font, String description, int width) {
-        return CargoDescriptionText.split(font, description == null ? "" : description, Math.max(1, width - 8));
+        return CargoDescriptionText.split(font, description == null ? "" : description,
+            Math.max(1, width - 8));
     }
 }

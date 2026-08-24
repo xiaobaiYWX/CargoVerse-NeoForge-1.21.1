@@ -13,9 +13,9 @@ final class CargoTypeIconPanel {
 
     static Component render(GuiGraphics graphics, Font font, Component title, Component emptyText,
                             List<String> cargoTypes, int x, int y, int width, int mouseX, int mouseY) {
-        graphics.drawString(font, title, x, y, 0xF2F2F2, false);
+        CargoCompactText.draw(graphics, font, title, x, y, 0xF2F2F2, false);
         if (cargoTypes.isEmpty()) {
-            graphics.drawString(font, emptyText, x, y + 15, 0x888888, false);
+            CargoCompactText.draw(graphics, font, emptyText, x, y + 15, 0x888888, false);
             return null;
         }
         return CargoTypeIconRenderer.render(graphics, cargoTypes, x, y + 13, width, mouseX, mouseY);

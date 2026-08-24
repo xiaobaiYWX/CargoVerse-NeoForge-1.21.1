@@ -11,7 +11,7 @@ final class ShippingCargoPreviewPanel {
         ShippingTerminalLayout.Rect area = ShippingTerminalLayout.contentArea(ShippingTerminalLayout.MODEL_X,
             ShippingTerminalLayout.MODEL_Y, ShippingTerminalLayout.MODEL_W, ShippingTerminalLayout.MODEL_H, 10, 10);
         if (selected == null) {
-            graphics.drawString(font, text("label.no_cargo_selected"), area.x() + 8, area.y() + area.height() / 2 - 4, 0xD0D0D0, false);
+            CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), area.x() + 8, area.y() + area.height() / 2 - 4, 0xD0D0D0, false);
             return;
         }
         CargoStructurePreview.draw(graphics, font, menu.getStructurePreview(selected.cargoDefinitionId()),

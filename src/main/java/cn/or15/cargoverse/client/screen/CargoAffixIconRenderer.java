@@ -30,10 +30,10 @@ final class CargoAffixIconRenderer {
     static Component render(GuiGraphics graphics, Font font, String label, String noneText,
                             List<String> affixIds, List<String> affixNameKeys,
                             int x, int y, int mouseX, int mouseY, int color) {
-        graphics.drawString(font, label, x, y + 5, color, false);
-        int iconX = x + font.width(label) + 3;
+        CargoCompactText.draw(graphics, font, label, x, y + 5, color, false);
+        int iconX = x + CargoCompactText.width(font, label) + 3;
         if (affixIds == null || affixIds.isEmpty()) {
-            graphics.drawString(font, noneText, iconX, y + 5, color, false);
+            CargoCompactText.draw(graphics, font, noneText, iconX, y + 5, color, false);
             return null;
         }
 

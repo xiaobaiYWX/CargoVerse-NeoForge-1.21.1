@@ -75,10 +75,10 @@ final class ShippingCargoListPanel {
             if (index >= entries.size()) continue;
             CargoDisplayInfo info = displayInfo(entries.get(index));
             int width = area.width() - 12;
-            graphics.drawString(font, trim(font, info.title(), width), area.x() + 6, y + 2, selected ? 0xFFFFFF : 0xE8E8E8, false);
-            graphics.drawString(font, trim(font, text("list.level_price", info.cargoLevel(), priceText(info)), width), area.x() + 6, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
+            CargoCompactText.draw(graphics, font, trim(font, info.title(), width), area.x() + 6, y + 2, selected ? 0xFFFFFF : 0xE8E8E8, false);
+            CargoCompactText.draw(graphics, font, trim(font, text("list.level_price", info.cargoLevel(), priceText(info)), width), area.x() + 6, y + 14, selected ? 0xE6D38B : 0xC7B071, false);
             boolean invalid = "invalid".equalsIgnoreCase(info.status());
-            graphics.drawString(font, trim(font, text(invalid ? "status.invalid" : "status.active"), width), area.x() + 6, y + 26, invalid ? 0xFF7A7A : 0x8ED081, false);
+            CargoCompactText.draw(graphics, font, trim(font, text(invalid ? "status.invalid" : "status.active"), width), area.x() + 6, y + 26, invalid ? 0xFF7A7A : 0x8ED081, false);
         }
     }
 
@@ -105,7 +105,7 @@ final class ShippingCargoListPanel {
     }
 
     private static String trim(Font font, String value, int width) {
-        return font.width(value) <= width ? value : font.plainSubstrByWidth(value, width);
+        return CargoCompactText.trim(font, value, width);
     }
 
     private static String text(String key, Object... args) {

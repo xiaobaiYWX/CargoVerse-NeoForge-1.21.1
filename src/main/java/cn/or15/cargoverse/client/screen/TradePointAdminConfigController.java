@@ -61,17 +61,17 @@ final class TradePointAdminConfigController {
 
     void renderFooter(GuiGraphics graphics, Font font) {
         int footerY = TradePointScreenLayout.FOOTER_Y;
-        graphics.drawString(font, Component.translatable("screen.cargoverse.trade_point.tradePointId"),
+        CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.trade_point.tradePointId"),
             TradePointScreenLayout.INPUT_X + TradePointScreenLayout.PANEL_INSET, footerY, 0xFFEBD8B5, false);
-        graphics.drawString(font, trim(font, Component.literal(this.tradePointId), 180),
+        CargoCompactText.draw(graphics, font, trim(font, Component.literal(this.tradePointId), 180),
             TradePointScreenLayout.INPUT_X + 86, footerY, 0xFFFFFFFF, false);
         if (!this.adminMode) {
-            graphics.drawString(font, Component.translatable("screen.cargoverse.trade_point.read_only")
+            CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.trade_point.read_only")
                 .withStyle(ChatFormatting.GRAY), 374, footerY, 0xFFA0A0A0, false);
         }
         if (!this.feedback.getString().isBlank()) {
             Component trimmed = trim(font, this.feedback, 72);
-            graphics.drawString(font, trimmed, 602 - font.width(trimmed), footerY - 14, 0xFF87D37C, false);
+            CargoCompactText.draw(graphics, font, trimmed, 602 - CargoCompactText.width(font, trimmed), footerY - 14, 0xFF87D37C, false);
         }
     }
 
@@ -83,6 +83,6 @@ final class TradePointAdminConfigController {
     }
 
     private static Component trim(Font font, Component text, int width) {
-        return Component.literal(font.plainSubstrByWidth(text.getString(), width));
+        return CargoCompactText.trim(font, text, width);
     }
 }

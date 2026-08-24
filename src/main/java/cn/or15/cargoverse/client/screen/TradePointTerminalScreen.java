@@ -19,7 +19,6 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
 
     public TradePointTerminalScreen(TradePointTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        CargoVerseGuiScaleGuard.acquire(TradePointScreenLayout.WIDTH, TradePointScreenLayout.HEIGHT);
         this.imageWidth = TradePointScreenLayout.WIDTH;
         this.imageHeight = TradePointScreenLayout.HEIGHT;
         this.inventoryLabelY = 10000;
@@ -27,12 +26,6 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
         this.adminController = new TradePointAdminConfigController(
             menu.getBlockPos(), menu.getTradePointId(), menu.isAdminMode());
         this.stateSync = new TradePointStateSyncController(menu.getBlockPos(), menu.getSnapshot());
-    }
-
-    @Override
-    public void removed() {
-        super.removed();
-        CargoVerseGuiScaleGuard.release();
     }
 
     @Override

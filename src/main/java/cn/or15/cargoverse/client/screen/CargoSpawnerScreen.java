@@ -54,16 +54,9 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
         this.usePanel = new CargoSpawnerUsePanel(menu, this.state, this.iconTooltips);
         this.configAccess = new CargoSpawnerConfigAccess(menu);
         this.input = new CargoSpawnerInputController(this.state, this.usePanel);
-        CargoVerseGuiScaleGuard.acquire(BG_WIDTH, BG_HEIGHT);
         this.imageWidth = BG_WIDTH;
         this.imageHeight = BG_HEIGHT;
         this.inventoryLabelY = this.imageHeight - 94;
-    }
-
-    @Override
-    public void removed() {
-        super.removed();
-        CargoVerseGuiScaleGuard.release();
     }
 
     @Override
@@ -269,12 +262,12 @@ private void addTasks() {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (this.configMode) {
-            graphics.drawString(this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 72, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("label.spawn_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.y"), ADMIN_FIELD_X + 104, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
-            graphics.drawString(this.font, text("axis.z"), ADMIN_FIELD_X + 208, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.terminal_settings"), ADMIN_FIELD_X, 72, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.tradePointId"), ADMIN_FIELD_X, ADMIN_TRADE_POINT_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("label.spawn_offset"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 27, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.x"), ADMIN_FIELD_X, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.y"), ADMIN_FIELD_X + 104, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
+            CargoCompactText.draw(graphics, this.font, text("axis.z"), ADMIN_FIELD_X + 208, ADMIN_OFFSET_Y - 13, 0xFFFFFF, false);
         } else {
             this.usePanel.render(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
         }

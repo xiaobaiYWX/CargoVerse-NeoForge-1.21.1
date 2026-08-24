@@ -20,7 +20,6 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     public ShopTerminalScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         checkoutController = new ShopCheckoutController(menu, cart);
-        CargoVerseGuiScaleGuard.acquire(ShopTerminalLayout.WIDTH, ShopTerminalLayout.HEIGHT);
         imageWidth = ShopTerminalLayout.WIDTH;
         imageHeight = ShopTerminalLayout.HEIGHT;
         inventoryLabelY = 10000;
@@ -59,7 +58,6 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     public void removed() {
         if (menu.isAdminMode() && tradePointIdBox != null) checkoutController.saveTradePointId(tradePointIdBox.getValue());
         super.removed();
-        CargoVerseGuiScaleGuard.release();
     }
 
     @Override
@@ -77,7 +75,7 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
         catalog.render(graphics, font, menu.getCommodities());
         detailPanel.render(graphics, font, selected());
         cartRenderer.render(graphics, font, cart, menu.getCommodities());
-        graphics.drawString(font, checkoutController.feedback(), ShopTerminalLayout.QTY_X,
+        CargoCompactText.draw(graphics, font, checkoutController.feedback(), ShopTerminalLayout.QTY_X,
             ShopTerminalLayout.BUTTON_Y + ShopTerminalLayout.BUTTON_H + 8, 0xFF9BE087, false);
         if (menu.isAdminMode()) label(graphics, "label.tradePointId", ShopTerminalLayout.TRADE_POINT_ID_X, ShopTerminalLayout.TRADE_POINT_ID_Y - 11);
     }
@@ -116,5 +114,5 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     private ShopTerminalMenu.CommodityEntry selected() { return catalog.selected(menu.getCommodities()); }
     private int quantity() { try { return Math.max(1, Math.min(999, Integer.parseInt(quantityBox.getValue()))); } catch (NumberFormatException ignored) { return 1; } }
     private void adjustQuantity(int delta) { quantityBox.setValue(Integer.toString(Math.max(1, Math.min(999, quantity() + delta)))); }
-    private void label(GuiGraphics graphics, String key, int x, int y) { graphics.drawString(font, Component.translatable("screen.cargoverse.shop." + key), x, y, 0xFFE8D7B2, false); }
+    private void label(GuiGraphics graphics, String key, int x, int y) { CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.shop." + key), x, y, 0xFFE8D7B2, false); }
 }

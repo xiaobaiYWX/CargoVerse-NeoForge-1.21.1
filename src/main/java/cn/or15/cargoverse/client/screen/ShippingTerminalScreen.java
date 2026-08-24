@@ -18,7 +18,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     public ShippingTerminalScreen(ShippingTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         detailController = new ShippingCargoDetailController(menu, cargoList);
-        CargoVerseGuiScaleGuard.acquire(ShippingTerminalLayout.WIDTH, ShippingTerminalLayout.HEIGHT);
         imageWidth = ShippingTerminalLayout.WIDTH;
         imageHeight = ShippingTerminalLayout.HEIGHT;
         inventoryLabelY = imageHeight - 94;
@@ -43,7 +42,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     }
 
     @Override
-    public void removed() { super.removed(); CargoVerseGuiScaleGuard.release(); }
+    public void removed() { super.removed(); }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {

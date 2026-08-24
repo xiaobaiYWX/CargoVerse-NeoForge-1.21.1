@@ -25,7 +25,16 @@ public final class TradeMapTableBlockEntity extends BlockEntity {
 
     /** Resolves a complete component once, then shares the result with every member. */
     public Optional<TradeMapTableStructure> resolveStructure() {
-        if (this.cachedStructure != null) return Optional.of(this.cachedStructure);
+        if (this.cachedStructure != null) {
+            if (this.worldPosition.equals(this.cachedStructure.controller())
+                && this.level != null
+                && !this.cachedStructure.isStillComplete(this.level)) {
+                clearCachedMembers(this.level, this.cachedStructure,
+                    this.level.getGameTime() + FAILED_RESOLVE_RETRY_TICKS);
+                return Optional.empty();
+            }
+            return Optional.of(this.cachedStructure);
+        }
         if (this.level == null || this.level.getGameTime() < this.nextResolveGameTime) {
             return Optional.empty();
         }
@@ -76,6 +85,23 @@ public final class TradeMapTableBlockEntity extends BlockEntity {
                     instanceof TradeMapTableBlockEntity table) {
                     table.cachedStructure = structure;
                     table.nextResolveGameTime = 0L;
+                }
+            }
+        }
+    }
+
+    private static void clearCachedMembers(Level level,
+                                           TradeMapTableStructure structure,
+                                           long nextResolveGameTime) {
+        for (int v = 0; v < structure.size(); v++) {
+            for (int u = 0; u < structure.size(); u++) {
+                BlockPos member = structure.controller()
+                    .relative(structure.right(), u)
+                    .relative(structure.down(), v);
+                if (level.getBlockEntity(member)
+                    instanceof TradeMapTableBlockEntity table) {
+                    table.cachedStructure = null;
+                    table.nextResolveGameTime = nextResolveGameTime;
                 }
             }
         }

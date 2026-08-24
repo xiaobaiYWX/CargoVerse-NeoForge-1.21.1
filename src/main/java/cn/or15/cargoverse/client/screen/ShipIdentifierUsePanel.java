@@ -34,9 +34,9 @@ final class ShipIdentifierUsePanel {
     }
 
     void render(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
-        graphics.drawString(font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
-        graphics.drawString(font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
-        graphics.drawString(font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.details"), USE_DETAIL_X, 20, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.cargo_model"), USE_MODEL_X, 20, 0xFFFFFF, false);
+        CargoCompactText.draw(graphics, font, text("label.available_cargo"), USE_LIST_X, 20, 0xFFFFFF, false);
         drawDetails(graphics, font, left, top, mouseX, mouseY);
         drawModel(graphics, font, left, top);
         drawAcceptedTypes(graphics, font, left, top, mouseX, mouseY);
@@ -66,9 +66,9 @@ final class ShipIdentifierUsePanel {
             PreviewEntry entry = this.state.previews().get(index);
             int primary = entry.isAvailable() ? 0xF2F2F2 : 0x929292;
             int secondary = entry.isAvailable() ? (selected ? 0xFFE08A : 0xD8B85C) : 0x777777;
-            graphics.drawString(font, trim(font, entry.title(), list.width() - 12), list.x() + 6, y + 4, primary, false);
+            CargoCompactText.draw(graphics, font, trim(font, entry.title(), list.width() - 12), list.x() + 6, y + 4, primary, false);
             CargoPricePreview price = entry.pricePreview() == null ? CargoPricePreview.EMPTY : entry.pricePreview();
-            graphics.drawString(font, trim(font, priceText(LANG, price.currencyId(), price.currentPrice()), list.width() - 12),
+            CargoCompactText.draw(graphics, font, trim(font, priceText(LANG, price.currencyId(), price.currentPrice()), list.width() - 12),
                 list.x() + 6, y + 16, secondary, false);
         }
     }
@@ -77,7 +77,7 @@ final class ShipIdentifierUsePanel {
         CargoScreenLayout.Rect model = CargoScreenLayout.contentArea(USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H, 5, 5);
         PreviewEntry selected = this.state.selectedPreview();
         if (selected == null) {
-            graphics.drawString(font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xD0D0D0, false);
+            CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), model.x(), model.y() + model.height() / 2, 0xD0D0D0, false);
             drawFeedback(graphics, font);
             return;
         }
@@ -104,8 +104,8 @@ final class ShipIdentifierUsePanel {
         int y = model.y() + 4;
         int color = this.state.feedbackSuccess() ? 0x8ED081 : 0xFF8A8A;
         int count = 0;
-        for (FormattedCharSequence line : font.split(Component.literal(this.state.feedback()), model.width() - 12)) {
-            graphics.drawString(font, line, model.x(), y, color, false);
+        for (FormattedCharSequence line : CargoCompactText.split(font, Component.literal(this.state.feedback()), model.width() - 12)) {
+            CargoCompactText.draw(graphics, font, line, model.x(), y, color, false);
             y += 12;
             if (++count >= 4) break;
         }
@@ -115,8 +115,8 @@ final class ShipIdentifierUsePanel {
         CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 6, 6);
         PreviewEntry selected = this.state.selectedPreview();
         if (selected == null) {
-            graphics.drawString(font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false);
-            graphics.drawString(font, trim(font, text("footer.tradePointId", tradePointLabel()), area.width()),
+            CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false);
+            CargoCompactText.draw(graphics, font, trim(font, text("footer.tradePointId", tradePointLabel()), area.width()),
                 area.x(), area.y() + 20, 0xF2F2F2, false);
             return;
         }
@@ -144,13 +144,13 @@ final class ShipIdentifierUsePanel {
         int y = area.y();
         for (int i = 0; i < lines.size() && y <= area.y() + area.height() - 9; i++, y += 12) {
             Line line = lines.get(i);
-            if (!line.text().isBlank()) graphics.drawString(font, trim(font, line.text(), area.width()), area.x(),
+            if (!line.text().isBlank()) CargoCompactText.draw(graphics, font, trim(font, line.text(), area.width()), area.x(),
                 y - (i >= adjustedStart ? 3 : 0) - (i >= priceStart ? 12 : 0), line.color(), false);
         }
         String cargoLabel = text("detail.cargo_type", "");
-        graphics.drawString(font, cargoLabel, area.x(), cargoTypeY, 0x9ED9E8, false);
+        CargoCompactText.draw(graphics, font, cargoLabel, area.x(), cargoTypeY, 0x9ED9E8, false);
         this.tooltips.setCargoType(CargoTypeIconRenderer.render(graphics, List.of(info.cargoType()),
-            area.x() + font.width(cargoLabel) + 2, cargoTypeY - 4, 21, mouseX - left, mouseY - top));
+            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoTypeY - 4, 21, mouseX - left, mouseY - top));
         this.tooltips.setAffix(CargoAffixIconRenderer.render(graphics, font, text("detail.affixes", ""),
             text("detail.none"), info.affixIds(), info.affixNameKeys(), area.x(), affixY - 3,
             mouseX - left, mouseY - top, 0xC8A8FF));

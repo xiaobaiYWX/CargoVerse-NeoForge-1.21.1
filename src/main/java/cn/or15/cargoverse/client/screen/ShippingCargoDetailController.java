@@ -53,8 +53,8 @@ final class ShippingCargoDetailController {
         renderDetails(graphics, font, cargoList.selectedEntry());
         if (feedback.isBlank()) return;
         int lines = 0;
-        for (FormattedCharSequence line : font.split(Component.literal(feedback), ShippingTerminalLayout.INFO_W - 8)) {
-            graphics.drawString(font, line, ShippingTerminalLayout.INFO_X + 4, 323, feedbackSuccess ? 0x8ED081 : 0xFF8A8A, false);
+        for (FormattedCharSequence line : CargoCompactText.split(font, Component.literal(feedback), ShippingTerminalLayout.INFO_W - 8)) {
+            CargoCompactText.draw(graphics, font, line, ShippingTerminalLayout.INFO_X + 4, 323, feedbackSuccess ? 0x8ED081 : 0xFF8A8A, false);
             if (++lines >= 1) break;
         }
     }
@@ -62,7 +62,7 @@ final class ShippingCargoDetailController {
     private void renderDetails(GuiGraphics graphics, Font font, ShippingTerminalMenu.CargoEntry selected) {
         ShippingTerminalLayout.Rect area = ShippingTerminalLayout.contentArea(ShippingTerminalLayout.INFO_X,
             ShippingTerminalLayout.INFO_Y, ShippingTerminalLayout.INFO_W, ShippingTerminalLayout.INFO_H, 8, 12);
-        if (selected == null) { graphics.drawString(font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false); return; }
+        if (selected == null) { CargoCompactText.draw(graphics, font, text("label.no_cargo_selected"), area.x(), area.y(), 0xD0D0D0, false); return; }
         CargoDisplayInfo info = ShippingCargoListPanel.displayInfo(selected);
         List<String> lines = new ArrayList<>();
         lines.add(text("info.name", info.title()));
@@ -76,7 +76,7 @@ final class ShippingCargoDetailController {
         lines.add(text("info.license_experience", info.expectedLicenseExperience()));
         int y = area.y();
         for (String line : lines) {
-            graphics.drawString(font, trim(font, line, area.width()), area.x(), y, 0xE8E8E8, false);
+            CargoCompactText.draw(graphics, font, trim(font, line, area.width()), area.x(), y, 0xE8E8E8, false);
             y += 11;
             if (y > area.y() + area.height() - 9) break;
         }
@@ -89,7 +89,7 @@ final class ShippingCargoDetailController {
         deleteButton.setMessage(tr(selected != null && "invalid".equalsIgnoreCase(selected.status()) ? "button.delete_cargo_no_refund" : "button.delete_cargo"));
     }
 
-    private static String trim(Font font, String value, int width) { return font.width(value) <= width ? value : font.plainSubstrByWidth(value, width); }
+    private static String trim(Font font, String value, int width) { return CargoCompactText.trim(font, value, width); }
     private static String cargoTypeName(String type) { String safe = type == null ? "" : type.trim(); return safe.isBlank() ? "-" : Component.translatable(CargoType.translationKey(safe)).getString(); }
     private static Component tr(String key, Object... args) { return Component.translatable("screen.cargoverse.shipping_terminal." + key, args); }
     private static String text(String key, Object... args) { return tr(key, args).getString(); }
