@@ -14,8 +14,8 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
 
     @Override
     public void tick(ServerLevel level,
-                     CargoBoxSavedData.CargoBoxEntry cargoBox,
-                     CargoRuntimeSavedData.Entry entry,
+                     CargoPhysicalState cargoBox,
+                     CargoContainerInstance container,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime,
@@ -34,7 +34,7 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         }
     }
 
-    private static BlockPos samplePosition(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
+    private static BlockPos samplePosition(CargoPhysicalState cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         if (cargoBox == null) {
             return BlockPos.ZERO;
         }
@@ -44,7 +44,7 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         return cargoBox.center();
     }
 
-    private static boolean isExposedToRain(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
+    private static boolean isExposedToRain(ServerLevel level, CargoPhysicalState cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         if (cargoBox == null) {
             return false;
         }
@@ -66,7 +66,7 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         return false;
     }
 
-    private static BlockPos[] boundingBoxCorners(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
+    private static BlockPos[] boundingBoxCorners(CargoPhysicalState cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         int sizeX = Math.max(1, cargoBox.sizeX());
         int sizeY = Math.max(1, cargoBox.sizeY());
         int sizeZ = Math.max(1, cargoBox.sizeZ());

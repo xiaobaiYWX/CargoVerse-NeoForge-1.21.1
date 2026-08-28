@@ -4,46 +4,83 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class TradePointStateCodecTest {
     @Test
-    void currentStateRoundTripsAcrossAllStores() {
-        CargoTypeEconomyState economy = new CargoTypeEconomyState(
-            "agriculture", 1.2D, 0.8D, 1.1D, 0.9D, 2, 3, 4, 5, 600L, 700L);
+    void currentStateRoundTripsAcrossAuthoritativeStores() {
+        CargoGoodEconomyState economy = new CargoGoodEconomyState(
+            "cargoverse:agriculture/agriculture", 1.2D, 0.8D, 1.1D, 0.9D, 2, 3, 4, 5, 600L, 700L);
         TradePointState state = new TradePointState("port", 3, 14.0D, 0.75D,
-            900L, 10, 11, 800L, 1, 20L, 2, 3, 4, 5L,
-            new int[]{1, 2, 3}, Map.of("agriculture", 8.0D), Map.of("ore", 4.0D),
-            Map.of("agriculture", economy));
+            900L, 10, 11, 800L, 1, 20.5D, 5L,
+            TradePointTestData.layout(), Map.of("cargoverse:agriculture/agriculture", 8.0D), Map.of("cargoverse:raw_resource/ore", 4.0D),
+            Map.of("cargoverse:agriculture/agriculture", economy));
         TradePointRegistration registration = new TradePointRegistration(
             "definition", "minecraft:overworld", new BlockPos(1, 2, 3));
-        TradePointDynamicState dynamic = new TradePointDynamicState("port", 42, 5, 1.5D,
-            List.of(new TradePointSaleSlot("cargo", "agriculture", 2, true)));
-
         CompoundTag encoded = TradePointStateCodec.encode(new CompoundTag(),
-            Map.of("port", state), Map.of("port", registration), Map.of("port", dynamic));
+            Map.of("port", state), Map.of("port", registration));
         TradePointStateCodec.Snapshot decoded = TradePointStateCodec.decode(encoded);
 
         TradePointState restored = decoded.states().get("port");
         assertEquals(state.tradePointId(), restored.tradePointId());
-        assertEquals(state.cargoTypeEconomy(), restored.cargoTypeEconomy());
+        assertEquals(state.cargoGoodEconomy(), restored.cargoGoodEconomy());
         assertEquals(state.inputsCargoUnits(), restored.inputsCargoUnits());
-        assertArrayEquals(state.recentDailyTradeCounts(), restored.recentDailyTradeCounts());
+        assertEquals(state, restored);
+        assertEquals(20.5D, restored.currentDayTradeValue());
+        assertEquals(state.productionLayout(), restored.productionLayout());
         assertEquals(registration, decoded.registrations().get("port"));
-        assertEquals(dynamic, decoded.dynamicStates().get("port"));
+        assertFalse(encoded.contains("TradePointDynamicStates"));
     }
 
     @Test
     void unsupportedDataVersionIsDiscarded() {
         CompoundTag root = new CompoundTag();
-        root.putInt("DataVersion", 5);
+        root.putInt("DataVersion", 7);
         TradePointStateCodec.Snapshot decoded = TradePointStateCodec.decode(root);
         assertEquals(Map.of(), decoded.states());
         assertEquals(Map.of(), decoded.registrations());
-        assertEquals(Map.of(), decoded.dynamicStates());
+    }
+
+    @Test
+    void malformedBindingsCannotTurnRecipesIntoFreeProduction() {
+        var state = TradePointState.initial("port",0,TradePointTestData.definition(),TradePointTestData.layout());
+        for (String field : new String[]{"Inputs","ConsumptionRate"}) {
+            var encoded = TradePointStateCodec.encode(new CompoundTag(),Map.of("port",state),Map.of());
+            var recipe = encoded.getList("TradePoints",net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0)
+                .getList("SelectedLines",net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0);
+            if (field.equals("Inputs")) recipe.remove("Inputs");
+            else recipe.getList("Inputs",net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0).remove(field);
+            org.junit.jupiter.api.Assertions.assertTrue(TradePointStateCodec.decode(encoded).states().isEmpty());
+        }
+    }
+
+    @Test
+    void savedRecipesDoNotNeedLivePoolOrSelectorToRestore() {
+        var state = TradePointState.initial("port",0,TradePointTestData.definition(),TradePointTestData.layout())
+            .withInventories(Map.of(TradePointTestData.FOOD,1.5D),Map.of(TradePointTestData.ORE,2.25D));
+        var encoded = TradePointStateCodec.encode(new CompoundTag(),Map.of("port",state),Map.of());
+        var restored = TradePointStateCodec.decode(encoded).states().get("port");
+        assertEquals(state,restored);
+        assertFalse(encoded.toString().contains("selector"));
+        assertEquals(Map.of(TradePointTestData.id(TradePointTestData.FOOD),3D),
+            restored.productionLayout().selectedLines().getFirst().inputAmounts());
+    }
+
+    @Test
+    void keepsTwoGoodsOfTheSameClassInSeparateInventoriesAndEconomies() {
+        var definition = TradePointDefinition.fallback(
+            net.minecraft.resources.ResourceLocation.parse("test:port"));
+        var initial = TradePointState.initial("port", 0L, definition);
+        var a = new CargoGoodEconomyState("a:raw_resource/ore", 1.2, 0.8, 1, 1, 0, 0, 0, 0, 0, 0);
+        var b = new CargoGoodEconomyState("b:raw_resource/ore", 0.7, 1.1, 1, 1, 0, 0, 0, 0, 0, 0);
+        var state = initial.withCargoGoodEconomy(Map.of(a.cargoGood(), a, b.cargoGood(), b));
+        var encoded = TradePointStateCodec.encode(new CompoundTag(), Map.of("port", state), Map.of());
+        var restored = TradePointStateCodec.decode(encoded).states().get("port");
+        assertEquals(2, restored.cargoGoodEconomy().size());
+        assertEquals(a, restored.cargoGoodEconomy().get(a.cargoGood()));
+        assertEquals(b, restored.cargoGoodEconomy().get(b.cargoGood()));
     }
 }

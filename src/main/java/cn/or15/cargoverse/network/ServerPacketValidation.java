@@ -28,6 +28,8 @@ public final class ServerPacketValidation {
         if (menu instanceof ShipIdentifierMenu value) return value.getBlockPos();
         if (menu instanceof ShipSensorMenu value) return value.getBlockPos();
         if (menu instanceof ShippingTerminalMenu value) return value.getBlockPos();
+        if (menu instanceof CargoHandlingTerminalMenu value) return value.getBlockPos();
+        if (menu instanceof CargoLoadingTerminalMenu value) return value.getBlockPos();
         if (menu instanceof CargoSpawnerMenu value) return value.getBlockPos();
         return null;
     }

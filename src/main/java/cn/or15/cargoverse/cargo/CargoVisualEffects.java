@@ -38,12 +38,11 @@ public final class CargoVisualEffects {
     }
 
     private static void emitBurningCargoParticles(ServerLevel level) {
-        for (CargoInstanceRepository.CargoInstance instance : CargoInstanceRepository.get(level).burning()) {
-            CargoRuntimeSavedData.Entry entry = instance.runtime();
-            CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
+        for (CargoContainerInstance instance : CargoInstanceRepository.get(level).burning()) {
+            CargoPhysicalState cargoBox = instance.physical();
             if (cargoBox == null) continue;
             CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache
-                .get(level, entry.shipId(), cargoBox)
+                .get(level, instance.containerId(), cargoBox)
                 .orElse(null);
             if (state == null) continue;
 
@@ -57,14 +56,13 @@ public final class CargoVisualEffects {
     }
 
     private static void emitInvalidCargoSmoke(ServerLevel level) {
-        for (CargoInstanceRepository.CargoInstance instance : CargoInstanceRepository.get(level).invalid()) {
-            CargoRuntimeSavedData.Entry entry = instance.runtime();
-            CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
+        for (CargoContainerInstance instance : CargoInstanceRepository.get(level).invalid()) {
+            CargoPhysicalState cargoBox = instance.physical();
             if (cargoBox == null) {
                 continue;
             }
             CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache
-                .get(level, entry.shipId(), cargoBox)
+                .get(level, instance.containerId(), cargoBox)
                 .orElse(null);
             if (state == null) {
                 continue;
@@ -85,7 +83,7 @@ public final class CargoVisualEffects {
 
     public static void flashDamage(ServerLevel level,
                                    long shipId,
-                                   CargoBoxSavedData.CargoBoxEntry cargoBox,
+                                   CargoPhysicalState cargoBox,
                                    CargoPhysicsAdapter.CargoPhysicsState state) {
         if (level == null || cargoBox == null || state == null) {
             return;
@@ -131,7 +129,7 @@ public final class CargoVisualEffects {
         };
     }
 
-    private static double[] topParticleOrigin(CargoBoxSavedData.CargoBoxEntry cargoBox,
+    private static double[] topParticleOrigin(CargoPhysicalState cargoBox,
                                               CargoPhysicsAdapter.CargoPhysicsState state) {
         double topOffset = Math.max(0.5D, cargoBox.sizeY() * 0.5D) + 0.1D;
         double[] topNormal = rotatedUp(state);

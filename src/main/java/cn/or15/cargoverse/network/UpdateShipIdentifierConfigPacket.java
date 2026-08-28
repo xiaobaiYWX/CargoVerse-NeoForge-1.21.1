@@ -3,6 +3,10 @@ package cn.or15.cargoverse.network;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
+import cn.or15.cargoverse.blockentity.CargoHandlingTerminalBlockEntity;
+import cn.or15.cargoverse.blockentity.CargoLoadingTerminalBlockEntity;
+import cn.or15.cargoverse.menu.CargoHandlingTerminalMenu;
+import cn.or15.cargoverse.menu.CargoLoadingTerminalMenu;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -62,7 +66,10 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                 return;
             }
             ServerLevel level = player.serverLevel();
-            if (!ServerPacketValidation.menu(player, packet.pos(), ShipIdentifierMenu.class)) return;
+            boolean validMenu = ServerPacketValidation.menu(player, packet.pos(), ShipIdentifierMenu.class)
+                || ServerPacketValidation.menu(player, packet.pos(), CargoHandlingTerminalMenu.class)
+                || ServerPacketValidation.menu(player, packet.pos(), CargoLoadingTerminalMenu.class);
+            if (!validMenu) return;
             if (!CargoVerseAdminModeSavedData.get(level).isEnabled(player.getUUID())) {
                 return;
             }
@@ -77,6 +84,12 @@ public record UpdateShipIdentifierConfigPacket(BlockPos pos,
                     packet.widthY(),
                     packet.widthZ()
                 );
+            } else if (level.getBlockEntity(packet.pos()) instanceof CargoHandlingTerminalBlockEntity terminal) {
+                terminal.setTradeConfig(level, packet.tradePointId(), packet.scanOffsetX(), packet.scanOffsetY(),
+                    packet.scanOffsetZ(), packet.widthX(), packet.widthY(), packet.widthZ());
+            } else if (level.getBlockEntity(packet.pos()) instanceof CargoLoadingTerminalBlockEntity terminal) {
+                terminal.setTradeConfig(level, packet.tradePointId(), packet.scanOffsetX(), packet.scanOffsetY(),
+                    packet.scanOffsetZ(), packet.widthX(), packet.widthY(), packet.widthZ());
             }
         });
     }

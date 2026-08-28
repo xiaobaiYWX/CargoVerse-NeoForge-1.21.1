@@ -34,7 +34,9 @@ public final class ShopDefinitionReloadListener extends SimpleJsonResourceReload
             if (entry.getValue() == null || !entry.getValue().isJsonObject()) {
                 continue;
             }
-            loaded.put(entry.getKey(), ShopDefinition.fromJson(entry.getKey(), entry.getValue().getAsJsonObject()));
+            ShopDefinition definition = ShopDefinition.fromJson(entry.getKey(), entry.getValue().getAsJsonObject());
+            definition.validateGoods(cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get());
+            loaded.put(entry.getKey(), definition);
         }
         this.definitions = Collections.unmodifiableMap(loaded);
     }

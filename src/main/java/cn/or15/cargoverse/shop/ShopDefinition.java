@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.shop;
 
-import cn.or15.cargoverse.trade.CargoType;
+import cn.or15.cargoverse.trade.CargoGood;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -51,6 +51,16 @@ public record ShopDefinition(
         return Math.max(0, this.catalogSizeByLevel[index]);
     }
 
+    public void validateGoods(cn.or15.cargoverse.cargo.data.CargoDataSet data) {
+        for (Commodity commodity : commodities) {
+            if (!CargoGood.NONE.id().equals(commodity.cargoGood())
+                && data.good(ResourceLocation.tryParse(commodity.cargoGood())).isEmpty()) {
+                throw new com.google.gson.JsonParseException("Unknown cargo good " + commodity.cargoGood()
+                    + " referenced by shop " + id + " commodity " + commodity.id());
+            }
+        }
+    }
+
     private static int[] intArray(JsonObject json, String key) {
         if (json == null || !json.has(key) || !json.get(key).isJsonArray()
             || json.getAsJsonArray(key).isEmpty()) {
@@ -71,7 +81,7 @@ public record ShopDefinition(
     public record Commodity(
         String id,
         String itemId,
-        String cargoType,
+        String cargoGood,
         String displayName,
         int count,
         int cargoUnits,
@@ -82,10 +92,18 @@ public record ShopDefinition(
         int weight
     ) {
         public static Commodity fromJson(JsonObject json) {
+            if (json != null && json.has("cargo_type")) {
+                throw new com.google.gson.JsonParseException("Removed field cargo_type; use cargo_good");
+            }
+            String rawGood = string(json, "cargo_good", "");
+            String good = CargoGood.normalize(rawGood);
+            if (!rawGood.isBlank() && !"none".equals(rawGood) && CargoGood.NONE.id().equals(good)) {
+                throw new com.google.gson.JsonParseException("Expected cargo good ID namespace:class/good, got " + rawGood);
+            }
             return new Commodity(
                 string(json, "id", string(json, "item", "")),
                 string(json, "item", ""),
-                CargoType.normalize(string(json, "cargo_type", "")),
+                good,
                 string(json, "display_name", ""),
                 nonNegativeInt(json, "count", 1, 1),
                 nonNegativeInt(json, "cargo_units", 1, 1),

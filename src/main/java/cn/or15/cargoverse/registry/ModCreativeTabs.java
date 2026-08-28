@@ -16,17 +16,20 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN =
         TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.cargoverse.main"))
-            .icon(() -> new ItemStack(ModItems.BUY_TERMINAL.get()))
+            .icon(() -> new ItemStack(ModItems.CARGO_ASSEMBLY_TERMINAL.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.ENDERITE_SLICES.get());
                 output.accept(ModItems.TRADE_MAP_TABLE.get());
                 output.accept(ModItems.NAVIGATION_MARK.get());
                 output.accept(ModItems.ENDERITE_BLOCK.get());
                 output.accept(ModItems.ENDERITE_CORE.get());
-                output.accept(ModItems.BUY_TERMINAL.get());
+                output.accept(ModItems.CARGO_ASSEMBLY_TERMINAL.get());
+                output.accept(ModItems.CARGO_MACHINERY_TERMINAL.get());
                 output.accept(ModItems.TRADE_POINT_TERMINAL.get());
                 output.accept(ModItems.SELL_TERMINAL.get());
                 output.accept(ModItems.SHIPPING_TERMINAL.get());
+                output.accept(ModItems.CARGO_HANDLING_TERMINAL.get());
+                output.accept(ModItems.CARGO_LOADING_TERMINAL.get());
                 output.accept(ModItems.SHOP_TERMINAL.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
                 output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
@@ -65,7 +68,7 @@ public final class ModCreativeTabs {
                 ModBlocks.MANUFACTURER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 ModBlocks.MANUFACTURER_LETTER_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
                 ModBlocks.WARNING_DECAL_TYPES.forEach(type -> output.accept(ModItems.DECALS.get(type).get()));
-                output.accept(ModItems.CARGO_TYPE_DECAL_MARKER.get());
+                output.accept(ModItems.CARGO_CLASS_DECAL_MARKER.get());
                 output.accept(ModItems.AFFIX_DECAL_MARKER.get());
             })
             .build());

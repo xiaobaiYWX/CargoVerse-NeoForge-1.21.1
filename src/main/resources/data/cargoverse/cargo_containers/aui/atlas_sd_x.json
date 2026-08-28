@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_x",
+  "manufacturer": "cargoverse:aui",
+  "display_name": "AUI Atlas 标准货柜 X 型",
+  "description": "§lAUI Atlas 标准货柜 X 型\n§r§7[Atlas]系列最大规模标准化型号之一，为满足大型工业运输需求而设计。X型货柜采用强化框架结构，可用于大型工程材料、工业设备以及区域级物资调配，是现代天空工业体系的重要组成部分。\n§r§l制造商：Aether Union Industries  \n§r§l系列：Atlas Series \n§r§l接口：SD 标准对接接口",
+  "size_class": "X",
+  "trade_currency": "cargoverse:enderite",
+  "max_owned": 5,
+  "base_value": 3091,
+  "capacity": 80,
+  "empty_mass": 180.0,
+  "max_durability": 100.0,
+  "allowed_cargo": [
+    "cargoverse:agriculture/agriculture",
+    "cargoverse:raw_resource/ore",
+    "cargoverse:raw_resource/wood",
+    "cargoverse:raw_resource/stone",
+    "cargoverse:energy_fuel/fuel_resource",
+    "cargoverse:processed_resource/textile",
+    "cargoverse:weapon_armor/security",
+    "cargoverse:mechanical_parts/component",
+    "cargoverse:electronics/electronics",
+    "cargoverse:construction_material/construction",
+    "cargoverse:general_supplies/supplies",
+    "cargoverse:medical_supply/medical",
+    "cargoverse:valuables/luxury"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "migrated_legacy",
+    "general_purpose"
+  ]
+}

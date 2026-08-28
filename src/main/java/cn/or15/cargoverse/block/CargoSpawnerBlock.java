@@ -2,10 +2,11 @@ package cn.or15.cargoverse.block;
 
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
+import cn.or15.cargoverse.cargo.CargoContainerSelection;
 import cn.or15.cargoverse.menu.CargoSpawnerMenu;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
+import cn.or15.cargoverse.trade.CargoContainerOfferService;
 import cn.or15.cargoverse.trade.TradePointProgressionService;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -68,9 +69,7 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                 List<String> displayedCargoDefinitionIds = level instanceof ServerLevel serverLevel
                     ? spawner.currentDisplayedCargoDefinitionIds()
                     : List.of();
-                String displayedCargoDefinitionIdsRaw = CargoDefinitionSelection.serializeCargoDefinitionIds(
-                    displayedCargoDefinitionIds.stream().map(spawner::displayedCargoDefinitionId).distinct().toList()
-                );
+                String displayedCargoDefinitionIdsRaw = CargoContainerSelection.serializeIds(displayedCargoDefinitionIds);
                 buf.writeUtf(displayedCargoDefinitionIdsRaw, 4096);
                 CargoSpawnerMenu.writeStringList(buf, displayedCargoDefinitionIds);
                 buf.writeVarInt(spawner.getDisplayCount());
@@ -86,11 +85,9 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                     ? (int) TradePointProgressionService.currentProsperity(serverLevel, spawner.getTradePointId()) : 0);
                 CargoSpawnerMenu.writePricePreviewMap(
                     buf,
-                    level instanceof ServerLevel serverLevel
-                        ? CargoDefinitionSelection.buildSaleSlotPricePreviews(serverLevel, spawner, displayedCargoDefinitionIds)
-                        : java.util.Map.of()
+                    CargoContainerOfferService.pricePreviews(displayedCargoDefinitionIds)
                 );
-                CargoSpawnerMenu.writeCargoTypeMap(buf, spawner.currentDisplayedCargoTypes());
+                CargoSpawnerMenu.writeCargoGoodMap(buf, spawner.currentDisplayedCargoGoods());
                 Map<String, Integer> remainingStocks = new LinkedHashMap<>();
                 for (String cargoDefinitionId : displayedCargoDefinitionIds) {
                     remainingStocks.put(cargoDefinitionId, spawner.displayRemainingStock(cargoDefinitionId));
@@ -100,16 +97,14 @@ public class CargoSpawnerBlock extends BaseEntityBlock {
                 CargoSpawnerMenu.writePreviewMap(
                     buf,
                     level instanceof ServerLevel serverLevel
-                        ? CargoDefinitionSelection.buildCargoDefinitionStructurePreviews(serverLevel, displayedCargoDefinitionIds, spawner.currentDisplayedCargoTypes())
+                        ? CargoContainerOfferService.structurePreviews(serverLevel, displayedCargoDefinitionIds)
                         : java.util.Map.of()
                 );
                 CargoSpawnerMenu.writeCargoSnapshotMap(
                     buf,
-                    level instanceof ServerLevel serverLevel
-                        ? CargoDefinitionSelection.buildCargoDisplaySnapshots(serverLevel, displayedCargoDefinitionIds, spawner.currentDisplayedCargoTypes())
-                        : java.util.Map.of()
+                    CargoContainerOfferService.displaySnapshots(displayedCargoDefinitionIds)
                 );
-                CargoSpawnerMenu.writeStringList(buf, spawner.sellableCargoTypes());
+                CargoSpawnerMenu.writeStringList(buf, spawner.sellableCargoGoods());
                 buf.writeBoolean(level instanceof ServerLevel serverLevel
                     && CargoVerseAdminModeSavedData.get(serverLevel).isEnabled(serverPlayer.getUUID()));
             });

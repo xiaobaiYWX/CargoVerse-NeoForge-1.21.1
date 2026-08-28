@@ -31,7 +31,9 @@ final class CargoAffixIconRenderer {
                             List<String> affixIds, List<String> affixNameKeys,
                             int x, int y, int mouseX, int mouseY, int color) {
         CargoCompactText.draw(graphics, font, label, x, y + 2, color, false);
-        int iconX = x + CargoCompactText.width(font, label) + 3;
+        int iconX = label == null || label.isBlank()
+            ? x
+            : x + CargoCompactText.width(font, label) + 3;
         if (affixIds == null || affixIds.isEmpty()) {
             CargoCompactText.draw(graphics, font, noneText, iconX, y + 2, color, false);
             return null;

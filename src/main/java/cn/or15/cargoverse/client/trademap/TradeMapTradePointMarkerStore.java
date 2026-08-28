@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.trademap;
 
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
-import cn.or15.cargoverse.trade.CargoType;
+import cn.or15.cargoverse.trade.CargoGood;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +18,7 @@ import java.util.List;
 /** Client-local discovered trade-point index, separate from generic structures. */
 final class TradeMapTradePointMarkerStore {
     private static final int MAGIC = 0x43565450; // CVTP
-    private static final int VERSION = 3;
+    private static final int VERSION = 4;
     private static final int MAX_MARKERS = 100_000;
 
     private final Path file;
@@ -54,8 +54,8 @@ final class TradeMapTradePointMarkerStore {
                 entry.instanceId(), entry.structureId(), entry.displayName(),
                 entry.prosperityLevel(), entry.position(), entry.minX(),
                 entry.minZ(), entry.maxX(), entry.maxZ(),
-                previous == null ? List.of() : previous.consumedCargoTypes(),
-                previous == null ? List.of() : previous.outputCargoTypes(),
+                previous == null ? List.of() : previous.consumedCargoGoods(),
+                previous == null ? List.of() : previous.outputCargoGoods(),
                 previous != null && previous.catalogKnown(),
                 entry.discovery(), now);
             this.markers.put(entry.instanceId(), marker);
@@ -66,11 +66,11 @@ final class TradeMapTradePointMarkerStore {
     }
 
     void updateTerminalData(BlockPos terminalPos, int level,
-                            List<String> consumedCargoTypes,
-                            List<String> outputCargoTypes) {
+                            List<String> consumedCargoGoods,
+                            List<String> outputCargoGoods) {
         if (terminalPos == null) return;
-        List<String> consumed = sanitizeCargoTypes(consumedCargoTypes);
-        List<String> output = sanitizeCargoTypes(outputCargoTypes);
+        List<String> consumed = sanitizeCargoGoods(consumedCargoGoods);
+        List<String> output = sanitizeCargoGoods(outputCargoGoods);
         for (Map.Entry<String, TradeMapTradePointMarker> row : this.markers.entrySet()) {
             TradeMapTradePointMarker marker = row.getValue();
             if (!containsTerminal(marker, terminalPos)) continue;
@@ -98,8 +98,8 @@ final class TradeMapTradePointMarkerStore {
                     output.writeInt(marker.minZ());
                     output.writeInt(marker.maxX());
                     output.writeInt(marker.maxZ());
-                    writeStrings(output, marker.consumedCargoTypes());
-                    writeStrings(output, marker.outputCargoTypes());
+                    writeStrings(output, marker.consumedCargoGoods());
+                    writeStrings(output, marker.outputCargoGoods());
                     output.writeBoolean(marker.catalogKnown());
                     output.writeUTF(marker.discovery().playerName());
                     output.writeLong(marker.discovery().discoveredAt());
@@ -122,8 +122,8 @@ final class TradeMapTradePointMarkerStore {
                 int minZ = input.readInt();
                 int maxX = input.readInt();
                 int maxZ = input.readInt();
-                List<String> consumedCargoTypes = readStrings(input);
-                List<String> outputCargoTypes = readStrings(input);
+                List<String> consumedCargoGoods = readStrings(input);
+                List<String> outputCargoGoods = readStrings(input);
                 boolean catalogKnown = input.readBoolean();
                 TradeMapDiscoveryInfo discovery = new TradeMapDiscoveryInfo(
                     input.readUTF(), input.readLong());
@@ -132,7 +132,7 @@ final class TradeMapTradePointMarkerStore {
                     TradeMapTradePointMarker marker = new TradeMapTradePointMarker(
                         instanceId, structureId, displayName, prosperityLevel,
                         position, minX, minZ, maxX, maxZ,
-                        consumedCargoTypes, outputCargoTypes,
+                        consumedCargoGoods, outputCargoGoods,
                         catalogKnown, discovery, lastVisitedAt);
                     this.markers.put(instanceId, marker);
                     this.spatialIndex.upsert(instanceId, marker.minX(), marker.minZ(),
@@ -149,17 +149,20 @@ final class TradeMapTradePointMarkerStore {
     }
 
     private static List<String> readStrings(DataInputStream input) throws IOException {
-        int count = Math.min(32, Math.max(0, input.readInt()));
+        int count = input.readInt();
+        if (count < 0 || count > cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS) {
+            throw new java.io.IOException("Invalid goods count: " + count);
+        }
         java.util.ArrayList<String> values = new java.util.ArrayList<>(count);
         for (int index = 0; index < count; index++) values.add(input.readUTF());
         return List.copyOf(values);
     }
 
-    private static List<String> sanitizeCargoTypes(List<String> values) {
+    private static List<String> sanitizeCargoGoods(List<String> values) {
         if (values == null) return List.of();
-        return values.stream().map(CargoType::normalize)
-            .filter(type -> !CargoType.NONE.id().equals(type))
-            .distinct().sorted().limit(32).toList();
+        return values.stream().map(CargoGood::normalize)
+            .filter(type -> !CargoGood.NONE.id().equals(type))
+            .distinct().sorted().limit(cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS).toList();
     }
 
     private static boolean containsTerminal(TradeMapTradePointMarker marker,

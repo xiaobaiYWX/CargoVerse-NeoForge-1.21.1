@@ -66,12 +66,11 @@ public final class CargoAffixScheduler {
             clearBuckets(environmentBuckets);
             clearBuckets(physicsBuckets);
 
-            for (CargoInstanceRepository.CargoInstance instance : repository.scheduledAffixes()) {
-                CargoRuntimeSavedData.Entry entry = instance.runtime();
+            for (CargoContainerInstance entry : repository.scheduledAffixes()) {
                 List<CompiledAffix> environment = new ArrayList<>();
                 List<CompiledAffix> physics = new ArrayList<>();
-                for (String affixId : CargoAffixHelper.parseAffixIds(entry.snapshot().affixIdsRaw())) {
-                    CargoAffixDefinition definition = entry.snapshot().affixDefinition(affixId);
+                for (String affixId : CargoAffixHelper.parseAffixIds(entry.load().affixIdsRaw())) {
+                    CargoAffixDefinition definition = entry.load().good().affixDefinition(affixId);
                     if (definition == null) {
                         continue;
                     }
@@ -81,13 +80,13 @@ public final class CargoAffixScheduler {
                     }
                     CompiledAffix compiled = new CompiledAffix(definition, handler);
                     switch (handler.category()) {
-                        case DURATION -> durationTasks.add(new DurationTask(deadline(entry, definition), entry.shipId(), compiled));
+                        case DURATION -> durationTasks.add(new DurationTask(deadline(entry, definition), entry.containerId(), compiled));
                         case ENVIRONMENT -> environment.add(compiled);
                         case PHYSICS -> physics.add(compiled);
                     }
                 }
-                addToBucket(environmentBuckets, entry.shipId(), environment);
-                addToBucket(physicsBuckets, entry.shipId(), physics);
+                addToBucket(environmentBuckets, entry.containerId(), environment);
+                addToBucket(physicsBuckets, entry.containerId(), physics);
             }
 
             runtimeVersion = repository.affixScheduleVersion();
@@ -98,15 +97,15 @@ public final class CargoAffixScheduler {
                                       long gameTime) {
             while (!durationTasks.isEmpty() && durationTasks.peek().deadline() < gameTime) {
                 DurationTask task = durationTasks.poll();
-                CargoInstanceRepository.CargoInstance instance = repository.findByShipId(task.shipId());
-                CargoRuntimeSavedData.Entry entry = instance == null ? null : instance.runtime();
+                CargoContainerInstance instance = repository.findById(task.shipId());
+                CargoContainerInstance entry = instance;
                 if (!isRunnable(entry)) {
                     continue;
                 }
                 CargoAffixRuntime runtime = new CargoAffixRuntime(entry);
-                CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
+                CargoPhysicalState cargoBox = instance.physical();
                 runAffix(level, cargoBox, runtime, task.affix(), null, 1);
-                persist(level, repository, cargoBox, entry.integrity(), runtime);
+                persist(level, repository, cargoBox, entry.load().integrity(), runtime);
             }
         }
 
@@ -120,17 +119,17 @@ public final class CargoAffixScheduler {
             }
             int bucketIndex = (int) Math.floorMod(gameTime, (long) buckets.size());
             for (ScheduledCargo scheduled : buckets.get(bucketIndex)) {
-                CargoInstanceRepository.CargoInstance instance = repository.findByShipId(scheduled.shipId());
-                CargoRuntimeSavedData.Entry entry = instance == null ? null : instance.runtime();
+                CargoContainerInstance instance = repository.findById(scheduled.shipId());
+                CargoContainerInstance entry = instance;
                 if (!isRunnable(entry)) {
                     continue;
                 }
-                CargoBoxSavedData.CargoBoxEntry cargoBox = instance.physical();
+                CargoPhysicalState cargoBox = instance.physical();
                 if (cargoBox == null) {
                     continue;
                 }
                 CargoPhysicsAdapter.CargoPhysicsState physicsState = CargoPhysicsSnapshotCache
-                    .get(level, entry.shipId(), cargoBox)
+                    .get(level, entry.containerId(), cargoBox)
                     .orElse(null);
                 if (physicsState == null) {
                     continue;
@@ -139,61 +138,61 @@ public final class CargoAffixScheduler {
                 CargoAffixRuntime runtime = new CargoAffixRuntime(entry);
                 for (CompiledAffix affix : scheduled.affixes()) {
                     runAffix(level, cargoBox, runtime, affix, physicsState, intervalTicks);
-                    if (runtime.entry().isInvalid()) {
+                    if (runtime.load().isInvalid()) {
                         break;
                     }
                 }
-                persist(level, repository, cargoBox, entry.integrity(), runtime);
+                persist(level, repository, cargoBox, entry.load().integrity(), runtime);
             }
         }
     }
 
     private static void runAffix(ServerLevel level,
-                                 CargoBoxSavedData.CargoBoxEntry cargoBox,
+                                 CargoPhysicalState cargoBox,
                                  CargoAffixRuntime runtime,
                                  CompiledAffix affix,
                                  CargoPhysicsAdapter.CargoPhysicsState physicsState,
                                  int elapsedTicks) {
         CompoundTag state = runtime.getAffixState(affix.definition().id().toString());
-        affix.handler().tick(level, cargoBox, runtime.entry(), affix.definition(), state, runtime, physicsState, elapsedTicks);
+        affix.handler().tick(level, cargoBox, runtime.asset(), affix.definition(), state, runtime, physicsState, elapsedTicks);
     }
 
     private static void persist(ServerLevel level,
                                 CargoInstanceRepository repository,
-                                CargoBoxSavedData.CargoBoxEntry cargoBox,
+                                CargoPhysicalState cargoBox,
                                 double previousIntegrity,
                                 CargoAffixRuntime runtime) {
         if (!runtime.changed()) {
             return;
         }
-        CargoRuntimeSavedData.Entry entry = runtime.entry();
-        CargoInstanceRepository.CargoInstance previousInstance = repository.findByShipId(entry.shipId());
-        CargoRuntimeSavedData.Entry previous = previousInstance == null ? null : previousInstance.runtime();
-        if (previous != null && !previous.status().equalsIgnoreCase(entry.status())) {
-            entry = entry.withStatusSinceEpochMillis(System.currentTimeMillis());
-            runtime.updateEntry(entry);
+        CargoContainerInstance entry = runtime.asset();
+        CargoContainerInstance previous = repository.findById(entry.containerId());
+        if (previous != null && !previous.load().status().equalsIgnoreCase(entry.load().status())) {
+            entry = entry.withLoad(entry.load().withStatusSince(System.currentTimeMillis()));
+            runtime.updateAsset(entry);
         }
-        repository.saveRuntime(entry);
-        if (entry.integrity() < previousIntegrity && cargoBox != null) {
-            long shipId = entry.shipId();
+        repository.save(entry);
+        if (entry.load().integrity() < previousIntegrity && cargoBox != null) {
+            long shipId = entry.containerId();
             CargoPhysicsSnapshotCache.get(level, shipId, cargoBox)
                 .ifPresent(state -> CargoVisualEffects.flashDamage(level, shipId, cargoBox, state));
         }
     }
 
-    private static boolean isRunnable(CargoRuntimeSavedData.Entry entry) {
-        return entry != null && entry.isActive() && !entry.snapshot().affixIdsRaw().isBlank();
+    private static boolean isRunnable(CargoContainerInstance entry) {
+        return entry != null && entry.isActive() && entry.hasCargo() && entry.load().isActive()
+            && !entry.load().affixIdsRaw().isBlank();
     }
 
-    private static long deadline(CargoRuntimeSavedData.Entry entry, CargoAffixDefinition definition) {
-        CompoundTag root = entry.affixState();
+    private static long deadline(CargoContainerInstance entry, CargoAffixDefinition definition) {
+        CompoundTag root = entry.load().affixState();
         CompoundTag state = root.contains(definition.id().toString())
             ? root.getCompound(definition.id().toString())
             : new CompoundTag();
         if (state.contains("deadlineGameTime")) {
             return state.getLong("deadlineGameTime");
         }
-        return saturatedAdd(entry.spawnGameTime(), Math.max(20, definition.paramAsInt("time_limit_ticks", 24000)));
+        return saturatedAdd(entry.load().loadedGameTime(), Math.max(20, definition.paramAsInt("time_limit_ticks", 24000)));
     }
 
     private static long saturatedAdd(long left, long right) {

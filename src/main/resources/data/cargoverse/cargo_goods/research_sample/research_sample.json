@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "display_name": "科研样本",
+  "tech_level": 2,
+  "tags": [],
+  "trade_currency": "cargoverse:enderite",
+  "unit_mass": 1.5,
+  "base_value": 120,
+  "license_experience_per_unit": 6.0,
+  "prosperity_experience_per_unit": 5.0,
+  "base_integrity": 100.0,
+  "transport_requirements": [
+    { "id": "cargoverse:time_limit", "time_tick": 24000 },
+    { "id": "cargoverse:fragile", "speed_delta_threshold": 10.0, "damage_amount": 10.0 },
+    { "id": "cargoverse:keep_upright", "damage_per_second": 2.0, "min_up_dot": 0.7 },
+    { "id": "cargoverse:light_sensitive", "light_threshold": 8, "damage_per_second": 1.0 }
+  ]
+}

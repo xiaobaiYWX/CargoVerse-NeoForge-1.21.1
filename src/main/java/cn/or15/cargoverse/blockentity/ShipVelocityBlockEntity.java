@@ -20,7 +20,7 @@ public class ShipVelocityBlockEntity extends AbstractShipSensorBlockEntity {
         tag.putString("RuntimeId", scanned.runtimeId());
         tag.putString("OwnerId", scanned.ownerId());
         tag.putString("PresetId", scanned.presetId());
-        tag.putString("CargoType", scanned.cargoType());
+        tag.putString("CargoGood", scanned.cargoGood());
         tag.putString("CargoLevel", scanned.cargoLevel());
         tag.putDouble("Distance", scanned.distance());
         tag.putDouble("VelX", scanned.velX());

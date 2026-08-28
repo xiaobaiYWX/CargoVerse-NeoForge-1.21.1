@@ -2,6 +2,9 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
+import cn.or15.cargoverse.block.CargoHandlingTerminalBlock;
+import cn.or15.cargoverse.block.CargoLoadingTerminalBlock;
+import cn.or15.cargoverse.block.CargoMachineryTerminalBlock;
 import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoSpawnerBlock;
 import cn.or15.cargoverse.block.CargoTemplateBlock;
@@ -14,7 +17,7 @@ import cn.or15.cargoverse.block.ShippingTerminalBlock;
 import cn.or15.cargoverse.block.TradePointTerminalBlock;
 import cn.or15.cargoverse.block.StaticDecalBlock;
 import cn.or15.cargoverse.block.WideStaticDecalBlock;
-import cn.or15.cargoverse.block.CargoTypeDecalMarkerBlock;
+import cn.or15.cargoverse.block.CargoClassDecalMarkerBlock;
 import cn.or15.cargoverse.block.AffixDecalMarkerBlock;
 import cn.or15.cargoverse.block.EnderiteBlock;
 import cn.or15.cargoverse.block.EnderiteCoreBlock;
@@ -46,8 +49,11 @@ public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
         DeferredRegister.create(Registries.BLOCK, CargoVerseMod.MOD_ID);
 
-    public static final DeferredHolder<Block, Block> BUY_TERMINAL =
-        BLOCKS.register("buy_terminal", CargoSpawnerBlock::new);
+    public static final DeferredHolder<Block, Block> CARGO_ASSEMBLY_TERMINAL =
+        BLOCKS.register("cargo_assembly_terminal", CargoSpawnerBlock::new);
+
+    public static final DeferredHolder<Block, Block> CARGO_MACHINERY_TERMINAL =
+        BLOCKS.register("cargo_machinery_terminal", CargoMachineryTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> TRADE_POINT_TERMINAL =
         BLOCKS.register("trade_point_terminal", TradePointTerminalBlock::new);
@@ -57,6 +63,12 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> SHIPPING_TERMINAL =
         BLOCKS.register("shipping_terminal", ShippingTerminalBlock::new);
+
+    public static final DeferredHolder<Block, Block> CARGO_HANDLING_TERMINAL =
+        BLOCKS.register("cargo_handling_terminal", CargoHandlingTerminalBlock::new);
+
+    public static final DeferredHolder<Block, Block> CARGO_LOADING_TERMINAL =
+        BLOCKS.register("cargo_loading_terminal", CargoLoadingTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> SHOP_TERMINAL =
         BLOCKS.register("shop_terminal", ShopTerminalBlock::new);
@@ -163,11 +175,8 @@ public final class ModBlocks {
     public static final Map<DyeColor, DeferredHolder<Block, Block>> CARGO_PERFORATED_SHELVES =
         registerCargoPerforatedPlates(true);
 
-    public static final List<String> DECAL_TYPES = List.of(
-        "none", "agriculture", "livestock", "ore", "wood", "stone", "fuel_resource", "textile",
-        "security", "component", "machinery", "electronics", "chemical", "construction",
-        "structural_module", "supplies", "medical", "luxury", "research_sample", "data", "experimental"
-    );
+    public static final List<String> DECAL_TYPES = java.util.Arrays.stream(
+        cn.or15.cargoverse.trade.CargoClass.values()).map(cn.or15.cargoverse.trade.CargoClass::decalId).toList();
     public static final List<String> MANUFACTURER_DECAL_TYPES = List.of(
         "manufacturer_aether_union", "manufacturer_skyport", "manufacturer_deepcore", "manufacturer_verdant",
         "manufacturer_helios", "manufacturer_horizon", "manufacturer_bastion", "manufacturer_remnant"
@@ -182,7 +191,7 @@ public final class ModBlocks {
         "warning_height_limit", "warning_light_sensitive", "warning_radioactive", "warning_flammable"
     );
     public static final Map<String, DeferredHolder<Block, Block>> DECALS = registerDecals();
-    public static final DeferredHolder<Block, Block> CARGO_TYPE_DECAL_MARKER = BLOCKS.register("cargo_type_decal_marker", CargoTypeDecalMarkerBlock::new);
+    public static final DeferredHolder<Block, Block> CARGO_CLASS_DECAL_MARKER = BLOCKS.register("cargo_type_decal_marker", CargoClassDecalMarkerBlock::new);
     public static final DeferredHolder<Block, Block> AFFIX_DECAL_MARKER = BLOCKS.register("affix_decal_marker", AffixDecalMarkerBlock::new);
 
     private static DeferredHolder<Block, Block> registerCargoBlock(String id, MapColor mapColor) {

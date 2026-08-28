@@ -13,7 +13,7 @@ final class ShopTerminalPricing {
             || commodityIndex >= definition.commodities().size()) return 0;
         ShopDefinition.Commodity commodity = definition.commodities().get(commodityIndex);
         if (!catalog.contains(commodity.id())) return 0;
-        double availableUnits = TradePointInventoryService.outputUnits(level, tradePointId, commodity.cargoType());
+        double availableUnits = TradePointInventoryService.outputUnits(level, tradePointId, commodity.cargoGood());
         return (int) Math.min(Integer.MAX_VALUE,
             Math.floor(Math.max(0.0D, availableUnits) / Math.max(1, commodity.cargoUnits())));
     }
@@ -22,7 +22,7 @@ final class ShopTerminalPricing {
         if (definition == null || commodityIndex < 0 || commodityIndex >= definition.commodities().size()) return 0;
         ShopDefinition.Commodity commodity = definition.commodities().get(commodityIndex);
         if (level == null) return commodity.price();
-        double modifier = TradePointPricingService.shopPriceModifier(level, tradePointId, commodity.cargoType());
+        double modifier = TradePointPricingService.shopPriceModifier(level, tradePointId, commodity.cargoGood());
         return Math.max(0, (int) Math.round(commodity.price() * modifier));
     }
 

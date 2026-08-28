@@ -34,11 +34,11 @@ public final class WideDecalModels {
                 if (original != null) models.put(location, new AnchoredDecalModel(original, state.getValue(StaticDecalBlock.FACING), size));
             }
         }
-        Block marker = ModBlocks.CARGO_TYPE_DECAL_MARKER.get();
+        Block marker = ModBlocks.CARGO_CLASS_DECAL_MARKER.get();
         for (BlockState state : marker.getStateDefinition().getPossibleStates()) {
             StaticDecalBlock.DecalSize size = state.getValue(StaticDecalBlock.SIZE);
             if (size != StaticDecalBlock.DecalSize.TWO && size != StaticDecalBlock.DecalSize.THREE) continue;
-            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(ModBlocks.CARGO_TYPE_DECAL_MARKER.getId(), state);
+            ModelResourceLocation location = BlockModelShaper.stateToModelLocation(ModBlocks.CARGO_CLASS_DECAL_MARKER.getId(), state);
             BakedModel original = models.get(location);
             if (original != null) models.put(location, new AnchoredDecalModel(original, state.getValue(StaticDecalBlock.FACING), size));
         }

@@ -17,13 +17,13 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 ## 核心系统
 
-- 数据包驱动的货柜定义、CargoType 常数和货柜等级倍率；
+- CargoClass 硬编码大类与 CargoGood 数据包货物、独立货柜容器与制造商定义；
 - 基于 Create Aeronautics / Sable 的物理货柜生成与运输；
-- 按 `tradePointId + cargo_type` 隔离的动态经济；
+- 按 `tradePointId + 完整 cargo_good ID` 隔离的动态经济；
 - 贸易点输入库存、产出库存、自然增长和配方生产；
 - 完整度、运输词条、失效反馈和货柜自动清理；
 - 买入、出售、贸易点、商店和航运终端；
-- 静态贴花、CargoType 占位贴花和 Affixes 警示槽位；
+- 静态贴花、CargoClass 占位贴花和 Affixes 警示槽位；
 - 原版 Jigsaw 贸易点结构生成及运行时终端绑定；
 - 可选 FTB Quests 兼容。
 
@@ -41,8 +41,10 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 ```text
 数据包定义
-├─ cargo_definitions
-├─ cargo_value_constants
+├─ cargo_goods/<class>/<good>.json
+├─ cargo_containers
+├─ manufacturers
+├─ currency_groups
 ├─ trade_points
 ├─ trade_point_structure_bindings
 └─ shop_definitions
@@ -62,8 +64,10 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 ```text
 data/<namespace>/
-├─ cargo_definitions/
-├─ cargo_value_constants/
+├─ cargo_goods/<class>/<good>.json
+├─ cargo_containers/
+├─ manufacturers/
+├─ currency_groups/
 ├─ trade_points/
 ├─ trade_point_structure_bindings/
 ├─ shop_definitions/
@@ -73,6 +77,9 @@ data/<namespace>/
 
 已移除的旧入口包括：
 
+- `cargo_definitions`
+- `cargo_materials`（已迁移到 `cargo_goods`，不保留旧路径加载）
+- `cargo_value_constants`
 - `cargo_sale_definitions`
 - `cargo_buyback_definitions`
 - `cargo_terminal_definitions`
@@ -80,7 +87,7 @@ data/<namespace>/
 - `shipping_license`
 - 独立 `cargo_sales` / `cargo_buybacks`
 
-出售列表现由贸易点定义中的 `cargo_sale` 提供；收购终端直接按 `consumed_resources` 校验真实货柜的 CargoType。
+装载货物由贸易点 `sales.resources` 决定；卸货需求由 `acquisitions.resources` 决定，两者均以 `namespace:class/good` 为键。一级分类固定为 24 类，二级货物可由数据包增删；分类贴花已接入 V3.0 图标，未知分类使用 none。
 
 ## 文档
 

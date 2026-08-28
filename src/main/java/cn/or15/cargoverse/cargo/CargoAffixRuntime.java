@@ -3,74 +3,66 @@ package cn.or15.cargoverse.cargo;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
+/** Mutation context for cargo-load affixes. Container durability is intentionally inaccessible here. */
 public final class CargoAffixRuntime {
-    private CargoRuntimeSavedData.Entry entry;
+    private CargoContainerInstance asset;
+    private CargoLoad load;
     private final CompoundTag affixState;
     private boolean changed;
 
-    public CargoAffixRuntime(CargoRuntimeSavedData.Entry entry) {
-        this.entry = entry;
-        this.affixState = entry.affixState().copy();
+    public CargoAffixRuntime(CargoContainerInstance asset) {
+        if (asset == null || !asset.hasCargo()) throw new IllegalArgumentException("Cargo load is required");
+        this.asset = asset;
+        this.load = asset.load();
+        this.affixState = load.affixState();
     }
 
-    public CargoRuntimeSavedData.Entry entry() {
-        return this.entry;
-    }
-
-    public CompoundTag affixState() {
-        return this.affixState;
-    }
-
-    public boolean changed() {
-        return this.changed;
-    }
+    public CargoContainerInstance asset() { return asset; }
+    public CargoLoad load() { return load; }
+    public CompoundTag affixState() { return affixState.copy(); }
+    public boolean changed() { return changed; }
 
     public void setInvalid(String reason) {
         String safeReason = reason == null ? "" : reason;
-        if (this.entry.isInvalid() && safeReason.equals(this.entry.invalidReason())) {
-            return;
-        }
-        this.entry = this.entry.withStatus("invalid", safeReason).withAffixState(this.affixState);
-        this.changed = true;
+        if (load.isInvalid() && safeReason.equals(load.invalidReason())) return;
+        load = load.withAffixState(affixState).withStatus("invalid", safeReason);
+        asset = asset.withLoad(load);
+        changed = true;
     }
 
     public void setAffixState(String key, CompoundTag state) {
         CompoundTag safeState = state == null ? new CompoundTag() : state.copy();
-        if (this.affixState.contains(key, Tag.TAG_COMPOUND) && this.affixState.getCompound(key).equals(safeState)) {
-            return;
-        }
-        this.affixState.put(key, safeState);
-        this.entry = this.entry.withAffixState(this.affixState);
-        this.changed = true;
+        if (affixState.contains(key, Tag.TAG_COMPOUND) && affixState.getCompound(key).equals(safeState)) return;
+        affixState.put(key, safeState);
+        load = load.withAffixState(affixState);
+        asset = asset.withLoad(load);
+        changed = true;
     }
 
     public void damageIntegrity(double amount, String invalidReason) {
-        if (amount <= 0.0D || this.entry.isInvalid()) {
-            return;
-        }
-        double nextIntegrity = Math.max(0.0D, this.entry.integrity() - amount);
-        this.entry = this.entry.withIntegrity(nextIntegrity, this.entry.maxIntegrity()).withAffixState(this.affixState);
-        this.changed = true;
-        if (nextIntegrity <= 0.0D) {
-            setInvalid(invalidReason);
-        }
+        if (amount <= 0.0D || load.isInvalid()) return;
+        double next = Math.max(0.0D, load.integrity() - amount);
+        load = load.withIntegrity(next).withAffixState(affixState);
+        asset = asset.withLoad(load);
+        changed = true;
+        if (next <= 0.0D) setInvalid(invalidReason);
     }
 
     public void destroyIntegrity(String invalidReason) {
-        if (this.entry.isInvalid()) {
-            return;
-        }
-        this.entry = this.entry.withIntegrity(0.0D, this.entry.maxIntegrity()).withAffixState(this.affixState);
-        this.changed = true;
+        if (load.isInvalid()) return;
+        load = load.withIntegrity(0.0D).withAffixState(affixState);
+        asset = asset.withLoad(load);
+        changed = true;
         setInvalid(invalidReason);
     }
 
     public CompoundTag getAffixState(String key) {
-        return this.affixState.contains(key, Tag.TAG_COMPOUND) ? this.affixState.getCompound(key).copy() : new CompoundTag();
+        return affixState.contains(key, Tag.TAG_COMPOUND) ? affixState.getCompound(key).copy() : new CompoundTag();
     }
 
-    public void updateEntry(CargoRuntimeSavedData.Entry entry) {
-        this.entry = entry;
+    public void updateAsset(CargoContainerInstance asset) {
+        this.asset = asset;
+        this.load = asset.load();
         this.changed = true;
     }
 }

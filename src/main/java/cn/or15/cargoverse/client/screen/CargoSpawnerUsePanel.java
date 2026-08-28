@@ -1,14 +1,12 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.cargo.CargoDisplayInfo;
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
-import cn.or15.cargoverse.cargo.CargoMassFormatter;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.menu.CargoSpawnerMenu;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -22,9 +20,9 @@ import static cn.or15.cargoverse.client.screen.CargoTerminalScreenSupport.*;
 
 /** Complete use-mode view for available cargo, model, details, stock, and tooltips. */
 final class CargoSpawnerUsePanel {
-    private static final String LANG = "screen.cargoverse.buy_terminal.";
+    private static final String LANG = "screen.cargoverse.cargo_assembly_terminal.";
     private static final ResourceLocation SOLD_OUT = ResourceLocation.fromNamespaceAndPath(
-        "cargoverse", "textures/gui/buy_terminal/sold_out.png");
+        "cargoverse", "textures/gui/cargo_assembly_terminal/sold_out.png");
     private final CargoSpawnerMenu menu;
     private final CargoSpawnerScreenState state;
     private final CargoIconTooltipState tooltips;
@@ -42,7 +40,6 @@ final class CargoSpawnerUsePanel {
         CargoCompactText.draw(graphics, font, text("label.available_cargo"), USE_LIST_X, 12, 0xFFFFFF, false);
         drawDetails(graphics, font, left, top, mouseX, mouseY);
         drawModel(graphics, font, left, top);
-        drawSellableTypes(graphics, font, left, top, mouseX, mouseY);
         drawList(graphics, font, left, top, mouseX, mouseY);
     }
 
@@ -80,8 +77,8 @@ final class CargoSpawnerUsePanel {
             if (!lock.reason().isBlank()) CargoCompactText.draw(graphics, font, trim(font, lock.reason(), width),
                 area.x() + 6, y + 25, 0xFF8A8A8A, false);
             RenderSystem.setShaderColor(1, 1, 1, lock.locked() ? 0.42F : 1);
-            this.tooltips.setCargoType(CargoTypeIconRenderer.render(graphics,
-                List.of(this.menu.getCargoType(entry.saleSlotKey())), area.x() + area.width() - 18,
+            this.tooltips.setCargoGood(CargoGoodIconRenderer.render(graphics,
+                List.of(this.menu.getCargoGood(entry.saleSlotKey())), area.x() + area.width() - 18,
                 y + 9, 16, mouseX - left, mouseY - top));
             RenderSystem.setShaderColor(1, 1, 1, 1);
             if (lock.soldOut()) graphics.blit(SOLD_OUT, area.x() + (area.width() - 32) / 2,
@@ -104,14 +101,6 @@ final class CargoSpawnerUsePanel {
             area.x(), infoY, area.width(), 5);
     }
 
-    private void drawSellableTypes(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
-        CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(
-            USE_MODEL_X, USE_SELLABLE_TYPES_Y, USE_MODEL_W, USE_SELLABLE_TYPES_H, 4, 2);
-        this.tooltips.setCargoType(CargoTypeIconPanel.render(graphics, font,
-            Component.literal(text("label.sellable_cargo_types")), this.menu.getSellableCargoTypes(),
-            area.x(), area.y(), area.width(), area.height(), mouseX - left, mouseY - top));
-    }
-
     private void drawDetails(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
         CargoScreenLayout.Rect area = CargoScreenLayout.contentArea(USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H, 4, 4);
         TaskListEntry selected = this.state.selectedDisplayed();
@@ -122,43 +111,29 @@ final class CargoSpawnerUsePanel {
         CargoDisplayInfo info = displayInfo(selected);
         List<CargoDetailLine> lines = new ArrayList<>();
         lines.add(line("detail.name", info.title().isBlank() ? selected.title() : info.title(), 0xFFDFAF));
-        int cargoTypeY = area.y() + 12;
-        lines.add(blankLine()); lines.add(blankLine());
-        int adjustedStart = lines.size();
         lines.add(line("detail.cargo_level", info.cargoLevel(), 0x9ED9E8));
         lines.add(line("detail.cargo_units", info.cargoUnits(), 0x9ED9E8));
-        lines.add(line("detail.weight", CargoMassFormatter.format(info.mass()), 0x9ED9E8));
+        lines.add(line("detail.weight", formatMultiplier(info.mass()) + " Kpg", 0x9ED9E8));
         lines.add(line("detail.max_owned", info.maxOwned(), 0xC7D7E5));
         lines.add(info.hasIntegrity()
             ? line("detail.max_integrity", info.maxIntegrity(), 0x8ED081)
             : blankLine());
-        int affixY = area.y() + lines.size() * 10;
-        lines.add(blankLine()); lines.add(blankLine()); lines.add(blankLine());
-        int priceStart = lines.size();
+        lines.add(blankLine());
         lines.add(line("detail.current_sell_price", saleText(selected.pricePreview()), 0xFFD166));
-        lines.add(line("detail.market_delta", deltaText(selected.pricePreview()), marketDeltaColor(selected.pricePreview())));
         lines.add(line("detail.stock_remaining", selected.remainingStock() < 0 ? text("value.infinite") : selected.remainingStock(), 0xE7C77A));
         int y = area.y();
         for (int i = 0; i < lines.size() && y <= area.y() + area.height() - 9; i++, y += 10) {
             CargoDetailLine line = lines.get(i);
-            if (!line.isEmpty()) line.render(graphics, font, area.x(),
-                y - (i >= adjustedStart ? 2 : 0) - (i >= priceStart ? 10 : 0),
+            if (!line.isEmpty()) line.render(graphics, font, area.x(), y,
                 area.width(), left, top);
         }
-        String cargoLabel = text("detail.cargo_type", "");
-        CargoCompactText.draw(graphics, font, cargoLabel, area.x(), cargoTypeY, 0x9ED9E8, false);
-        this.tooltips.setCargoType(CargoTypeIconRenderer.render(graphics, List.of(info.cargoType()),
-            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoTypeY - 3, 16, mouseX - left, mouseY - top));
-        this.tooltips.setAffix(CargoAffixIconRenderer.render(graphics, font, text("detail.affixes", ""),
-            text("detail.none"), info.affixIds(), info.affixNameKeys(), area.x(), affixY - 3,
-            mouseX - left, mouseY - top, 0xC8A8FF));
         CargoStockPanel.render(graphics, selected.remainingStock(), area.x() + 1,
             Math.max(y + 2, area.y() + area.height() - 49) - 15);
     }
 
-    private CargoInstanceSnapshot snapshot(TaskListEntry entry) { return CargoSpawnerPurchasePolicy.snapshot(this.menu, entry); }
+    private CargoDisplaySnapshot snapshot(TaskListEntry entry) { return CargoSpawnerPurchasePolicy.snapshot(this.menu, entry); }
     private CargoDisplayInfo displayInfo(TaskListEntry entry) {
-        CargoInstanceSnapshot snapshot = snapshot(entry);
+        CargoDisplaySnapshot snapshot = snapshot(entry);
         return CargoDisplayInfo.fromSnapshot(-1L, entry == null ? "" : entry.cargoDefinitionId(), snapshot,
             "active", snapshot.maxIntegrity(), snapshot.maxIntegrity(), snapshot.maxIntegrity() > 0 ? 1 : -1, 0L);
     }

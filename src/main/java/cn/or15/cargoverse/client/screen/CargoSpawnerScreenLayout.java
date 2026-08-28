@@ -7,8 +7,7 @@ final class CargoSpawnerScreenLayout {
     static final int WEIGHT_LABEL_Y = 181, WEIGHT_BOX_Y = 191, SAVE_BUTTON_Y = 189;
     static final int REMOVE_BUTTON_Y = 171;
     static final int USE_DETAIL_X = 12, USE_DETAIL_Y = 24, USE_DETAIL_W = 97, USE_DETAIL_H = 155;
-    static final int USE_MODEL_X = 115, USE_MODEL_Y = 24, USE_MODEL_W = 185, USE_MODEL_H = 147;
-    static final int USE_SELLABLE_TYPES_Y = 175, USE_SELLABLE_TYPES_H = 48;
+    static final int USE_MODEL_X = 115, USE_MODEL_Y = 24, USE_MODEL_W = 185, USE_MODEL_H = 199;
     static final int USE_LIST_X = 304, USE_LIST_Y = 24, USE_LIST_W = 97, USE_LIST_H = 199;
     static final int USE_ROW_H = 38, USE_ROWS_VISIBLE = 5;
     static final int USE_BUY_BUTTON_X = 12, USE_BUY_BUTTON_Y = 181;
@@ -22,7 +21,7 @@ final class CargoSpawnerScreenLayout {
     static final int ADMIN_FIELD_X = 105, ADMIN_FIELD_W = 203;
     static final int ADMIN_DEFINITION_Y = 68, ADMIN_TRADE_POINT_Y = 103, ADMIN_OFFSET_Y = 145;
     static final float CARGO_PREVIEW_SCALE_MULTIPLIER = 1.2F;
-    static final int CARGO_PREVIEW_Y_OFFSET = -13;
+    static final int CARGO_PREVIEW_Y_OFFSET = -8;
 
     private CargoSpawnerScreenLayout() {}
 }

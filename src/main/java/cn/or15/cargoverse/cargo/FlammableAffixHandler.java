@@ -17,8 +17,8 @@ public final class FlammableAffixHandler implements CargoAffixHandler {
 
     @Override
     public void tick(ServerLevel level,
-                     CargoBoxSavedData.CargoBoxEntry cargoBox,
-                     CargoRuntimeSavedData.Entry entry,
+                     CargoPhysicalState cargoBox,
+                     CargoContainerInstance container,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime,

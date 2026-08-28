@@ -109,7 +109,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         for (CommodityEntry entry : safe) {
             buf.writeUtf(entry.id(), 128);
             buf.writeUtf(entry.itemId(), 128);
-            buf.writeUtf(entry.cargoType(), 64);
+            buf.writeUtf(entry.cargoGood(), 64);
             buf.writeUtf(entry.displayName(), 128);
             buf.writeVarInt(Math.max(1, entry.count()));
             buf.writeVarInt(Math.max(1, entry.cargoUnits()));
@@ -147,7 +147,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
     public record CommodityEntry(
         String id,
         String itemId,
-        String cargoType,
+        String cargoGood,
         String displayName,
         int count,
         int cargoUnits,
@@ -162,7 +162,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             return new CommodityEntry(
                 commodity.id(),
                 commodity.itemId(),
-                commodity.cargoType(),
+                commodity.cargoGood(),
                 commodity.displayName(),
                 commodity.count(),
                 commodity.cargoUnits(),

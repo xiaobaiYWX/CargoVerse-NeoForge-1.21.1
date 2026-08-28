@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "display_name": "矿石资源",
+  "tech_level": 2,
+  "tags": [],
+  "trade_currency": "cargoverse:enderite",
+  "unit_mass": 5.0,
+  "base_value": 12,
+  "license_experience_per_unit": 1.0,
+  "prosperity_experience_per_unit": 0.5,
+  "base_integrity": 100.0,
+  "transport_requirements": []
+}

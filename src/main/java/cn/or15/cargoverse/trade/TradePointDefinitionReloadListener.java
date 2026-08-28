@@ -1,69 +1,31 @@
 package cn.or15.cargoverse.trade;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.trade.production.ProductionLinePools;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import java.util.*;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-public final class TradePointDefinitionReloadListener extends SimpleJsonResourceReloadListener {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+/** Read facade over the atomically published cargo, production-pool and trade-point definitions. */
+public final class TradePointDefinitionReloadListener {
     public static final TradePointDefinitionReloadListener INSTANCE = new TradePointDefinitionReloadListener();
-
-    private volatile Map<ResourceLocation, TradePointDefinition> definitions = Map.of();
-    private volatile long revision;
-
-    private TradePointDefinitionReloadListener() {
-        super(GSON, "trade_points/type");
+    private TradePointDefinitionReloadListener() {}
+    public static Map<ResourceLocation, TradePointDefinition> parseDefinitions(Map<ResourceLocation, JsonElement> resources,
+                                                                              ProductionLinePools pools) {
+        Map<ResourceLocation, TradePointDefinition> out = new LinkedHashMap<>();
+        resources.forEach((id, json) -> {
+            if (json == null || !json.isJsonObject()) throw new IllegalArgumentException("Trade point must be an object: " + id);
+            var value = TradePointDefinition.fromJson(id, json.getAsJsonObject());
+            value.validatePools(pools);
+            out.put(id,value);
+        });
+        return Map.copyOf(out);
     }
-
-    public static void onAddReloadListeners(AddReloadListenerEvent event) {
-        event.addListener(INSTANCE);
+    public TradePointDefinition get(String raw) {
+        ResourceLocation id = ResourceLocation.tryParse(raw == null || raw.isBlank() ? TradePointIds.DEFAULT : raw.trim());
+        if (id == null) id = ResourceLocation.parse(TradePointIds.DEFAULT);
+        return CargoDataReloadListener.INSTANCE.snapshot().tradePoints().getOrDefault(id,TradePointDefinition.fallback(id));
     }
-
-    @Override
-    protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        Map<ResourceLocation, TradePointDefinition> loaded = new LinkedHashMap<>();
-        for (Map.Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
-            if (entry.getValue() == null || !entry.getValue().isJsonObject()) {
-                continue;
-            }
-            loaded.put(entry.getKey(), TradePointDefinition.fromJson(entry.getKey(), entry.getValue().getAsJsonObject()));
-        }
-        this.definitions = Map.copyOf(loaded);
-        this.revision++;
-    }
-
-    public TradePointDefinition get(String tradePointId) {
-        ResourceLocation id = resolveId(tradePointId);
-        TradePointDefinition definition = this.definitions.get(id);
-        return definition == null ? TradePointDefinition.fallback(id) : definition;
-    }
-
-    public boolean contains(ResourceLocation id) {
-        return id != null && this.definitions.containsKey(id);
-    }
-
-    public long revision() {
-        return this.revision;
-    }
-
-    private static ResourceLocation resolveId(String tradePointId) {
-        String safe = tradePointId == null ? "" : tradePointId.trim();
-        if (safe.isBlank()) {
-            return ResourceLocation.fromNamespaceAndPath("cargoverse", "resource/default");
-        }
-        ResourceLocation parsed = ResourceLocation.tryParse(safe);
-        if (parsed != null) {
-            return parsed;
-        }
-        ResourceLocation namespaced = ResourceLocation.tryParse("cargoverse:" + safe);
-        return namespaced == null ? ResourceLocation.fromNamespaceAndPath("cargoverse", "resource/default") : namespaced;
-    }
+    public boolean contains(ResourceLocation id) { return CargoDataReloadListener.INSTANCE.snapshot().tradePoints().containsKey(id); }
+    public long revision() { return CargoDataReloadListener.INSTANCE.revision(); }
 }

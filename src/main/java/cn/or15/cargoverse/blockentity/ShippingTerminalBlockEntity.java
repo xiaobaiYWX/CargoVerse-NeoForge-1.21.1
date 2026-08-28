@@ -1,7 +1,8 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.cargo.CargoDisplayInfo;
-import cn.or15.cargoverse.cargo.CargoRuntimeSavedData;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.menu.ShippingTerminalMenu;
@@ -59,12 +60,10 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
         int score = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         long activeSinceTick = 0L;
 
-        for (CargoInstanceRepository.CargoInstance instance : repository.ownedBy(player.getUUID())) {
-            CargoRuntimeSavedData.Entry runtimeEntry = instance.runtime();
-
-            CargoDisplayInfo info = CargoDisplayInfo.fromInstance(runtimeEntry.shipId(), runtimeEntry);
-            if (!runtimeEntry.isInvalid()) {
-                long spawnTime = Math.max(0L, runtimeEntry.spawnGameTime());
+        for (CargoContainerInstance instance : repository.ownedBy(player.getUUID())) {
+            CargoDisplayInfo info = CargoDisplayInfo.fromInstance(instance);
+            if (!instance.isInvalid() && (!instance.hasCargo() || !instance.load().isInvalid())) {
+                long spawnTime = Math.max(0L, instance.createdGameTime());
                 activeSinceTick = activeSinceTick <= 0L ? spawnTime : Math.min(activeSinceTick, spawnTime);
             }
 
@@ -72,7 +71,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
                 info.cargoBoxId(),
                 info.cargoDefinitionId(),
                 info.title(),
-                info.cargoType(),
+                info.cargoGood(),
                 info.cargoLevel(),
                 info.status(),
                 info.integrity(),
@@ -83,9 +82,9 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
                 info.licenseExperience(),
                 info.spawnGameTime(),
                 info.mass(),
-                runtimeEntry.snapshot()
+                CargoDisplaySnapshot.fromAsset(instance)
             ));
-            previews.putIfAbsent(info.cargoDefinitionId(), CargoStructurePreviewSnapshot.read(level, runtimeEntry.snapshot()));
+            previews.putIfAbsent(info.cargoDefinitionId(), CargoStructurePreviewSnapshot.read(level, instance));
         }
 
         ShippingStatsConfig shippingStatsConfig = ShippingStatsConfigReloadListener.INSTANCE.get();

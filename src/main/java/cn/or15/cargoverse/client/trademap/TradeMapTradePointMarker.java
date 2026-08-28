@@ -13,18 +13,18 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
                                 String displayName, int prosperityLevel,
                                 BlockPos position, int minX, int minZ,
                                 int maxX, int maxZ,
-                                List<String> consumedCargoTypes,
-                                List<String> outputCargoTypes,
+                                List<String> consumedCargoGoods,
+                                List<String> outputCargoGoods,
                                 boolean catalogKnown,
                                 TradeMapDiscoveryInfo discovery,
                                 long lastVisitedAt) {
     TradeMapTradePointMarker {
         displayName = displayName == null ? "" : displayName.trim();
         prosperityLevel = Math.max(0, Math.min(5, prosperityLevel));
-        consumedCargoTypes = consumedCargoTypes == null
-            ? List.of() : List.copyOf(consumedCargoTypes);
-        outputCargoTypes = outputCargoTypes == null
-            ? List.of() : List.copyOf(outputCargoTypes);
+        consumedCargoGoods = consumedCargoGoods == null
+            ? List.of() : List.copyOf(consumedCargoGoods);
+        outputCargoGoods = outputCargoGoods == null
+            ? List.of() : List.copyOf(outputCargoGoods);
     }
 
     Component mapName() {
@@ -33,11 +33,11 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
     }
 
     TradeMapTradePointMarker withTerminalData(int level,
-                                               List<String> consumedCargoTypes,
-                                               List<String> outputCargoTypes) {
+                                               List<String> consumedCargoGoods,
+                                               List<String> outputCargoGoods) {
         return new TradeMapTradePointMarker(this.instanceId, this.structureId,
             this.displayName, level, this.position, this.minX, this.minZ,
-            this.maxX, this.maxZ, consumedCargoTypes, outputCargoTypes, true,
+            this.maxX, this.maxZ, consumedCargoGoods, outputCargoGoods, true,
             this.discovery, this.lastVisitedAt);
     }
 }

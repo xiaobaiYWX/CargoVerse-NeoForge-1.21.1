@@ -3,7 +3,7 @@ package cn.or15.cargoverse.cargo;
 import cn.or15.cargoverse.block.AffixDecalMarkerBlock;
 import cn.or15.cargoverse.block.StaticDecalBlock;
 import cn.or15.cargoverse.registry.ModBlocks;
-import cn.or15.cargoverse.trade.CargoType;
+import cn.or15.cargoverse.trade.CargoGood;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -12,11 +12,11 @@ import java.util.List;
 public final class CargoDecalMarkerResolver {
     private CargoDecalMarkerResolver() {}
 
-    public static BlockState resolve(BlockState templateState, String cargoType, List<String> affixIds) {
+    public static BlockState resolve(BlockState templateState, String cargoGood, List<String> affixIds) {
         if (templateState == null) return Blocks.AIR.defaultBlockState();
-        if (templateState.is(ModBlocks.CARGO_TYPE_DECAL_MARKER.get())) {
-            String type = CargoType.normalize(cargoType);
-            return copyAppearance(templateState, ModBlocks.DECALS.getOrDefault(type, ModBlocks.DECALS.get(CargoType.NONE.id())).get().defaultBlockState());
+        if (templateState.is(ModBlocks.CARGO_CLASS_DECAL_MARKER.get())) {
+            String decal = CargoGood.cargoClass(cargoGood).decalId();
+            return copyAppearance(templateState, ModBlocks.DECALS.get(decal).get().defaultBlockState());
         }
         if (templateState.is(ModBlocks.AFFIX_DECAL_MARKER.get())) {
             int slot = templateState.getValue(AffixDecalMarkerBlock.SLOT);

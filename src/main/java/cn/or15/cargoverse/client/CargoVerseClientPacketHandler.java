@@ -19,6 +19,11 @@ import java.util.Map;
 
 /** Client-only implementation of the common packet dispatch bridge. */
 final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Handler {
+    @Override
+    public void syncCargoGoodCatalog(cn.or15.cargoverse.network.CargoGoodCatalogPacket packet) {
+        CargoGoodNames.receive(packet.names(), packet.first(), packet.last());
+    }
+
     static final CargoVerseClientPacketHandler INSTANCE = new CargoVerseClientPacketHandler();
 
     @Override
@@ -37,8 +42,8 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     }
 
     @Override
-    public void terminalFeedback(String terminal, boolean success, String message) {
-        TerminalFeedbackClient.handle(terminal, success, message);
+    public void terminalFeedback(String terminal, boolean success, String message, int transferredUnits) {
+        TerminalFeedbackClient.handle(terminal, success, message, transferredUnits);
     }
 
     @Override

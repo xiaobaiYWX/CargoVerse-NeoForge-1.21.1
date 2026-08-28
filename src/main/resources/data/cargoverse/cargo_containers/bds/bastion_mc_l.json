@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/bds/bastion/bds_bastion_mc_l",
+  "manufacturer": "cargoverse:bds",
+  "display_name": "BDS Bastion 防御物资模块 L 型",
+  "description": "§lBDS Bastion 防御物资模块 L 型\n§r§7以深灰色多层装甲和受控锁具保护工事材料、护甲组件及关键补给，可在危险航路中安全抵达，并作为驻防点的临时安全仓储。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Bastion Defense Systems\n§r§l系列：Bastion Series\n§r§l接口：MC 磁力约束",
+  "size_class": "L",
+  "trade_currency": "cargoverse:enderite",
+  "max_owned": 7,
+  "base_value": 2200,
+  "capacity": 30,
+  "empty_mass": 105.0,
+  "max_durability": 220.0,
+  "allowed_cargo": [
+    "cargoverse:weapon_armor/security",
+    "cargoverse:machinery/machinery",
+    "cargoverse:construction_material/construction",
+    "cargoverse:general_supplies/supplies"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "migrated_legacy",
+    "armored"
+  ]
+}

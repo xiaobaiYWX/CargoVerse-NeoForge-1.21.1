@@ -4,7 +4,7 @@ import cn.or15.cargoverse.cargo.CargoDisplayInfo;
 import cn.or15.cargoverse.cargo.CargoMassFormatter;
 import cn.or15.cargoverse.menu.ShippingTerminalMenu;
 import cn.or15.cargoverse.network.TriggerShippingTerminalDeletePacket;
-import cn.or15.cargoverse.trade.CargoType;
+import cn.or15.cargoverse.trade.CargoGood;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -72,7 +72,7 @@ final class ShippingCargoDetailController {
         lines.add(text("info.definition", info.cargoDefinitionId()));
         lines.add(text("info.level", info.cargoLevel()));
         lines.add(text("info.cargo_units", info.cargoUnits()));
-        lines.add(text("info.type", cargoTypeName(info.cargoType())));
+        lines.add(text("info.type", cargoGoodName(info.cargoGood())));
         lines.add(text("info.weight", CargoMassFormatter.format(info.mass())));
         if (info.hasIntegrity()) lines.add(text("info.integrity", Math.round(info.integrityRatio() * 100.0D)));
         lines.add(text("info.purchase_price", ShippingCargoListPanel.priceText(info)));
@@ -93,7 +93,7 @@ final class ShippingCargoDetailController {
     }
 
     private static String trim(Font font, String value, int width) { return CargoCompactText.trim(font, value, width); }
-    private static String cargoTypeName(String type) { String safe = type == null ? "" : type.trim(); return safe.isBlank() ? "-" : Component.translatable(CargoType.translationKey(safe)).getString(); }
+    private static String cargoGoodName(String type) { String safe = type == null ? "" : type.trim(); return safe.isBlank() ? "-" : cn.or15.cargoverse.client.CargoGoodNames.name(safe).getString(); }
     private static Component tr(String key, Object... args) { return Component.translatable("screen.cargoverse.shipping_terminal." + key, args); }
     private static String text(String key, Object... args) { return tr(key, args).getString(); }
 }

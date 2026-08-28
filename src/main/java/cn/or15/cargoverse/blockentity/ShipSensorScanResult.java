@@ -7,7 +7,7 @@ record ShipSensorScanResult(
     String runtimeId,
     String ownerId,
     String presetId,
-    String cargoType,
+    String cargoGood,
     String cargoLevel,
     double distance,
     double posX,

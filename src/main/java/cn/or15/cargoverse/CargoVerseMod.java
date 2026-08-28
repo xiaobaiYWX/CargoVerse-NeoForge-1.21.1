@@ -1,11 +1,10 @@
 package cn.or15.cargoverse;
 
 import cn.or15.cargoverse.cargo.CargoAffixScheduler;
-import cn.or15.cargoverse.cargo.CargoDefinitionReloadListener;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoProtectionHandler;
 import cn.or15.cargoverse.cargo.CargoVisualEffects;
-import cn.or15.cargoverse.cargo.CargoValueConstantsReloadListener;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.block.DecalInteractionHandler;
 import cn.or15.cargoverse.block.CargoDockingConnectorInteractionHandler;
 import cn.or15.cargoverse.block.CargoRailPlacementInteractionHandler;
@@ -24,7 +23,6 @@ import cn.or15.cargoverse.registry.ModParticles;
 import cn.or15.cargoverse.shop.ShopDefinitionReloadListener;
 import cn.or15.cargoverse.shop.TradePointShopBindingReloadListener;
 import cn.or15.cargoverse.trade.ShippingStatsConfigReloadListener;
-import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trademap.marker.TradeMapStructureDiscovery;
 import cn.or15.cargoverse.trademap.marker.TradeMapStructureMarkerRules;
@@ -55,9 +53,8 @@ public class CargoVerseMod {
         ModParticles.PARTICLE_TYPES.register(modBus);
         modBus.addListener(CargoVerseNetwork::register);
         modBus.addListener(this::commonSetup);
-        NeoForge.EVENT_BUS.addListener(CargoValueConstantsReloadListener::onAddReloadListeners);
-        NeoForge.EVENT_BUS.addListener(CargoDefinitionReloadListener::onAddReloadListeners);
-        NeoForge.EVENT_BUS.addListener(TradePointDefinitionReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(CargoDataReloadListener::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(cn.or15.cargoverse.cargo.data.CargoGoodCatalogSync::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(TradePointShopBindingReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradePointStructureBindingReloadListener::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(TradeMapStructureMarkerRules::onAddReloadListeners);

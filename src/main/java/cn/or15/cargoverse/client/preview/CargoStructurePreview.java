@@ -27,15 +27,26 @@ public final class CargoStructurePreview {
     }
 
     public static void draw(GuiGraphics graphics, Font font, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, int textColor, String unavailableText, float scaleMultiplier, int scissorX, int scissorY) {
+        draw(graphics, font, snapshot, x, y, width, height, textColor, unavailableText, scaleMultiplier,
+            scissorX, scissorY, width, height);
+    }
+
+    public static void draw(GuiGraphics graphics, Font font, CargoStructurePreviewSnapshot snapshot,
+                            int x, int y, int width, int height, int textColor, String unavailableText,
+                            float scaleMultiplier, int scissorX, int scissorY,
+                            int scissorWidth, int scissorHeight) {
         if (snapshot == null || snapshot.isEmpty()) {
             drawUnavailable(graphics, font, x, y, width, height, textColor, unavailableText);
             return;
         }
 
-        drawSnapshot(graphics, snapshot, x, y, width, height, scaleMultiplier, scissorX, scissorY);
+        drawSnapshot(graphics, snapshot, x, y, width, height, scaleMultiplier,
+            scissorX, scissorY, scissorWidth, scissorHeight);
     }
 
-    private static void drawSnapshot(GuiGraphics graphics, CargoStructurePreviewSnapshot snapshot, int x, int y, int width, int height, float scaleMultiplier, int scissorX, int scissorY) {
+    private static void drawSnapshot(GuiGraphics graphics, CargoStructurePreviewSnapshot snapshot,
+                                     int x, int y, int width, int height, float scaleMultiplier,
+                                     int scissorX, int scissorY, int scissorWidth, int scissorHeight) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null) {
             return;
@@ -47,7 +58,8 @@ public final class CargoStructurePreview {
         float centerY = snapshot.sizeY() / 2.0F;
         float centerZ = snapshot.sizeZ() / 2.0F;
 
-        graphics.enableScissor(scissorX, scissorY, scissorX + width, scissorY + height);
+        graphics.enableScissor(scissorX, scissorY,
+            scissorX + Math.max(1, scissorWidth), scissorY + Math.max(1, scissorHeight));
         try {
             pose.pushPose();
             pose.translate(x + width / 2.0F, y + height * 0.60F, 240.0F);

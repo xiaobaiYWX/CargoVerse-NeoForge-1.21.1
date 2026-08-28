@@ -16,22 +16,19 @@ public final class TradePointSnapshotFactory {
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         int nextRequirement = definition.prosperityRequirementForNextLevel(state.prosperityLevel());
-        int recentTradeCount = Arrays.stream(state.recentDailyTradeCounts()).sum();
+
         long ticksPerDay = Math.max(1L, definition.ticksPerDay());
         long dayProgress = Math.floorMod(level.getGameTime(), ticksPerDay);
         long ticksToNextDay = dayProgress == 0L ? ticksPerDay : ticksPerDay - dayProgress;
         List<TradePointSupplyEntry> inputs = new ArrayList<>();
-        definition.consumedResources().forEach((type, resource) -> {
-            if (resource.inventory().enabled()) inputs.add(new TradePointSupplyEntry(type,
-                TradePointInventoryService.inputUnits(state, type), resource.inventory().max()));
-        });
+        state.inputsCargoUnits().forEach((type, stock) -> inputs.add(new TradePointSupplyEntry(type,
+            stock, definition.inputCapacity(state.prosperityLevel()))));
         List<TradePointSupplyEntry> outputs = new ArrayList<>();
-        definition.outputResources().forEach((type, resource) -> outputs.add(new TradePointSupplyEntry(type,
-            TradePointInventoryService.outputUnits(state, type), resource.stockMax())));
-        int listCount = definition.listCountForLevel(state.prosperityLevel());
+        state.outputCargoUnits().forEach((type, stock) -> outputs.add(new TradePointSupplyEntry(type,
+            stock, definition.outputCapacity(state.prosperityLevel()))));
         return new TradePointSnapshot(definition.displayName(), state.prosperityLevel(),
-            state.prosperityExperience(), nextRequirement, state.activity(), recentTradeCount,
-            ticksToNextDay, ticksPerDay, listCount, listCount, inputs, outputs,
-            List.copyOf(definition.outputResources().keySet()), List.copyOf(definition.consumedResources().keySet()));
+            state.prosperityExperience(), nextRequirement, state.activity(), state.currentDayTradeValue(),
+            ticksToNextDay, ticksPerDay, inputs, outputs,
+            List.copyOf(state.outputCargoUnits().keySet()), List.copyOf(state.inputsCargoUnits().keySet()));
     }
 }

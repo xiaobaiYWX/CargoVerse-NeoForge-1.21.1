@@ -6,7 +6,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,7 +13,7 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    static final int DATA_VERSION = 6;
+    static final int DATA_VERSION = 8;
 
     private TradePointStateCodec() {
     }
@@ -22,14 +21,13 @@ final class TradePointStateCodec {
     static Snapshot decode(CompoundTag tag) {
         int version = tag.getInt("DataVersion");
         if (version != DATA_VERSION) {
-            return new Snapshot(Map.of(), Map.of(), Map.of());
+            return new Snapshot(Map.of(), Map.of());
         }
-        return new Snapshot(decodeStates(tag), decodeRegistrations(tag), decodeDynamicStates(tag));
+        return new Snapshot(decodeStates(tag), decodeRegistrations(tag));
     }
 
     static CompoundTag encode(CompoundTag tag, Map<String, TradePointState> states,
-                              Map<String, TradePointRegistration> registrations,
-                              Map<String, TradePointDynamicState> dynamicStates) {
+                              Map<String, TradePointRegistration> registrations) {
         tag.putInt("DataVersion", DATA_VERSION);
         ListTag stateRows = new ListTag();
         states.values().stream().limit(SavedDataLimits.MAX_ENTRIES)
@@ -47,15 +45,11 @@ final class TradePointStateCodec {
         });
         tag.put("TradePointDefinitions", registrationRows);
 
-        ListTag dynamicRows = new ListTag();
-        dynamicStates.values().stream().limit(SavedDataLimits.MAX_ENTRIES)
-            .map(TradePointStateCodec::encodeDynamicState).forEach(dynamicRows::add);
-        tag.put("TradePointDynamicStates", dynamicRows);
         return tag;
     }
 
-    static CargoTypeEconomyState decodeCargoEconomy(CompoundTag tag) {
-        return new CargoTypeEconomyState(CargoType.normalize(tag.getString("CargoType")),
+    static CargoGoodEconomyState decodeCargoEconomy(CompoundTag tag) {
+        return new CargoGoodEconomyState(CargoGood.normalize(tag.getString("CargoGood")),
             tag.contains("BuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("BuyModifier") : 1.0D,
             tag.contains("SellModifier", Tag.TAG_DOUBLE) ? tag.getDouble("SellModifier") : 1.0D,
             tag.contains("PreviousBuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("PreviousBuyModifier") : 1.0D,
@@ -70,26 +64,35 @@ final class TradePointStateCodec {
         ListTag rows = root.getList("TradePoints", Tag.TAG_COMPOUND);
         for (int index = 0; index < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); index++) {
             if (!(rows.get(index) instanceof CompoundTag row)) continue;
-            TradePointState state = decodeState(row);
-            if (!state.tradePointId().isBlank()) result.put(state.tradePointId(), state);
+            try {
+                TradePointState state = decodeState(row);
+                if (!state.tradePointId().isBlank()) result.put(state.tradePointId(), state);
+            } catch (RuntimeException invalidState) { /* Reject malformed runtime entries as a unit. */ }
         }
         return Collections.unmodifiableMap(result);
     }
 
     private static TradePointState decodeState(CompoundTag tag) {
-        Map<String, CargoTypeEconomyState> economy = new LinkedHashMap<>();
-        for (Tag value : tag.getList("CargoTypeEconomy", Tag.TAG_COMPOUND)) {
+        requireList(tag, "SelectedLines");
+        requireList(tag, "InputsCargoUnits");
+        requireList(tag, "OutputCargoUnits");
+        requireList(tag, "CargoGoodEconomy");
+        if (!tag.contains("CurrentDayTradeValue",Tag.TAG_DOUBLE) || !tag.contains("LastActivityDay",Tag.TAG_LONG))
+            throw new IllegalArgumentException("Missing daily activity state");
+        Map<String, CargoGoodEconomyState> economy = new LinkedHashMap<>();
+        if (tag.getList("CargoGoodEconomy",Tag.TAG_COMPOUND).size() > 512)
+            throw new IllegalArgumentException("Too many saved cargo economies");
+        for (Tag value : tag.getList("CargoGoodEconomy", Tag.TAG_COMPOUND)) {
             if (value instanceof CompoundTag row) {
-                CargoTypeEconomyState state = decodeCargoEconomy(row);
-                economy.put(CargoType.normalize(state.cargoType()), state);
+                CargoGoodEconomyState state = decodeCargoEconomy(row);
+                economy.put(CargoGood.normalize(state.cargoGood()), state);
             }
         }
         return new TradePointState(tag.getString("TradePointId"), tag.getInt("ProsperityLevel"),
             tag.getDouble("ProsperityExperience"), tag.getDouble("Activity"),
             tag.getLong("TotalTradeValue"), tag.getInt("TotalCargoBought"), tag.getInt("TotalCargoSold"),
-            tag.getLong("LastTradeGameTime"), tag.getInt("InactiveDays"), tag.getLong("PendingTradeValue"),
-            tag.getInt("PendingTradeCount"), tag.getInt("PendingCargoBought"), tag.getInt("PendingCargoSold"),
-            tag.getLong("LastProcessedDay"), tag.getIntArray("RecentDailyTradeCounts"),
+            tag.getLong("LastTradeGameTime"), tag.getInt("InactiveDays"), tag.getDouble("CurrentDayTradeValue"),
+            tag.getLong("LastActivityDay"), TradePointProductionCodec.decode(tag.getList("SelectedLines",Tag.TAG_COMPOUND)),
             decodeCargoUnits(tag.getList("InputsCargoUnits", Tag.TAG_COMPOUND)),
             decodeCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND)), economy);
     }
@@ -105,24 +108,21 @@ final class TradePointStateCodec {
         tag.putInt("TotalCargoSold", state.totalCargoSold());
         tag.putLong("LastTradeGameTime", state.lastTradeGameTime());
         tag.putInt("InactiveDays", state.inactiveDays());
-        tag.putLong("PendingTradeValue", state.pendingTradeValue());
-        tag.putInt("PendingTradeCount", state.pendingTradeCount());
-        tag.putInt("PendingCargoBought", state.pendingCargoBought());
-        tag.putInt("PendingCargoSold", state.pendingCargoSold());
-        tag.putLong("LastProcessedDay", state.lastProcessedDay());
-        tag.putIntArray("RecentDailyTradeCounts", state.recentDailyTradeCounts());
+        tag.putDouble("CurrentDayTradeValue",state.currentDayTradeValue());
+        tag.putLong("LastActivityDay",state.lastActivityDay());
+        tag.put("SelectedLines",TradePointProductionCodec.encode(state.productionLayout()));
         tag.put("InputsCargoUnits", encodeCargoUnits(state.inputsCargoUnits()));
         tag.put("OutputCargoUnits", encodeCargoUnits(state.outputCargoUnits()));
         ListTag economyRows = new ListTag();
-        state.cargoTypeEconomy().values().stream().map(TradePointStateCodec::encodeCargoEconomy)
+        state.cargoGoodEconomy().values().stream().map(TradePointStateCodec::encodeCargoEconomy)
             .forEach(economyRows::add);
-        tag.put("CargoTypeEconomy", economyRows);
+        tag.put("CargoGoodEconomy", economyRows);
         return tag;
     }
 
-    private static CompoundTag encodeCargoEconomy(CargoTypeEconomyState state) {
+    private static CompoundTag encodeCargoEconomy(CargoGoodEconomyState state) {
         CompoundTag tag = new CompoundTag();
-        tag.putString("CargoType", CargoType.normalize(state.cargoType()));
+        tag.putString("CargoGood", CargoGood.normalize(state.cargoGood()));
         tag.putDouble("BuyModifier", state.buyModifier());
         tag.putDouble("SellModifier", state.sellModifier());
         tag.putDouble("PreviousBuyModifier", state.previousBuyModifier());
@@ -152,63 +152,33 @@ final class TradePointStateCodec {
         return Collections.unmodifiableMap(result);
     }
 
-    private static Map<String, TradePointDynamicState> decodeDynamicStates(CompoundTag tag) {
-        Map<String, TradePointDynamicState> result = new LinkedHashMap<>();
-        ListTag rows = tag.getList("TradePointDynamicStates", Tag.TAG_COMPOUND);
-        for (int index = 0; index < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); index++) {
-            if (!(rows.get(index) instanceof CompoundTag row)) continue;
-            TradePointDynamicState state = decodeDynamicState(row);
-            if (!state.tradePointId().isBlank()) result.put(state.tradePointId(), state);
-        }
-        return Collections.unmodifiableMap(result);
-    }
-
-    private static TradePointDynamicState decodeDynamicState(CompoundTag tag) {
-        List<TradePointSaleSlot> slots = new ArrayList<>();
-        for (Tag value : tag.getList("SaleSlots", Tag.TAG_COMPOUND)) {
-            if (value instanceof CompoundTag row) slots.add(new TradePointSaleSlot(
-                row.getString("CargoDefinitionId"), row.getString("CargoType"),
-                row.getInt("RequiredProsperity"), row.getBoolean("AlwaysAvailable")));
-        }
-        return new TradePointDynamicState(tag.getString("TradePointId"), tag.getInt("DefinitionSignature"),
-            tag.getInt("MaximumListCount"), tag.getDouble("OutputMultiplier"), slots);
-    }
-
-    private static CompoundTag encodeDynamicState(TradePointDynamicState state) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("TradePointId", state.tradePointId());
-        tag.putInt("DefinitionSignature", state.definitionSignature());
-        tag.putInt("MaximumListCount", state.maximumListCount());
-        tag.putDouble("OutputMultiplier", state.outputMultiplier());
-        ListTag slots = new ListTag();
-        for (TradePointSaleSlot slot : state.saleSlots()) {
-            CompoundTag row = new CompoundTag();
-            row.putString("CargoDefinitionId", slot.cargoDefinitionId());
-            row.putString("CargoType", slot.cargoType());
-            row.putInt("RequiredProsperity", slot.requiredProsperity());
-            row.putBoolean("AlwaysAvailable", slot.alwaysAvailable());
-            slots.add(row);
-        }
-        tag.put("SaleSlots", slots);
-        return tag;
-    }
-
     static Map<String, Double> decodeCargoUnits(ListTag rows) {
+        if (rows.size() > 256) throw new IllegalArgumentException("Too many saved inventory slots");
         Map<String, Double> result = new LinkedHashMap<>();
         for (Tag value : rows) {
             if (value instanceof CompoundTag row) {
-                result.put(CargoType.normalize(row.getString("CargoType")),
-                    Math.max(0.0D, row.getDouble("Units")));
+                String good = row.getString("CargoGood");
+                double units = row.getDouble("Units");
+                if (good.equals("none") || !good.equals(CargoGood.normalize(good)) || !row.contains("Units",Tag.TAG_DOUBLE)
+                    || !Double.isFinite(units) || units < 0 || result.containsKey(good))
+                    throw new IllegalArgumentException("Invalid or duplicate saved inventory slot");
+                result.put(good,units);
             }
         }
         return result;
+    }
+
+    static void requireList(CompoundTag row,String name) {
+        if (!(row.get(name) instanceof ListTag list)
+            || (!list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND))
+            throw new IllegalArgumentException("Expected compound list: " + name);
     }
 
     private static ListTag encodeCargoUnits(Map<String, Double> values) {
         ListTag rows = new ListTag();
         values.forEach((type, units) -> {
             CompoundTag row = new CompoundTag();
-            row.putString("CargoType", CargoType.normalize(type));
+            row.putString("CargoGood", CargoGood.normalize(type));
             row.putDouble("Units", Math.max(0.0D, units));
             rows.add(row);
         });
@@ -216,7 +186,6 @@ final class TradePointStateCodec {
     }
 
     record Snapshot(Map<String, TradePointState> states,
-                    Map<String, TradePointRegistration> registrations,
-                    Map<String, TradePointDynamicState> dynamicStates) {
+                    Map<String, TradePointRegistration> registrations) {
     }
 }

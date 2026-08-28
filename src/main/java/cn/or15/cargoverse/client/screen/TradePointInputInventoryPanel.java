@@ -3,15 +3,13 @@ package cn.or15.cargoverse.client.screen;
 import cn.or15.cargoverse.client.gui.SegmentedTextureProgressBar;
 import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import cn.or15.cargoverse.network.dto.TradePointSupplyEntry;
-import cn.or15.cargoverse.trade.CargoType;
+import cn.or15.cargoverse.trade.CargoGood;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
-import java.util.Locale;
-
 final class TradePointInputInventoryPanel {
     private static final ResourceLocation SUPPLY_BOX = ResourceLocation.fromNamespaceAndPath(
         "cargoverse", "textures/gui/trade_point/supply_box.png");
@@ -40,13 +38,14 @@ final class TradePointInputInventoryPanel {
         for (int index = 0; index < Math.min(5, entries.size()); index++) {
             TradePointSupplyEntry entry = entries.get(index);
             int currentY = rowY + index * 20;
-            TradePointCargoIconRenderer.render(graphics, entry.cargoType(), x + inset, currentY - 2, 14);
-            Component type = Component.translatable(CargoType.translationKey(entry.cargoType()));
+            TradePointCargoIconRenderer.render(graphics, entry.cargoGood(), x + inset, currentY - 2, 14);
+            Component type = cn.or15.cargoverse.client.CargoGoodNames.name(entry.cargoGood());
             CargoScrollingText.draw(graphics, font, type, x + 28, currentY + 1, 50,
                 0xFFEFEFEF, false, screenLeft, screenTop);
             PROGRESS.render(graphics, x + 82, currentY, entry.supply(), entry.maxSupply());
-            CargoCompactText.draw(graphics, font, Component.literal(String.format(Locale.ROOT, "%.0f/%.0f",
-                entry.supply(), entry.maxSupply())), x + 150, currentY + 1, 0xFFEFEFEF, false);
+            CargoCompactText.draw(graphics, font,
+                Component.literal(CargoUnitFormatter.range(entry.supply(), entry.maxSupply())),
+                x + 150, currentY + 1, 0xFFEFEFEF, false);
         }
     }
 

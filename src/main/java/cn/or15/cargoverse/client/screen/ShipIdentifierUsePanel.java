@@ -97,8 +97,8 @@ final class ShipIdentifierUsePanel {
     private void drawAcceptedTypes(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
         CargoScreenLayout.Rect panel = CargoScreenLayout.contentArea(
             USE_MODEL_X, USE_ACCEPTED_TYPES_Y, USE_MODEL_W, USE_ACCEPTED_TYPES_H, 4, 2);
-        this.tooltips.setCargoType(CargoTypeIconPanel.render(graphics, font,
-            Component.literal(text("label.accepted_cargo_types")), this.menu.getAcceptedCargoTypes(),
+        this.tooltips.setCargoGood(CargoGoodIconPanel.render(graphics, font,
+            Component.literal(text("label.accepted_cargo_goods")), this.menu.getAcceptedCargoGoods(),
             panel.x(), panel.y(), panel.width(), panel.height(), mouseX - left, mouseY - top));
     }
 
@@ -126,7 +126,7 @@ final class ShipIdentifierUsePanel {
             selected.snapshot(), "active", 0.0D, 0.0D, -1.0D, 0L);
         List<CargoDetailLine> lines = new ArrayList<>();
         lines.add(line("detail.name", selected.title().isBlank() ? info.title() : selected.title(), 0xFFDFAF));
-        int cargoTypeY = area.y() + 12;
+        int cargoGoodY = area.y() + 12;
         lines.add(blankLine()); lines.add(blankLine());
         int adjustedStart = lines.size();
         lines.add(line("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel(), 0x9ED9E8));
@@ -150,10 +150,10 @@ final class ShipIdentifierUsePanel {
                 y - (i >= adjustedStart ? 2 : 0) - (i >= priceStart ? 10 : 0),
                 area.width(), left, top);
         }
-        String cargoLabel = text("detail.cargo_type", "");
-        CargoCompactText.draw(graphics, font, cargoLabel, area.x(), cargoTypeY, 0x9ED9E8, false);
-        this.tooltips.setCargoType(CargoTypeIconRenderer.render(graphics, List.of(info.cargoType()),
-            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoTypeY - 3, 16, mouseX - left, mouseY - top));
+        String cargoLabel = text("detail.cargo_good", "");
+        CargoCompactText.draw(graphics, font, cargoLabel, area.x(), cargoGoodY, 0x9ED9E8, false);
+        this.tooltips.setCargoGood(CargoGoodIconRenderer.render(graphics, List.of(info.cargoGood()),
+            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoGoodY - 3, 16, mouseX - left, mouseY - top));
         this.tooltips.setAffix(CargoAffixIconRenderer.render(graphics, font, text("detail.affixes", ""),
             text("detail.none"), info.affixIds(), info.affixNameKeys(), area.x(), affixY - 3,
             mouseX - left, mouseY - top, 0xC8A8FF));

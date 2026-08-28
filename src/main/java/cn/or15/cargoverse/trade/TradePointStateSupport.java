@@ -1,47 +1,20 @@
 package cn.or15.cargoverse.trade;
-
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
-
+import java.util.*;
 final class TradePointStateSupport {
-    private TradePointStateSupport() {
-    }
-
+    private TradePointStateSupport() {}
     static String safe(String value) {
         String result = value == null ? "" : value.trim();
-        return result.length() <= SavedDataLimits.MAX_STRING_LENGTH
-            ? result : result.substring(0, SavedDataLimits.MAX_STRING_LENGTH);
+        return result.length() <= SavedDataLimits.MAX_STRING_LENGTH ? result : result.substring(0,SavedDataLimits.MAX_STRING_LENGTH);
     }
-
-    static long dayIndex(long gameTime, long ticksPerDay) {
-        return Math.max(0L, gameTime / Math.max(1L, ticksPerDay));
-    }
-
-    static Map<String, Double> immutableCargoUnits(Map<String, Double> source) {
-        if (source == null || source.isEmpty()) return Map.of();
-        Map<String, Double> result = new LinkedHashMap<>();
-        source.forEach((type, units) -> result.put(CargoType.normalize(type),
-            Math.max(0.0D, units == null ? 0.0D : units)));
-        return Map.copyOf(result);
-    }
-
-    static Map<String, Double> initialInputs(TradePointDefinition definition) {
-        if (definition == null) return Map.of();
-        Map<String, Double> result = new LinkedHashMap<>();
-        definition.consumedResources().forEach((type, resource) -> {
-            if (resource.inventory().enabled()) {
-                result.put(type, (double) Math.min(resource.inventory().initial(), resource.inventory().max()));
-            }
+    static long dayIndex(long time,long period) { return Math.max(0,time / Math.max(1,period)); }
+    static Map<String,Double> immutableCargoUnits(Map<String,Double> source) {
+        Map<String,Double> values = new LinkedHashMap<>();
+        source.forEach((id,amount) -> {
+            if (CargoGood.NONE.id().equals(CargoGood.normalize(id)) || amount == null || !Double.isFinite(amount) || amount < 0)
+                throw new IllegalArgumentException("Invalid stock " + id);
+            values.put(id,amount);
         });
-        return Map.copyOf(result);
-    }
-
-    static Map<String, Double> initialOutputs(TradePointDefinition definition) {
-        if (definition == null) return Map.of();
-        Map<String, Double> result = new LinkedHashMap<>();
-        definition.outputResources().keySet().forEach(type -> result.put(type, 0.0D));
-        return Map.copyOf(result);
+        return Collections.unmodifiableMap(values);
     }
 }

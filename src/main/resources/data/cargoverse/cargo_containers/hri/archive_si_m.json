@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/hri/archive/hri_archive_si_m",
+  "manufacturer": "cargoverse:hri",
+  "display_name": "HRI Archive 数据存储舱 M 型",
+  "description": "§lHRI Archive 数据存储舱 M 型\n§r§7采用黑色屏蔽外壳、冗余供能和多重访问控制保护加密记录、研究终端及珍贵数据载体，承担地平线研究院的知识保存任务。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Horizon Research Institute\n§r§l系列：Archive Series\n§r§l接口：SI 滑轨接口",
+  "size_class": "M",
+  "trade_currency": "cargoverse:enderite",
+  "max_owned": 10,
+  "base_value": 2420,
+  "capacity": 16,
+  "empty_mass": 68.0,
+  "max_durability": 130.0,
+  "allowed_cargo": [
+    "cargoverse:electronics/electronics",
+    "cargoverse:electronics/data"
+  ],
+  "special_designs": [
+    "cargoverse:moisture_proof",
+    "cargoverse:fragile",
+    "cargoverse:keep_upright",
+    "cargoverse:light_sensitive"
+  ],
+  "design_defects": [],
+  "tags": [
+    "migrated_legacy",
+    "data_storage"
+  ]
+}

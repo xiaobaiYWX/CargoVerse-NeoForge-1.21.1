@@ -36,8 +36,8 @@ final class TradeMapMarkerInfoPanel {
     static int height(TradeMapTradePointMarker marker) {
         int contentWidth = WIDTH - PADDING * 2;
         int y = PADDING + LINE_STEP * 3;
-        y += cargoSectionHeight(marker.consumedCargoTypes(), contentWidth);
-        y += cargoSectionHeight(marker.outputCargoTypes(), contentWidth);
+        y += cargoSectionHeight(marker.consumedCargoGoods(), contentWidth);
+        y += cargoSectionHeight(marker.outputCargoGoods(), contentWidth);
         return y + PADDING;
     }
 
@@ -57,10 +57,10 @@ final class TradeMapMarkerInfoPanel {
             marker.structureId(), left, top);
         y = renderCargoSection(graphics, font,
             Component.translatable("screen.cargoverse.trade_map.info.consumed_cargo"),
-            marker.consumedCargoTypes(), marker.catalogKnown(), left, y);
+            marker.consumedCargoGoods(), marker.catalogKnown(), left, y);
         renderCargoSection(graphics, font,
             Component.translatable("screen.cargoverse.trade_map.info.output_cargo"),
-            marker.outputCargoTypes(), marker.catalogKnown(), left, y);
+            marker.outputCargoGoods(), marker.catalogKnown(), left, y);
     }
 
     private static void drawBackground(GuiGraphics graphics, int left, int top,
@@ -94,7 +94,7 @@ final class TradeMapMarkerInfoPanel {
     }
 
     private static int renderCargoSection(GuiGraphics graphics, Font font,
-                                          Component label, List<String> cargoTypes,
+                                          Component label, List<String> cargoGoods,
                                           boolean catalogKnown, int left, int y) {
         int x = left + PADDING;
         drawText(graphics, font, label, x, y);
@@ -104,7 +104,7 @@ final class TradeMapMarkerInfoPanel {
                 x + font.width(label) + 4, y, INK, false);
             return y + LINE_STEP;
         }
-        if (cargoTypes.isEmpty()) {
+        if (cargoGoods.isEmpty()) {
             graphics.drawString(font,
                 Component.translatable("screen.cargoverse.trade_map.info.none"),
                 x + font.width(label) + 4, y, INK, false);
@@ -115,23 +115,23 @@ final class TradeMapMarkerInfoPanel {
         int perRow = Math.max(1, (contentWidth + ICON_GAP)
             / (ICON_SIZE + ICON_GAP));
         int iconY = y + 10;
-        for (int index = 0; index < cargoTypes.size(); index++) {
+        for (int index = 0; index < cargoGoods.size(); index++) {
             int column = index % perRow;
             int row = index / perRow;
-            TradePointCargoIconRenderer.render(graphics, cargoTypes.get(index),
+            TradePointCargoIconRenderer.render(graphics, cargoGoods.get(index),
                 x + column * (ICON_SIZE + ICON_GAP),
                 iconY + row * (ICON_SIZE + ICON_GAP), ICON_SIZE);
         }
-        int rows = (cargoTypes.size() + perRow - 1) / perRow;
+        int rows = (cargoGoods.size() + perRow - 1) / perRow;
         return iconY + rows * (ICON_SIZE + ICON_GAP) + 2;
     }
 
-    private static int cargoSectionHeight(List<String> cargoTypes,
+    private static int cargoSectionHeight(List<String> cargoGoods,
                                           int contentWidth) {
-        if (cargoTypes.isEmpty()) return LINE_STEP;
+        if (cargoGoods.isEmpty()) return LINE_STEP;
         int perRow = Math.max(1, (contentWidth + ICON_GAP)
             / (ICON_SIZE + ICON_GAP));
-        int rows = (cargoTypes.size() + perRow - 1) / perRow;
+        int rows = (cargoGoods.size() + perRow - 1) / perRow;
         return 10 + rows * (ICON_SIZE + ICON_GAP) + 2;
     }
 

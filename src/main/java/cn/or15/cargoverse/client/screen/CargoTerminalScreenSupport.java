@@ -2,7 +2,7 @@ package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.cargo.CargoDisplayInfo;
 import cn.or15.cargoverse.menu.CargoPricePreview;
-import cn.or15.cargoverse.trade.CargoType;
+import cn.or15.cargoverse.trade.CargoGood;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -35,9 +35,9 @@ final class CargoTerminalScreenSupport {
         return Component.translatable(prefix + key, args);
     }
     static String text(String prefix, String key, Object... args) { return tr(prefix, key, args).getString(); }
-    static String cargoTypeName(String cargoType) {
-        String type = safe(cargoType);
-        return type.isBlank() ? "-" : Component.translatable(CargoType.translationKey(type)).getString();
+    static String cargoGoodName(String cargoGood) {
+        String type = safe(cargoGood);
+        return type.isBlank() ? "-" : cn.or15.cargoverse.client.CargoGoodNames.name(type).getString();
     }
     static String priceText(String prefix, String currencyId, int price) {
         if (price <= 0) return text(prefix, "value.free");

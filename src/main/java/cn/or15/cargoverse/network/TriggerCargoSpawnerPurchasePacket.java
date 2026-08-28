@@ -12,16 +12,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefinitionId) implements CustomPacketPayload {
     public static final Type<TriggerCargoSpawnerPurchasePacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "trigger_buy_terminal_purchase"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "trigger_cargo_assembly_terminal_purchase"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TriggerCargoSpawnerPurchasePacket> STREAM_CODEC =
         StreamCodec.of((buf, packet) -> encode(packet, buf), TriggerCargoSpawnerPurchasePacket::decode);
 
@@ -55,28 +52,8 @@ public record TriggerCargoSpawnerPurchasePacket(BlockPos pos, String cargoDefini
             if (!displayedCargoDefinitionIds.contains(packet.cargoDefinitionId())) {
                 return;
             }
-            int requiredProsperity = spawner.requiredProsperity(packet.cargoDefinitionId());
-            if (spawner.prosperityLevel() < requiredProsperity) {
-                return;
-            }
-            if (!spawner.hasStock(packet.cargoDefinitionId())) {
-                return;
-            }
-
-            CargoPurchaseHelper.PurchaseResult result = CargoPurchaseHelper.purchase(player, spawner, packet.cargoDefinitionId());
-            if (result.success()) {
-                spawner.consumeStock(packet.cargoDefinitionId());
-                sendStockUpdate(player, spawner);
-            }
+            CargoPurchaseHelper.purchase(player, spawner, packet.cargoDefinitionId());
         });
-    }
-
-    private static void sendStockUpdate(ServerPlayer player, CargoSpawnerBlockEntity spawner) {
-        Map<String, Integer> remainingStocks = new LinkedHashMap<>();
-        for (String cargoDefinitionId : spawner.currentDisplayedCargoDefinitionIds()) {
-            remainingStocks.put(cargoDefinitionId, spawner.displayRemainingStock(cargoDefinitionId));
-        }
-        PacketDistributor.sendToPlayer(player, new CargoSpawnerStockUpdatePacket(spawner.getBlockPos(), remainingStocks));
     }
 }
 

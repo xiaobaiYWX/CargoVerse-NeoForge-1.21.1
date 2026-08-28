@@ -1,58 +1,50 @@
 package cn.or15.cargoverse.trade;
 
-import java.util.Arrays;
-import java.util.Map;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.trade.production.*;
+import net.minecraft.util.RandomSource;
+import java.util.*;
 
-public record TradePointState(
-    String tradePointId, int prosperityLevel, double prosperityExperience, double activity,
-    long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime,
-    int inactiveDays, long pendingTradeValue, int pendingTradeCount, int pendingCargoBought,
-    int pendingCargoSold, long lastProcessedDay, int[] recentDailyTradeCounts,
+public record TradePointState(String tradePointId, int prosperityLevel, double prosperityExperience, double activity,
+    long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime, int inactiveDays,
+    double currentDayTradeValue, long lastActivityDay, TradePointProductionLayout productionLayout,
     Map<String, Double> inputsCargoUnits, Map<String, Double> outputCargoUnits,
-    Map<String, CargoTypeEconomyState> cargoTypeEconomy
-) {
+    Map<String, CargoGoodEconomyState> cargoGoodEconomy) {
     public TradePointState {
         tradePointId = TradePointStateSupport.safe(tradePointId);
-        prosperityLevel = Math.max(0, Math.min(5, prosperityLevel));
-        prosperityExperience = Math.max(0.0D, prosperityExperience);
-        activity = Math.max(0.0D, Math.min(1.0D, activity));
-        totalTradeValue = Math.max(0L, totalTradeValue);
-        totalCargoBought = Math.max(0, totalCargoBought);
-        totalCargoSold = Math.max(0, totalCargoSold);
-        inactiveDays = Math.max(0, inactiveDays);
-        pendingTradeValue = Math.max(0L, pendingTradeValue);
-        pendingTradeCount = Math.max(0, pendingTradeCount);
-        pendingCargoBought = Math.max(0, pendingCargoBought);
-        pendingCargoSold = Math.max(0, pendingCargoSold);
-        lastProcessedDay = Math.max(0L, lastProcessedDay);
-        recentDailyTradeCounts = recentDailyTradeCounts == null
-            ? new int[0] : Arrays.copyOf(recentDailyTradeCounts, recentDailyTradeCounts.length);
+        prosperityLevel = Math.max(0, Math.min(100, prosperityLevel));
+        prosperityExperience = finite(prosperityExperience);
+        activity = Math.min(1, finite(activity));
+        totalTradeValue = Math.max(0,totalTradeValue);
+        totalCargoBought = Math.max(0,totalCargoBought); totalCargoSold = Math.max(0,totalCargoSold);
+        inactiveDays = Math.max(0,inactiveDays);
+        currentDayTradeValue = finite(currentDayTradeValue); lastActivityDay = Math.max(0,lastActivityDay);
+        Objects.requireNonNull(productionLayout);
         inputsCargoUnits = TradePointStateSupport.immutableCargoUnits(inputsCargoUnits);
         outputCargoUnits = TradePointStateSupport.immutableCargoUnits(outputCargoUnits);
-        cargoTypeEconomy = cargoTypeEconomy == null ? Map.of() : Map.copyOf(cargoTypeEconomy);
+        if (!productionLayout.inputGoods().equals(inputsCargoUnits.keySet()) || !productionLayout.outputGoods().equals(outputCargoUnits.keySet()))
+            throw new IllegalArgumentException("Stock keys must exactly match persisted production layout");
+        cargoGoodEconomy = Map.copyOf(cargoGoodEconomy);
     }
-
-    static TradePointState initial(String tradePointId, long gameTime, TradePointDefinition definition) {
-        return new TradePointState(TradePointStateSupport.safe(tradePointId),
-            definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY_LEVEL : definition.initialProsperityLevel(),
-            definition == null ? TradePointDefinition.DEFAULT_INITIAL_PROSPERITY_EXPERIENCE : definition.initialProsperityExperience(),
-            definition == null ? TradePointDefinition.DEFAULT_INITIAL_ACTIVITY : definition.initialActivity(),
-            0L, 0, 0, 0L, 0, 0L, 0, 0, 0,
-            TradePointStateSupport.dayIndex(gameTime,
-                definition == null ? TradePointDefinition.DEFAULT_TICKS_PER_DAY : definition.ticksPerDay()),
-            new int[Math.max(1, definition == null
-                ? TradePointDefinition.DEFAULT_ACTIVITY_WINDOW_DAYS : definition.activityWindowDays())],
-            TradePointStateSupport.initialInputs(definition), TradePointStateSupport.initialOutputs(definition), Map.of());
+    static TradePointState initial(String id, long time, TradePointDefinition definition) {
+        var snapshot = CargoDataReloadListener.INSTANCE.snapshot();
+        var config = definition == null ? TradePointDefinition.fallback(net.minecraft.resources.ResourceLocation.parse(TradePointIds.DEFAULT)) : definition;
+        var layout = TradePointProductionResolver.resolve(config,snapshot.cargo(),snapshot.productionLinePools(),RandomSource.create(id.hashCode()));
+        return initial(id,time,config,layout);
     }
-
-    public double prosperity() {
-        return this.prosperityLevel;
+    static TradePointState initial(String id,long time,TradePointDefinition config,TradePointProductionLayout layout) {
+        return new TradePointState(id,config.initialProsperityLevel(),0,config.initialActivity(),0,0,0,0,0,0,
+            TradePointStateSupport.dayIndex(time,config.ticksPerDay()),layout,zeros(layout.inputGoods()),zeros(layout.outputGoods()),Map.of());
     }
-
-    public TradePointState withCargoTypeEconomy(Map<String, CargoTypeEconomyState> economy) {
-        return new TradePointState(tradePointId, prosperityLevel, prosperityExperience, activity,
-            totalTradeValue, totalCargoBought, totalCargoSold, lastTradeGameTime, inactiveDays,
-            pendingTradeValue, pendingTradeCount, pendingCargoBought, pendingCargoSold,
-            lastProcessedDay, recentDailyTradeCounts, inputsCargoUnits, outputCargoUnits, economy);
+    private static Map<String,Double> zeros(Set<String> goods) { Map<String,Double> values = new LinkedHashMap<>(); goods.forEach(good -> values.put(good,0D)); return values; }
+    private static double finite(double value) { return !Double.isFinite(value) || value < 0 ? 0 : value; }
+    public double prosperity() { return prosperityLevel; }
+    public TradePointState withCargoGoodEconomy(Map<String,CargoGoodEconomyState> economy) {
+        return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
+            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,productionLayout,inputsCargoUnits,outputCargoUnits,economy);
+    }
+    public TradePointState withInventories(Map<String,Double> inputs,Map<String,Double> outputs) {
+        return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
+            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,productionLayout,inputs,outputs,cargoGoodEconomy);
     }
 }

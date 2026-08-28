@@ -14,8 +14,8 @@ public final class CargoInfoService {
     }
 
     public static void sendForBlock(ServerLevel level, ServerPlayer player, BlockPos pos, boolean showNotFound) {
-        CargoInstanceRepository.CargoInstance instance = CargoInstanceRepository.get(level).findAt(pos);
-        if (instance == null || instance.physical() == null || instance.runtime() == null) {
+        CargoContainerInstance instance = CargoInstanceRepository.get(level).findAt(pos);
+        if (instance == null || instance.physical() == null) {
             if (showNotFound) {
                 PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, List.of(
                     CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.not_found"),
@@ -30,10 +30,9 @@ public final class CargoInfoService {
         PacketDistributor.sendToPlayer(player, new CargoInfoResponsePacket(true, buildInfoLines(level, instance)));
     }
 
-    public static List<String> buildInfoLines(ServerLevel level, CargoInstanceRepository.CargoInstance instance) {
+    public static List<String> buildInfoLines(ServerLevel level, CargoContainerInstance instance) {
         List<String> lines = new ArrayList<>();
-        CargoRuntimeSavedData.Entry runtimeEntry = instance.runtime();
-        CargoDisplayInfo info = CargoDisplayInfo.fromInstance(instance.shipId(), runtimeEntry);
+        CargoDisplayInfo info = CargoDisplayInfo.fromInstance(instance);
         List<String> affixKeys = info.affixNameKeys().isEmpty()
             ? List.of("item.cargoverse.cargo_info.affixes.none")
             : info.affixNameKeys();
@@ -49,11 +48,11 @@ public final class CargoInfoService {
         if (info.hasIntegrity()) {
             lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
         }
-        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, runtimeEntry)));
+        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, instance)));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", info.statusArg()));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixKeys));
         lines.add("");
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, String.valueOf(runtimeEntry.ownerId()))));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, String.valueOf(instance.ownerId()))));
         return lines;
     }
 

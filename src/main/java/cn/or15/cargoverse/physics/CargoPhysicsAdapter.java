@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.physics;
 
-import cn.or15.cargoverse.cargo.CargoBoxSavedData;
+import cn.or15.cargoverse.cargo.CargoContainerSavedData;
+import cn.or15.cargoverse.cargo.CargoPhysicalState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
@@ -10,18 +11,19 @@ import java.util.Map;
 import java.util.Optional;
 
 public interface CargoPhysicsAdapter {
-    AssemblyResult assembleCargoBox(ServerLevel level,
+    AssemblyResult assembleContainer(ServerLevel level,
                                     long cargoBoxId,
-                                    CargoBoxSavedData.CargoBoxEntry entry,
+                                    CargoPhysicalState entry,
                                     List<BlockPos> blockPositions);
 
-    boolean removeCargoBox(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry);
+    boolean removeContainer(ServerLevel level, long cargoBoxId, CargoPhysicalState entry);
 
-    default Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxAt(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
-        return metadata == null ? null : metadata.entryContaining(pos);
+    default Map.Entry<Long, CargoPhysicalState> findContainerAt(ServerLevel level, CargoContainerSavedData metadata, BlockPos pos) {
+        return metadata == null ? null : metadata.physicalContaining(pos,
+            level == null ? "" : level.dimension().location().toString());
     }
 
-    default Optional<CargoPhysicsState> getState(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+    default Optional<CargoPhysicsState> getState(ServerLevel level, CargoPhysicalState entry) {
         return Optional.empty();
     }
 

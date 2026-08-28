@@ -19,7 +19,7 @@ public final class RadioactiveAffixHandler implements CargoAffixHandler {
     }
 
     @Override
-    public void tick(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoRuntimeSavedData.Entry entry,
+    public void tick(ServerLevel level, CargoPhysicalState cargoBox, CargoContainerInstance container,
                      CargoAffixDefinition definition, CompoundTag affixState, CargoAffixRuntime runtime,
                      CargoPhysicsAdapter.CargoPhysicsState physicsState, int elapsedTicks) {
         BlockPos pos = CargoAffixPosition.sample(cargoBox, physicsState);

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lines": [
+    {
+      "weight": 1,
+      "id": "agriculture_natural",
+      "display_name": "农业产品自然生产线",
+      "min_prosperity_level": 0,
+      "tech_level": 0,
+      "output": {
+        "cargo_good": "cargoverse:agriculture/agriculture",
+        "amount": 6.0
+      },
+      "inputs": []
+    }
+  ]
+}

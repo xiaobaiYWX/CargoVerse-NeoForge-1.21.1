@@ -25,7 +25,7 @@ final class ShippingCargoListPanel {
         Comparator<ShippingTerminalMenu.CargoEntry> comparator = switch (sortMode) {
             case STATUS -> Comparator.comparing(ShippingTerminalMenu.CargoEntry::status).thenComparingLong(ShippingTerminalMenu.CargoEntry::cargoBoxId);
             case PRICE -> Comparator.comparingInt(ShippingTerminalMenu.CargoEntry::purchasePrice).reversed();
-            case TYPE -> Comparator.comparing(ShippingTerminalMenu.CargoEntry::cargoType).thenComparing(ShippingTerminalMenu.CargoEntry::title);
+            case TYPE -> Comparator.comparing(ShippingTerminalMenu.CargoEntry::cargoGood).thenComparing(ShippingTerminalMenu.CargoEntry::title);
             case LEVEL -> Comparator.comparingInt((ShippingTerminalMenu.CargoEntry entry) -> levelRank(entry.cargoLevel())).reversed();
         };
         entries.sort(comparator);

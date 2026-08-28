@@ -30,17 +30,14 @@ final class TradePointInfoPanel {
 
         int infoY = y + 70;
         CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
-            "screen.cargoverse.trade_point.info.recent_trades", snapshot.recentTradeCount()), width - inset * 2),
+            "screen.cargoverse.trade_point.info.daily_trade_value", String.format(java.util.Locale.ROOT, "%.1f", snapshot.currentDayTradeValue())), width - inset * 2),
             x + inset, infoY, 0xFFEFEFEF, false);
         CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.restock_time", ClientTerminalClock.formatTicks(snapshot.ticksPerDay())),
             width - inset * 2), x + inset, infoY + 13, 0xFFEFEFEF, false);
         CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
-            "screen.cargoverse.trade_point.info.display_count", snapshot.displayCount()), width - inset * 2),
-            x + inset, infoY + 26, 0xFFEFEFEF, false);
-        CargoCompactText.draw(graphics, font, trim(font, Component.translatable(
             "screen.cargoverse.trade_point.info.next_day", ClientTerminalClock.formatTicks(remainingTicks)),
-            width - inset * 2), x + inset, infoY + 39, 0xFFEFEFEF, false);
+            width - inset * 2), x + inset, infoY + 26, 0xFFEFEFEF, false);
     }
 
     private static String percent(double value) {

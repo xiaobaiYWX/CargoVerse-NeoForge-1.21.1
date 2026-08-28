@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "display_name": "石材",
+  "tech_level": 2,
+  "tags": [],
+  "trade_currency": "cargoverse:enderite",
+  "unit_mass": 4.0,
+  "base_value": 7,
+  "license_experience_per_unit": 0.8,
+  "prosperity_experience_per_unit": 0.4,
+  "base_integrity": 100.0,
+  "transport_requirements": []
+}

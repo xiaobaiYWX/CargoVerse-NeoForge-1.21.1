@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_s",
+  "manufacturer": "cargoverse:rex",
+  "display_name": "REX Salvage 回收货柜 S 型",
+  "description": "§lREX Salvage 回收货柜 S 型\n§r§7由不同年代的回收框架与异厂零件拼装而成，外壳保留多次涂改的编号，适合运输旧设备、拆解部件和来源复杂的遗迹材料。该 S 型强调便携与快速交接，适合小批量货物及小型运输平台。\n§r§l制造商：Remnant Exchange\n§r§l系列：Salvage Series\n§r§l接口：LM 绑扎固定",
+  "size_class": "S",
+  "trade_currency": "cargoverse:enderite",
+  "max_owned": 5,
+  "base_value": 205,
+  "capacity": 11,
+  "empty_mass": 27.5,
+  "max_durability": 75.0,
+  "allowed_cargo": [
+    "cargoverse:raw_resource/ore",
+    "cargoverse:raw_resource/wood",
+    "cargoverse:processed_resource/textile",
+    "cargoverse:mechanical_parts/component",
+    "cargoverse:electronics/electronics",
+    "cargoverse:general_supplies/supplies"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "migrated_legacy",
+    "salvage"
+  ]
+}

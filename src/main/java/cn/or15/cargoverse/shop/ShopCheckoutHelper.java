@@ -48,8 +48,8 @@ public final class ShopCheckoutHelper {
             CargoShippingLicenseSavedData.get(player.serverLevel()).getExperience(player.getUUID())
         ).currentLevel();
         Map<String, Long> paymentTotals = new LinkedHashMap<>();
-        Map<String, Long> tradeValueByCargoType = new LinkedHashMap<>();
-        Map<String, Long> unitsByCargoType = new LinkedHashMap<>();
+        Map<String, Long> tradeValueByCargoGood = new LinkedHashMap<>();
+        Map<String, Long> unitsByCargoGood = new LinkedHashMap<>();
         Map<String, Long> requiredCargoUnits = new LinkedHashMap<>();
         List<ItemStack> output = new ArrayList<>();
 
@@ -85,9 +85,9 @@ public final class ShopCheckoutHelper {
             if (price > 0) {
                 if (!boundedMerge(paymentTotals, commodity.currencyId(), linePrice, MAX_TRANSACTION_VALUE)) return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
-            if (!boundedMerge(tradeValueByCargoType, commodity.cargoType(), linePrice, MAX_TRANSACTION_VALUE)
-                || !boundedMerge(unitsByCargoType, commodity.cargoType(), units, MAX_OUTPUT_ITEMS)
-                || !boundedMerge(requiredCargoUnits, commodity.cargoType(), lineCargoUnits, MAX_TRANSACTION_VALUE)) {
+            if (!boundedMerge(tradeValueByCargoGood, commodity.cargoGood(), linePrice, MAX_TRANSACTION_VALUE)
+                || !boundedMerge(unitsByCargoGood, commodity.cargoGood(), units, MAX_OUTPUT_ITEMS)
+                || !boundedMerge(requiredCargoUnits, commodity.cargoGood(), lineCargoUnits, MAX_TRANSACTION_VALUE)) {
                 return Result.failure(Component.translatable("message.cargoverse.shop.checkout.invalid_item"));
             }
             addOutputStacks(output, item, lineOutput);
@@ -124,8 +124,8 @@ public final class ShopCheckoutHelper {
         }
         receipts.forEach(CurrencyService.PaymentReceipt::complete);
         terminal.setPendingOutput(output);
-        for (Map.Entry<String, Long> entry : tradeValueByCargoType.entrySet()) {
-            TradePointTransactionService.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), Math.toIntExact(entry.getValue()), Math.toIntExact(unitsByCargoType.getOrDefault(entry.getKey(), 0L)));
+        for (Map.Entry<String, Long> entry : tradeValueByCargoGood.entrySet()) {
+            TradePointTransactionService.recordShopSale(player.serverLevel(), terminal.effectiveTradePointId(), entry.getKey(), Math.toIntExact(entry.getValue()), Math.toIntExact(unitsByCargoGood.getOrDefault(entry.getKey(), 0L)));
         }
         return Result.success(Component.translatable("message.cargoverse.shop.checkout.success"));
     }

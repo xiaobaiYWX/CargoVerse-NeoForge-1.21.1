@@ -30,8 +30,11 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> ENDERITE_CORE =
         registerBlockItem("enderite_core", ModBlocks.ENDERITE_CORE);
 
-    public static final DeferredHolder<Item, Item> BUY_TERMINAL =
-        registerBlockItem("buy_terminal", ModBlocks.BUY_TERMINAL);
+    public static final DeferredHolder<Item, Item> CARGO_ASSEMBLY_TERMINAL =
+        registerBlockItem("cargo_assembly_terminal", ModBlocks.CARGO_ASSEMBLY_TERMINAL);
+
+    public static final DeferredHolder<Item, Item> CARGO_MACHINERY_TERMINAL =
+        registerBlockItem("cargo_machinery_terminal", ModBlocks.CARGO_MACHINERY_TERMINAL);
 
     public static final DeferredHolder<Item, Item> TRADE_POINT_TERMINAL =
         registerBlockItem("trade_point_terminal", ModBlocks.TRADE_POINT_TERMINAL);
@@ -41,6 +44,12 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> SHIPPING_TERMINAL =
         registerBlockItem("shipping_terminal", ModBlocks.SHIPPING_TERMINAL);
+
+    public static final DeferredHolder<Item, Item> CARGO_HANDLING_TERMINAL =
+        registerBlockItem("cargo_handling_terminal", ModBlocks.CARGO_HANDLING_TERMINAL);
+
+    public static final DeferredHolder<Item, Item> CARGO_LOADING_TERMINAL =
+        registerBlockItem("cargo_loading_terminal", ModBlocks.CARGO_LOADING_TERMINAL);
 
     public static final DeferredHolder<Item, Item> SHOP_TERMINAL =
         registerBlockItem("shop_terminal", ModBlocks.SHOP_TERMINAL);
@@ -133,7 +142,7 @@ public final class ModItems {
         registerColoredBlockItems("cargo_perforated_shelf_", ModBlocks.CARGO_PERFORATED_SHELVES);
 
     public static final Map<String, DeferredHolder<Item, Item>> DECALS = registerDecalItems();
-    public static final DeferredHolder<Item, Item> CARGO_TYPE_DECAL_MARKER = registerBlockItem("cargo_type_decal_marker", ModBlocks.CARGO_TYPE_DECAL_MARKER);
+    public static final DeferredHolder<Item, Item> CARGO_CLASS_DECAL_MARKER = registerBlockItem("cargo_type_decal_marker", ModBlocks.CARGO_CLASS_DECAL_MARKER);
     public static final DeferredHolder<Item, Item> AFFIX_DECAL_MARKER = registerBlockItem("affix_decal_marker", ModBlocks.AFFIX_DECAL_MARKER);
 
     private static DeferredHolder<Item, Item> registerBlockItem(String id, DeferredHolder<Block, Block> block) {

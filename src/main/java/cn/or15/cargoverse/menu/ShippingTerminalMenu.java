@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.menu;
 
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.PlayerShippingStatsSavedData;
@@ -116,13 +116,13 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
             buf.writeLong(entry.cargoBoxId());
             buf.writeUtf(entry.cargoDefinitionId(), 256);
             buf.writeUtf(entry.title(), 256);
-            buf.writeUtf(entry.cargoType(), 128);
+            buf.writeUtf(entry.cargoGood(), 256);
             buf.writeUtf(entry.cargoLevel(), 16);
             buf.writeUtf(entry.status(), 64);
             buf.writeDouble(entry.integrity());
             buf.writeDouble(entry.maxIntegrity());
             buf.writeDouble(entry.integrityRatio());
-            buf.writeUtf(entry.purchaseCurrencyId(), 128);
+            buf.writeUtf(entry.purchaseCurrencyId(), 256);
             buf.writeVarInt(Math.max(0, entry.purchasePrice()));
             buf.writeVarInt(Math.max(0, entry.licenseExperience()));
             buf.writeLong(entry.spawnGameTime());
@@ -139,18 +139,18 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
                 buf.readLong(),
                 buf.readUtf(256),
                 buf.readUtf(256),
-                buf.readUtf(128),
+                buf.readUtf(256),
                 buf.readUtf(16),
                 buf.readUtf(64),
                 buf.readDouble(),
                 buf.readDouble(),
                 buf.readDouble(),
-                buf.readUtf(128),
+                buf.readUtf(256),
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readLong(),
                 Math.max(0.0D, buf.readDouble()),
-                CargoInstanceSnapshot.fromTag(buf.readNbt())
+                CargoDisplaySnapshot.fromTag(buf.readNbt())
             ));
         }
         return out;
@@ -241,7 +241,7 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         long cargoBoxId,
         String cargoDefinitionId,
         String title,
-        String cargoType,
+        String cargoGood,
         String cargoLevel,
         String status,
         double integrity,
@@ -252,10 +252,10 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         int licenseExperience,
         long spawnGameTime,
         double mass,
-        CargoInstanceSnapshot snapshot
+        CargoDisplaySnapshot snapshot
     ) {
         public CargoEntry {
-            snapshot = snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot;
+            snapshot = snapshot == null ? CargoDisplaySnapshot.EMPTY : snapshot;
         }
     }
 }

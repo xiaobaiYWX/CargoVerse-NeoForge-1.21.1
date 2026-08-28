@@ -22,14 +22,17 @@ class TradePointPersistenceArchitectureTest {
         assertTrue(savedData.contains("TradePointStateCodec.encode("));
 
         for (String module : List.of("TradePointStateCodec.java",
-            "TradePointRegistrationStore.java", "TradePointDynamicStateStore.java",
+            "TradePointRegistrationStore.java",
             "TradePointStateStore.java", "TradePointStateCleanup.java", "TradePointState.java",
-            "TradePointDynamicState.java", "CargoTypeEconomyState.java")) {
+            "CargoGoodEconomyState.java")) {
             assertTrue(Files.isRegularFile(root.resolve(module)), "Missing trade persistence module: " + module);
         }
+        for (String removed : List.of("TradePointDynamicStateStore.java", "TradePointDynamicState.java",
+            "TradePointDynamicStateService.java", "TradePointSaleSlot.java", "CargoSaleDefinition.java")) {
+            assertFalse(Files.exists(root.resolve(removed)), "Removed cargo-sale assembly returned: " + removed);
+        }
 
-        String allSources = Files.readString(root.resolve("TradePointState.java"))
-            + Files.readString(root.resolve("TradePointDynamicState.java"));
+        String allSources = Files.readString(root.resolve("TradePointState.java"));
         assertFalse(allSources.contains("CompoundTag") || allSources.contains("ListTag"),
             "Domain state records contain NBT encoding concerns");
     }

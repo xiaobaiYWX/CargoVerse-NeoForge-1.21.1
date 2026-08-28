@@ -4,10 +4,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CargoVerseNetwork {
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "10";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(CargoGoodCatalogPacket.TYPE, CargoGoodCatalogPacket.STREAM_CODEC, CargoGoodCatalogPacket::handle);
         registrar.playToServer(UpdateShipSensorRadiusPacket.TYPE, UpdateShipSensorRadiusPacket.STREAM_CODEC, UpdateShipSensorRadiusPacket::handle);
         registrar.playToServer(UpdateCargoSpawnerConfigPacket.TYPE, UpdateCargoSpawnerConfigPacket.STREAM_CODEC, UpdateCargoSpawnerConfigPacket::handle);
         registrar.playToServer(UpdateShopTerminalConfigPacket.TYPE, UpdateShopTerminalConfigPacket.STREAM_CODEC, UpdateShopTerminalConfigPacket::handle);
@@ -18,6 +19,8 @@ public final class CargoVerseNetwork {
         registrar.playToServer(TriggerShipIdentifierScanPacket.TYPE, TriggerShipIdentifierScanPacket.STREAM_CODEC, TriggerShipIdentifierScanPacket::handle);
         registrar.playToServer(UpdateShipIdentifierConfigPacket.TYPE, UpdateShipIdentifierConfigPacket.STREAM_CODEC, UpdateShipIdentifierConfigPacket::handle);
         registrar.playToServer(TriggerShippingTerminalDeletePacket.TYPE, TriggerShippingTerminalDeletePacket.STREAM_CODEC, TriggerShippingTerminalDeletePacket::handle);
+        registrar.playToServer(TriggerCargoHandlingUnloadPacket.TYPE, TriggerCargoHandlingUnloadPacket.STREAM_CODEC, TriggerCargoHandlingUnloadPacket::handle);
+        registrar.playToServer(TriggerCargoLoadingPacket.TYPE, TriggerCargoLoadingPacket.STREAM_CODEC, TriggerCargoLoadingPacket::handle);
         registrar.playToServer(RequestCargoInfoPacket.TYPE, RequestCargoInfoPacket.STREAM_CODEC, RequestCargoInfoPacket::handle);
         registrar.playToServer(RequestTradePointStateSyncPacket.TYPE, RequestTradePointStateSyncPacket.STREAM_CODEC, RequestTradePointStateSyncPacket::handle);
         registrar.playToServer(PlaceCargoRailPathPacket.TYPE, PlaceCargoRailPathPacket.STREAM_CODEC, PlaceCargoRailPathPacket::handle);

@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"cargoverse:block/decal/electronics"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"cargoverse:block/decal/cargo_class/electronics"}}

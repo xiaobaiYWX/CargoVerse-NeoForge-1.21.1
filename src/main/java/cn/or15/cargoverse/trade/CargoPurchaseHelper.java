@@ -1,22 +1,20 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.cargoverse.cargo.CargoAffixHelper;
-import cn.or15.cargoverse.cargo.CargoDefinition;
-import cn.or15.cargoverse.cargo.CargoDefinitionReloadListener;
-import cn.or15.cargoverse.cargo.CargoRuntimeSavedData;
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
+import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
+import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.currency.CurrencyService;
-import cn.or15.cargoverse.ship.CargoDefinitionSpawner;
-import net.minecraft.nbt.CompoundTag;
+import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
 import java.util.UUID;
+import java.util.List;
 
 public final class CargoPurchaseHelper {
     private CargoPurchaseHelper() {
@@ -30,39 +28,31 @@ public final class CargoPurchaseHelper {
             return PurchaseResult.failure(Component.translatable("message.cargoverse.trade_point.unbound"));
         }
 
-        String safeSaleSlotKey = safe(saleSlotKey);
-        String safeCargoDefinitionId = spawner.displayedCargoDefinitionId(safeSaleSlotKey);
-        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(safeCargoDefinitionId);
-        if (definition == null) {
-            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.definition_missing", safeCargoDefinitionId));
-        }
-        String cargoType = spawner.displayedCargoType(safeSaleSlotKey);
-        CargoDefinition.CargoTypeVariant variant = definition.variant(cargoType);
+        String safeContainerId = spawner.displayedCargoDefinitionId(safe(saleSlotKey));
+        CargoContainerOfferService.Offer offer = CargoContainerOfferService.resolve(safeContainerId).orElse(null);
+        if (offer == null) return PurchaseResult.failure(Component.translatable(
+            "message.cargoverse.cargo_spawn.definition_missing", safeContainerId));
 
         int licenseExperience = CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         String licenseLevel = CargoShippingLicense.progress(licenseExperience).currentLevel();
-        if (!CargoShippingLicense.canPurchase(licenseLevel, definition.cargoLevel())) {
+        if (!CargoShippingLicense.canPurchase(licenseLevel, offer.cargoLevel())) {
             return PurchaseResult.failure(PurchaseRestriction.LICENSE, Component.translatable(
                 "message.cargoverse.purchase.license_locked",
-                definition.cargoLevel(),
+                offer.cargoLevel(),
                 licenseLevel
             ));
-        }
-
-        List<String> invalidAffixes = invalidAffixes(definition, cargoType);
-        if (!invalidAffixes.isEmpty()) {
-            return PurchaseResult.failure(Component.translatable("message.cargoverse.cargo_spawn.affix_missing", String.join(", ", invalidAffixes)));
         }
 
         UUID ownerId = player.getUUID();
 
         CargoInstanceRepository cargoInstances = CargoInstanceRepository.get(level);
-        if (cargoInstances.countActive(ownerId, safeCargoDefinitionId) >= definition.maxOwned()) {
-            return PurchaseResult.failure(PurchaseRestriction.MAX_OWNED, Component.translatable("message.cargoverse.cargo_spawn.max_owned_reached", definition.maxOwned()));
+        if (cargoInstances.countActive(ownerId, safeContainerId) >= offer.container().maxOwned()) {
+            return PurchaseResult.failure(PurchaseRestriction.MAX_OWNED, Component.translatable(
+                "message.cargoverse.cargo_spawn.max_owned_reached", offer.container().maxOwned()));
         }
 
-        String paymentItemId = safe(definition.currencyId());
-        int price = resolvedPrice(level, spawner, safeSaleSlotKey, safeCargoDefinitionId, definition);
+        String paymentItemId = safe(offer.currencyId());
+        int price = offer.stats().baseValue();
         if (requiresPayment(paymentItemId, price) && !CurrencyService.isValid(paymentItemId)) {
             return PurchaseResult.failure(PurchaseRestriction.INVALID_DATA, Component.translatable("message.cargoverse.cargo_spawn.invalid_payment_item", paymentItemId));
         }
@@ -75,16 +65,18 @@ public final class CargoPurchaseHelper {
             return PurchaseResult.failure(PurchaseRestriction.FUNDS, Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment", paymentCostText(paymentItemId, price)));
         }
         String runtimeId = UUID.randomUUID().toString();
-        CargoDefinitionSpawner.SpawnResult result = spawner.spawn(
-            level,
-            safeCargoDefinitionId,
-            "",
-            cargoType,
-            runtimeId,
-            ownerId.toString(),
-            mergedAffixes(variant),
-            new net.minecraft.core.BlockPos(spawner.getSpawnOffsetX(), spawner.getSpawnOffsetY(), spawner.getSpawnOffsetZ())
-        );
+        long containerId = cargoInstances.allocateId();
+        CargoContainerSnapshot container = new CargoContainerSnapshot(
+            offer.displayName(), offer.description(), offer.container().template().toString(),
+            offer.manufacturer().id().toString(), offer.container().sizeClass().name(),
+            offer.container().maxOwned(), offer.stats().capacity(),
+            offer.stats().emptyMass(), offer.stats().maxDurability(), offer.stats().baseValue(),
+            offer.compatibility(), paymentItemId, price);
+        CargoContainerInstance asset = new CargoContainerInstance(
+            containerId, ownerId, runtimeId, safeContainerId, container, offer.stats().maxDurability(),
+            CargoLoad.EMPTY, null, "active", "", level.getGameTime(), System.currentTimeMillis(), spawner.getBlockPos());
+        CargoContainerSpawnResult result = spawner.spawnEmptyContainer(level, offer, asset,
+            new BlockPos(spawner.getSpawnOffsetX(), spawner.getSpawnOffsetY(), spawner.getSpawnOffsetZ()));
 
         if (!result.success()) {
             payment.receipt().refund();
@@ -92,18 +84,10 @@ public final class CargoPurchaseHelper {
         }
         payment.receipt().complete();
 
-        long runtimeKey = runtimeKey(runtimeId);
-        boolean hasIntegrity = !variant.affixes().isEmpty();
-        double initialIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
-        cargoInstances.saveRuntime(new CargoRuntimeSavedData.Entry(ownerId, runtimeKey, runtimeId,
-            safeCargoDefinitionId, result.shipId(), "active", "", level.getGameTime(),
-            System.currentTimeMillis(), new CompoundTag(), initialIntegrity, initialIntegrity,
-            CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), paymentItemId, price),
-            spawner.getBlockPos().getX(), spawner.getBlockPos().getY(), spawner.getBlockPos().getZ()));
-        TradePointTransactionService.recordPurchase(level, effectiveTradePointId(spawner), cargoType, price);
-        FtbQuestCompat.recordPurchase(player, safeCargoDefinitionId);
+        TradePointTransactionService.recordEquipmentPurchase(level, effectiveTradePointId(spawner), price);
+        FtbQuestCompat.recordPurchase(player, safeContainerId);
 
-        return PurchaseResult.success(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.customName(), result.shipId()));
+        return PurchaseResult.success(Component.translatable("message.cargoverse.cargo_spawn.purchased", result.displayName(), result.containerId()));
     }
 
     private static Component spawnFailureMessage(String message) {
@@ -130,30 +114,6 @@ public final class CargoPurchaseHelper {
             return new PurchaseResult(false, restriction == null ? PurchaseRestriction.INVALID_DATA : restriction,
                 message == null ? Component.empty() : message);
         }
-    }
-
-    private static long runtimeKey(String runtimeId) {
-        try {
-            return UUID.fromString(runtimeId).getMostSignificantBits() & Long.MAX_VALUE;
-        } catch (IllegalArgumentException ignored) {
-            return Math.max(1L, runtimeId.hashCode() & 0x7FFFFFFFL);
-        }
-    }
-
-    private static String mergedAffixes(CargoDefinition.CargoTypeVariant variant) {
-        return CargoAffixHelper.serializeAffixIds(variant.affixes());
-    }
-
-    private static List<String> invalidAffixes(CargoDefinition definition, String cargoType) {
-        return CargoAffixHelper.parseAffixIds(mergedAffixes(definition.variant(cargoType))).stream()
-            .filter(affixId -> definition.affixDefinition(cargoType, affixId) == null)
-            .toList();
-    }
-
-    private static int resolvedPrice(ServerLevel level, CargoSpawnerBlockEntity spawner, String saleSlotKey, String cargoDefinitionId, CargoDefinition definition) {
-        String cargoType = spawner.displayedCargoType(saleSlotKey);
-        double tradePointMultiplier = TradePointPricingService.currentBuyModifier(level, effectiveTradePointId(spawner), cargoType);
-        return Math.max(0, (int) Math.round(definition.variant(cargoType).baseBuyPrice() * tradePointMultiplier));
     }
 
     private static boolean requiresPayment(String paymentItemId, int price) {

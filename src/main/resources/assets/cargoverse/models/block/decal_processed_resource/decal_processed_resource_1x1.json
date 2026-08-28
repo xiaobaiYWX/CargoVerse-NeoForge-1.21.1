@@ -1,0 +1,1 @@
+{"parent":"cargoverse:block/decal_base/decal_base_1x1","textures":{"decal":"cargoverse:block/decal/cargo_class/processed_resource"},"elements":[{"from":[1.08108,0,15],"to":[14.91892,16,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
+import cn.or15.cargoverse.cargo.CargoContainerSelection;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.menu.CargoSpawnerMenu;
 import net.minecraft.util.Mth;
@@ -32,8 +32,8 @@ final class CargoSpawnerScreenState {
     void loadEdit(String ids, String rawWeights, CargoSpawnerMenu menu, Function<String, String> missingTitle) {
         this.cargoDefinitionIds.clear();
         this.weights.clear();
-        this.cargoDefinitionIds.addAll(CargoDefinitionSelection.parseCargoDefinitionIds(ids));
-        this.weights.putAll(CargoDefinitionSelection.parseCargoDefinitionWeights(rawWeights));
+        this.cargoDefinitionIds.addAll(CargoContainerSelection.parseIds(ids));
+        this.weights.putAll(CargoContainerSelection.parseWeights(rawWeights));
         rebuildTaskPool(menu, missingTitle);
     }
 
@@ -41,8 +41,8 @@ final class CargoSpawnerScreenState {
         List<TaskListEntry> entries = new ArrayList<>();
         for (String slot : menu.getSaleSlotKeys()) {
             String id = menu.getCargoDefinitionId(slot);
-            CargoInstanceSnapshot snapshot = menu.getCargoDisplaySnapshot(slot);
-            entries.add(snapshot.isEmpty()
+            CargoDisplaySnapshot snapshot = menu.getCargoDisplaySnapshot(slot);
+            entries.add(snapshot.templateId().isBlank()
                 ? new TaskListEntry(slot, id, missingTitle.apply(id), CargoPricePreview.EMPTY, 1, 0)
                 : new TaskListEntry(slot, id, snapshot.displayName(), menu.getSalePreview(slot), 1, remainingStock(menu, slot)));
         }
@@ -88,9 +88,9 @@ final class CargoSpawnerScreenState {
     private void rebuildTaskPool(CargoSpawnerMenu menu, Function<String, String> missingTitle) {
         List<TaskListEntry> entries = new ArrayList<>();
         for (String id : this.cargoDefinitionIds) {
-            CargoInstanceSnapshot snapshot = menu.getCargoDisplaySnapshot(id);
+            CargoDisplaySnapshot snapshot = menu.getCargoDisplaySnapshot(id);
             int weight = Math.max(1, this.weights.getOrDefault(id, 1));
-            entries.add(new TaskListEntry(id, id, snapshot.isEmpty() ? missingTitle.apply(id) : snapshot.displayName(),
+            entries.add(new TaskListEntry(id, id, snapshot.templateId().isBlank() ? missingTitle.apply(id) : snapshot.displayName(),
                 CargoPricePreview.EMPTY, weight, 0));
         }
         this.taskPool = List.copyOf(entries);

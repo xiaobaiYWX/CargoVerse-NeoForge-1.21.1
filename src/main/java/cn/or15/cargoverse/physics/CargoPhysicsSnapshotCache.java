@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.physics;
 
-import cn.or15.cargoverse.cargo.CargoBoxSavedData;
+import cn.or15.cargoverse.cargo.CargoPhysicalState;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.HashMap;
@@ -17,7 +17,7 @@ public final class CargoPhysicsSnapshotCache {
 
     public static Optional<CargoPhysicsAdapter.CargoPhysicsState> get(ServerLevel level,
                                                                       long cargoBoxId,
-                                                                      CargoBoxSavedData.CargoBoxEntry entry) {
+                                                                      CargoPhysicalState entry) {
         if (level == null || cargoBoxId <= 0L || entry == null) {
             return Optional.empty();
         }

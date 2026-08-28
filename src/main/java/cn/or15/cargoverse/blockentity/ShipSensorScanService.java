@@ -1,9 +1,8 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.cargo.CargoBoxSavedData;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
-import cn.or15.cargoverse.cargo.CargoRuntimeSavedData;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
+import cn.or15.cargoverse.cargo.CargoPhysicalState;
 import cn.or15.cargoverse.cargo.CargoSpatialIndex;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapter;
 import net.minecraft.core.BlockPos;
@@ -33,9 +32,9 @@ final class ShipSensorScanService {
         List<ShipSensorScanResult> result = new ArrayList<>();
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         for (CargoSpatialIndex.IndexedCargo indexed : repository.queryPhysicalBounds(minX, minY, minZ, maxX, maxY, maxZ)) {
-            CargoInstanceRepository.CargoInstance instance = repository.findByShipId(indexed.cargoBoxId());
-            if (instance == null || instance.runtime() == null) continue;
-            result.add(fromCargo(indexed.cargoBoxId(), indexed.entry(), instance.runtime(), indexed.physicsState(),
+            CargoContainerInstance instance = repository.findById(indexed.containerId());
+            if (instance == null) continue;
+            result.add(fromCargo(instance, indexed.entry(), indexed.physicsState(),
                 centerX, centerY, centerZ));
         }
         result.sort(Comparator.comparingDouble(ShipSensorScanResult::distance)
@@ -43,9 +42,8 @@ final class ShipSensorScanService {
         return List.copyOf(result);
     }
 
-    private static ShipSensorScanResult fromCargo(long cargoBoxId,
-                                                   CargoBoxSavedData.CargoBoxEntry metadata,
-                                                   CargoRuntimeSavedData.Entry runtime,
+    private static ShipSensorScanResult fromCargo(CargoContainerInstance asset,
+                                                   CargoPhysicalState metadata,
                                                    CargoPhysicsAdapter.CargoPhysicsState physicsState,
                                                    double centerX, double centerY, double centerZ) {
         BlockPos boxCenter = metadata.center();
@@ -55,12 +53,12 @@ final class ShipSensorScanService {
         double dx = posX - centerX;
         double dy = posY - centerY;
         double dz = posZ - centerZ;
-        CargoInstanceSnapshot snapshot = runtime.snapshot();
-        String definitionId = runtime.cargoDefinitionId();
-        String displayName = snapshot.displayName().isBlank() ? definitionId : snapshot.displayName();
+        String definitionId = asset.containerDefinitionId();
+        String displayName = asset.container().displayName().isBlank() ? definitionId : asset.container().displayName();
         return new ShipSensorScanResult(
-            cargoBoxId, displayName, definitionId, runtime.runtimeId(), String.valueOf(runtime.ownerId()),
-            definitionId, snapshot.cargoType(), snapshot.cargoLevel(), Math.sqrt(dx * dx + dy * dy + dz * dz),
+            asset.containerId(), displayName, definitionId, asset.instanceId(), String.valueOf(asset.ownerId()),
+            definitionId, asset.hasCargo() ? asset.load().cargoGood() : "none", asset.container().sizeClass(),
+            Math.sqrt(dx * dx + dy * dy + dz * dz),
             posX, posY, posZ,
             physicsState == null ? 0.0D : physicsState.velX(),
             physicsState == null ? 0.0D : physicsState.velY(),

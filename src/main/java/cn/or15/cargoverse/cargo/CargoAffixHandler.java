@@ -8,8 +8,8 @@ public interface CargoAffixHandler {
     CargoAffixCategory category();
 
     void tick(ServerLevel level,
-              CargoBoxSavedData.CargoBoxEntry cargoBox,
-              CargoRuntimeSavedData.Entry entry,
+              CargoPhysicalState cargoBox,
+              CargoContainerInstance container,
               CargoAffixDefinition definition,
               CompoundTag affixState,
               CargoAffixRuntime runtime,

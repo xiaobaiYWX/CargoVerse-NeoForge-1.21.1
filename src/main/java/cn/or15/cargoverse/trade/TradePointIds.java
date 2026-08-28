@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 public final class TradePointIds {
-    public static final String DEFAULT = "cargoverse:resource/default";
+    public static final String DEFAULT = "cargoverse:resource/general/default";
     public static final int MAX_LENGTH = 64;
 
     private TradePointIds() {

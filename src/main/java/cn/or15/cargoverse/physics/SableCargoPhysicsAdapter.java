@@ -1,7 +1,9 @@
 package cn.or15.cargoverse.physics;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.cargo.CargoBoxSavedData;
+import cn.or15.cargoverse.cargo.CargoContainerSavedData;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
+import cn.or15.cargoverse.cargo.CargoPhysicalState;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -31,9 +33,9 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     @Override
-    public AssemblyResult assembleCargoBox(ServerLevel level,
+    public AssemblyResult assembleContainer(ServerLevel level,
                                            long cargoBoxId,
-                                           CargoBoxSavedData.CargoBoxEntry entry,
+                                           CargoPhysicalState entry,
                                            List<BlockPos> blockPositions) {
         if (level == null || entry == null || blockPositions == null || blockPositions.isEmpty()) {
             return AssemblyResult.skipped("Cargo box has no blocks to assemble");
@@ -55,7 +57,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
                 return AssemblyResult.skipped("Sable returned no sublevel");
             }
 
-            setSubLevelName(subLevel, entry.customName());
+            setSubLevelName(subLevel, "Cargo Container #" + cargoBoxId);
             UUID uniqueId = ensureUniqueId(subLevel);
             writeUserData(subLevel, cargoBoxId);
             int runtimeId = subLevel.getRuntimeId();
@@ -67,7 +69,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     @Override
-    public boolean removeCargoBox(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+    public boolean removeContainer(ServerLevel level, long cargoBoxId, CargoPhysicalState entry) {
         ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
         if (subLevel == null) {
             requestHoldingSubLevelLoad(level, entry);
@@ -84,7 +86,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
     }
 
-    private static void requestHoldingSubLevelLoad(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+    private static void requestHoldingSubLevelLoad(ServerLevel level, CargoPhysicalState entry) {
         if (level == null || entry == null) return;
         try {
             UUID uniqueId = UUID.fromString(entry.physicsId());
@@ -99,20 +101,20 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     @Override
-    public Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxAt(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+    public Map.Entry<Long, CargoPhysicalState> findContainerAt(ServerLevel level, CargoContainerSavedData metadata, BlockPos pos) {
         if (metadata == null || pos == null) {
             return null;
         }
 
         if (level != null) {
-            Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> plotMatch = findCargoBoxBySablePlot(level, metadata, pos);
+            Map.Entry<Long, CargoPhysicalState> plotMatch = findCargoBoxBySablePlot(level, metadata, pos);
             if (plotMatch != null) {
                 return plotMatch;
             }
 
         }
 
-        Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> staticMatch = CargoPhysicsAdapter.super.findCargoBoxAt(level, metadata, pos);
+        Map.Entry<Long, CargoPhysicalState> staticMatch = CargoPhysicsAdapter.super.findContainerAt(level, metadata, pos);
         if (staticMatch == null) {
             return null;
         }
@@ -120,7 +122,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     @Override
-    public Optional<CargoPhysicsState> getState(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+    public Optional<CargoPhysicsState> getState(ServerLevel level, CargoPhysicalState entry) {
         ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
         if (subLevel == null) {
             return Optional.empty();
@@ -177,7 +179,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         return false;
     }
 
-    private Optional<ServerSubLevel> findSubLevel(ServerLevel level, CargoBoxSavedData.CargoBoxEntry entry) {
+    private Optional<ServerSubLevel> findSubLevel(ServerLevel level, CargoPhysicalState entry) {
         if (level == null || entry == null || entry.physicsId() == null || entry.physicsId().isBlank()) {
             return Optional.empty();
         }
@@ -193,7 +195,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
     }
 
-    private static Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> findCargoBoxBySablePlot(ServerLevel level, CargoBoxSavedData metadata, BlockPos pos) {
+    private static Map.Entry<Long, CargoPhysicalState> findCargoBoxBySablePlot(ServerLevel level, CargoContainerSavedData metadata, BlockPos pos) {
         try {
             var plot = SubLevelContainer.getContainer(level).getPlot(new ChunkPos(pos));
             if (plot == null) {
@@ -208,7 +210,8 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
                 return null;
             }
             long cargoBoxId = userData.getLong("VsTradeCargoBoxId");
-            CargoBoxSavedData.CargoBoxEntry entry = metadata.get(cargoBoxId);
+            CargoContainerInstance asset = metadata.get(cargoBoxId);
+            CargoPhysicalState entry = asset == null ? null : asset.physical();
             return entry == null ? null : Map.entry(cargoBoxId, entry);
         } catch (RuntimeException exception) {
             CargoVerseMod.LOGGER.debug("Unable to resolve Sable plot at {}", pos, exception);

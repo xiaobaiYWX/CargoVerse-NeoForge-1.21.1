@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
+import cn.or15.cargoverse.cargo.CargoContainerSelection;
 import cn.or15.cargoverse.menu.CargoSpawnerMenu;
 import cn.or15.cargoverse.network.TriggerCargoSpawnerPurchasePacket;
 import cn.or15.cargoverse.network.UpdateCargoSpawnerConfigPacket;
@@ -23,7 +23,7 @@ import cn.or15.cargoverse.client.screen.CargoSpawnerListItems.TaskListEntry;
 import static cn.or15.cargoverse.client.screen.CargoSpawnerScreenLayout.*;
 
 public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu> {
-    private static final String LANG = "screen.cargoverse.buy_terminal.";
+    private static final String LANG = "screen.cargoverse.cargo_assembly_terminal.";
     private boolean configMode;
 
     private EditBox tradePointIdBox;
@@ -167,7 +167,7 @@ private void toggleMode() {
     }
 
 private void addTasks() {
-        List<String> incoming = CargoDefinitionSelection.parseCargoDefinitionIds(value(this.addTaskBox));
+        List<String> incoming = CargoContainerSelection.parseIds(value(this.addTaskBox));
         if (incoming.isEmpty()) {
             return;
         }
@@ -245,7 +245,6 @@ private void addTasks() {
         } else {
             blitPanel(graphics, USE_DETAIL_X, USE_DETAIL_Y, USE_DETAIL_W, USE_DETAIL_H);
             blitPanel(graphics, USE_MODEL_X, USE_MODEL_Y, USE_MODEL_W, USE_MODEL_H);
-            blitPanel(graphics, USE_MODEL_X, USE_SELLABLE_TYPES_Y, USE_MODEL_W, USE_SELLABLE_TYPES_H);
             blitPanel(graphics, USE_LIST_X, USE_LIST_Y, USE_LIST_W, USE_LIST_H);
         }
     }

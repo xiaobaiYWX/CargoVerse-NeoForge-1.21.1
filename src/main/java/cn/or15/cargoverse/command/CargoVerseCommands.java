@@ -2,15 +2,15 @@ package cn.or15.cargoverse.command;
 
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.CargoDockingPhysicsMonitor;
-import cn.or15.cargoverse.cargo.CargoAffixHelper;
-import cn.or15.cargoverse.cargo.CargoDefinition;
-import cn.or15.cargoverse.cargo.CargoDefinitionReloadListener;
-import cn.or15.cargoverse.cargo.CargoRuntimeSavedData;
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
-import cn.or15.cargoverse.ship.CargoDefinitionSpawner;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
+import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
+import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+import cn.or15.cargoverse.cargo.CargoLoad;
+import cn.or15.cargoverse.ship.CargoContainerSpawner;
+import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
+import cn.or15.cargoverse.trade.CargoContainerOfferService;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStatsSavedData;
-import cn.or15.cargoverse.trade.CargoType;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -25,7 +25,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -120,20 +119,14 @@ public final class CargoVerseCommands {
                                 IntegerArgumentType.getInteger(context, "time")
                             ))))))
             .then(Commands.literal("summon")
-                .then(Commands.argument("cargoDefinitionId", ResourceLocationArgument.id())
+                .then(Commands.argument("containerDefinitionId", ResourceLocationArgument.id())
                     .suggests((context, builder) -> suggestCargoDefinitions(builder))
-                    .then(Commands.argument("cargoType", StringArgumentType.word())
-                        .suggests((context, builder) -> suggestCargoTypes(
-                            ResourceLocationArgument.getId(context, "cargoDefinitionId"),
-                            builder
-                        ))
-                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                            .executes(context -> summonCargo(
-                                context.getSource(),
-                                ResourceLocationArgument.getId(context, "cargoDefinitionId"),
-                                StringArgumentType.getString(context, "cargoType"),
-                                BlockPosArgument.getLoadedBlockPos(context, "pos")
-                            )))))));
+                    .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .executes(context -> summonContainer(
+                            context.getSource(),
+                            ResourceLocationArgument.getId(context, "containerDefinitionId"),
+                            BlockPosArgument.getLoadedBlockPos(context, "pos")
+                        ))))));
     }
 
     private static int monitorPhysics(CommandSourceStack source, ServerSubLevel structure, int seconds)
@@ -220,48 +213,36 @@ public final class CargoVerseCommands {
         return safeDays;
     }
 
-    private static int summonCargo(CommandSourceStack source,
-                                   ResourceLocation cargoDefinitionId,
-                                   String cargoTypeRaw,
-                                   BlockPos pos) {
+    private static int summonContainer(CommandSourceStack source, ResourceLocation containerDefinitionId,
+                                       BlockPos pos) {
         ServerLevel level = source.getLevel();
-        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
-        if (definition == null) {
+        CargoContainerOfferService.Offer offer = CargoContainerOfferService.resolve(containerDefinitionId.toString())
+            .orElse(null);
+        if (offer == null) {
             source.sendFailure(Component.translatable(
                 "command.cargoverse.summon.definition_not_found",
-                cargoDefinitionId.toString()
+                containerDefinitionId.toString()
             ));
             return 0;
         }
-
-        String cargoType = CargoType.normalize(cargoTypeRaw);
-        if (!definition.cargoTypes().containsKey(cargoType)) {
-            source.sendFailure(Component.translatable(
-                "command.cargoverse.summon.invalid_cargo_type",
-                cargoType,
-                cargoDefinitionId.toString()
-            ));
-            return 0;
-        }
-
-        CargoDefinition.CargoTypeVariant variant = definition.cargoTypes().get(cargoType);
-        String affixes = CargoAffixHelper.serializeAffixIds(variant.affixes());
         UUID ownerId = source.getEntity() instanceof ServerPlayer player
             ? player.getUUID()
             : new UUID(0L, 0L);
         String runtimeId = UUID.randomUUID().toString();
-
-        CargoDefinitionSpawner.SpawnResult result = CargoDefinitionSpawner.spawn(
-            level,
-            cargoDefinitionId.toString(),
-            pos,
-            "",
-            cargoType,
-            runtimeId,
-            ownerId.toString(),
-            affixes,
-            BlockPos.ZERO
-        );
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        long containerId = repository.allocateId();
+        CargoContainerSnapshot equipment = new CargoContainerSnapshot(
+            offer.displayName(), offer.description(), offer.container().template().toString(),
+            offer.manufacturer().id().toString(), offer.container().sizeClass().name(),
+            offer.container().maxOwned(), offer.stats().capacity(),
+            offer.stats().emptyMass(), offer.stats().maxDurability(), offer.stats().baseValue(),
+            offer.compatibility(), "", 0);
+        CargoContainerInstance asset = new CargoContainerInstance(
+            containerId, ownerId, runtimeId, containerDefinitionId.toString(), equipment,
+            equipment.maxDurability(), CargoLoad.EMPTY, null, "active", "", level.getGameTime(),
+            System.currentTimeMillis(), pos);
+        CargoContainerSpawnResult result = CargoContainerSpawner.spawn(
+            level, offer, asset, pos, BlockPos.ZERO);
         if (!result.success()) {
             source.sendFailure(Component.translatable(
                 "command.cargoverse.summon.failed",
@@ -270,24 +251,15 @@ public final class CargoVerseCommands {
             return 0;
         }
 
-        boolean hasIntegrity = !variant.affixes().isEmpty();
-        double initialIntegrity = hasIntegrity ? definition.maxIntegrity() : 0.0D;
-        cn.or15.cargoverse.cargo.CargoInstanceRepository.get(level).saveRuntime(new CargoRuntimeSavedData.Entry(
-            ownerId, runtimeKey(runtimeId), runtimeId, cargoDefinitionId.toString(), result.shipId(), "active", "",
-            level.getGameTime(), System.currentTimeMillis(), new CompoundTag(), initialIntegrity, initialIntegrity,
-            CargoInstanceSnapshot.capture(definition, cargoType, result.mass(), "", 0),
-            pos.getX(), pos.getY(), pos.getZ()
-        ));
-
         source.sendSuccess(
             () -> Component.translatable(
                 "command.cargoverse.summon.success",
-                cargoDefinitionId.toString(),
-                cargoType,
+                containerDefinitionId.toString(),
+                "none",
                 pos.getX(),
                 pos.getY(),
                 pos.getZ(),
-                result.shipId()
+                result.containerId()
             ),
             true
         );
@@ -296,25 +268,8 @@ public final class CargoVerseCommands {
 
     private static CompletableFuture<Suggestions> suggestCargoDefinitions(SuggestionsBuilder builder) {
         return SharedSuggestionProvider.suggest(
-            CargoDefinitionReloadListener.INSTANCE.ids(),
+            CargoContainerOfferService.containerIds(),
             builder
         );
-    }
-
-    private static CompletableFuture<Suggestions> suggestCargoTypes(ResourceLocation cargoDefinitionId,
-                                                                     SuggestionsBuilder builder) {
-        CargoDefinition definition = CargoDefinitionReloadListener.INSTANCE.get(cargoDefinitionId);
-        return SharedSuggestionProvider.suggest(
-            definition == null ? List.of() : definition.cargoTypes().keySet(),
-            builder
-        );
-    }
-
-    private static long runtimeKey(String runtimeId) {
-        try {
-            return UUID.fromString(runtimeId).getMostSignificantBits() & Long.MAX_VALUE;
-        } catch (IllegalArgumentException ignored) {
-            return Math.max(1L, runtimeId.hashCode() & 0x7FFFFFFFL);
-        }
     }
 }

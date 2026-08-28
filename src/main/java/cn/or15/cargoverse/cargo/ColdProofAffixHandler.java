@@ -14,8 +14,8 @@ public final class ColdProofAffixHandler implements CargoAffixHandler {
 
     @Override
     public void tick(ServerLevel level,
-                     CargoBoxSavedData.CargoBoxEntry cargoBox,
-                     CargoRuntimeSavedData.Entry entry,
+                     CargoPhysicalState cargoBox,
+                     CargoContainerInstance container,
                      CargoAffixDefinition definition,
                      CompoundTag affixState,
                      CargoAffixRuntime runtime,
@@ -30,7 +30,7 @@ public final class ColdProofAffixHandler implements CargoAffixHandler {
         }
     }
 
-    private static BlockPos samplePosition(CargoBoxSavedData.CargoBoxEntry cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
+    private static BlockPos samplePosition(CargoPhysicalState cargoBox, CargoPhysicsAdapter.CargoPhysicsState state) {
         if (cargoBox == null) {
             return BlockPos.ZERO;
         }

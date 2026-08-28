@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.cargoverse.cargo.CargoRuntimeSavedData;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.currency.CurrencyService;
@@ -20,21 +20,23 @@ public final class ShippingTerminalCargoDeleteHelper {
         }
         ServerLevel level = player.serverLevel();
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        CargoInstanceRepository.CargoInstance instance = repository.findOwnedByShipId(player.getUUID(), cargoBoxId);
-        CargoRuntimeSavedData.Entry runtimeEntry = instance == null ? null : instance.runtime();
-        if (runtimeEntry == null) {
+        CargoContainerInstance instance = repository.findOwnedById(player.getUUID(), cargoBoxId);
+        if (instance == null) {
             return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.not_found"));
         }
-        boolean invalid = runtimeEntry.isInvalid();
+        boolean invalid = instance.isInvalid() || instance.hasCargo() && instance.load().isInvalid();
 
-        var snapshot = runtimeEntry.snapshot();
-        int refund = invalid ? 0 : Math.max(0, snapshot.purchasePrice() / 2);
-        String refundItemId = safe(snapshot.purchaseCurrencyId());
+        int totalPurchasePrice = instance.container().purchasePrice()
+            + (instance.hasCargo() ? instance.load().acquisitionCost() : 0);
+        int refund = invalid ? 0 : Math.max(0, totalPurchasePrice / 2);
+        String refundItemId = safe(instance.hasCargo() && !instance.load().settlementCurrencyId().isBlank()
+            ? instance.load().settlementCurrencyId() : instance.container().purchaseCurrencyId());
         if (refund > 0 && !CurrencyService.isValid(refundItemId)) {
             return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.invalid_refund_item", refundItemId));
         }
 
-        if (!CargoRemovalHelper.remove(level, cargoBoxId)) {
+        boolean removed = CargoRemovalHelper.remove(level, cargoBoxId);
+        if (!removed) {
             if (instance.physical() == null || !"sable".equals(instance.physical().physicsProvider())) {
                 return DeleteResult.failure(Component.translatable("message.cargoverse.shipping_terminal.delete.failed"));
             }
@@ -43,8 +45,8 @@ public final class ShippingTerminalCargoDeleteHelper {
             repository.queuePhysicalRemoval(cargoBoxId);
         }
 
-        clearSpawnerIfMatched(level, runtimeEntry);
-        repository.clearOwned(player.getUUID(), cargoBoxId);
+        clearSpawnerIfMatched(level, instance);
+        if (removed) repository.removeOwned(player.getUUID(), cargoBoxId);
         if (refund > 0) {
             CurrencyService.give(player, refundItemId, refund);
             return DeleteResult.success(Component.translatable("message.cargoverse.shipping_terminal.delete.refunded", payoutItemName(refundItemId), refund));
@@ -65,10 +67,10 @@ public final class ShippingTerminalCargoDeleteHelper {
         }
     }
 
-    private static void clearSpawnerIfMatched(ServerLevel level, CargoRuntimeSavedData.Entry runtimeEntry) {
-        BlockPos pos = new BlockPos(runtimeEntry.spawnerX(), runtimeEntry.spawnerY(), runtimeEntry.spawnerZ());
+    private static void clearSpawnerIfMatched(ServerLevel level, CargoContainerInstance asset) {
+        BlockPos pos = asset.sourceTerminal();
         if (level.getBlockEntity(pos) instanceof CargoSpawnerBlockEntity spawner
-            && spawner.getLastSpawnedShipId() == runtimeEntry.shipId()) {
+            && spawner.getLastSpawnedShipId() == asset.containerId()) {
             spawner.clearLastSpawnedData("deleted");
         }
     }

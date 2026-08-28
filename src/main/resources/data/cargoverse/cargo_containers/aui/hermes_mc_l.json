@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/aui/hermes/aui_hermes_mc_l",
+  "manufacturer": "cargoverse:aui",
+  "display_name": "AUI Hermes 轻量化货柜 L 型",
+  "description": "§lAUI Hermes 快速货运箱 L 型\n§r§7天穹联合工业[Hermes]系列标准规格轻型货运箱，针对中型运输飞艇与区域物流任务优化设计。在保持较低重量的同时提供稳定的装载容量，支持快速部署与高频次运输，是商业物流航线中最常见的中型货柜型号。\n§r§l制造商：Aether Union Industries\n§r§l系列：Hermes Series\n§r§l接口：MC 磁力约束",
+  "size_class": "L",
+  "trade_currency": "cargoverse:enderite",
+  "max_owned": 7,
+  "base_value": 2340,
+  "capacity": 40,
+  "empty_mass": 88.0,
+  "max_durability": 70.0,
+  "allowed_cargo": [
+    "cargoverse:agriculture/agriculture",
+    "cargoverse:raw_resource/ore",
+    "cargoverse:raw_resource/wood",
+    "cargoverse:raw_resource/stone",
+    "cargoverse:processed_resource/textile",
+    "cargoverse:weapon_armor/security",
+    "cargoverse:mechanical_parts/component",
+    "cargoverse:electronics/electronics",
+    "cargoverse:general_supplies/supplies",
+    "cargoverse:medical_supply/medical",
+    "cargoverse:valuables/luxury",
+    "cargoverse:research_sample/research_sample"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "migrated_legacy",
+    "fast_logistics"
+  ]
+}

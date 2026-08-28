@@ -24,9 +24,9 @@ class CargoSpatialIndexArchitectureTest {
         }
         assertTrue(index.contains("INITIAL_BUILD_BUDGET_PER_TICK"));
         assertTrue(index.contains("MOVEMENT_POLL_BUDGET_PER_TICK"));
-        assertTrue(index.contains("metadata.entriesAfter("));
-        assertTrue(repository.contains("CargoSpatialIndex.upsert(level, id, entry)"));
-        assertTrue(repository.contains("CargoSpatialIndex.remove(this.level, shipId)"));
+        assertTrue(index.contains("metadata.physicalEntriesAfter("));
+        assertTrue(repository.contains("CargoSpatialIndex.upsert(level, asset.containerId(), asset.physical())"));
+        assertTrue(repository.contains("CargoSpatialIndex.remove(level, asset.containerId())"));
         assertFalse(index.contains("List.copyOf(LEVEL_INDEXES.values())"),
             "Cargo removal must target its owning dimension index");
         assertFalse(index.contains("movementQueue.removeIf("),

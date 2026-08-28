@@ -14,7 +14,6 @@ public final class TradePointEconomySavedData extends SavedData {
 
     private final TradePointStateStore states = new TradePointStateStore();
     private final TradePointRegistrationStore registrations = new TradePointRegistrationStore();
-    private final TradePointDynamicStateStore dynamicStates = new TradePointDynamicStateStore();
 
     public static TradePointEconomySavedData get(Level level) {
         if (!(level instanceof ServerLevel serverLevel)) return null;
@@ -28,7 +27,6 @@ public final class TradePointEconomySavedData extends SavedData {
         TradePointStateCodec.Snapshot snapshot = TradePointStateCodec.decode(tag);
         data.states.load(snapshot.states());
         data.registrations.load(snapshot.registrations());
-        data.dynamicStates.load(snapshot.dynamicStates());
         return data;
     }
 
@@ -41,14 +39,6 @@ public final class TradePointEconomySavedData extends SavedData {
 
     public void put(TradePointState state) {
         if (this.states.put(state)) setDirty();
-    }
-
-    public TradePointDynamicState dynamicState(String tradePointId) {
-        return this.dynamicStates.get(tradePointId);
-    }
-
-    public void putDynamicState(TradePointDynamicState state) {
-        if (this.dynamicStates.put(state)) setDirty();
     }
 
     public String definitionIdFor(String tradePointId) {
@@ -64,28 +54,25 @@ public final class TradePointEconomySavedData extends SavedData {
                                    String dimensionId, BlockPos pos) {
         TradePointRegistrationStore.Change change =
             this.registrations.register(tradePointId, definitionId, dimensionId, pos);
-        if (change.definitionChanged()) this.dynamicStates.remove(tradePointId);
         if (change.changed()) setDirty();
     }
 
     public void unregisterTradePoint(String tradePointId, String dimensionId, BlockPos pos) {
         if (!this.registrations.unregister(tradePointId, dimensionId, pos)) return;
         this.states.remove(tradePointId);
-        this.dynamicStates.remove(tradePointId);
         setDirty();
     }
 
     public TradePointCleanupResult cleanup(long gameTime, long cargoStatsRetentionTicks) {
         TradePointCleanupResult result = TradePointStateCleanup.cleanup(
-            this.states, this.registrations, this.dynamicStates, gameTime, cargoStatsRetentionTicks);
-        if (result.removedTradePoints() > 0 || result.removedCargoTypeEconomyStates() > 0) setDirty();
+            this.states, this.registrations, gameTime, cargoStatsRetentionTicks);
+        if (result.removedTradePoints() > 0 || result.removedCargoGoodEconomyStates() > 0) setDirty();
         return result;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        return TradePointStateCodec.encode(tag, this.states.snapshot(),
-            this.registrations.snapshot(), this.dynamicStates.snapshot());
+        return TradePointStateCodec.encode(tag, this.states.snapshot(), this.registrations.snapshot());
     }
 
     static long dayIndex(long gameTime, long ticksPerDay) {

@@ -1,2 +1,1 @@
-﻿{"parent":"cargoverse:block/decal_base/decal_base_3x3","textures":{"decal":"cargoverse:block/decal/agriculture"}}
-
+{"parent":"cargoverse:block/decal_base/decal_base_3x3","textures":{"decal":"cargoverse:block/decal/cargo_class/agriculture"},"elements":[{"from":[-12.21053,-16,15],"to":[28.21053,32,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

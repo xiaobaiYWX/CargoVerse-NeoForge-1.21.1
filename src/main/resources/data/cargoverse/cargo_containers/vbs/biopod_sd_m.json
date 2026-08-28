@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/vbs/biopod/vbs_biopod_sd_m",
+  "manufacturer": "cargoverse:vbs",
+  "display_name": "VBS BioPod 生物运输舱 M 型",
+  "description": "§lVBS BioPod 生物运输舱 M 型\n§r§7利用独立温控、生命维持系统和透明状态观察区保护活体样本、种苗及敏感生物材料，是绿洲农业联盟精细化生物物流的核心设备。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Verdant BioSystems\n§r§l系列：BioPod Series\n§r§l接口：SD 标准对接接口",
+  "size_class": "M",
+  "trade_currency": "cargoverse:enderite",
+  "max_owned": 10,
+  "base_value": 1980,
+  "capacity": 16,
+  "empty_mass": 68.0,
+  "max_durability": 110.0,
+  "allowed_cargo": [
+    "cargoverse:agriculture/agriculture",
+    "cargoverse:livestock/livestock",
+    "cargoverse:medical_supply/medical",
+    "cargoverse:research_sample/research_sample"
+  ],
+  "special_designs": [
+    "cargoverse:height_limit",
+    "cargoverse:cold_proof"
+  ],
+  "design_defects": [
+    {
+      "id": "cargoverse:time_limit"
+    }
+  ],
+  "tags": [
+    "migrated_legacy",
+    "biological"
+  ]
+}

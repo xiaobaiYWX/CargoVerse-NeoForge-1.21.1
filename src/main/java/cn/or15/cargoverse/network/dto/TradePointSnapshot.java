@@ -5,8 +5,8 @@ import java.util.List;
 /** Immutable client-facing state of one trade point. */
 public record TradePointSnapshot(
     String displayName, int prosperityLevel, double prosperityExperience, int nextProsperityExperience,
-    double activity, int recentTradeCount, long ticksToNextDay, long ticksPerDay,
-    int initialListCount, int displayCount, List<TradePointSupplyEntry> supplyEntries,
+    double activity, double currentDayTradeValue, long ticksToNextDay, long ticksPerDay,
+    List<TradePointSupplyEntry> supplyEntries,
     List<TradePointSupplyEntry> outputCargoUnitsEntries, List<String> outputResources,
     List<String> consumedResources
 ) {
@@ -21,6 +21,6 @@ public record TradePointSnapshot(
     public static TradePointSnapshot empty(String displayName, int prosperityLevel, double activity) {
         return new TradePointSnapshot(displayName == null ? "" : displayName, Math.max(0, prosperityLevel),
             0.0D, Integer.MAX_VALUE, Math.max(0.0D, activity), 0, 0L, 24_000L,
-            5, 5, List.of(), List.of(), List.of(), List.of());
+            List.of(), List.of(), List.of(), List.of());
     }
 }

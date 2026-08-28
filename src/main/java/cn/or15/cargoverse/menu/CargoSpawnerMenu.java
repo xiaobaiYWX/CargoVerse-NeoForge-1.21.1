@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.menu;
 
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -28,12 +28,12 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
     private final String licenseLevel;
     private final int prosperityLevel;
     private final Map<String, CargoPricePreview> salePreviews;
-    private final Map<String, String> cargoTypes;
+    private final Map<String, String> cargoGoods;
     private final Map<String, Integer> remainingStocks;
     private final Map<String, Integer> requiredProsperity;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
-    private final Map<String, CargoInstanceSnapshot> cargoDisplaySnapshots;
-    private final List<String> sellableCargoTypes;
+    private final Map<String, CargoDisplaySnapshot> cargoDisplaySnapshots;
+    private final List<String> sellableCargoGoods;
     private final boolean adminMode;
 
     public CargoSpawnerMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
@@ -52,7 +52,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
             buf.readUtf(16),
             buf.readVarInt(),
             readPricePreviewMap(buf),
-            readCargoTypeMap(buf),
+            readCargoGoodMap(buf),
             readStockMap(buf),
             readIntMap(buf),
             readPreviewMap(buf),
@@ -80,14 +80,14 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
                             String licenseLevel,
                             int prosperityLevel,
                             Map<String, CargoPricePreview> salePreviews,
-                            Map<String, String> cargoTypes,
+                            Map<String, String> cargoGoods,
                             Map<String, Integer> remainingStocks,
                             Map<String, Integer> requiredProsperity,
                             Map<String, CargoStructurePreviewSnapshot> structurePreviews,
-                            Map<String, CargoInstanceSnapshot> cargoDisplaySnapshots,
-                            List<String> sellableCargoTypes,
+                            Map<String, CargoDisplaySnapshot> cargoDisplaySnapshots,
+                            List<String> sellableCargoGoods,
                             boolean adminMode) {
-        super(ModMenus.BUY_TERMINAL.get(), containerId);
+        super(ModMenus.CARGO_ASSEMBLY_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.tradePointId = tradePointId == null ? "" : tradePointId;
         this.cargoDefinitionIdsRaw = cargoDefinitionIdsRaw == null ? "" : cargoDefinitionIdsRaw;
@@ -100,12 +100,12 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         this.licenseLevel = licenseLevel == null ? "S" : licenseLevel;
         this.prosperityLevel = Math.max(0, prosperityLevel);
         this.salePreviews = salePreviews == null ? Map.of() : Map.copyOf(salePreviews);
-        this.cargoTypes = cargoTypes == null ? Map.of() : Map.copyOf(cargoTypes);
+        this.cargoGoods = cargoGoods == null ? Map.of() : Map.copyOf(cargoGoods);
         this.remainingStocks = remainingStocks == null ? Map.of() : Map.copyOf(remainingStocks);
         this.requiredProsperity = requiredProsperity == null ? Map.of() : Map.copyOf(requiredProsperity);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
         this.cargoDisplaySnapshots = cargoDisplaySnapshots == null ? Map.of() : Map.copyOf(cargoDisplaySnapshots);
-        this.sellableCargoTypes = sellableCargoTypes == null ? List.of() : List.copyOf(sellableCargoTypes);
+        this.sellableCargoGoods = sellableCargoGoods == null ? List.of() : List.copyOf(sellableCargoGoods);
         this.adminMode = adminMode;
     }
 
@@ -163,12 +163,12 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return this.salePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoPricePreview.EMPTY);
     }
 
-    public String getCargoType(String cargoDefinitionId) {
-        return this.cargoTypes.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, "none");
+    public String getCargoGood(String cargoDefinitionId) {
+        return this.cargoGoods.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, "none");
     }
 
-    public static void writeCargoTypeMap(FriendlyByteBuf buf, Map<String, String> cargoTypes) {
-        Map<String, String> safe = cargoTypes == null ? Map.of() : cargoTypes;
+    public static void writeCargoGoodMap(FriendlyByteBuf buf, Map<String, String> cargoGoods) {
+        Map<String, String> safe = cargoGoods == null ? Map.of() : cargoGoods;
         buf.writeVarInt(safe.size());
         for (Map.Entry<String, String> entry : safe.entrySet()) {
             buf.writeUtf(entry.getKey(), 320);
@@ -176,7 +176,7 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         }
     }
 
-    private static Map<String, String> readCargoTypeMap(FriendlyByteBuf buf) {
+    private static Map<String, String> readCargoGoodMap(FriendlyByteBuf buf) {
         int size = Math.max(0, Math.min(256, buf.readVarInt()));
         Map<String, String> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) out.put(buf.readUtf(320), buf.readUtf(64));
@@ -208,12 +208,12 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return this.structurePreviews.getOrDefault(cargoDefinitionId == null ? "" : cargoDefinitionId, CargoStructurePreviewSnapshot.EMPTY);
     }
 
-    public CargoInstanceSnapshot getCargoDisplaySnapshot(String key) {
-        return this.cargoDisplaySnapshots.getOrDefault(key == null ? "" : key, CargoInstanceSnapshot.EMPTY);
+    public CargoDisplaySnapshot getCargoDisplaySnapshot(String key) {
+        return this.cargoDisplaySnapshots.getOrDefault(key == null ? "" : key, CargoDisplaySnapshot.EMPTY);
     }
 
-    public List<String> getSellableCargoTypes() {
-        return this.sellableCargoTypes;
+    public List<String> getSellableCargoGoods() {
+        return this.sellableCargoGoods;
     }
 
     @Override
@@ -292,21 +292,21 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return out;
     }
 
-    public static void writeCargoSnapshotMap(FriendlyByteBuf buf, Map<String, CargoInstanceSnapshot> snapshots) {
-        Map<String, CargoInstanceSnapshot> safe = snapshots == null ? Map.of() : snapshots;
+    public static void writeCargoSnapshotMap(FriendlyByteBuf buf, Map<String, CargoDisplaySnapshot> snapshots) {
+        Map<String, CargoDisplaySnapshot> safe = snapshots == null ? Map.of() : snapshots;
         buf.writeVarInt(safe.size());
-        for (Map.Entry<String, CargoInstanceSnapshot> entry : safe.entrySet()) {
+        for (Map.Entry<String, CargoDisplaySnapshot> entry : safe.entrySet()) {
             buf.writeUtf(entry.getKey() == null ? "" : entry.getKey(), 320);
-            buf.writeNbt((entry.getValue() == null ? CargoInstanceSnapshot.EMPTY : entry.getValue()).toTag());
+            buf.writeNbt((entry.getValue() == null ? CargoDisplaySnapshot.EMPTY : entry.getValue()).toTag());
         }
     }
 
-    private static Map<String, CargoInstanceSnapshot> readCargoSnapshotMap(FriendlyByteBuf buf) {
+    private static Map<String, CargoDisplaySnapshot> readCargoSnapshotMap(FriendlyByteBuf buf) {
         int size = Math.max(0, Math.min(256, buf.readVarInt()));
-        Map<String, CargoInstanceSnapshot> out = new LinkedHashMap<>();
+        Map<String, CargoDisplaySnapshot> out = new LinkedHashMap<>();
         for (int i = 0; i < size; i++) {
             String key = buf.readUtf(320);
-            CargoInstanceSnapshot snapshot = CargoInstanceSnapshot.fromTag(buf.readNbt());
+            CargoDisplaySnapshot snapshot = CargoDisplaySnapshot.fromTag(buf.readNbt());
             if (!key.isBlank()) out.put(key, snapshot);
         }
         return out;
@@ -333,4 +333,3 @@ public class CargoSpawnerMenu extends AbstractContainerMenu {
         return out;
     }
 }
-

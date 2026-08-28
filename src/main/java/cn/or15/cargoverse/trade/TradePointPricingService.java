@@ -11,22 +11,21 @@ public final class TradePointPricingService {
     private TradePointPricingService() {
     }
 
-    public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoType) {
-        CargoTypeEconomyState stats = recoveredStats(level, tradePointId, cargoType);
+    public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoGood) {
+        CargoGoodEconomyState stats = recoveredStats(level, tradePointId, cargoGood);
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
-        return clamp(stats.buyModifier(), definition) * definition.outputResource(stats.cargoType()).sellPriceModifier();
+        return (definition.pricing().dynamicEnabled() ? clamp(stats.buyModifier(), definition) : 1) * definition.pricing().sellPriceMultiplier();
     }
 
-    public static double currentSellModifier(ServerLevel level, String tradePointId, String cargoType) {
-        CargoTypeEconomyState stats = recoveredStats(level, tradePointId, cargoType);
+    public static double currentSellModifier(ServerLevel level, String tradePointId, String cargoGood) {
+        CargoGoodEconomyState stats = recoveredStats(level, tradePointId, cargoGood);
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
-        return clamp(stats.sellModifier(), definition) * definition.inputResource(stats.cargoType()).buyPriceModifier();
+        return (definition.pricing().dynamicEnabled() ? clamp(stats.sellModifier(), definition) : 1) * definition.pricing().buyPriceMultiplier();
     }
 
-    public static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoType) {
+    public static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoGood) {
         return TradePointDefinitionResolver.resolve(level, tradePointId)
-            .outputResource(cargoType)
-            .sellPriceModifier();
+            .pricing().sellPriceMultiplier();
     }
 
     public static int deltaPercent(double current, double previous) {
@@ -36,35 +35,34 @@ public final class TradePointPricingService {
         return (int) Math.round(((current - previous) / previous) * 100.0D);
     }
 
-    static Map<String, CargoTypeEconomyState> recoverPrices(
-        Map<String, CargoTypeEconomyState> cargoEconomy,
+    static Map<String, CargoGoodEconomyState> recoverPrices(
+        Map<String, CargoGoodEconomyState> cargoEconomy,
         TradePointDefinition definition,
-        long days,
-        double firstDayActivity
+        long days
     ) {
         if (days <= 0L || cargoEconomy.isEmpty()) {
             return cargoEconomy;
         }
-        Map<String, CargoTypeEconomyState> updated = new LinkedHashMap<>();
-        for (Map.Entry<String, CargoTypeEconomyState> entry : cargoEconomy.entrySet()) {
-            CargoTypeEconomyState stats = entry.getValue();
+        Map<String, CargoGoodEconomyState> updated = new LinkedHashMap<>();
+        for (Map.Entry<String, CargoGoodEconomyState> entry : cargoEconomy.entrySet()) {
+            CargoGoodEconomyState stats = entry.getValue();
             double previousBuy = stats.buyModifier();
             double previousSell = stats.sellModifier();
-            double firstDayBuy = clamp(
-                moveTowardOne(stats.buyModifier(), definition.dailyPriceRecoveryStep())
-                    + stats.pendingBuyTrades() * definition.tradePriceStep() * firstDayActivity,
+            double firstDayBuy = !definition.pricing().dynamicEnabled() ? 1 : clamp(
+                moveTowardOne(stats.buyModifier(), definition.pricing().dailyRecoveryStep())
+                    + stats.pendingBuyTrades() * definition.pricing().tradeStep(),
                 definition
             );
-            double firstDaySell = clamp(
-                moveTowardOne(stats.sellModifier(), definition.dailyPriceRecoveryStep())
-                    - stats.pendingSellTrades() * definition.tradePriceStep() * firstDayActivity,
+            double firstDaySell = !definition.pricing().dynamicEnabled() ? 1 : clamp(
+                moveTowardOne(stats.sellModifier(), definition.pricing().dailyRecoveryStep())
+                    - stats.pendingSellTrades() * definition.pricing().tradeStep(),
                 definition
             );
-            double remainingRecovery = Math.max(0.0D, definition.dailyPriceRecoveryStep()) * Math.max(0L, days - 1L);
-            updated.put(entry.getKey(), new CargoTypeEconomyState(
-                stats.cargoType(),
-                clamp(moveTowardOne(firstDayBuy, remainingRecovery), definition),
-                clamp(moveTowardOne(firstDaySell, remainingRecovery), definition),
+            double remainingRecovery = Math.max(0.0D, definition.pricing().dailyRecoveryStep()) * Math.max(0L, days - 1L);
+            updated.put(entry.getKey(), new CargoGoodEconomyState(
+                stats.cargoGood(),
+                definition.pricing().dynamicEnabled() ? clamp(moveTowardOne(firstDayBuy, remainingRecovery), definition) : 1,
+                definition.pricing().dynamicEnabled() ? clamp(moveTowardOne(firstDaySell, remainingRecovery), definition) : 1,
                 previousBuy,
                 previousSell,
                 0,
@@ -78,14 +76,14 @@ public final class TradePointPricingService {
         return updated;
     }
 
-    private static CargoTypeEconomyState recoveredStats(
+    private static CargoGoodEconomyState recoveredStats(
         ServerLevel level,
         String tradePointId,
-        String cargoType
+        String cargoGood
     ) {
         TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
-        String type = CargoType.normalize(cargoType);
-        return state.cargoTypeEconomy().getOrDefault(type, CargoTypeEconomyState.empty(type));
+        String type = CargoGood.normalize(cargoGood);
+        return state.cargoGoodEconomy().getOrDefault(type, CargoGoodEconomyState.empty(type));
     }
 
     private static double moveTowardOne(double value, double step) {
@@ -95,6 +93,6 @@ public final class TradePointPricingService {
     }
 
     private static double clamp(double value, TradePointDefinition definition) {
-        return Math.max(definition.minPriceModifier(), Math.min(definition.maxPriceModifier(), value));
+        return Math.max(definition.pricing().minModifier(), Math.min(definition.pricing().maxModifier(), value));
     }
 }

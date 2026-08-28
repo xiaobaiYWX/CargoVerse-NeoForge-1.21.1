@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "code": "AUI",
+  "display_name": { "translate": "manufacturer.cargoverse.aui" },
+  "description": { "translate": "manufacturer.cargoverse.aui.description" },
+  "container_traits": {
+    "capacity_multiplier": 1.1,
+    "empty_mass_multiplier": 1.0,
+    "durability_multiplier": 1.0,
+    "value_multiplier": 1.0,
+    "cargo_modifiers": {},
+    "special_designs": [],
+    "design_defects": []
+  },
+  "reputation": {
+    "tiers": [
+      { "id": "hostile", "min_reputation": -1000 },
+      { "id": "neutral", "min_reputation": 0 },
+      { "id": "trusted", "min_reputation": 1000 }
+    ]
+  }
+}

@@ -17,13 +17,11 @@ class CargoDataAccessArchitectureTest {
         for (Path source : CargoVerseTestKit.javaSources(path -> true)) {
             String normalized = source.toString().replace('\\', '/');
             if (normalized.endsWith("/cargo/CargoInstanceRepository.java")
-                || normalized.endsWith("/cargo/CargoRuntimeSavedData.java")
-                || normalized.endsWith("/cargo/CargoRuntimeLocationIndex.java")
-                || normalized.endsWith("/cargo/CargoBoxSavedData.java")) {
+                || normalized.endsWith("/cargo/CargoContainerSavedData.java")) {
                 continue;
             }
             String content = CargoVerseTestKit.read(source);
-            if (content.contains("CargoRuntimeSavedData.get(") || content.contains("CargoBoxSavedData.get(")) {
+            if (content.contains("CargoContainerSavedData.get(")) {
                 violations.add(CargoVerseTestKit.projectRoot().relativize(source).toString());
             }
         }

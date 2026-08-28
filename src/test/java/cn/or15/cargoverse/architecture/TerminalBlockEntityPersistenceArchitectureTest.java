@@ -27,22 +27,21 @@ class TerminalBlockEntityPersistenceArchitectureTest {
     }
 
     @Test
-    void cargoSpawnerDelegatesConfigurationSaleRoundsAndStock() throws Exception {
+    void cargoMachineryTableDelegatesConfigurationAndUsesContainerOffers() throws Exception {
         Path root = CargoVerseTestKit.projectRoot().resolve("src/main/java/cn/or15/cargoverse/blockentity");
         String spawner = Files.readString(root.resolve("CargoSpawnerBlockEntity.java"));
 
         assertTrue(spawner.lines().count() <= 400, "CargoSpawnerBlockEntity grew beyond its orchestration boundary");
         assertTrue(spawner.contains("new CargoSpawnerConfig()"));
-        assertTrue(spawner.contains("new CargoSpawnerSaleRound()"));
-        assertTrue(spawner.contains("new CargoSpawnerStockService()"));
+        assertTrue(spawner.contains("CargoContainerOfferService.containerIds()"));
+        assertFalse(spawner.contains("new CargoSpawnerSaleRound()"));
+        assertFalse(spawner.contains("new CargoSpawnerStockService()"));
         assertFalse(spawner.contains("SALE_SLOT_SEPARATOR"));
         assertFalse(spawner.contains("visibleCargoDefinitionIds"));
         assertFalse(spawner.contains("TradePointInventoryService"));
 
         for (String module : new String[] {
             "CargoSpawnerConfig.java",
-            "CargoSpawnerSaleRound.java",
-            "CargoSpawnerStockService.java",
             "CargoSpawnerPersistence.java"
         }) {
             assertTrue(Files.isRegularFile(root.resolve(module)), module + " is missing");

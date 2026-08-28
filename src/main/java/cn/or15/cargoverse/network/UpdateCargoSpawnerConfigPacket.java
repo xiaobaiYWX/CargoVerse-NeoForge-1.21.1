@@ -20,7 +20,7 @@ public record UpdateCargoSpawnerConfigPacket(BlockPos pos,
                                              int spawnOffsetY,
                                              int spawnOffsetZ) implements CustomPacketPayload {
     public static final Type<UpdateCargoSpawnerConfigPacket> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "update_buy_terminal_config"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "update_cargo_assembly_terminal_config"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateCargoSpawnerConfigPacket> STREAM_CODEC =
         StreamCodec.of((buf, packet) -> encode(packet, buf), UpdateCargoSpawnerConfigPacket::decode);
 

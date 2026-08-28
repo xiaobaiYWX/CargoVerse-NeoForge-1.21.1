@@ -60,15 +60,13 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         buf.writeDouble(Math.max(0.0D, snapshot.prosperityExperience()));
         buf.writeVarInt(Math.max(0, snapshot.nextProsperityExperience()));
         buf.writeDouble(Math.max(0.0D, snapshot.activity()));
-        buf.writeVarInt(Math.max(0, snapshot.recentTradeCount()));
+        buf.writeDouble(Math.max(0, snapshot.currentDayTradeValue()));
         buf.writeVarLong(Math.max(0L, snapshot.ticksToNextDay()));
         buf.writeVarLong(Math.max(1L, snapshot.ticksPerDay()));
-        buf.writeVarInt(Math.max(1, snapshot.initialListCount()));
-        buf.writeVarInt(Math.max(0, snapshot.displayCount()));
         writeSupplyEntries(buf, snapshot.supplyEntries());
         writeSupplyEntries(buf, snapshot.outputCargoUnitsEntries());
-        writeStrings(buf, snapshot.outputResources(), 32);
-        writeStrings(buf, snapshot.consumedResources(), 32);
+        writeStrings(buf, snapshot.outputResources(), 256);
+        writeStrings(buf, snapshot.consumedResources(), 256);
     }
 
     public static TradePointSnapshot readSnapshot(FriendlyByteBuf buf) {
@@ -77,11 +75,9 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
         double prosperityExperience = buf.readDouble();
         int nextProsperityExperience = buf.readVarInt();
         double activity = buf.readDouble();
-        int recentTradeCount = buf.readVarInt();
+        double currentDayTradeValue = buf.readDouble();
         long ticksToNextDay = buf.readVarLong();
         long ticksPerDay = buf.readVarLong();
-        int initialListCount = buf.readVarInt();
-        int displayCount = buf.readVarInt();
         List<TradePointSupplyEntry> supplyEntries = readSupplyEntries(buf);
         List<TradePointSupplyEntry> outputCargoUnitsEntries = readSupplyEntries(buf);
         List<String> outputResources = readStrings(buf);
@@ -92,11 +88,9 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
             prosperityExperience,
             nextProsperityExperience,
             activity,
-            recentTradeCount,
+            currentDayTradeValue,
             ticksToNextDay,
             ticksPerDay,
-            initialListCount,
-            displayCount,
             supplyEntries,
             outputCargoUnitsEntries,
             outputResources,
@@ -106,37 +100,37 @@ public class TradePointTerminalMenu extends AbstractContainerMenu {
 
     private static void writeSupplyEntries(FriendlyByteBuf buf, List<TradePointSupplyEntry> entries) {
         List<TradePointSupplyEntry> safeEntries = entries == null ? List.of() : entries;
-        buf.writeVarInt(Math.min(64, safeEntries.size()));
-        for (int i = 0; i < Math.min(64, safeEntries.size()); i++) {
+        buf.writeVarInt(cn.or15.cargoverse.network.CargoGoodNetworkLimits.goodsCount(safeEntries.size()));
+        for (int i = 0; i < cn.or15.cargoverse.network.CargoGoodNetworkLimits.goodsCount(safeEntries.size()); i++) {
             TradePointSupplyEntry entry = safeEntries.get(i);
-            buf.writeUtf(entry.cargoType() == null ? "" : entry.cargoType(), 32);
+            buf.writeUtf(entry.cargoGood() == null ? "" : entry.cargoGood(), 256);
             buf.writeDouble(Math.max(0.0D, entry.supply()));
             buf.writeDouble(Math.max(0.0D, entry.maxSupply()));
         }
     }
 
     private static List<TradePointSupplyEntry> readSupplyEntries(FriendlyByteBuf buf) {
-        int count = Math.min(64, Math.max(0, buf.readVarInt()));
+        int count = cn.or15.cargoverse.network.CargoGoodNetworkLimits.goodsCount(buf.readVarInt());
         List<TradePointSupplyEntry> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            out.add(new TradePointSupplyEntry(buf.readUtf(32), buf.readDouble(), buf.readDouble()));
+            out.add(new TradePointSupplyEntry(buf.readUtf(256), buf.readDouble(), buf.readDouble()));
         }
         return List.copyOf(out);
     }
 
     private static void writeStrings(FriendlyByteBuf buf, List<String> values, int maxLength) {
         List<String> safeValues = values == null ? List.of() : values;
-        buf.writeVarInt(Math.min(64, safeValues.size()));
-        for (int i = 0; i < Math.min(64, safeValues.size()); i++) {
+        buf.writeVarInt(cn.or15.cargoverse.network.CargoGoodNetworkLimits.goodsCount(safeValues.size()));
+        for (int i = 0; i < cn.or15.cargoverse.network.CargoGoodNetworkLimits.goodsCount(safeValues.size()); i++) {
             buf.writeUtf(safeValues.get(i) == null ? "" : safeValues.get(i), maxLength);
         }
     }
 
     private static List<String> readStrings(FriendlyByteBuf buf) {
-        int count = Math.min(64, Math.max(0, buf.readVarInt()));
+        int count = cn.or15.cargoverse.network.CargoGoodNetworkLimits.goodsCount(buf.readVarInt());
         List<String> out = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            out.add(buf.readUtf(32));
+            out.add(buf.readUtf(256));
         }
         return List.copyOf(out);
     }

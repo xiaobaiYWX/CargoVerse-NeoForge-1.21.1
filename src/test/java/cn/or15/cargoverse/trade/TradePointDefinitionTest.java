@@ -1,55 +1,68 @@
 package cn.or15.cargoverse.trade;
-
-import com.google.gson.JsonParser;
-import com.google.gson.JsonParseException;
-import net.minecraft.resources.ResourceLocation;
+import cn.or15.cargoverse.trade.production.ProductionLinePools;
+import com.google.gson.*;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.Map;
+import static cn.or15.cargoverse.trade.TradePointTestData.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class TradePointDefinitionTest {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("cargoverse", "resource/test");
-
-    @Test
-    void readsCoreSalesAndAcquisitionsSections() {
-        TradePointDefinition definition = TradePointDefinition.fromJson(ID, JsonParser.parseString("""
-            {
-              "display_name": "Test",
-              "sales": {
-                "list_count_by_level": [2, 4],
-                "resources": {
-                  "ore": {"stock_max": 80}
-                },
-                "cargo_pool": {
-                  "entries": [
-                    {"cargo_definition": "cargoverse:test_cargo", "weight": 3}
-                  ]
-                }
-              },
-              "acquisitions": {
-                "resources": {
-                  "wood": {"inventory": {"enabled": true, "initial": 5, "max": 40}}
-                }
-              }
-            }
-            """).getAsJsonObject());
-
-        assertEquals(2, definition.listCountForLevel(0));
-        assertEquals(80, definition.outputResource("ore").stockMax());
-        assertEquals(40, definition.inputResource("wood").inventory().max());
-        assertEquals("cargoverse:test_cargo", definition.saleCargo().getFirst().cargoDefinitionId());
+    @Test void readsNestedConfigurationAndLinearCapacityGrowth() {
+        var value = definition();
+        assertEquals("直接显示的名称",value.displayName());
+        assertEquals(2,value.techLevel());
+        assertEquals(24000,value.ticksPerDay());
+        assertEquals(120,value.inputCapacity(0));
+        assertEquals(180,value.inputCapacity(2));
+        assertEquals(240,value.outputCapacity(2));
+        assertEquals(80,value.prosperityRequirementForNextLevel(1));
+        assertFalse(value.pricing().dynamicEnabled());
     }
-
-    @Test
-    void rejectsRemovedFlatFields() {
-        assertThrows(JsonParseException.class, () -> TradePointDefinition.fromJson(ID,
-            JsonParser.parseString("""
-                {
-                  "output_resources": {},
-                  "sales": {},
-                  "acquisitions": {}
-                }
-                """).getAsJsonObject()));
+    @Test void rejectsRemovedSectionsAndTranslatedDisplayName() {
+        for (String field : new String[]{"sales","acquisitions","output_resources","consumed_resources","dynamic_economy","cargo_sale"}) {
+            var json = config(); json.add(field,new JsonObject());
+            assertThrows(IllegalArgumentException.class,()->definition(json),field);
+        }
+        var json = config(); json.add("display_name",json("{\"translate\":\"old.key\"}"));
+        assertThrows(IllegalArgumentException.class,()->definition(json));
+    }
+    @Test void validatesDirectoryGroupingAndVersion() {
+        for (String path : new String[]{"test:resource/test","test:esource/general/test","test:resource//test"}) {
+            assertThrows(IllegalArgumentException.class,()->TradePointDefinition.fromJson(id(path),config()));
+        }
+        for (String group : new String[]{"resource","factory","market"})
+            assertNotNull(TradePointDefinition.fromJson(id("addon:"+group+"/general/deep/test"),config()));
+        var json = config(); json.addProperty("schema_version",2);
+        assertThrows(IllegalArgumentException.class,()->definition(json));
+    }
+    @Test void validatesRangesAndPoolModesWithoutCoercion() {
+        for (String value : new String[]{"0","-1","null","\"1\"","1e309"}) {
+            var json = config(); json.getAsJsonObject("activity").add("expected_daily_trade_value",JsonParser.parseString(value));
+            assertThrows(IllegalArgumentException.class,()->definition(json),value);
+        }
+        var response = config(); response.getAsJsonObject("activity").addProperty("response_rate",1.1);
+        assertThrows(IllegalArgumentException.class,()->definition(response));
+        var invalid = fixed("a"); invalid.addProperty("draw_count",2);
+        var json = config(); json.getAsJsonArray("production_pools").add(invalid);
+        var copy = json;
+        assertThrows(IllegalArgumentException.class,()->definition(copy));
+        var duplicate = config(); duplicate.getAsJsonArray("production_pools").add(fixed("a","a"));
+        assertThrows(IllegalArgumentException.class,()->definition(duplicate));
+    }
+    @Test void validatesFixedReferencesEvenWhenGatedOrWeightZero() {
+        var pools = ProductionLinePools.fromJson(Map.of(POOL,pool(line("a",ORE,0))),goods());
+        var json = config(); json.getAsJsonArray("production_pools").add(fixed("a"));
+        assertDoesNotThrow(()->definition(json).validatePools(pools));
+        assertThrows(IllegalArgumentException.class,()->definition(json).validatePools(ProductionLinePools.EMPTY));
+        var missing = config(); missing.getAsJsonArray("production_pools").add(fixed("missing"));
+        assertThrows(IllegalArgumentException.class,()->definition(missing).validatePools(pools));
+    }
+    @Test void modulesAreOpaqueAndDoNotGenerateInventory() {
+        var json = config(); json.getAsJsonArray("modules").add(json("{\"type\":\"future\",\"cargo_good\":\"addon:any/missing\",\"amount\":12}"));
+        var config = definition(json);
+        assertEquals(1,config.modules().size());
+        var state = TradePointState.initial("port",0,config,cn.or15.cargoverse.trade.production.TradePointProductionLayout.EMPTY);
+        assertTrue(state.inputsCargoUnits().isEmpty());
+        assertTrue(state.outputCargoUnits().isEmpty());
     }
 }

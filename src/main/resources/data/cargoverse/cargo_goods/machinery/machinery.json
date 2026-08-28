@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "display_name": "机械设备",
+  "tech_level": 2,
+  "tags": [],
+  "trade_currency": "cargoverse:enderite",
+  "unit_mass": 4.5,
+  "base_value": 60,
+  "license_experience_per_unit": 3.0,
+  "prosperity_experience_per_unit": 2.5,
+  "base_integrity": 100.0,
+  "transport_requirements": [
+    { "id": "cargoverse:keep_upright", "damage_per_second": 1.0, "min_up_dot": 0.6 },
+    { "id": "cargoverse:fragile", "speed_delta_threshold": 10.0, "damage_amount": 5.0 }
+  ]
+}

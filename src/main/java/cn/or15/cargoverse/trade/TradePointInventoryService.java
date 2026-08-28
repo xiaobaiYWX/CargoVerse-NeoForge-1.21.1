@@ -10,42 +10,46 @@ public final class TradePointInventoryService {
     private TradePointInventoryService() {
     }
 
-    public static double outputUnits(ServerLevel level, String tradePointId, String cargoType) {
+    public static double outputUnits(ServerLevel level, String tradePointId, String cargoGood) {
         return TradePointDayProcessor.recoveredState(level, tradePointId).outputCargoUnits()
-            .getOrDefault(CargoType.normalize(cargoType), 0.0D);
+            .getOrDefault(CargoGood.normalize(cargoGood), 0.0D);
     }
 
-    static double inputUnits(TradePointState state, String cargoType) {
+    public static double inputUnits(ServerLevel level, String tradePointId, String cargoGood) {
+        return inputUnits(TradePointDayProcessor.recoveredState(level, tradePointId), cargoGood);
+    }
+
+    static double inputUnits(TradePointState state, String cargoGood) {
         if (state == null) return 0.0D;
         return Math.max(0.0D,
-            state.inputsCargoUnits().getOrDefault(CargoType.normalize(cargoType), 0.0D));
+            state.inputsCargoUnits().getOrDefault(CargoGood.normalize(cargoGood), 0.0D));
     }
 
-    static double outputUnits(TradePointState state, String cargoType) {
+    static double outputUnits(TradePointState state, String cargoGood) {
         if (state == null) return 0.0D;
         return Math.max(0.0D,
-            state.outputCargoUnits().getOrDefault(CargoType.normalize(cargoType), 0.0D));
+            state.outputCargoUnits().getOrDefault(CargoGood.normalize(cargoGood), 0.0D));
     }
 
-    public static boolean hasOutputUnits(ServerLevel level, String tradePointId, String cargoType, int requiredUnits) {
-        return requiredUnits <= 0 || outputUnits(level, tradePointId, cargoType) >= requiredUnits;
+    public static boolean hasOutputUnits(ServerLevel level, String tradePointId, String cargoGood, int requiredUnits) {
+        return requiredUnits <= 0 || outputUnits(level, tradePointId, cargoGood) >= requiredUnits;
     }
 
-    public static boolean consumeOutputUnits(ServerLevel level, String tradePointId, String cargoType, int requiredUnits) {
+    public static boolean consumeOutputUnits(ServerLevel level, String tradePointId, String cargoGood, int requiredUnits) {
         return consumeOutputUnits(level, tradePointId,
-            Map.of(CargoType.normalize(cargoType), Math.max(0L, requiredUnits)));
+            Map.of(CargoGood.normalize(cargoGood), Math.max(0L, requiredUnits)));
     }
 
     public static boolean consumeOutputUnits(ServerLevel level, String tradePointId,
-                                      Map<String, Long> requiredUnitsByCargoType) {
-        if (requiredUnitsByCargoType == null || requiredUnitsByCargoType.isEmpty()) return true;
+                                      Map<String, Long> requiredUnitsByCargoGood) {
+        if (requiredUnitsByCargoGood == null || requiredUnitsByCargoGood.isEmpty()) return true;
         if (!TradePointRegistrationService.isActive(level, tradePointId)) return false;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return false;
 
         TradePointState state =
             TradePointDayProcessor.recoveredState(level, tradePointId);
-        Map<String, Long> requirements = normalizeRequirements(requiredUnitsByCargoType);
+        Map<String, Long> requirements = normalizeRequirements(requiredUnitsByCargoGood);
         if (requirements == null) return false;
         if (requirements.isEmpty()) return true;
         for (Map.Entry<String, Long> entry : requirements.entrySet()) {
@@ -60,113 +64,55 @@ public final class TradePointInventoryService {
         return true;
     }
 
-    /**
-     * Recovers all elapsed inventory in one bounded pass. Output types are processed in
-     * definition order, so competing recipes consume shared inputs deterministically.
-     * Natural production is capped before recipe production and arithmetic is saturated.
-     */
-    static Recovery recover(Map<String, Double> currentInputs,
-                            Map<String, Double> currentOutputs,
-                            TradePointDefinition definition,
-                            long elapsedDays,
-                            double activity,
-                            int prosperityLevel) {
-        Map<String, Double> inputs = new LinkedHashMap<>(currentInputs);
-        Map<String, Double> outputs = new LinkedHashMap<>(currentOutputs);
-        definition.outputResources().keySet().forEach(type -> outputs.putIfAbsent(type, 0.0D));
-        if (elapsedDays <= 0L) return new Recovery(Map.copyOf(inputs), Map.copyOf(outputs));
+    /** Compensating action for a transaction that consumed stock but failed before committing. */
+    public static void restoreOutputUnits(ServerLevel level, String tradePointId, String cargoGood, int units) {
+        if (level == null || units <= 0 || !TradePointRegistrationService.isActive(level, tradePointId)) return;
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null) return;
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
+        String type = CargoGood.normalize(cargoGood);
 
-        double multiplier = definition.restockQuantityMin()
-            + (definition.restockQuantityMax() - definition.restockQuantityMin()) * clamp01(activity);
-        for (Map.Entry<String, TradePointDefinition.ResourceDefinition> entry : definition.outputResources().entrySet()) {
-            String outputType = entry.getKey();
-            TradePointDefinition.ResourceDefinition resource = entry.getValue();
-            if (prosperityLevel < resource.requiredProsperity()) continue;
+        TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
+        Map<String, Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
+        if (!state.outputCargoUnits().containsKey(type)) return;
+        double maximum = definition.outputCapacity(state.prosperityLevel());
+        outputs.put(type, Math.min(maximum, outputs.getOrDefault(type, 0.0D) + units));
+        data.put(copyStateWithInventories(state, state.inputsCargoUnits(), Map.copyOf(outputs)));
+    }
 
-            double stockMax = Math.max(0.0D, resource.stockMax());
-            double current = Math.min(stockMax, Math.max(0.0D, outputs.getOrDefault(outputType, 0.0D)));
-            long naturalPerDay = positiveFloor(resource.naturalCargoUnitsIncrease() * multiplier);
-            current = Math.min(stockMax, current + Math.min(stockMax - current,
-                saturatedMultiplyAsDouble(naturalPerDay, elapsedDays)));
-
-            TradePointDefinition.Production production = resource.production();
-            long producedPerBatch = positiveFloor(production.outputCargoUnits() * multiplier);
-            if (production.enabled() && producedPerBatch > 0L && current < stockMax) {
-                // A recipe may run at most once per elapsed trade day.  Input
-                // inventory and output capacity can only reduce that budget;
-                // they must never turn a long offline period into unbounded
-                // production in a single recovery pass.
-                long batches = elapsedDays;
-                for (Map.Entry<String, Integer> input : production.inputs().entrySet()) {
-                    TradePointDefinition.ResourceDefinition consumed = definition.inputResource(input.getKey());
-                    if (consumed == null || !consumed.inventory().enabled()) {
-                        batches = 0L;
-                        break;
-                    }
-                    long required = Math.max(1, input.getValue());
-                    batches = Math.min(batches,
-                        positiveFloor(inputs.getOrDefault(input.getKey(), 0.0D) / required));
-                }
-                long usefulBatches = ceilDiv(stockMax - current, producedPerBatch);
-                batches = Math.min(batches, usefulBatches);
-                if (batches > 0L) {
-                    for (Map.Entry<String, Integer> input : production.inputs().entrySet()) {
-                        double used = saturatedMultiplyAsDouble(batches, Math.max(1, input.getValue()));
-                        inputs.put(input.getKey(), Math.max(0.0D,
-                            inputs.getOrDefault(input.getKey(), 0.0D) - used));
-                    }
-                    current = Math.min(stockMax, current + saturatedMultiplyAsDouble(batches, producedPerBatch));
-                }
+    /** Production uses frozen bindings, never tags or freshly drawn recipes. */
+    static Recovery recover(TradePointState state, TradePointDefinition definition, double productionScale,
+                            cn.or15.cargoverse.cargo.data.CargoDataSet goods) {
+        Map<String,Double> inputs = new LinkedHashMap<>(state.inputsCargoUnits());
+        Map<String,Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
+        for (var line : state.productionLayout().selectedLines()) {
+            if (goods.good(line.output().cargoGood()).isEmpty()
+                || line.inputs().stream().anyMatch(input -> goods.good(input.cargoGood()).isEmpty())) continue;
+            String output = line.output().cargoGood().toString();
+            double current = outputs.getOrDefault(output,0D);
+            double room = Math.max(0,definition.outputCapacity(state.prosperityLevel())-current);
+            double scale = Math.min(Math.max(0,productionScale),room/line.output().amount());
+            for (var entry : line.inputAmounts().entrySet())
+                scale = Math.min(scale,inputs.getOrDefault(entry.getKey().toString(),0D)/entry.getValue());
+            if (!(scale > 0)) continue;
+            for (var entry : line.inputAmounts().entrySet()) {
+                String id = entry.getKey().toString();
+                inputs.put(id,Math.max(0,inputs.get(id)-entry.getValue()*scale));
             }
-            outputs.put(outputType, current);
+            outputs.put(output,Math.min(definition.outputCapacity(state.prosperityLevel()),current+line.output().amount()*scale));
         }
-        return new Recovery(Map.copyOf(inputs), Map.copyOf(outputs));
+        return new Recovery(Map.copyOf(inputs),Map.copyOf(outputs));
     }
-
-    static TradePointState copyStateWithInventories(
-        TradePointState state,
-        Map<String, Double> inputs,
-        Map<String, Double> outputs
-    ) {
-        return new TradePointState(
-            state.tradePointId(), state.prosperityLevel(), state.prosperityExperience(), state.activity(),
-            state.totalTradeValue(), state.totalCargoBought(), state.totalCargoSold(), state.lastTradeGameTime(),
-            state.inactiveDays(), state.pendingTradeValue(), state.pendingTradeCount(), state.pendingCargoBought(),
-            state.pendingCargoSold(), state.lastProcessedDay(), state.recentDailyTradeCounts(), inputs, outputs,
-            state.cargoTypeEconomy()
-        );
+    static TradePointState copyStateWithInventories(TradePointState state,Map<String,Double> inputs,Map<String,Double> outputs) {
+        return state.withInventories(inputs,outputs);
     }
-
-    private static long positiveFloor(double value) {
-        if (!(value > 0.0D)) return 0L;
-        return value >= Long.MAX_VALUE ? Long.MAX_VALUE : (long) Math.floor(value);
-    }
-
-    private static long ceilDiv(double value, long divisor) {
-        if (!(value > 0.0D) || divisor <= 0L) return 0L;
-        double result = Math.ceil(value / divisor);
-        return result >= Long.MAX_VALUE ? Long.MAX_VALUE : (long) result;
-    }
-
-    private static double saturatedMultiplyAsDouble(long left, long right) {
-        if (left <= 0L || right <= 0L) return 0.0D;
-        if (left > Long.MAX_VALUE / right) return Long.MAX_VALUE;
-        return (double) (left * right);
-    }
-
-    private static double clamp01(double value) {
-        return Math.max(0.0D, Math.min(1.0D, value));
-    }
-
-    record Recovery(Map<String, Double> inputs, Map<String, Double> outputs) {
-    }
-
+    record Recovery(Map<String,Double> inputs,Map<String,Double> outputs) {}
     private static Map<String, Long> normalizeRequirements(Map<String, Long> source) {
         Map<String, Long> normalized = new LinkedHashMap<>();
         for (Map.Entry<String, Long> entry : source.entrySet()) {
             long units = entry.getValue() == null ? 0L : Math.max(0L, entry.getValue());
             if (units == 0L) continue;
-            String type = CargoType.normalize(entry.getKey());
+            String type = CargoGood.normalize(entry.getKey());
             try {
                 normalized.put(type, Math.addExact(normalized.getOrDefault(type, 0L), units));
             } catch (ArithmeticException ignored) {

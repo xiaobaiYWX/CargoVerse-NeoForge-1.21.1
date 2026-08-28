@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class CurrencyService {
+    public static final String DEFAULT_CURRENCY_ID = "cargoverse:enderite";
+
     private CurrencyService() {
     }
 

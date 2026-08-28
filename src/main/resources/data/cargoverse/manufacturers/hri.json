@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "code": "HRI",
+  "display_name": { "translate": "manufacturer.cargoverse.hri" },
+  "description": { "translate": "manufacturer.cargoverse.hri.description" },
+  "container_traits": {
+    "capacity_multiplier": 0.8,
+    "empty_mass_multiplier": 1.1,
+    "durability_multiplier": 1.3,
+    "value_multiplier": 1.2
+  },
+  "reputation": {
+    "tiers": [
+      { "id": "hostile", "min_reputation": -1000 },
+      { "id": "neutral", "min_reputation": 0 },
+      { "id": "trusted", "min_reputation": 1000 }
+    ]
+  }
+}

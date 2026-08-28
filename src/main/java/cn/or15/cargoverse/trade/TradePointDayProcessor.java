@@ -1,125 +1,52 @@
 package cn.or15.cargoverse.trade;
-
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import net.minecraft.server.level.ServerLevel;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-/**
- * Advances persisted trade-point state to a requested game day.
- *
- * <p>This is the only service allowed to perform day catch-up. Inventory,
- * activity and price recovery are delegated to their domain services so a
- * long-unvisited point is solved in bounded work rather than one loop per day.</p>
- */
+/** The sole lazy settlement entrypoint; work is bounded by selected recipes, not idle days. */
 public final class TradePointDayProcessor {
-
-    private TradePointDayProcessor() {
-    }
-
-    static TradePointState recoveredState(ServerLevel level, String tradePointId) {
-        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
-        String effectiveId = TradePointIds.effective(tradePointId);
-        if (data == null) {
-            return TradePointState.initial(effectiveId, 0L, definition);
-        }
-        long gameTime = level.getGameTime();
-        TradePointState recovered = recover(
-            data.getOrCreate(effectiveId, gameTime, definition), gameTime, definition
-        );
+    private TradePointDayProcessor() {}
+    public static TradePointState recoveredState(ServerLevel level,String id) {
+        var data = TradePointEconomySavedData.get(level);
+        var config = TradePointDefinitionResolver.resolve(level,id);
+        String key = TradePointIds.effective(id);
+        if (data == null) return TradePointState.initial(key,0,config);
+        var current = data.getOrCreate(key,level.getGameTime(),config);
+        var recovered = recover(current,level.getGameTime(),config);
         data.put(recovered);
         return recovered;
     }
-
-    public static boolean advanceTradeDays(ServerLevel level, String tradePointId, int days) {
-        int safeDays = Math.max(1, Math.min(10_000, days));
-        if (!TradePointRegistrationService.isActive(level, tradePointId)) {
-            return false;
-        }
-        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data == null) {
-            return false;
-        }
-        String effectiveId = TradePointIds.effective(tradePointId);
-        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, effectiveId);
-        long gameTime = level.getGameTime();
-        TradePointState current = recover(
-            data.getOrCreate(effectiveId, gameTime, definition), gameTime, definition
-        );
-        long advancedDay = current.lastProcessedDay() > Long.MAX_VALUE - safeDays
-            ? Long.MAX_VALUE : current.lastProcessedDay() + safeDays;
-        long period = Math.max(1L, definition.ticksPerDay());
-        long syntheticGameTime = advancedDay > Long.MAX_VALUE / period
-            ? Long.MAX_VALUE : advancedDay * period;
-        TradePointState advanced = recover(current, syntheticGameTime, definition);
-        data.put(copyWithLastProcessedDay(
-            advanced, TradePointEconomySavedData.dayIndex(gameTime, period)
-        ));
+    public static boolean advanceTradeDays(ServerLevel level,String id,int days) {
+        if (!TradePointRegistrationService.isActive(level,id)) return false;
+        var data = TradePointEconomySavedData.get(level);
+        if (data == null) return false;
+        var config = TradePointDefinitionResolver.resolve(level,id);
+        var state = recoveredState(level,id);
+        long extra = Math.max(1,Math.min(10000,days));
+        long futureDay = state.lastActivityDay() > Long.MAX_VALUE-extra ? Long.MAX_VALUE : state.lastActivityDay()+extra;
+        long time = futureDay > Long.MAX_VALUE/config.ticksPerDay() ? Long.MAX_VALUE : futureDay*config.ticksPerDay();
+        var advanced = recover(state,time,config);
+        data.put(withDay(advanced,state.lastActivityDay()));
         return true;
     }
-
-    static TradePointState recover(
-        TradePointState state,
-        long gameTime,
-        TradePointDefinition definition
-    ) {
-        long currentDay = TradePointEconomySavedData.dayIndex(gameTime, definition.ticksPerDay());
-        if (currentDay < state.lastProcessedDay()) {
-            return copyWithLastProcessedDay(state, currentDay);
-        }
-        long elapsedDays = currentDay - state.lastProcessedDay();
-        if (elapsedDays <= 0L) {
-            return state;
-        }
-
-        int[] recentCounts = TradePointProgressionService.normalizedRecentTradeCounts(
-            state.recentDailyTradeCounts(), definition.activityWindowDays()
-        );
-        TradePointProgressionService.ActivityRecovery activity = TradePointProgressionService.recoverActivity(
-            state.activity(), recentCounts, elapsedDays, state.pendingTradeCount(), definition
-        );
-        TradePointInventoryService.Recovery inventories = TradePointInventoryService.recover(
-            new LinkedHashMap<>(state.inputsCargoUnits()),
-            new LinkedHashMap<>(state.outputCargoUnits()),
-            definition,
-            elapsedDays,
-            activity.activity(),
-            state.prosperityLevel()
-        );
-        boolean hadTrade = state.pendingCargoBought() > 0 || state.pendingCargoSold() > 0
-            || state.pendingTradeValue() > 0L || state.pendingTradeCount() > 0;
-        int inactiveDays = hadTrade
-            ? saturatedIntAdd(0, elapsedDays - 1L)
-            : saturatedIntAdd(state.inactiveDays(), elapsedDays);
-        Map<String, CargoTypeEconomyState> economy =
-            TradePointPricingService.recoverPrices(
-                new LinkedHashMap<>(state.cargoTypeEconomy()), definition, elapsedDays, activity.firstDayActivity()
-            );
-
-        return new TradePointState(
-            state.tradePointId(), state.prosperityLevel(), state.prosperityExperience(), activity.activity(),
-            state.totalTradeValue(), state.totalCargoBought(), state.totalCargoSold(), state.lastTradeGameTime(),
-            inactiveDays, 0L, 0, 0, 0, currentDay, activity.recentDailyTradeCounts(),
-            Map.copyOf(inventories.inputs()), Map.copyOf(inventories.outputs()), Map.copyOf(economy)
-        );
+    static TradePointState recover(TradePointState state,long time,TradePointDefinition definition) {
+        return recover(state,time,definition,CargoDataReloadListener.INSTANCE.get());
     }
-
-    private static int saturatedIntAdd(int value, long added) {
-        if (added <= 0L) return Math.max(0, value);
-        long result = Math.max(0L, value) + added;
-        return result >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) result;
+    static TradePointState recover(TradePointState state,long time,TradePointDefinition definition,
+                                  cn.or15.cargoverse.cargo.data.CargoDataSet goods) {
+        long day = TradePointStateSupport.dayIndex(time,definition.ticksPerDay());
+        // Clock rollback never settles the same day twice or discards pending value.
+        if (day <= state.lastActivityDay()) return state;
+        long days = day-state.lastActivityDay();
+        var activity = TradePointProgressionService.recoverActivity(state.activity(),days,state.currentDayTradeValue(),definition);
+        var stocks = TradePointInventoryService.recover(state,definition,activity.productionScale(),goods);
+        long idle = state.currentDayTradeValue() > 0 ? days-1 : Math.min(Integer.MAX_VALUE,(long)state.inactiveDays()+Math.min(days,Integer.MAX_VALUE));
+        var prices = TradePointPricingService.recoverPrices(state.cargoGoodEconomy(),definition,days);
+        return new TradePointState(state.tradePointId(),state.prosperityLevel(),state.prosperityExperience(),activity.activity(),
+            state.totalTradeValue(),state.totalCargoBought(),state.totalCargoSold(),state.lastTradeGameTime(),
+            (int)Math.min(Integer.MAX_VALUE,idle),0,day,state.productionLayout(),stocks.inputs(),stocks.outputs(),prices);
     }
-
-    private static TradePointState copyWithLastProcessedDay(
-        TradePointState state, long day
-    ) {
-        return new TradePointState(
-            state.tradePointId(), state.prosperityLevel(), state.prosperityExperience(), state.activity(),
-            state.totalTradeValue(), state.totalCargoBought(), state.totalCargoSold(), state.lastTradeGameTime(),
-            state.inactiveDays(), state.pendingTradeValue(), state.pendingTradeCount(), state.pendingCargoBought(),
-            state.pendingCargoSold(), Math.max(0L, day), state.recentDailyTradeCounts(),
-            state.inputsCargoUnits(), state.outputCargoUnits(), state.cargoTypeEconomy()
-        );
+    private static TradePointState withDay(TradePointState s,long day) {
+        return new TradePointState(s.tradePointId(),s.prosperityLevel(),s.prosperityExperience(),s.activity(),s.totalTradeValue(),
+            s.totalCargoBought(),s.totalCargoSold(),s.lastTradeGameTime(),s.inactiveDays(),s.currentDayTradeValue(),day,
+            s.productionLayout(),s.inputsCargoUnits(),s.outputCargoUnits(),s.cargoGoodEconomy());
     }
 }

@@ -10,7 +10,7 @@
   "commodity": [
     {
       "item": "cargoverse:cargo_docking_connector",
-      "cargo_type": "component",
+      "cargo_good": "cargoverse:mechanical_parts/component",
       "cargo_units": 1,
       "display_name": "",
       "count": 1,
@@ -22,7 +22,7 @@
     },
     {
       "item": "minecraft:iron_ingot",
-      "cargo_type": "ore",
+      "cargo_good": "cargoverse:raw_resource/ore",
       "cargo_units": 1,
       "display_name": "",
       "count": 3,

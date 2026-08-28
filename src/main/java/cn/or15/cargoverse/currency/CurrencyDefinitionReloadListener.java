@@ -30,6 +30,13 @@ public final class CurrencyDefinitionReloadListener extends SimpleJsonResourceRe
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager manager, ProfilerFiller profiler) {
+        Map<ResourceLocation, CurrencyDefinition> loaded = parseDefinitions(objects, true);
+        this.definitions = Collections.unmodifiableMap(loaded);
+        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} currency groups", loaded.size());
+    }
+
+    public static Map<ResourceLocation, CurrencyDefinition> parseDefinitions(
+        Map<ResourceLocation, JsonElement> objects, boolean logFailures) {
         Map<ResourceLocation, CurrencyDefinition> loaded = new LinkedHashMap<>();
         objects.forEach((id, element) -> {
             try {
@@ -43,11 +50,12 @@ public final class CurrencyDefinitionReloadListener extends SimpleJsonResourceRe
                     loaded.put(id, definition);
                 }
             } catch (RuntimeException exception) {
-                CargoVerseMod.LOGGER.error("[CargoVerse] Failed to load currency group {}: {}", id, exception.getMessage());
+                if (logFailures) {
+                    CargoVerseMod.LOGGER.error("[CargoVerse] Failed to load currency group {}: {}", id, exception.getMessage());
+                }
             }
         });
-        this.definitions = Collections.unmodifiableMap(loaded);
-        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} currency groups", loaded.size());
+        return loaded;
     }
 
     public CurrencyDefinition get(String id) {

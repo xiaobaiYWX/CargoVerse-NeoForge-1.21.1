@@ -26,7 +26,7 @@ public final class CargoSpatialIndex {
     private CargoSpatialIndex() {
     }
 
-    static void tick(MinecraftServer server, CargoBoxSavedData metadata) {
+    static void tick(MinecraftServer server, CargoContainerSavedData metadata) {
         if (server == null || metadata == null) return;
         for (ServerLevel level : server.getAllLevels()) {
             LevelIndex index = LEVEL_INDEXES.get(level);
@@ -34,7 +34,7 @@ public final class CargoSpatialIndex {
         }
     }
 
-    static void upsert(ServerLevel level, long cargoBoxId, CargoBoxSavedData.CargoBoxEntry entry) {
+    static void upsert(ServerLevel level, long cargoBoxId, CargoPhysicalState entry) {
         if (level == null || cargoBoxId <= 0L || entry == null) return;
         LevelIndex index = LEVEL_INDEXES.computeIfAbsent(level, ignored -> new LevelIndex());
         index.resolveAndPut(level, cargoBoxId, entry);
@@ -47,7 +47,7 @@ public final class CargoSpatialIndex {
     }
 
     public static List<IndexedCargo> query(ServerLevel level,
-                                            CargoBoxSavedData metadata,
+                                            CargoContainerSavedData metadata,
                                             double minX,
                                             double minY,
                                             double minZ,
@@ -60,8 +60,8 @@ public final class CargoSpatialIndex {
         return index.query(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    public record IndexedCargo(long cargoBoxId,
-                               CargoBoxSavedData.CargoBoxEntry entry,
+    public record IndexedCargo(long containerId,
+                               CargoPhysicalState entry,
                                CargoPhysicsAdapter.CargoPhysicsState physicsState,
                                double x,
                                double y,
@@ -78,7 +78,7 @@ public final class CargoSpatialIndex {
         private boolean initialBuildComplete;
         private long lastProcessGameTime = Long.MIN_VALUE;
 
-        private void process(ServerLevel level, CargoBoxSavedData metadata) {
+        private void process(ServerLevel level, CargoContainerSavedData metadata) {
             long gameTime = level.getGameTime();
             if (this.lastProcessGameTime == gameTime) return;
             this.lastProcessGameTime = gameTime;
@@ -86,9 +86,10 @@ public final class CargoSpatialIndex {
             this.continueInitialBuild(level, metadata, gameTime);
         }
 
-        private void refreshMovingCargo(ServerLevel level, CargoBoxSavedData metadata, long gameTime) {
+        private void refreshMovingCargo(ServerLevel level, CargoContainerSavedData metadata, long gameTime) {
             for (long cargoBoxId : this.pollDueMovement(gameTime, MOVEMENT_POLL_BUDGET_PER_TICK)) {
-                CargoBoxSavedData.CargoBoxEntry entry = metadata.get(cargoBoxId);
+                CargoContainerInstance asset = metadata.get(cargoBoxId);
+                CargoPhysicalState entry = asset == null ? null : asset.physical();
                 if (entry == null) {
                     this.remove(cargoBoxId);
                 } else {
@@ -97,11 +98,11 @@ public final class CargoSpatialIndex {
             }
         }
 
-        private void continueInitialBuild(ServerLevel level, CargoBoxSavedData metadata, long gameTime) {
+        private void continueInitialBuild(ServerLevel level, CargoContainerSavedData metadata, long gameTime) {
             if (this.initialBuildComplete) return;
-            List<Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry>> batch = metadata.entriesAfter(
-                this.initialBuildCursor, INITIAL_BUILD_BUDGET_PER_TICK);
-            for (Map.Entry<Long, CargoBoxSavedData.CargoBoxEntry> row : batch) {
+            List<Map.Entry<Long, CargoPhysicalState>> batch = metadata.physicalEntriesAfter(
+                this.initialBuildCursor, INITIAL_BUILD_BUDGET_PER_TICK, level.dimension().location().toString());
+            for (Map.Entry<Long, CargoPhysicalState> row : batch) {
                 this.initialBuildCursor = row.getKey();
                 if (!this.cargoById.containsKey(row.getKey())) {
                     this.resolveAndPut(level, row.getKey(), row.getValue());
@@ -111,7 +112,7 @@ public final class CargoSpatialIndex {
         }
 
         private void resolveAndPut(ServerLevel level, long cargoBoxId,
-                                   CargoBoxSavedData.CargoBoxEntry entry) {
+                                   CargoPhysicalState entry) {
             CargoPhysicsSnapshotCache.invalidate(level, cargoBoxId);
             CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache
                 .get(level, cargoBoxId, entry).orElse(null);
@@ -123,7 +124,7 @@ public final class CargoSpatialIndex {
         }
 
         void putResolved(IndexedCargo cargo, long nextRefreshTick) {
-            long cargoBoxId = cargo.cargoBoxId();
+            long cargoBoxId = cargo.containerId();
             long nextChunk = chunkKey(cargo.x(), cargo.z());
             Long previousChunk = this.chunkByCargoId.put(cargoBoxId, nextChunk);
             if (previousChunk != null && previousChunk != nextChunk) {

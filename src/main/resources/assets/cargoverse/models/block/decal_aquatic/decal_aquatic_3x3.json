@@ -1,0 +1,1 @@
+{"parent":"cargoverse:block/decal_base/decal_base_3x3","textures":{"decal":"cargoverse:block/decal/cargo_class/aquatic"},"elements":[{"from":[-16,-15.25,15],"to":[32,31.25,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_l",
+  "manufacturer": "cargoverse:dmc",
+  "display_name": "DMC Boreal 矿石运输箱 L 型",
+  "description": "§lDMC Boreal 矿石运输箱 L 型\n§r§7粗犷的耐磨框架能够承受原矿装载时的撞击和碎石摩擦，结构简单且便于矿区现场修补，是深岩矿业基层采掘作业的标准矿石箱。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Deepcore Mining Corporation\n§r§l系列：Boreal Series\n§r§l接口：SD 标准对接接口",
+  "size_class": "L",
+  "trade_currency": "cargoverse:enderite",
+  "max_owned": 7,
+  "base_value": 1841,
+  "capacity": 48,
+  "empty_mass": 120.0,
+  "max_durability": 130.0,
+  "allowed_cargo": [
+    "cargoverse:raw_resource/ore",
+    "cargoverse:raw_resource/stone",
+    "cargoverse:machinery/machinery"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "migrated_legacy",
+    "mining"
+  ]
+}

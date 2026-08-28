@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "display_name": "安防与武装设备",
+  "tech_level": 2,
+  "tags": [],
+  "trade_currency": "cargoverse:enderite",
+  "unit_mass": 5.0,
+  "base_value": 80,
+  "license_experience_per_unit": 4.0,
+  "prosperity_experience_per_unit": 3.5,
+  "base_integrity": 100.0,
+  "transport_requirements": []
+}

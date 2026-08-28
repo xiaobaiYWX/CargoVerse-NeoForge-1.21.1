@@ -38,16 +38,27 @@ class RuntimeHotspotModularityArchitectureTest {
     }
 
     @Test
-    void cargoRuntimeSavedDataDelegatesIndexesAndCodec() throws Exception {
+    void containerRuntimeHasOneStrictSavedDataAndNoLegacyStores() throws Exception {
         Path root = CargoVerseTestKit.projectRoot().resolve("src/main/java/cn/or15/cargoverse/cargo");
-        String data = Files.readString(root.resolve("CargoRuntimeSavedData.java"));
-        assertTrue(data.lines().count() <= 280, "Cargo runtime SavedData became a monolith again");
-        assertTrue(data.contains("new CargoRuntimeIndex()"));
-        assertTrue(data.contains("CargoRuntimeEntryCodec.decode("));
-        assertTrue(data.contains("CargoRuntimeEntryCodec.encode("));
-        assertFalse(data.contains("entriesByShipId"));
-        for (String module : List.of("CargoRuntimeIndex.java", "CargoRuntimeEntryCodec.java")) {
-            assertTrue(Files.isRegularFile(root.resolve(module)), "Missing cargo runtime module: " + module);
+        String data = Files.readString(root.resolve("CargoContainerSavedData.java"));
+        String codec = Files.readString(root.resolve("CargoContainerInstanceCodec.java"));
+        assertTrue(data.contains("CargoContainerInstanceCodec.decode("));
+        assertTrue(data.contains("CargoContainerInstanceCodec.encode("));
+        assertTrue(data.contains("cargoverse_container_runtime_v2"));
+        assertTrue(codec.contains("FormatVersion") && codec.contains("!= FORMAT_VERSION"));
+        for (String legacy : List.of("CargoRuntimeSavedData.java", "CargoRuntimeEntryCodec.java",
+            "CargoRuntimeIndex.java", "CargoBoxSavedData.java", "CargoInstanceSnapshot.java")) {
+            assertFalse(Files.exists(root.resolve(legacy)), "Legacy runtime structure returned: " + legacy);
+        }
+        try (var sources = Files.walk(CargoVerseTestKit.projectRoot().resolve("src/main/java"))) {
+            for (Path source : sources.filter(path -> path.toString().endsWith(".java")).toList()) {
+                String content = Files.readString(source);
+                for (String legacyType : List.of("CargoRuntimeSavedData", "CargoBoxSavedData",
+                    "CargoInstanceSnapshot", "fromLegacy", "LegacyMigrationComplete")) {
+                    assertFalse(content.contains(legacyType),
+                        "Production source still references legacy runtime type " + legacyType + ": " + source);
+                }
+            }
         }
     }
 

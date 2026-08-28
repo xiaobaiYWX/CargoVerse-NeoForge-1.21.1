@@ -1,65 +1,59 @@
 package cn.or15.cargoverse.trade;
-
-import net.minecraft.resources.ResourceLocation;
+import cn.or15.cargoverse.cargo.data.CargoDataSet;
+import cn.or15.cargoverse.trade.production.TradePointProductionLayout;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.*;
+import static cn.or15.cargoverse.trade.TradePointTestData.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class TradePointInventoryServiceTest {
-    @Test
-    void catchUpIsBoundedByInputsAndOutputCapacity() {
-        TradePointDefinition definition = definition(0, 18,
-            new TradePointDefinition.Production(true, Map.of("ore", 3), 4));
-
-        TradePointInventoryService.Recovery result = TradePointInventoryService.recover(
-            Map.of("ore", 17.0D), Map.of("goods", 2.0D), definition,
-            1_000_000L, 1.0D, 0);
-
-        assertEquals(18.0D, result.outputs().get("goods"));
-        assertEquals(5.0D, result.inputs().get("ore"));
+    private TradePointState state(double input,double output) {
+        return TradePointState.initial("port",0,definition(),layout()).withInventories(Map.of(FOOD,input),Map.of(ORE,output));
     }
-
-    @Test
-    void elapsedDaysRemainAProductionBudget() {
-        TradePointDefinition definition = definition(0, 100,
-            new TradePointDefinition.Production(true, Map.of("ore", 3), 4));
-
-        TradePointInventoryService.Recovery result = TradePointInventoryService.recover(
-            Map.of("ore", 1_000.0D), Map.of("goods", 0.0D), definition,
-            2L, 1.0D, 0);
-
-        assertEquals(8.0D, result.outputs().get("goods"));
-        assertEquals(994.0D, result.inputs().get("ore"));
+    @Test void catchUpIsBoundedByInputsAndOutputCapacity() {
+        var json = config(); json.getAsJsonObject("inventory_profile").getAsJsonObject("output_slots").addProperty("capacity_per_slot",18);
+        var result = TradePointInventoryService.recover(state(17,2),definition(json),1_000_000,goods());
+        assertEquals(18,result.outputs().get(ORE));
+        assertEquals(5,result.inputs().get(FOOD));
     }
-
-    @Test
-    void naturalRecoverySaturatesBeforeRecipeConsumption() {
-        TradePointDefinition definition = definition(10, 25,
-            new TradePointDefinition.Production(true, Map.of("ore", 3), 4));
-
-        TradePointInventoryService.Recovery result = TradePointInventoryService.recover(
-            Map.of("ore", 17.0D), Map.of("goods", 0.0D), definition,
-            3L, 1.0D, 0);
-
-        assertEquals(25.0D, result.outputs().get("goods"));
-        assertEquals(17.0D, result.inputs().get("ore"));
+    @Test void elapsedScaleRemainsAProductionBudget() {
+        var result = TradePointInventoryService.recover(state(1000,0),definition(),2,goods());
+        assertEquals(8,result.outputs().get(ORE));
+        assertEquals(994,result.inputs().get(FOOD));
     }
-
-    private static TradePointDefinition definition(int naturalPerDay, int stockMax,
-                                                   TradePointDefinition.Production production) {
-        TradePointDefinition.ResourceDefinition output = new TradePointDefinition.ResourceDefinition(
-            1.0D, 1.0D, 0.0D, 0, naturalPerDay, stockMax,
-            production, TradePointDefinition.Inventory.DISABLED);
-        TradePointDefinition.ResourceDefinition input = new TradePointDefinition.ResourceDefinition(
-            1.0D, 1.0D, 1.0D, 0, 0, 500,
-            TradePointDefinition.Production.DISABLED, new TradePointDefinition.Inventory(true, 0, 10_000));
-        return new TradePointDefinition(ResourceLocation.fromNamespaceAndPath("cargoverse", "test"),
-            "test", "resource_site", 0, 0.0D, 1.0D, 7, 10, 0.15D,
-            new int[]{30}, new int[]{3, 5}, 0.7D, 1.3D, 0.03D, 0.05D,
-            1.0D, 1.0D, 24_000L, Map.of("goods", output), Map.of("ore", input),
-            List.of());
+    @Test void fractionalOutputUsesIdenticalInputMultiplier() {
+        var result = TradePointInventoryService.recover(state(1.5,0),definition(),10,goods());
+        assertEquals(2,result.outputs().get(ORE));
+        assertEquals(0,result.inputs().get(FOOD));
+        result = TradePointInventoryService.recover(state(10,0),definition(),0.125,goods());
+        assertEquals(0.5,result.outputs().get(ORE));
+        assertEquals(9.625,result.inputs().get(FOOD));
+    }
+    @Test void noInputMeansNoProductionAndNoNaturalInputRefill() {
+        var result = TradePointInventoryService.recover(state(0,0),definition(),5000,goods());
+        assertEquals(Map.of(FOOD,0D),result.inputs());
+        assertEquals(Map.of(ORE,0D),result.outputs());
+    }
+    @Test void naturalProductionAndSharedInputsRemainBounded() {
+        var lines = new TradePointProductionLayout(List.of(
+            resolved("a",ORE,4,FOOD,0.75),resolved("b",WOOD,4,FOOD,0.75)));
+        var state = TradePointState.initial("port",0,definition(),lines).withInventories(Map.of(FOOD,4D),Map.of(ORE,0D,WOOD,0D));
+        var result = TradePointInventoryService.recover(state,definition(),1,goods());
+        assertEquals(0,result.inputs().get(FOOD));
+        assertEquals(4,result.outputs().get(ORE));
+        assertEquals(4D/3,result.outputs().get(WOOD),1e-9);
+        var natural = new TradePointProductionLayout(List.of(resolved("natural",ORE,6,null,0)));
+        result = TradePointInventoryService.recover(TradePointState.initial("port",0,definition(),natural),definition(),5000,goods());
+        assertEquals(160,result.outputs().get(ORE));
+        assertTrue(result.inputs().isEmpty());
+    }
+    @Test void removedGoodsPauseFrozenBindingsAndLowerCapsNeverDeleteInventory() {
+        var s = state(17,200);
+        var result = TradePointInventoryService.recover(s,definition(),100,CargoDataSet.EMPTY);
+        assertEquals(s.inputsCargoUnits(),result.inputs());
+        assertEquals(s.outputCargoUnits(),result.outputs());
+        result = TradePointInventoryService.recover(s,definition(),100,goods());
+        assertEquals(200,result.outputs().get(ORE));
+        assertEquals(17,result.inputs().get(FOOD));
     }
 }

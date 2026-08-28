@@ -8,8 +8,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
-import java.util.Locale;
-
 final class TradePointOutputResourcesPanel {
     private static final SolidProgressBar PROGRESS = new SolidProgressBar(
         56, 11, 0xFF2A160B, 0xFFD19A45, 0xFF8C5A2F);
@@ -36,9 +34,8 @@ final class TradePointOutputResourcesPanel {
         for (int index = 0; index < Math.min(5, entries.size()); index++) {
             TradePointSupplyEntry entry = entries.get(index);
             int currentY = rowY + index * 20;
-            TradePointCargoIconRenderer.render(graphics, entry.cargoType(), x + inset, currentY - 2, 14);
-            Component amount = Component.literal(String.format(Locale.ROOT, "%.0f/%.0f",
-                entry.supply(), entry.maxSupply()));
+            TradePointCargoIconRenderer.render(graphics, entry.cargoGood(), x + inset, currentY - 2, 14);
+            Component amount = Component.literal(CargoUnitFormatter.range(entry.supply(), entry.maxSupply()));
             PROGRESS.render(graphics, x + 24, currentY, entry.supply(), entry.maxSupply());
             CargoCompactText.centered(graphics, font, amount,
                 x + 24 + PROGRESS.width() / 2,

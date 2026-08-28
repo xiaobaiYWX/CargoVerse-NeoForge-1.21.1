@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "code": "SPL",
+  "display_name": { "translate": "manufacturer.cargoverse.spl" },
+  "description": { "translate": "manufacturer.cargoverse.spl.description" },
+  "container_traits": {},
+  "reputation": {
+    "tiers": [
+      { "id": "hostile", "min_reputation": -1000 },
+      { "id": "neutral", "min_reputation": 0 },
+      { "id": "trusted", "min_reputation": 1000 }
+    ]
+  }
+}

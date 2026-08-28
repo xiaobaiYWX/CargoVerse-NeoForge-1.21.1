@@ -74,10 +74,10 @@ public final class TradeMapClient {
     }
 
     public static void updateTradePointTerminalData(BlockPos terminalPos, int level,
-                                                    List<String> consumedCargoTypes,
-                                                    List<String> outputCargoTypes) {
+                                                    List<String> consumedCargoGoods,
+                                                    List<String> outputCargoGoods) {
         CONTROLLER.updateTradePointTerminalData(terminalPos, level,
-            consumedCargoTypes, outputCargoTypes);
+            consumedCargoGoods, outputCargoGoods);
     }
 
     private TradeMapClient() {

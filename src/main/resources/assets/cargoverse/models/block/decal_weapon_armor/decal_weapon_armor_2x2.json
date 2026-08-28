@@ -1,0 +1,1 @@
+{"parent":"cargoverse:block/decal_base/decal_base_2x2","textures":{"decal":"cargoverse:block/decal/cargo_class/weapon_armor"},"elements":[{"from":[-7.05882,-8,15],"to":[23.05882,24,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

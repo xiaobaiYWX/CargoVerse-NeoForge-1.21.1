@@ -1,8 +1,8 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.blockentity.AbstractShipSensorBlockEntity;
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
-import cn.or15.cargoverse.cargo.CargoDefinitionSelection;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
+import cn.or15.cargoverse.cargo.CargoContainerSelection;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import cn.or15.cargoverse.network.TriggerShipIdentifierBuybackPacket;
 import cn.or15.cargoverse.network.TriggerShipIdentifierScanPacket;
@@ -190,7 +190,7 @@ private void rebuildPreviewEntries() {
     }
 
     private void addTasks() {
-        List<String> incoming = CargoDefinitionSelection.parseCargoDefinitionIds(value(this.addTaskBox));
+        List<String> incoming = CargoContainerSelection.parseIds(value(this.addTaskBox));
         if (incoming.isEmpty()) {
             setFeedback(text("message.no_cargo_definition"), false);
             return;
@@ -405,12 +405,12 @@ private PreviewEntry selectedPreviewEntry() {
         return this.state.selectedPreview();
     }
 
-    private CargoInstanceSnapshot cargoSnapshotFor(String cargoDefinitionId) {
-        if (cargoDefinitionId == null || cargoDefinitionId.isBlank()) return CargoInstanceSnapshot.EMPTY;
+    private CargoDisplaySnapshot cargoSnapshotFor(String cargoDefinitionId) {
+        if (cargoDefinitionId == null || cargoDefinitionId.isBlank()) return CargoDisplaySnapshot.EMPTY;
         for (ShipIdentifierMenu.BuybackPreviewEntry entry : this.menu.getPreviewEntries()) {
             if (cargoDefinitionId.equals(entry.cargoDefinitionId())) return entry.snapshot();
         }
-        return CargoInstanceSnapshot.EMPTY;
+        return CargoDisplaySnapshot.EMPTY;
     }
 
     private String value(EditBox box) {

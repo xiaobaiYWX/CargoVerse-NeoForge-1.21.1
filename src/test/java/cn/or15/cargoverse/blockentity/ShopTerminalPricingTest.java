@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShopTerminalPricingTest {
     @Test
     void returnsBasePriceWithoutServerAndChecksProsperity() {
-        ShopDefinition.Commodity commodity = new ShopDefinition.Commodity("ore", "minecraft:stone", "ore",
-            "ore", 1, 2, 15, "minecraft:emerald", "S", 3, 1);
+        ShopDefinition.Commodity commodity = new ShopDefinition.Commodity("cargoverse:raw_resource/ore", "minecraft:stone", "cargoverse:raw_resource/ore",
+            "cargoverse:raw_resource/ore", 1, 2, 15, "minecraft:emerald", "S", 3, 1);
         ShopDefinition definition = new ShopDefinition(
             ResourceLocation.fromNamespaceAndPath("cargoverse", "test"), new int[]{3, 5}, List.of(commodity));
         ShopTerminalPricing pricing = new ShopTerminalPricing();

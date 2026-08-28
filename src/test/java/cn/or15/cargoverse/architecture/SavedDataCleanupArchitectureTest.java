@@ -19,8 +19,8 @@ class SavedDataCleanupArchitectureTest {
         assertFalse(manager.contains("physicalIds()"));
         assertFalse(manager.contains("runtimeShipIds()"));
         assertTrue(manager.contains("cleanupCandidates(MAX_STATUS_CLEANUPS_PER_LEVEL)"));
-        assertTrue(manager.contains("MAX_RUNTIME_ORPHAN_CHECKS_PER_LEVEL"));
-        assertTrue(manager.contains("MAX_PHYSICAL_ORPHAN_CHECKS"));
+        assertFalse(manager.contains("cleanupRuntimeOrphans"));
+        assertFalse(manager.contains("cleanupPhysicalOrphans"));
 
         int expiredStart = manager.indexOf("private static int cleanupExpiredCargo(");
         int resolverStart = manager.indexOf("private static ServerLevel resolvePendingLevel(");
@@ -30,12 +30,12 @@ class SavedDataCleanupArchitectureTest {
     }
 
     @Test
-    void pendingRemovalPersistsItsDimensionAndDeprecationsStayVisible() throws Exception {
+    void pendingRemovalPersistsItsDimensionInUnifiedStore() throws Exception {
         Path root = CargoVerseTestKit.projectRoot();
-        String boxes = Files.readString(root.resolve(
-            "src/main/java/cn/or15/cargoverse/cargo/CargoBoxSavedData.java"));
-        assertTrue(boxes.contains("record PendingRemoval(long cargoBoxId, String dimensionId)"));
-        assertTrue(boxes.contains("PendingRemovalEntries"));
+        String data = Files.readString(root.resolve(
+            "src/main/java/cn/or15/cargoverse/cargo/CargoContainerSavedData.java"));
+        assertTrue(data.contains("record CargoPhysicalRemoval(long containerId, String dimensionId)"));
+        assertTrue(data.contains("PendingPhysicalRemovals"));
         String build = Files.readString(root.resolve("build.gradle"));
         assertTrue(build.contains("-Xlint:deprecation"));
     }

@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.menu;
 
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -26,7 +26,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
     private final int widthZ;
     private final List<BuybackPreviewEntry> previewEntries;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
-    private final List<String> acceptedCargoTypes;
+    private final List<String> acceptedCargoGoods;
     private final boolean adminMode;
 
     public ShipIdentifierMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
@@ -64,7 +64,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                               int widthZ,
                               List<BuybackPreviewEntry> previewEntries,
                               Map<String, CargoStructurePreviewSnapshot> structurePreviews,
-                              List<String> acceptedCargoTypes,
+                              List<String> acceptedCargoGoods,
                               boolean adminMode) {
         super(ModMenus.SELL_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
@@ -77,7 +77,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         this.widthZ = Mth.clamp(widthZ, 1, 64);
         this.previewEntries = previewEntries == null ? List.of() : List.copyOf(previewEntries);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
-        this.acceptedCargoTypes = acceptedCargoTypes == null ? List.of() : List.copyOf(acceptedCargoTypes);
+        this.acceptedCargoGoods = acceptedCargoGoods == null ? List.of() : List.copyOf(acceptedCargoGoods);
         this.adminMode = adminMode;
     }
 
@@ -125,8 +125,8 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return this.adminMode;
     }
 
-    public List<String> getAcceptedCargoTypes() {
-        return this.acceptedCargoTypes;
+    public List<String> getAcceptedCargoGoods() {
+        return this.acceptedCargoGoods;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                                      int widthZ,
                                      List<BuybackPreviewEntry> previewEntries,
                                      Map<String, CargoStructurePreviewSnapshot> structurePreviews,
-                                     List<String> acceptedCargoTypes,
+                                     List<String> acceptedCargoGoods,
                                      boolean adminMode) {
         buf.writeBlockPos(blockPos);
         buf.writeUtf(tradePointId == null ? "" : tradePointId, 64);
@@ -162,7 +162,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         buf.writeVarInt(Mth.clamp(widthZ, 1, 64));
         writeEntries(buf, previewEntries);
         writePreviewMap(buf, structurePreviews);
-        writeStringList(buf, acceptedCargoTypes);
+        writeStringList(buf, acceptedCargoGoods);
         buf.writeBoolean(adminMode);
     }
 
@@ -172,7 +172,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         for (BuybackPreviewEntry entry : safe) {
             buf.writeLong(entry.shipId());
             buf.writeUtf(entry.cargoDefinitionId() == null ? "" : entry.cargoDefinitionId(), 256);
-            buf.writeUtf(entry.cargoType() == null ? "" : entry.cargoType(), 64);
+            buf.writeUtf(entry.cargoGood() == null ? "" : entry.cargoGood(), 64);
             buf.writeUtf(entry.cargoLevel() == null ? "" : entry.cargoLevel(), 16);
             buf.writeUtf(entry.title() == null ? "" : entry.title(), 256);
             buf.writeDouble(Math.max(0.0D, entry.mass()));
@@ -192,7 +192,7 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
                 buf.readUtf(16),
                 buf.readUtf(256),
                 Math.max(0.0D, buf.readDouble()),
-                CargoInstanceSnapshot.fromTag(buf.readNbt()),
+                CargoDisplaySnapshot.fromTag(buf.readNbt()),
                 CargoPricePreview.read(buf)
             ));
         }
@@ -234,10 +234,9 @@ public class ShipIdentifierMenu extends AbstractContainerMenu {
         return List.copyOf(out);
     }
 
-    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoType, String cargoLevel, String title, double mass, CargoInstanceSnapshot snapshot, CargoPricePreview pricePreview) {
+    public record BuybackPreviewEntry(long shipId, String cargoDefinitionId, String cargoGood, String cargoLevel, String title, double mass, CargoDisplaySnapshot snapshot, CargoPricePreview pricePreview) {
         public BuybackPreviewEntry {
-            snapshot = snapshot == null ? CargoInstanceSnapshot.EMPTY : snapshot;
+            snapshot = snapshot == null ? CargoDisplaySnapshot.EMPTY : snapshot;
         }
     }
 }
-

@@ -17,22 +17,22 @@ class ShopTerminalCatalogTest {
         ShopTerminalCatalog catalog = new ShopTerminalCatalog();
         ShopDefinition definition = definition(
             commodity("grain", 0, 2),
-            commodity("ore", 0, 1),
-            commodity("machinery", 3, 1)
+            commodity("cargoverse:raw_resource/ore", 0, 1),
+            commodity("cargoverse:machinery/machinery", 3, 1)
         );
 
         assertTrue(catalog.synchronize(definition, true, 0, 2, BlockPos.ZERO));
         assertEquals(2, catalog.visibleCommodityIds().size());
-        assertFalse(catalog.visibleCommodityIds().contains("machinery"));
+        assertFalse(catalog.visibleCommodityIds().contains("cargoverse:machinery/machinery"));
         assertFalse(catalog.synchronize(definition, true, 10, 2, BlockPos.ZERO));
         assertTrue(catalog.synchronize(definition, true, 10, 3, BlockPos.ZERO));
-        assertTrue(catalog.visibleCommodityIds().contains("machinery"));
+        assertTrue(catalog.visibleCommodityIds().contains("cargoverse:machinery/machinery"));
     }
 
     @Test
     void removesEntriesNoLongerPresentInDefinition() {
         ShopTerminalCatalog catalog = new ShopTerminalCatalog();
-        ShopDefinition original = definition(commodity("grain", 0, 1), commodity("ore", 0, 1));
+        ShopDefinition original = definition(commodity("grain", 0, 1), commodity("cargoverse:raw_resource/ore", 0, 1));
         catalog.synchronize(original, true, 0, 2, BlockPos.ZERO);
 
         assertTrue(catalog.synchronize(definition(commodity("grain", 0, 1)), true, 0, 2, BlockPos.ZERO));
@@ -45,7 +45,7 @@ class ShopTerminalCatalogTest {
     }
 
     private static ShopDefinition.Commodity commodity(String id, double prosperity, int weight) {
-        return new ShopDefinition.Commodity(id, "minecraft:stone", "ore", id, 1, 1,
+        return new ShopDefinition.Commodity(id, "minecraft:stone", "cargoverse:raw_resource/ore", id, 1, 1,
             10, "minecraft:emerald", "S", prosperity, weight);
     }
 }

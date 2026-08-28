@@ -2,6 +2,8 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
+import cn.or15.cargoverse.blockentity.CargoHandlingTerminalBlockEntity;
+import cn.or15.cargoverse.blockentity.CargoLoadingTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
@@ -24,10 +26,11 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CargoVerseMod.MOD_ID);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoSpawnerBlockEntity>> BUY_TERMINAL =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoSpawnerBlockEntity>> CARGO_ASSEMBLY_TERMINAL =
         BLOCK_ENTITY_TYPES.register(
-            "buy_terminal",
-            () -> BlockEntityType.Builder.of(CargoSpawnerBlockEntity::new, ModBlocks.BUY_TERMINAL.get()).build(null)
+            "cargo_assembly_terminal",
+            () -> BlockEntityType.Builder.of(CargoSpawnerBlockEntity::new,
+                ModBlocks.CARGO_ASSEMBLY_TERMINAL.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradeMapTableBlockEntity>> TRADE_MAP_TABLE =
@@ -64,6 +67,20 @@ public final class ModBlockEntities {
         BLOCK_ENTITY_TYPES.register(
             "shipping_terminal",
             () -> BlockEntityType.Builder.of(ShippingTerminalBlockEntity::new, ModBlocks.SHIPPING_TERMINAL.get()).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoHandlingTerminalBlockEntity>> CARGO_HANDLING_TERMINAL =
+        BLOCK_ENTITY_TYPES.register(
+            "cargo_handling_terminal",
+            () -> BlockEntityType.Builder.of(CargoHandlingTerminalBlockEntity::new,
+                ModBlocks.CARGO_HANDLING_TERMINAL.get()).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoLoadingTerminalBlockEntity>> CARGO_LOADING_TERMINAL =
+        BLOCK_ENTITY_TYPES.register(
+            "cargo_loading_terminal",
+            () -> BlockEntityType.Builder.of(CargoLoadingTerminalBlockEntity::new,
+                ModBlocks.CARGO_LOADING_TERMINAL.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShopTerminalBlockEntity>> SHOP_TERMINAL =

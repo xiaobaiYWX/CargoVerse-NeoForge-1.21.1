@@ -103,7 +103,7 @@ public class ShipIdentifierBlock extends AbstractShipSensorBlock {
                 (first, ignored) -> first,
                 java.util.LinkedHashMap::new
             )),
-            sensor.acceptedCargoTypes(),
+            sensor.acceptedCargoGoods(),
             CargoVerseAdminModeSavedData.get(serverPlayer.serverLevel()).isEnabled(serverPlayer.getUUID())
         ));
     }

@@ -1,100 +1,51 @@
 package cn.or15.cargoverse.trade;
-
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-/** Applies purchases, buybacks, and shop sales to authoritative state. */
+import java.util.*;
+/** Activity counts base-value cargo throughput, never payment prices or click counts. */
 public final class TradePointTransactionService {
     private TradePointTransactionService() {}
-
-    public static void recordPurchase(ServerLevel level, String tradePointId, String cargoType, int tradeValue) {
-        recordTrade(level, tradePointId, cargoType, Math.max(0, tradeValue), true, 0, 0);
-    }
-
-    public static void recordSale(ServerLevel level, String tradePointId, String cargoType, int tradeValue,
-                           int tradePointExperience, int cargoUnits) {
-        recordTrade(level, tradePointId, cargoType, Math.max(0, tradeValue), false,
-            Math.max(0, tradePointExperience), Math.max(0, cargoUnits));
-    }
-
-    public static void recordShopSale(ServerLevel level, String tradePointId, String cargoType,
-                               int tradeValue, int units) {
-        if (!TradePointRegistrationService.isActive(level, tradePointId)) return;
-        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+    public static void recordPurchase(ServerLevel level,String id,String good,int value,int units) { recordTrade(level,id,good,value,0,units,false,false); }
+    public static void recordSale(ServerLevel level,String id,String good,int value,int experience,int units) { recordTrade(level,id,good,value,experience,units,true,true); }
+    public static void recordShopSale(ServerLevel level,String id,String good,int value,int units) { recordTrade(level,id,good,value,0,units,false,false); }
+    public static void recordEquipmentPurchase(ServerLevel level,String id,int value) {
+        if (!TradePointRegistrationService.isActive(level,id)) return;
+        var data = TradePointEconomySavedData.get(level);
         if (data == null) return;
-        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
-        long gameTime = level.getGameTime();
-        TradePointState state = TradePointDayProcessor.recover(
-            data.getOrCreate(TradePointIds.effective(tradePointId), gameTime, definition), gameTime, definition);
-        String type = CargoType.normalize(cargoType);
-        int safeUnits = Math.max(0, units);
-        int safeValue = Math.max(0, tradeValue);
-        Map<String, CargoTypeEconomyState> economy = new LinkedHashMap<>(state.cargoTypeEconomy());
-        CargoTypeEconomyState stats = economy.getOrDefault(type,
-            CargoTypeEconomyState.empty(type));
-        economy.put(type, new CargoTypeEconomyState(type, stats.buyModifier(),
-            stats.sellModifier(), stats.previousBuyModifier(), stats.previousSellModifier(),
-            stats.pendingBuyTrades(), stats.pendingSellTrades(), stats.boughtCount(),
-            stats.soldCount() + safeUnits, stats.tradeValue() + safeValue, gameTime));
-        data.put(copyState(state, state.prosperityLevel(), state.prosperityExperience(),
-            state.totalTradeValue() + safeValue, state.totalCargoBought(), state.totalCargoSold() + safeUnits,
-            gameTime, state.pendingTradeValue(), state.pendingTradeCount(), state.pendingCargoBought(),
-            state.pendingCargoSold(), state.inputsCargoUnits(), Map.copyOf(economy)));
+        var s = TradePointDayProcessor.recoveredState(level,id);
+        data.put(new TradePointState(s.tradePointId(),s.prosperityLevel(),s.prosperityExperience(),s.activity(),
+            add(s.totalTradeValue(),value),s.totalCargoBought(),s.totalCargoSold(),level.getGameTime(),s.inactiveDays(),
+            s.currentDayTradeValue(),s.lastActivityDay(),s.productionLayout(),s.inputsCargoUnits(),s.outputCargoUnits(),s.cargoGoodEconomy()));
     }
-
-    private static void recordTrade(ServerLevel level, String tradePointId, String cargoTypeValue,
-                                    int tradeValue, boolean tradePointSoldCargo,
-                                    int tradePointExperience, int cargoUnits) {
-        if (!TradePointRegistrationService.isActive(level, tradePointId)) return;
-        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+    private static void recordTrade(ServerLevel level,String id,String good,int value,int experience,int units,boolean input,boolean addStock) {
+        if (!TradePointRegistrationService.isActive(level,id)) return;
+        var data = TradePointEconomySavedData.get(level);
         if (data == null) return;
-        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
-        long gameTime = level.getGameTime();
-        TradePointState state = TradePointDayProcessor.recover(
-            data.getOrCreate(TradePointIds.effective(tradePointId), gameTime, definition), gameTime, definition);
-        String cargoType = CargoType.normalize(cargoTypeValue);
-        TradePointDefinition.ResourceDefinition resource = tradePointSoldCargo
-            ? definition.outputResource(cargoType) : definition.inputResource(cargoType);
-        if (resource == null) return;
-        double addedExperience = tradePointSoldCargo ? 0.0D
-            : tradePointExperience * resource.prosperityExperienceModifier();
-        TradePointProgressionService.ProsperityProgress progress =
-            TradePointProgressionService.addProsperityExperience(definition, state.prosperityLevel(),
-                state.prosperityExperience(), addedExperience);
-        Map<String, CargoTypeEconomyState> economy = new LinkedHashMap<>(state.cargoTypeEconomy());
-        CargoTypeEconomyState stats = economy.getOrDefault(cargoType,
-            CargoTypeEconomyState.empty(cargoType));
-        economy.put(cargoType, new CargoTypeEconomyState(cargoType,
-            stats.buyModifier(), stats.sellModifier(), stats.previousBuyModifier(), stats.previousSellModifier(),
-            stats.pendingBuyTrades() + (tradePointSoldCargo ? 1 : 0),
-            stats.pendingSellTrades() + (tradePointSoldCargo ? 0 : 1),
-            stats.boughtCount() + (tradePointSoldCargo ? 0 : 1),
-            stats.soldCount() + (tradePointSoldCargo ? 1 : 0), stats.tradeValue() + tradeValue, gameTime));
-        Map<String, Double> inputs = new LinkedHashMap<>(state.inputsCargoUnits());
-        TradePointDefinition.ResourceDefinition consumed = definition.inputResource(cargoType);
-        if (!tradePointSoldCargo && consumed != null && consumed.inventory().enabled())
-            inputs.put(cargoType, Math.min(consumed.inventory().max(),
-                inputs.getOrDefault(cargoType, 0.0D) + cargoUnits));
-        data.put(copyState(state, progress.level(), progress.experience(), state.totalTradeValue() + tradeValue,
-            state.totalCargoBought() + (tradePointSoldCargo ? 0 : 1),
-            state.totalCargoSold() + (tradePointSoldCargo ? 1 : 0), gameTime,
-            state.pendingTradeValue() + tradeValue, state.pendingTradeCount() + 1,
-            state.pendingCargoBought() + (tradePointSoldCargo ? 0 : 1),
-            state.pendingCargoSold() + (tradePointSoldCargo ? 1 : 0), Map.copyOf(inputs), Map.copyOf(economy)));
+        var config = TradePointDefinitionResolver.resolve(level,id);
+        var s = TradePointDayProcessor.recoveredState(level,id);
+        var definition = CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.tryParse(good)).orElse(null);
+        if (definition == null || !(input ? s.inputsCargoUnits() : s.outputCargoUnits()).containsKey(good)) return;
+        data.put(applyCargoTrade(s,config,good,definition.baseValue(),value,experience,units,input,addStock,level.getGameTime()));
     }
-
-    private static TradePointState copyState(
-        TradePointState state, int prosperityLevel, double prosperityExperience,
-        long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime,
-        long pendingTradeValue, int pendingTradeCount, int pendingCargoBought, int pendingCargoSold,
-        Map<String, Double> inputs, Map<String, CargoTypeEconomyState> economy
-    ) {
-        return new TradePointState(state.tradePointId(), prosperityLevel,
-            prosperityExperience, state.activity(), totalTradeValue, totalCargoBought, totalCargoSold,
-            lastTradeGameTime, state.inactiveDays(), pendingTradeValue, pendingTradeCount,
-            pendingCargoBought, pendingCargoSold, state.lastProcessedDay(), state.recentDailyTradeCounts(),
-            inputs, state.outputCargoUnits(), economy);
+    static TradePointState applyCargoTrade(TradePointState s,TradePointDefinition config,String good,double baseValue,
+        int value,int experience,int units,boolean input,boolean addStock,long time) {
+        units = Math.max(0,units); value = Math.max(0,value);
+        var progress = TradePointProgressionService.addProsperityExperience(config,s.prosperityLevel(),s.prosperityExperience(),input ? experience : 0);
+        Map<String,Double> inputs = new LinkedHashMap<>(s.inputsCargoUnits());
+        if (addStock && input) inputs.put(good,Math.min(config.inputCapacity(progress.level()),inputs.getOrDefault(good,0D)+units));
+        Map<String,CargoGoodEconomyState> economy = new LinkedHashMap<>(s.cargoGoodEconomy());
+        var old = economy.getOrDefault(good,CargoGoodEconomyState.empty(good));
+        boolean dynamic = config.pricing().dynamicEnabled();
+        economy.put(good,new CargoGoodEconomyState(good,old.buyModifier(),old.sellModifier(),old.previousBuyModifier(),old.previousSellModifier(),
+            dynamic && !input ? addInt(old.pendingBuyTrades(),1) : old.pendingBuyTrades(),
+            dynamic && input ? addInt(old.pendingSellTrades(),1) : old.pendingSellTrades(),
+            addInt(old.boughtCount(),input ? units : 0),addInt(old.soldCount(),input ? 0 : units),add(old.tradeValue(),value),time));
+        double daily = s.currentDayTradeValue()+TradePointProgressionService.tradeActivityValue(units,baseValue,input,config);
+        return new TradePointState(s.tradePointId(),progress.level(),progress.experience(),s.activity(),add(s.totalTradeValue(),value),
+            addInt(s.totalCargoBought(),input ? units : 0),addInt(s.totalCargoSold(),input ? 0 : units),time,s.inactiveDays(),
+            Double.isFinite(daily) ? daily : Double.MAX_VALUE,s.lastActivityDay(),s.productionLayout(),inputs,s.outputCargoUnits(),economy);
     }
+    private static long add(long a,long b) { return Math.max(0,a) > Long.MAX_VALUE-Math.max(0,b) ? Long.MAX_VALUE : Math.max(0,a)+Math.max(0,b); }
+    private static int addInt(int a,int b) { return (int)Math.min(Integer.MAX_VALUE,add(a,b)); }
 }

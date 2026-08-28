@@ -32,7 +32,7 @@ class TradeMapTradePointMarkerStoreTest {
             new TradeMapDiscoveryInfo("Alice", 1_700_000_000_000L)
         )));
         store.updateTerminalData(new BlockPos(121, 82, -44), 5,
-            List.of("agriculture"), List.of("supplies"));
+            List.of("cargoverse:agriculture/agriculture"), List.of("cargoverse:general_supplies/supplies"));
         store.flush();
 
         TradeMapTradePointMarker reloaded =
@@ -43,8 +43,8 @@ class TradeMapTradePointMarkerStoreTest {
         assertEquals(terminal, reloaded.position());
         assertEquals(ResourceLocation.parse("cargoverse:cloud_farm"),
             reloaded.structureId());
-        assertEquals(List.of("agriculture"), reloaded.consumedCargoTypes());
-        assertEquals(List.of("supplies"), reloaded.outputCargoTypes());
+        assertEquals(List.of("cargoverse:agriculture/agriculture"), reloaded.consumedCargoGoods());
+        assertEquals(List.of("cargoverse:general_supplies/supplies"), reloaded.outputCargoGoods());
         assertEquals(true, reloaded.catalogKnown());
         assertEquals("Alice", reloaded.discovery().playerName());
         assertEquals(1_700_000_000_000L, reloaded.discovery().discoveredAt());

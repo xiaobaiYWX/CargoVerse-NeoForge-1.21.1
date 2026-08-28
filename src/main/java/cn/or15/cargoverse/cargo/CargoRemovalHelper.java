@@ -16,14 +16,16 @@ public final class CargoRemovalHelper {
         }
 
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        CargoInstanceRepository.CargoInstance instance = repository.findByShipId(cargoBoxId);
-        CargoBoxSavedData.CargoBoxEntry entry = instance == null ? null : instance.physical();
+        CargoContainerInstance instance = repository.findById(cargoBoxId);
+        CargoPhysicalState entry = instance == null ? null : instance.physical();
+        if (instance == null) return true;
         if (entry == null) {
-            return false;
+            repository.remove(cargoBoxId);
+            return true;
         }
 
-        if (CargoPhysicsAdapters.current().removeCargoBox(level, cargoBoxId, entry)) {
-            repository.clearPhysical(cargoBoxId);
+        if (CargoPhysicsAdapters.current().removeContainer(level, cargoBoxId, entry)) {
+            repository.remove(cargoBoxId);
             return true;
         }
 
@@ -42,7 +44,7 @@ public final class CargoRemovalHelper {
                 }
             }
         }
-        repository.clearPhysical(cargoBoxId);
+        repository.remove(cargoBoxId);
         return true;
     }
 }

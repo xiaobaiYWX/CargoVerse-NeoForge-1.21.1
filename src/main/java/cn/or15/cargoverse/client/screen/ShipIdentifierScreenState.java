@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.cargo.CargoInstanceSnapshot;
+import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import net.minecraft.util.Mth;
 
@@ -36,7 +36,7 @@ final class ShipIdentifierScreenState {
             String title = entry.title();
             if (title == null || title.isBlank())
                 title = entry.snapshot().displayName().isBlank() ? "Cargo " + entry.shipId() : entry.snapshot().displayName();
-            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoType(),
+            out.add(new PreviewEntry(entry.shipId(), entry.cargoDefinitionId(), entry.cargoGood(),
                 entry.cargoLevel(), title, entry.mass(), entry.snapshot(), entry.pricePreview()));
         }
         this.previews = List.copyOf(out);
@@ -44,14 +44,14 @@ final class ShipIdentifierScreenState {
         this.useScroll.reset(out.size());
     }
 
-    void resetEditState(Function<String, CargoInstanceSnapshot> snapshots,
+    void resetEditState(Function<String, CargoDisplaySnapshot> snapshots,
                         Function<String, String> missingTitle) {
         this.cargoDefinitionIds.clear();
         this.priceMultipliers.clear();
         rebuildTaskPool(snapshots, missingTitle);
     }
 
-    boolean addTasks(List<String> incoming, Function<String, CargoInstanceSnapshot> snapshots,
+    boolean addTasks(List<String> incoming, Function<String, CargoDisplaySnapshot> snapshots,
                      Function<String, String> missingTitle) {
         boolean changed = false;
         for (String id : incoming) if (!this.cargoDefinitionIds.contains(id)) {
@@ -62,7 +62,7 @@ final class ShipIdentifierScreenState {
         return changed;
     }
 
-    void removeSelectedTask(Function<String, CargoInstanceSnapshot> snapshots,
+    void removeSelectedTask(Function<String, CargoDisplaySnapshot> snapshots,
                             Function<String, String> missingTitle) {
         TaskListEntry selected = selectedTask();
         if (selected == null) return;
@@ -71,11 +71,11 @@ final class ShipIdentifierScreenState {
         rebuildTaskPool(snapshots, missingTitle);
     }
 
-    private void rebuildTaskPool(Function<String, CargoInstanceSnapshot> snapshots,
+    private void rebuildTaskPool(Function<String, CargoDisplaySnapshot> snapshots,
                                  Function<String, String> missingTitle) {
         List<TaskListEntry> entries = new ArrayList<>();
         for (String id : this.cargoDefinitionIds) {
-            CargoInstanceSnapshot snapshot = snapshots.apply(id);
+            CargoDisplaySnapshot snapshot = snapshots.apply(id);
             entries.add(new TaskListEntry(id, snapshot.isEmpty() ? missingTitle.apply(id) : snapshot.displayName()));
         }
         this.taskPool = List.copyOf(entries);
@@ -83,7 +83,7 @@ final class ShipIdentifierScreenState {
         setTaskOffset(this.taskOffset);
     }
 
-    void refreshTaskPool(Function<String, CargoInstanceSnapshot> snapshots,
+    void refreshTaskPool(Function<String, CargoDisplaySnapshot> snapshots,
                          Function<String, String> missingTitle) {
         rebuildTaskPool(snapshots, missingTitle);
     }
@@ -105,7 +105,7 @@ final class ShipIdentifierScreenState {
         try { multiplier = CargoTerminalScreenSupport.formatMultiplier(Math.max(0.0D, Double.parseDouble(rawMultiplier))); }
         catch (NumberFormatException ignored) { return false; }
         for (int i = 0; i < this.priceMultipliers.size(); i++) {
-            if (this.priceMultipliers.get(i).cargoType().equals(type)) {
+            if (this.priceMultipliers.get(i).cargoGood().equals(type)) {
                 this.priceMultipliers.set(i, new PriceMultiplierEntry(type, multiplier));
                 this.selectedMultiplier = i;
                 return true;
@@ -125,8 +125,8 @@ final class ShipIdentifierScreenState {
     }
 
     String serializePriceMultipliers() {
-        return this.priceMultipliers.stream().filter(entry -> !entry.cargoType().isBlank() && !entry.multiplier().isBlank())
-            .map(entry -> entry.cargoType() + "=" + entry.multiplier()).reduce((a, b) -> a + "," + b).orElse("");
+        return this.priceMultipliers.stream().filter(entry -> !entry.cargoGood().isBlank() && !entry.multiplier().isBlank())
+            .map(entry -> entry.cargoGood() + "=" + entry.multiplier()).reduce((a, b) -> a + "," + b).orElse("");
     }
 
     List<PreviewEntry> previews() { return this.previews; }

@@ -11,11 +11,11 @@ public final class TimeLimitAffixHandler implements CargoAffixHandler {
     }
 
     @Override
-    public void tick(ServerLevel level, CargoBoxSavedData.CargoBoxEntry cargoBox, CargoRuntimeSavedData.Entry entry, CargoAffixDefinition definition, CompoundTag affixState, CargoAffixRuntime runtime, CargoPhysicsAdapter.CargoPhysicsState physicsState, int elapsedTicks) {
+    public void tick(ServerLevel level, CargoPhysicalState cargoBox, CargoContainerInstance container, CargoAffixDefinition definition, CompoundTag affixState, CargoAffixRuntime runtime, CargoPhysicsAdapter.CargoPhysicsState physicsState, int elapsedTicks) {
         long deadline = affixState.contains("deadlineGameTime") ? affixState.getLong("deadlineGameTime") : 0L;
         if (deadline <= 0L) {
             int limitTicks = Math.max(20, definition.paramAsInt("time_limit_ticks", 24000));
-            deadline = entry.spawnGameTime() + limitTicks;
+            deadline = container.load().loadedGameTime() + limitTicks;
             affixState.putLong("deadlineGameTime", deadline);
             runtime.setAffixState(definition.id().toString(), affixState);
         }

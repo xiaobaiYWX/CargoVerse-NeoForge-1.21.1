@@ -110,11 +110,11 @@ final class TradeMapClientController {
     }
 
     void updateTradePointTerminalData(BlockPos terminalPos, int level,
-                                      List<String> consumedCargoTypes,
-                                      List<String> outputCargoTypes) {
+                                      List<String> consumedCargoGoods,
+                                      List<String> outputCargoGoods) {
         if (this.tradePointMarkers != null) {
             this.tradePointMarkers.updateTerminalData(terminalPos, level,
-                consumedCargoTypes, outputCargoTypes);
+                consumedCargoGoods, outputCargoGoods);
         }
     }
 

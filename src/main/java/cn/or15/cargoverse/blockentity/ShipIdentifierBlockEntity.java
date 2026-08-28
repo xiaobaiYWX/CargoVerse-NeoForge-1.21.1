@@ -46,7 +46,7 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         tag.putString("RuntimeId", scanned.runtimeId());
         tag.putString("OwnerId", scanned.ownerId());
         tag.putString("PresetId", scanned.presetId());
-        tag.putString("CargoType", scanned.cargoType());
+        tag.putString("CargoGood", scanned.cargoGood());
         tag.putString("CargoLevel", scanned.cargoLevel());
         tag.putDouble("Distance", scanned.distance());
         tag.putDouble("PosX", scanned.posX());
@@ -61,20 +61,14 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
     }
 
 
-    public boolean acceptsCargoType(String cargoType) {
+    public boolean acceptsCargoGood(String cargoGood) {
         if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return false;
-        TradePointDefinition.ResourceDefinition resource = TradePointDefinitionResolver.resolve(serverLevel, effectiveTradePointId())
-            .inputResource(cargoType);
-        return resource != null && currentProsperity() >= resource.requiredProsperity();
+        return cn.or15.cargoverse.trade.TradePointDayProcessor.recoveredState(serverLevel,effectiveTradePointId()).inputsCargoUnits().containsKey(cargoGood);
     }
 
-    public List<String> acceptedCargoTypes() {
+    public List<String> acceptedCargoGoods() {
         if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return List.of();
-        double prosperity = currentProsperity();
-        return TradePointDefinitionResolver.resolve(serverLevel, effectiveTradePointId()).consumedResources().entrySet().stream()
-            .filter(entry -> prosperity >= entry.getValue().requiredProsperity())
-            .map(Map.Entry::getKey)
-            .toList();
+        return List.copyOf(cn.or15.cargoverse.trade.TradePointDayProcessor.recoveredState(serverLevel,effectiveTradePointId()).inputsCargoUnits().keySet());
     }
 
     public void bindGeneratedTradePoint(String tradePointId) {
