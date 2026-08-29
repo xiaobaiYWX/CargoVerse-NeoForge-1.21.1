@@ -18,9 +18,9 @@ public final class CargoGoodCatalogSync {
         List<CargoGoodDefinition> goods = new ArrayList<>(CargoDataReloadListener.INSTANCE.get().goods());
         for (int offset = 0; offset < Math.max(1, goods.size()); offset += CargoGoodCatalogPacket.CHUNK_SIZE) {
             int end = Math.min(goods.size(), offset + CargoGoodCatalogPacket.CHUNK_SIZE);
-            Map<String, String> names = new LinkedHashMap<>();
-            for (int i = offset; i < end; i++) names.put(goods.get(i).id().toString(), goods.get(i).displayName());
-            var packet = new CargoGoodCatalogPacket(names, offset == 0, end == goods.size());
+            Map<String, CargoGoodPresentation> entries = new LinkedHashMap<>();
+            for (int i = offset; i < end; i++) entries.put(goods.get(i).id().toString(), goods.get(i).presentation());
+            var packet = new CargoGoodCatalogPacket(entries, offset == 0, end == goods.size());
             for (var player : players) PacketDistributor.sendToPlayer(player, packet);
         }
     }

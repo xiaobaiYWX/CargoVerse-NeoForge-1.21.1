@@ -44,14 +44,13 @@ public class CargoSpawnerScreen extends AbstractContainerScreen<CargoSpawnerMenu
     private CargoVerticalScrollSlider taskPoolSlider;
 
     private final CargoSpawnerScreenState state = new CargoSpawnerScreenState(USE_ROWS_VISIBLE);
-    private final CargoIconTooltipState iconTooltips = new CargoIconTooltipState();
     private final CargoSpawnerUsePanel usePanel;
     private final CargoSpawnerConfigAccess configAccess;
     private final CargoSpawnerInputController input;
 
     public CargoSpawnerScreen(CargoSpawnerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.usePanel = new CargoSpawnerUsePanel(menu, this.state, this.iconTooltips);
+        this.usePanel = new CargoSpawnerUsePanel(menu, this.state);
         this.configAccess = new CargoSpawnerConfigAccess(menu);
         this.input = new CargoSpawnerInputController(this.state, this.usePanel);
         this.imageWidth = BG_WIDTH;
@@ -251,11 +250,9 @@ private void addTasks() {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.iconTooltips.clear();
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
-        this.iconTooltips.render(graphics, this.font, mouseX, mouseY);
     }
 
     @Override

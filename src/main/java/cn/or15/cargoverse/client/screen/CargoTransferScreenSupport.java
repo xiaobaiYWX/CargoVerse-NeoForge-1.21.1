@@ -2,7 +2,7 @@ package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.client.gui.SolidProgressBar;
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -39,7 +39,7 @@ final class CargoTransferScreenSupport {
                                int x, int y, boolean selected, boolean enabled) {
         if (selected) graphics.fill(x - 2, y - 3,
             LEFT_X + LEFT_W - 3, y + STOCK_ROW_H - 4, 0xCC315D91);
-        TradePointCargoIconRenderer.render(graphics, type, x, y, 16);
+        CargoGoodIcon.render(graphics, type, x, y, 16);
         Component amount = Component.literal(CargoUnitFormatter.range(current, maximum));
         (enabled ? STOCK_PROGRESS : MUTED_STOCK_PROGRESS)
             .render(graphics, font, x + 19, y + 2, current, maximum, amount);
@@ -81,13 +81,6 @@ final class CargoTransferScreenSupport {
         int maximumScroll = Math.max(1, totalRows - visibleRows);
         int thumbY = y + Math.round(travel * Math.max(0, Math.min(scroll, maximumScroll)) / (float) maximumScroll);
         graphics.blitSprite(SCROLLER, x, thumbY, SCROLLBAR_W, thumbHeight);
-    }
-
-    static Component cargoName(String type) {
-        String normalized = type == null ? "none" : CargoGood.normalize(type);
-        return CargoGood.NONE.id().equals(normalized)
-            ? Component.translatable("screen.cargoverse.cargo_transfer.empty")
-            : cn.or15.cargoverse.client.CargoGoodNames.name(normalized);
     }
 
     static String affixNameKey(String id) {

@@ -21,7 +21,7 @@ import java.util.Map;
 final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Handler {
     @Override
     public void syncCargoGoodCatalog(cn.or15.cargoverse.network.CargoGoodCatalogPacket packet) {
-        CargoGoodNames.receive(packet.names(), packet.first(), packet.last());
+        CargoGoodNames.receive(packet.entries(), packet.first(), packet.last());
     }
 
     static final CargoVerseClientPacketHandler INSTANCE = new CargoVerseClientPacketHandler();

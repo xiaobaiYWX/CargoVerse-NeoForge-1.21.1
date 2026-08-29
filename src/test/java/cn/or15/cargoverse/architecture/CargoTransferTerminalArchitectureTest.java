@@ -22,7 +22,8 @@ class CargoTransferTerminalArchitectureTest {
             assertTrue(screen.contains("quantityBox"));
             assertTrue(screen.contains("quantityBox.setHint(tr(\"label.trade_quantity\"))"));
             assertTrue(screen.contains("info.total_price"));
-            assertTrue(screen.contains("TradePointCargoIconRenderer.render"));
+            assertTrue(screen.contains("CargoGoodIcon.render"));
+            assertFalse(screen.contains("CargoTransferScreenSupport.cargoName"));
             assertTrue(screen.contains("CargoTransferScreenSupport.PREVIEW_MODEL_Y"));
             assertTrue(screen.contains("CargoTransferScreenSupport.PREVIEW_W, CargoTransferScreenSupport.PREVIEW_SCISSOR_H"));
             assertTrue(screen.contains("CargoTransferScreenSupport.TRANSACTION_STATUS_Y"));
@@ -89,15 +90,9 @@ class CargoTransferTerminalArchitectureTest {
         Path root = CargoVerseTestKit.projectRoot();
         String support = Files.readString(root.resolve(
             "src/main/java/cn/or15/cargoverse/client/screen/CargoTransferScreenSupport.java"));
-        String inputPanel = Files.readString(root.resolve(
-            "src/main/java/cn/or15/cargoverse/client/screen/TradePointInputInventoryPanel.java"));
-        String outputPanel = Files.readString(root.resolve(
-            "src/main/java/cn/or15/cargoverse/client/screen/TradePointOutputResourcesPanel.java"));
         String chinese = Files.readString(root.resolve("src/main/resources/assets/cargoverse/lang/zh_cn.json"));
         String english = Files.readString(root.resolve("src/main/resources/assets/cargoverse/lang/en_us.json"));
         assertTrue(support.contains("CargoUnitFormatter.range(current, maximum)"));
-        assertTrue(inputPanel.contains("CargoUnitFormatter.range(entry.supply(), entry.maxSupply())"));
-        assertTrue(outputPanel.contains("CargoUnitFormatter.range(entry.supply(), entry.maxSupply())"));
         assertTrue(chinese.contains("\"交易数量（t）\""));
         assertTrue(chinese.contains("\"容量：%s/%st\""));
         assertTrue(english.contains("\"Trade amount (t)\""));

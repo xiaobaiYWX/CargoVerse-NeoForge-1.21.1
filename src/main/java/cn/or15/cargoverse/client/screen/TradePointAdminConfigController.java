@@ -48,8 +48,8 @@ final class TradePointAdminConfigController {
     }
 
     boolean mouseClicked(double mouseX, double mouseY, int left, int top, Font font) {
-        if (mouseX < left + TradePointScreenLayout.INPUT_X + 57
-            || mouseX > left + TradePointScreenLayout.INPUT_X + 57 + Math.min(120, font.width(this.tradePointId))
+        if (mouseX < left + TradePointScreenLayout.FOOTER_X + 57
+            || mouseX > left + TradePointScreenLayout.FOOTER_X + 57 + Math.min(120, font.width(this.tradePointId))
             || mouseY < top + TradePointScreenLayout.FOOTER_Y
             || mouseY > top + TradePointScreenLayout.FOOTER_Y + font.lineHeight) return false;
         if (this.tradePointId.isBlank()) return true;
@@ -62,9 +62,9 @@ final class TradePointAdminConfigController {
     void renderFooter(GuiGraphics graphics, Font font) {
         int footerY = TradePointScreenLayout.FOOTER_Y;
         CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.trade_point.tradePointId"),
-            TradePointScreenLayout.INPUT_X + TradePointScreenLayout.PANEL_INSET, footerY, 0xFFEBD8B5, false);
+            TradePointScreenLayout.FOOTER_X + TradePointScreenLayout.PANEL_INSET, footerY, 0xFFEBD8B5, false);
         CargoCompactText.draw(graphics, font, trim(font, Component.literal(this.tradePointId), 120),
-            TradePointScreenLayout.INPUT_X + 57, footerY, 0xFFFFFFFF, false);
+            TradePointScreenLayout.FOOTER_X + 57, footerY, 0xFFFFFFFF, false);
         if (!this.adminMode) {
             CargoCompactText.draw(graphics, font, Component.translatable("screen.cargoverse.trade_point.read_only")
                 .withStyle(ChatFormatting.GRAY), 249, footerY, 0xFFA0A0A0, false);

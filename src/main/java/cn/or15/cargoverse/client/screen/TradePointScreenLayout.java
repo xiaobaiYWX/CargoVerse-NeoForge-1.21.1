@@ -8,18 +8,19 @@ final class TradePointScreenLayout {
     static final int TOP_Y = 9;
     static final int TOP_W = 403;
     static final int TOP_H = 65;
-    static final int INPUT_X = 5;
-    static final int INPUT_Y = 80;
-    static final int INPUT_W = 200;
-    static final int INPUT_H = 127;
-    static final int INFO_X = 211;
-    static final int INFO_Y = 80;
-    static final int INFO_W = 105;
-    static final int INFO_H = 127;
-    static final int OUTPUT_X = 321;
-    static final int OUTPUT_Y = 80;
-    static final int OUTPUT_W = 87;
-    static final int OUTPUT_H = 127;
+    static final int COUNTDOWN_X = 5;
+    static final int COUNTDOWN_Y = 80;
+    static final int COUNTDOWN_W = 180;
+    static final int COUNTDOWN_H = 127;
+    static final int ACTIVITY_X = 189;
+    static final int ACTIVITY_Y = 80;
+    static final int ACTIVITY_W = 219;
+    static final int ACTIVITY_H = 62;
+    static final int TRADE_VALUE_X = ACTIVITY_X;
+    static final int TRADE_VALUE_Y = 145;
+    static final int TRADE_VALUE_W = ACTIVITY_W;
+    static final int TRADE_VALUE_H = 62;
+    static final int FOOTER_X = TOP_X;
     static final int FOOTER_Y = 213;
 
     private TradePointScreenLayout() {}

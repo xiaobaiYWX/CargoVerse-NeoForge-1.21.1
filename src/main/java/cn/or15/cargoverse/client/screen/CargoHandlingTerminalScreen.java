@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.client.preview.CargoStructurePreview;
 import cn.or15.cargoverse.menu.CargoHandlingTerminalMenu;
 import cn.or15.cargoverse.network.TriggerCargoHandlingUnloadPacket;
@@ -114,8 +115,6 @@ public final class CargoHandlingTerminalScreen extends AbstractContainerScreen<C
             boolean enabled = entry.unlocked() && matches && entry.current() < entry.maximum();
             CargoTransferScreenSupport.renderStockRow(graphics, font, entry.cargoGood(), entry.current(),
                 entry.maximum(), x, y, entry.cargoGood().equals(selectedCargoGood), enabled);
-            if (inside(mouseX, mouseY, x, y, 16, 16))
-                hoveredTooltip = CargoTransferScreenSupport.cargoName(entry.cargoGood());
             y += CargoTransferScreenSupport.STOCK_ROW_H;
         }
         CargoTransferScreenSupport.renderScrollBar(graphics,
@@ -197,9 +196,7 @@ public final class CargoHandlingTerminalScreen extends AbstractContainerScreen<C
             graphics.drawString(font, shortText(tr("list.durability", format(entry.durability()),
                 format(entry.maxDurability())).getString(), 68), x, y + 11, color, false);
             int iconX = x + 71;
-            TradePointCargoIconRenderer.render(graphics, entry.cargoGood(), iconX, y + 1, 16);
-            if (inside(mouseX, mouseY, iconX, y + 1, 16, 16))
-                hoveredTooltip = CargoTransferScreenSupport.cargoName(entry.cargoGood());
+            CargoGoodIcon.render(graphics, entry.cargoGood(), iconX, y + 1, 16);
             y += CargoTransferScreenSupport.CONTAINER_ROW_H;
         }
         CargoTransferScreenSupport.renderScrollBar(graphics,
@@ -409,7 +406,6 @@ public final class CargoHandlingTerminalScreen extends AbstractContainerScreen<C
     private String shortText(String value, int width) { return font.plainSubstrByWidth(value == null ? "" : value, width); }
     private static String format(double value) { return Long.toString(Math.round(Math.max(0.0D, value))); }
     private static int clampScroll(int value, int size, int visible) { return Math.max(0, Math.min(value, Math.max(0, size - visible))); }
-    private static boolean inside(int mx, int my, int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
     private void panel(GuiGraphics graphics, int x, int y, int width, int height) {
         UiSkin.drawCargoVersePanel(graphics, leftPos + x, topPos + y, width, height);
     }

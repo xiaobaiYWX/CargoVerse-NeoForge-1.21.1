@@ -27,6 +27,7 @@ final class TradeMapScreen extends Screen {
 
     private final TradeMapClientController controller;
     private final TradeMapTileTextureCache textureCache;
+    private final TradeMapMarkerLayer markerLayer = new TradeMapMarkerLayer();
     private final BlockPos sourceControllerPos;
     private double centerBlockX;
     private double centerBlockZ;
@@ -99,7 +100,7 @@ final class TradeMapScreen extends Screen {
         graphics.enableScissor(viewport.left(), viewport.top(),
             viewport.right(), viewport.bottom());
         renderTerrain(graphics, store, viewport);
-        TradeMapMarkerLayer.render(graphics, this.font, viewport,
+        this.markerLayer.render(graphics, this.font, viewport,
             visibleMarkers, this.sourceBlockX, this.sourceBlockZ,
             mouseX, mouseY);
         graphics.disableScissor();

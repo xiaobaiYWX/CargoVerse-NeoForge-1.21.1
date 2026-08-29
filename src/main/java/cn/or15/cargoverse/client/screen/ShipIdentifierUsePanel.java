@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.cargo.CargoDisplayInfo;
 import cn.or15.cargoverse.cargo.CargoMassFormatter;
 import cn.or15.cargoverse.menu.CargoPricePreview;
@@ -97,9 +98,9 @@ final class ShipIdentifierUsePanel {
     private void drawAcceptedTypes(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
         CargoScreenLayout.Rect panel = CargoScreenLayout.contentArea(
             USE_MODEL_X, USE_ACCEPTED_TYPES_Y, USE_MODEL_W, USE_ACCEPTED_TYPES_H, 4, 2);
-        this.tooltips.setCargoGood(CargoGoodIconPanel.render(graphics, font,
+        CargoGoodIconPanel.render(graphics, font,
             Component.literal(text("label.accepted_cargo_goods")), this.menu.getAcceptedCargoGoods(),
-            panel.x(), panel.y(), panel.width(), panel.height(), mouseX - left, mouseY - top));
+            panel.x(), panel.y(), panel.width(), panel.height());
     }
 
     private void drawFeedback(GuiGraphics graphics, Font font) {
@@ -152,8 +153,8 @@ final class ShipIdentifierUsePanel {
         }
         String cargoLabel = text("detail.cargo_good", "");
         CargoCompactText.draw(graphics, font, cargoLabel, area.x(), cargoGoodY, 0x9ED9E8, false);
-        this.tooltips.setCargoGood(CargoGoodIconRenderer.render(graphics, List.of(info.cargoGood()),
-            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoGoodY - 3, 16, mouseX - left, mouseY - top));
+        CargoGoodIcon.render(graphics, info.cargoGood(),
+            area.x() + CargoCompactText.width(font, cargoLabel) + 2, cargoGoodY - 3, 18);
         this.tooltips.setAffix(CargoAffixIconRenderer.render(graphics, font, text("detail.affixes", ""),
             text("detail.none"), info.affixIds(), info.affixNameKeys(), area.x(), affixY - 3,
             mouseX - left, mouseY - top, 0xC8A8FF));

@@ -40,6 +40,7 @@ public final class CargoVerseClient {
     public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(TradeMapFillMaterialReloadListener.INSTANCE);
         event.registerReloadListener(TradeMapClimateTextureReloadListener.INSTANCE);
+        event.registerReloadListener(cn.or15.cargoverse.client.gui.CargoGoodIcon.RELOAD_LISTENER);
     }
 
     @SubscribeEvent

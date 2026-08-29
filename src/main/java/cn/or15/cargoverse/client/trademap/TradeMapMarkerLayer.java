@@ -11,11 +11,12 @@ import static cn.or15.cargoverse.client.trademap.TradeMapMarkerAssets.*;
 /** Coordinates visible marker icons, coverage ranges and hover panels. */
 final class TradeMapMarkerLayer {
     private static final double ARTWORK_SCALE = 0.5D;
+    private final TradeMapInfoHoverState infoHover = new TradeMapInfoHoverState();
 
-    private TradeMapMarkerLayer() {
+    TradeMapMarkerLayer() {
     }
 
-    static void render(GuiGraphics graphics, Font font,
+    void render(GuiGraphics graphics, Font font,
                        TradeMapViewport viewport,
                        TradeMapVisibleMarkers visibleMarkers,
                        double sourceBlockX, double sourceBlockZ,
@@ -81,12 +82,20 @@ final class TradeMapMarkerLayer {
         }
     }
 
-    private static void renderHoveredMarkerInfo(
+    private void renderHoveredMarkerInfo(
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
         int mouseX, int mouseY, TradeMapVisibleMarkers visibleMarkers
     ) {
-        if (!viewport.contains(mouseX, mouseY)) return;
+        if (!viewport.contains(mouseX, mouseY)) {
+            infoHover.clear();
+            return;
+        }
         var tradePoints = visibleMarkers.tradePoints();
+        var retained = infoHover.retain(viewport, tradePoints, mouseX, mouseY);
+        if (retained != null) {
+            renderTradePointInfoAt(graphics, font, viewport, retained, infoHover.left(), infoHover.top());
+            return;
+        }
         for (int index = tradePoints.size() - 1; index >= 0; index--) {
             TradeMapTradePointMarker marker = tradePoints.get(index);
             if (!markerIconContains(viewport, marker.position().getX(),
@@ -125,15 +134,24 @@ final class TradeMapMarkerLayer {
         graphics.pose().popPose();
     }
 
-    private static void renderInfoBesideMouse(
+    private void renderInfoBesideMouse(
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
         TradeMapTradePointMarker marker, int mouseX, int mouseY
     ) {
         double panelScale = markerInfoPanelScale(viewport.scale());
         int[] position = infoPanelPosition(viewport, mouseX, mouseY,
             TradeMapMarkerInfoPanel.height(marker), panelScale);
+        infoHover.open(marker, viewport, position[0], position[1],
+            (int) Math.ceil(TradeMapMarkerInfoPanel.WIDTH * panelScale),
+            (int) Math.ceil(TradeMapMarkerInfoPanel.height(marker) * panelScale), mouseX, mouseY);
+        renderTradePointInfoAt(graphics, font, viewport, marker, position[0], position[1]);
+    }
+
+    private static void renderTradePointInfoAt(GuiGraphics graphics, Font font, TradeMapViewport viewport,
+                                              TradeMapTradePointMarker marker, int left, int top) {
+        double panelScale = markerInfoPanelScale(viewport.scale());
         graphics.pose().pushPose();
-        graphics.pose().translate(position[0], position[1], 200.0F);
+        graphics.pose().translate(left, top, 200.0F);
         graphics.pose().scale((float) panelScale, (float) panelScale, 1.0F);
         TradeMapMarkerInfoPanel.render(graphics, font, marker, 0, 0);
         graphics.pose().popPose();

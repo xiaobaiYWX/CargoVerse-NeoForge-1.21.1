@@ -1,4 +1,5 @@
 {
+  "gui.cargoverse.cargo_good.none": "No cargo / Unknown",
   "block.cargoverse.decal_none": "None / Unknown Cargo Decal",
   "block.cargoverse.decal_agriculture": "Agriculture Cargo Decal",
   "block.cargoverse.decal_aquatic": "Aquatic Products Cargo Decal",
@@ -326,6 +327,11 @@
   "screen.cargoverse.trade_point.definition_id": "Trade Point Definition ID",
   "screen.cargoverse.trade_point.prosperity": "Prosperity",
   "screen.cargoverse.trade_point.activity": "Activity",
+  "screen.cargoverse.trade_point.dashboard.countdown": "Until next trade day",
+  "screen.cargoverse.trade_point.dashboard.remaining": "Time remaining",
+  "screen.cargoverse.trade_point.dashboard.activity": "Activity",
+  "screen.cargoverse.trade_point.dashboard.trade_value": "Today's trade value",
+  "screen.cargoverse.trade_point.dashboard.effective_trade_value": "Effective trade value",
   "screen.cargoverse.trade_point.name": "Trade Point Name",
   "screen.cargoverse.trade_point.supply": "Input Cargo Inventory",
   "screen.cargoverse.trade_point.output_resources": "Output Cargo Inventory",

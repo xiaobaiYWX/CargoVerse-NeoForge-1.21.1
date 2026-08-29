@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.cargo.data;
 
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -7,10 +9,10 @@ import java.util.Map;
 public final class CargoGoodCatalog {
     public static final int MAX_GOODS = 16384;
     public static final int MAX_TEXT_LENGTH = 256;
-    private Map<String, String> names = Map.of();
-    private Map<String, String> pending;
+    private Map<String, CargoGoodPresentation> entries = Map.of();
+    private Map<String, CargoGoodPresentation> pending;
 
-    public void receive(Map<String, String> chunk, boolean first, boolean last) {
+    public void receive(Map<String, CargoGoodPresentation> chunk, boolean first, boolean last) {
         if (first) pending = new LinkedHashMap<>();
         if (pending == null) return;
         pending.putAll(chunk);
@@ -19,11 +21,20 @@ public final class CargoGoodCatalog {
             throw new IllegalArgumentException("Cargo good catalog exceeds limit");
         }
         if (last) {
-            names = Map.copyOf(pending);
+            entries = Map.copyOf(pending);
             pending = null;
         }
     }
 
-    public String displayName(String id) { return names.getOrDefault(id, id); }
-    public void clear() { names = Map.of(); pending = null; }
+    public String displayName(String id) {
+        var entry = entries.get(id);
+        return entry == null ? id : entry.displayName();
+    }
+
+    public @Nullable ResourceLocation icon(String id) {
+        var entry = entries.get(id);
+        return entry == null ? null : entry.icon();
+    }
+
+    public void clear() { entries = Map.of(); pending = null; }
 }

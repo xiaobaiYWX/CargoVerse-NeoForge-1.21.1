@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.trade;
 
-/** Fixed first-level classes. Data packs add goods, not classes or icon paths. */
+/** Fixed classification and container decals only. Terminal icons belong exclusively to CargoGood. */
 public enum CargoClass {
     NONE("none", 34),
     AGRICULTURE("agriculture", 38),
@@ -28,16 +28,16 @@ public enum CargoClass {
     SPECIAL_RESOURCE("special_resource", 34);
 
     private final String id;
-    private final int iconHeight;
-    CargoClass(String id, int iconHeight) { this.id = id; this.iconHeight = iconHeight; }
+    private final int decalHeight;
+    CargoClass(String id, int decalHeight) { this.id = id; this.decalHeight = decalHeight; }
     public String id() { return id; }
     public String translationKey() { return "cargo_class.cargoverse." + id; }
 
-    /** V3 artwork is shared by all goods in this class. */
+    /** V3 artwork is shared only by container decals in this class. */
     public String decalId() { return id; }
-    public String iconTexturePath() { return "textures/block/decal/cargo_class/" + id + ".png"; }
-    public int iconWidth() { return 32; }
-    public int iconHeight() { return iconHeight; }
+    public String decalTexturePath() { return "textures/block/decal/cargo_class/" + id + ".png"; }
+    public int decalWidth() { return 32; }
+    public int decalHeight() { return decalHeight; }
 
     public static CargoClass from(String value) {
         for (CargoClass cargoClass : values()) if (cargoClass.id.equals(value)) return cargoClass;

@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.cargo.CargoDisplayInfo;
 import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.menu.CargoPricePreview;
@@ -25,13 +26,10 @@ final class CargoSpawnerUsePanel {
         "cargoverse", "textures/gui/cargo_assembly_terminal/sold_out.png");
     private final CargoSpawnerMenu menu;
     private final CargoSpawnerScreenState state;
-    private final CargoIconTooltipState tooltips;
 
-    CargoSpawnerUsePanel(CargoSpawnerMenu menu, CargoSpawnerScreenState state,
-                         CargoIconTooltipState tooltips) {
+    CargoSpawnerUsePanel(CargoSpawnerMenu menu, CargoSpawnerScreenState state) {
         this.menu = menu;
         this.state = state;
-        this.tooltips = tooltips;
     }
 
     void render(GuiGraphics graphics, Font font, int left, int top, int mouseX, int mouseY) {
@@ -77,9 +75,8 @@ final class CargoSpawnerUsePanel {
             if (!lock.reason().isBlank()) CargoCompactText.draw(graphics, font, trim(font, lock.reason(), width),
                 area.x() + 6, y + 25, 0xFF8A8A8A, false);
             RenderSystem.setShaderColor(1, 1, 1, lock.locked() ? 0.42F : 1);
-            this.tooltips.setCargoGood(CargoGoodIconRenderer.render(graphics,
-                List.of(this.menu.getCargoGood(entry.saleSlotKey())), area.x() + area.width() - 18,
-                y + 9, 16, mouseX - left, mouseY - top));
+            CargoGoodIcon.render(graphics, this.menu.getCargoGood(entry.saleSlotKey()),
+                area.x() + area.width() - 18, y + 9, 18);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             if (lock.soldOut()) graphics.blit(SOLD_OUT, area.x() + (area.width() - 32) / 2,
                 y + 12, 32, 11, 0.0F, 0.0F, 48, 16, 48, 16);

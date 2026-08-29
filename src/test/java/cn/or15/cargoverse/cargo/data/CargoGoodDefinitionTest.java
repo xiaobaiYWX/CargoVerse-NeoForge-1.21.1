@@ -21,6 +21,7 @@ class CargoGoodDefinitionTest {
         assertEquals(2, good.techLevel());
         assertEquals(Set.of("mechanical_part", "create_component", "precision_component", "industrial_component"), good.tags());
         assertEquals("精密构件", good.displayName());
+        assertNull(good.icon());
         assertEquals(ResourceLocation.parse("cargoverse:enderite"), good.tradeCurrency());
         assertEquals(2.0D, good.unitMass());
         assertEquals(10, good.baseValue());
@@ -80,7 +81,7 @@ class CargoGoodDefinitionTest {
             var good = CargoGoodDefinition.fromJson(ResourceLocation.parse(id), validJson());
             assertEquals(id, good.id().toString());
             assertEquals(CargoClass.NONE, good.cargoClass());
-            assertEquals(CargoClass.NONE.iconTexturePath(), good.cargoClass().iconTexturePath());
+            assertEquals(CargoClass.NONE.decalTexturePath(), good.cargoClass().decalTexturePath());
             assertEquals(2, good.techLevel());
             assertTrue(good.tags().contains("create_component"));
             assertEquals(10, good.baseValue());
@@ -96,6 +97,36 @@ class CargoGoodDefinitionTest {
         json.getAsJsonArray("tags").add("new_tag");
         assertEquals(2, good.techLevel());
         assertFalse(good.tags().contains("new_tag"));
+    }
+
+    @Test
+    void acceptsOptionalIconWithoutClientResourceLookupOrChangingGameplaySnapshot() {
+        var json = validJson();
+        var before = CargoGoodDefinition.fromJson(ID, json);
+        String icon = "addon:textures/gui/cargo_goods/mechanical_parts/create_mechanism.png";
+        json.addProperty("icon", icon);
+        var after = CargoGoodDefinition.fromJson(ID, json);
+        assertEquals(ResourceLocation.parse(icon), after.icon());
+        assertEquals(new CargoGoodPresentation(after.displayName(), after.icon()), after.presentation());
+        assertEquals(before.cargoClass(), after.cargoClass());
+        assertEquals(before.unitMass(), after.unitMass());
+        assertEquals(before.baseValue(), after.baseValue());
+        assertEquals(before.transportRequirements().size(), after.transportRequirements().size());
+        assertEquals(before.transportRequirements().getFirst().id(), after.transportRequirements().getFirst().id());
+        assertEquals(before.transportRequirements().getFirst().parameters(), after.transportRequirements().getFirst().parameters());
+    }
+
+    @Test
+    void rejectsMalformedIconFieldsButDoesNotRequireTextureToExistOnServer() {
+        for (String invalid : new String[]{"null", "true", "123", "{}", "[]", "\"\"",
+            "\"textures/gui/ore.png\"", "\"addon:items/ore\"", "\"addon:textures/gui/ore.jpg\"",
+            "\"addon:textures/../ore.png\"", "\"addon:textures/./ore.png\"", "\"addon:textures//ore.png\"",
+            "\"addon:textures/gui/ORE.png\"", "\"https://example.com/ore.png\"",
+            "\"addon:textures/" + "a".repeat(256) + ".png\""}) {
+            var json = validJson();
+            json.add("icon", JsonParser.parseString(invalid));
+            assertThrows(IllegalArgumentException.class, () -> CargoGoodDefinition.fromJson(ID, json), invalid);
+        }
     }
 
     private static JsonObject validJson() {

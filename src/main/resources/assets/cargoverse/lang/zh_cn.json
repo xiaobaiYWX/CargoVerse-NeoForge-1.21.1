@@ -1,4 +1,5 @@
 {
+  "gui.cargoverse.cargo_good.none": "无货物 / 未识别",
   "block.cargoverse.decal_none": "无 / 未识别默认货物货物贴花",
   "block.cargoverse.decal_agriculture": "农业产品货物贴花",
   "block.cargoverse.decal_aquatic": "水产生鲜货物贴花",
@@ -371,6 +372,11 @@
   "screen.cargoverse.trade_point.definition_id": "贸易点定义ID",
   "screen.cargoverse.trade_point.prosperity": "繁荣度",
   "screen.cargoverse.trade_point.activity": "活跃度",
+  "screen.cargoverse.trade_point.dashboard.countdown": "距离下一交易日",
+  "screen.cargoverse.trade_point.dashboard.remaining": "剩余时间",
+  "screen.cargoverse.trade_point.dashboard.activity": "活跃度",
+  "screen.cargoverse.trade_point.dashboard.trade_value": "当日贸易额",
+  "screen.cargoverse.trade_point.dashboard.effective_trade_value": "有效贸易额",
   "screen.cargoverse.trade_point.save": "保存",
   "screen.cargoverse.trade_point.saved": "已保存",
   "screen.cargoverse.trade_point.copied": "已复制 tradePointId",

@@ -4,6 +4,7 @@ import cn.or15.cargoverse.trade.CargoGood;
 import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
@@ -12,6 +13,7 @@ public record CargoGoodDefinition(
     ResourceLocation id,
     int schemaVersion,
     String displayName,
+    @Nullable ResourceLocation icon,
     int techLevel,
     Set<String> tags,
     ResourceLocation tradeCurrency,
@@ -24,6 +26,7 @@ public record CargoGoodDefinition(
 ) {
     public CargoGoodDefinition {
         validateDefinitionId(id);
+        CargoGoodPresentation.validateIcon(icon);
         if (techLevel < 0) throw new IllegalArgumentException("tech_level must be non-negative in cargo good " + id);
         if (id.toString().length() > CargoGoodCatalog.MAX_TEXT_LENGTH
             || displayName.length() > CargoGoodCatalog.MAX_TEXT_LENGTH) {
@@ -41,6 +44,7 @@ public record CargoGoodDefinition(
             id,
             CargoDataJson.SCHEMA_VERSION,
             CargoDataJson.requiredString(json, "display_name", context),
+            json.has("icon") ? CargoDataJson.requiredResourceLocation(json, "icon", context) : null,
             CargoDataJson.requiredInt(json, "tech_level", 0, Integer.MAX_VALUE, context),
             CargoDataJson.stringSet(json, "tags", context),
             CargoDataJson.requiredResourceLocation(json, "trade_currency", context),
@@ -54,6 +58,8 @@ public record CargoGoodDefinition(
     }
 
     public CargoClass cargoClass() { return CargoGood.cargoClass(id.toString()); }
+
+    public CargoGoodPresentation presentation() { return new CargoGoodPresentation(displayName, icon); }
 
     /** Validates ID shape only; unknown classes resolve to NONE without rewriting the good ID. */
     private static void validateDefinitionId(ResourceLocation id) {

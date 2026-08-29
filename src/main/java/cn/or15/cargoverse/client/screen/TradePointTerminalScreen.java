@@ -11,9 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class TradePointTerminalScreen extends AbstractContainerScreen<TradePointTerminalMenu> {
     private final TradePointProsperityPanel prosperityPanel = new TradePointProsperityPanel();
-    private final TradePointInputInventoryPanel inputInventoryPanel = new TradePointInputInventoryPanel();
-    private final TradePointOutputResourcesPanel outputResourcesPanel = new TradePointOutputResourcesPanel();
-    private final TradePointInfoPanel infoPanel = new TradePointInfoPanel();
+    private final TradePointDashboardPanel dashboardPanel = new TradePointDashboardPanel();
     private final TradePointAdminConfigController adminController;
     private final TradePointStateSyncController stateSync;
 
@@ -44,18 +42,15 @@ public class TradePointTerminalScreen extends AbstractContainerScreen<TradePoint
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         this.prosperityPanel.renderBackground(graphics, this.leftPos, this.topPos);
-        this.inputInventoryPanel.renderBackground(graphics, this.leftPos, this.topPos);
-        this.infoPanel.renderBackground(graphics, this.leftPos, this.topPos);
-        this.outputResourcesPanel.renderBackground(graphics, this.leftPos, this.topPos);
+        this.dashboardPanel.renderBackground(graphics, this.leftPos, this.topPos);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         TradePointSnapshot snapshot = this.stateSync.snapshot();
         this.prosperityPanel.render(graphics, this.font, snapshot);
-        this.inputInventoryPanel.render(graphics, this.font, snapshot, this.leftPos, this.topPos);
-        this.infoPanel.render(graphics, this.font, snapshot, this.stateSync.remainingTicks());
-        this.outputResourcesPanel.render(graphics, this.font, snapshot);
+        this.dashboardPanel.render(graphics, this.font, snapshot, this.stateSync.remainingTicks(),
+            mouseX - this.leftPos, mouseY - this.topPos);
         this.adminController.renderFooter(graphics, this.font);
     }
 

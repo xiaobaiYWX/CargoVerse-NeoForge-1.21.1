@@ -30,10 +30,10 @@ class CargoClassResourcesTest {
     @Test
     void allClassTexturesMatchV3DimensionsAndHaveNoLegacyCopies() throws Exception {
         for (CargoClass cargoClass : CargoClass.values()) {
-            var image = ImageIO.read(ASSETS.resolve(cargoClass.iconTexturePath()).toFile());
+            var image = ImageIO.read(ASSETS.resolve(cargoClass.decalTexturePath()).toFile());
             assertNotNull(image, cargoClass.id());
-            assertEquals(cargoClass.iconWidth(), image.getWidth(), cargoClass.id());
-            assertEquals(cargoClass.iconHeight(), image.getHeight(), cargoClass.id());
+            assertEquals(cargoClass.decalWidth(), image.getWidth(), cargoClass.id());
+            assertEquals(cargoClass.decalHeight(), image.getHeight(), cargoClass.id());
             assertFalse(Files.exists(ASSETS.resolve("textures/block/decal/" + cargoClass.id() + ".png")));
         }
         try (var files = Files.list(ASSETS.resolve("textures/block/decal/cargo_class"))) {
@@ -62,7 +62,7 @@ class CargoClassResourcesTest {
                 var to = face.getAsJsonArray("to");
                 double width = to.get(0).getAsDouble() - from.get(0).getAsDouble();
                 double height = to.get(1).getAsDouble() - from.get(1).getAsDouble();
-                assertEquals(cargoClass.iconWidth() / (double) cargoClass.iconHeight(), width / height, 0.00001);
+                assertEquals(cargoClass.decalWidth() / (double) cargoClass.decalHeight(), width / height, 0.00001);
             }
             assertEquals(texture, json(ASSETS.resolve("models/item/" + id + ".json"))
                 .getAsJsonObject("textures").get("layer0").getAsString());

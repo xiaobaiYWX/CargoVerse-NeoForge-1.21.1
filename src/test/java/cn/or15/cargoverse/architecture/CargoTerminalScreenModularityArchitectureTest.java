@@ -35,13 +35,13 @@ class CargoTerminalScreenModularityArchitectureTest {
         assertFalse(spawner.contains("instanceof CargoSpawnerBlockEntity"),
             "Live configuration access belongs in CargoSpawnerConfigAccess");
         assertTrue(tradePoint.contains("this.prosperityPanel.render("));
-        assertTrue(tradePoint.contains("this.inputInventoryPanel.render("));
-        assertTrue(tradePoint.contains("this.outputResourcesPanel.render("));
-        assertTrue(tradePoint.contains("this.infoPanel.render("));
+        assertTrue(tradePoint.contains("this.dashboardPanel.render("));
+        assertFalse(tradePoint.contains("inputInventoryPanel"));
+        assertFalse(tradePoint.contains("outputResourcesPanel"));
         assertFalse(tradePoint.contains("PacketDistributor"),
             "Trade-point network actions belong in dedicated controllers");
         assertFalse(tradePoint.contains("SegmentedTextureProgressBar"),
-            "Input inventory rendering belongs in TradePointInputInventoryPanel");
+            "Economy metrics and progress rendering belong in TradePointDashboardPanel");
     }
 
     @Test
@@ -62,11 +62,10 @@ class CargoTerminalScreenModularityArchitectureTest {
             "CargoSpawnerInputController.java",
             "CargoStockPanel.java",
             "TradePointScreenLayout.java",
-            "TradePointCargoIconRenderer.java",
+            "../gui/CargoGoodIcon.java",
             "TradePointProsperityPanel.java",
-            "TradePointInputInventoryPanel.java",
-            "TradePointOutputResourcesPanel.java",
-            "TradePointInfoPanel.java",
+            "TradePointDashboardPanel.java",
+            "TradePointDashboardValues.java",
             "TradePointAdminConfigController.java",
             "TradePointStateSyncController.java"
         );
