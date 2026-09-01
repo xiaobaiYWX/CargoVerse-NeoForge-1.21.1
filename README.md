@@ -22,7 +22,8 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 - 按 `tradePointId + 完整 cargo_good ID` 隔离的动态经济；
 - 贸易点输入库存、产出库存、自然增长和配方生产；
 - 完整度、运输词条、失效反馈和货柜自动清理；
-- 买入、出售、贸易点、商店和航运终端；
+- 空柜搭建、世界表面货柜装载机／货物卸载机、贸易点信息柜、商店和航运终端；
+- 组件化世界表面仪表、四向按钮、大按钮、钮子开关和有界数值滑轨；
 - 静态贴花、CargoClass 占位贴花和 Affixes 警示槽位；
 - 原版 Jigsaw 贸易点结构生成及运行时终端绑定；
 - 可选 FTB Quests 兼容。
@@ -55,7 +56,7 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 ├─ 运输许可
 └─ 结构实例绑定
         ↓
-终端 GUI、HUD、物理结构与交易操作
+世界表面终端、管理员 GUI、HUD、物理结构与交易操作
 ```
 
 服务端是价格、库存、完整度和交易结果的唯一权威来源。客户端快照只负责显示。
@@ -89,6 +90,8 @@ data/<namespace>/
 
 装载货物由贸易点 `sales.resources` 决定；卸货需求由 `acquisitions.resources` 决定，两者均以 `namespace:class/good` 为键。一级分类固定为 24 类，二级货物可由数据包增删；分类贴花已接入 V3.0 图标，未知分类使用 none。
 
+当前 `cargoverse:container_loader` 与 `cargoverse:cargo_unloader` 分别承担真实装载和卸载交易。旧 `cargo_loading_terminal`、`cargo_handling_terminal` 及其 GUI／Menu／网络／资源已经删除；`trade_point_terminal` 只保留方块、物品和模型作为装饰结构，不再具有方块实体、GUI 或业务逻辑。
+
 ## 文档
 
 完整文档由独立仓库维护：
@@ -103,6 +106,8 @@ data/<namespace>/
 - [贸易点结构生成与制作](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/02_贸易点结构生成层与制作规范.md)
 - [数据包维护流程](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/01_数据包维护流程.md)
 - [命令](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/03_命令.md)
+- [世界表面 UI 系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/10世界表面UI系统/README.md)
+- [阶段性重构评估](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/08_阶段性重构评估.md)
 
 ## 开发数据包
 

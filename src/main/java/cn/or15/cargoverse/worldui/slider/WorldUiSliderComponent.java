@@ -11,7 +11,19 @@ public record WorldUiSliderComponent(ResourceLocation trackModel,
                                      double edgePaddingMcpx,
                                      double thumbWidthMcpx,
                                      double thumbDepthMcpx,
-                                     double dragPixelsForFullRange) {
+                                     double dragPixelsForFullRange,
+                                     WorldUiSliderModelFrame modelFrame) {
+    public WorldUiSliderComponent(ResourceLocation trackModel,
+                                  ResourceLocation thumbModel,
+                                  double edgePaddingMcpx,
+                                  double thumbWidthMcpx,
+                                  double thumbDepthMcpx,
+                                  double dragPixelsForFullRange) {
+        this(trackModel, thumbModel, edgePaddingMcpx, thumbWidthMcpx,
+            thumbDepthMcpx, dragPixelsForFullRange,
+            WorldUiSliderModelFrame.HORIZONTAL);
+    }
+
     public WorldUiSliderComponent {
         Objects.requireNonNull(trackModel, "trackModel");
         Objects.requireNonNull(thumbModel, "thumbModel");
@@ -19,6 +31,7 @@ public record WorldUiSliderComponent(ResourceLocation trackModel,
         requirePositive("thumbWidthMcpx", thumbWidthMcpx);
         requirePositive("thumbDepthMcpx", thumbDepthMcpx);
         requirePositive("dragPixelsForFullRange", dragPixelsForFullRange);
+        Objects.requireNonNull(modelFrame, "modelFrame");
     }
 
     public WorldUiSliderInstance instance(String sliderId,

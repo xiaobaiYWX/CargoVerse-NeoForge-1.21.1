@@ -63,6 +63,10 @@ class ContainerLoaderWorldUiTest {
             assertEquals(expectedButtonCenter.x, actualButtonCenter.x, 1.0E-8D);
             assertEquals(expectedButtonCenter.y, actualButtonCenter.y, 1.0E-8D);
             assertEquals(expectedButtonCenter.z, actualButtonCenter.z, 1.0E-8D);
+            assertVec(rotateFacingVector(new Vec3(1.0D, 0.0D, 0.0D),
+                facing), previousContainer.right());
+            assertVec(new Vec3(0.0D, 1.0D, 0.0D),
+                previousContainer.down());
             assertEquals(0.26D,
                 15.5D - ContainerLoaderWorldUi.TOP_BUTTON_FACE_Z_MCPX,
                 1.0E-8D);
@@ -74,13 +78,33 @@ class ContainerLoaderWorldUiTest {
             assertEquals(2.5D / 16.0D, slider.worldHeight(), 1.0E-8D);
             assertTrue(slider.normal().y > 0.0D);
 
+            SurfaceAnchor previousCargo = surfaces.stream()
+                .filter(value -> "previous_cargo".equals(value.surfaceId()))
+                .findFirst().orElseThrow();
+            assertVec(rotateFacingVector(new Vec3(1.0D, 0.0D, 0.0D),
+                facing), previousCargo.right());
+            assertVec(rotateFacingVector(rotateX(
+                new Vec3(0.0D, 0.0D, 1.0D), -22.5D), facing),
+                previousCargo.down());
+
             SurfaceAnchor load = surfaces.stream()
                 .filter(value -> "load".equals(value.surfaceId()))
                 .findFirst().orElseThrow();
             assertEquals(4.0D / 16.0D, load.worldWidth(), 1.0E-8D);
             assertEquals(3.0D / 16.0D, load.worldHeight(), 1.0E-8D);
             assertTrue(load.normal().y > 0.0D);
+            assertVec(rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D),
+                facing), load.right());
+            assertVec(rotateFacingVector(rotateX(
+                new Vec3(0.0D, 0.0D, -1.0D), -22.5D), facing),
+                load.down());
         }
+    }
+
+    private static void assertVec(Vec3 expected, Vec3 actual) {
+        assertEquals(expected.x, actual.x, 1.0E-8D);
+        assertEquals(expected.y, actual.y, 1.0E-8D);
+        assertEquals(expected.z, actual.z, 1.0E-8D);
     }
 
     private static Vec3 rotateFacing(Vec3 point, Direction facing) {
@@ -98,5 +122,19 @@ class ContainerLoaderWorldUiTest {
             relative.x * cosine + relative.z * sine,
             relative.y,
             -relative.x * sine + relative.z * cosine));
+    }
+
+    private static Vec3 rotateFacingVector(Vec3 vector, Direction facing) {
+        return rotateFacing(vector.add(0.5D, 0.0D, 0.5D), facing)
+            .subtract(0.5D, 0.0D, 0.5D);
+    }
+
+    private static Vec3 rotateX(Vec3 vector, double degrees) {
+        double angle = Math.toRadians(degrees);
+        double cosine = Math.cos(angle);
+        double sine = Math.sin(angle);
+        return new Vec3(vector.x,
+            vector.y * cosine - vector.z * sine,
+            vector.y * sine + vector.z * cosine);
     }
 }

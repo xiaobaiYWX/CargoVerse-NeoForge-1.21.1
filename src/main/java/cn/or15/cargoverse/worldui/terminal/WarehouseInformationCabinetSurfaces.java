@@ -29,29 +29,29 @@ public final class WarehouseInformationCabinetSurfaces {
             WarehouseInformationCabinetWorldUi.STATUS_HEIGHT);
         SurfaceAnchor selectInput = button(controller, facing,
             WarehouseInformationCabinetWorldUi.SELECT_INPUT_BUTTON,
-            new Vec3(-9.0D, 27.5D, 4.99D));
+            new Vec3(-10.5D, 26.5D, 5.0D));
         SurfaceAnchor selectOutput = button(controller, facing,
             WarehouseInformationCabinetWorldUi.SELECT_OUTPUT_BUTTON,
-            new Vec3(-4.0D, 27.5D, 4.99D));
+            new Vec3(-5.5D, 26.5D, 5.0D));
         SurfaceAnchor pagePrevious = button(controller, facing,
             WarehouseInformationCabinetWorldUi.PAGE_PREVIOUS_BUTTON,
-            new Vec3(-9.0D, 23.5D, 4.99D));
+            new Vec3(-10.5D, 22.5D, 5.0D));
         SurfaceAnchor pageNext = button(controller, facing,
             WarehouseInformationCabinetWorldUi.PAGE_NEXT_BUTTON,
-            new Vec3(-4.0D, 23.5D, 4.99D));
+            new Vec3(-5.5D, 22.5D, 5.0D));
         return List.of(inventory, pageStatus, selectInput, selectOutput,
             pagePrevious, pageNext);
     }
 
     private static SurfaceAnchor button(BlockPos controller, Direction facing,
                                         WorldUiButtonInstance button,
-                                        Vec3 modelOrigin) {
-        Vec3 origin = rotateFacing(modelOrigin.scale(1.0D / 16.0D), facing)
+                                        Vec3 modelCenter) {
+        Vec3 center = rotateFacing(modelCenter.scale(1.0D / 16.0D), facing)
             .add(Vec3.atLowerCornerOf(controller));
         Vec3 right = rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing);
         Vec3 down = rotateFacingVector(new Vec3(0.0D, -1.0D, 0.0D), facing);
         Vec3 normal = rotateFacingVector(new Vec3(0.0D, 0.0D, -1.0D), facing);
-        return button.anchor(controller, origin, right, down, normal, facing);
+        return button.place(controller, center, right, down, normal, facing);
     }
 
     private static SurfaceAnchor surface(BlockPos controller, Direction facing,

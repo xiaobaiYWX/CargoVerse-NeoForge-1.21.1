@@ -36,6 +36,10 @@ class WorldUiSliderComponentResourcesTest {
             "src/main/java/cn/or15/cargoverse/client/worldui/slider/WorldUiSliderDragController.java"));
         String server = Files.readString(Path.of(
             "src/main/java/cn/or15/cargoverse/worldui/slider/WorldUiSliderSessionService.java"));
+        String renderer = Files.readString(Path.of(
+            "src/main/java/cn/or15/cargoverse/client/worldui/slider/WorldUiSliderComponentRenderer.java"));
+        String instance = Files.readString(Path.of(
+            "src/main/java/cn/or15/cargoverse/worldui/slider/WorldUiSliderInstance.java"));
 
         assertTrue(fixture.contains("WorldUiSliderComponents.HORIZONTAL.instance("));
         assertTrue(client.contains("keyUse.isDown()"));
@@ -46,5 +50,35 @@ class WorldUiSliderComponentResourcesTest {
         assertTrue(server.contains("player.distanceToSqr"));
         assertTrue(server.contains("controller.isWorldUiStructureValid()"));
         assertTrue(server.contains("instance().valueAt(normalized)"));
+        assertTrue(instance.contains("SurfaceAnchor place("));
+        assertTrue(instance.contains("WorldUiSliderPlacement.place("));
+        assertTrue(renderer.contains("public static void renderPlaced("));
+        assertTrue(renderer.contains("WorldUiSliderPlacementTransform.apply("));
+        assertTrue(renderer.contains("private static void render("));
+    }
+
+    @Test
+    void everySliderConsumerUsesTheComponentPlacementPipeline()
+        throws Exception {
+        for (String path : new String[] {
+            "src/main/java/cn/or15/cargoverse/client/renderer/CargoUnloaderRenderer.java",
+            "src/main/java/cn/or15/cargoverse/client/renderer/ContainerLoaderRenderer.java",
+            "src/main/java/cn/or15/cargoverse/client/renderer/InstrumentTestRenderer.java"
+        }) {
+            String source = Files.readString(Path.of(path));
+            assertTrue(source.contains(
+                "WorldUiSliderComponentRenderer.renderPlaced("), path);
+            assertTrue(!source.contains(
+                "WorldUiSliderComponentRenderer.render("), path);
+        }
+        for (String path : new String[] {
+            "src/main/java/cn/or15/cargoverse/worldui/terminal/CargoUnloaderSurfaces.java",
+            "src/main/java/cn/or15/cargoverse/worldui/terminal/ContainerLoaderSurfaces.java",
+            "src/main/java/cn/or15/cargoverse/blockentity/InstrumentTestBlockEntity.java"
+        }) {
+            String source = Files.readString(Path.of(path));
+            assertTrue(source.contains("AMOUNT_SLIDER.place(")
+                || source.contains("SLIDER.place("), path);
+        }
     }
 }

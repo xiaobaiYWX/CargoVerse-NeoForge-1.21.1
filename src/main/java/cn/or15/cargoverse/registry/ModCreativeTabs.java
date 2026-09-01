@@ -34,7 +34,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.TRADE_POINT_TERMINAL.get());
                 output.accept(ModItems.SELL_TERMINAL.get());
                 output.accept(ModItems.SHIPPING_TERMINAL.get());
-                output.accept(ModItems.CARGO_HANDLING_TERMINAL.get());
                 output.accept(ModItems.SHOP_TERMINAL.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
                 output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());

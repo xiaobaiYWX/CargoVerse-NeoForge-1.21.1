@@ -91,7 +91,8 @@ public final class TradeBuybackHelper {
         }
         double remaining = definition.inputCapacity(state.prosperityLevel()) - state.inputsCargoUnits().get(match.cargoGood());
         if (asset.load().units() > remaining) {
-            return BuybackResult.failure(Component.translatable("screen.cargoverse.cargo_handling_terminal.reason.inventory_full"));
+            return BuybackResult.failure(Component.translatable(
+                "message.cargoverse.buyback.inventory_full"));
         }
         int payout = computePayout(level, sensor, asset, match.cargoGood());
         String payoutItemId = asset.load().currencyId();

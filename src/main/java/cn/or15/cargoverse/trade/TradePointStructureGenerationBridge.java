@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.cargoverse.blockentity.CargoHandlingTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.cargoverse.blockentity.ShopTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity;
@@ -97,8 +96,6 @@ public final class TradePointStructureGenerationBridge {
                             terminal.bindGeneratedTradePoint(instanceId);
                         } else if (blockEntity instanceof ShopTerminalBlockEntity terminal) {
                             terminal.bindGeneratedTradePoint(instanceId, definitionId.toString());
-                        } else if (blockEntity instanceof CargoHandlingTerminalBlockEntity terminal) {
-                            terminal.bindGeneratedTradePoint(instanceId);
                         } else if (blockEntity instanceof ProductionLineTerminalBlockEntity terminal) {
                             terminal.bindGeneratedTradePoint(instanceId);
                         } else if (blockEntity instanceof WarehouseInformationCabinetBlockEntity cabinet) {

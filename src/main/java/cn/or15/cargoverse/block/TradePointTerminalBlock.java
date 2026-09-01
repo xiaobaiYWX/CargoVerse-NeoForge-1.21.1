@@ -1,32 +1,26 @@
 package cn.or15.cargoverse.block;
 
-import cn.or15.cargoverse.blockentity.TradePointTerminalBlockEntity;
-import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class TradePointTerminalBlock extends BaseEntityBlock {
+/** Decorative two-block trade-point terminal shell. */
+public class TradePointTerminalBlock extends Block {
     public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty EXTENSION = BooleanProperty.create("extension");
     private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
@@ -39,26 +33,13 @@ public class TradePointTerminalBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
+    protected MapCodec<? extends Block> codec() {
         return simpleCodec(properties -> new TradePointTerminalBlock());
     }
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return state.getValue(EXTENSION) ? RenderShape.INVISIBLE : RenderShape.MODEL;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-        BlockPos rootPos = rootPos(pos, state);
-        if (level.getBlockEntity(rootPos) instanceof TradePointTerminalBlockEntity terminal && player instanceof ServerPlayer serverPlayer) {
-            terminal.open(serverPlayer);
-            return InteractionResult.CONSUME;
-        }
-        return InteractionResult.PASS;
     }
 
     @Override
@@ -95,10 +76,6 @@ public class TradePointTerminalBlock extends BaseEntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
-            if (!level.isClientSide && !state.getValue(EXTENSION)
-                && level.getBlockEntity(pos) instanceof TradePointTerminalBlockEntity terminal) {
-                terminal.unregisterDefinition();
-            }
             BlockPos otherPos = state.getValue(EXTENSION)
                 ? pos.relative(extensionDirection(state).getOpposite())
                 : pos.relative(extensionDirection(state));
@@ -123,15 +100,6 @@ public class TradePointTerminalBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, EXTENSION);
-    }
-
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(EXTENSION) ? null : ModBlockEntities.TRADE_POINT_TERMINAL.get().create(pos, state);
-    }
-
-    private static BlockPos rootPos(BlockPos pos, BlockState state) {
-        return state.getValue(EXTENSION) ? pos.relative(extensionDirection(state).getOpposite()) : pos;
     }
 
     private static Direction extensionDirection(BlockState state) {

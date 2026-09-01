@@ -19,7 +19,7 @@ public final class ContainerLoaderAdminScreen extends Screen {
     private static final String LOADER_LANG =
         "screen.cargoverse.container_loader_admin.";
     private static final String UNLOADER_LANG =
-        "screen.cargoverse.cargo_handling_terminal.";
+        "screen.cargoverse.cargo_unloader_admin.";
     private static final int PANEL_WIDTH = 390;
     private static final int PANEL_HEIGHT = 224;
     private static final int FIELD_HEIGHT = 20;

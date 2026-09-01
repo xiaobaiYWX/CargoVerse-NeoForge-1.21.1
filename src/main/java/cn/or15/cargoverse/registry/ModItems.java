@@ -65,9 +65,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> SHIPPING_TERMINAL =
         registerBlockItem("shipping_terminal", ModBlocks.SHIPPING_TERMINAL);
 
-    public static final DeferredHolder<Item, Item> CARGO_HANDLING_TERMINAL =
-        registerBlockItem("cargo_handling_terminal", ModBlocks.CARGO_HANDLING_TERMINAL);
-
     public static final DeferredHolder<Item, Item> SHOP_TERMINAL =
         registerBlockItem("shop_terminal", ModBlocks.SHOP_TERMINAL);
 

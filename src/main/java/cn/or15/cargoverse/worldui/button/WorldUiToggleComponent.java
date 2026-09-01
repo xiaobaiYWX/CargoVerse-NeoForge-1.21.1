@@ -17,7 +17,8 @@ public record WorldUiToggleComponent(ResourceLocation baseModel,
                                      int canvasHeight,
                                      double worldWidthMcpx,
                                      double worldHeightMcpx,
-                                     WorldUiToggleAnimationSpec animation) {
+                                     WorldUiToggleAnimationSpec animation,
+                                     WorldUiButtonModelFrame modelFrame) {
     private static final WorldUiButtonAnimationSpec CLICK_FEEDBACK =
         new WorldUiButtonAnimationSpec(0.04D, 0.08D, 0.0D);
 
@@ -33,6 +34,7 @@ public record WorldUiToggleComponent(ResourceLocation baseModel,
         requirePositive("worldWidthMcpx", worldWidthMcpx);
         requirePositive("worldHeightMcpx", worldHeightMcpx);
         Objects.requireNonNull(animation, "animation");
+        modelFrame = Objects.requireNonNull(modelFrame, "modelFrame");
     }
 
     public WorldUiToggleInstance instance(String buttonId) {
@@ -47,15 +49,8 @@ public record WorldUiToggleComponent(ResourceLocation baseModel,
             actionId, handler, CLICK_FEEDBACK,
             WorldUiButtonHighlightStyle.THIN.canvasThickness(
                 this.canvasWidth, this.canvasHeight,
-                this.worldWidthMcpx, this.worldHeightMcpx));
-    }
-
-    SurfaceAnchor anchor(BlockPos controllerPos, String buttonId,
-                         Vec3 origin, Vec3 right, Vec3 down, Vec3 normal,
-                         Direction interactionFace) {
-        return new SurfaceAnchor(controllerPos, buttonId, origin,
-            right, down, normal, worldWidth(), worldHeight(),
-            this.canvasWidth, this.canvasHeight, interactionFace);
+                this.worldWidthMcpx, this.worldHeightMcpx),
+            this.modelFrame.highlightClearanceMcpx() / 16.0D);
     }
 
     public double worldWidth() {
@@ -64,6 +59,13 @@ public record WorldUiToggleComponent(ResourceLocation baseModel,
 
     public double worldHeight() {
         return this.worldHeightMcpx / 16.0D;
+    }
+
+    SurfaceAnchor place(BlockPos controllerPos, String buttonId,
+                        Vec3 modelReferenceCenter, Vec3 right, Vec3 down,
+                        Vec3 normal, Direction interactionFace) {
+        return WorldUiButtonPlacement.toggle(controllerPos, buttonId, this,
+            modelReferenceCenter, right, down, normal, interactionFace);
     }
 
     public List<ResourceLocation> models() {

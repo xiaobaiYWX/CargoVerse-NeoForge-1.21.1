@@ -44,24 +44,24 @@ public final class ContainerLoaderSurfaces {
             ContainerLoaderWorldUi.CONSOLE_HEIGHT);
         SurfaceAnchor previousContainer = topButton(controller, facing,
             ContainerLoaderWorldUi.PREVIOUS_CONTAINER_BUTTON,
-            new Vec3(30.5D, 29.5D,
-                ContainerLoaderWorldUi.TOP_BUTTON_FACE_Z_MCPX));
+            new Vec3(29.0D, 28.5D,
+                ContainerLoaderWorldUi.TOP_BUTTON_BASE_Z_MCPX));
         SurfaceAnchor nextContainer = topButton(controller, facing,
             ContainerLoaderWorldUi.NEXT_CONTAINER_BUTTON,
-            new Vec3(30.5D, 25.5D,
-                ContainerLoaderWorldUi.TOP_BUTTON_FACE_Z_MCPX));
+            new Vec3(29.0D, 24.5D,
+                ContainerLoaderWorldUi.TOP_BUTTON_BASE_Z_MCPX));
         SurfaceAnchor previous = consoleButton(controller, facing,
             ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON,
-            new Vec3(28.5D, 13.751D, 4.0D));
+            new Vec3(27.0D, 12.751D, 3.0D));
         SurfaceAnchor next = consoleButton(controller, facing,
             ContainerLoaderWorldUi.NEXT_CARGO_BUTTON,
-            new Vec3(24.5D, 13.751D, 4.0D));
-        Vec3 sliderOrigin = rotateAroundX(
-            new Vec3(4.0D, 13.751D, 3.0D),
+            new Vec3(23.0D, 12.751D, 3.0D));
+        Vec3 sliderModelOrigin = rotateAroundX(
+            new Vec3(4.0D, 12.751D, 3.0D),
             CONSOLE_PIVOT, CONSOLE_ANGLE);
-        SurfaceAnchor slider = ContainerLoaderWorldUi.AMOUNT_SLIDER.anchor(
+        SurfaceAnchor slider = ContainerLoaderWorldUi.AMOUNT_SLIDER.place(
             controller,
-            rotateFacing(sliderOrigin.scale(1.0D / 16.0D), facing)
+            rotateFacing(sliderModelOrigin.scale(1.0D / 16.0D), facing)
                 .add(Vec3.atLowerCornerOf(controller)),
             rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing),
             rotateFacingVector(rotateAroundXVector(
@@ -69,42 +69,27 @@ public final class ContainerLoaderSurfaces {
             rotateFacingVector(consoleNormal, facing), facing,
             requestedUnits);
         SurfaceAnchor load = consoleLargeButton(controller, facing,
-            new Vec3(8.0D, 13.751D, 1.0D));
+            new Vec3(10.0D, 12.751D, 2.5D));
         return List.of(top, console, previousContainer, nextContainer,
             previous, next, slider, load);
     }
 
     private static SurfaceAnchor topButton(
         BlockPos controller, Direction facing, WorldUiButtonInstance button,
-        Vec3 rawOrigin) {
-        Vec3 origin = rotateFacing(rawOrigin.scale(1.0D / 16.0D), facing)
+            Vec3 rawCenter) {
+        Vec3 center = rotateFacing(rawCenter.scale(1.0D / 16.0D), facing)
             .add(Vec3.atLowerCornerOf(controller));
-        return button.anchor(controller, origin,
-            rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing),
-            new Vec3(0.0D, -1.0D, 0.0D),
+        return button.place(controller, center,
+            rotateFacingVector(new Vec3(1.0D, 0.0D, 0.0D), facing),
+            new Vec3(0.0D, 1.0D, 0.0D),
             rotateFacingVector(new Vec3(0.0D, 0.0D, -1.0D), facing),
             facing);
     }
 
     private static SurfaceAnchor consoleLargeButton(BlockPos controller,
                                                      Direction facing,
-                                                     Vec3 rawOrigin) {
-        Vec3 origin = rotateFacing(rotateAroundX(rawOrigin,
-            CONSOLE_PIVOT, CONSOLE_ANGLE).scale(1.0D / 16.0D), facing)
-            .add(Vec3.atLowerCornerOf(controller));
-        Vec3 right = rotateFacingVector(new Vec3(1.0D, 0.0D, 0.0D), facing);
-        Vec3 down = rotateFacingVector(rotateAroundXVector(
-            new Vec3(0.0D, 0.0D, 1.0D), CONSOLE_ANGLE), facing);
-        Vec3 normal = rotateFacingVector(rotateAroundXVector(
-            new Vec3(0.0D, 1.0D, 0.0D), CONSOLE_ANGLE), facing);
-        return ContainerLoaderWorldUi.LOAD_BUTTON.anchor(controller, origin,
-            right, down, normal, facing);
-    }
-
-    private static SurfaceAnchor consoleButton(
-        BlockPos controller, Direction facing, WorldUiButtonInstance button,
-        Vec3 rawOrigin) {
-        Vec3 origin = rotateFacing(rotateAroundX(rawOrigin,
+                                                     Vec3 rawCenter) {
+        Vec3 center = rotateFacing(rotateAroundX(rawCenter,
             CONSOLE_PIVOT, CONSOLE_ANGLE).scale(1.0D / 16.0D), facing)
             .add(Vec3.atLowerCornerOf(controller));
         Vec3 right = rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing);
@@ -112,7 +97,22 @@ public final class ContainerLoaderSurfaces {
             new Vec3(0.0D, 0.0D, -1.0D), CONSOLE_ANGLE), facing);
         Vec3 normal = rotateFacingVector(rotateAroundXVector(
             new Vec3(0.0D, 1.0D, 0.0D), CONSOLE_ANGLE), facing);
-        return button.anchor(controller, origin, right, down, normal, facing);
+        return ContainerLoaderWorldUi.LOAD_BUTTON.place(controller, center,
+            right, down, normal, facing);
+    }
+
+    private static SurfaceAnchor consoleButton(
+        BlockPos controller, Direction facing, WorldUiButtonInstance button,
+                                     Vec3 rawCenter) {
+        Vec3 center = rotateFacing(rotateAroundX(rawCenter,
+            CONSOLE_PIVOT, CONSOLE_ANGLE).scale(1.0D / 16.0D), facing)
+            .add(Vec3.atLowerCornerOf(controller));
+        Vec3 right = rotateFacingVector(new Vec3(1.0D, 0.0D, 0.0D), facing);
+        Vec3 down = rotateFacingVector(rotateAroundXVector(
+            new Vec3(0.0D, 0.0D, 1.0D), CONSOLE_ANGLE), facing);
+        Vec3 normal = rotateFacingVector(rotateAroundXVector(
+            new Vec3(0.0D, 1.0D, 0.0D), CONSOLE_ANGLE), facing);
+        return button.place(controller, center, right, down, normal, facing);
     }
 
     private static SurfaceAnchor anchor(BlockPos controller, Direction facing,

@@ -20,7 +20,8 @@ public record WorldUiButtonComponent(ResourceLocation model,
                                      double worldHeightMcpx,
                                      Vec3 localPressDirection,
                                      Vec3 localRotationPivotMcpx,
-                                     WorldUiButtonAnimationSpec animation) {
+                                     WorldUiButtonAnimationSpec animation,
+                                     WorldUiButtonModelFrame modelFrame) {
     public WorldUiButtonComponent {
         Objects.requireNonNull(model, "model");
         if (canvasWidth <= 0 || canvasHeight <= 0) {
@@ -42,6 +43,7 @@ public record WorldUiButtonComponent(ResourceLocation model,
             throw new IllegalArgumentException("rotation pivot must be finite");
         }
         animation = Objects.requireNonNull(animation, "animation");
+        modelFrame = Objects.requireNonNull(modelFrame, "modelFrame");
     }
 
     /** Adds one instance without exposing component dimensions or timing. */
@@ -57,7 +59,8 @@ public record WorldUiButtonComponent(ResourceLocation model,
             actionId, handler, this.animation,
             WorldUiButtonHighlightStyle.THIN.canvasThickness(
                 this.canvasWidth, this.canvasHeight,
-                this.worldWidthMcpx, this.worldHeightMcpx));
+                this.worldWidthMcpx, this.worldHeightMcpx),
+            this.modelFrame.highlightClearanceMcpx() / 16.0D);
     }
 
     /** Creates a named placement of this package for one terminal layout. */
@@ -79,25 +82,12 @@ public record WorldUiButtonComponent(ResourceLocation model,
         return this.worldHeightMcpx / 16.0D;
     }
 
-    /** Creates the matching world-space hit plane without repeating dimensions. */
-    SurfaceAnchor anchor(BlockPos controllerPos, String buttonId,
-                         WorldUiButtonDirection direction,
-                         Vec3 origin, Vec3 right, Vec3 down,
-                         Vec3 normal, Direction interactionFace) {
-        Objects.requireNonNull(direction, "direction");
-        double orientedWidth = direction.swapsAxes()
-            ? worldHeight() : worldWidth();
-        double orientedHeight = direction.swapsAxes()
-            ? worldWidth() : worldHeight();
-        Vec3 center = origin.add(right.scale(worldWidth() * 0.5D))
-            .add(down.scale(worldHeight() * 0.5D));
-        Vec3 orientedOrigin = center
-            .subtract(right.scale(orientedWidth * 0.5D))
-            .subtract(down.scale(orientedHeight * 0.5D));
-        return new SurfaceAnchor(controllerPos, buttonId, orientedOrigin,
-            right, down, normal, orientedWidth, orientedHeight,
-            direction.swapsAxes() ? this.canvasHeight : this.canvasWidth,
-            direction.swapsAxes() ? this.canvasWidth : this.canvasHeight,
+    SurfaceAnchor place(BlockPos controllerPos, String buttonId,
+                        WorldUiButtonDirection direction,
+                        Vec3 modelReferenceCenter, Vec3 right, Vec3 down,
+                        Vec3 normal, Direction interactionFace) {
+        return WorldUiButtonPlacement.normal(controllerPos, buttonId, this,
+            direction, modelReferenceCenter, right, down, normal,
             interactionFace);
     }
 

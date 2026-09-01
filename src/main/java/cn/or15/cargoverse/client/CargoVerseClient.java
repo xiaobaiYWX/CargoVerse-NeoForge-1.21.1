@@ -2,12 +2,10 @@ package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.screen.CargoSpawnerScreen;
-import cn.or15.cargoverse.client.screen.CargoHandlingTerminalScreen;
 import cn.or15.cargoverse.client.screen.ShipIdentifierScreen;
 import cn.or15.cargoverse.client.screen.ShipSensorScreen;
 import cn.or15.cargoverse.client.screen.ShopTerminalScreen;
 import cn.or15.cargoverse.client.screen.ShippingTerminalScreen;
-import cn.or15.cargoverse.client.screen.TradePointTerminalScreen;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
@@ -144,9 +142,7 @@ public final class CargoVerseClient {
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
         event.register(ModMenus.SELL_TERMINAL.get(), ShipIdentifierScreen::new);
         event.register(ModMenus.CARGO_ASSEMBLY_TERMINAL.get(), CargoSpawnerScreen::new);
-        event.register(ModMenus.TRADE_POINT_TERMINAL.get(), TradePointTerminalScreen::new);
         event.register(ModMenus.SHIPPING_TERMINAL.get(), ShippingTerminalScreen::new);
-        event.register(ModMenus.CARGO_HANDLING_TERMINAL.get(), CargoHandlingTerminalScreen::new);
         event.register(ModMenus.SHOP_TERMINAL.get(), ShopTerminalScreen::new);
     }
 

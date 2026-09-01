@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Optional;
 
 /** Immutable geometry/version snapshot supplied by a World UI controller. */
 public record WorldUiTargetSnapshot(BlockPos controllerPos,
@@ -28,5 +29,17 @@ public record WorldUiTargetSnapshot(BlockPos controllerPos,
                 throw new IllegalArgumentException("Duplicate anchored surface: " + surface.surfaceId());
             }
         }
+    }
+
+    public Optional<SurfaceAnchor> surface(String id) {
+        Objects.requireNonNull(id, "id");
+        return this.surfaces.stream()
+            .filter(surface -> id.equals(surface.surfaceId()))
+            .findFirst();
+    }
+
+    public SurfaceAnchor requireSurface(String id) {
+        return surface(id).orElseThrow(() -> new IllegalArgumentException(
+            "Unknown anchored surface: " + id));
     }
 }

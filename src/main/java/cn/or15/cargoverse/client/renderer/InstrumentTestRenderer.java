@@ -77,45 +77,42 @@ public final class InstrumentTestRenderer
                        int packedLight, int packedOverlay) {
         long seconds = blockEntity.getLevel() == null ? 0L
             : blockEntity.getLevel().getGameTime() / 20L;
-        WorldUiWorldRenderer.render(blockEntity.worldUiTargetSnapshot(),
+        var target = blockEntity.worldUiTargetSnapshot();
+        WorldUiWorldRenderer.render(target,
             new InstrumentTestViewState(0L, seconds,
                 blockEntity.getBlockPos().asLong()), partialTick,
             poseStack, buffers, this.font,
             Vec3.atLowerCornerOf(blockEntity.getBlockPos()),
             packedLight, packedOverlay);
         if (blockEntity.getLevel() instanceof ClientLevel clientLevel) {
-            poseStack.pushPose();
-            poseStack.translate(0.0D, 1.0D, 0.0D);
-            poseStack.pushPose();
-            poseStack.translate(0.0D, 0.0D, 1.0D / 16.0D);
-            WorldUiSliderComponentRenderer.render(
+            Vec3 renderOrigin = Vec3.atLowerCornerOf(blockEntity.getBlockPos());
+            WorldUiSliderComponentRenderer.renderPlaced(
                 InstrumentTestWorldUi.SLIDER, blockEntity.sliderValue(),
-                blockEntity.getBlockState(), poseStack, buffers, this.font,
-                packedLight);
-            poseStack.popPose();
-            WorldUiButtonComponentRenderer.render(
-                InstrumentTestWorldUi.NORMAL_BUTTON, clientLevel,
-                InstrumentTestWorldUi.DEFINITION_ID, blockEntity.getBlockPos(),
-                blockEntity.getBlockState(), poseStack, buffers, packedLight);
-            poseStack.pushPose();
-            poseStack.translate(3.0D / 16.0D, 0.0D, 0.0D);
-            WorldUiToggleComponentRenderer.render(
-                InstrumentTestWorldUi.TOGGLE_SWITCH, blockEntity.toggleOn(),
-                clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
+                target.requireSurface(InstrumentTestWorldUi.SLIDER.sliderId()),
+                renderOrigin, blockEntity.getBlockState(), poseStack, buffers,
+                this.font, packedLight);
+            WorldUiButtonComponentRenderer.renderPlaced(
+                InstrumentTestWorldUi.NORMAL_BUTTON,
+                target.requireSurface(InstrumentTestWorldUi.NORMAL_BUTTON.buttonId()),
+                renderOrigin, clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
                 blockEntity.getBlockPos(), blockEntity.getBlockState(),
                 poseStack, buffers, packedLight);
-            poseStack.popPose();
+            WorldUiToggleComponentRenderer.renderPlaced(
+                InstrumentTestWorldUi.TOGGLE_SWITCH, blockEntity.toggleOn(),
+                target.requireSurface(
+                    InstrumentTestWorldUi.TOGGLE_SWITCH.buttonId()),
+                renderOrigin, clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
+                blockEntity.getBlockPos(), blockEntity.getBlockState(),
+                poseStack, buffers, packedLight);
             for (var preview : InstrumentTestWorldUi.LARGE_BUTTONS) {
-                poseStack.pushPose();
-                poseStack.translate((preview.startXMcpx() - 6.0D) / 16.0D,
-                    0.0D, 5.0D / 16.0D);
-                WorldUiLargeButtonComponentRenderer.render(preview.instance(),
-                    clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
+                WorldUiLargeButtonComponentRenderer.renderPlaced(
+                    preview.instance(),
+                    target.requireSurface(preview.instance().buttonId()),
+                    renderOrigin, clientLevel,
+                    InstrumentTestWorldUi.DEFINITION_ID,
                     blockEntity.getBlockPos(), blockEntity.getBlockState(),
                     poseStack, buffers, this.font, packedLight);
-                poseStack.popPose();
             }
-            poseStack.popPose();
         }
     }
 

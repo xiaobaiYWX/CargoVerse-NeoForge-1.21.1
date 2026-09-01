@@ -34,30 +34,30 @@ public final class ProductionLineTerminalSurfaces {
         Vec3 previewPivot = modelPoint(30.0D, 16.0D, -1.0D);
         SurfaceAnchor previewPrevious = tiltedButton(controller, facing,
             ProductionLineTerminalWorldUi.PREVIEW_PREVIOUS_BUTTON,
-            modelPoint(31.0D, 21.0D, -3.51D),
+            modelPoint(29.5D, 20.0D, -3.5D),
             new Vec3(-1, 0, 0), new Vec3(0, -1, 0), new Vec3(0, 0, -1),
             previewPivot, MAIN_ANGLE);
         SurfaceAnchor previewNext = tiltedButton(controller, facing,
             ProductionLineTerminalWorldUi.PREVIEW_NEXT_BUTTON,
-            modelPoint(31.0D, 17.0D, -3.51D),
+            modelPoint(29.5D, 16.0D, -3.5D),
             new Vec3(-1, 0, 0), new Vec3(0, -1, 0), new Vec3(0, 0, -1),
             previewPivot, MAIN_ANGLE);
 
         Vec3 slotPivot = modelPoint(-8.5D, 15.0D, -4.0D);
         SurfaceAnchor slotPrevious = tiltedButton(controller, facing,
             ProductionLineTerminalWorldUi.SLOT_PREVIOUS_BUTTON,
-            modelPoint(-7.0D, 14.51D, 1.0D),
+            modelPoint(-8.5D, 14.5D, 0.0D),
             new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 1, 0),
             slotPivot, BUTTON_ANGLE);
         SurfaceAnchor slotNext = tiltedButton(controller, facing,
             ProductionLineTerminalWorldUi.SLOT_NEXT_BUTTON,
-            modelPoint(-7.0D, 14.51D, -2.0D),
+            modelPoint(-8.5D, 14.5D, -3.0D),
             new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 1, 0),
             slotPivot, BUTTON_ANGLE);
         Vec3 confirmPivot = modelPoint(-11.0D, 15.0D, -1.0D);
         SurfaceAnchor slotToggle = tiltedButton(controller, facing,
             ProductionLineTerminalWorldUi.SLOT_TOGGLE_BUTTON,
-            modelPoint(-11.5D, 15.51D, 0.0D),
+            modelPoint(-13.0D, 15.5D, -1.5D),
             new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 1, 0),
             confirmPivot, BUTTON_ANGLE);
         return List.of(main, slots, previewPrevious, previewNext,
@@ -66,13 +66,17 @@ public final class ProductionLineTerminalSurfaces {
 
     private static SurfaceAnchor tiltedButton(
         BlockPos controller, Direction facing, WorldUiButtonInstance button,
-        Vec3 rawOrigin, Vec3 rawRight, Vec3 rawDown, Vec3 rawNormal,
+        Vec3 rawModelCenter, Vec3 rawRight, Vec3 rawDown, Vec3 rawNormal,
         Vec3 pivot, double xAngle) {
-        var component = button.component();
-        return tilted(controller, facing, button.buttonId(), rawOrigin,
-            rawRight, rawDown, rawNormal,
-            component.worldWidth(), component.worldHeight(),
-            component.canvasWidth(), component.canvasHeight(), pivot, xAngle);
+        Vec3 center = rotateFacing(rotateAroundX(rawModelCenter, pivot, xAngle),
+            facing).add(Vec3.atLowerCornerOf(controller));
+        Vec3 right = rotateFacingVector(rotateX(rawRight, xAngle), facing)
+            .normalize();
+        Vec3 down = rotateFacingVector(rotateX(rawDown, xAngle), facing)
+            .normalize();
+        Vec3 normal = rotateFacingVector(rotateX(rawNormal, xAngle), facing)
+            .normalize();
+        return button.place(controller, center, right, down, normal, facing);
     }
 
     private static SurfaceAnchor tilted(BlockPos controller, Direction facing,

@@ -104,9 +104,11 @@ class WorldUiButtonComponentResourcesTest {
             "src/main/java/cn/or15/cargoverse/worldui/test/InstrumentTestWorldUi.java"));
         assertTrue(component.contains("WorldUiButtonSet.Builder<C> install("));
         assertTrue(component.contains("WorldUiButtonInstance instance("));
-        assertTrue(component.contains("SurfaceAnchor anchor("));
+        assertTrue(component.contains("SurfaceAnchor place("));
+        assertTrue(component.contains("WorldUiButtonModelFrame modelFrame"));
         assertTrue(instance.contains("this.component.install("));
-        assertTrue(instance.contains("this.component.anchor("));
+        assertTrue(instance.contains("this.component.place("));
+        assertFalse(instance.contains("SurfaceAnchor anchor("));
         assertTrue(catalog.contains("WorldUiDirectionalButtonComponent NORMAL"));
         assertTrue(catalog.contains("NORMAL.component()"));
         assertTrue(catalog.contains("WorldUiToggleComponent TOGGLE_SWITCH"));
@@ -116,6 +118,9 @@ class WorldUiButtonComponentResourcesTest {
         assertTrue(renderer.contains("component.localPressDirection()"));
         assertTrue(renderer.contains("instance.direction()"));
         assertTrue(renderer.contains("Axis.YP.rotationDegrees("));
+        assertTrue(renderer.contains("WorldUiButtonPlacementTransform.apply("));
+        assertTrue(renderer.contains("private static float render("));
+        assertTrue(renderer.contains("public static float renderPlaced("));
         assertFalse(renderer.contains("render(WorldUiButtonComponent component"));
         assertTrue(renderer.contains("PartialModel::of"));
         assertTrue(fixture.contains("WorldUiButtonComponents.NORMAL.instance("));
@@ -138,6 +143,39 @@ class WorldUiButtonComponentResourcesTest {
                 assertFalse(Files.readString(path).contains(".button("),
                     () -> "business code bypasses button components: " + path);
             }
+        }
+    }
+
+    @Test
+    void everyPhysicalButtonTerminalUsesTheSinglePlacementPipeline()
+        throws Exception {
+        Path javaRoot = Path.of("src/main/java/cn/or15/cargoverse");
+        for (String renderer : java.util.List.of(
+            "CargoUnloaderRenderer.java", "ContainerLoaderRenderer.java",
+            "InstrumentTestRenderer.java", "ProductionLineTerminalRenderer.java",
+            "WarehouseInformationCabinetRenderer.java")) {
+            Path path = javaRoot.resolve("client/renderer").resolve(renderer);
+            String source = Files.readString(path);
+            assertTrue(source.contains("renderPlaced("),
+                () -> "renderer bypasses packaged placement: " + path);
+            for (String componentRenderer : java.util.List.of(
+                "WorldUiButtonComponentRenderer",
+                "WorldUiLargeButtonComponentRenderer",
+                "WorldUiToggleComponentRenderer")) {
+                assertFalse(source.contains(componentRenderer + ".render("),
+                    () -> "renderer uses legacy local-pose rendering: " + path);
+            }
+        }
+        for (String layout : java.util.List.of(
+            "CargoUnloaderSurfaces.java", "ContainerLoaderSurfaces.java",
+            "ProductionLineTerminalSurfaces.java",
+            "WarehouseInformationCabinetSurfaces.java")) {
+            Path path = javaRoot.resolve("worldui/terminal").resolve(layout);
+            String source = Files.readString(path);
+            assertTrue(source.contains(".place("),
+                () -> "layout bypasses component placement: " + path);
+            assertFalse(source.contains("button.anchor("),
+                () -> "layout duplicates a component hit plane: " + path);
         }
     }
 }

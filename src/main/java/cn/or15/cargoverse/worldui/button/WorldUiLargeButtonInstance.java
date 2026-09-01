@@ -40,10 +40,12 @@ public record WorldUiLargeButtonInstance(String buttonId,
         return this.component.install(builder, this.buttonId, actionId, handler);
     }
 
-    public SurfaceAnchor anchor(BlockPos controllerPos, Vec3 origin,
-                                Vec3 right, Vec3 down, Vec3 normal,
-                                Direction interactionFace) {
-        return this.component.anchor(controllerPos, this.buttonId, origin,
-            right, down, normal, interactionFace);
+    /** Places model, label, hit plane and highlight from one reference center. */
+    public SurfaceAnchor place(BlockPos controllerPos,
+                               Vec3 modelReferenceCenter,
+                               Vec3 right, Vec3 down, Vec3 normal,
+                               Direction interactionFace) {
+        return this.component.place(controllerPos, this.buttonId,
+            modelReferenceCenter, right, down, normal, interactionFace);
     }
 }

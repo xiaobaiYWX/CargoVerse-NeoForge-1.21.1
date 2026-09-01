@@ -25,10 +25,11 @@ public record WorldUiToggleInstance(String buttonId,
         return this.component.install(builder, this.buttonId, actionId, handler);
     }
 
-    public SurfaceAnchor anchor(BlockPos controllerPos, Vec3 origin,
-                                Vec3 right, Vec3 down, Vec3 normal,
-                                Direction interactionFace) {
-        return this.component.anchor(controllerPos, this.buttonId, origin,
-            right, down, normal, interactionFace);
+    public SurfaceAnchor place(BlockPos controllerPos,
+                               Vec3 modelReferenceCenter,
+                               Vec3 right, Vec3 down, Vec3 normal,
+                               Direction interactionFace) {
+        return this.component.place(controllerPos, this.buttonId,
+            modelReferenceCenter, right, down, normal, interactionFace);
     }
 }

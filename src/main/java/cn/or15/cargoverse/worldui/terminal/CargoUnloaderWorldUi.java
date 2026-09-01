@@ -8,6 +8,8 @@ import cn.or15.cargoverse.worldui.WorldUiSurfaceDefinition;
 import cn.or15.cargoverse.worldui.action.WorldUiActionResult;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonComponents;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonSet;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonDirection;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonInstance;
 import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonColor;
 import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderComponents;
@@ -27,8 +29,18 @@ public final class CargoUnloaderWorldUi {
     public static final WorldUiLargeButtonInstance UNLOAD_BUTTON =
         WorldUiButtonComponents.LARGE_BUTTON.instance("unload",
             WorldUiLargeButtonColor.GREEN, Component.literal("UNLOAD"));
+    public static final WorldUiButtonInstance PREVIOUS_CONTAINER_BUTTON =
+        WorldUiButtonComponents.NORMAL.instance("previous_container",
+            WorldUiButtonDirection.UP);
+    public static final WorldUiButtonInstance NEXT_CONTAINER_BUTTON =
+        WorldUiButtonComponents.NORMAL.instance("next_container",
+            WorldUiButtonDirection.DOWN);
     private static final ResourceLocation AMOUNT_ACTION = id("cargo_unloader/amount");
     private static final ResourceLocation UNLOAD_ACTION = id("cargo_unloader/unload");
+    private static final ResourceLocation PREVIOUS_CONTAINER_ACTION =
+        id("cargo_unloader/previous_container");
+    private static final ResourceLocation NEXT_CONTAINER_ACTION =
+        id("cargo_unloader/next_container");
     private static final WorldUiButtonSet<CargoUnloaderBlockEntity> BUTTONS = buttons();
     private static final WorldUiSliderSet<CargoUnloaderBlockEntity> SLIDERS = sliders();
     private static boolean registered;
@@ -56,9 +68,12 @@ public final class CargoUnloaderWorldUi {
     private static WorldUiButtonSet<CargoUnloaderBlockEntity> buttons() {
         var builder = WorldUiButtonSet.builder(DEFINITION_ID,
             CargoUnloaderBlockEntity.class);
+        PREVIOUS_CONTAINER_BUTTON.install(builder, PREVIOUS_CONTAINER_ACTION,
+            (context, unloader) -> result(unloader.changeSelectedContainer(-1)));
+        NEXT_CONTAINER_BUTTON.install(builder, NEXT_CONTAINER_ACTION,
+            (context, unloader) -> result(unloader.changeSelectedContainer(1)));
         UNLOAD_BUTTON.install(builder, UNLOAD_ACTION, (context, unloader) ->
-            unloader.unloadSelectedCargo(context.player())
-                ? WorldUiActionResult.success() : WorldUiActionResult.rejected());
+            result(unloader.unloadSelectedCargo(context.player())));
         return builder.build();
     }
 
@@ -73,6 +88,10 @@ public final class CargoUnloaderWorldUi {
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, path);
+    }
+    private static WorldUiActionResult result(boolean changed) {
+        return changed ? WorldUiActionResult.success()
+            : WorldUiActionResult.rejected();
     }
     private CargoUnloaderWorldUi() {}
 }

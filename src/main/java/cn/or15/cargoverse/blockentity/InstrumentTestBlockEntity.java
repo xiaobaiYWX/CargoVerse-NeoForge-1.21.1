@@ -78,18 +78,18 @@ public final class InstrumentTestBlockEntity extends BlockEntity
             InstrumentTestWorldUi.WORLD_HEIGHT,
             InstrumentTestWorldUi.CANVAS_WIDTH,
             InstrumentTestWorldUi.CANVAS_HEIGHT, front);
-        SurfaceAnchor normalButton = InstrumentTestWorldUi.NORMAL_BUTTON.anchor(
+        SurfaceAnchor normalButton = InstrumentTestWorldUi.NORMAL_BUTTON.place(
             this.worldPosition,
             Vec3.atLowerCornerOf(this.worldPosition).add(
-                6.5D / 16.0D, 17.01D / 16.0D, 7.0D / 16.0D),
+                8.0D / 16.0D, 1.0D, 8.0D / 16.0D),
             new Vec3(1.0D, 0.0D, 0.0D),
             new Vec3(0.0D, 0.0D, 1.0D),
             new Vec3(0.0D, 1.0D, 0.0D),
             Direction.UP);
-        SurfaceAnchor toggleSwitch = InstrumentTestWorldUi.TOGGLE_SWITCH.anchor(
+        SurfaceAnchor toggleSwitch = InstrumentTestWorldUi.TOGGLE_SWITCH.place(
             this.worldPosition,
             Vec3.atLowerCornerOf(this.worldPosition).add(
-                10.0D / 16.0D, 17.01D / 16.0D, 7.0D / 16.0D),
+                11.0D / 16.0D, 1.0D, 9.0D / 16.0D),
             new Vec3(1.0D, 0.0D, 0.0D),
             new Vec3(0.0D, 0.0D, 1.0D),
             new Vec3(0.0D, 1.0D, 0.0D),
@@ -98,18 +98,18 @@ public final class InstrumentTestBlockEntity extends BlockEntity
         surfaces.add(anchor);
         surfaces.add(normalButton);
         surfaces.add(toggleSwitch);
-        surfaces.add(InstrumentTestWorldUi.SLIDER.anchor(this.worldPosition,
+        surfaces.add(InstrumentTestWorldUi.SLIDER.place(this.worldPosition,
             Vec3.atLowerCornerOf(this.worldPosition).add(
-                0.0D, 17.01D / 16.0D, 1.0D / 16.0D),
+                0.0D, 1.0D, 1.0D / 16.0D),
             new Vec3(1.0D, 0.0D, 0.0D),
             new Vec3(0.0D, 0.0D, 1.0D),
             new Vec3(0.0D, 1.0D, 0.0D), Direction.UP,
             this.sliderValue));
         for (var preview : InstrumentTestWorldUi.LARGE_BUTTONS) {
-            surfaces.add(preview.instance().anchor(this.worldPosition,
+            surfaces.add(preview.instance().place(this.worldPosition,
                 Vec3.atLowerCornerOf(this.worldPosition).add(
-                    preview.startXMcpx() / 16.0D,
-                    17.01D / 16.0D, 12.0D / 16.0D),
+                    (preview.startXMcpx() + 2.0D) / 16.0D,
+                    1.0D, 13.5D / 16.0D),
                 new Vec3(1.0D, 0.0D, 0.0D),
                 new Vec3(0.0D, 0.0D, 1.0D),
                 new Vec3(0.0D, 1.0D, 0.0D), Direction.UP));

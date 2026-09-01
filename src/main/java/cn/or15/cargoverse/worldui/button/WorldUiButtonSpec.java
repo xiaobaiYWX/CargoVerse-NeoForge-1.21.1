@@ -16,7 +16,8 @@ public record WorldUiButtonSpec(ResourceLocation definitionId,
                                 Placement placement,
                                 ResourceLocation actionId,
                                 WorldUiButtonAnimationSpec animation,
-                                double hoverOutlineThickness) {
+                                double hoverOutlineThickness,
+                                double hoverOutlineOutward) {
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+");
 
     public WorldUiButtonSpec {
@@ -40,6 +41,10 @@ public record WorldUiButtonSpec(ResourceLocation definitionId,
             || hoverOutlineThickness > maximumOutline) {
             throw new IllegalArgumentException(
                 "hover outline thickness must fit within button bounds");
+        }
+        if (!Double.isFinite(hoverOutlineOutward) || hoverOutlineOutward < 0.0D) {
+            throw new IllegalArgumentException(
+                "hover outline outward offset must be non-negative");
         }
     }
 

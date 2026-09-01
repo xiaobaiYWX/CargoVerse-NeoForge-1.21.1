@@ -85,17 +85,12 @@ public record WorldUiSliderInstance(String sliderId,
             RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
-    /** Hit plane follows the moving thumb; the rest of the track is not clickable. */
-    public SurfaceAnchor anchor(BlockPos controllerPos, Vec3 trackOrigin,
-                                Vec3 right, Vec3 down, Vec3 normal,
-                                Direction interactionFace, double value) {
-        Vec3 origin = trackOrigin
-            .add(right.scale(thumbStartMcpx(value) / 16.0D))
-            .add(down.scale(0.5D / 16.0D));
-        return new SurfaceAnchor(controllerPos, this.sliderId, origin,
-            right, down, normal, this.component.thumbWidthMcpx() / 16.0D,
-            this.component.thumbDepthMcpx() / 16.0D,
-            HIT_CANVAS_WIDTH, HIT_CANVAS_HEIGHT, interactionFace);
+    /** Places track, moving thumb, hit plane and highlight from one origin. */
+    public SurfaceAnchor place(BlockPos controllerPos, Vec3 modelOrigin,
+                               Vec3 right, Vec3 down, Vec3 normal,
+                               Direction interactionFace, double value) {
+        return WorldUiSliderPlacement.place(this, controllerPos, modelOrigin,
+            right, down, normal, interactionFace, value);
     }
 
     private static double clamp01(double value) {

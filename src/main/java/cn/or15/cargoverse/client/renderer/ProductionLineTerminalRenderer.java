@@ -50,6 +50,8 @@ public final class ProductionLineTerminalRenderer
         if (!(state.getBlock() instanceof ProductionLineTerminalBlock)
             || state.getValue(ProductionLineTerminalBlock.PART)
                 != ProductionLineTerminalBlock.Part.CONTROLLER) return;
+        var target = terminal.worldUiTargetSnapshot();
+        Vec3 renderOrigin = Vec3.atLowerCornerOf(terminal.getBlockPos());
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);
@@ -59,16 +61,18 @@ public final class ProductionLineTerminalRenderer
         CachedBuffers.partial(BODY, state)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
+        poseStack.popPose();
+
         if (terminal.getLevel() instanceof ClientLevel clientLevel) {
             for (var button : ProductionLineTerminalWorldUi.PHYSICAL_BUTTONS) {
-                WorldUiButtonComponentRenderer.render(button, clientLevel,
+                WorldUiButtonComponentRenderer.renderPlaced(button,
+                    target.requireSurface(button.buttonId()), renderOrigin,
+                    clientLevel,
                     ProductionLineTerminalWorldUi.DEFINITION_ID,
                     terminal.getBlockPos(), state, poseStack, buffers, packedLight);
             }
         }
-        poseStack.popPose();
 
-        var target = terminal.worldUiTargetSnapshot();
         WorldUiWorldRenderer.render(
             target,
             new ProductionLineTerminalViewState(terminal.revision(),
@@ -79,7 +83,7 @@ public final class ProductionLineTerminalRenderer
                 terminal.getBlockPos().asLong()),
             partialTick,
             poseStack, buffers, this.font,
-            Vec3.atLowerCornerOf(terminal.getBlockPos()),
+            renderOrigin,
             packedLight, packedOverlay);
     }
 

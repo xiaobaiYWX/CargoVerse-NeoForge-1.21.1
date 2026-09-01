@@ -76,7 +76,7 @@ class CargoUnloaderResourcesTest {
         assertFalse(block.contains("openMenu"));
         assertTrue(screen.contains("UNLOADER_LANG"));
         assertTrue(screen.contains(
-            "screen.cargoverse.cargo_handling_terminal."));
+            "screen.cargoverse.cargo_unloader_admin."));
         assertTrue(screen.contains("UpdateCargoUnloaderTradePointPacket"));
         assertTrue(update.contains("CargoVerseAdminModeSavedData"));
         assertTrue(update.contains("distanceToSqr"));

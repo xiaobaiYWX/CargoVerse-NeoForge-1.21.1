@@ -8,10 +8,11 @@ import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
+import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.CargoUnloaderViewState;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
-import cn.or15.cargoverse.worldui.terminal.CargoUnloaderSurfaces;
+import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -49,6 +50,7 @@ public final class CargoUnloaderRenderer
         if (!(state.getBlock() instanceof CargoUnloaderBlock)
             || state.getValue(CargoUnloaderBlock.PART)
                 != CargoUnloaderBlock.Part.CONTROLLER) return;
+        WorldUiTargetSnapshot target = unloader.worldUiTargetSnapshot();
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
@@ -56,13 +58,14 @@ public final class CargoUnloaderRenderer
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         CachedBuffers.partial(MODEL, state).light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
-        if (unloader.getLevel() instanceof ClientLevel clientLevel) {
-            renderControls(unloader, clientLevel, state, poseStack, buffers,
-                packedLight);
-        }
         poseStack.popPose();
 
-        WorldUiWorldRenderer.render(unloader.worldUiTargetSnapshot(),
+        if (unloader.getLevel() instanceof ClientLevel clientLevel) {
+            renderControls(unloader, clientLevel, state, target, poseStack,
+                buffers, packedLight);
+        }
+
+        WorldUiWorldRenderer.render(target,
             new CargoUnloaderViewState(unloader.uiRevision(), unloader.display(),
                 unloader.getBlockPos().asLong()), partialTick, poseStack, buffers,
             this.font, Vec3.atLowerCornerOf(unloader.getBlockPos()), packedLight,
@@ -82,42 +85,38 @@ public final class CargoUnloaderRenderer
 
     private void renderControls(CargoUnloaderBlockEntity unloader,
                                 ClientLevel level, BlockState state,
+                                WorldUiTargetSnapshot target,
                                 PoseStack poseStack, MultiBufferSource buffers,
                                 int packedLight) {
-        poseStack.pushPose();
-        rotateConsole(poseStack);
-        poseStack.pushPose();
-        Vec3 sliderOrigin = CargoUnloaderSurfaces.SLIDER_RENDER_ORIGIN;
-        poseStack.translate(sliderOrigin.x / 16.0D,
-            sliderOrigin.y / 16.0D, sliderOrigin.z / 16.0D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-        poseStack.translate(-8.0D / 16.0D, 0.0D, -1.25D / 16.0D);
-        WorldUiSliderComponentRenderer.render(
-            CargoUnloaderWorldUi.AMOUNT_SLIDER, unloader.requestedUnits(), state,
-            poseStack, buffers, this.font, packedLight);
-        poseStack.popPose();
-        poseStack.pushPose();
-        Vec3 buttonCenter = CargoUnloaderSurfaces.UNLOAD_BUTTON_CENTER;
-        poseStack.translate(buttonCenter.x / 16.0D,
-            buttonCenter.y / 16.0D, buttonCenter.z / 16.0D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-        poseStack.translate(-8.0D / 16.0D, 0.0D, -8.5D / 16.0D);
-        WorldUiLargeButtonComponentRenderer.render(
-            CargoUnloaderWorldUi.UNLOAD_BUTTON, level,
-            CargoUnloaderWorldUi.DEFINITION_ID, unloader.getBlockPos(), state,
-            poseStack, buffers, this.font, packedLight);
-        poseStack.popPose();
-        poseStack.popPose();
+        Vec3 renderOrigin = Vec3.atLowerCornerOf(unloader.getBlockPos());
+        WorldUiSliderComponentRenderer.renderPlaced(
+            CargoUnloaderWorldUi.AMOUNT_SLIDER, unloader.requestedUnits(),
+            target.requireSurface(CargoUnloaderWorldUi.AMOUNT_SLIDER.sliderId()),
+            renderOrigin, state, poseStack, buffers, this.font, packedLight);
+        renderSmallButton(unloader, level, state, target, poseStack, buffers,
+            packedLight, CargoUnloaderWorldUi.PREVIOUS_CONTAINER_BUTTON,
+            renderOrigin);
+        renderSmallButton(unloader, level, state, target, poseStack, buffers,
+            packedLight, CargoUnloaderWorldUi.NEXT_CONTAINER_BUTTON,
+            renderOrigin);
+        WorldUiLargeButtonComponentRenderer.renderPlaced(
+            CargoUnloaderWorldUi.UNLOAD_BUTTON,
+            target.requireSurface(CargoUnloaderWorldUi.UNLOAD_BUTTON.buttonId()),
+            renderOrigin, level, CargoUnloaderWorldUi.DEFINITION_ID,
+            unloader.getBlockPos(), state, poseStack, buffers, this.font,
+            packedLight);
     }
 
-    private static void rotateConsole(PoseStack poseStack) {
-        Vec3 pivot = CargoUnloaderSurfaces.LOWER_PANEL_PIVOT;
-        poseStack.translate(pivot.x / 16.0D, pivot.y / 16.0D,
-            pivot.z / 16.0D);
-        poseStack.mulPose(Axis.XP.rotationDegrees(
-            (float) CargoUnloaderSurfaces.LOWER_PANEL_ANGLE));
-        poseStack.translate(-pivot.x / 16.0D, -pivot.y / 16.0D,
-            -pivot.z / 16.0D);
+    private static void renderSmallButton(
+        CargoUnloaderBlockEntity unloader, ClientLevel level,
+        BlockState state, WorldUiTargetSnapshot target, PoseStack poseStack,
+        MultiBufferSource buffers, int packedLight,
+        cn.or15.cargoverse.worldui.button.WorldUiButtonInstance button,
+        Vec3 renderOrigin) {
+        WorldUiButtonComponentRenderer.renderPlaced(button,
+            target.requireSurface(button.buttonId()), renderOrigin, level,
+            CargoUnloaderWorldUi.DEFINITION_ID, unloader.getBlockPos(), state,
+            poseStack, buffers, packedLight);
     }
 
     @Override

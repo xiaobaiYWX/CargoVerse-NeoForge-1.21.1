@@ -24,7 +24,8 @@ public record WorldUiLargeButtonComponent(
     WorldUiButtonAnimationSpec animation,
     Vec3 labelCenterMcpx,
     double labelWidthMcpx,
-    double labelHeightMcpx) {
+    double labelHeightMcpx,
+    WorldUiButtonModelFrame modelFrame) {
     public WorldUiLargeButtonComponent {
         Objects.requireNonNull(models, "models");
         EnumMap<WorldUiLargeButtonColor, ResourceLocation> copy =
@@ -58,6 +59,7 @@ public record WorldUiLargeButtonComponent(
             throw new IllegalArgumentException(
                 "label plane must fit within the large button face");
         }
+        modelFrame = Objects.requireNonNull(modelFrame, "modelFrame");
     }
 
     public WorldUiLargeButtonInstance instance(String buttonId,
@@ -74,15 +76,8 @@ public record WorldUiLargeButtonComponent(
             actionId, handler, this.animation,
             WorldUiButtonHighlightStyle.THIN.canvasThickness(
                 this.canvasWidth, this.canvasHeight,
-                this.worldWidthMcpx, this.worldHeightMcpx));
-    }
-
-    SurfaceAnchor anchor(BlockPos controllerPos, String buttonId,
-                         Vec3 origin, Vec3 right, Vec3 down, Vec3 normal,
-                         Direction interactionFace) {
-        return new SurfaceAnchor(controllerPos, buttonId, origin,
-            right, down, normal, worldWidth(), worldHeight(),
-            this.canvasWidth, this.canvasHeight, interactionFace);
+                this.worldWidthMcpx, this.worldHeightMcpx),
+            this.modelFrame.highlightClearanceMcpx() / 16.0D);
     }
 
     public ResourceLocation model(WorldUiLargeButtonColor color) {
@@ -100,6 +95,13 @@ public record WorldUiLargeButtonComponent(
 
     public double worldHeight() {
         return this.worldHeightMcpx / 16.0D;
+    }
+
+    SurfaceAnchor place(BlockPos controllerPos, String buttonId,
+                        Vec3 modelReferenceCenter, Vec3 right, Vec3 down,
+                        Vec3 normal, Direction interactionFace) {
+        return WorldUiButtonPlacement.large(controllerPos, buttonId, this,
+            modelReferenceCenter, right, down, normal, interactionFace);
     }
 
     private static void requirePositive(String name, double value) {

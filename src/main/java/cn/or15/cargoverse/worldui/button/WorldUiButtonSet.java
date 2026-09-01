@@ -21,6 +21,7 @@ import java.util.Set;
  */
 public final class WorldUiButtonSet<C extends WorldUiController> {
     private static final double DEFAULT_OUTLINE_THICKNESS = 0.25D;
+    private static final double DEFAULT_OUTLINE_OUTWARD = 0.008D;
     private final Class<C> controllerType;
     private final List<Entry<C>> entries;
 
@@ -133,11 +134,23 @@ public final class WorldUiButtonSet<C extends WorldUiController> {
                           ButtonHandler<C> handler,
                           WorldUiButtonAnimationSpec animation,
                           double hoverOutlineThickness) {
+            return button(surfaceId, canvasWidth, canvasHeight, actionId,
+                handler, animation, hoverOutlineThickness,
+                DEFAULT_OUTLINE_OUTWARD);
+        }
+
+        Builder<C> button(String surfaceId, int canvasWidth,
+                          int canvasHeight, ResourceLocation actionId,
+                          ButtonHandler<C> handler,
+                          WorldUiButtonAnimationSpec animation,
+                          double hoverOutlineThickness,
+                          double hoverOutlineOutward) {
             WorldUiButtonSpec spec = new WorldUiButtonSpec(this.definitionId,
                 surfaceId, surfaceId, canvasWidth, canvasHeight,
                 new SurfaceRect(0, 0, canvasWidth, canvasHeight),
                 WorldUiButtonSpec.Placement.CONTROL_SURFACE,
-                actionId, animation, hoverOutlineThickness);
+                actionId, animation, hoverOutlineThickness,
+                hoverOutlineOutward);
             return add(spec, handler);
         }
 
@@ -157,7 +170,8 @@ public final class WorldUiButtonSet<C extends WorldUiController> {
             WorldUiButtonSpec spec = new WorldUiButtonSpec(this.definitionId,
                 surfaceId, elementId, canvasWidth, canvasHeight, bounds,
                 WorldUiButtonSpec.Placement.DISPLAY_REGION,
-                actionId, animation, DEFAULT_OUTLINE_THICKNESS);
+                actionId, animation, DEFAULT_OUTLINE_THICKNESS,
+                DEFAULT_OUTLINE_OUTWARD);
             return add(spec, handler);
         }
 

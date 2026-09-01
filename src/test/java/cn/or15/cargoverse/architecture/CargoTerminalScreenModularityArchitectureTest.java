@@ -17,12 +17,9 @@ class CargoTerminalScreenModularityArchitectureTest {
     void terminalScreensRemainThinOrchestrators() throws IOException {
         String identifier = Files.readString(SCREENS.resolve("ShipIdentifierScreen.java"));
         String spawner = Files.readString(SCREENS.resolve("CargoSpawnerScreen.java"));
-        String tradePoint = Files.readString(SCREENS.resolve("TradePointTerminalScreen.java"));
 
         assertTrue(identifier.lines().count() <= 460, "ShipIdentifierScreen grew beyond its orchestration boundary");
         assertTrue(spawner.lines().count() <= 425, "CargoSpawnerScreen grew beyond its orchestration boundary");
-        assertTrue(tradePoint.lines().count() <= 150,
-            "TradePointTerminalScreen grew beyond its orchestration boundary");
         assertTrue(identifier.contains("this.usePanel.render("));
         assertTrue(spawner.contains("this.usePanel.render("));
 
@@ -34,14 +31,6 @@ class CargoTerminalScreenModularityArchitectureTest {
             "Purchase eligibility belongs in CargoSpawnerPurchasePolicy");
         assertFalse(spawner.contains("instanceof CargoSpawnerBlockEntity"),
             "Live configuration access belongs in CargoSpawnerConfigAccess");
-        assertTrue(tradePoint.contains("this.prosperityPanel.render("));
-        assertTrue(tradePoint.contains("this.dashboardPanel.render("));
-        assertFalse(tradePoint.contains("inputInventoryPanel"));
-        assertFalse(tradePoint.contains("outputResourcesPanel"));
-        assertFalse(tradePoint.contains("PacketDistributor"),
-            "Trade-point network actions belong in dedicated controllers");
-        assertFalse(tradePoint.contains("SegmentedTextureProgressBar"),
-            "Economy metrics and progress rendering belong in TradePointDashboardPanel");
     }
 
     @Test
@@ -61,13 +50,7 @@ class CargoTerminalScreenModularityArchitectureTest {
             "CargoSpawnerPurchasePolicy.java",
             "CargoSpawnerInputController.java",
             "CargoStockPanel.java",
-            "TradePointScreenLayout.java",
-            "../gui/CargoGoodIcon.java",
-            "TradePointProsperityPanel.java",
-            "TradePointDashboardPanel.java",
-            "TradePointDashboardValues.java",
-            "TradePointAdminConfigController.java",
-            "TradePointStateSyncController.java"
+            "../gui/CargoGoodIcon.java"
         );
         for (String module : modules) {
             assertTrue(Files.isRegularFile(SCREENS.resolve(module)), "Missing screen module: " + module);

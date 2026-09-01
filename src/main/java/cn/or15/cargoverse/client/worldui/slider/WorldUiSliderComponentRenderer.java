@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.worldui.slider;
 
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderInstance;
+import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
@@ -9,6 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 import java.util.HashMap;
@@ -20,10 +22,10 @@ public final class WorldUiSliderComponentRenderer {
     private static final int LABEL_COLOR = 0xFFF2E4C5;
     private static final Map<ResourceLocation, PartialModel> MODELS = new HashMap<>();
 
-    public static void render(WorldUiSliderInstance instance, double value,
-                              BlockState referenceState, PoseStack poseStack,
-                              MultiBufferSource buffers, Font font,
-                              int packedLight) {
+    private static void render(WorldUiSliderInstance instance, double value,
+                               BlockState referenceState, PoseStack poseStack,
+                               MultiBufferSource buffers, Font font,
+                               int packedLight) {
         Objects.requireNonNull(instance, "instance");
         Objects.requireNonNull(referenceState, "referenceState");
         Objects.requireNonNull(poseStack, "poseStack");
@@ -44,6 +46,22 @@ public final class WorldUiSliderComponentRenderer {
         poseStack.popPose();
         renderValue(instance, value, thumbStart, poseStack, buffers, font,
             packedLight);
+    }
+
+    /** Renders every slider part from the same anchor used for drag targeting. */
+    public static void renderPlaced(WorldUiSliderInstance instance,
+                                    double value, SurfaceAnchor anchor,
+                                    Vec3 renderOrigin,
+                                    BlockState referenceState,
+                                    PoseStack poseStack,
+                                    MultiBufferSource buffers, Font font,
+                                    int packedLight) {
+        poseStack.pushPose();
+        WorldUiSliderPlacementTransform.apply(poseStack, instance, value,
+            anchor, renderOrigin);
+        render(instance, value, referenceState, poseStack, buffers, font,
+            packedLight);
+        poseStack.popPose();
     }
 
     private static void renderValue(WorldUiSliderInstance instance,

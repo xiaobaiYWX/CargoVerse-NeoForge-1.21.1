@@ -7,13 +7,14 @@ import cn.or15.cargoverse.cargo.CargoSpatialIndex;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.trade.CargoHandlingService;
+import cn.or15.cargoverse.trade.CargoUnloaderTransactionService;
 import cn.or15.cargoverse.trade.CargoTransactionQuantity;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointPricingService;
+import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
@@ -93,9 +94,31 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
         return true;
     }
 
+    public boolean changeSelectedContainer(int delta) {
+        if (delta == 0 || !(this.level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        List<CargoContainerInstance> containers = nearbyContainers(serverLevel);
+        if (containers.size() <= 1) return false;
+        int current = 0;
+        for (int index = 0; index < containers.size(); index++) {
+            if (containers.get(index).containerId() == this.selectedContainerId) {
+                current = index;
+                break;
+            }
+        }
+        this.selectedContainerId = containers.get(Math.floorMod(current
+            + Integer.signum(delta), containers.size())).containerId();
+        this.uiRevision++;
+        refreshDisplay();
+        markUpdated();
+        return true;
+    }
+
     public boolean unloadSelectedCargo(ServerPlayer player) {
         if (player == null || this.selectedContainerId <= 0L) return false;
-        CargoHandlingService.Result result = CargoHandlingService.tryUnloadAtTradePoint(
+        CargoUnloaderTransactionService.Result result =
+            CargoUnloaderTransactionService.tryUnload(
             player, TradePointIds.effective(getTradePointId()),
             this.selectedContainerId, (int) Math.round(this.requestedUnits));
         player.displayClientMessage(result.message(), true);
@@ -159,11 +182,19 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     private CargoUnloaderDisplaySnapshot scanDisplay(ServerLevel level) {
         CargoContainerInstance instance = selectedContainer(level);
         int requested = (int) Math.round(this.requestedUnits);
-        if (instance == null || !instance.hasCargo()) {
+        if (instance == null) {
             this.selectedContainerId = -1L;
             return CargoUnloaderDisplaySnapshot.empty(requested);
         }
         this.selectedContainerId = instance.containerId();
+        String containerName = instance.container().displayName().isBlank()
+            ? instance.containerDefinitionId() : instance.container().displayName();
+        if (!instance.hasCargo()) {
+            return new CargoUnloaderDisplaySnapshot(instance.containerId(),
+                containerName, cn.or15.cargoverse.trade.CargoGood.NONE.id(), "",
+                0, instance.container().capacity(), 0.0D, 1.0D, 0, "",
+                requested, false);
+        }
         var loaded = instance.load();
         var good = CargoDataReloadListener.INSTANCE.get().good(
             ResourceLocation.tryParse(loaded.goodId())).orElse(null);
@@ -174,22 +205,30 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
         double modifier = TradePointPricingService.currentSellModifier(level,
             pointId, loaded.cargoGood());
         var pointState = TradePointDayProcessor.recoveredState(level, pointId);
-        double remaining = pointState.inputsCargoUnits().containsKey(loaded.cargoGood())
+        boolean demanded = pointState.inputsCargoUnits().containsKey(
+            loaded.cargoGood());
+        double remaining = demanded
             ? Math.max(0.0D, TradePointDefinitionResolver.resolve(level, pointId)
                 .inputCapacity(pointState.prosperityLevel())
                 - TradePointInventoryService.inputUnits(level, pointId,
                     loaded.cargoGood()))
             : 0.0D;
+        boolean sellable = TradePointRegistrationService.isActive(level, pointId)
+            && demanded && remaining > 0.0001D && good != null
+            && instance.isActive() && !instance.isInvalid()
+            && !loaded.isInvalid()
+            && instance.container().supports(loaded.goodId())
+            && (loaded.good().baseValuePerUnit() <= 0
+                || (!loaded.currencyId().isBlank()
+                    && CurrencyService.isValid(loaded.currencyId())));
         int effectiveUnits = CargoTransactionQuantity.unloading(requested,
-            loaded.units(), remaining);
-        int price = safeRound(loaded.good().baseValuePerUnit()
-            * (double) effectiveUnits * modifier * ratio);
-        String containerName = instance.container().displayName().isBlank()
-            ? instance.containerDefinitionId() : instance.container().displayName();
+            loaded.units(), sellable ? remaining : 0.0D);
+        int price = sellable ? safeRound(loaded.good().baseValuePerUnit()
+            * (double) effectiveUnits * modifier * ratio) : 0;
         return new CargoUnloaderDisplaySnapshot(instance.containerId(),
             containerName, loaded.cargoGood(), goodName, loaded.units(), capacity,
             ratio, modifier, price, CurrencyService.displayName(loaded.currencyId()),
-            requested);
+            requested, sellable);
     }
 
     private CargoContainerInstance selectedContainer(ServerLevel level) {
@@ -214,8 +253,7 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
                 (CargoSpatialIndex.IndexedCargo value) -> distance(value, center))
                 .thenComparingLong(CargoSpatialIndex.IndexedCargo::containerId))
             .map(value -> repository.findById(value.containerId()))
-            .filter(java.util.Objects::nonNull)
-            .filter(CargoContainerInstance::hasCargo).toList();
+            .filter(java.util.Objects::nonNull).toList();
     }
 
     private static double distance(CargoSpatialIndex.IndexedCargo value,

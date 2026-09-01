@@ -39,15 +39,18 @@ class WorldUiSliderInstanceTest {
     void movingHitPlaneFollowsThumbInsteadOfWholeTrack() {
         WorldUiSliderInstance slider = COMPONENT.instance("amount", 16.0D,
             0.0D, 100.0D, 1.0D);
-        var anchor = slider.anchor(BlockPos.ZERO, Vec3.ZERO,
+        var anchor = slider.place(BlockPos.ZERO, Vec3.ZERO,
             new Vec3(1.0D, 0.0D, 0.0D),
             new Vec3(0.0D, 0.0D, 1.0D),
             new Vec3(0.0D, 1.0D, 0.0D), Direction.UP, 50.0D);
 
         assertEquals(7.5D / 16.0D, anchor.origin().x, 1.0E-9D);
         assertEquals(0.5D / 16.0D, anchor.origin().z, 1.0E-9D);
+        assertEquals(1.0D / 16.0D, anchor.origin().y, 1.0E-9D);
         assertEquals(1.0D / 16.0D, anchor.worldWidth(), 1.0E-9D);
         assertEquals(2.5D / 16.0D, anchor.worldHeight(), 1.0E-9D);
+        assertEquals(WorldUiSliderModelFrame.HORIZONTAL,
+            slider.component().modelFrame());
     }
 
     @Test

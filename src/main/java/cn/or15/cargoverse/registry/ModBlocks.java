@@ -2,7 +2,6 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
-import cn.or15.cargoverse.block.CargoHandlingTerminalBlock;
 import cn.or15.cargoverse.block.CargoMachineryTerminalBlock;
 import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoSpawnerBlock;
@@ -68,9 +67,6 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> SHIPPING_TERMINAL =
         BLOCKS.register("shipping_terminal", ShippingTerminalBlock::new);
-
-    public static final DeferredHolder<Block, Block> CARGO_HANDLING_TERMINAL =
-        BLOCKS.register("cargo_handling_terminal", CargoHandlingTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> SHOP_TERMINAL =
         BLOCKS.register("shop_terminal", ShopTerminalBlock::new);

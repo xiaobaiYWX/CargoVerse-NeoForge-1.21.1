@@ -126,7 +126,7 @@ class WarehouseInformationCabinetResourcesTest {
         assertTrue(blockEntity.contains("snapshot.outputCargoUnitsEntries()"));
         assertTrue(renderer.contains("WorldUiWorldRenderer.render("));
         assertTrue(renderer.contains("DISPLAY.render(context, state)"));
-        assertTrue(renderer.contains("WorldUiButtonComponentRenderer.render("));
+        assertTrue(renderer.contains("WorldUiButtonComponentRenderer.renderPlaced("));
         assertTrue(renderer.contains("WarehouseInformationCabinetWorldUi.PHYSICAL_BUTTONS"));
         assertFalse(renderer.contains("WorldUiButtonModelAnimation.translate("));
         assertFalse(renderer.contains("PartialModel[] BUTTON_MODELS"));

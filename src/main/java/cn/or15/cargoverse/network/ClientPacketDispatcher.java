@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.network;
 
-import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -38,12 +37,9 @@ public final class ClientPacketDispatcher {
         handler.updateCargoSpawnerStock(pos, remainingStocks);
     }
 
-    public static void terminalFeedback(String terminal, boolean success, String message, int transferredUnits) {
-        handler.terminalFeedback(terminal, success, message, transferredUnits);
-    }
-
-    public static void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
-        handler.syncTradePointState(pos, snapshot);
+    public static void terminalFeedback(String terminal, boolean success,
+                                        String message) {
+        handler.terminalFeedback(terminal, success, message);
     }
 
     public static void syncTradeMapStructureMarkers(
@@ -124,10 +120,8 @@ public final class ClientPacketDispatcher {
         default void updateCargoSpawnerStock(BlockPos pos, Map<String, Integer> remainingStocks) {
         }
 
-        default void terminalFeedback(String terminal, boolean success, String message, int transferredUnits) {
-        }
-
-        default void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
+        default void terminalFeedback(String terminal, boolean success,
+                                      String message) {
         }
 
         default void syncTradeMapStructureMarkers(

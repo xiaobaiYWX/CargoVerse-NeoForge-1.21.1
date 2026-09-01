@@ -2,10 +2,8 @@ package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.client.screen.CargoSpawnerScreen;
 import cn.or15.cargoverse.client.screen.TerminalFeedbackClient;
-import cn.or15.cargoverse.client.screen.TradePointTerminalScreen;
 import cn.or15.cargoverse.network.CargoDamageFlashPacket;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
-import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
@@ -50,15 +48,9 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     }
 
     @Override
-    public void terminalFeedback(String terminal, boolean success, String message, int transferredUnits) {
-        TerminalFeedbackClient.handle(terminal, success, message, transferredUnits);
-    }
-
-    @Override
-    public void syncTradePointState(BlockPos pos, TradePointSnapshot snapshot) {
-        TradePointTerminalScreen.handleStateSync(pos, snapshot);
-        TradeMapClient.updateTradePointTerminalData(pos, snapshot.prosperityLevel(),
-            snapshot.consumedResources(), snapshot.outputResources());
+    public void terminalFeedback(String terminal, boolean success,
+                                 String message) {
+        TerminalFeedbackClient.handle(terminal, success, message);
     }
 
     @Override

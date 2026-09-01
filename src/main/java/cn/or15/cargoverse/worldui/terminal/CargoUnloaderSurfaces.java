@@ -10,13 +10,29 @@ import java.util.List;
 /** Exact anchors derived from the model's named instrument elements. */
 public final class CargoUnloaderSurfaces {
     public static final Vec3 LOWER_PANEL_PIVOT =
-        new Vec3(-8.0D, 17.5D, 6.0D);
+        new Vec3(3.0D, 14.59541D, 9.74476D);
     public static final double LOWER_PANEL_ANGLE = -22.5D;
-    /** Model-space transform centers shared by rendering and hit testing. */
-    public static final Vec3 SLIDER_RENDER_ORIGIN =
-        new Vec3(-5.0D, 14.0D, 0.0D);
+    /** Pivot of the physical sloped console shell underneath the controls. */
+    public static final Vec3 CONTROL_PANEL_PIVOT =
+        LOWER_PANEL_PIVOT;
+    public static final double CONTROL_PANEL_SURFACE_Y = 14.78631D;
+    /** Moves the front controls inward so their bases remain on the authored slope. */
+    public static final double FRONT_CONTROL_Z_OFFSET = 1.39659D;
+    /** Authored track-model origin before the console slope is applied. */
+    public static final Vec3 SLIDER_MODEL_ORIGIN =
+        new Vec3(3.0D, CONTROL_PANEL_SURFACE_Y,
+            1.25D + FRONT_CONTROL_Z_OFFSET);
     public static final Vec3 UNLOAD_BUTTON_CENTER =
-        new Vec3(5.0D, 14.0D, 0.5D);
+        new Vec3(5.0D, CONTROL_PANEL_SURFACE_Y,
+            0.5D + FRONT_CONTROL_Z_OFFSET);
+    /** Raises both container selectors along the authored sloped panel. */
+    public static final double CONTAINER_SELECTOR_UP_OFFSET_MCPX = 2.5D;
+    public static final Vec3 PREVIOUS_CONTAINER_BUTTON_CENTER =
+        new Vec3(5.0D, CONTROL_PANEL_SURFACE_Y,
+            8.5D + CONTAINER_SELECTOR_UP_OFFSET_MCPX);
+    public static final Vec3 NEXT_CONTAINER_BUTTON_CENTER =
+        new Vec3(5.0D, CONTROL_PANEL_SURFACE_Y,
+            4.5D + CONTAINER_SELECTOR_UP_OFFSET_MCPX);
 
     public static List<SurfaceAnchor> create(BlockPos controller,
                                              Direction facing,
@@ -31,40 +47,63 @@ public final class CargoUnloaderSurfaces {
             14.0D, 23.0D, 11.0D, 3.0D, 88, 24);
 
         SurfaceAnchor containerName = tilted(controller, facing,
-            "container_name", new Vec3(15.0D, 16.77289D, 14.94028D),
-            new Vec3(1.0D, 16.52289D, 13.44028D), 28.0D, 3.0D,
+            "container_name", new Vec3(15.0D, 15.21196D, 15.39659D),
+            LOWER_PANEL_PIVOT, 28.0D, 3.0D,
             224, 24);
         SurfaceAnchor cargoName = tilted(controller, facing, "cargo_name",
-            new Vec3(2.0D, 14.0D, 10.0D), LOWER_PANEL_PIVOT,
+            new Vec3(2.0D, 15.21196D, 11.39659D), LOWER_PANEL_PIVOT,
             15.0D, 3.0D, 120, 24);
         SurfaceAnchor capacity = tilted(controller, facing, "capacity",
-            new Vec3(2.0D, 14.0D, 6.0D), LOWER_PANEL_PIVOT,
+            new Vec3(2.0D, 15.21196D, 7.39659D), LOWER_PANEL_PIVOT,
             15.0D, 3.0D, 120, 24);
         SurfaceAnchor integrity = tilted(controller, facing, "integrity",
-            new Vec3(15.0D, 14.0D, 10.0D), LOWER_PANEL_PIVOT,
+            new Vec3(15.0D, 15.21196D, 11.39659D), LOWER_PANEL_PIVOT,
             7.0D, 11.0D, 56, 88);
 
         Vec3 down = rotateAroundXVector(new Vec3(0.0D, 0.0D, -1.0D),
             LOWER_PANEL_ANGLE);
         Vec3 normal = rotateAroundXVector(new Vec3(0.0D, 1.0D, 0.0D),
             LOWER_PANEL_ANGLE);
-        Vec3 sliderOrigin = rotateAroundX(
-            new Vec3(3.0D, 14.0D, 2.0D), LOWER_PANEL_PIVOT,
-            LOWER_PANEL_ANGLE);
-        SurfaceAnchor slider = CargoUnloaderWorldUi.AMOUNT_SLIDER.anchor(
-            controller, world(controller, facing, sliderOrigin),
+        Vec3 sliderModelOrigin = rotateAroundX(SLIDER_MODEL_ORIGIN,
+            CONTROL_PANEL_PIVOT, LOWER_PANEL_ANGLE);
+        SurfaceAnchor slider = CargoUnloaderWorldUi.AMOUNT_SLIDER.place(
+            controller, world(controller, facing, sliderModelOrigin),
             vector(facing, new Vec3(-1.0D, 0.0D, 0.0D)),
             vector(facing, down), vector(facing, normal), facing,
             requestedUnits);
-        Vec3 buttonOrigin = rotateAroundX(
-            new Vec3(7.0D, 14.0D, 2.0D), LOWER_PANEL_PIVOT,
+        Vec3 buttonCenter = rotateAroundX(UNLOAD_BUTTON_CENTER,
+            CONTROL_PANEL_PIVOT,
             LOWER_PANEL_ANGLE);
-        SurfaceAnchor unload = CargoUnloaderWorldUi.UNLOAD_BUTTON.anchor(
-            controller, world(controller, facing, buttonOrigin),
+        SurfaceAnchor unload = CargoUnloaderWorldUi.UNLOAD_BUTTON.place(
+            controller, world(controller, facing, buttonCenter),
             vector(facing, new Vec3(-1.0D, 0.0D, 0.0D)),
             vector(facing, down), vector(facing, normal), facing);
+        SurfaceAnchor previousContainer = controlButton(controller, facing,
+            CargoUnloaderWorldUi.PREVIOUS_CONTAINER_BUTTON,
+            PREVIOUS_CONTAINER_BUTTON_CENTER);
+        SurfaceAnchor nextContainer = controlButton(controller, facing,
+            CargoUnloaderWorldUi.NEXT_CONTAINER_BUTTON,
+            NEXT_CONTAINER_BUTTON_CENTER);
         return List.of(icon, goodName, totalPrice, priceDelta, containerName,
-            cargoName, capacity, integrity, slider, unload);
+            cargoName, capacity, integrity, slider, unload,
+            previousContainer, nextContainer);
+    }
+
+    private static SurfaceAnchor controlButton(
+        BlockPos controller, Direction facing,
+        cn.or15.cargoverse.worldui.button.WorldUiButtonInstance button,
+        Vec3 center) {
+        Vec3 modelCenter = rotateAroundX(center, CONTROL_PANEL_PIVOT,
+            LOWER_PANEL_ANGLE);
+        Vec3 right = rotateAroundXVector(new Vec3(1.0D, 0.0D, 0.0D),
+            LOWER_PANEL_ANGLE);
+        Vec3 down = rotateAroundXVector(new Vec3(0.0D, 0.0D, 1.0D),
+            LOWER_PANEL_ANGLE);
+        Vec3 normal = rotateAroundXVector(new Vec3(0.0D, 1.0D, 0.0D),
+            LOWER_PANEL_ANGLE);
+        return button.place(controller, world(controller, facing, modelCenter),
+            vector(facing, right), vector(facing, down),
+            vector(facing, normal), facing);
     }
 
     private static SurfaceAnchor vertical(BlockPos controller,

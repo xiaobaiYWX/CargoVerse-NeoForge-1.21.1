@@ -73,13 +73,6 @@ public final class TradeMapClient {
         CONTROLLER.receiveWorldIdentity(fingerprint);
     }
 
-    public static void updateTradePointTerminalData(BlockPos terminalPos, int level,
-                                                    List<String> consumedCargoGoods,
-                                                    List<String> outputCargoGoods) {
-        CONTROLLER.updateTradePointTerminalData(terminalPos, level,
-            consumedCargoGoods, outputCargoGoods);
-    }
-
     private TradeMapClient() {
     }
 }

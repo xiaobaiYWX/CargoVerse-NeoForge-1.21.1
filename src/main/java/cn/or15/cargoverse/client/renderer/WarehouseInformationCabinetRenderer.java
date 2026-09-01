@@ -49,6 +49,8 @@ public final class WarehouseInformationCabinetRenderer
         if (!(state.getBlock() instanceof WarehouseInformationCabinetBlock)
             || state.getValue(WarehouseInformationCabinetBlock.PART)
                 != WarehouseInformationCabinetBlock.Part.CONTROLLER) return;
+        var target = cabinet.worldUiTargetSnapshot();
+        Vec3 renderOrigin = Vec3.atLowerCornerOf(cabinet.getBlockPos());
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);
@@ -58,24 +60,27 @@ public final class WarehouseInformationCabinetRenderer
         CachedBuffers.partial(BODY, state)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
+        poseStack.popPose();
+
         if (cabinet.getLevel() instanceof ClientLevel clientLevel) {
             for (var button
                 : WarehouseInformationCabinetWorldUi.PHYSICAL_BUTTONS) {
-                WorldUiButtonComponentRenderer.render(button, clientLevel,
+                WorldUiButtonComponentRenderer.renderPlaced(button,
+                    target.requireSurface(button.buttonId()), renderOrigin,
+                    clientLevel,
                     WarehouseInformationCabinetWorldUi.DEFINITION_ID,
                     cabinet.getBlockPos(), state, poseStack, buffers, packedLight);
             }
         }
-        poseStack.popPose();
 
-        WorldUiWorldRenderer.render(cabinet.worldUiTargetSnapshot(),
+        WorldUiWorldRenderer.render(target,
             new WarehouseInformationCabinetViewState(cabinet.uiRevision(),
                 cabinet.inputEntries(), cabinet.outputEntries(),
                 cabinet.inputPage(), cabinet.outputPage(),
                 cabinet.inputSelected(),
                 cabinet.getBlockPos().asLong()),
             partialTick, poseStack, buffers, this.font,
-            Vec3.atLowerCornerOf(cabinet.getBlockPos()), packedLight, packedOverlay);
+            renderOrigin, packedLight, packedOverlay);
     }
 
     public static void registerWorldUiRenderer() {

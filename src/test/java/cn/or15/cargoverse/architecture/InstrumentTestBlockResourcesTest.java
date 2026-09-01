@@ -69,11 +69,11 @@ class InstrumentTestBlockResourcesTest {
         assertTrue(renderer.contains("COUNTER.renderAnimated(context"));
         assertTrue(renderer.contains("CODE.renderAnimated(context"));
         assertTrue(renderer.contains("CENTERED.render(context"));
-        assertTrue(renderer.contains("WorldUiButtonComponentRenderer.render("));
+        assertTrue(renderer.contains("WorldUiButtonComponentRenderer.renderPlaced("));
         assertTrue(renderer.contains("InstrumentTestWorldUi.NORMAL_BUTTON"));
-        assertTrue(renderer.contains("WorldUiToggleComponentRenderer.render("));
+        assertTrue(renderer.contains("WorldUiToggleComponentRenderer.renderPlaced("));
         assertTrue(renderer.contains("InstrumentTestWorldUi.TOGGLE_SWITCH"));
-        assertTrue(renderer.contains("WorldUiLargeButtonComponentRenderer.render("));
+        assertTrue(renderer.contains("WorldUiLargeButtonComponentRenderer.renderPlaced("));
         assertTrue(renderer.contains("InstrumentTestWorldUi.LARGE_BUTTONS"));
         assertTrue(blockEntity.contains("tag.putBoolean(\"ToggleOn\""));
         assertTrue(blockEntity.contains("ClientboundBlockEntityDataPacket.create(this)"));

@@ -8,11 +8,11 @@ public record CargoUnloaderDisplaySnapshot(
     long containerId, String containerName, String cargoGood,
     String cargoName, int currentUnits, int maximumUnits,
     double integrityRatio, double priceModifier, int totalPrice,
-    String currencyName, int requestedUnits
+    String currencyName, int requestedUnits, boolean sellable
 ) {
     public static final CargoUnloaderDisplaySnapshot EMPTY =
         new CargoUnloaderDisplaySnapshot(-1L, "", CargoGood.NONE.id(), "",
-            0, 0, 0.0D, 1.0D, 0, "", 1);
+            0, 0, 0.0D, 1.0D, 0, "", 1, false);
 
     public CargoUnloaderDisplaySnapshot {
         containerName = safe(containerName);
@@ -34,7 +34,7 @@ public record CargoUnloaderDisplaySnapshot(
 
     public static CargoUnloaderDisplaySnapshot empty(int requestedUnits) {
         return new CargoUnloaderDisplaySnapshot(-1L, "", CargoGood.NONE.id(),
-            "", 0, 0, 0.0D, 1.0D, 0, "", requestedUnits);
+            "", 0, 0, 0.0D, 1.0D, 0, "", requestedUnits, false);
     }
 
     public CompoundTag write() {
@@ -50,6 +50,7 @@ public record CargoUnloaderDisplaySnapshot(
         tag.putInt("TotalPrice", totalPrice);
         tag.putString("CurrencyName", currencyName);
         tag.putInt("RequestedUnits", requestedUnits);
+        tag.putBoolean("Sellable", sellable);
         return tag;
     }
 
@@ -60,7 +61,8 @@ public record CargoUnloaderDisplaySnapshot(
             tag.getString("CargoName"), tag.getInt("CurrentUnits"),
             tag.getInt("MaximumUnits"), tag.getDouble("IntegrityRatio"),
             tag.getDouble("PriceModifier"), tag.getInt("TotalPrice"),
-            tag.getString("CurrencyName"), tag.getInt("RequestedUnits"));
+            tag.getString("CurrencyName"), tag.getInt("RequestedUnits"),
+            tag.getBoolean("Sellable"));
     }
 
     private static double finite(double value) {

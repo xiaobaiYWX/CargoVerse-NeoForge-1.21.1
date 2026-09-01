@@ -40,7 +40,7 @@ public final class CargoUnloaderDisplay {
             context.canvasHeight());
         switch (context.surfaceId()) {
             case "cargo_icon" -> {
-                if (state.snapshot().hasCargo()) {
+                if (state.snapshot().sellable()) {
                     ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(
                         state.snapshot().cargoGood()), full,
                         WorldUiRenderLayers.CONTENT, animation.icon);
@@ -50,19 +50,23 @@ public final class CargoUnloaderDisplay {
                 }
             }
             case "good_name" -> GOOD_NAME.renderAnimated(context,
-                cargoName(state.snapshot()), full, WorldUiRenderLayers.CONTENT,
+                acquisitionName(state.snapshot()), full,
+                WorldUiRenderLayers.CONTENT,
                 animation.goodName);
             case "total_price" -> TOTAL_PRICE.renderAnimated(context,
-                TerminalDisplayText.fitWithSuffix(Integer.toString(
-                    state.snapshot().totalPrice()),
-                    state.snapshot().currencyName(), 16), full,
+                acquisitionPrice(state.snapshot()), full,
                 WorldUiRenderLayers.CONTENT, animation.totalPrice);
             case "price_delta" -> {
-                long percent = Math.round((state.snapshot().priceModifier()
-                    - 1.0D) * 100.0D);
-                PRICE_DELTA.renderAnimated(context, DeltaIndicator.normalize(
-                    state.snapshot().priceModifier() - 1.0D), percent, "%",
-                    full, WorldUiRenderLayers.CONTENT, animation.priceDelta);
+                if (state.snapshot().sellable()) {
+                    long percent = Math.round((state.snapshot().priceModifier()
+                        - 1.0D) * 100.0D);
+                    PRICE_DELTA.renderAnimated(context, DeltaIndicator.normalize(
+                        state.snapshot().priceModifier() - 1.0D), percent, "%",
+                        full, WorldUiRenderLayers.CONTENT, animation.priceDelta);
+                } else {
+                    PRICE_DELTA.renderAnimatedMessage(context, 0.0D, "", full,
+                        WorldUiRenderLayers.CONTENT, animation.priceDelta);
+                }
             }
             case "container_name" -> CONTAINER_NAME.renderAnimated(context,
                 state.snapshot().containerName(), full,
@@ -88,6 +92,19 @@ public final class CargoUnloaderDisplay {
         return snapshot.cargoName().isBlank()
             ? CargoGoodNames.name(snapshot.cargoGood()).getString()
             : snapshot.cargoName();
+    }
+    static String acquisitionName(CargoUnloaderDisplaySnapshot snapshot) {
+        if (snapshot == null || !snapshot.hasContainer()) return "";
+        if (!snapshot.sellable()) {
+            return net.minecraft.network.chat.Component.translatable(
+                "display.cargoverse.cargo_unloader.cannot_sell").getString();
+        }
+        return cargoName(snapshot);
+    }
+    static String acquisitionPrice(CargoUnloaderDisplaySnapshot snapshot) {
+        if (snapshot == null || !snapshot.sellable()) return "";
+        return TerminalDisplayText.fitWithSuffix(Integer.toString(
+            snapshot.totalPrice()), snapshot.currencyName(), 16);
     }
     private static SplitFlapDisplay flap(int slots,
                                          SplitFlapDisplay.Alignment alignment) {

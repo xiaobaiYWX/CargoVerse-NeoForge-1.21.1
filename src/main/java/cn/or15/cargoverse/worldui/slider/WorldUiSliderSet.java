@@ -40,8 +40,17 @@ public final class WorldUiSliderSet<C extends WorldUiController> {
     }
 
     public void register() {
+        register(WorldUiSliderRegistry.GLOBAL, WorldUiActionRegistry.GLOBAL);
+    }
+
+    public void register(WorldUiSliderRegistry sliderRegistry,
+                         WorldUiActionRegistry actionRegistry) {
+        Objects.requireNonNull(sliderRegistry, "sliderRegistry");
+        Objects.requireNonNull(actionRegistry, "actionRegistry");
         for (Entry<C> entry : this.entries) {
-            WorldUiActionRegistry.GLOBAL.register(entry.actionId,
+            sliderRegistry.register(new WorldUiSliderSpec(this.definitionId,
+                entry.instance, entry.actionId));
+            actionRegistry.register(entry.actionId,
                 context -> begin(context, entry));
         }
     }

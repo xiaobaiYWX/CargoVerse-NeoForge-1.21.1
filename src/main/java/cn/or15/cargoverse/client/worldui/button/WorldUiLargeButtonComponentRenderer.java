@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.worldui.button;
 
 import cn.or15.cargoverse.worldui.button.WorldUiLargeButtonInstance;
+import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
@@ -23,7 +24,7 @@ public final class WorldUiLargeButtonComponentRenderer {
     private static final int LABEL_COLOR = 0xFFF2E4C5;
     private static final Map<ResourceLocation, PartialModel> MODELS = new HashMap<>();
 
-    public static float render(WorldUiLargeButtonInstance instance,
+    private static float render(WorldUiLargeButtonInstance instance,
                                ClientLevel level,
                                ResourceLocation definitionId,
                                BlockPos controllerPos,
@@ -49,6 +50,25 @@ public final class WorldUiLargeButtonComponentRenderer {
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
         renderLabel(instance, poseStack, buffers, font, packedLight);
+        poseStack.popPose();
+        return progress;
+    }
+
+    /** Renders model and label from the interaction anchor's placement. */
+    public static float renderPlaced(WorldUiLargeButtonInstance instance,
+                                     SurfaceAnchor anchor, Vec3 renderOrigin,
+                                     ClientLevel level,
+                                     ResourceLocation definitionId,
+                                     BlockPos controllerPos,
+                                     BlockState referenceState,
+                                     PoseStack poseStack,
+                                     MultiBufferSource buffers, Font font,
+                                     int packedLight) {
+        poseStack.pushPose();
+        WorldUiButtonPlacementTransform.apply(poseStack, anchor, renderOrigin,
+            instance.component().modelFrame());
+        float progress = render(instance, level, definitionId, controllerPos,
+            referenceState, poseStack, buffers, font, packedLight);
         poseStack.popPose();
         return progress;
     }

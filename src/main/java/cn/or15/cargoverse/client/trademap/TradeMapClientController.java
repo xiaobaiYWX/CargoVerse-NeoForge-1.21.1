@@ -109,15 +109,6 @@ final class TradeMapClientController {
         this.navigationMarkers.apply(localEntries, removedMarkerIds, fullSnapshot);
     }
 
-    void updateTradePointTerminalData(BlockPos terminalPos, int level,
-                                      List<String> consumedCargoGoods,
-                                      List<String> outputCargoGoods) {
-        if (this.tradePointMarkers != null) {
-            this.tradePointMarkers.updateTerminalData(terminalPos, level,
-                consumedCargoGoods, outputCargoGoods);
-        }
-    }
-
     void onChunkLoaded(ClientLevel level, ChunkPos position) {
         this.samplingScheduler.onChunkLoaded(level, position);
     }

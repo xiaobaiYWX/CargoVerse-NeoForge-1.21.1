@@ -2,6 +2,7 @@ package cn.or15.cargoverse.client.worldui.button;
 
 import cn.or15.cargoverse.worldui.button.WorldUiButtonKey;
 import cn.or15.cargoverse.worldui.button.WorldUiToggleInstance;
+import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -22,7 +23,7 @@ import java.util.Objects;
 public final class WorldUiToggleComponentRenderer {
     private static final Map<ResourceLocation, PartialModel> MODELS = new HashMap<>();
 
-    public static double render(WorldUiToggleInstance instance,
+    private static double render(WorldUiToggleInstance instance,
                                 boolean on,
                                 ClientLevel level,
                                 ResourceLocation definitionId,
@@ -57,6 +58,24 @@ public final class WorldUiToggleComponentRenderer {
         CachedBuffers.partial(model(component.handleModel()), referenceState)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
+        poseStack.popPose();
+        return angle;
+    }
+
+    public static double renderPlaced(WorldUiToggleInstance instance,
+                                      boolean on, SurfaceAnchor anchor,
+                                      Vec3 renderOrigin, ClientLevel level,
+                                      ResourceLocation definitionId,
+                                      BlockPos controllerPos,
+                                      BlockState referenceState,
+                                      PoseStack poseStack,
+                                      MultiBufferSource buffers,
+                                      int packedLight) {
+        poseStack.pushPose();
+        WorldUiButtonPlacementTransform.apply(poseStack, anchor, renderOrigin,
+            instance.component().modelFrame());
+        double angle = render(instance, on, level, definitionId, controllerPos,
+            referenceState, poseStack, buffers, packedLight);
         poseStack.popPose();
         return angle;
     }

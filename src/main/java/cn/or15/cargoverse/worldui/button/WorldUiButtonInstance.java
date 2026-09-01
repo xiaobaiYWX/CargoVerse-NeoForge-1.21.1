@@ -31,11 +31,13 @@ public record WorldUiButtonInstance(String buttonId,
             actionId, handler);
     }
 
-    public SurfaceAnchor anchor(BlockPos controllerPos, Vec3 origin,
-                                Vec3 right, Vec3 down, Vec3 normal,
-                                Direction interactionFace) {
-        return this.component.anchor(controllerPos, this.buttonId,
-            this.direction, origin,
-            right, down, normal, interactionFace);
+    /** Places model, hit plane and highlight from one model reference center. */
+    public SurfaceAnchor place(BlockPos controllerPos,
+                               Vec3 modelReferenceCenter,
+                               Vec3 right, Vec3 down, Vec3 normal,
+                               Direction interactionFace) {
+        return this.component.place(controllerPos, this.buttonId,
+            this.direction, modelReferenceCenter, right, down, normal,
+            interactionFace);
     }
 }
