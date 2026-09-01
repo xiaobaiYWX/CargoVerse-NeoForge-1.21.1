@@ -1,0 +1,182 @@
+package cn.or15.cargoverse.client.renderer;
+
+import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
+import cn.or15.cargoverse.client.gui.instrument.CompactPercentageBar;
+import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
+import cn.or15.cargoverse.client.gui.instrument.PercentageMeter;
+import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
+import cn.or15.cargoverse.client.gui.instrument.StatusLight;
+import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
+import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
+import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
+import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
+import cn.or15.cargoverse.client.worldui.test.InstrumentTestViewState;
+import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
+import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
+import cn.or15.cargoverse.client.worldui.button.WorldUiToggleComponentRenderer;
+import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
+import cn.or15.cargoverse.worldui.SurfaceRect;
+import cn.or15.cargoverse.worldui.test.InstrumentTestWorldUi;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Locale;
+
+/** Displays reusable instruments on an expanded preview surface. */
+public final class InstrumentTestRenderer
+    implements BlockEntityRenderer<InstrumentTestBlockEntity> {
+    private static final SplitFlapDisplay COUNTER = new SplitFlapDisplay(6);
+    private static final SplitFlapDisplay CODE = new SplitFlapDisplay(
+        8, SplitFlapDisplay.Alignment.LEFT);
+    private static final SplitFlapDisplay CENTERED = new SplitFlapDisplay(
+        5, SplitFlapDisplay.Alignment.CENTER);
+    private static final PercentageMeter PERCENTAGE = new PercentageMeter();
+    private static final DeltaIndicator DELTA = new DeltaIndicator(2, 1);
+    private static final CompactPercentageBar COMPACT_PERCENTAGE =
+        new CompactPercentageBar();
+    private static final IconMonitor ICON_MONITOR = new IconMonitor();
+    private static final StatusLight STATUS_LIGHT = new StatusLight();
+    private static final IconMonitor.Icon[] ICON_SAMPLES = {
+        icon("activity", 28, 17), icon("trade_value", 27, 26)
+    };
+    private static final String[] CODE_SAMPLES = {
+        "CV-A128", "SIGNAL", "READY", "CARGO"
+    };
+    private static final InstrumentStateCache<SplitFlapDisplay.AnimationState>
+        COUNTER_ANIMATIONS = animationCache(COUNTER);
+    private static final InstrumentStateCache<SplitFlapDisplay.AnimationState>
+        CODE_ANIMATIONS = animationCache(CODE);
+    private static final InstrumentStateCache<PercentageMeter.AnimationState>
+        PERCENTAGE_ANIMATIONS = new InstrumentStateCache<>(
+            ignored -> PERCENTAGE.createAnimationState());
+    private static final InstrumentStateCache<DeltaIndicator.AnimationState>
+        DELTA_ANIMATIONS = new InstrumentStateCache<>(
+            ignored -> DELTA.createAnimationState());
+    private static final InstrumentStateCache<IconMonitor.AnimationState>
+        ICON_ANIMATIONS = new InstrumentStateCache<>(
+            ignored -> ICON_MONITOR.createAnimationState());
+
+    private final Font font;
+
+    public InstrumentTestRenderer(BlockEntityRendererProvider.Context context) {
+        this.font = context.getFont();
+    }
+
+    @Override
+    public void render(InstrumentTestBlockEntity blockEntity, float partialTick,
+                       PoseStack poseStack, MultiBufferSource buffers,
+                       int packedLight, int packedOverlay) {
+        long seconds = blockEntity.getLevel() == null ? 0L
+            : blockEntity.getLevel().getGameTime() / 20L;
+        WorldUiWorldRenderer.render(blockEntity.worldUiTargetSnapshot(),
+            new InstrumentTestViewState(0L, seconds,
+                blockEntity.getBlockPos().asLong()), partialTick,
+            poseStack, buffers, this.font,
+            Vec3.atLowerCornerOf(blockEntity.getBlockPos()),
+            packedLight, packedOverlay);
+        if (blockEntity.getLevel() instanceof ClientLevel clientLevel) {
+            poseStack.pushPose();
+            poseStack.translate(0.0D, 1.0D, 0.0D);
+            poseStack.pushPose();
+            poseStack.translate(0.0D, 0.0D, 1.0D / 16.0D);
+            WorldUiSliderComponentRenderer.render(
+                InstrumentTestWorldUi.SLIDER, blockEntity.sliderValue(),
+                blockEntity.getBlockState(), poseStack, buffers, this.font,
+                packedLight);
+            poseStack.popPose();
+            WorldUiButtonComponentRenderer.render(
+                InstrumentTestWorldUi.NORMAL_BUTTON, clientLevel,
+                InstrumentTestWorldUi.DEFINITION_ID, blockEntity.getBlockPos(),
+                blockEntity.getBlockState(), poseStack, buffers, packedLight);
+            poseStack.pushPose();
+            poseStack.translate(3.0D / 16.0D, 0.0D, 0.0D);
+            WorldUiToggleComponentRenderer.render(
+                InstrumentTestWorldUi.TOGGLE_SWITCH, blockEntity.toggleOn(),
+                clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
+                blockEntity.getBlockPos(), blockEntity.getBlockState(),
+                poseStack, buffers, packedLight);
+            poseStack.popPose();
+            for (var preview : InstrumentTestWorldUi.LARGE_BUTTONS) {
+                poseStack.pushPose();
+                poseStack.translate((preview.startXMcpx() - 6.0D) / 16.0D,
+                    0.0D, 5.0D / 16.0D);
+                WorldUiLargeButtonComponentRenderer.render(preview.instance(),
+                    clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
+                    blockEntity.getBlockPos(), blockEntity.getBlockState(),
+                    poseStack, buffers, this.font, packedLight);
+                poseStack.popPose();
+            }
+            poseStack.popPose();
+        }
+    }
+
+    public static void registerWorldUiRenderer() {
+        WorldUiRendererRegistry.GLOBAL.register(
+            InstrumentTestWorldUi.DEFINITION_ID,
+            InstrumentTestViewState.class,
+            InstrumentTestRenderer::renderCanvas);
+    }
+
+    private static void renderCanvas(WorldUiRenderContext context,
+                                     InstrumentTestViewState state) {
+        if (!context.surfaceId().equals("main")) return;
+        double normalizedPercentage = Math.floorMod(state.seconds(), 101L) / 100.0D;
+        PERCENTAGE.renderAnimated(context, normalizedPercentage,
+            new SurfaceRect(4, 4, 70, 123), WorldUiRenderLayers.CONTENT,
+            PERCENTAGE_ANIMATIONS.stateFor(state.animationKey()));
+        long deltaValue = Math.floorMod(state.seconds(), 199L) - 99L;
+        DELTA.renderAnimated(context, deltaValue / 99.0D, deltaValue, "%",
+            new SurfaceRect(82, 4, 121, 44), WorldUiRenderLayers.CONTENT,
+            DELTA_ANIMATIONS.stateFor(state.animationKey()));
+        COMPACT_PERCENTAGE.render(context, normalizedPercentage,
+            new SurfaceRect(82, 54, 128, 36), WorldUiRenderLayers.CONTENT);
+        IconMonitor.Icon icon = ICON_SAMPLES[(int) Math.floorMod(
+            state.seconds() / 3L, ICON_SAMPLES.length)];
+        ICON_MONITOR.renderAnimated(context, icon,
+            new SurfaceRect(218, 4, 96, 84), WorldUiRenderLayers.CONTENT,
+            ICON_ANIMATIONS.stateFor(state.animationKey()));
+        String counter = String.format(Locale.ROOT, "%06d",
+            Math.floorMod(state.seconds(), 1_000_000L));
+        COUNTER.renderAnimated(context, counter,
+            new SurfaceRect(82, 96, 112, 41), WorldUiRenderLayers.CONTENT,
+            COUNTER_ANIMATIONS.stateFor(state.animationKey()));
+        String code = CODE_SAMPLES[(int) Math.floorMod(
+            state.seconds() / 3L, CODE_SAMPLES.length)];
+        CODE.renderAnimated(context, code,
+            new SurfaceRect(4, 143, 140, 41), WorldUiRenderLayers.CONTENT,
+            CODE_ANIMATIONS.stateFor(state.animationKey()));
+        CENTERED.render(context, "TEST",
+            new SurfaceRect(152, 143, 98, 41), WorldUiRenderLayers.CONTENT);
+        renderStatusLights(context);
+    }
+
+    private static void renderStatusLights(WorldUiRenderContext context) {
+        StatusLight.State[] states = StatusLight.State.values();
+        String[] labels = {"关闭", "正常", "运行中", "错误"};
+        for (int index = 0; index < states.length; index++) {
+            STATUS_LIGHT.render(context, Component.literal(labels[index]), states[index],
+                new SurfaceRect(218, 96 + index * 11, 96, 9),
+                WorldUiRenderLayers.CONTENT);
+        }
+    }
+
+    private static InstrumentStateCache<SplitFlapDisplay.AnimationState> animationCache(
+        SplitFlapDisplay display) {
+        return new InstrumentStateCache<>(
+            ignored -> display.createAnimationState());
+    }
+
+    private static IconMonitor.Icon icon(String name, int width, int height) {
+        return new IconMonitor.Icon(ResourceLocation.fromNamespaceAndPath("cargoverse",
+            "textures/gui/elements/" + name + ".png"), width, height);
+    }
+}

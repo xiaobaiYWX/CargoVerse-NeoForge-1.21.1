@@ -3,7 +3,6 @@ package cn.or15.cargoverse.registry;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
 import cn.or15.cargoverse.block.CargoHandlingTerminalBlock;
-import cn.or15.cargoverse.block.CargoLoadingTerminalBlock;
 import cn.or15.cargoverse.block.CargoMachineryTerminalBlock;
 import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoSpawnerBlock;
@@ -31,6 +30,12 @@ import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
 import cn.or15.cargoverse.block.HeavyDockingInterfacePartBlock;
 import cn.or15.cargoverse.block.TradeMapTableBlock;
 import cn.or15.cargoverse.block.NavigationMarkBlock;
+import cn.or15.cargoverse.block.InstrumentTestBlock;
+import cn.or15.cargoverse.block.ProductionLineTerminalBlock;
+import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
+import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
+import cn.or15.cargoverse.block.ContainerLoaderBlock;
+import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -66,9 +71,6 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CARGO_HANDLING_TERMINAL =
         BLOCKS.register("cargo_handling_terminal", CargoHandlingTerminalBlock::new);
-
-    public static final DeferredHolder<Block, Block> CARGO_LOADING_TERMINAL =
-        BLOCKS.register("cargo_loading_terminal", CargoLoadingTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> SHOP_TERMINAL =
         BLOCKS.register("shop_terminal", ShopTerminalBlock::new);
@@ -111,6 +113,26 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> NAVIGATION_MARK =
         BLOCKS.register("navigation_mark", NavigationMarkBlock::new);
+
+    public static final DeferredHolder<Block, Block> INSTRUMENT_TEST_BLOCK =
+        BLOCKS.register("instrument_test_block", InstrumentTestBlock::new);
+
+    public static final DeferredHolder<Block, Block> PRODUCTION_LINE_TERMINAL =
+        BLOCKS.register("production_line_terminal", ProductionLineTerminalBlock::new);
+
+    public static final DeferredHolder<Block, Block> TRADE_POINT_INFORMATION_CABINET =
+        BLOCKS.register("trade_point_information_cabinet",
+            TradePointInformationCabinetBlock::new);
+
+    public static final DeferredHolder<Block, Block> WAREHOUSE_INFORMATION_CABINET =
+        BLOCKS.register("warehouse_information_cabinet",
+            WarehouseInformationCabinetBlock::new);
+
+    public static final DeferredHolder<Block, Block> CONTAINER_LOADER =
+        BLOCKS.register("container_loader", ContainerLoaderBlock::new);
+
+    public static final DeferredHolder<Block, Block> CARGO_UNLOADER =
+        BLOCKS.register("cargo_unloader", CargoUnloaderBlock::new);
 
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_BLACK =
         registerCargoBlock("cargo_block_black", MapColor.COLOR_BLACK);

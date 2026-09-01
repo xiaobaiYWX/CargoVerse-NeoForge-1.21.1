@@ -1,0 +1,6 @@
+{
+  "parent": "cargoverse:block/world_ui/button/large_button/template",
+  "textures": {
+    "button": "cargoverse:block/world_ui/button/large_button_grey"
+  }
+}

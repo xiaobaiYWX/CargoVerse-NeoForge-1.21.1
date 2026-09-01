@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "cargoverse:block/warehouse_information_cabinet/empty"
+      }
+    }
+  ]
+}

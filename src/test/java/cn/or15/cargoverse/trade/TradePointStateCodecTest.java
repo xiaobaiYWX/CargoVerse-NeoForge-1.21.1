@@ -5,6 +5,11 @@ import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import cn.or15.cargoverse.trade.production.TradePointProductionLayout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -82,5 +87,24 @@ class TradePointStateCodecTest {
         assertEquals(2, restored.cargoGoodEconomy().size());
         assertEquals(a, restored.cargoGoodEconomy().get(a.cargoGood()));
         assertEquals(b, restored.cargoGoodEconomy().get(b.cargoGood()));
+    }
+
+    @Test
+    void productionSlotsRoundTripIncludingEmptyAndReorderedSlots() {
+        var ore = TradePointTestData.resolved("ore",TradePointTestData.ORE,4,
+            TradePointTestData.FOOD,0.75);
+        var wood = TradePointTestData.resolved("wood",TradePointTestData.WOOD,4,
+            TradePointTestData.FOOD,0.75);
+        var slots = new ArrayList<>(Collections.nCopies(5,""));
+        slots.set(2,TradePointProductionLayout.lineKey(wood));
+        slots.set(4,TradePointProductionLayout.lineKey(ore));
+        var layout = new TradePointProductionLayout(List.of(ore,wood),slots);
+        var state = TradePointState.initial("port",0,TradePointTestData.definition(),layout);
+
+        var encoded = TradePointStateCodec.encode(new CompoundTag(),Map.of("port",state),Map.of());
+        var restored = TradePointStateCodec.decode(encoded).states().get("port");
+
+        assertEquals(slots,restored.productionLayout().lineSlots());
+        assertEquals(List.of(wood,ore),restored.productionLayout().activeLines());
     }
 }

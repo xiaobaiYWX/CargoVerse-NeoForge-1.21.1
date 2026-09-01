@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cargoverse:block/warehouse_information_cabinet"
+  }
+}

@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.blockentity.TradePointTerminalBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -37,7 +36,7 @@ public final class TradePointRegistrationService {
         BlockPos pos = registration.pos();
         if (pos == null || !level.isLoaded(pos)) return true;
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof TradePointTerminalBlockEntity terminal
+        if (blockEntity instanceof TradePointRegistrationAnchor terminal
             && effectiveId.equals(terminal.effectiveTradePointId())) return true;
         data.unregisterTradePoint(effectiveId, registration.dimensionId(), pos);
         return false;

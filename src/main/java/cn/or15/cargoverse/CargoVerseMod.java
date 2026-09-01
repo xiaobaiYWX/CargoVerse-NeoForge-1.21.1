@@ -27,6 +27,8 @@ import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trademap.marker.TradeMapStructureDiscovery;
 import cn.or15.cargoverse.trademap.marker.TradeMapStructureMarkerRules;
 import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSync;
+import cn.or15.cargoverse.worldui.WorldUiBootstrap;
+import cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -77,8 +79,11 @@ public class CargoVerseMod {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> BlockStressValues.IMPACTS.register(
-            ModBlocks.HEAVY_DOCKING_INTERFACE.get(), () -> 6.0D));
+        event.enqueueWork(() -> {
+            WorldUiBootstrap.bootstrap();
+            BlockStressValues.IMPACTS.register(
+                ModBlocks.HEAVY_DOCKING_INTERFACE.get(), () -> 6.0D);
+        });
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {
@@ -87,6 +92,7 @@ public class CargoVerseMod {
         CargoAffixScheduler.tick(event.getServer());
         CargoVisualEffects.tick(event.getServer());
         SavedDataCleanupManager.tick(event.getServer());
+        WorldUiSliderSessionService.tick(event.getServer());
     }
 }
 

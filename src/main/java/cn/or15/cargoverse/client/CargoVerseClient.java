@@ -3,7 +3,6 @@ package cn.or15.cargoverse.client;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.screen.CargoSpawnerScreen;
 import cn.or15.cargoverse.client.screen.CargoHandlingTerminalScreen;
-import cn.or15.cargoverse.client.screen.CargoLoadingTerminalScreen;
 import cn.or15.cargoverse.client.screen.ShipIdentifierScreen;
 import cn.or15.cargoverse.client.screen.ShipSensorScreen;
 import cn.or15.cargoverse.client.screen.ShopTerminalScreen;
@@ -15,7 +14,14 @@ import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyDockingInterfaceRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyConnectionPointRenderer;
 import cn.or15.cargoverse.client.renderer.NavigationMarkRenderer;
+import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
+import cn.or15.cargoverse.client.renderer.ProductionLineTerminalRenderer;
+import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
+import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
+import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
+import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
+import cn.or15.cargoverse.worldui.control.WorldUiControlComponents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -72,6 +78,18 @@ public final class CargoVerseClient {
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_connection_point"));
     public static final ModelResourceLocation NAVIGATION_MARK_BASE = standaloneBlockModel("navigation_mark/base");
     public static final ModelResourceLocation NAVIGATION_MARK_ROTOR = standaloneBlockModel("navigation_mark/rotor");
+    public static final ModelResourceLocation PRODUCTION_LINE_TERMINAL_BODY =
+        standaloneBlockModel("production_line_terminal/body");
+    public static final ModelResourceLocation TRADE_POINT_INFORMATION_CABINET =
+        standaloneBlockModel("trade_point_information_cabinet/complete");
+    public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET =
+        standaloneBlockModel("warehouse_information_cabinet/complete");
+    public static final ModelResourceLocation CONTAINER_LOADER =
+        standaloneBlockModel("container_loader/complete");
+    public static final ModelResourceLocation CARGO_UNLOADER =
+        standaloneBlockModel("cargo_unloader/complete");
+    public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET_BODY =
+        standaloneBlockModel("warehouse_information_cabinet/body");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
         "cargo_docking_connector/connector_lock");
     public static final ModelResourceLocation[] CARGO_DOCKING_CONNECTOR_HANDLES = {
@@ -101,6 +119,15 @@ public final class CargoVerseClient {
         event.register(HEAVY_CONNECTION_POINT);
         event.register(NAVIGATION_MARK_BASE);
         event.register(NAVIGATION_MARK_ROTOR);
+        event.register(PRODUCTION_LINE_TERMINAL_BODY);
+        event.register(TRADE_POINT_INFORMATION_CABINET);
+        event.register(WAREHOUSE_INFORMATION_CABINET);
+        event.register(CONTAINER_LOADER);
+        event.register(CARGO_UNLOADER);
+        for (var model : WorldUiControlComponents.modelLocations()) {
+            event.register(ModelResourceLocation.standalone(model));
+        }
+        event.register(WAREHOUSE_INFORMATION_CABINET_BODY);
         event.register(CARGO_DOCKING_CONNECTOR_LOCK);
         for (ModelResourceLocation handle : CARGO_DOCKING_CONNECTOR_HANDLES) {
             event.register(handle);
@@ -120,7 +147,6 @@ public final class CargoVerseClient {
         event.register(ModMenus.TRADE_POINT_TERMINAL.get(), TradePointTerminalScreen::new);
         event.register(ModMenus.SHIPPING_TERMINAL.get(), ShippingTerminalScreen::new);
         event.register(ModMenus.CARGO_HANDLING_TERMINAL.get(), CargoHandlingTerminalScreen::new);
-        event.register(ModMenus.CARGO_LOADING_TERMINAL.get(), CargoLoadingTerminalScreen::new);
         event.register(ModMenus.SHOP_TERMINAL.get(), ShopTerminalScreen::new);
     }
 
@@ -145,6 +171,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        WorldUiClientBootstrap.bootstrap();
         event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
             TradeMapTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
@@ -152,6 +179,20 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), HeavyConnectionPointRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_MARK.get(), NavigationMarkRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.INSTRUMENT_TEST.get(),
+            InstrumentTestRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PRODUCTION_LINE_TERMINAL.get(),
+            ProductionLineTerminalRenderer::new);
+        event.registerBlockEntityRenderer(
+            ModBlockEntities.TRADE_POINT_INFORMATION_CABINET.get(),
+            TradePointInformationCabinetRenderer::new);
+        event.registerBlockEntityRenderer(
+            ModBlockEntities.WAREHOUSE_INFORMATION_CABINET.get(),
+            WarehouseInformationCabinetRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CONTAINER_LOADER.get(),
+            ContainerLoaderRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CARGO_UNLOADER.get(),
+            CargoUnloaderRenderer::new);
     }
 
     private CargoVerseClient() {

@@ -1,0 +1,115 @@
+package cn.or15.cargoverse.worldui.action;
+
+import cn.or15.cargoverse.worldui.WorldUiController;
+import cn.or15.cargoverse.worldui.WorldUiDefinitionRegistry;
+import cn.or15.cargoverse.worldui.WorldUiHitResolver;
+import cn.or15.cargoverse.worldui.WorldUiPart;
+import cn.or15.cargoverse.worldui.WorldUiResolvedHit;
+import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonFeedbackService;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.BlockHitResult;
+
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Server-authoritative entry point for direct world interaction. It deliberately
+ * does not inspect an open menu and never trusts client-supplied canvas coordinates.
+ */
+public final class WorldUiInteractionService {
+    public static final double DEFAULT_MAX_REACH_SQUARED = 64.0D;
+    public static final double DEFAULT_PLANE_TOLERANCE = 1.0D / 16.0D + 1.0E-5D;
+    /** Standard gameplay dispatcher shared by every World UI part block. */
+    public static final WorldUiInteractionService GLOBAL =
+        new WorldUiInteractionService(WorldUiDefinitionRegistry.GLOBAL,
+            WorldUiActionRegistry.GLOBAL);
+
+    private final WorldUiDefinitionRegistry definitions;
+    private final WorldUiActionRegistry actions;
+    private final double maxReachSquared;
+    private final double planeTolerance;
+
+    public WorldUiInteractionService(WorldUiDefinitionRegistry definitions,
+                                     WorldUiActionRegistry actions) {
+        this(definitions, actions, DEFAULT_MAX_REACH_SQUARED,
+            DEFAULT_PLANE_TOLERANCE);
+    }
+
+    public WorldUiInteractionService(WorldUiDefinitionRegistry definitions,
+                                     WorldUiActionRegistry actions,
+                                     double maxReachSquared,
+                                     double planeTolerance) {
+        this.definitions = Objects.requireNonNull(definitions, "definitions");
+        this.actions = Objects.requireNonNull(actions, "actions");
+        if (!Double.isFinite(maxReachSquared) || maxReachSquared <= 0.0D) {
+            throw new IllegalArgumentException("maxReachSquared must be finite and positive");
+        }
+        if (!Double.isFinite(planeTolerance) || planeTolerance < 0.0D) {
+            throw new IllegalArgumentException("planeTolerance must be finite and non-negative");
+        }
+        this.maxReachSquared = maxReachSquared;
+        this.planeTolerance = planeTolerance;
+    }
+
+    public WorldUiDispatchResult dispatch(ServerPlayer player,
+                                           BlockPos clickedPart,
+                                           BlockHitResult blockHit) {
+        Objects.requireNonNull(player, "player");
+        Objects.requireNonNull(clickedPart, "clickedPart");
+        Objects.requireNonNull(blockHit, "blockHit");
+        ServerLevel level = player.serverLevel();
+        if (!blockHit.getBlockPos().equals(clickedPart)) {
+            return WorldUiDispatchResult.rejected();
+        }
+        if (!isLoaded(level, clickedPart)
+            || player.distanceToSqr(blockHit.getLocation()) > this.maxReachSquared) {
+            return WorldUiDispatchResult.rejected();
+        }
+        BlockState partState = level.getBlockState(clickedPart);
+        if (!(partState.getBlock() instanceof WorldUiPart part)) {
+            return WorldUiDispatchResult.pass();
+        }
+        Optional<BlockPos> controllerResult = part.resolveWorldUiController(
+            level, clickedPart, partState);
+        if (controllerResult.isEmpty()) return WorldUiDispatchResult.pass();
+        BlockPos controllerPos = controllerResult.get();
+        if (!isLoaded(level, controllerPos)) {
+            return WorldUiDispatchResult.rejected();
+        }
+        BlockEntity blockEntity = level.getBlockEntity(controllerPos);
+        if (!(blockEntity instanceof WorldUiController controller)
+            || !controller.isWorldUiStructureValid()) {
+            return WorldUiDispatchResult.rejected();
+        }
+        WorldUiTargetSnapshot target = controller.worldUiTargetSnapshot();
+        if (!target.controllerPos().equals(controllerPos)) {
+            return WorldUiDispatchResult.rejected();
+        }
+        Optional<WorldUiResolvedHit> resolved = WorldUiHitResolver.resolveRay(
+            this.definitions, target, player.getEyePosition(), player.getLookAngle(),
+            Math.sqrt(this.maxReachSquared) + this.planeTolerance);
+        if (resolved.isEmpty()) return WorldUiDispatchResult.pass();
+        WorldUiButtonFeedbackService.broadcast(level, target, resolved.get());
+        WorldUiActionResult result = this.actions.execute(new WorldUiActionContext(
+            level, player, clickedPart, controller, resolved.get()));
+        // A resolved region is a correctly pressed button even when its domain
+        // action has no effect. Sound acknowledges the physical hit, not success.
+        player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(),
+            SoundSource.BLOCKS, 0.65F, 1.0F);
+        return result.accepted() ? WorldUiDispatchResult.handled()
+            : WorldUiDispatchResult.rejected();
+    }
+
+    private static boolean isLoaded(ServerLevel level, BlockPos pos) {
+        return level.hasChunk(SectionPos.blockToSectionCoord(pos.getX()),
+            SectionPos.blockToSectionCoord(pos.getZ()));
+    }
+}

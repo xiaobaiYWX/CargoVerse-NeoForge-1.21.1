@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.preview;
 
 import cn.or15.cargoverse.blockentity.AbstractShipSensorBlockEntity;
+import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -49,7 +50,9 @@ public final class ShipSensorRangePreview {
             return;
         }
 
-        if (!(minecraft.level.getBlockEntity(activePreview.pos()) instanceof AbstractShipSensorBlockEntity)) {
+        Object blockEntity = minecraft.level.getBlockEntity(activePreview.pos());
+        if (!(blockEntity instanceof AbstractShipSensorBlockEntity)
+            && !(blockEntity instanceof ContainerLoaderBlockEntity)) {
             activePreview = null;
         }
     }

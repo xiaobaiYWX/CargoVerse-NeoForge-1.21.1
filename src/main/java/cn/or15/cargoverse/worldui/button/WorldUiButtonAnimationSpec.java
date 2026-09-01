@@ -1,0 +1,27 @@
+package cn.or15.cargoverse.worldui.button;
+
+/** Shared visual timing and optional local-model travel for a physical button. */
+public record WorldUiButtonAnimationSpec(double pressSeconds,
+                                         double releaseSeconds,
+                                         double modelTravelMcpx) {
+    public static final WorldUiButtonAnimationSpec DEFAULT =
+        new WorldUiButtonAnimationSpec(0.04D, 0.08D, 1.0D);
+
+    public WorldUiButtonAnimationSpec {
+        requireRange("pressSeconds", pressSeconds, 0.01D, 1.0D);
+        requireRange("releaseSeconds", releaseSeconds, 0.01D, 2.0D);
+        requireRange("modelTravelMcpx", modelTravelMcpx, 0.0D, 8.0D);
+    }
+
+    public double totalSeconds() {
+        return this.pressSeconds + this.releaseSeconds;
+    }
+
+    private static void requireRange(String name, double value,
+                                     double minimum, double maximum) {
+        if (!Double.isFinite(value) || value < minimum || value > maximum) {
+            throw new IllegalArgumentException(name + " must be within "
+                + minimum + ".." + maximum);
+        }
+    }
+}

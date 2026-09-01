@@ -18,9 +18,6 @@ public final class TerminalFeedbackClient {
         } else if (minecraft.screen instanceof CargoHandlingTerminalScreen screen
             && TerminalFeedbackPacket.CARGO_HANDLING_TERMINAL.equals(terminal)) {
             screen.setFeedback(message, success, transferredUnits);
-        } else if (minecraft.screen instanceof CargoLoadingTerminalScreen screen
-            && TerminalFeedbackPacket.CARGO_LOADING_TERMINAL.equals(terminal)) {
-            screen.setFeedback(message, success, transferredUnits);
         }
     }
 }

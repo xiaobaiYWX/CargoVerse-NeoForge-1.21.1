@@ -3,7 +3,6 @@ package cn.or15.cargoverse.registry;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.menu.CargoSpawnerMenu;
 import cn.or15.cargoverse.menu.CargoHandlingTerminalMenu;
-import cn.or15.cargoverse.menu.CargoLoadingTerminalMenu;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import cn.or15.cargoverse.menu.ShipSensorMenu;
 import cn.or15.cargoverse.menu.ShopTerminalMenu;
@@ -36,9 +35,6 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<CargoHandlingTerminalMenu>> CARGO_HANDLING_TERMINAL =
         MENUS.register("cargo_handling_terminal", () -> IMenuTypeExtension.create(CargoHandlingTerminalMenu::new));
-
-    public static final DeferredHolder<MenuType<?>, MenuType<CargoLoadingTerminalMenu>> CARGO_LOADING_TERMINAL =
-        MENUS.register("cargo_loading_terminal", () -> IMenuTypeExtension.create(CargoLoadingTerminalMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ShopTerminalMenu>> SHOP_TERMINAL =
         MENUS.register("shop_terminal", () -> IMenuTypeExtension.create(ShopTerminalMenu::new));

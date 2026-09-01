@@ -15,7 +15,7 @@ class CargoGoodIconComponentArchitectureTest {
 
     @Test
     void everyExistingCargoIconSurfaceCallsTheReusableComponent() throws Exception {
-        for (String path : List.of("screen/CargoLoadingTerminalScreen.java", "screen/CargoHandlingTerminalScreen.java",
+        for (String path : List.of("screen/CargoHandlingTerminalScreen.java",
             "screen/CargoTransferScreenSupport.java", "screen/CargoSpawnerUsePanel.java",
             "screen/ShipIdentifierUsePanel.java", "screen/CargoGoodIconPanel.java", "trademap/TradeMapMarkerInfoPanel.java")) {
             String source = Files.readString(CLIENT.resolve(path));
@@ -41,5 +41,15 @@ class CargoGoodIconComponentArchitectureTest {
             assertFalse(source.contains("textures/block/decal"));
         }
         assertFalse(Files.readString(CLIENT.resolve("CargoGoodNames.java")).contains("CargoClass"));
+    }
+
+    @Test
+    void productionLineInstrumentDisplayUsesTheCargoGoodIconAdapter() throws Exception {
+        String component = Files.readString(CLIENT.resolve("gui/CargoGoodIcon.java"));
+        String display = Files.readString(CLIENT.resolve(
+            "gui/terminal/ProductionLineTerminalMainDisplay.java"));
+        assertTrue(component.contains("IconMonitor.Icon monitorIcon("));
+        assertTrue(display.contains("CargoGoodIcon.monitorIcon("));
+        assertFalse(display.contains("CargoGoodNames.icon("));
     }
 }

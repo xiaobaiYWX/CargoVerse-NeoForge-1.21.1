@@ -2,6 +2,9 @@ package cn.or15.cargoverse.client.gui;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.CargoGoodNames;
+import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
+import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
+import cn.or15.cargoverse.worldui.SurfaceRect;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,6 +26,15 @@ public final class CargoGoodIcon {
     private CargoGoodIcon() {}
 
     public static void clearCache() { RESOLVER.clear(); }
+
+    /** Resolves a Cargo Good icon for use inside the shared icon-monitor instrument. */
+    public static IconMonitor.Icon monitorIcon(String cargoGood) {
+        CargoGoodIconResolver.Texture texture = RESOLVER
+            .resolve(CargoGoodNames.icon(cargoGood))
+            .orElse(new CargoGoodIconResolver.Texture(
+                CargoGoodIconResolver.NONE, 32, 32));
+        return new IconMonitor.Icon(texture.location(), texture.width(), texture.height());
+    }
 
     /** Draw in the current GUI pose. Callers need no mouse conversion or tooltip bookkeeping. */
     public static void render(GuiGraphics graphics, String cargoGood,
@@ -51,6 +63,30 @@ public final class CargoGoodIcon {
         }
     }
 
+    /** Draw the same CargoGood presentation on a world-facing UI canvas. */
+    public static void render(WorldUiRenderContext context, String cargoGood,
+                              SurfaceRect bounds, double outward) {
+        if (bounds.width() <= 0.0D || bounds.height() <= 0.0D) return;
+        var resolved = RESOLVER.resolve(CargoGoodNames.icon(cargoGood));
+        if (resolved.isEmpty()) {
+            context.drawText(net.minecraft.network.chat.Component.literal("?"),
+                bounds.x() + bounds.width() * 0.32D,
+                bounds.y() + bounds.height() * 0.18D,
+                Math.max(0.5D, Math.min(bounds.width(), bounds.height()) / 12.0D),
+                outward, CargoUiPalette.DEFAULT_TEXT);
+            return;
+        }
+        var texture = resolved.get();
+        double scale = Math.min(bounds.width() / texture.width(),
+            bounds.height() / texture.height());
+        double width = texture.width() * scale;
+        double height = texture.height() * scale;
+        context.drawTexture(texture.location(), new SurfaceRect(
+            bounds.x() + (bounds.width() - width) * 0.5D,
+            bounds.y() + (bounds.height() - height) * 0.5D,
+            width, height), outward);
+    }
+
     static boolean isHovered(Matrix4fc pose, int x, int y, int size, double mouseX, double mouseY) {
         if (size <= 0 || !Double.isFinite(mouseX) || !Double.isFinite(mouseY)
             || !Float.isFinite(pose.determinant()) || pose.determinant() == 0.0F) return false;
@@ -64,7 +100,8 @@ public final class CargoGoodIcon {
             // A broken resource-pack override must not turn even the final fallback into a missing-texture tile.
             var font = Minecraft.getInstance().font;
             graphics.drawString(font, "?", x + (size - font.width("?")) / 2,
-                y + (size - font.lineHeight) / 2, 0xFFE8D8B8, false);
+                y + (size - font.lineHeight) / 2,
+                CargoUiPalette.DEFAULT_TEXT, false);
             return;
         }
         var texture = resolved.get();

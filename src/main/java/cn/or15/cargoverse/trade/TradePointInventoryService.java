@@ -85,7 +85,8 @@ public final class TradePointInventoryService {
                             cn.or15.cargoverse.cargo.data.CargoDataSet goods) {
         Map<String,Double> inputs = new LinkedHashMap<>(state.inputsCargoUnits());
         Map<String,Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
-        for (var line : state.productionLayout().selectedLines()) {
+        // Slot order is production priority. Drawn but unslotted lines stay disabled.
+        for (var line : state.productionLayout().activeLines()) {
             if (goods.good(line.output().cargoGood()).isEmpty()
                 || line.inputs().stream().anyMatch(input -> goods.good(input.cargoGood()).isEmpty())) continue;
             String output = line.output().cargoGood().toString();

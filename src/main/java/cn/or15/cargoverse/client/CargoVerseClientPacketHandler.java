@@ -11,6 +11,14 @@ import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
+import cn.or15.cargoverse.client.screen.ProductionLineTerminalAdminScreen;
+import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
+import cn.or15.cargoverse.client.screen.WarehouseInformationCabinetAdminScreen;
+import cn.or15.cargoverse.client.screen.ContainerLoaderAdminScreen;
+import cn.or15.cargoverse.client.worldui.button.WorldUiButtonAnimations;
+import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderDragController;
+import cn.or15.cargoverse.network.WorldUiButtonPressPacket;
+import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
@@ -70,6 +78,57 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
                                          boolean shared, boolean editable) {
         Minecraft.getInstance().setScreen(new NavigationMarkScreen(pos, name,
             shared, editable));
+    }
+
+    @Override
+    public void openProductionLineTerminalAdminScreen(BlockPos pos,
+                                                       String tradePointId) {
+        Minecraft.getInstance().setScreen(
+            new ProductionLineTerminalAdminScreen(pos, tradePointId));
+    }
+
+    @Override
+    public void openTradePointInformationCabinetAdminScreen(String tradePointId) {
+        Minecraft.getInstance().setScreen(
+            new TradePointInformationCabinetAdminScreen(tradePointId));
+    }
+
+    @Override
+    public void openWarehouseInformationCabinetAdminScreen(
+        BlockPos pos, String tradePointId) {
+        Minecraft.getInstance().setScreen(
+            new WarehouseInformationCabinetAdminScreen(pos, tradePointId));
+    }
+
+    @Override
+    public void openContainerLoaderAdminScreen(
+        BlockPos pos, String tradePointId,
+        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
+        int scanWidthX, int scanWidthY, int scanWidthZ) {
+        Minecraft.getInstance().setScreen(
+            new ContainerLoaderAdminScreen(pos, tradePointId, scanOffsetX,
+                scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ));
+    }
+
+    @Override
+    public void openCargoUnloaderAdminScreen(
+        BlockPos pos, String tradePointId,
+        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
+        int scanWidthX, int scanWidthY, int scanWidthZ) {
+        Minecraft.getInstance().setScreen(
+            new ContainerLoaderAdminScreen(pos, tradePointId, scanOffsetX,
+                scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ,
+                true));
+    }
+
+    @Override
+    public void pressWorldUiButton(WorldUiButtonPressPacket packet) {
+        WorldUiButtonAnimations.receive(packet);
+    }
+
+    @Override
+    public void beginWorldUiSliderSession(WorldUiSliderSessionPacket packet) {
+        WorldUiSliderDragController.begin(packet);
     }
 
     @Override

@@ -1,0 +1,65 @@
+package cn.or15.cargoverse.client.gui.terminal;
+
+import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+class ContainerLoaderDisplayTest {
+    @Test
+    void readoutsKeepNamesSeparateFromPhysicalAndMarketValues() {
+        var snapshot = new ContainerLoaderDisplaySnapshot(
+            7L, "标准集装箱", "cargoverse:test/loaded", 12, 160,
+            245.5D, 0.8D,
+            "cargoverse:test/good", "测试货物", "fragile", 37.0D,
+            100.0D, 1_500.0D, 480, "终币", 12, 18.0D, false);
+        assertEquals("12/160", ContainerLoaderDisplay.capacityValue(snapshot));
+        assertEquals(9, ContainerLoaderDisplay.LOADED_CARGO_NAME_SLOTS);
+        assertEquals("测试货物", ContainerLoaderDisplay.cargoName(snapshot));
+        assertEquals("246Kpg", ContainerLoaderDisplay.massValue(245.5D));
+        assertEquals("37/100", ContainerLoaderDisplay.stockValue(37.0D,
+            100.0D));
+        assertEquals("1.5t", ContainerLoaderDisplay.unitMassValue(1_500.0D));
+        assertEquals("999Kpg", ContainerLoaderDisplay.unitMassValue(999.0D));
+        assertEquals("480终币", ContainerLoaderDisplay.priceValue(480, "终币"));
+        assertEquals(28, ContainerLoaderDisplay.CONTAINER_NAME_SLOTS);
+        assertEquals(9, ContainerLoaderDisplay.CAPACITY_SLOTS);
+        assertEquals(18, ContainerLoaderDisplay.MASS_SLOTS);
+        assertEquals(160, ContainerLoaderDisplay.TOP_SHORT_VALUE_WIDTH);
+        assertEquals(192, ContainerLoaderDisplay.TOP_LONG_VALUE_WIDTH);
+        assertEquals(88, ContainerLoaderDisplay.LOADED_CARGO_NAME_WIDTH);
+        assertEquals(96, ContainerLoaderDisplay.CAPACITY_X);
+        assertEquals(96, ContainerLoaderDisplay.CAPACITY_WIDTH);
+        assertEquals(200, ContainerLoaderDisplay.TOP_DELTA_X);
+        assertEquals(88, ContainerLoaderDisplay.TOP_DELTA_WIDTH);
+        assertEquals(5, cn.or15.cargoverse.cargo.CargoAffixHelper.MAX_AFFIXES);
+    }
+
+    @Test
+    void syncedSnapshotRoundTripsAndClampsInvalidValues() {
+        var snapshot = new ContainerLoaderDisplaySnapshot(
+            9L, "箱", "none", -1, 20, Double.NaN, 2.0D,
+            "none", "", "", Double.POSITIVE_INFINITY, Double.NaN, -3.0D,
+            -5, null, 1, Double.NaN, false);
+        var restored = ContainerLoaderDisplaySnapshot.read(snapshot.write());
+        assertEquals(snapshot, restored);
+        assertEquals(0, restored.currentUnits());
+        assertEquals(0.0D, restored.containerMass());
+        assertEquals(1.0D, restored.durabilityRatio());
+        assertEquals(0.0D, restored.tradePointStock());
+        assertEquals(0.0D, restored.tradePointMaximumStock());
+        assertEquals(0.0D, restored.cargoUnitMass());
+        assertEquals(0, restored.cargoTotalPrice());
+        assertEquals("", restored.currencyName());
+        assertFalse(restored.hasLoadedCargo());
+    }
+
+    @Test
+    void emptyScanStillCarriesTheRequestedAmountForDeltaMeters() {
+        var empty = ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(63);
+        assertFalse(empty.hasContainer());
+        assertEquals(63, empty.requestedUnits());
+        assertEquals(0.0D, empty.requestedMass());
+    }
+}

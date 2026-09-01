@@ -47,4 +47,12 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
         return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
             lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,productionLayout,inputs,outputs,cargoGoodEconomy);
     }
+    public TradePointState withProductionLayout(TradePointProductionLayout layout) {
+        if (!productionLayout.inputGoods().equals(layout.inputGoods())
+            || !productionLayout.outputGoods().equals(layout.outputGoods())) {
+            throw new IllegalArgumentException("Slot updates cannot change production inventory keys");
+        }
+        return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
+            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,layout,inputsCargoUnits,outputCargoUnits,cargoGoodEconomy);
+    }
 }

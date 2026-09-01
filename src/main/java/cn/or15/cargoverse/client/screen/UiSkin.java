@@ -1,12 +1,13 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 public final class UiSkin {
-    private static final int PANEL_FILL = 0xFF3A2411;
+    private static final int PANEL_FILL = CargoUiPalette.PANEL_BACKGROUND;
     public static final int CAROVERSE_PANEL_BORDER = 3;
     private static final int PANEL_CORNER_W = 3;
     private static final int PANEL_CORNER_H = 3;

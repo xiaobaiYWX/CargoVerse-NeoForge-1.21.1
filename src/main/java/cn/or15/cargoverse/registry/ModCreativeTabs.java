@@ -21,6 +21,12 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ENDERITE_SLICES.get());
                 output.accept(ModItems.TRADE_MAP_TABLE.get());
                 output.accept(ModItems.NAVIGATION_MARK.get());
+                output.accept(ModItems.INSTRUMENT_TEST_BLOCK.get());
+                output.accept(ModItems.PRODUCTION_LINE_TERMINAL.get());
+                output.accept(ModItems.TRADE_POINT_INFORMATION_CABINET.get());
+                output.accept(ModItems.WAREHOUSE_INFORMATION_CABINET.get());
+                output.accept(ModItems.CONTAINER_LOADER.get());
+                output.accept(ModItems.CARGO_UNLOADER.get());
                 output.accept(ModItems.ENDERITE_BLOCK.get());
                 output.accept(ModItems.ENDERITE_CORE.get());
                 output.accept(ModItems.CARGO_ASSEMBLY_TERMINAL.get());
@@ -29,7 +35,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SELL_TERMINAL.get());
                 output.accept(ModItems.SHIPPING_TERMINAL.get());
                 output.accept(ModItems.CARGO_HANDLING_TERMINAL.get());
-                output.accept(ModItems.CARGO_LOADING_TERMINAL.get());
                 output.accept(ModItems.SHOP_TERMINAL.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
                 output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());

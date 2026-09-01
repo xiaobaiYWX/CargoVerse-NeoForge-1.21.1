@@ -24,6 +24,26 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> NAVIGATION_MARK =
         registerBlockItem("navigation_mark", ModBlocks.NAVIGATION_MARK);
 
+    public static final DeferredHolder<Item, Item> INSTRUMENT_TEST_BLOCK =
+        registerBlockItem("instrument_test_block", ModBlocks.INSTRUMENT_TEST_BLOCK);
+
+    public static final DeferredHolder<Item, Item> PRODUCTION_LINE_TERMINAL =
+        registerBlockItem("production_line_terminal", ModBlocks.PRODUCTION_LINE_TERMINAL);
+
+    public static final DeferredHolder<Item, Item> TRADE_POINT_INFORMATION_CABINET =
+        registerBlockItem("trade_point_information_cabinet",
+            ModBlocks.TRADE_POINT_INFORMATION_CABINET);
+
+    public static final DeferredHolder<Item, Item> WAREHOUSE_INFORMATION_CABINET =
+        registerBlockItem("warehouse_information_cabinet",
+            ModBlocks.WAREHOUSE_INFORMATION_CABINET);
+
+    public static final DeferredHolder<Item, Item> CONTAINER_LOADER =
+        registerBlockItem("container_loader", ModBlocks.CONTAINER_LOADER);
+
+    public static final DeferredHolder<Item, Item> CARGO_UNLOADER =
+        registerBlockItem("cargo_unloader", ModBlocks.CARGO_UNLOADER);
+
     public static final DeferredHolder<Item, Item> ENDERITE_BLOCK =
         registerBlockItem("enderite_block", ModBlocks.ENDERITE_BLOCK);
 
@@ -47,9 +67,6 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> CARGO_HANDLING_TERMINAL =
         registerBlockItem("cargo_handling_terminal", ModBlocks.CARGO_HANDLING_TERMINAL);
-
-    public static final DeferredHolder<Item, Item> CARGO_LOADING_TERMINAL =
-        registerBlockItem("cargo_loading_terminal", ModBlocks.CARGO_LOADING_TERMINAL);
 
     public static final DeferredHolder<Item, Item> SHOP_TERMINAL =
         registerBlockItem("shop_terminal", ModBlocks.SHOP_TERMINAL);

@@ -2,6 +2,8 @@ package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.ClientTerminalClock;
 import cn.or15.cargoverse.client.gui.SegmentedTextureProgressBar;
+import cn.or15.cargoverse.client.gui.CargoUiPalette;
+import cn.or15.cargoverse.client.gui.TradePointDisplayValues;
 import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -15,7 +17,7 @@ import static cn.or15.cargoverse.client.screen.TradePointScreenLayout.*;
 
 /** Trade-day countdown and economy metrics; intentionally has no inventory rendering. */
 final class TradePointDashboardPanel {
-    private static final int TEXT = 0xFFEBD8B5;
+    private static final int TEXT = CargoUiPalette.DEFAULT_TEXT;
     private static final ResourceLocation CLOCK = element("clock");
     private static final ResourceLocation ACTIVITY = element("activity");
     private static final ResourceLocation TRADE_VALUE = element("trade_value");
@@ -45,15 +47,15 @@ final class TradePointDashboardPanel {
 
     private static void renderActivity(GuiGraphics graphics, Font font, double activity, int mouseX, int mouseY) {
         header(graphics, font, ACTIVITY, 154, 94, "activity", ACTIVITY_X, ACTIVITY_Y, ACTIVITY_W);
-        metric(graphics, font, TradePointDashboardValues.activityPercent(activity),
+        metric(graphics, font, TradePointDisplayValues.activityPercent(activity),
             ACTIVITY_X + 10, ACTIVITY_Y + 30, 48, 2.0F, mouseX, mouseY);
         ACTIVITY_BAR.renderProgress(graphics, ACTIVITY_X + 70, ACTIVITY_Y + 33,
-            TradePointDashboardValues.activity(activity));
+            TradePointDisplayValues.activity(activity));
     }
 
     private static void renderTradeValue(GuiGraphics graphics, Font font, double value, int mouseX, int mouseY) {
         header(graphics, font, TRADE_VALUE, 139, 133, "trade_value", TRADE_VALUE_X, TRADE_VALUE_Y, TRADE_VALUE_W);
-        metric(graphics, font, TradePointDashboardValues.tradeValue(value), TRADE_VALUE_X + 12,
+        metric(graphics, font, TradePointDisplayValues.tradeValue(value), TRADE_VALUE_X + 12,
             TRADE_VALUE_Y + 29, TRADE_VALUE_W - 24, 2.0F, mouseX, mouseY);
         centered(graphics, font, label("effective_trade_value"),
             TRADE_VALUE_X + TRADE_VALUE_W / 2, TRADE_VALUE_Y + 48);

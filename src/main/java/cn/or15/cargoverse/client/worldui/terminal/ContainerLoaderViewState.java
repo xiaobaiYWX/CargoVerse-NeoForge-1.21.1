@@ -1,0 +1,15 @@
+package cn.or15.cargoverse.client.worldui.terminal;
+
+import cn.or15.cargoverse.client.worldui.WorldUiViewState;
+import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
+
+public record ContainerLoaderViewState(
+    long revision,
+    ContainerLoaderDisplaySnapshot snapshot,
+    long animationKey
+) implements WorldUiViewState {
+    public ContainerLoaderViewState {
+        snapshot = snapshot == null
+            ? ContainerLoaderDisplaySnapshot.EMPTY : snapshot;
+    }
+}

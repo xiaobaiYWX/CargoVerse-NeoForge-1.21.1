@@ -56,4 +56,22 @@ class TradePointInventoryServiceTest {
         assertEquals(200,result.outputs().get(ORE));
         assertEquals(17,result.inputs().get(FOOD));
     }
+
+    @Test void onlySlottedLinesRunAndSlotOrderIsProductionPriority() {
+        var ore = resolved("ore",ORE,4,FOOD,0.75);
+        var wood = resolved("wood",WOOD,4,FOOD,0.75);
+        var lines = List.of(ore,wood);
+        var slots = new ArrayList<>(Collections.nCopies(5,""));
+        slots.set(0,TradePointProductionLayout.lineKey(wood));
+        slots.set(1,TradePointProductionLayout.lineKey(ore));
+        var layout = new TradePointProductionLayout(lines,slots);
+        var state = TradePointState.initial("port",0,definition(),layout)
+            .withInventories(Map.of(FOOD,3D),Map.of(ORE,0D,WOOD,0D));
+
+        var result = TradePointInventoryService.recover(state,definition(),1,goods());
+
+        assertEquals(0,result.inputs().get(FOOD));
+        assertEquals(4,result.outputs().get(WOOD));
+        assertEquals(0,result.outputs().get(ORE));
+    }
 }

@@ -1,0 +1,86 @@
+package cn.or15.cargoverse.client.gui.instrument;
+
+import cn.or15.cargoverse.worldui.SurfaceRect;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class IconMonitorTest {
+    @Test
+    void landscapeAndPortraitIconsAreCenteredWithoutDeformation() {
+        SurfaceRect viewport = new SurfaceRect(10, 20, 30, 20);
+
+        assertEquals(new SurfaceRect(10, 22.5D, 30, 15),
+            IconMonitor.fitIcon(viewport, 2, 1));
+        assertEquals(new SurfaceRect(20, 20, 10, 20),
+            IconMonitor.fitIcon(viewport, 1, 2));
+    }
+
+    @Test
+    void iconDimensionsMustBePositive() {
+        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
+            "cargoverse", "textures/gui/cargo_goods/none.png");
+        assertThrows(IllegalArgumentException.class,
+            () -> new IconMonitor.Icon(texture, 0, 16));
+        assertThrows(IllegalArgumentException.class,
+            () -> IconMonitor.fitIcon(new SurfaceRect(0, 0, 10, 10), 16, -1));
+    }
+
+    @Test
+    void scanAdvancesInTwoPixelCellsFromLeftToRightThenDown() {
+        SurfaceRect viewport = new SurfaceRect(10, 20, 26, 20);
+
+        assertEquals(java.util.List.of(), IconMonitor.scanRegions(viewport, 0));
+        assertEquals(java.util.List.of(new SurfaceRect(10, 20, 2, 2)),
+            IconMonitor.scanRegions(viewport, 1));
+        assertEquals(java.util.List.of(new SurfaceRect(10, 20, 26, 2)),
+            IconMonitor.scanRegions(viewport, 13));
+        assertEquals(java.util.List.of(
+                new SurfaceRect(10, 20, 26, 2),
+                new SurfaceRect(10, 22, 2, 2)),
+            IconMonitor.scanRegions(viewport, 14));
+        assertEquals(java.util.List.of(new SurfaceRect(10, 20, 26, 20)),
+            IconMonitor.scanRegions(viewport, IconMonitor.SCAN_CELL_COUNT));
+    }
+
+    @Test
+    void iconChangeRunsOneCompleteScanBeforeSettling() {
+        IconMonitor monitor = new IconMonitor();
+        IconMonitor.AnimationState state = monitor.createAnimationState();
+        IconMonitor.Icon first = icon("activity", 28, 17);
+        IconMonitor.Icon second = icon("trade_value", 27, 26);
+        long start = 1_000_000_000L;
+
+        assertFalse(state.frame(first, start).transitioning());
+        IconMonitor.DisplayFrame started = state.frame(second, start);
+        assertTrue(started.transitioning());
+        assertEquals(0, started.completedCells());
+        assertEquals(1, state.frame(second,
+            start + IconMonitor.SCAN_STEP_NANOS).completedCells());
+        assertFalse(state.frame(second,
+            start + IconMonitor.SCAN_DURATION_NANOS).transitioning());
+    }
+
+    @Test
+    void clearingAnUnusedMonitorPreventsAHiddenIconFromLeakingBackIn() {
+        IconMonitor monitor = new IconMonitor();
+        IconMonitor.AnimationState state = monitor.createAnimationState();
+        IconMonitor.Icon first = icon("activity", 28, 17);
+        IconMonitor.Icon second = icon("trade_value", 27, 26);
+
+        assertFalse(state.frame(first, 100L).transitioning());
+        state.reset();
+        IconMonitor.DisplayFrame afterEmpty = state.frame(second, 200L);
+        assertFalse(afterEmpty.transitioning());
+        assertEquals(second, afterEmpty.to());
+    }
+
+    private static IconMonitor.Icon icon(String name, int width, int height) {
+        return new IconMonitor.Icon(ResourceLocation.fromNamespaceAndPath(
+            "cargoverse", "textures/gui/elements/" + name + ".png"), width, height);
+    }
+}

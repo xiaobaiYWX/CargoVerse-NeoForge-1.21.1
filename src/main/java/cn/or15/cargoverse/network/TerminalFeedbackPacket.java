@@ -14,7 +14,6 @@ public record TerminalFeedbackPacket(String terminal, boolean success, String me
     public static final String SHIPPING_TERMINAL = "shipping";
     public static final String SHOP_TERMINAL = "shop";
     public static final String CARGO_HANDLING_TERMINAL = "handling";
-    public static final String CARGO_LOADING_TERMINAL = "loading";
 
     public static final Type<TerminalFeedbackPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "terminal_feedback"));

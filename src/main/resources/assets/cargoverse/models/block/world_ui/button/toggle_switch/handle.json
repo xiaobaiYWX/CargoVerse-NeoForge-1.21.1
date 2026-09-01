@@ -1,0 +1,26 @@
+{
+  "textures": {
+    "0": "cargoverse:block/world_ui/button/toggle_switch",
+    "particle": "cargoverse:block/world_ui/button/toggle_switch"
+  },
+  "elements": [
+    {
+      "name": "lever",
+      "from": [7.5, 0.5, 8.5],
+      "to": [8.5, 4, 9.5],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [8, 1, 9]
+      },
+      "faces": {
+        "north": {"uv": [4, 1, 5, 5], "texture": "#0"},
+        "east": {"uv": [0, 5, 1, 9], "texture": "#0"},
+        "south": {"uv": [1, 5, 2, 9], "texture": "#0"},
+        "west": {"uv": [5, 1, 6, 5], "texture": "#0"},
+        "up": {"uv": [3, 8, 2, 7], "texture": "#0"},
+        "down": {"uv": [4, 7, 3, 8], "texture": "#0"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "textures": {"0": "cargoverse:block/warehouse_information_cabinet"},
+  "elements": [
+    {
+      "from": [-7, 21.5, 5],
+      "to": [-4, 23.5, 6],
+      "faces": {
+        "north": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "east": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "south": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "west": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "up": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"},
+        "down": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"}
+      }
+    }
+  ]
+}

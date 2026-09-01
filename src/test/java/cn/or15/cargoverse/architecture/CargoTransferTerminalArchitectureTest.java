@@ -11,12 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class CargoTransferTerminalArchitectureTest {
     @Test
-    void loadingAndHandlingScreensShareTheTransferLayoutAndPreviewQuantity() throws Exception {
+    void handlingScreenUsesTheSharedTransferLayoutAndPreviewQuantity() throws Exception {
         Path root = CargoVerseTestKit.projectRoot().resolve("src/main/java/cn/or15/cargoverse/client/screen");
-        String loading = Files.readString(root.resolve("CargoLoadingTerminalScreen.java"));
         String handling = Files.readString(root.resolve("CargoHandlingTerminalScreen.java"));
         assertTrue(Files.isRegularFile(root.resolve("CargoTransferScreenSupport.java")));
-        for (String screen : new String[]{loading, handling}) {
+        for (String screen : new String[]{handling}) {
             assertTrue(screen.contains("CargoTransferScreenSupport.renderStockRow"));
             assertTrue(screen.contains("CargoTransferScreenSupport.renderGoodDetails"));
             assertTrue(screen.contains("quantityBox"));
@@ -54,7 +53,6 @@ class CargoTransferTerminalArchitectureTest {
         assertTrue(support.contains("graphics.fill(x - 2, y - 3"));
         assertTrue(support.contains("LEFT_X + LEFT_W - 3"));
         assertFalse(support.contains("graphics.drawString(font, cargoName(good.cargoGood())"));
-        assertTrue(loading.contains("CargoTransactionQuantity.loading"));
         assertTrue(handling.contains("CargoTransactionQuantity.unloading"));
     }
 
@@ -68,8 +66,6 @@ class CargoTransferTerminalArchitectureTest {
         assertTrue(tradePointLayout.contains("HEIGHT = 233"));
         assertFalse(Files.exists(CargoVerseTestKit.projectRoot().resolve(
             "src/main/java/cn/or15/cargoverse/client/gui/GuiScaleNormalizer.java")));
-        assertFalse(Files.readString(screenRoot.resolve("CargoLoadingTerminalScreen.java"))
-            .contains("getGuiScale"));
         assertFalse(Files.readString(screenRoot.resolve("CargoHandlingTerminalScreen.java"))
             .contains("getGuiScale"));
     }
@@ -77,11 +73,8 @@ class CargoTransferTerminalArchitectureTest {
     @Test
     void transactionPacketsCarryTheRequestedUnitCount() throws Exception {
         Path root = CargoVerseTestKit.projectRoot().resolve("src/main/java/cn/or15/cargoverse/network");
-        String loading = Files.readString(root.resolve("TriggerCargoLoadingPacket.java"));
         String handling = Files.readString(root.resolve("TriggerCargoHandlingUnloadPacket.java"));
-        assertTrue(loading.contains("String cargoGood, int units"));
         assertTrue(handling.contains("long shipId, int units"));
-        assertTrue(loading.contains("buf.writeVarInt(Math.max(0, packet.units()))"));
         assertTrue(handling.contains("buf.writeVarInt(Math.max(0, packet.units()))"));
     }
 

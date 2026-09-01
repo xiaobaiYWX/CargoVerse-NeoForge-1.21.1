@@ -1,0 +1,90 @@
+{
+  "textures": {
+    "0": "cargoverse:block/production_line_terminal",
+    "particle": "cargoverse:block/production_line_terminal"
+  },
+  "elements": [
+    {
+      "name": "slot_down",
+      "from": [
+        -10,
+        13.5,
+        -4
+      ],
+      "to": [
+        -7,
+        14.5,
+        -2
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          -8.5,
+          15,
+          -4
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            8.5,
+            4.625,
+            8.375
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            10,
+            7.625,
+            10.25
+          ],
+          "rotation": 270,
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            8.5,
+            4.625,
+            8.375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            10,
+            7.625,
+            10.25
+          ],
+          "rotation": 90,
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            5.625,
+            7.875,
+            5.875
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            5.625,
+            7.875,
+            5.875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

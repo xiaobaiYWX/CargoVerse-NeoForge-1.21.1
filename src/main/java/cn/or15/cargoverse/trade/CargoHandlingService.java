@@ -122,6 +122,92 @@ public final class CargoHandlingService {
             units, CurrencyService.displayName(loaded.currencyId()), payout), units);
     }
 
+    /** Server-authoritative unloading entry used by the physical cargo unloader. */
+    public static Result tryUnloadAtTradePoint(ServerPlayer player,
+                                               String tradePointId,
+                                               long containerId,
+                                               int requestedUnits) {
+        if (player == null || containerId <= 0L
+            || !(player.level() instanceof ServerLevel level)) {
+            return Result.failure(Component.translatable(LANG + "not_found"));
+        }
+        String pointId = TradePointIds.effective(tradePointId);
+        if (!TradePointRegistrationService.isActive(level, pointId)) {
+            return Result.failure(Component.translatable(LANG + "unbound"));
+        }
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        CargoContainerInstance asset = repository.findById(containerId);
+        if (asset == null) return Result.failure(Component.translatable(LANG + "not_found"));
+        if (!asset.ownerId().equals(player.getUUID())) {
+            return Result.failure(Component.translatable(LANG + "not_owner"));
+        }
+        if (!asset.isActive() || asset.isInvalid() || asset.load().isInvalid()) {
+            return Result.failure(Component.translatable(LANG + "invalid"));
+        }
+        if (!asset.hasCargo()) return Result.failure(Component.translatable(LANG + "empty"));
+        CargoLoad loaded = asset.load();
+        if (CargoDataReloadListener.INSTANCE.get().good(
+            ResourceLocation.tryParse(loaded.goodId())).isEmpty()) {
+            return Result.failure(Component.translatable(LANG + "unknown_good"));
+        }
+        if (!asset.container().supports(loaded.goodId())) {
+            return Result.failure(Component.translatable(LANG + "incompatible_container"));
+        }
+        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, pointId);
+        TradePointState state = TradePointDayProcessor.recoveredState(level, pointId);
+        if (!state.inputsCargoUnits().containsKey(loaded.cargoGood())) {
+            return Result.failure(Component.translatable(LANG + "not_demanded"));
+        }
+        double marketRemaining = Math.max(0.0D,
+            definition.inputCapacity(state.prosperityLevel())
+                - TradePointInventoryService.inputUnits(state, loaded.cargoGood()));
+        int units = CargoTransactionQuantity.unloading(requestedUnits,
+            loaded.units(), marketRemaining);
+        if (units <= 0) return Result.failure(Component.translatable(LANG + "inventory_full"));
+        double integrityRatio = loaded.maxIntegrity() <= 0.0D
+            ? 1.0D : loaded.integrityRatio();
+        int payout = safeRound(loaded.good().baseValuePerUnit() * (double) units
+            * sellModifier(level, pointId, loaded.cargoGood()) * integrityRatio);
+        if (payout > 0 && loaded.currencyId().isBlank()) {
+            return Result.failure(Component.translatable(LANG + "missing_currency"));
+        }
+        if (payout > 0 && !CurrencyService.isValid(loaded.currencyId())) {
+            return Result.failure(Component.translatable(LANG + "invalid_currency"));
+        }
+        if (payout > 0 && !CurrencyService.give(player, loaded.currencyId(), payout)) {
+            return Result.failure(Component.translatable(LANG + "payment_failed"));
+        }
+
+        int prosperityExperience = safeRound(
+            loaded.good().prosperityExperiencePerUnit() * units * integrityRatio);
+        int licenseExperience = safeRound(
+            loaded.good().licenseExperiencePerUnit() * units * integrityRatio);
+        double soldMass = loaded.good().unitMass() * units;
+        int remainingUnits = loaded.units() - units;
+        CargoLoad remaining = remainingUnits <= 0 ? CargoLoad.EMPTY : new CargoLoad(
+            loaded.good(), remainingUnits, loaded.integrity(), loaded.affixState(),
+            loaded.settlementCurrencyId(), proportionalRemainingCost(
+                loaded.acquisitionCost(), loaded.units(), remainingUnits),
+            loaded.loadedGameTime(), loaded.status(), loaded.invalidReason(),
+            loaded.statusSinceEpochMillis());
+        repository.save(asset.withLoad(remaining));
+        if (asset.physical() != null) {
+            reassignMass(level, asset.physical(),
+                asset.container().emptyMass() + remaining.cargoMass());
+        }
+        TradePointTransactionService.recordSale(level, pointId,
+            loaded.cargoGood(), payout, prosperityExperience, units);
+        CargoShippingLicenseSavedData.get(level).addExperience(
+            player.getUUID(), licenseExperience);
+        PlayerShippingStatsSavedData.get(level).recordSale(player.getUUID(),
+            payout, integrityRatio, soldMass, level.getGameTime(),
+            asset.createdGameTime(), ShippingStatsConfigReloadListener.INSTANCE
+                .get().integrityScoreStep());
+        return Result.success(Component.translatable(
+            "message.cargoverse.cargo_handling_terminal.unloaded", units,
+            CurrencyService.displayName(loaded.currencyId()), payout), units);
+    }
+
     private static Evaluation evaluate(ServerLevel level, ServerPlayer player, CargoHandlingTerminalBlockEntity terminal,
                                        CargoContainerInstance instance, double distance) {
         if (instance == null) return disabled(instance, distance, "missing_runtime", 0.0D);

@@ -1,12 +1,10 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.blockentity.CargoLoadingTerminalBlockEntity;
 import cn.or15.cargoverse.cargo.CargoAffixDefinition;
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoAffixDefinitionParser;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
-import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoGoodSnapshot;
@@ -19,8 +17,6 @@ import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
-import cn.or15.cargoverse.menu.CargoLoadingTerminalMenu;
-import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.physics.CargoMassPlaceholderHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -34,181 +30,160 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /** Server-authoritative good options and loading transaction. */
 public final class CargoLoadingService {
-    private static final String REASON = "screen.cargoverse.cargo_loading_terminal.reason.";
+    private static final String REASON = "message.cargoverse.container_loader.reason.";
 
     private CargoLoadingService() {}
 
-    public static Snapshot buildSnapshot(ServerPlayer player, CargoLoadingTerminalBlockEntity terminal) {
-        if (player == null || terminal == null || !(player.level() instanceof ServerLevel level)) return Snapshot.EMPTY;
-        terminal.scanNearbyShips(level);
-        terminal.markUpdated();
-        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        List<CargoLoadingTerminalMenu.ContainerEntry> containers = new ArrayList<>();
-        List<CargoLoadingTerminalMenu.LoadOption> options = new ArrayList<>();
-        Map<Long, CargoStructurePreviewSnapshot> previews = new LinkedHashMap<>();
-        for (String cargoGood : outputGoods(level, terminal.getTradePointId())) {
-            options.add(goodCatalogOption(level, terminal, cargoGood));
-        }
-        for (CompoundTag candidate : terminal.getCandidates()) {
-            long shipId = candidate.getLong("ShipId");
-            if (shipId <= 0L) continue;
-            ContainerEvaluation evaluation = evaluateContainer(level, player, terminal, repository.findById(shipId),
-                candidate.getDouble("Distance"));
-            containers.add(evaluation.entry());
-            if (evaluation.instance() != null) {
-                previews.put(shipId, CargoStructurePreviewSnapshot.read(level, evaluation.instance()));
-            }
-            for (String cargoGood : outputGoods(level, terminal.getTradePointId())) {
-                options.add(evaluateOption(level, player, terminal, evaluation, cargoGood).entry());
-            }
-        }
-        return new Snapshot(List.copyOf(containers), List.copyOf(options), Map.copyOf(previews));
-    }
-
-    private static CargoLoadingTerminalMenu.LoadOption goodCatalogOption(ServerLevel level,
-                                                                              CargoLoadingTerminalBlockEntity terminal,
-                                                                              String cargoGood) {
-        TradePointDefinition tradePoint = TradePointDefinitionResolver.resolve(level, terminal.getTradePointId());
-        TradePointState pointState = TradePointDayProcessor.recoveredState(level, terminal.getTradePointId());
-        boolean soldHere = pointState.outputCargoUnits().containsKey(cargoGood);
-        double stock = !soldHere ? 0.0D
-            : TradePointInventoryService.outputUnits(level, terminal.getTradePointId(), cargoGood);
-        double maxStock = !soldHere ? 0.0D : tradePoint.outputCapacity(pointState.prosperityLevel());
-        CargoGoodDefinition good = CargoDataReloadListener.INSTANCE.get().good(
-            ResourceLocation.tryParse(cargoGood)).orElse(null);
-        double modifier = !soldHere ? 1.0D
-            : TradePointPricingService.currentBuyModifier(level, terminal.getTradePointId(), cargoGood);
-        return new CargoLoadingTerminalMenu.LoadOption(
-            0L, cargoGood, stock, maxStock, 0, 0,
-            good == null ? "" : CurrencyService.displayName(good.tradeCurrency().toString()),
-            good == null ? 0.0D : good.unitMass(), good == null ? 0 : good.baseValue(),
-            modifier, good == null ? 0.0D : good.baseIntegrity(),
-            good == null ? "" : CargoAffixHelper.serializeAffixIds(good.transportRequirements().stream()
-                .map(value -> value.id().toString()).toList()), false, ""
-        );
-    }
-
-    public static Result tryLoad(ServerPlayer player, CargoLoadingTerminalBlockEntity terminal,
-                                 long shipId, String requestedCargoGood, int requestedUnits) {
-        if (player == null || terminal == null || shipId <= 0L || !(player.level() instanceof ServerLevel level))
+    /**
+     * Server-authoritative loading entry for packaged world controls. The caller
+     * owns spatial selection; this method retains ownership, cargo, economy and
+     * compatibility validation plus the same transactional mutation as the GUI.
+     */
+    public static Result tryLoadAtTradePoint(ServerPlayer player,
+                                             String tradePointId,
+                                             long containerId,
+                                             String requestedCargoGood,
+                                             int requestedUnits) {
+        if (player == null || containerId <= 0L
+            || !(player.level() instanceof ServerLevel level)) {
             return Result.failure(Component.translatable(REASON + "not_found"));
+        }
         String cargoGood = CargoGood.normalize(requestedCargoGood);
-        terminal.scanNearbyShips(level);
-        if (!containsCandidate(terminal, shipId)) return Result.failure(Component.translatable(REASON + "out_of_range"));
+        CargoContainerInstance asset = CargoInstanceRepository.get(level)
+            .findById(containerId);
+        LoadingContext loadingContext = context(level, tradePointId);
+        ContainerEvaluation containerEval = evaluateContainer(level, player,
+            loadingContext, asset);
+        OptionEvaluation option = evaluateOption(level, loadingContext,
+            containerEval, cargoGood);
+        if (!option.selectable()) {
+            return Result.failure(Component.translatable(option.reason()));
+        }
+        return executeLoad(player, level, loadingContext.tradePointId(),
+            containerEval.instance(), containerEval.container(), option.good(),
+            option.currencyId(), requestedUnits);
+    }
 
+    private static Result executeLoad(ServerPlayer player, ServerLevel level,
+                                      String tradePointId,
+                                      CargoContainerInstance asset,
+                                      CargoContainerDefinition container,
+                                      CargoGoodDefinition good,
+                                      String currencyId,
+                                      int requestedUnits) {
+        String cargoGood = good.id().toString();
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        ContainerEvaluation containerEval = evaluateContainer(level, player, terminal,
-            repository.findById(shipId), 0.0D);
-        OptionEvaluation option = evaluateOption(level, player, terminal, containerEval, cargoGood);
-        if (!option.entry().selectable()) return Result.failure(Component.translatable(option.entry().reason()));
 
-        CargoContainerInstance asset = containerEval.instance();
         CargoLoad previousLoad = asset.load();
         int currentUnits = asset.hasCargo() ? previousLoad.units() : 0;
-        int capacity = asset.container().capacityFor(option.good().id().toString());
+        int capacity = asset.container().capacityFor(good.id().toString());
         CargoTransactionQuantity.Loading quantity = CargoTransactionQuantity.loading(
-            requestedUnits, option.entry().availableStock(), CargoLoadingRules.remainingCapacity(capacity, currentUnits));
+            requestedUnits, TradePointInventoryService.outputUnits(level,
+                tradePointId, cargoGood),
+            CargoLoadingRules.remainingCapacity(capacity, currentUnits));
         if (quantity.effectiveUnits() <= 0) return Result.failure(Component.translatable(REASON + "stock_empty"));
         if (quantity.overloaded()) return Result.failure(Component.translatable(REASON + "overload"));
         int addedUnits = quantity.effectiveUnits();
         int totalUnits = asset.hasCargo() ? previousLoad.units() + addedUnits : addedUnits;
-        int transactionPrice = safeRound(option.good().baseValue() * (double) addedUnits
-            * TradePointPricingService.currentBuyModifier(level, terminal.getTradePointId(), cargoGood));
-        CurrencyService.PaymentResult payment = CurrencyService.take(player, option.currencyId(), transactionPrice);
+        int transactionPrice = safeRound(good.baseValue() * (double) addedUnits
+            * TradePointPricingService.currentBuyModifier(level, tradePointId,
+                cargoGood));
+        CurrencyService.PaymentResult payment = CurrencyService.take(player,
+            currencyId, transactionPrice);
         if (!payment.success()) return Result.failure(Component.translatable(REASON + "insufficient_funds"));
-        if (!TradePointInventoryService.consumeOutputUnits(level, terminal.getTradePointId(), cargoGood, addedUnits)) {
+        if (!TradePointInventoryService.consumeOutputUnits(level, tradePointId,
+            cargoGood, addedUnits)) {
             payment.receipt().refund();
             return Result.failure(Component.translatable(REASON + "stock_changed"));
         }
 
         try {
             CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
-            CargoDataSet.ResolvedContainerStats stats = data.resolveContainer(containerEval.container().id(), option.good().id())
+            CargoDataSet.ResolvedContainerStats stats = data.resolveContainer(
+                    container.id(), good.id())
                 .orElseThrow(() -> new IllegalStateException("Missing resolved container stats"));
-            List<CargoAffixDefinition> affixes = resolveAffixes(data, containerEval.container(), option.good());
+            List<CargoAffixDefinition> affixes = resolveAffixes(data, container,
+                good);
             String affixIds = CargoAffixHelper.serializeAffixIds(affixes.stream().map(value -> value.id().getPath()).toList());
-            double previousRatio = asset.hasCargo() ? containerEval.entry().integrityRatio() : 1.0D;
+            double previousRatio = asset.hasCargo()
+                ? asset.load().integrityRatio() : 1.0D;
             double integrityRatio = CargoLoadingRules.blendedIntegrityRatio(
                 asset.hasCargo() ? previousLoad.units() : 0, previousRatio, addedUnits);
-            double maxIntegrity = option.good().baseIntegrity();
+            double maxIntegrity = good.baseIntegrity();
             double integrity = maxIntegrity * integrityRatio;
-            double targetMass = stats.emptyMass() + option.good().unitMass() * totalUnits;
-            int baseTotal = safeRound(option.good().baseValue() * (double) totalUnits);
+            double targetMass = stats.emptyMass() + good.unitMass() * totalUnits;
             int purchaseTotal = saturatedAdd(previousLoad.isEmpty() ? 0 : previousLoad.purchasePrice(), transactionPrice);
             CompoundTag affixState = asset.hasCargo()
                 ? previousLoad.affixState()
                 : initialAffixState(level, affixes);
             CargoGoodSnapshot goodSnapshot = new CargoGoodSnapshot(
-                option.good().id().toString(), option.good().displayName(),
-                option.good().unitMass(), option.good().baseValue(),
-                option.good().licenseExperiencePerUnit(), option.good().prosperityExperiencePerUnit(),
-                option.good().baseIntegrity(), affixIds, CargoAffixSerialization.encode(affixes));
+                good.id().toString(), good.displayName(), good.unitMass(),
+                good.baseValue(), good.licenseExperiencePerUnit(),
+                good.prosperityExperiencePerUnit(), good.baseIntegrity(),
+                affixIds, CargoAffixSerialization.encode(affixes));
             CargoLoad loaded = new CargoLoad(
-                goodSnapshot, totalUnits, integrity, affixState, option.currencyId(), purchaseTotal,
+                goodSnapshot, totalUnits, integrity, affixState, currencyId,
+                purchaseTotal,
                 previousLoad.isEmpty() ? level.getGameTime() : previousLoad.loadedGameTime(), "active", "", 0L);
             repository.save(asset.withLoad(loaded));
-            if (containerEval.instance().physical() != null) {
-                CargoPhysicalState physical = containerEval.instance().physical();
+            if (asset.physical() != null) {
+                CargoPhysicalState physical = asset.physical();
                 try {
                     reassignMass(level, physical, targetMass);
                 } catch (RuntimeException massError) {
-                    CargoVerseMod.LOGGER.warn("Loaded ship {} but could not refresh its physical mass", shipId, massError);
+                    CargoVerseMod.LOGGER.warn("Loaded ship {} but could not refresh its physical mass",
+                        asset.containerId(), massError);
                 }
             }
             payment.receipt().complete();
-            TradePointTransactionService.recordPurchase(level, terminal.getTradePointId(), cargoGood, transactionPrice, addedUnits);
-            return Result.success(Component.translatable("message.cargoverse.cargo_loading_terminal.loaded",
-                addedUnits, cargoName(cargoGood), option.entry().currencyName(), transactionPrice), addedUnits);
+            TradePointTransactionService.recordPurchase(level, tradePointId,
+                cargoGood, transactionPrice, addedUnits);
+            return Result.success(Component.translatable("message.cargoverse.container_loader.loaded",
+                addedUnits, cargoName(cargoGood),
+                CurrencyService.displayName(currencyId), transactionPrice),
+                addedUnits);
         } catch (RuntimeException exception) {
             payment.receipt().refund();
-            TradePointInventoryService.restoreOutputUnits(level, terminal.getTradePointId(), cargoGood, addedUnits);
-            CargoVerseMod.LOGGER.error("Failed to load cargo {} into ship {}", cargoGood, shipId, exception);
+            TradePointInventoryService.restoreOutputUnits(level, tradePointId,
+                cargoGood, addedUnits);
+            CargoVerseMod.LOGGER.error("Failed to load cargo {} into ship {}",
+                cargoGood, asset.containerId(), exception);
             return Result.failure(Component.translatable(REASON + "transaction_failed"));
         }
     }
 
-    private static ContainerEvaluation evaluateContainer(ServerLevel level, ServerPlayer player,
-                                                          CargoLoadingTerminalBlockEntity terminal,
-                                                          CargoContainerInstance instance,
-                                                          double distance) {
-        if (instance == null) return missingContainer(instance, distance, "missing_runtime");
+    private static ContainerEvaluation evaluateContainer(ServerLevel level,
+                                                          ServerPlayer player,
+                                                          LoadingContext context,
+                                                          CargoContainerInstance instance) {
+        if (instance == null) return new ContainerEvaluation(null, null, false,
+            REASON + "missing_runtime");
         CargoContainerInstance asset = instance;
         CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
         ResourceLocation definitionId = ResourceLocation.tryParse(asset.containerDefinitionId());
         CargoContainerDefinition container = definitionId == null ? null : data.container(definitionId).orElse(null);
         String reason = null;
-        if (!terminal.isTradePointBound()) reason = "unbound";
+        if (!context.bound()) reason = "unbound";
         else if (!Objects.equals(asset.ownerId(), player.getUUID())) reason = "not_owner";
         else if (!asset.isActive()) reason = "invalid";
         else if (asset.isInvalid() || asset.hasCargo() && asset.load().isInvalid()) reason = "invalid";
         else if (container == null) reason = "unknown_container";
-        String type = asset.hasCargo() ? asset.load().cargoGood() : CargoGood.NONE.id();
-        int capacity = 0;
-        if (asset.hasCargo()) capacity = asset.container().capacityFor(asset.load().goodId());
-        else capacity = asset.container().capacity();
-        String title = !asset.container().displayName().isBlank() ? asset.container().displayName()
-            : container == null ? "#" + asset.containerId() : container.id().getPath();
-        CargoLoadingTerminalMenu.ContainerEntry entry = new CargoLoadingTerminalMenu.ContainerEntry(
-            asset.containerId(), container == null ? "" : container.id().toString(), title, type,
-            asset.load().units(), capacity, asset.load().integrity(), asset.load().maxIntegrity(),
-            asset.container().emptyMass(), asset.totalMass(), asset.durability(), asset.maxDurability(), distance,
-            reason == null, reason == null ? "" : REASON + reason
-        );
-        return new ContainerEvaluation(instance, container, entry);
+        return new ContainerEvaluation(instance, container, reason == null,
+            reason == null ? "" : REASON + reason);
     }
 
-    private static OptionEvaluation evaluateOption(ServerLevel level, ServerPlayer player,
-                                                    CargoLoadingTerminalBlockEntity terminal,
+    private static OptionEvaluation evaluateOption(ServerLevel level,
+                                                    LoadingContext context,
                                                     ContainerEvaluation containerEval, String cargoGood) {
-        TradePointDefinition tradePoint = TradePointDefinitionResolver.resolve(level, terminal.getTradePointId());
-        TradePointState pointState = TradePointDayProcessor.recoveredState(level, terminal.getTradePointId());
+        String tradePointId = context.tradePointId();
+        TradePointState pointState = TradePointDayProcessor.recoveredState(level,
+            tradePointId);
         boolean soldHere = pointState.outputCargoUnits().containsKey(cargoGood);
-        double stock = !soldHere ? 0.0D : TradePointInventoryService.outputUnits(level, terminal.getTradePointId(), cargoGood);
-        double maxStock = !soldHere ? 0.0D : tradePoint.outputCapacity(pointState.prosperityLevel());
+        double stock = !soldHere ? 0.0D : TradePointInventoryService.outputUnits(
+            level, tradePointId, cargoGood);
         CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
         ResourceLocation goodId = ResourceLocation.tryParse(cargoGood);
         CargoGoodDefinition good = data.good(goodId).orElse(null);
@@ -216,11 +191,11 @@ public final class CargoLoadingService {
         int loadAmount = 0;
         int price = 0;
         String currencyId = "";
-        String currencyName = "";
         double marketModifier = !soldHere ? 1.0D
-            : TradePointPricingService.currentBuyModifier(level, terminal.getTradePointId(), cargoGood);
+            : TradePointPricingService.currentBuyModifier(level, tradePointId,
+                cargoGood);
 
-        if (!containerEval.entry().selectable()) reason = keyPath(containerEval.entry().reason());
+        if (!containerEval.selectable()) reason = keyPath(containerEval.reason());
         else if (!soldHere) reason = "not_sold";
         else if (good == null) reason = "unknown_good";
         else if (!containerEval.instance().container().supports(goodId.toString())) reason = "incompatible_container";
@@ -238,26 +213,20 @@ public final class CargoLoadingService {
                 else {
                     currencyId = resolveCurrency(current, good);
                     price = safeRound(good.baseValue() * (double) loadAmount * marketModifier);
-                    currencyName = currencyId.isBlank() ? "" : CurrencyService.displayName(currencyId);
                     if (price > 0 && currencyId.isBlank()) reason = "missing_currency";
                     else if (price > 0 && !CurrencyService.isValid(currencyId)) reason = "invalid_currency";
                 }
             }
         }
-        CargoLoadingTerminalMenu.LoadOption entry = new CargoLoadingTerminalMenu.LoadOption(
-            containerEval.entry().shipId(), cargoGood, stock, maxStock, reason == null ? loadAmount : 0,
-            reason == null ? price : 0, currencyName,
-            good == null ? 0.0D : good.unitMass(), good == null ? 0 : good.baseValue(),
-            marketModifier, good == null ? 0.0D : good.baseIntegrity(),
-            good == null ? "" : CargoAffixHelper.serializeAffixIds(good.transportRequirements().stream()
-                .map(value -> value.id().toString()).toList()),
-            reason == null, reason == null ? "" : REASON + reason
-        );
-        return new OptionEvaluation(good, currencyId, entry);
+        return new OptionEvaluation(good, currencyId, reason == null,
+            reason == null ? "" : REASON + reason);
     }
 
-    private static List<String> outputGoods(ServerLevel level, String tradePointId) {
-        return List.copyOf(TradePointDayProcessor.recoveredState(level, tradePointId).outputCargoUnits().keySet());
+    private static LoadingContext context(ServerLevel level,
+                                          String tradePointId) {
+        String normalized = TradePointIds.normalize(tradePointId);
+        return new LoadingContext(normalized, !normalized.isBlank()
+            && TradePointRegistrationService.isActive(level, normalized));
     }
 
     private static String resolveCurrency(CargoContainerInstance asset, CargoGoodDefinition good) {
@@ -295,23 +264,6 @@ public final class CargoLoadingService {
         return root;
     }
 
-    private static Optional<CargoContainerDefinition> findContainer(CargoDataSet data, String template) {
-        if (template == null || template.isBlank()) return Optional.empty();
-        return data.containers().stream().filter(value -> value.template().toString().equals(template)).findFirst();
-    }
-
-    private static ContainerEvaluation missingContainer(CargoContainerInstance instance,
-                                                        double distance, String reason) {
-        long id = instance == null ? -1L : instance.containerId();
-        return new ContainerEvaluation(instance, null, new CargoLoadingTerminalMenu.ContainerEntry(
-            id, "", "#" + id, CargoGood.NONE.id(), 0, 0, 0, 0,
-            0, 0, 0, 0, distance, false, REASON + reason));
-    }
-
-    private static boolean containsCandidate(CargoLoadingTerminalBlockEntity terminal, long shipId) {
-        return terminal.getCandidates().stream().anyMatch(tag -> tag.getLong("ShipId") == shipId);
-    }
-
     private static void reassignMass(ServerLevel level, CargoPhysicalState physical, double targetMass) {
         if (physical.origin() == null || physical.sizeX() <= 0 || physical.sizeY() <= 0 || physical.sizeZ() <= 0) return;
         long volume = (long) physical.sizeX() * physical.sizeY() * physical.sizeZ();
@@ -341,16 +293,16 @@ public final class CargoLoadingService {
             .map(CargoGoodDefinition::displayName).orElse(id);
     }
 
-    public record Snapshot(List<CargoLoadingTerminalMenu.ContainerEntry> containers,
-                           List<CargoLoadingTerminalMenu.LoadOption> options,
-                           Map<Long, CargoStructurePreviewSnapshot> previews) {
-        static final Snapshot EMPTY = new Snapshot(List.of(), List.of(), Map.of());
-    }
     private record ContainerEvaluation(CargoContainerInstance instance,
                                        CargoContainerDefinition container,
-                                       CargoLoadingTerminalMenu.ContainerEntry entry) {}
+                                       boolean selectable, String reason) {}
     private record OptionEvaluation(CargoGoodDefinition good, String currencyId,
-                                    CargoLoadingTerminalMenu.LoadOption entry) {}
+                                    boolean selectable, String reason) {}
+    private record LoadingContext(String tradePointId, boolean bound) {
+        private LoadingContext {
+            tradePointId = TradePointIds.normalize(tradePointId);
+        }
+    }
     public record Result(boolean success, Component message, int transferredUnits) {
         public Result(boolean success, Component message) { this(success, message, 0); }
         static Result success(Component message, int transferredUnits) {

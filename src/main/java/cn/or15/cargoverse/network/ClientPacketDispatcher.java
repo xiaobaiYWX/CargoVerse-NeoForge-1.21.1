@@ -61,6 +61,46 @@ public final class ClientPacketDispatcher {
         handler.openNavigationMarkScreen(pos, name, shared, editable);
     }
 
+    public static void openProductionLineTerminalAdminScreen(BlockPos pos,
+                                                              String tradePointId) {
+        handler.openProductionLineTerminalAdminScreen(pos, tradePointId);
+    }
+
+    public static void openTradePointInformationCabinetAdminScreen(
+        String tradePointId) {
+        handler.openTradePointInformationCabinetAdminScreen(tradePointId);
+    }
+
+    public static void openWarehouseInformationCabinetAdminScreen(
+        BlockPos pos, String tradePointId) {
+        handler.openWarehouseInformationCabinetAdminScreen(pos, tradePointId);
+    }
+
+    public static void openContainerLoaderAdminScreen(
+        BlockPos pos, String tradePointId,
+        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
+        int scanWidthX, int scanWidthY, int scanWidthZ) {
+        handler.openContainerLoaderAdminScreen(pos, tradePointId, scanOffsetX,
+            scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ);
+    }
+
+    public static void openCargoUnloaderAdminScreen(
+        BlockPos pos, String tradePointId,
+        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
+        int scanWidthX, int scanWidthY, int scanWidthZ) {
+        handler.openCargoUnloaderAdminScreen(pos, tradePointId, scanOffsetX,
+            scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ);
+    }
+
+    public static void pressWorldUiButton(WorldUiButtonPressPacket packet) {
+        handler.pressWorldUiButton(packet);
+    }
+
+    public static void beginWorldUiSliderSession(
+        WorldUiSliderSessionPacket packet) {
+        handler.beginWorldUiSliderSession(packet);
+    }
+
     public static void syncTradeMapNavigationMarkers(
         List<TradeMapNavigationMarkersPacket.Entry> entries,
         List<String> removedMarkerIds, boolean fullSnapshot) {
@@ -100,6 +140,37 @@ public final class ClientPacketDispatcher {
 
         default void openNavigationMarkScreen(BlockPos pos, String name,
                                               boolean shared, boolean editable) {
+        }
+
+        default void openProductionLineTerminalAdminScreen(BlockPos pos,
+                                                            String tradePointId) {
+        }
+
+        default void openTradePointInformationCabinetAdminScreen(
+            String tradePointId) {
+        }
+
+        default void openWarehouseInformationCabinetAdminScreen(
+            BlockPos pos, String tradePointId) {
+        }
+
+        default void openContainerLoaderAdminScreen(
+            BlockPos pos, String tradePointId,
+            int scanOffsetX, int scanOffsetY, int scanOffsetZ,
+            int scanWidthX, int scanWidthY, int scanWidthZ) {
+        }
+
+        default void openCargoUnloaderAdminScreen(
+            BlockPos pos, String tradePointId,
+            int scanOffsetX, int scanOffsetY, int scanOffsetZ,
+            int scanWidthX, int scanWidthY, int scanWidthZ) {
+        }
+
+        default void pressWorldUiButton(WorldUiButtonPressPacket packet) {
+        }
+
+        default void beginWorldUiSliderSession(
+            WorldUiSliderSessionPacket packet) {
         }
 
         default void syncTradeMapNavigationMarkers(

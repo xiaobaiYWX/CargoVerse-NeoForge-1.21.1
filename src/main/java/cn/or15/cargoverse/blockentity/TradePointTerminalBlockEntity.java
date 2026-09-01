@@ -5,6 +5,7 @@ import cn.or15.cargoverse.menu.TradePointTerminalMenu;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.network.dto.TradePointSnapshot;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
+import cn.or15.cargoverse.trade.TradePointRegistrationAnchor;
 import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointStructureInstanceSavedData;
@@ -26,7 +27,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.UUID;
 
-public class TradePointTerminalBlockEntity extends BlockEntity implements MenuProvider {
+public class TradePointTerminalBlockEntity extends BlockEntity
+    implements MenuProvider, TradePointRegistrationAnchor {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private String instanceId = "";
     private String tradePointId = "";
@@ -69,6 +71,7 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         markUpdated();
     }
 
+    @Override
     public String effectiveTradePointId() {
         return TradePointIds.effective(this.tradePointId);
     }
@@ -77,18 +80,26 @@ public class TradePointTerminalBlockEntity extends BlockEntity implements MenuPr
         return this.tradePointDefinitionId;
     }
 
+    @Override
     public void bindGeneratedTradePoint(String instanceId, String tradePointDefinitionId) {
         String normalizedInstanceId = TradePointIds.normalize(instanceId);
         if (normalizedInstanceId.isBlank()) {
             return;
         }
+        String previousTradePointId = effectiveTradePointId();
         this.instanceId = normalizedInstanceId;
         this.tradePointId = normalizedInstanceId;
         this.tradePointDefinitionId = normalize(tradePointDefinitionId, 256);
         if (this.tradePointDefinitionId.isBlank()) {
             this.tradePointDefinitionId = TradePointIds.DEFAULT;
         }
-        setChanged();
+        if (this.level instanceof ServerLevel serverLevel
+            && !previousTradePointId.equals(effectiveTradePointId())) {
+            TradePointRegistrationService.unregister(serverLevel,
+                previousTradePointId, this.worldPosition);
+        }
+        registerDefinition();
+        markUpdated();
     }
 
     public void markUpdated() {

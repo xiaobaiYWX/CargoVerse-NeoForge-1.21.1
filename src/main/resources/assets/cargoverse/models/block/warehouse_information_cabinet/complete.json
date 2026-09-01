@@ -1,0 +1,120 @@
+{
+  "format_version": "1.21.11",
+  "credit": "Made with Blockbench",
+  "texture_size": [128, 128],
+  "textures": {
+    "0": "cargoverse:block/warehouse_information_cabinet",
+    "particle": "cargoverse:block/warehouse_information_cabinet"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 8],
+      "to": [32, 32, 16],
+      "rotation": {"angle": 0, "axis": "y", "origin": [30, 0, 0]},
+      "faces": {
+        "north": {"uv": [0, 0, 4, 4], "texture": "#0"},
+        "east": {"uv": [7.25, 0, 8.25, 4], "texture": "#0"},
+        "south": {"uv": [0, 0, 4, 4], "texture": "#0"},
+        "west": {"uv": [8.25, 0, 7.25, 4], "texture": "#0"},
+        "up": {"uv": [4, 9, 0, 8], "texture": "#0"},
+        "down": {"uv": [4, 8, 0, 9], "texture": "#0"}
+      }
+    },
+    {
+      "from": [-16, 0, 6],
+      "to": [0, 32, 16],
+      "rotation": {"angle": 0, "axis": "y", "origin": [14, 0, 0]},
+      "faces": {
+        "north": {"uv": [4, 4, 6, 8], "texture": "#0"},
+        "east": {"uv": [6, 4, 7.25, 8], "texture": "#0"},
+        "south": {"uv": [4, 4, 6, 8], "texture": "#0"},
+        "west": {"uv": [6, 4, 7.25, 8], "texture": "#0"},
+        "up": {"uv": [10, 9.25, 8, 8], "texture": "#0"},
+        "down": {"uv": [10.25, 1.25, 8.25, 0], "texture": "#0"}
+      }
+    },
+    {
+      "name": "button",
+      "from": [-7, 25.5, 5],
+      "to": [-4, 27.5, 6],
+      "rotation": {"angle": 0, "axis": "y", "origin": [-6, 25.5, 5]},
+      "faces": {
+        "north": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "east": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "south": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "west": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "up": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"},
+        "down": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "button",
+      "from": [-7, 21.5, 5],
+      "to": [-4, 23.5, 6],
+      "rotation": {"angle": 0, "axis": "y", "origin": [-6, 21.5, 5]},
+      "faces": {
+        "north": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "east": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "south": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "west": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "up": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"},
+        "down": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "button",
+      "from": [-12, 25.5, 5],
+      "to": [-9, 27.5, 6],
+      "rotation": {"angle": 0, "axis": "y", "origin": [-11, 25.5, 5]},
+      "faces": {
+        "north": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "east": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "south": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "west": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "up": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"},
+        "down": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "button",
+      "from": [-12, 21.5, 5],
+      "to": [-9, 23.5, 6],
+      "rotation": {"angle": 0, "axis": "y", "origin": [-11, 21.5, 5]},
+      "faces": {
+        "north": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "east": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "south": {"uv": [4.375, 7.5, 4.875, 7.875], "texture": "#0"},
+        "west": {"uv": [4.875, 7.5, 5, 7.875], "texture": "#0"},
+        "up": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"},
+        "down": {"uv": [4.375, 7.375, 4.875, 7.5], "texture": "#0"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {"scale": [0.3, 0.3, 0.3]},
+    "thirdperson_lefthand": {"scale": [0.3, 0.3, 0.3]},
+    "firstperson_righthand": {
+      "rotation": [0, 96, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 102, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "ground": {
+      "translation": [0, 1.75, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "gui": {
+      "rotation": [25, 145, 0],
+      "translation": [0, -2.5, 0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "head": {
+      "translation": [0, 5.5, -7.75],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "fixed": {"scale": [0.3, 0.3, 0.3]},
+    "on_shelf": {"scale": [0.3, 0.3, 0.3]}
+  }
+}
