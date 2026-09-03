@@ -16,6 +16,7 @@ import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.CargoLoadingService;
+import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
@@ -42,7 +43,7 @@ import java.util.List;
 
 /** Trade-point-bound container scanner and packaged instrument controller. */
 public final class ContainerLoaderBlockEntity extends BlockEntity
-    implements WorldUiController {
+    implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 10;
     private static final int DEFAULT_SCAN_SIZE = 5;
     private String tradePointId = "";
@@ -72,17 +73,21 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         loader.refreshDisplay();
     }
 
-    public void bindGeneratedTradePoint(String id) {
+    @Override
+    public void bindTradePointInstance(String id) {
         setTradePointId(id);
     }
 
     public String tradePointId() {
-        return TradePointIds.effective(this.tradePointId);
+        return TradePointIds.normalize(this.tradePointId);
+    }
+
+    public boolean hasTradePointBinding() {
+        return !tradePointId().isBlank();
     }
 
     public boolean setTradePointId(String id) {
         String normalized = TradePointIds.normalize(id);
-        if (normalized.isBlank()) normalized = TradePointIds.DEFAULT;
         if (normalized.equals(tradePointId())) return false;
         this.tradePointId = normalized;
         this.selectedCargoIndex = 0;
@@ -95,7 +100,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     public void setTradeConfig(String id, int offsetX, int offsetY, int offsetZ,
                                int widthX, int widthY, int widthZ) {
         String normalized = TradePointIds.normalize(id);
-        if (normalized.isBlank()) normalized = TradePointIds.DEFAULT;
         this.tradePointId = normalized;
         this.scanOffsetX = clampOffset(offsetX);
         this.scanOffsetY = clampOffset(offsetY);
@@ -130,6 +134,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     }
 
     public boolean setRequestedUnits(double value) {
+        if (!hasTradePointBinding()) return false;
         double next = ContainerLoaderWorldUi.AMOUNT_SLIDER.quantize(value);
         if (Math.abs(next - this.requestedUnits) < 1.0E-9D) return true;
         this.requestedUnits = next;
@@ -140,7 +145,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     }
 
     public boolean changeSelectedCargo(int delta) {
-        if (delta == 0 || !(this.level instanceof ServerLevel serverLevel)) {
+        if (!hasTradePointBinding() || delta == 0
+            || !(this.level instanceof ServerLevel serverLevel)) {
             return false;
         }
         CargoContainerInstance container = selectedContainer(serverLevel);
@@ -155,7 +161,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     }
 
     public boolean changeSelectedContainer(int delta) {
-        if (delta == 0 || !(this.level instanceof ServerLevel serverLevel)) {
+        if (!hasTradePointBinding() || delta == 0
+            || !(this.level instanceof ServerLevel serverLevel)) {
             return false;
         }
         List<CargoContainerInstance> containers = nearbyContainers(serverLevel);
@@ -178,7 +185,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     }
 
     public boolean loadSelectedCargo(ServerPlayer player) {
-        if (player == null || !(this.level instanceof ServerLevel serverLevel)) {
+        if (!hasTradePointBinding() || player == null
+            || !(this.level instanceof ServerLevel serverLevel)) {
             return false;
         }
         CargoContainerInstance container = selectedContainer(serverLevel);
@@ -289,6 +297,12 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     }
 
     private ContainerLoaderDisplaySnapshot scanDisplay(ServerLevel serverLevel) {
+        if (!cn.or15.cargoverse.trade.TradePointRegistrationService.isActive(
+            serverLevel, tradePointId())) {
+            this.selectedContainerId = -1L;
+            this.selectedCargoIndex = 0;
+            return ContainerLoaderDisplaySnapshot.EMPTY;
+        }
         CargoContainerInstance instance = selectedContainer(serverLevel);
         if (instance == null) {
             this.selectedContainerId = -1L;

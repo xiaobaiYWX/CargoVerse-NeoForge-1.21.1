@@ -30,7 +30,7 @@ public final class TradePointTestData {
              "inventory_profile":{
                "input_slots":{"slot_count":4,"capacity_per_slot":120,"capacity_growth_per_level":0.25},
                "output_slots":{"slot_count":3,"capacity_per_slot":160,"capacity_growth_per_level":0.25}},
-             "production_pools":[],"modules":[]}
+             "production_pools":[],"modules":{}}
             """);
     }
     public static TradePointDefinition definition() { return definition(config()); }

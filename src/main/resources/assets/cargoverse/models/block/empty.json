@@ -1,6 +1,6 @@
 ﻿{
   "textures": {
-    "particle": "cargoverse:block/shop_terminal/cargoverse_shop_clear"
+    "particle": "cargoverse:block/navigation_mark"
   },
   "elements": []
 }

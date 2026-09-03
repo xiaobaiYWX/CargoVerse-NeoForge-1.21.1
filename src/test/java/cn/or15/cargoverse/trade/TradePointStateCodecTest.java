@@ -24,7 +24,9 @@ class TradePointStateCodecTest {
             TradePointTestData.layout(), Map.of("cargoverse:agriculture/agriculture", 8.0D), Map.of("cargoverse:raw_resource/ore", 4.0D),
             Map.of("cargoverse:agriculture/agriculture", economy));
         TradePointRegistration registration = new TradePointRegistration(
-            "definition", "minecraft:overworld", new BlockPos(1, 2, 3));
+            "definition", "minecraft:overworld", new BlockPos(1, 2, 3), Map.of(
+                "item_shop", new TradePointModuleBinding(1,
+                    net.minecraft.resources.ResourceLocation.parse("test:shop/selected"))));
         CompoundTag encoded = TradePointStateCodec.encode(new CompoundTag(),
             Map.of("port", state), Map.of("port", registration));
         TradePointStateCodec.Snapshot decoded = TradePointStateCodec.decode(encoded);
@@ -47,6 +49,25 @@ class TradePointStateCodecTest {
         TradePointStateCodec.Snapshot decoded = TradePointStateCodec.decode(root);
         assertEquals(Map.of(), decoded.states());
         assertEquals(Map.of(), decoded.registrations());
+    }
+
+    @Test
+    void legacyVersionEightRegistrationWithoutModulesStillLoads() {
+        CompoundTag root = new CompoundTag();
+        root.putInt("DataVersion", 8);
+        root.put("TradePoints", new net.minecraft.nbt.ListTag());
+        var rows = new net.minecraft.nbt.ListTag();
+        var row = new CompoundTag();
+        row.putString("TradePointId", "legacy");
+        row.putString("DefinitionId", "test:resource/general/legacy");
+        row.putString("DimensionId", "minecraft:overworld");
+        row.putLong("Pos", new BlockPos(4, 5, 6).asLong());
+        rows.add(row);
+        root.put("TradePointDefinitions", rows);
+
+        var registration = TradePointStateCodec.decode(root).registrations().get("legacy");
+        assertEquals(Map.of(), registration.modules());
+        assertEquals(new BlockPos(4, 5, 6), registration.pos());
     }
 
     @Test

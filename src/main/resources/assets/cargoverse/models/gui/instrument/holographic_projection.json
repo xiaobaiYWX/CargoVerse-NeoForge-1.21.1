@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.11",
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "cargoverse:gui/instruments/holographic_projection/holographic_projection",
+    "particle": "cargoverse:gui/instruments/holographic_projection/holographic_projection"
+  },
+  "elements": [
+    {
+      "from": [6.5, 0, 6.5],
+      "to": [9.5, 1, 9.5],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [8.5, 0.5, 8.5]
+      },
+      "faces": {
+        "north": {"uv": [3, 0, 6, 1], "texture": "#0"},
+        "east": {"uv": [3, 1, 6, 2], "texture": "#0"},
+        "south": {"uv": [3, 2, 6, 3], "texture": "#0"},
+        "west": {"uv": [3, 3, 6, 4], "texture": "#0"},
+        "up": {"uv": [3, 3, 0, 0], "texture": "#0"},
+        "down": {"uv": [3, 0, 0, 3], "texture": "#0"}
+      }
+    }
+  ]
+}

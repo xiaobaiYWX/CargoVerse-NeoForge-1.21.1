@@ -1,18 +1,10 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.CargoLevel;
-
-import java.util.List;
+import cn.or15.cargoverse.player.PlayerProfileDefinition;
+import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 
 public final class CargoShippingLicense {
-    private static final List<Tier> TIERS = List.of(
-        new Tier("S", 0),
-        new Tier("M", 100),
-        new Tier("L", 200),
-        new Tier("X", 400),
-        new Tier("XL", 800)
-    );
-
     private CargoShippingLicense() {
     }
 
@@ -37,24 +29,23 @@ public final class CargoShippingLicense {
 
     public static Progress progress(int score) {
         int safeScore = Math.max(0, score);
-        Tier current = TIERS.getFirst();
-        Tier next = null;
-        for (int i = 0; i < TIERS.size(); i++) {
-            Tier tier = TIERS.get(i);
-            if (safeScore >= tier.requiredScore()) {
+        var tiers = PlayerProfileDefinitionReloadListener.INSTANCE.get().license().levels();
+        PlayerProfileDefinition.LicenseLevel current = tiers.getFirst();
+        PlayerProfileDefinition.LicenseLevel next = null;
+        for (int i = 0; i < tiers.size(); i++) {
+            var tier = tiers.get(i);
+            if (safeScore >= tier.requiredExperience()) {
                 current = tier;
-                next = i + 1 < TIERS.size() ? TIERS.get(i + 1) : null;
+                next = i + 1 < tiers.size() ? tiers.get(i + 1) : null;
             }
         }
         if (next == null) {
-            return new Progress(current.name(), "", safeScore, 1.0D, 0);
+            return new Progress(current.level(), "", safeScore, 1.0D, 0);
         }
-        int span = Math.max(1, next.requiredScore() - current.requiredScore());
-        int progressScore = Math.max(0, safeScore - current.requiredScore());
-        return new Progress(current.name(), next.name(), safeScore, Math.min(1.0D, progressScore / (double) span), next.requiredScore() - safeScore);
-    }
-
-    private record Tier(String name, int requiredScore) {
+        int span = Math.max(1, next.requiredExperience() - current.requiredExperience());
+        int progressScore = Math.max(0, safeScore - current.requiredExperience());
+        return new Progress(current.level(), next.level(), safeScore,
+            Math.min(1.0D, progressScore / (double) span), next.requiredExperience() - safeScore);
     }
 
     public record Progress(String currentLevel, String nextLevel, int score, double progressRatio, int remainingScore) {

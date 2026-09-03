@@ -153,6 +153,57 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     @Override
+    public Optional<PhysicalBlockAccess> blockAccess(ServerLevel level, CargoPhysicalState entry) {
+        if (entry == null || !PROVIDER.equals(entry.physicsProvider())) {
+            return CargoPhysicsAdapter.super.blockAccess(level, entry);
+        }
+        ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
+        if (subLevel == null) {
+            requestHoldingSubLevelLoad(level, entry);
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new PhysicalBlockAccess(
+                subLevel.getPlot().getEmbeddedLevelAccessor(),
+                BlockPos.ZERO));
+        } catch (RuntimeException throwable) {
+            CargoVerseMod.LOGGER.debug("Unable to open Sable cargo box blocks {}",
+                entry.physicsId(), throwable);
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<CargoMassPlaceholderHelper.MassAssignment> assignMass(
+        ServerLevel level, CargoPhysicalState entry, double containerMass,
+        double cargoMass) {
+        ServerSubLevel subLevel = findSubLevel(level, entry).orElse(null);
+        if (entry != null && PROVIDER.equals(entry.physicsProvider()) && subLevel == null) {
+            requestHoldingSubLevelLoad(level, entry);
+            return Optional.empty();
+        }
+        Optional<CargoMassPlaceholderHelper.MassAssignment> assignment =
+            CargoPhysicsAdapter.super.assignMass(level, entry, containerMass,
+                cargoMass);
+        if (assignment.isEmpty() || subLevel == null) return assignment;
+        try {
+            // AssignedMass lives in a block entity, so changing it does not emit
+            // a vanilla block-state event. Rebuild and publish Sable's mass data
+            // explicitly, then wake the body so the new inertia takes effect.
+            var physicsSystem = SubLevelContainer.getContainer(level).physicsSystem();
+            subLevel.buildMassTracker();
+            subLevel.updateMergedMassData((float) physicsSystem.getPartialPhysicsTick());
+            physicsSystem.getPipeline().onStatsChanged(subLevel);
+            physicsSystem.getPipeline().wakeUp(subLevel);
+            return assignment;
+        } catch (RuntimeException exception) {
+            CargoVerseMod.LOGGER.warn("Unable to publish refreshed mass for cargo box {}",
+                entry.physicsId(), exception);
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public boolean hasPhysicsStructureInArea(ServerLevel level, BlockPos origin, Vec3i size) {
         if (level == null || origin == null || size == null || size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
             return false;

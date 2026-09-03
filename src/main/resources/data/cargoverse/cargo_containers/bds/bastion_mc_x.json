@@ -6,17 +6,16 @@
   "description": "§lBDS Bastion 防御物资模块 X 型\n§r§7以深灰色多层装甲和受控锁具保护工事材料、护甲组件及关键补给，可在危险航路中安全抵达，并作为驻防点的临时安全仓储。该 X 型服务于大型工程与长距离主干运输，可容纳更完整的设备或更大批量货物。\n§r§l制造商：Bastion Defense Systems\n§r§l系列：Bastion Series\n§r§l接口：MC 磁力约束",
   "size_class": "X",
   "trade_currency": "cargoverse:enderite",
-  "max_owned": 5,
-  "base_value": 4156,
+  "dispatch_points": 6,
   "capacity": 60,
   "empty_mass": 210.0,
   "max_durability": 220.0,
-  "allowed_cargo": [
-    "cargoverse:weapon_armor/security",
-    "cargoverse:machinery/machinery",
-    "cargoverse:construction_material/construction",
-    "cargoverse:prefab_structure/structural_module",
-    "cargoverse:general_supplies/supplies"
+  "allowed_cargo_classes": [
+    "weapon_armor",
+    "machinery",
+    "construction_material",
+    "prefab_structure",
+    "general_supplies"
   ],
   "special_designs": [],
   "design_defects": [],

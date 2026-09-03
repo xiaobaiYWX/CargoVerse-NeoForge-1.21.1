@@ -19,8 +19,6 @@ class CargoContainerOwnerIndexTest {
         data.put(empty(3L, second, "cargoverse:raw_resource/ore"));
 
         assertEquals(2, data.ownedBy(first).size());
-        assertEquals(1, data.countActive(first, "cargoverse:raw_resource/ore"));
-
         data.put(empty(1L, second, "cargoverse:raw_resource/ore"));
         assertEquals(java.util.List.of(2L), data.ownedBy(first).stream()
             .map(CargoContainerInstance::containerId).toList());

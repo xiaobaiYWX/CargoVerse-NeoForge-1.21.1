@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
+import net.minecraft.network.chat.Component;
+
 /** Code-point-safe fitting shared by terminal split-flap labels. */
 final class TerminalDisplayText {
     private TerminalDisplayText() {
@@ -16,6 +18,11 @@ final class TerminalDisplayText {
                 : firstCodePoints(safeLabel, labelSlots - 1) + "…";
         }
         return safeLabel + safeSuffix;
+    }
+
+    static String unbound() {
+        return Component.translatable(
+            "display.cargoverse.trade_point.unbound").getString();
     }
 
     private static int codePointLength(String value) {

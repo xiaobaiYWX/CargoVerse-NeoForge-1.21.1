@@ -6,6 +6,7 @@ import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.trade.TradePointProductionSlotService;
+import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.trade.production.ResolvedProductionLine;
 import cn.or15.cargoverse.trade.production.TradePointProductionLayout;
 import cn.or15.cargoverse.worldui.WorldUiController;
@@ -31,7 +32,7 @@ import java.util.Objects;
 
 /** Trade-point-bound controller, display snapshot and page state for the terminal. */
 public final class ProductionLineTerminalBlockEntity extends BlockEntity
-    implements WorldUiController {
+    implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 40;
     private static final int MAX_SYNCED_LINES = 1024;
     private String tradePointId = "";
@@ -52,7 +53,8 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
         terminal.refreshLines();
     }
 
-    public void bindGeneratedTradePoint(String id) {
+    @Override
+    public void bindTradePointInstance(String id) {
         String normalized = TradePointIds.normalize(id);
         if (normalized.isBlank() || normalized.equals(this.tradePointId)) return;
         this.tradePointId = normalized;
@@ -64,7 +66,11 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
     }
 
     public String effectiveTradePointId() {
-        return TradePointIds.effective(this.tradePointId);
+        return TradePointIds.normalize(this.tradePointId);
+    }
+
+    public boolean hasTradePointBinding() {
+        return !effectiveTradePointId().isBlank();
     }
 
     public List<ProductionLineView> productionLines() {
@@ -117,7 +123,8 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
     }
 
     private boolean selectRelative(int delta) {
-        if (!(this.level instanceof ServerLevel) || this.lines.isEmpty()) return false;
+        if (!hasTradePointBinding() || !(this.level instanceof ServerLevel)
+            || this.lines.isEmpty()) return false;
         this.selectedLine = Math.floorMod(this.selectedLine + delta, this.lines.size());
         this.revision++;
         markUpdated();
@@ -125,7 +132,7 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
     }
 
     private boolean selectSlotRelative(int delta) {
-        if (!(this.level instanceof ServerLevel)) return false;
+        if (!hasTradePointBinding() || !(this.level instanceof ServerLevel)) return false;
         this.selectedSlot = Math.floorMod(this.selectedSlot + delta,
             TradePointProductionLayout.SLOT_COUNT);
         this.revision++;
@@ -139,7 +146,6 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
 
     public boolean setTradePointId(String id) {
         String normalized = TradePointIds.normalize(id);
-        if (normalized.isBlank()) normalized = TradePointIds.DEFAULT;
         if (normalized.equals(effectiveTradePointId())) return false;
         this.tradePointId = normalized;
         this.lines = List.of();
@@ -157,8 +163,11 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
         // A structure-generated UUID waits for the main trade-point terminal to
         // register its definition. This prevents an early fallback layout from
         // becoming the permanent production layout for that instance.
-        if (!this.tradePointId.isBlank()
-            && !TradePointRegistrationService.isActive(serverLevel, this.tradePointId)) return;
+        if (!TradePointRegistrationService.isActive(serverLevel,
+            this.tradePointId)) {
+            clearLines();
+            return;
+        }
         TradePointProductionLayout layout = TradePointDayProcessor
             .recoveredState(serverLevel, effectiveTradePointId()).productionLayout();
         List<ProductionLineView> refreshed = layout.selectedLines().stream()
@@ -173,6 +182,18 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
         this.lines = refreshed;
         this.lineSlots = refreshedSlots;
         this.selectedLine = normalizedSelection;
+        this.revision++;
+        markUpdated();
+    }
+
+    private void clearLines() {
+        List<String> empty = emptySlots();
+        if (this.lines.isEmpty() && this.lineSlots.equals(empty)
+            && this.selectedLine == 0 && this.selectedSlot == 0) return;
+        this.lines = List.of();
+        this.lineSlots = empty;
+        this.selectedLine = 0;
+        this.selectedSlot = 0;
         this.revision++;
         markUpdated();
     }

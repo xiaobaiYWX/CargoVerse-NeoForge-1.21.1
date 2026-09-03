@@ -65,6 +65,8 @@ class CargoTransferTerminalArchitectureTest {
             "message.cargoverse.cargo_unloader.reason."));
         assertTrue(service.contains(
             "message.cargoverse.cargo_unloader.unloaded"));
+        assertTrue(service.contains(
+            "CargoPhysicalRefreshService.scheduleAfterTransaction"));
         assertFalse(service.contains("CargoHandlingTerminal"));
         assertTrue(blockEntity.contains("CargoUnloaderTransactionService"));
         assertTrue(admin.contains(

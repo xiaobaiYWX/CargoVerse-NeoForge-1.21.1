@@ -5,6 +5,7 @@ import cn.or15.cargoverse.client.worldui.WorldUiViewState;
 /** Immutable presentation data for the information cabinet's three canvases. */
 public record TradePointInformationCabinetViewState(
     long revision,
+    boolean bound,
     String displayName,
     int prosperityLevel,
     double activity,

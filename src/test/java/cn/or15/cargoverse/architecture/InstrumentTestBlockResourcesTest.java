@@ -69,6 +69,14 @@ class InstrumentTestBlockResourcesTest {
         assertTrue(renderer.contains("COUNTER.renderAnimated(context"));
         assertTrue(renderer.contains("CODE.renderAnimated(context"));
         assertTrue(renderer.contains("CENTERED.render(context"));
+        assertTrue(renderer.contains("MicroficheReader"));
+        assertTrue(renderer.contains("MICROFICHE_READER.renderAnimated(context"));
+        assertTrue(renderer.contains("LevelRenderer.getLightColor(clientLevel"));
+        assertTrue(renderer.contains(".relative(blockEntity.getBlockState()"));
+        assertTrue(renderer.contains(".getValue(InstrumentTestBlock.FACING)"));
+        assertTrue(renderer.contains("blockEntity.getBlockPos().above()"));
+        assertTrue(renderer.contains("displayLight, packedOverlay"));
+        assertFalse(renderer.contains("LightTexture.FULL_BRIGHT"));
         assertTrue(renderer.contains("WorldUiButtonComponentRenderer.renderPlaced("));
         assertTrue(renderer.contains("InstrumentTestWorldUi.NORMAL_BUTTON"));
         assertTrue(renderer.contains("WorldUiToggleComponentRenderer.renderPlaced("));

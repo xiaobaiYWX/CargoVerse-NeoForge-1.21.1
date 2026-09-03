@@ -2,6 +2,7 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointIds;
+import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointRegistrationAnchor;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
@@ -17,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,7 +33,7 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     private static final int REFRESH_INTERVAL = 20;
     private String instanceId = "";
     private String tradePointId = "";
-    private String tradePointDefinitionId = TradePointIds.DEFAULT;
+    private String tradePointDefinitionId = "";
     private String tradePointDisplayName = "";
     private long uiRevision;
     private int prosperityLevel;
@@ -61,9 +63,45 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         return effectiveTradePointId();
     }
 
+    public String tradePointDefinitionId() {
+        return this.tradePointDefinitionId;
+    }
+
+    public boolean hasTradePointDefinition() {
+        return !this.tradePointDefinitionId.isBlank();
+    }
+
+    /**
+     * Rebinds this runtime UUID to one loaded trade-point definition.
+     *
+     * <p>The information cabinet is the sole registration anchor. Other
+     * terminals only keep the UUID and resolve this definition through the
+     * registration service.</p>
+     */
+    public boolean setTradePointDefinitionId(String definitionId) {
+        ResourceLocation parsed = ResourceLocation.tryParse(
+            normalizeDefinition(definitionId));
+        if (parsed == null
+            || !TradePointDefinitionReloadListener.INSTANCE.contains(parsed)) return false;
+        String normalized = parsed.toString();
+        if (normalized.equals(this.tradePointDefinitionId)) {
+            registerDefinition();
+            return true;
+        }
+        this.tradePointDefinitionId = normalized;
+        if (this.level instanceof ServerLevel serverLevel) {
+            TradePointStructureInstanceSavedData.get(serverLevel)
+                .updateDefinition(effectiveTradePointId(), normalized);
+        }
+        registerDefinition();
+        refreshDisplay();
+        markUpdated();
+        return true;
+    }
+
     @Override
-    public void bindGeneratedTradePoint(String instanceId,
-                                        String tradePointDefinitionId) {
+    public void bindTradePointRegistration(String instanceId,
+                                           String tradePointDefinitionId) {
         String normalizedInstanceId = TradePointIds.normalize(instanceId);
         if (normalizedInstanceId.isBlank()) return;
         String previousTradePointId = effectiveTradePointId();
@@ -211,7 +249,8 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     }
 
     private void registerDefinition() {
-        if (this.level instanceof ServerLevel serverLevel) {
+        if (!this.tradePointDefinitionId.isBlank()
+            && this.level instanceof ServerLevel serverLevel) {
             TradePointRegistrationService.register(serverLevel,
                 effectiveTradePointId(), this.tradePointDefinitionId,
                 this.worldPosition);
@@ -220,6 +259,11 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
 
     private void refreshDisplay() {
         if (!(this.level instanceof ServerLevel serverLevel)) return;
+        if (!TradePointRegistrationService.isActive(serverLevel,
+            effectiveTradePointId())) {
+            clearDisplay();
+            return;
+        }
         var snapshot = TradePointSnapshotFactory.create(serverLevel,
             effectiveTradePointId());
         String nextDisplayName = normalizeDisplayName(snapshot.displayName());
@@ -245,6 +289,21 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         markUpdated();
     }
 
+    private void clearDisplay() {
+        if (this.tradePointDisplayName.isBlank() && this.prosperityLevel == 0
+            && this.activity == 0.0D && this.activityDelta == 0.0D
+            && this.currentDayTradeValue == 0.0D
+            && this.ticksPerDay == 24_000L) return;
+        this.tradePointDisplayName = "";
+        this.prosperityLevel = 0;
+        this.activity = 0.0D;
+        this.activityDelta = 0.0D;
+        this.currentDayTradeValue = 0.0D;
+        this.ticksPerDay = 24_000L;
+        this.uiRevision++;
+        markUpdated();
+    }
+
     private void markUpdated() {
         setChanged();
         if (this.level != null) {
@@ -254,10 +313,10 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     }
 
     private static String normalizeDefinition(String value) {
-        if (value == null) return TradePointIds.DEFAULT;
+        if (value == null) return "";
         String normalized = value.trim();
         if (normalized.length() > 256) normalized = normalized.substring(0, 256);
-        return normalized.isBlank() ? TradePointIds.DEFAULT : normalized;
+        return normalized;
     }
 
     private static String normalizeDisplayName(String value) {

@@ -2,10 +2,14 @@ package cn.or15.cargoverse.cargo.data;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.currency.CurrencyDefinitionReloadListener;
+import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener;
+import cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
+import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.production.ProductionLinePools;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -19,7 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Atomically loads cargo data, production pools and trade points with validated cross-references. */
+/** Atomically loads cargo and all trade-point-dependent data registries. */
 public final class CargoDataReloadListener extends SimplePreparableReloadListener<CargoDataReloadListener.Definitions> {
     public static final CargoDataReloadListener INSTANCE = new CargoDataReloadListener();
 
@@ -28,7 +32,8 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     private static final String MANUFACTURER_DIRECTORY = "manufacturers";
     private static final String CURRENCY_GROUP_DIRECTORY = "currency_groups";
 
-    private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY, ProductionLinePools.EMPTY, Map.of());
+    private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
+        ProductionLinePools.EMPTY, Map.of(), Map.of(), Map.of(), Map.of());
     private volatile long revision;
 
     private CargoDataReloadListener() {
@@ -54,11 +59,30 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             // Validate dependants during preparation, before publishing a replacement goods registry.
             ProductionLinePools pools = ProductionLinePools.fromJson(loadDirectory(resourceManager,
                 cn.or15.cargoverse.trade.production.ProductionLinePoolDefinition.DIRECTORY), prepared);
+            var shops = ItemShopDefinitionReloadListener.parseDefinitions(
+                loadDirectory(resourceManager,
+                    ItemShopDefinitionReloadListener.DIRECTORY), prepared);
+            shops.values().forEach(definition ->
+                definition.displayName().toComponent());
+            validateShopResultItems(shops);
+            var manufacturing = CargoManufacturingPlatformDefinitionReloadListener
+                .parseDefinitions(loadDirectory(resourceManager,
+                    CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY),
+                    prepared);
+            manufacturing.values().forEach(definition ->
+                definition.displayName().toComponent());
             var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
                 cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), pools);
-            loadDirectory(resourceManager, "shop_definitions").forEach((id, json) ->
-                cn.or15.cargoverse.shop.ShopDefinition.fromJson(id, json.getAsJsonObject()).validateGoods(prepared));
-            return new Definitions(prepared, pools, tradePoints);
+            for (var definition : tradePoints.values()) {
+                validateModuleDefinitions(definition, "item_shop", shops);
+                validateModuleDefinitions(definition,
+                    "cargo_manufacturing_platform", manufacturing);
+            }
+            var structureBindings = TradePointStructureBindingReloadListener.parseDefinitions(
+                loadDirectory(resourceManager, TradePointStructureBindingReloadListener.DIRECTORY),
+                tradePoints);
+            return new Definitions(prepared, pools, tradePoints, shops,
+                manufacturing, structureBindings);
         } finally {
             profiler.pop();
         }
@@ -67,10 +91,16 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     @Override
     protected void apply(Definitions prepared, ResourceManager resourceManager, ProfilerFiller profiler) {
         this.definitions = prepared;
+        ItemShopDefinitionReloadListener.INSTANCE.replace(
+            prepared.shopDefinitions());
+        CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.replace(
+            prepared.manufacturingDefinitions());
         this.revision++;
-        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo goods, {} cargo containers, {} manufacturers, {} production line pools and {} trade points",
+        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo goods, {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} production line pools, {} trade points and {} structure bindings",
             prepared.cargo().goods().size(), prepared.cargo().containers().size(), prepared.cargo().manufacturers().size(),
-            prepared.productionLinePools().all().size(), prepared.tradePoints().size());
+            prepared.shopDefinitions().size(), prepared.manufacturingDefinitions().size(),
+            prepared.productionLinePools().all().size(),
+            prepared.tradePoints().size(), prepared.structureBindings().size());
     }
 
     public CargoDataSet get() {
@@ -83,12 +113,51 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     public Definitions snapshot() { return this.definitions; }
 
     public record Definitions(CargoDataSet cargo, ProductionLinePools productionLinePools,
-        Map<ResourceLocation, cn.or15.cargoverse.trade.TradePointDefinition> tradePoints) {
-        public Definitions { tradePoints = Map.copyOf(tradePoints); }
+        Map<ResourceLocation, cn.or15.cargoverse.trade.TradePointDefinition> tradePoints,
+        Map<ResourceLocation, cn.or15.cargoverse.shop.ItemShopDefinition> shopDefinitions,
+        Map<ResourceLocation, cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition> manufacturingDefinitions,
+        Map<ResourceLocation, TradePointStructureBindingReloadListener.Binding> structureBindings) {
+        public Definitions {
+            tradePoints = Map.copyOf(tradePoints);
+            shopDefinitions = Map.copyOf(shopDefinitions);
+            manufacturingDefinitions = Map.copyOf(manufacturingDefinitions);
+            structureBindings = Map.copyOf(structureBindings);
+        }
     }
 
     public long revision() {
         return this.revision;
+    }
+
+    private static void validateModuleDefinitions(
+        cn.or15.cargoverse.trade.TradePointDefinition tradePoint,
+        String moduleId,
+        Map<ResourceLocation, ?> definitions
+    ) {
+        var module = tradePoint.modules().get(moduleId);
+        if (module == null) return;
+        for (var candidate : module.definitionsPool()) {
+            if (!definitions.containsKey(candidate.definition())) {
+                throw new IllegalArgumentException("Unknown " + moduleId
+                    + " definition " + candidate.definition()
+                    + " in trade point " + tradePoint.id());
+            }
+        }
+    }
+
+    private static void validateShopResultItems(
+        Map<ResourceLocation, cn.or15.cargoverse.shop.ItemShopDefinition> shops
+    ) {
+        for (var definition : shops.values()) {
+            for (var offer : definition.offers()) {
+                ResourceLocation item = offer.result().item();
+                if (!BuiltInRegistries.ITEM.containsKey(item)) {
+                    throw new IllegalArgumentException("Unknown result item "
+                        + item + " in item shop " + definition.id()
+                        + " offer " + offer.id());
+                }
+            }
+        }
     }
 
     private static Map<ResourceLocation, JsonElement> loadDirectory(ResourceManager resourceManager,

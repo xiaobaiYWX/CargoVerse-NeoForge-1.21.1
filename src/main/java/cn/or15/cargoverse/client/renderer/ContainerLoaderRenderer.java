@@ -67,7 +67,8 @@ public final class ContainerLoaderRenderer
         }
 
         WorldUiWorldRenderer.render(target,
-            new ContainerLoaderViewState(loader.uiRevision(), loader.display(),
+            new ContainerLoaderViewState(loader.uiRevision(),
+                loader.hasTradePointBinding(), loader.display(),
                 loader.getBlockPos().asLong()),
             partialTick, poseStack, buffers, this.font,
             Vec3.atLowerCornerOf(loader.getBlockPos()), packedLight, packedOverlay);

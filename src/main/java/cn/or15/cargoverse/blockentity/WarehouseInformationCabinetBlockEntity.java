@@ -6,6 +6,7 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.CargoGood;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
+import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetSurfaces;
@@ -29,7 +30,7 @@ import java.util.List;
 
 /** Trade-point-bound inventory snapshot controller for the warehouse cabinet. */
 public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
-    implements WorldUiController {
+    implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 20;
     private static final int MAX_SYNCED_ENTRIES = 64;
     private static final int ENTRIES_PER_PAGE = 4;
@@ -52,17 +53,21 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         cabinet.refreshInventory();
     }
 
-    public void bindGeneratedTradePoint(String id) {
+    @Override
+    public void bindTradePointInstance(String id) {
         setTradePointId(id);
     }
 
     public String tradePointId() {
-        return TradePointIds.effective(this.tradePointId);
+        return TradePointIds.normalize(this.tradePointId);
+    }
+
+    public boolean hasTradePointBinding() {
+        return !tradePointId().isBlank();
     }
 
     public boolean setTradePointId(String id) {
         String normalized = TradePointIds.normalize(id);
-        if (normalized.isBlank()) normalized = TradePointIds.DEFAULT;
         if (normalized.equals(tradePointId())) return false;
         this.tradePointId = normalized;
         this.inputEntries = List.of();
@@ -97,15 +102,15 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
     }
 
     public boolean selectInput() {
-        return selectMode(true);
+        return hasTradePointBinding() && selectMode(true);
     }
 
     public boolean selectOutput() {
-        return selectMode(false);
+        return hasTradePointBinding() && selectMode(false);
     }
 
     public boolean changeSelectedPage(int delta) {
-        return changePage(this.inputSelected, delta);
+        return hasTradePointBinding() && changePage(this.inputSelected, delta);
     }
 
     public long uiRevision() {
@@ -182,6 +187,11 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
 
     private void refreshInventory() {
         if (!(this.level instanceof ServerLevel serverLevel)) return;
+        if (!cn.or15.cargoverse.trade.TradePointRegistrationService.isActive(
+            serverLevel, tradePointId())) {
+            clearInventory();
+            return;
+        }
         var snapshot = TradePointSnapshotFactory.create(serverLevel, tradePointId());
         List<TradePointSupplyEntry> nextInputs = normalizeEntries(
             snapshot.supplyEntries());
@@ -193,6 +203,17 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         this.outputEntries = nextOutputs;
         this.inputPage = inputPage();
         this.outputPage = outputPage();
+        this.uiRevision++;
+        markUpdated();
+    }
+
+    private void clearInventory() {
+        if (this.inputEntries.isEmpty() && this.outputEntries.isEmpty()
+            && this.inputPage == 0 && this.outputPage == 0) return;
+        this.inputEntries = List.of();
+        this.outputEntries = List.of();
+        this.inputPage = 0;
+        this.outputPage = 0;
         this.uiRevision++;
         markUpdated();
     }

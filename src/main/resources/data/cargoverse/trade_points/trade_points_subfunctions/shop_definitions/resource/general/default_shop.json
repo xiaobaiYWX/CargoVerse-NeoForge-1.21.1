@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "display_name": "默认资源商店",
+  "catalog": {
+    "draw_count": 5,
+    "allow_duplicates": false
+  },
+  "offers": [
+    {
+      "id": "cargo_docking_connector",
+      "weight": 1,
+      "unlock_prosperity_level": 0,
+      "result": {
+        "type": "item",
+        "item": "cargoverse:cargo_docking_connector",
+        "count": 1
+      },
+      "price": {
+        "currency": "cargoverse:enderite",
+        "amount": 32
+      },
+      "output_costs": [
+        {
+          "match_mode": "any",
+          "tags": ["mechanical_part"],
+          "amount": 1.0
+        }
+      ]
+    },
+    {
+      "id": "iron_ingot_pack",
+      "weight": 1,
+      "unlock_prosperity_level": 0,
+      "result": {
+        "type": "item",
+        "item": "minecraft:iron_ingot",
+        "count": 3
+      },
+      "price": {
+        "currency": "cargoverse:enderite",
+        "amount": 64
+      },
+      "output_costs": [
+        {
+          "match_mode": "any",
+          "tags": ["ore", "metal"],
+          "amount": 1.0
+        }
+      ]
+    }
+  ]
+}

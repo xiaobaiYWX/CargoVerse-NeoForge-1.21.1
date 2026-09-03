@@ -1,23 +1,20 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
-import cn.or15.cargoverse.cargo.CargoCompatibilitySnapshot;
+import cn.or15.cargoverse.cargo.CargoGoodCapacitySnapshot;
 import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
-import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** Builds the empty-container offers exposed by the cargo assembly terminal. */
+/** Resolves empty-container display and spawn data for manufacturing recipes. */
 public final class CargoContainerOfferService {
     private CargoContainerOfferService() {}
 
@@ -38,47 +35,32 @@ public final class CargoContainerOfferService {
         if (container == null || stats == null) return Optional.empty();
         ManufacturerDefinition manufacturer = data.manufacturer(container.manufacturer()).orElse(null);
         if (manufacturer == null) return Optional.empty();
-        return Optional.of(new Offer(container, manufacturer, stats, container.tradeCurrency().toString(),
+        return Optional.of(new Offer(container, manufacturer, stats,
             container.sizeClass().name()));
-    }
-
-    public static Map<String, CargoPricePreview> pricePreviews(List<String> ids) {
-        Map<String, CargoPricePreview> out = new LinkedHashMap<>();
-        if (ids == null) return out;
-        for (String id : ids) resolve(id).ifPresent(offer -> out.put(id, new CargoPricePreview(
-            offer.currencyId(), offer.stats().baseValue(), offer.stats().baseValue(), 0, -1.0D,
-            !offer.currencyId().isBlank(), offer.currencyId().isBlank() ? "missing_currency" : "")));
-        return out;
-    }
-
-    public static Map<String, CargoDisplaySnapshot> displaySnapshots(List<String> ids) {
-        Map<String, CargoDisplaySnapshot> out = new LinkedHashMap<>();
-        if (ids == null) return out;
-        for (String id : ids) resolve(id).ifPresent(offer -> out.put(id, offer.displaySnapshot()));
-        return out;
-    }
-
-    public static Map<String, CargoStructurePreviewSnapshot> structurePreviews(ServerLevel level, List<String> ids) {
-        Map<String, CargoStructurePreviewSnapshot> out = new LinkedHashMap<>();
-        if (level == null || ids == null) return out;
-        for (String id : ids) resolve(id).ifPresent(offer ->
-            out.put(id, CargoStructurePreviewSnapshot.read(level, offer.displaySnapshot())));
-        return out;
     }
 
     public record Offer(CargoContainerDefinition container,
                         ManufacturerDefinition manufacturer,
                         CargoDataSet.ResolvedEmptyContainerStats stats,
-                        String currencyId,
                         String cargoLevel) {
         public String displayName() { return container.displayName(); }
         public String description() { return container.description(); }
 
-        public List<CargoCompatibilitySnapshot> compatibility() {
+        public List<CargoGoodCapacitySnapshot> capacityProfiles() {
             CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
-            return container.allowedCargo().stream().sorted().map(goodId -> new CargoCompatibilitySnapshot(
-                goodId.toString(), data.resolveContainer(container.id(), goodId)
-                    .map(CargoDataSet.ResolvedContainerStats::capacity).orElse(0))).toList();
+            return data.goods().stream()
+                .filter(good -> container.supports(good.cargoClass()))
+                .sorted(Comparator.comparing(good -> good.id().toString()))
+                .map(good -> new CargoGoodCapacitySnapshot(good.id().toString(),
+                    data.resolveContainer(container.id(), good.id())
+                        .map(CargoDataSet.ResolvedContainerStats::capacity)
+                        .orElse(stats.capacity())))
+                .toList();
+        }
+
+        public List<String> allowedCargoClasses() {
+            return container.allowedCargoClasses().stream()
+                .map(CargoClass::id).sorted().toList();
         }
 
         public CargoDisplaySnapshot snapshot(String purchaseCurrencyId, int purchasePrice) {
@@ -99,12 +81,12 @@ public final class CargoContainerOfferService {
                 CargoGood.NONE.id(),
                 cargoLevel,
                 cargoUnits,
-                stats.baseValue(),
                 0,
                 0,
                 0,
-                currencyId,
-                container.maxOwned(),
+                0,
+                purchaseCurrencyId,
+                container.dispatchPoints(),
                 maxIntegrity,
                 stats.emptyMass(),
                 "",

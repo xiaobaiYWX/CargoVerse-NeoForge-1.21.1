@@ -35,13 +35,24 @@ public final class CompactPercentageBar {
     private static final double TEXT_LAYER_OFFSET = 0.0004D;
 
     private final int readoutColor;
+    private final InstrumentInfo info;
 
     public CompactPercentageBar() {
-        this(DEFAULT_READOUT_COLOR);
+        this(DEFAULT_READOUT_COLOR,
+            InstrumentInfo.localized("compact_percentage_bar"));
     }
 
     public CompactPercentageBar(int readoutColor) {
+        this(readoutColor, InstrumentInfo.localized("compact_percentage_bar"));
+    }
+
+    public CompactPercentageBar(InstrumentInfo info) {
+        this(DEFAULT_READOUT_COLOR, info);
+    }
+
+    public CompactPercentageBar(int readoutColor, InstrumentInfo info) {
         this.readoutColor = readoutColor;
+        this.info = Objects.requireNonNull(info, "info");
     }
 
     public void render(GuiGraphics graphics, Font font, double normalizedValue,
@@ -95,6 +106,8 @@ public final class CompactPercentageBar {
         drawWorldReadout(context, readoutPercentage(normalized), layout,
             outward + TEXT_LAYER_OFFSET,
             flickerColor(this.readoutColor, nowNanos));
+        InstrumentHoverFeedback.render(context,
+            layout.bounds(0, 0, NATIVE_WIDTH, NATIVE_HEIGHT), this.info);
     }
 
     public static double normalize(double value) {

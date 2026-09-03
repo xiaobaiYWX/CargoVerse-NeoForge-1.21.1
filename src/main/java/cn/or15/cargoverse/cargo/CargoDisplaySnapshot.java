@@ -21,7 +21,7 @@ public record CargoDisplaySnapshot(
     int licenseExperience,
     int tradePointExperience,
     String currencyId,
-    int maxOwned,
+    int dispatchPoints,
     double maxIntegrity,
     double mass,
     String affixIdsRaw,
@@ -48,7 +48,7 @@ public record CargoDisplaySnapshot(
         licenseExperience = Math.max(0, licenseExperience);
         tradePointExperience = Math.max(0, tradePointExperience);
         currencyId = safe(currencyId);
-        maxOwned = Math.max(1, maxOwned);
+        dispatchPoints = Math.max(1, dispatchPoints);
         maxIntegrity = finite(maxIntegrity);
         mass = finite(mass);
         affixIdsRaw = safe(affixIdsRaw);
@@ -64,7 +64,7 @@ public record CargoDisplaySnapshot(
             asset.container().description(), asset.container().templateId(),
             asset.hasCargo() ? load.cargoGood() : CargoGood.NONE.id(), asset.container().sizeClass(),
             asset.hasCargo() ? load.units() : 0, load.baseBuyPrice(), load.baseSellPrice(),
-            load.licenseExperience(), load.tradePointExperience(), load.currencyId(), asset.container().maxOwned(),
+            load.licenseExperience(), load.tradePointExperience(), load.currencyId(), asset.container().dispatchPoints(),
             load.maxIntegrity(), asset.totalMass(), load.affixIdsRaw(), load.affixDefinitionsJson(),
             asset.hasCargo() ? load.settlementCurrencyId() : asset.container().purchaseCurrencyId(),
             asset.container().purchasePrice() + (asset.hasCargo() ? load.acquisitionCost() : 0));
@@ -89,7 +89,7 @@ public record CargoDisplaySnapshot(
         tag.putInt("LicenseExperience", licenseExperience);
         tag.putInt("TradePointExperience", tradePointExperience);
         tag.putString("CurrencyId", currencyId);
-        tag.putInt("MaxOwned", maxOwned);
+        tag.putInt("DispatchPoints", dispatchPoints);
         tag.putDouble("MaxIntegrity", maxIntegrity);
         tag.putDouble("Mass", mass);
         tag.putString("AffixIdsRaw", affixIdsRaw);
@@ -105,11 +105,21 @@ public record CargoDisplaySnapshot(
             tag.getString("CargoDescription"), tag.getString("TemplateId"), tag.getString("CargoGood"),
             tag.getString("CargoLevel"), tag.getInt("CargoUnits"), tag.getInt("BaseBuyPrice"),
             tag.getInt("BaseSellPrice"), tag.getInt("LicenseExperience"), tag.getInt("TradePointExperience"),
-            tag.getString("CurrencyId"), tag.getInt("MaxOwned"), tag.getDouble("MaxIntegrity"),
+            tag.getString("CurrencyId"), readDispatchPoints(tag), tag.getDouble("MaxIntegrity"),
             tag.getDouble("Mass"), tag.getString("AffixIdsRaw"), tag.getString("AffixDefinitionsJson"),
             tag.getString("PurchaseCurrencyId"), tag.getInt("PurchasePrice"));
     }
 
     private static double finite(double value) { return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D; }
     private static String safe(String value) { return value == null ? "" : value.trim(); }
+    private static int readDispatchPoints(CompoundTag tag) {
+        if (tag.contains("DispatchPoints")) return Math.max(1, tag.getInt("DispatchPoints"));
+        return switch (tag.getString("CargoLevel").toUpperCase(java.util.Locale.ROOT)) {
+            case "M" -> 2;
+            case "L" -> 4;
+            case "X" -> 6;
+            case "XL" -> 8;
+            default -> 1;
+        };
+    }
 }

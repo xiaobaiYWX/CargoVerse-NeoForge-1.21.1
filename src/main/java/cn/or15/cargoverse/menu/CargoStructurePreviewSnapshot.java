@@ -67,6 +67,23 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
         return loaded;
     }
 
+    /** Reads a bare structure through the same server-side preview pipeline used by GUI menus. */
+    public static CargoStructurePreviewSnapshot readTemplate(
+        ServerLevel level, ResourceLocation templateId) {
+        if (level == null || templateId == null) return EMPTY;
+        String key = "template|" + templateId;
+        synchronized (CACHE) {
+            CargoStructurePreviewSnapshot cached = CACHE.get(key);
+            if (cached != null) return cached;
+        }
+        CargoStructurePreviewSnapshot loaded = load(level, templateId,
+            "none", List.of(), 0.0D);
+        synchronized (CACHE) {
+            CACHE.put(key, loaded);
+        }
+        return loaded;
+    }
+
     public static void clearCache() {
         synchronized (CACHE) {
             CACHE.clear();
@@ -151,6 +168,45 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             blocks.add(new PreviewBlock(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
         }
         return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ, mass, List.copyOf(blocks));
+    }
+
+    /** NBT transport used by block-entity preview surfaces. */
+    public CompoundTag saveToTag() {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("SizeX", Math.max(1, this.sizeX));
+        tag.putInt("SizeY", Math.max(1, this.sizeY));
+        tag.putInt("SizeZ", Math.max(1, this.sizeZ));
+        tag.putDouble("Mass", Math.max(0.0D, this.mass));
+        ListTag blockTags = new ListTag();
+        for (PreviewBlock block : this.blocks) {
+            CompoundTag blockTag = new CompoundTag();
+            blockTag.putInt("X", block.x());
+            blockTag.putInt("Y", block.y());
+            blockTag.putInt("Z", block.z());
+            blockTag.putInt("State", block.stateId());
+            blockTags.add(blockTag);
+        }
+        tag.put("Blocks", blockTags);
+        return tag;
+    }
+
+    public static CargoStructurePreviewSnapshot readFromTag(CompoundTag tag) {
+        if (tag == null || tag.isEmpty()) return EMPTY;
+        int sizeX = Math.max(1, tag.getInt("SizeX"));
+        int sizeY = Math.max(1, tag.getInt("SizeY"));
+        int sizeZ = Math.max(1, tag.getInt("SizeZ"));
+        double mass = Math.max(0.0D, tag.getDouble("Mass"));
+        ListTag blockTags = tag.getList("Blocks", Tag.TAG_COMPOUND);
+        int count = Math.min(MAX_PREVIEW_BLOCKS, blockTags.size());
+        List<PreviewBlock> blocks = new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            CompoundTag blockTag = blockTags.getCompound(index);
+            blocks.add(new PreviewBlock(blockTag.getInt("X"),
+                blockTag.getInt("Y"), blockTag.getInt("Z"),
+                blockTag.getInt("State")));
+        }
+        return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ,
+            mass, List.copyOf(blocks));
     }
 
     public boolean isEmpty() {

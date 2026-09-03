@@ -15,8 +15,8 @@ class CargoGoodIconComponentArchitectureTest {
 
     @Test
     void everyExistingCargoIconSurfaceCallsTheReusableComponent() throws Exception {
-        for (String path : List.of("screen/CargoSpawnerUsePanel.java",
-            "screen/ShipIdentifierUsePanel.java", "screen/CargoGoodIconPanel.java", "trademap/TradeMapMarkerInfoPanel.java")) {
+        for (String path : List.of("screen/ShipIdentifierUsePanel.java",
+            "screen/CargoGoodIconPanel.java", "trademap/TradeMapMarkerInfoPanel.java")) {
             String source = Files.readString(CLIENT.resolve(path));
             assertTrue(source.contains("CargoGoodIcon.render"), path);
             assertFalse(source.contains("setCargoGood("), path);

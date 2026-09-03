@@ -50,10 +50,10 @@ public final class TradePointEconomySavedData extends SavedData {
         return this.registrations.get(tradePointId);
     }
 
-    public void registerTradePoint(String tradePointId, String definitionId,
-                                   String dimensionId, BlockPos pos) {
+    public void registerTradePoint(String tradePointId, TradePointRegistration registration) {
         TradePointRegistrationStore.Change change =
-            this.registrations.register(tradePointId, definitionId, dimensionId, pos);
+            this.registrations.register(tradePointId, registration);
+        if (change.definitionChanged()) this.states.remove(tradePointId);
         if (change.changed()) setDirty();
     }
 

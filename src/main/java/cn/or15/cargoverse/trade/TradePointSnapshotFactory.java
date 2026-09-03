@@ -13,7 +13,9 @@ public final class TradePointSnapshotFactory {
     private TradePointSnapshotFactory() {}
 
     public static TradePointSnapshot create(ServerLevel level, String tradePointId) {
-        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
+        TradePointDefinition definition = TradePointDefinitionResolver
+            .resolveBound(level, tradePointId).orElse(null);
+        if (definition == null) return TradePointSnapshot.empty("", 0, 0.0D);
         TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         int nextRequirement = definition.prosperityRequirementForNextLevel(state.prosperityLevel());
 

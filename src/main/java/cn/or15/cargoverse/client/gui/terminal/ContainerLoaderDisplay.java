@@ -6,6 +6,7 @@ import cn.or15.cargoverse.client.gui.CargoAffixIcon;
 import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.PercentageMeter;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
@@ -40,23 +41,35 @@ public final class ContainerLoaderDisplay {
     static final int TOP_DELTA_WIDTH = 88;
 
     private static final SplitFlapDisplay CONTAINER_NAME = new SplitFlapDisplay(
-        CONTAINER_NAME_SLOTS, SplitFlapDisplay.Alignment.LEFT);
+        CONTAINER_NAME_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("container_name"));
     private static final SplitFlapDisplay LOADED_CARGO_NAME =
         new SplitFlapDisplay(LOADED_CARGO_NAME_SLOTS,
-            SplitFlapDisplay.Alignment.LEFT);
+            SplitFlapDisplay.Alignment.LEFT,
+            InstrumentInfo.localized("loaded_cargo_name"));
     private static final SplitFlapDisplay CAPACITY = new SplitFlapDisplay(
-        CAPACITY_SLOTS, SplitFlapDisplay.Alignment.RIGHT);
+        CAPACITY_SLOTS, SplitFlapDisplay.Alignment.RIGHT,
+        InstrumentInfo.localized("container_capacity"));
     private static final SplitFlapDisplay MASS = new SplitFlapDisplay(
-        MASS_SLOTS, SplitFlapDisplay.Alignment.RIGHT);
+        MASS_SLOTS, SplitFlapDisplay.Alignment.RIGHT,
+        InstrumentInfo.localized("container_mass"));
     private static final SplitFlapDisplay CARGO_NAME = new SplitFlapDisplay(
-        CARGO_NAME_SLOTS, SplitFlapDisplay.Alignment.LEFT);
-    private static final SplitFlapDisplay METRIC = new SplitFlapDisplay(
-        METRIC_SLOTS, SplitFlapDisplay.Alignment.RIGHT);
-    private static final PercentageMeter DURABILITY = new PercentageMeter();
+        CARGO_NAME_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("selected_cargo"));
+    private static final SplitFlapDisplay STOCK = metric("trade_point_stock");
+    private static final SplitFlapDisplay UNIT_MASS = metric("cargo_unit_mass");
+    private static final SplitFlapDisplay PRICE = metric("loading_price");
+    private static final PercentageMeter DURABILITY = new PercentageMeter(
+        InstrumentInfo.localized("container_integrity"));
     // Seven character slots fit the shortened 11 MCpx delta-meter recess.
-    private static final DeltaIndicator UNIT_DELTA = new DeltaIndicator(6, 0);
-    private static final DeltaIndicator MASS_DELTA = new DeltaIndicator(3, 3);
-    private static final IconMonitor ICON = new IconMonitor();
+    private static final DeltaIndicator UNIT_DELTA = new DeltaIndicator(6, 0,
+        InstrumentInfo.localized("loading_amount"));
+    private static final DeltaIndicator MASS_DELTA = new DeltaIndicator(3, 3,
+        InstrumentInfo.localized("loading_mass"));
+    private static final IconMonitor CARGO_ICON = new IconMonitor(
+        InstrumentInfo.localized("selected_cargo_icon"));
+    private static final IconMonitor AFFIX_ICON = new IconMonitor(
+        InstrumentInfo.localized("container_affix"));
     private static final double[] AFFIX_X = {0.0D, 40.0D, 80.0D, 120.0D, 160.0D};
 
     private final InstrumentStateCache<AnimationState> animations =
@@ -66,11 +79,61 @@ public final class ContainerLoaderDisplay {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = this.animations.stateFor(state.animationKey());
+        if (!state.bound()) {
+            renderUnbound(context, animation);
+            return;
+        }
         if ("top".equals(context.surfaceId())) {
             renderTop(context, state.snapshot(), animation);
         } else if ("console".equals(context.surfaceId())) {
             renderConsole(context, state.snapshot(), animation);
         }
+    }
+
+    private static void renderUnbound(WorldUiRenderContext context,
+                                      AnimationState animation) {
+        if ("top".equals(context.surfaceId())) {
+            CONTAINER_NAME.renderAnimated(context, TerminalDisplayText.unbound(),
+                new SurfaceRect(32, 0, 256, 24), WorldUiRenderLayers.CONTENT,
+                animation.containerName);
+            MASS.renderAnimated(context, "",
+                new SurfaceRect(TOP_SHORT_VALUE_X, 32, TOP_SHORT_VALUE_WIDTH, 24),
+                WorldUiRenderLayers.CONTENT, animation.containerMass);
+            LOADED_CARGO_NAME.renderAnimated(context, "",
+                new SurfaceRect(TOP_LONG_VALUE_X, 64,
+                    LOADED_CARGO_NAME_WIDTH, 24),
+                WorldUiRenderLayers.CONTENT, animation.loadedCargoName);
+            CAPACITY.renderAnimated(context, "",
+                new SurfaceRect(CAPACITY_X, 64, CAPACITY_WIDTH, 24),
+                WorldUiRenderLayers.CONTENT, animation.capacity);
+            DURABILITY.renderAnimated(context, 0.0D,
+                new SurfaceRect(296, 0, 56, 88),
+                WorldUiRenderLayers.CONTENT, animation.durability);
+            MASS_DELTA.renderAnimatedMessage(context, 0.0D, "",
+                new SurfaceRect(TOP_DELTA_X, 32, TOP_DELTA_WIDTH, 24),
+                WorldUiRenderLayers.CONTENT, animation.massDelta);
+            UNIT_DELTA.renderAnimatedMessage(context, 0.0D, "",
+                new SurfaceRect(TOP_DELTA_X, 64, TOP_DELTA_WIDTH, 24),
+                WorldUiRenderLayers.CONTENT, animation.unitDelta);
+            return;
+        }
+        if (!"console".equals(context.surfaceId())) return;
+        CARGO_ICON.renderEmpty(context, new SurfaceRect(0, 0, 32, 32),
+            WorldUiRenderLayers.CONTENT, animation.cargoIcon);
+        CARGO_NAME.renderAnimated(context, "",
+            new SurfaceRect(40, 0, 152, 24), WorldUiRenderLayers.CONTENT,
+            animation.cargoName);
+        for (int index = 0; index < AFFIX_X.length; index++) {
+            AFFIX_ICON.renderEmpty(context,
+                new SurfaceRect(AFFIX_X[index], 40, 32, 32),
+                WorldUiRenderLayers.CONTENT, animation.affixes[index]);
+        }
+        STOCK.renderAnimated(context, "", new SurfaceRect(200, 0, 120, 24),
+            WorldUiRenderLayers.CONTENT, animation.stock);
+        UNIT_MASS.renderAnimated(context, "", new SurfaceRect(200, 32, 120, 24),
+            WorldUiRenderLayers.CONTENT, animation.cargoMass);
+        PRICE.renderAnimated(context, "", new SurfaceRect(200, 64, 120, 24),
+            WorldUiRenderLayers.CONTENT, animation.price);
     }
 
     private static void renderTop(WorldUiRenderContext context,
@@ -118,10 +181,10 @@ public final class ContainerLoaderDisplay {
                                       AnimationState animation) {
         SurfaceRect cargoIcon = new SurfaceRect(0, 0, 32, 32);
         if (snapshot.hasCargo()) {
-            ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(snapshot.cargoGood()),
+            CARGO_ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(snapshot.cargoGood()),
                 cargoIcon, WorldUiRenderLayers.CONTENT, animation.cargoIcon);
         } else {
-            ICON.renderEmpty(context, cargoIcon, WorldUiRenderLayers.CONTENT,
+            CARGO_ICON.renderEmpty(context, cargoIcon, WorldUiRenderLayers.CONTENT,
                 animation.cargoIcon);
         }
         CARGO_NAME.renderAnimated(context, cargoName(snapshot),
@@ -136,22 +199,22 @@ public final class ContainerLoaderDisplay {
                 ? CargoAffixIcon.monitorIcon(affixes.get(index)) : java.util.Optional
                     .<IconMonitor.Icon>empty();
             if (icon.isPresent()) {
-                ICON.renderAnimated(context, icon.get(), bounds,
+                AFFIX_ICON.renderAnimated(context, icon.get(), bounds,
                     WorldUiRenderLayers.CONTENT, animation.affixes[index]);
             } else {
-                ICON.renderEmpty(context, bounds, WorldUiRenderLayers.CONTENT,
+                AFFIX_ICON.renderEmpty(context, bounds, WorldUiRenderLayers.CONTENT,
                     animation.affixes[index]);
             }
         }
 
-        METRIC.renderAnimated(context, stockValue(snapshot.tradePointStock(),
+        STOCK.renderAnimated(context, stockValue(snapshot.tradePointStock(),
                 snapshot.tradePointMaximumStock()),
             new SurfaceRect(200, 0, 120, 24), WorldUiRenderLayers.CONTENT,
             animation.stock);
-        METRIC.renderAnimated(context, unitMassValue(snapshot.cargoUnitMass()),
+        UNIT_MASS.renderAnimated(context, unitMassValue(snapshot.cargoUnitMass()),
             new SurfaceRect(200, 32, 120, 24), WorldUiRenderLayers.CONTENT,
             animation.cargoMass);
-        METRIC.renderAnimated(context, priceValue(snapshot.cargoTotalPrice(),
+        PRICE.renderAnimated(context, priceValue(snapshot.cargoTotalPrice(),
                 snapshot.currencyName()),
             new SurfaceRect(200, 64, 120, 24), WorldUiRenderLayers.CONTENT,
             animation.price);
@@ -226,6 +289,11 @@ public final class ContainerLoaderDisplay {
             RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
+    private static SplitFlapDisplay metric(String purpose) {
+        return new SplitFlapDisplay(METRIC_SLOTS,
+            SplitFlapDisplay.Alignment.RIGHT, InstrumentInfo.localized(purpose));
+    }
+
     private static final class AnimationState {
         private final SplitFlapDisplay.AnimationState containerName =
             CONTAINER_NAME.createAnimationState();
@@ -242,19 +310,19 @@ public final class ContainerLoaderDisplay {
         private final DeltaIndicator.AnimationState massDelta =
             MASS_DELTA.createAnimationState();
         private final IconMonitor.AnimationState cargoIcon =
-            ICON.createAnimationState();
+            CARGO_ICON.createAnimationState();
         private final SplitFlapDisplay.AnimationState cargoName =
             CARGO_NAME.createAnimationState();
         private final IconMonitor.AnimationState[] affixes = {
-            ICON.createAnimationState(), ICON.createAnimationState(),
-            ICON.createAnimationState(), ICON.createAnimationState(),
-            ICON.createAnimationState()
+            AFFIX_ICON.createAnimationState(), AFFIX_ICON.createAnimationState(),
+            AFFIX_ICON.createAnimationState(), AFFIX_ICON.createAnimationState(),
+            AFFIX_ICON.createAnimationState()
         };
         private final SplitFlapDisplay.AnimationState stock =
-            METRIC.createAnimationState();
+            STOCK.createAnimationState();
         private final SplitFlapDisplay.AnimationState cargoMass =
-            METRIC.createAnimationState();
+            UNIT_MASS.createAnimationState();
         private final SplitFlapDisplay.AnimationState price =
-            METRIC.createAnimationState();
+            PRICE.createAnimationState();
     }
 }

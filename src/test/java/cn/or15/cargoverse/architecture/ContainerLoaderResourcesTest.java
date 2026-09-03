@@ -118,11 +118,18 @@ class ContainerLoaderResourcesTest {
             "client/screen/ContainerLoaderAdminScreen.java"));
         String packet = Files.readString(JAVA.resolve(
             "network/UpdateContainerLoaderTradePointPacket.java"));
+        String physicalRefresh = Files.readString(JAVA.resolve(
+            "cargo/CargoPhysicalRefreshService.java"));
+        String massRefresh = Files.readString(JAVA.resolve(
+            "cargo/CargoPhysicalMassService.java"));
+        String sableAdapter = Files.readString(JAVA.resolve(
+            "physics/SableCargoPhysicsAdapter.java"));
         assertTrue(block.contains("CargoVerseAdminModeSavedData"));
         assertTrue(block.contains("OpenContainerLoaderAdminScreenPacket"));
         assertTrue(block.contains("implements WorldUiPart"));
         assertTrue(block.contains("ContainerLoaderBlockEntity::serverTick"));
-        assertTrue(entity.contains("bindGeneratedTradePoint"));
+        assertTrue(entity.contains("TradePointInstanceBindingTarget"));
+        assertTrue(entity.contains("bindTradePointInstance"));
         assertTrue(entity.contains("TradePointId"));
         assertTrue(entity.contains("implements WorldUiController"));
         assertTrue(entity.contains("ContainerLoaderDisplaySnapshot"));
@@ -140,10 +147,21 @@ class ContainerLoaderResourcesTest {
             "OptionEvaluation option = evaluateOption"));
         assertTrue(loadingService.contains(
             "TradePointInventoryService.consumeOutputUnits"));
-        assertTrue(loadingService.contains("repository.save(asset.withLoad"));
-        assertTrue(loadingService.contains("payment.receipt().refund()"));
+        assertTrue(loadingService.contains("try (CargoTradeTransaction transaction"));
+        assertTrue(loadingService.contains("CargoTradeSerialExecutor.execute"));
+        assertTrue(loadingService.contains("repository.save(updated)"));
+        assertTrue(loadingService.contains("payment.receipt()::refund"));
+        assertTrue(loadingService.contains("pointData.put(previousPoint)"));
         assertTrue(loadingService.contains(
-            "TradePointInventoryService.restoreOutputUnits"));
+            "CargoPhysicalRefreshService.scheduleAfterTransaction"));
+        assertTrue(physicalRefresh.contains("CargoPhysicalMassService.refresh"));
+        assertTrue(physicalRefresh.contains("CargoPhysicalAppearanceService.refresh"));
+        assertTrue(massRefresh.contains("asset.container().emptyMass()"));
+        assertTrue(massRefresh.contains("asset.load().cargoMass()"));
+        assertTrue(physicalRefresh.contains("TRANSACTION_DEBOUNCE_TICKS = 20L"));
+        assertTrue(sableAdapter.contains("subLevel.buildMassTracker()"));
+        assertTrue(sableAdapter.contains("onStatsChanged(subLevel)"));
+        assertTrue(sableAdapter.contains("wakeUp(subLevel)"));
         assertTrue(screen.contains("void removed()"));
         assertTrue(screen.contains("UpdateContainerLoaderTradePointPacket"));
         assertTrue(packet.contains("CargoVerseAdminModeSavedData"));

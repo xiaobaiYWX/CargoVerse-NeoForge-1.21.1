@@ -12,7 +12,6 @@ public record TerminalFeedbackPacket(String terminal, boolean success,
                                      String message) implements CustomPacketPayload {
     public static final String SELL_TERMINAL = "sell";
     public static final String SHIPPING_TERMINAL = "shipping";
-    public static final String SHOP_TERMINAL = "shop";
 
     public static final Type<TerminalFeedbackPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "terminal_feedback"));

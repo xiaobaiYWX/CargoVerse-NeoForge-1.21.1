@@ -234,9 +234,9 @@ public final class CargoVerseCommands {
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(
             offer.displayName(), offer.description(), offer.container().template().toString(),
             offer.manufacturer().id().toString(), offer.container().sizeClass().name(),
-            offer.container().maxOwned(), offer.stats().capacity(),
-            offer.stats().emptyMass(), offer.stats().maxDurability(), offer.stats().baseValue(),
-            offer.compatibility(), "", 0);
+            offer.container().dispatchPoints(), offer.stats().capacity(),
+            offer.stats().emptyMass(), offer.stats().maxDurability(),
+            offer.allowedCargoClasses(), offer.capacityProfiles(), "", 0);
         CargoContainerInstance asset = new CargoContainerInstance(
             containerId, ownerId, runtimeId, containerDefinitionId.toString(), equipment,
             equipment.maxDurability(), CargoLoad.EMPTY, null, "active", "", level.getGameTime(),

@@ -73,4 +73,15 @@ public class CargoShippingLicenseSavedData extends SavedData {
             setDirty();
         }
     }
+
+    Runnable compensationFor(UUID playerId) {
+        boolean present = playerId != null && this.experienceByPlayer.containsKey(playerId);
+        int previous = getExperience(playerId);
+        return () -> {
+            if (playerId == null) return;
+            if (present) this.experienceByPlayer.put(playerId, previous);
+            else this.experienceByPlayer.remove(playerId);
+            setDirty();
+        };
+    }
 }

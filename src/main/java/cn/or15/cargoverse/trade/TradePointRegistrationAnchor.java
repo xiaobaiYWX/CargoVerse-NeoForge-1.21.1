@@ -4,5 +4,6 @@ package cn.or15.cargoverse.trade;
 public interface TradePointRegistrationAnchor {
     String effectiveTradePointId();
 
-    void bindGeneratedTradePoint(String instanceId, String tradePointDefinitionId);
+    void bindTradePointRegistration(String instanceId,
+                                    String tradePointDefinitionId);
 }

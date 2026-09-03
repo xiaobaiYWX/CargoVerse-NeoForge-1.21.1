@@ -7,6 +7,7 @@ import cn.or15.cargoverse.trade.production.TradePointProductionLayout;
 import java.util.List;
 
 public record ProductionLineTerminalViewState(long revision,
+                                               boolean bound,
                                                List<ProductionLineView> lines,
                                                int selectedLine,
                                                List<String> lineSlots,

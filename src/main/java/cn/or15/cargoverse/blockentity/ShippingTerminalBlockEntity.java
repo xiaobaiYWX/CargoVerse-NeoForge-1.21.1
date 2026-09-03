@@ -6,12 +6,12 @@ import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.menu.ShippingTerminalMenu;
+import cn.or15.cargoverse.player.PlayerProfileDefinition;
+import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStatsSavedData;
-import cn.or15.cargoverse.trade.ShippingStatsConfig;
-import cn.or15.cargoverse.trade.ShippingStatsConfigReloadListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +49,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             snapshot.previews(),
             snapshot.licenseProgress(),
             snapshot.shippingStats(),
-            snapshot.shippingStatsConfig()
+            snapshot.radarChart()
         ));
     }
 
@@ -87,10 +87,11 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
             previews.putIfAbsent(info.cargoDefinitionId(), CargoStructurePreviewSnapshot.read(level, instance));
         }
 
-        ShippingStatsConfig shippingStatsConfig = ShippingStatsConfigReloadListener.INSTANCE.get();
+        PlayerProfileDefinition.RadarChart radarChart =
+            PlayerProfileDefinitionReloadListener.INSTANCE.get().radarChart();
         PlayerShippingStatsSavedData.Snapshot shippingStats = PlayerShippingStatsSavedData.get(level)
             .syncAndSnapshot(player.getUUID(), level.getGameTime(), activeSinceTick);
-        return new Snapshot(List.copyOf(entries), Map.copyOf(previews), CargoShippingLicense.progress(score), shippingStats, shippingStatsConfig);
+        return new Snapshot(List.copyOf(entries), Map.copyOf(previews), CargoShippingLicense.progress(score), shippingStats, radarChart);
     }
 
     @Override
@@ -114,7 +115,7 @@ public class ShippingTerminalBlockEntity extends BlockEntity implements MenuProv
         Map<String, CargoStructurePreviewSnapshot> previews,
         CargoShippingLicense.Progress licenseProgress,
         PlayerShippingStatsSavedData.Snapshot shippingStats,
-        ShippingStatsConfig shippingStatsConfig
+        PlayerProfileDefinition.RadarChart radarChart
     ) {
     }
 }

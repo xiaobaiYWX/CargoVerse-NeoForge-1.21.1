@@ -4,6 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -99,10 +100,27 @@ public final class CurrencyService {
     }
 
     public static boolean give(ServerPlayer player, String currencyId, long amount) {
-        ResolvedCurrency currency = resolve(currencyId);
-        if (player == null || currency == null || amount < 0L) return false;
-        giveValue(player, currency, amount);
+        CreditResult result = credit(player, currencyId, amount);
+        if (!result.success()) return false;
+        result.receipt().complete();
         return true;
+    }
+
+    /** Gives currency immediately while retaining an exact synchronous rollback receipt. */
+    public static CreditResult credit(ServerPlayer player, String currencyId, long amount) {
+        ResolvedCurrency currency = resolve(currencyId);
+        if (player == null || currency == null || amount < 0L) return CreditResult.failure();
+        if (amount == 0L) return CreditResult.success(CreditReceipt.EMPTY);
+        InventorySnapshot before = InventorySnapshot.capture(player);
+        List<ItemEntity> dropped = new ArrayList<>();
+        try {
+            giveValue(player, currency, amount, dropped);
+            return CreditResult.success(new CreditReceipt(player, before, dropped));
+        } catch (RuntimeException exception) {
+            before.restore(player);
+            dropped.forEach(ItemEntity::discard);
+            return CreditResult.failure();
+        }
     }
 
     public static String displayName(String currencyId) {
@@ -161,15 +179,21 @@ public final class CurrencyService {
     }
 
     private static void giveValue(ServerPlayer player, ResolvedCurrency currency, long amount) {
+        giveValue(player, currency, amount, null);
+    }
+
+    private static void giveValue(ServerPlayer player, ResolvedCurrency currency,
+                                  long amount, List<ItemEntity> dropped) {
         long remaining = amount;
         for (CurrencyDefinition.Denomination denomination : currency.denominations()) {
             long count = remaining / denomination.value();
             remaining %= denomination.value();
-            giveItems(player, resolveItem(denomination.item()), count);
+            giveItems(player, resolveItem(denomination.item()), count, dropped);
         }
     }
 
-    private static void giveItems(ServerPlayer player, Item item, long count) {
+    private static void giveItems(ServerPlayer player, Item item, long count,
+                                  List<ItemEntity> dropped) {
         if (item == null) return;
         long remaining = count;
         int maxStackSize = new ItemStack(item).getMaxStackSize();
@@ -177,8 +201,36 @@ public final class CurrencyService {
             int size = (int) Math.min(remaining, maxStackSize);
             ItemStack stack = new ItemStack(item, size);
             player.getInventory().add(stack);
-            if (!stack.isEmpty()) player.drop(stack, false);
+            if (!stack.isEmpty()) {
+                ItemEntity entity = player.drop(stack, false);
+                if (dropped != null && entity != null) dropped.add(entity);
+            }
             remaining -= size;
+        }
+    }
+
+    private record InventorySnapshot(List<ItemStack> items,
+                                     List<ItemStack> armor,
+                                     List<ItemStack> offhand) {
+        static InventorySnapshot capture(ServerPlayer player) {
+            return new InventorySnapshot(copy(player.getInventory().items),
+                copy(player.getInventory().armor), copy(player.getInventory().offhand));
+        }
+
+        void restore(ServerPlayer player) {
+            restore(player.getInventory().items, this.items);
+            restore(player.getInventory().armor, this.armor);
+            restore(player.getInventory().offhand, this.offhand);
+            player.getInventory().setChanged();
+        }
+
+        private static List<ItemStack> copy(List<ItemStack> stacks) {
+            return stacks.stream().map(ItemStack::copy).toList();
+        }
+
+        private static void restore(List<ItemStack> target, List<ItemStack> source) {
+            int size = Math.min(target.size(), source.size());
+            for (int i = 0; i < size; i++) target.set(i, source.get(i).copy());
         }
     }
 
@@ -193,6 +245,43 @@ public final class CurrencyService {
     }
 
     public enum Status { SUCCESS, INVALID_CURRENCY, INSUFFICIENT }
+
+    public record CreditResult(boolean success, CreditReceipt receipt) {
+        public static CreditResult success(CreditReceipt receipt) {
+            return new CreditResult(true, receipt);
+        }
+
+        public static CreditResult failure() {
+            return new CreditResult(false, CreditReceipt.EMPTY);
+        }
+    }
+
+    public static final class CreditReceipt {
+        private static final CreditReceipt EMPTY = new CreditReceipt(null, null, List.of());
+        private final ServerPlayer player;
+        private final InventorySnapshot before;
+        private final List<ItemEntity> dropped;
+        private boolean closed;
+
+        private CreditReceipt(ServerPlayer player, InventorySnapshot before,
+                              List<ItemEntity> dropped) {
+            this.player = player;
+            this.before = before;
+            this.dropped = List.copyOf(dropped);
+        }
+
+        public void complete() {
+            this.closed = true;
+        }
+
+        public void refund() {
+            if (this.closed) return;
+            this.closed = true;
+            if (this.player == null || this.before == null) return;
+            this.before.restore(this.player);
+            this.dropped.forEach(ItemEntity::discard);
+        }
+    }
 
     public static final class PaymentReceipt {
         private static final PaymentReceipt EMPTY = new PaymentReceipt(null, null, List.of(), 0L);
@@ -211,8 +300,20 @@ public final class CurrencyService {
 
         public void complete() {
             if (closed) return;
-            closed = true;
-            if (player != null && currency != null && change > 0L) giveValue(player, currency, change);
+            if (player == null || currency == null || change <= 0L) {
+                closed = true;
+                return;
+            }
+            InventorySnapshot before = InventorySnapshot.capture(player);
+            List<ItemEntity> dropped = new ArrayList<>();
+            try {
+                giveValue(player, currency, change, dropped);
+                closed = true;
+            } catch (RuntimeException exception) {
+                before.restore(player);
+                dropped.forEach(ItemEntity::discard);
+                throw exception;
+            }
         }
 
         public void refund() {

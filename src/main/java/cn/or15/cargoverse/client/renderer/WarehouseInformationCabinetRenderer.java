@@ -75,7 +75,8 @@ public final class WarehouseInformationCabinetRenderer
 
         WorldUiWorldRenderer.render(target,
             new WarehouseInformationCabinetViewState(cabinet.uiRevision(),
-                cabinet.inputEntries(), cabinet.outputEntries(),
+                cabinet.hasTradePointBinding(), cabinet.inputEntries(),
+                cabinet.outputEntries(),
                 cabinet.inputPage(), cabinet.outputPage(),
                 cabinet.inputSelected(),
                 cabinet.getBlockPos().asLong()),

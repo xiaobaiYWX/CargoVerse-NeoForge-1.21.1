@@ -91,7 +91,6 @@ public final class ProductionLineTerminalAdminScreen extends Screen {
         this.saved = true;
         String value = TradePointIds.normalize(this.tradePointIdBox == null
             ? this.originalTradePointId : this.tradePointIdBox.getValue());
-        if (value.isBlank()) value = TradePointIds.DEFAULT;
         if (!value.equals(this.originalTradePointId)) {
             PacketDistributor.sendToServer(
                 new UpdateProductionLineTerminalTradePointPacket(this.blockPos, value));

@@ -121,11 +121,55 @@ class TradePointInformationCabinetResourcesTest {
         assertTrue(display.contains("textures/gui/prosperity/level_"));
         assertTrue(display.contains("new SplitFlapDisplay("));
         assertTrue(display.contains("new DeltaIndicator("));
-        assertTrue(display.contains("new IconMonitor()"));
-        assertTrue(display.contains("new StatusLight()"));
+        assertTrue(display.contains("new IconMonitor("));
+        assertTrue(display.contains("new StatusLight("));
         assertTrue(display.contains("renderTradePointName(context, state.displayName())"));
         assertFalse(display.contains("renderProsperityOverview("));
         assertTrue(definition.contains("WorldUiSurfaceDefinition.overlay(\"prosperity\""));
         assertTrue(definition.contains("WorldUiSurfaceDefinition.overlay(\"metrics\""));
+    }
+
+    @Test
+    void cabinetOwnsDefinitionBindingWhileOtherTerminalsOnlyReceiveUuid()
+        throws Exception {
+        Path javaRoot = Path.of("src/main/java/cn/or15/cargoverse");
+        String blockEntity = Files.readString(javaRoot.resolve(
+            "blockentity/TradePointInformationCabinetBlockEntity.java"));
+        String screen = Files.readString(javaRoot.resolve(
+            "client/screen/TradePointInformationCabinetAdminScreen.java"));
+        String updatePacket = Files.readString(javaRoot.resolve(
+            "network/UpdateTradePointInformationCabinetDefinitionPacket.java"));
+        String structureBridge = Files.readString(javaRoot.resolve(
+            "trade/TradePointStructureGenerationBridge.java"));
+        String itemVendingMachine = Files.readString(javaRoot.resolve(
+            "blockentity/ItemVendingMachineBlockEntity.java"));
+        String definitionResolver = Files.readString(javaRoot.resolve(
+            "trade/TradePointDefinitionResolver.java"));
+        String bindingTarget = Files.readString(javaRoot.resolve(
+            "trade/TradePointInstanceBindingTarget.java"));
+
+        assertTrue(blockEntity.contains("setTradePointDefinitionId("));
+        assertTrue(blockEntity.contains("TradePointDefinitionReloadListener"));
+        assertTrue(screen.contains("trade_point_definition_id"));
+        assertTrue(screen.contains("UpdateTradePointInformationCabinetDefinitionPacket"));
+        assertTrue(updatePacket.contains("CargoVerseAdminModeSavedData"));
+        assertTrue(updatePacket.contains("distanceToSqr"));
+        assertTrue(updatePacket.contains("setTradePointDefinitionId("));
+        assertTrue(structureBridge.contains(
+            "instanceof TradePointInstanceBindingTarget target"));
+        assertTrue(structureBridge.contains(
+            "target.bindTradePointInstance(instanceId)"));
+        assertTrue(bindingTarget.contains(
+            "void bindTradePointInstance(String tradePointId)"));
+        assertTrue(itemVendingMachine.contains(
+            "implements TradePointInstanceBindingTarget, WorldUiController"));
+        assertTrue(itemVendingMachine.contains(
+            "bindTradePointInstance(String id)"));
+        assertFalse(itemVendingMachine.contains(
+            "bindTradePointInstance(String tradePointId, String tradePointDefinitionId)"));
+        assertFalse(definitionResolver.contains(
+            "registered.isBlank() ? tradePointId : registered"));
+        assertTrue(definitionResolver.contains("resolveBound("));
+        assertFalse(definitionResolver.contains("TradePointIds.DEFAULT"));
     }
 }

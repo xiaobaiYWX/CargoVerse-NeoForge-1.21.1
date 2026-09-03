@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "structure": "cargoverse:cloud_farm",
+  "trade_point_definitions": [
+    {
+      "weight": 1,
+      "definition": "cargoverse:resource/general/default"
+    }
+  ]
+}

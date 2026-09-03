@@ -47,12 +47,25 @@ public final class DeltaIndicator {
     private final int slotCount;
     private final int textColor;
     private final SplitFlapDisplay characters;
+    private final InstrumentInfo info;
 
     public DeltaIndicator(int valueDigits, int unitSlots) {
-        this(valueDigits, unitSlots, CargoUiPalette.ACCENT);
+        this(valueDigits, unitSlots, CargoUiPalette.ACCENT,
+            InstrumentInfo.localized("delta_indicator"));
     }
 
     public DeltaIndicator(int valueDigits, int unitSlots, int textColor) {
+        this(valueDigits, unitSlots, textColor,
+            InstrumentInfo.localized("delta_indicator"));
+    }
+
+    public DeltaIndicator(int valueDigits, int unitSlots,
+                          InstrumentInfo info) {
+        this(valueDigits, unitSlots, CargoUiPalette.ACCENT, info);
+    }
+
+    public DeltaIndicator(int valueDigits, int unitSlots, int textColor,
+                          InstrumentInfo info) {
         if (valueDigits < 1 || valueDigits > MAX_VALUE_DIGITS) {
             throw new IllegalArgumentException(
                 "valueDigits must be between 1 and " + MAX_VALUE_DIGITS);
@@ -65,6 +78,7 @@ public final class DeltaIndicator {
         this.unitSlots = unitSlots;
         this.slotCount = 1 + valueDigits + unitSlots;
         this.textColor = textColor;
+        this.info = Objects.requireNonNull(info, "info");
         this.characters = new SplitFlapDisplay(
             this.slotCount, SplitFlapDisplay.Alignment.LEFT, textColor);
     }
@@ -218,6 +232,8 @@ public final class DeltaIndicator {
             outward + TEXT_LAYER_OFFSET,
             (index, unscaledWidth, lineHeight, verticalFactor) ->
                 glyphLayout(layout, index, unscaledWidth, lineHeight, verticalFactor));
+        InstrumentHoverFeedback.render(context,
+            layout.bounds(0, 0, nativeWidth(), NATIVE_HEIGHT), this.info);
     }
 
     private static void drawGuiTexture(GuiGraphics graphics, ResourceLocation texture,

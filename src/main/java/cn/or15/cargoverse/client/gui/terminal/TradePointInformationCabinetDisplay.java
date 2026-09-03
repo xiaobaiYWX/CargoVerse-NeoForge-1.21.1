@@ -5,6 +5,7 @@ import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.gui.instrument.StatusLight;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -24,12 +25,17 @@ public final class TradePointInformationCabinetDisplay {
     static final int TRADE_VALUE_SLOTS = 6;
 
     private static final SplitFlapDisplay COUNTDOWN = new SplitFlapDisplay(
-        COUNTDOWN_SLOTS, SplitFlapDisplay.Alignment.CENTER);
-    private static final DeltaIndicator ACTIVITY_CHANGE = new DeltaIndicator(2, 0);
+        COUNTDOWN_SLOTS, SplitFlapDisplay.Alignment.CENTER,
+        InstrumentInfo.localized("trade_day_countdown"));
+    private static final DeltaIndicator ACTIVITY_CHANGE = new DeltaIndicator(2, 0,
+        InstrumentInfo.localized("trade_activity"));
     private static final SplitFlapDisplay TRADE_VALUE = new SplitFlapDisplay(
-        TRADE_VALUE_SLOTS);
-    private static final IconMonitor PROSPERITY_MONITOR = new IconMonitor();
-    private static final StatusLight PROSPERITY_LIGHT = new StatusLight();
+        TRADE_VALUE_SLOTS, SplitFlapDisplay.Alignment.RIGHT,
+        InstrumentInfo.localized("daily_trade_value"));
+    private static final IconMonitor PROSPERITY_MONITOR = new IconMonitor(
+        InstrumentInfo.localized("prosperity_level"));
+    private static final StatusLight PROSPERITY_LIGHT = new StatusLight(
+        InstrumentInfo.localized("prosperity_status"));
     private static final ResourceLocation CLOCK = element("clock");
     private static final ResourceLocation ACTIVITY = element("activity");
     private static final ResourceLocation TRADE_VALUE_ICON = element("trade_value");
@@ -54,6 +60,10 @@ public final class TradePointInformationCabinetDisplay {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = this.animations.stateFor(state.animationKey());
+        if (!state.bound()) {
+            renderUnbound(context, animation);
+            return;
+        }
         switch (context.surfaceId()) {
             case "countdown" -> renderSummary(context, state, animation);
             case "prosperity" -> renderTradePointName(context, state.displayName());
@@ -61,6 +71,45 @@ public final class TradePointInformationCabinetDisplay {
                 context, state.prosperityLevel(), animation);
             default -> {
             }
+        }
+    }
+
+    private static void renderUnbound(WorldUiRenderContext context,
+                                      AnimationState animation) {
+        switch (context.surfaceId()) {
+            case "countdown" -> {
+                COUNTDOWN.renderAnimated(context, "", COUNTDOWN_BOUNDS,
+                    WorldUiRenderLayers.CONTENT, animation.countdown);
+                ACTIVITY_CHANGE.renderAnimatedMessage(context, 0.0D, "",
+                    ACTIVITY_BOUNDS, WorldUiRenderLayers.CONTENT,
+                    animation.activity);
+                TRADE_VALUE.renderAnimated(context, "", TRADE_VALUE_BOUNDS,
+                    WorldUiRenderLayers.CONTENT, animation.tradeValue);
+            }
+            case "prosperity" -> renderTradePointName(context,
+                TerminalDisplayText.unbound());
+            case "metrics" -> renderUnboundProsperityGrid(context, animation);
+            default -> { }
+        }
+    }
+
+    private static void renderUnboundProsperityGrid(
+        WorldUiRenderContext context, AnimationState animation) {
+        double cellWidth = context.canvasWidth() / 3.0D;
+        double cellHeight = context.canvasHeight() / 2.0D;
+        for (int level = 0; level < PROSPERITY_LEVEL_COUNT; level++) {
+            int column = level % 3;
+            int row = level / 3;
+            double x = column * cellWidth;
+            double y = row * cellHeight;
+            PROSPERITY_MONITOR.renderEmpty(context,
+                new SurfaceRect(x + 4, y + 7, 48, 42),
+                WorldUiRenderLayers.CONTENT,
+                animation.prosperityIcons[level]);
+            PROSPERITY_LIGHT.render(context, StatusLight.State.OFF,
+                new SurfaceRect(x + 62, y + 23,
+                    StatusLight.LIGHT_WIDTH, StatusLight.LIGHT_HEIGHT),
+                WorldUiRenderLayers.FOREGROUND);
         }
     }
 

@@ -214,7 +214,6 @@ public final class ContainerLoaderAdminScreen extends Screen {
     private Config currentConfig() {
         String tradePoint = TradePointIds.normalize(this.tradePointIdBox == null
             ? this.initialTradePointId : this.tradePointIdBox.getValue());
-        if (tradePoint.isBlank()) tradePoint = TradePointIds.DEFAULT;
         return new Config(tradePoint,
             parse(this.offsetXBox, this.initialOffsetX, -64, 64),
             parse(this.offsetYBox, this.initialOffsetY, -64, 64),

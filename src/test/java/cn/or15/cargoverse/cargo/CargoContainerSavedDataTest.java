@@ -25,7 +25,7 @@ class CargoContainerSavedDataTest {
         assertNotNull(actual);
         assertEquals(expected.ownerId(), actual.ownerId());
         assertEquals("cargoverse:aui", actual.container().manufacturerId());
-        assertEquals(List.of("cargoverse:raw_resource/ore"), actual.container().allowedCargoIds());
+        assertEquals(List.of("raw_resource"), actual.container().allowedCargoClasses());
         assertEquals("cargoverse:raw_resource/ore", actual.load().goodId());
         assertEquals(cn.or15.cargoverse.trade.CargoClass.RAW_RESOURCE, actual.load().good().cargoClass());
         assertEquals(12, actual.load().units());
@@ -45,6 +45,9 @@ class CargoContainerSavedDataTest {
         assertTrue(row.getCompound("Load").contains("Good", Tag.TAG_COMPOUND));
         assertTrue(row.getCompound("Load").getCompound("Good").contains("AffixDefinitions"));
         assertFalse(row.getCompound("Equipment").contains("AffixDefinitions"));
+        assertTrue(row.getCompound("Equipment").contains("AllowedCargoClasses", Tag.TAG_LIST));
+        assertTrue(row.getCompound("Equipment").contains("CargoCapacityProfiles", Tag.TAG_LIST));
+        assertFalse(row.getCompound("Equipment").contains("CargoCompatibility"));
         assertFalse(row.getCompound("Physical").contains("CargoGood"));
     }
 
@@ -105,6 +108,45 @@ class CargoContainerSavedDataTest {
         assertEquals(cn.or15.cargoverse.trade.CargoClass.NONE, decoded.load().good().cargoClass());
     }
 
+    @Test
+    void classPermissionCoversNewGoodsWithoutEnumeratingThem() {
+        CargoContainerSnapshot container = loaded(31L).container();
+
+        assertTrue(container.supports("addon:raw_resource/new_ore"));
+        assertEquals(container.capacity(),
+            container.capacityFor("addon:raw_resource/new_ore"));
+        assertFalse(container.supports("addon:agriculture/grain"));
+        assertEquals(0, container.capacityFor("addon:agriculture/grain"));
+    }
+
+    @Test
+    void persistsAndFairlyRotatesPhysicalRefreshWork() {
+        CargoContainerSavedData data = new CargoContainerSavedData();
+        data.put(loaded(41L));
+        data.put(loaded(42L));
+        data.put(loaded(43L));
+        data.queuePhysicalRefresh(41L);
+        data.queuePhysicalRefresh(42L);
+        data.queuePhysicalRefresh(43L);
+
+        assertEquals(List.of(41L, 42L), data.pollPendingPhysicalRefreshes(2));
+        assertEquals(List.of(43L, 41L), data.pollPendingPhysicalRefreshes(2));
+        data.completePhysicalRefresh(41L);
+        data.remove(42L);
+        assertEquals(List.of(43L), data.pollPendingPhysicalRefreshes(10));
+
+        CompoundTag saved = data.save(new CompoundTag(), null);
+        CargoContainerSavedData restored = CargoContainerSavedData.load(saved, null);
+        assertEquals(List.of(43L, 41L), restored.pollPendingPhysicalRefreshes(10));
+
+        CompoundTag legacy = saved.copy();
+        legacy.put("PendingAppearanceRefreshes",
+            legacy.get("PendingPhysicalRefreshes").copy());
+        legacy.remove("PendingPhysicalRefreshes");
+        CargoContainerSavedData migrated = CargoContainerSavedData.load(legacy, null);
+        assertEquals(List.of(43L, 41L), migrated.pollPendingPhysicalRefreshes(10));
+    }
+
     static CargoContainerInstance loaded(long id) {
         CompoundTag state = new CompoundTag();
         state.put("cargoverse:fragile", new CompoundTag());
@@ -115,8 +157,9 @@ class CargoContainerSavedDataTest {
             240, 1200L, "active", "", 0L);
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(
             "Atlas M", "Container", "cargoverse:cargo/aui/atlas/aui_atlas_sd_m", "cargoverse:aui",
-            "M", 10, 22, 45.0D, 100.0D, 800,
-            List.of(new CargoCompatibilitySnapshot("cargoverse:raw_resource/ore", 22)),
+            "M", 2, 22, 45.0D, 100.0D,
+            List.of("raw_resource"),
+            List.of(new CargoGoodCapacitySnapshot("cargoverse:raw_resource/ore", 22)),
             "cargoverse:enderite", 800);
         CargoPhysicalState physical = new CargoPhysicalState(
             "minecraft:overworld", "sable", "00000000-0000-0000-0000-000000000001", 5,

@@ -7,6 +7,7 @@ import java.util.List;
 
 public record WarehouseInformationCabinetViewState(
     long revision,
+    boolean bound,
     List<TradePointSupplyEntry> inputEntries,
     List<TradePointSupplyEntry> outputEntries,
     int inputPage,

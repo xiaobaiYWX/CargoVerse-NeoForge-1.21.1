@@ -1,19 +1,18 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoad;
-import cn.or15.cargoverse.cargo.CargoPhysicalState;
+import cn.or15.cargoverse.cargo.CargoLoadMutation;
+import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
-import cn.or15.cargoverse.physics.CargoMassPlaceholderHelper;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Server-authoritative transaction owned by the physical cargo unloader. */
@@ -30,6 +29,15 @@ public final class CargoUnloaderTransactionService {
             || !(player.level() instanceof ServerLevel level)) {
             return failure("not_found");
         }
+        return CargoTradeSerialExecutor.execute(level, () -> tryUnloadExclusive(
+            player, level, tradePointId, containerId, requestedUnits));
+    }
+
+    private static Result tryUnloadExclusive(ServerPlayer player,
+                                             ServerLevel level,
+                                             String tradePointId,
+                                             long containerId,
+                                             int requestedUnits) {
         String pointId = TradePointIds.effective(tradePointId);
         if (!TradePointRegistrationService.isActive(level, pointId)) {
             return failure("unbound");
@@ -77,11 +85,6 @@ public final class CargoUnloaderTransactionService {
         if (payout > 0 && !CurrencyService.isValid(loaded.currencyId())) {
             return failure("invalid_currency");
         }
-        if (payout > 0
-            && !CurrencyService.give(player, loaded.currencyId(), payout)) {
-            return failure("payment_failed");
-        }
-
         int prosperityExperience = safeRound(
             loaded.good().prosperityExperiencePerUnit() * units
                 * integrityRatio);
@@ -89,27 +92,48 @@ public final class CargoUnloaderTransactionService {
             loaded.good().licenseExperiencePerUnit() * units
                 * integrityRatio);
         double soldMass = loaded.good().unitMass() * units;
-        int remainingUnits = loaded.units() - units;
-        CargoLoad remaining = remainingUnits <= 0 ? CargoLoad.EMPTY
-            : new CargoLoad(loaded.good(), remainingUnits, loaded.integrity(),
-                loaded.affixState(), loaded.settlementCurrencyId(),
-                proportionalRemainingCost(loaded.acquisitionCost(),
-                    loaded.units(), remainingUnits), loaded.loadedGameTime(),
-                loaded.status(), loaded.invalidReason(),
-                loaded.statusSinceEpochMillis());
-        repository.save(asset.withLoad(remaining));
-        if (asset.physical() != null) {
-            reassignMass(level, asset.physical(),
-                asset.container().emptyMass() + remaining.cargoMass());
+        CargoLoad remaining = CargoLoadMutation.remove(loaded, units);
+        CargoContainerInstance updated = asset.withLoad(remaining);
+        try (CargoTradeTransaction transaction = new CargoTradeTransaction()) {
+            TradePointState previousPoint = TradePointDayProcessor.recoveredState(
+                level, pointId);
+            TradePointEconomySavedData pointData =
+                TradePointEconomySavedData.get(level);
+            CargoShippingLicenseSavedData licenses =
+                CargoShippingLicenseSavedData.get(level);
+            PlayerShippingStatsSavedData shippingStats =
+                PlayerShippingStatsSavedData.get(level);
+
+            CurrencyService.CreditResult credit = CurrencyService.credit(player,
+                loaded.currencyId(), payout);
+            if (!credit.success()) return failure("payment_failed");
+            transaction.addCompensation("unload.payment_given",
+                credit.receipt()::refund);
+            transaction.apply("unload.asset_saved",
+                () -> repository.save(updated), () -> repository.save(asset));
+            transaction.apply("unload.trade_recorded",
+                () -> TradePointTransactionService.recordSale(level, pointId,
+                    loaded.cargoGood(), payout, prosperityExperience, units),
+                () -> pointData.put(previousPoint));
+            transaction.apply("unload.license_recorded",
+                () -> licenses.addExperience(player.getUUID(),
+                    licenseExperience),
+                licenses.compensationFor(player.getUUID()));
+            transaction.apply("unload.statistics_recorded",
+                () -> shippingStats.recordSale(player.getUUID(), payout,
+                    integrityRatio, soldMass, level.getGameTime(),
+                    asset.createdGameTime(),
+                    cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener.INSTANCE.get()
+                        .radarChart().integrityScoreStep()),
+                shippingStats.compensationFor(player.getUUID()));
+            credit.receipt().complete();
+            transaction.commit();
+        } catch (RuntimeException exception) {
+            CargoVerseMod.LOGGER.error("Failed to unload cargo {} from ship {}",
+                loaded.cargoGood(), asset.containerId(), exception);
+            return failure("transaction_failed");
         }
-        TradePointTransactionService.recordSale(level, pointId,
-            loaded.cargoGood(), payout, prosperityExperience, units);
-        CargoShippingLicenseSavedData.get(level).addExperience(
-            player.getUUID(), licenseExperience);
-        PlayerShippingStatsSavedData.get(level).recordSale(player.getUUID(),
-            payout, integrityRatio, soldMass, level.getGameTime(),
-            asset.createdGameTime(), ShippingStatsConfigReloadListener.INSTANCE
-                .get().integrityScoreStep());
+        CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
         return Result.success(Component.translatable(
             "message.cargoverse.cargo_unloader.unloaded", units,
             CurrencyService.displayName(loaded.currencyId()), payout));
@@ -125,31 +149,6 @@ public final class CargoUnloaderTransactionService {
             .inputsCargoUnits().containsKey(cargoGood)
             ? TradePointPricingService.currentSellModifier(level,
                 tradePointId, cargoGood) : 1.0D;
-    }
-
-    private static void reassignMass(ServerLevel level,
-                                     CargoPhysicalState physical,
-                                     double mass) {
-        if (physical.origin() == null || physical.sizeX() <= 0
-            || physical.sizeY() <= 0 || physical.sizeZ() <= 0) return;
-        long volume = (long) physical.sizeX() * physical.sizeY()
-            * physical.sizeZ();
-        if (volume > 65_536L) return;
-        List<BlockPos> positions = new ArrayList<>((int) volume);
-        for (int x = 0; x < physical.sizeX(); x++) {
-            for (int y = 0; y < physical.sizeY(); y++) {
-                for (int z = 0; z < physical.sizeZ(); z++) {
-                    positions.add(physical.origin().offset(x, y, z));
-                }
-            }
-        }
-        CargoMassPlaceholderHelper.assign(level, positions, mass);
-    }
-
-    private static int proportionalRemainingCost(int totalCost, int totalUnits,
-                                                 int remainingUnits) {
-        if (totalCost <= 0 || totalUnits <= 0 || remainingUnits <= 0) return 0;
-        return safeRound(totalCost * (remainingUnits / (double) totalUnits));
     }
 
     private static int safeRound(double value) {

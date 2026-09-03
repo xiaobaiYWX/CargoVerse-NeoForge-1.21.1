@@ -60,6 +60,18 @@ public class PlayerShippingStatsSavedData extends SavedData {
         }
     }
 
+    Runnable compensationFor(UUID playerId) {
+        boolean present = playerId != null && this.entries.containsKey(playerId);
+        Entry previous = playerId == null ? Entry.EMPTY
+            : this.entries.getOrDefault(playerId, Entry.EMPTY);
+        return () -> {
+            if (playerId == null) return;
+            if (present) this.entries.put(playerId, previous);
+            else this.entries.remove(playerId);
+            setDirty();
+        };
+    }
+
     public Snapshot syncAndSnapshot(UUID playerId, long gameTime, long activeSinceTick) {
         if (playerId == null) {
             return Snapshot.EMPTY;

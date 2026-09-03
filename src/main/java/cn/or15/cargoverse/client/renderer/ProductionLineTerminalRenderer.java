@@ -76,7 +76,8 @@ public final class ProductionLineTerminalRenderer
         WorldUiWorldRenderer.render(
             target,
             new ProductionLineTerminalViewState(terminal.revision(),
-                terminal.productionLines(), terminal.selectedLine(), terminal.lineSlots(),
+                terminal.hasTradePointBinding(), terminal.productionLines(),
+                terminal.selectedLine(), terminal.lineSlots(),
                 terminal.selectedSlot(),
                 terminal.getLevel() == null ? 0L
                     : terminal.getLevel().getGameTime() / 20L,

@@ -32,12 +32,22 @@ class InstrumentComponentArchitectureTest {
         "src/main/java/cn/or15/cargoverse/client/gui/instrument/InstrumentPercentages.java");
     private static final Path INSTRUMENT_SHADER_COLOR = CargoVerseTestKit.projectRoot().resolve(
         "src/main/java/cn/or15/cargoverse/client/gui/instrument/InstrumentShaderColor.java");
+    private static final Path INSTRUMENT_TEXTURE_RENDERER = CargoVerseTestKit.projectRoot().resolve(
+        "src/main/java/cn/or15/cargoverse/client/gui/instrument/InstrumentTextureRenderer.java");
     private static final Path INSTRUMENT_LAYOUT = CargoVerseTestKit.projectRoot().resolve(
         "src/main/java/cn/or15/cargoverse/client/gui/instrument/InstrumentLayout.java");
     private static final Path COMPACT_PERCENTAGE_BAR = CargoVerseTestKit.projectRoot().resolve(
         "src/main/java/cn/or15/cargoverse/client/gui/instrument/CompactPercentageBar.java");
     private static final Path ICON_MONITOR = CargoVerseTestKit.projectRoot().resolve(
         "src/main/java/cn/or15/cargoverse/client/gui/instrument/IconMonitor.java");
+    private static final Path MICROFICHE_READER = CargoVerseTestKit.projectRoot().resolve(
+        "src/main/java/cn/or15/cargoverse/client/gui/instrument/MicroficheReader.java");
+    private static final Path MICROFICHE_FRAME_RENDERER = CargoVerseTestKit.projectRoot().resolve(
+        "src/main/java/cn/or15/cargoverse/client/gui/instrument/MicroficheFrameRenderer.java");
+    private static final Path HOLOGRAPHIC_PROJECTION = CargoVerseTestKit.projectRoot().resolve(
+        "src/main/java/cn/or15/cargoverse/client/gui/instrument/HolographicProjection.java");
+    private static final Path CLIENT_BOOTSTRAP = CargoVerseTestKit.projectRoot().resolve(
+        "src/main/java/cn/or15/cargoverse/client/CargoVerseClient.java");
 
     @Test
     void splitFlapDisplayOwnsAssemblyAndSupportsBothRenderTargets() throws Exception {
@@ -56,6 +66,8 @@ class InstrumentComponentArchitectureTest {
         String source = Files.readString(PREVIEW_RENDERER);
         assertTrue(source.contains("InstrumentStateCache<"));
         assertTrue(source.contains(".stateFor(state.animationKey())"));
+        assertTrue(source.contains("new MicroficheReader("));
+        assertTrue(source.contains("MICROFICHE_READER.renderAnimated(context"));
         assertFalse(source.contains("LinkedHashMap"));
     }
 
@@ -92,10 +104,59 @@ class InstrumentComponentArchitectureTest {
     }
 
     @Test
+    void microficheReaderOwnsItsFrameAndSupportsBothRenderTargets() throws Exception {
+        String source = Files.readString(MICROFICHE_READER);
+        String frame = Files.readString(MICROFICHE_FRAME_RENDERER);
+        assertTrue(source.contains("render(GuiGraphics graphics"));
+        assertTrue(source.contains("render(WorldUiRenderContext context"));
+        assertTrue(frame.contains("InstrumentTextures.resolve(\"microfiche_reader\""));
+        assertTrue(source.contains("BACKGROUND_COLOR = 0xFFCDCCAB"));
+        assertTrue(source.contains("CONTENT_COLOR = 0xFF000000"));
+        assertTrue(frame.contains("horizontalTiles(bounds)"));
+        assertTrue(frame.contains("verticalTiles(bounds)"));
+        assertTrue(source.contains("MicroficheFrameRenderer.drawGui"));
+        assertTrue(source.contains("MicroficheFrameRenderer.drawWorld"));
+        assertTrue(source.contains("createAnimationState()"));
+        assertTrue(source.contains("InstrumentFlicker.color"));
+        assertTrue(source.contains("InstrumentTextureRenderer.drawGuiFragment"));
+        assertTrue(source.contains("InstrumentTextureRenderer.drawWorldFragment"));
+        assertTrue(source.contains("backgroundBands(viewport)"));
+        assertTrue(source.contains("LINE_ADVANCE = 8.0D"));
+        assertTrue(source.contains("ICON_COLOR = 0xFFFFFFFF"));
+        assertFalse(source.contains("InstrumentFlicker.opacity"));
+        assertFalse(source.contains("drawEmissive"));
+    }
+
+    @Test
+    void holographicProjectionOwnsItsBaseAndFullDepthFlickeringMiniature()
+        throws Exception {
+        String source = Files.readString(HOLOGRAPHIC_PROJECTION);
+        String preview = Files.readString(PREVIEW_RENDERER);
+        String bootstrap = Files.readString(CLIENT_BOOTSTRAP);
+        assertTrue(source.contains("PartialModel"));
+        assertTrue(source.contains("CachedBuffers.partial"));
+        assertTrue(source.contains("InstrumentFlicker.light"));
+        assertTrue(source.contains("renderSingleBlock"));
+        assertTrue(source.contains("record Settings(float modelScale"));
+        assertTrue(source.contains("snapshot.sizeX() * 0.5D"));
+        assertTrue(source.contains("snapshot.sizeZ() * 0.5D"));
+        assertTrue(source.contains("InstrumentInfo info"));
+        assertTrue(source.contains("renderHoverFeedback("));
+        assertTrue(source.contains("InstrumentHoverHud.offer"));
+        assertFalse(source.contains("WorldUiRenderContext"));
+        assertTrue(bootstrap.contains(
+            "HolographicProjection.BASE_MODEL"));
+        assertTrue(bootstrap.contains(
+            "ModelResourceLocation.standalone("));
+        assertTrue(preview.contains("HOLOGRAPHIC_PROJECTION.render"));
+    }
+
+    @Test
     void instrumentsShareResourcePercentageAndShaderInfrastructure() throws Exception {
         String textures = Files.readString(INSTRUMENT_TEXTURES);
         String percentages = Files.readString(INSTRUMENT_PERCENTAGES);
         String shaderColor = Files.readString(INSTRUMENT_SHADER_COLOR);
+        String textureRenderer = Files.readString(INSTRUMENT_TEXTURE_RENDERER);
         String meter = Files.readString(PERCENTAGE_METER);
         String compactBar = Files.readString(COMPACT_PERCENTAGE_BAR);
         String layout = Files.readString(INSTRUMENT_LAYOUT);
@@ -108,19 +169,25 @@ class InstrumentComponentArchitectureTest {
         assertTrue(meter.contains("InstrumentPercentages.filledSegments"));
         assertTrue(compactBar.contains("InstrumentPercentages.filledSegments"));
         assertTrue(shaderColor.contains("RenderSystem.setShaderColor"));
+        assertTrue(textureRenderer.contains("InstrumentTextureFragment.clip"));
+        assertTrue(textureRenderer.contains("InstrumentShaderColor.apply"));
+        assertTrue(textureRenderer.contains("InstrumentShaderColor.reset"));
+        assertTrue(iconMonitor.contains("InstrumentTextureRenderer.fitAspect"));
+        assertTrue(iconMonitor.contains("InstrumentTextureRenderer.drawGuiFragment"));
         assertTrue(layout.contains("InstrumentShaderColor.apply"));
         assertTrue(layout.contains("InstrumentShaderColor.reset"));
-        assertTrue(iconMonitor.contains("InstrumentShaderColor.apply"));
-        assertTrue(iconMonitor.contains("InstrumentShaderColor.reset"));
         assertFalse(layout.contains("RenderSystem.setShaderColor"));
         assertFalse(iconMonitor.contains("RenderSystem.setShaderColor"));
+        assertFalse(iconMonitor.contains("InstrumentShaderColor.apply"));
+        assertFalse(iconMonitor.contains("InstrumentShaderColor.reset"));
     }
 
     @Test
     void productionLineMainDisplayComposesSharedInstruments() throws Exception {
         String source = Files.readString(PRODUCTION_LINE_DISPLAY);
         assertTrue(source.contains("new SplitFlapDisplay("));
-        assertTrue(source.contains("new IconMonitor()"));
+        assertTrue(source.contains("new IconMonitor("));
+        assertTrue(source.contains("InstrumentInfo.localized("));
         assertTrue(source.contains("InstrumentStateCache<"));
         assertTrue(source.contains("INPUT_PAGE_SECONDS = 3L"));
         assertTrue(source.contains("INPUTS_PER_PAGE = 3"));
@@ -131,7 +198,8 @@ class InstrumentComponentArchitectureTest {
         String source = Files.readString(PRODUCTION_LINE_SLOTS);
         assertTrue(source.contains("NAME_SLOTS = 7"));
         assertTrue(source.contains("new SplitFlapDisplay("));
-        assertTrue(source.contains("new StatusLight()"));
+        assertTrue(source.contains("new StatusLight("));
+        assertTrue(source.contains("InstrumentInfo.localized("));
         assertTrue(source.contains("StatusLight.State.GREEN"));
         assertTrue(source.contains("StatusLight.State.YELLOW"));
         assertTrue(source.contains("TradePointProductionLayout.SLOT_COUNT"));
@@ -139,5 +207,20 @@ class InstrumentComponentArchitectureTest {
         assertFalse(source.contains("空槽位"));
         assertFalse(source.contains("SELECTION_BACKGROUND"));
         assertFalse(source.contains("CONTENT_BACKDROP"));
+    }
+
+    @Test
+    void everySurfaceInstrumentOwnsHoverFeedbackInItsWorldRenderer()
+        throws Exception {
+        for (Path component : java.util.List.of(
+            COMPONENT, PERCENTAGE_METER, DELTA_INDICATOR,
+            COMPACT_PERCENTAGE_BAR, ICON_MONITOR, MICROFICHE_READER,
+            STATUS_LIGHT)) {
+            String source = Files.readString(component);
+            assertTrue(source.contains("InstrumentInfo info"),
+                () -> component.getFileName() + " does not own instrument information");
+            assertTrue(source.contains("InstrumentHoverFeedback.render(context"),
+                () -> component.getFileName() + " does not own hover feedback");
+        }
     }
 }

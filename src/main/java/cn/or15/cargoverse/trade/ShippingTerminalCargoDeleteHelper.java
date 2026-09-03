@@ -1,11 +1,9 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.currency.CurrencyService;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +43,6 @@ public final class ShippingTerminalCargoDeleteHelper {
             repository.queuePhysicalRemoval(cargoBoxId);
         }
 
-        clearSpawnerIfMatched(level, instance);
         if (removed) repository.removeOwned(player.getUUID(), cargoBoxId);
         if (refund > 0) {
             CurrencyService.give(player, refundItemId, refund);
@@ -64,14 +61,6 @@ public final class ShippingTerminalCargoDeleteHelper {
 
         public static DeleteResult failure(Component message) {
             return new DeleteResult(false, message == null ? Component.empty() : message);
-        }
-    }
-
-    private static void clearSpawnerIfMatched(ServerLevel level, CargoContainerInstance asset) {
-        BlockPos pos = asset.sourceTerminal();
-        if (level.getBlockEntity(pos) instanceof CargoSpawnerBlockEntity spawner
-            && spawner.getLastSpawnedShipId() == asset.containerId()) {
-            spawner.clearLastSpawnedData("deleted");
         }
     }
 

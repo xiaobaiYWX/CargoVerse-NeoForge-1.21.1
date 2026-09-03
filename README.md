@@ -22,7 +22,7 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 - 按 `tradePointId + 完整 cargo_good ID` 隔离的动态经济；
 - 贸易点输入库存、产出库存、自然增长和配方生产；
 - 完整度、运输词条、失效反馈和货柜自动清理；
-- 空柜搭建、世界表面货柜装载机／货物卸载机、贸易点信息柜、商店和航运终端；
+- 世界表面货柜制造台、物品售货机、货柜装载机／货物卸载机、生产线终端、贸易点与仓库信息柜；
 - 组件化世界表面仪表、四向按钮、大按钮、钮子开关和有界数值滑轨；
 - 静态贴花、CargoClass 占位贴花和 Affixes 警示槽位；
 - 原版 Jigsaw 贸易点结构生成及运行时终端绑定；
@@ -47,8 +47,10 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 ├─ manufacturers
 ├─ currency_groups
 ├─ trade_points
-├─ trade_point_structure_bindings
-└─ shop_definitions
+├─ trade_point_structure_bindings/<factory|market|resource>
+└─ trade_points/trade_points_subfunctions/
+   ├─ shop_definitions
+   └─ cargo_manufacturing_platform_definitions
         ↓
 服务端运行时状态
 ├─ 货柜实例
@@ -70,8 +72,13 @@ data/<namespace>/
 ├─ manufacturers/
 ├─ currency_groups/
 ├─ trade_points/
+│  └─ trade_points_subfunctions/
+│     ├─ shop_definitions/
+│     └─ cargo_manufacturing_platform_definitions/
 ├─ trade_point_structure_bindings/
-├─ shop_definitions/
+│  ├─ factory/
+│  ├─ market/
+│  └─ resource/
 ├─ structure/
 └─ worldgen/
 ```
@@ -90,7 +97,7 @@ data/<namespace>/
 
 装载货物由贸易点 `sales.resources` 决定；卸货需求由 `acquisitions.resources` 决定，两者均以 `namespace:class/good` 为键。一级分类固定为 24 类，二级货物可由数据包增删；分类贴花已接入 V3.0 图标，未知分类使用 none。
 
-当前 `cargoverse:container_loader` 与 `cargoverse:cargo_unloader` 分别承担真实装载和卸载交易。旧 `cargo_loading_terminal`、`cargo_handling_terminal` 及其 GUI／Menu／网络／资源已经删除；`trade_point_terminal` 只保留方块、物品和模型作为装饰结构，不再具有方块实体、GUI 或业务逻辑。
+当前 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform` 与 `cargoverse:item_vending_machine` 分别承担装载、卸载、空柜制造和普通物品购买。旧 `cargo_loading_terminal`、`cargo_handling_terminal`、`cargo_assembly_terminal`、`shop_terminal` 及其 GUI／Menu／网络／资源已经删除；`trade_point_terminal` 只保留方块、物品和模型作为装饰结构，不再具有方块实体、GUI 或业务逻辑。
 
 ## 文档
 

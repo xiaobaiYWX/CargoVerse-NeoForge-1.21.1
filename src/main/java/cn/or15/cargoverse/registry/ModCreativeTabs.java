@@ -16,7 +16,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN =
         TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.cargoverse.main"))
-            .icon(() -> new ItemStack(ModItems.CARGO_ASSEMBLY_TERMINAL.get()))
+            .icon(() -> new ItemStack(ModItems.CARGO_MANUFACTURING_PLATFORM.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.ENDERITE_SLICES.get());
                 output.accept(ModItems.TRADE_MAP_TABLE.get());
@@ -27,14 +27,14 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.WAREHOUSE_INFORMATION_CABINET.get());
                 output.accept(ModItems.CONTAINER_LOADER.get());
                 output.accept(ModItems.CARGO_UNLOADER.get());
+                output.accept(ModItems.CARGO_MANUFACTURING_PLATFORM.get());
+                output.accept(ModItems.ITEM_VENDING_MACHINE.get());
                 output.accept(ModItems.ENDERITE_BLOCK.get());
                 output.accept(ModItems.ENDERITE_CORE.get());
-                output.accept(ModItems.CARGO_ASSEMBLY_TERMINAL.get());
                 output.accept(ModItems.CARGO_MACHINERY_TERMINAL.get());
                 output.accept(ModItems.TRADE_POINT_TERMINAL.get());
                 output.accept(ModItems.SELL_TERMINAL.get());
                 output.accept(ModItems.SHIPPING_TERMINAL.get());
-                output.accept(ModItems.SHOP_TERMINAL.get());
                 output.accept(ModItems.SHIP_VELOCITY.get());
                 output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
                 output.accept(ModItems.HEAVY_DOCKING_INTERFACE.get());

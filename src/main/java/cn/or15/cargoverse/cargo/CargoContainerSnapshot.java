@@ -1,5 +1,8 @@
 package cn.or15.cargoverse.cargo;
 
+import cn.or15.cargoverse.trade.CargoClass;
+import cn.or15.cargoverse.trade.CargoGood;
+
 import java.util.List;
 
 /** Immutable equipment facts captured when the container asset is created. */
@@ -9,17 +12,18 @@ public record CargoContainerSnapshot(
     String templateId,
     String manufacturerId,
     String sizeClass,
-    int maxOwned,
+    int dispatchPoints,
     int capacity,
     double emptyMass,
     double maxDurability,
-    int baseValue,
-    List<CargoCompatibilitySnapshot> cargoCompatibility,
+    List<String> allowedCargoClasses,
+    List<CargoGoodCapacitySnapshot> cargoCapacityProfiles,
     String purchaseCurrencyId,
     int purchasePrice
 ) {
     public static final CargoContainerSnapshot EMPTY = new CargoContainerSnapshot(
-        "", "", "", "", CargoLevel.DEFAULT, 1, 0, 0.0D, 0.0D, 0, List.of(), "", 0);
+        "", "", "", "", CargoLevel.DEFAULT, 1, 0, 0.0D, 0.0D,
+        List.of(), List.of(), "", 0);
 
     public CargoContainerSnapshot {
         displayName = safe(displayName);
@@ -27,32 +31,39 @@ public record CargoContainerSnapshot(
         templateId = safe(templateId);
         manufacturerId = safe(manufacturerId);
         sizeClass = safe(sizeClass).isBlank() ? CargoLevel.DEFAULT : safe(sizeClass).toUpperCase(java.util.Locale.ROOT);
-        maxOwned = Math.max(1, maxOwned);
+        dispatchPoints = Math.max(1, dispatchPoints);
         capacity = Math.max(0, capacity);
         emptyMass = finite(emptyMass);
         maxDurability = finite(maxDurability);
-        baseValue = Math.max(0, baseValue);
-        cargoCompatibility = cargoCompatibility == null ? List.of() : cargoCompatibility.stream()
+        allowedCargoClasses = (allowedCargoClasses == null ? List.<String>of()
+            : allowedCargoClasses).stream().map(CargoContainerSnapshot::safe)
+            .filter(value -> !value.isBlank()).map(CargoClass::from)
+            .map(CargoClass::id).distinct().sorted().toList();
+        cargoCapacityProfiles = cargoCapacityProfiles == null ? List.of() : cargoCapacityProfiles.stream()
             .filter(value -> value != null && !value.goodId().isBlank())
-            .collect(java.util.stream.Collectors.toMap(CargoCompatibilitySnapshot::goodId, value -> value,
+            .collect(java.util.stream.Collectors.toMap(CargoGoodCapacitySnapshot::goodId, value -> value,
                 (left, right) -> right, java.util.TreeMap::new)).values().stream().toList();
         purchaseCurrencyId = safe(purchaseCurrencyId);
         purchasePrice = Math.max(0, purchasePrice);
     }
 
     public boolean supports(String goodId) {
-        String normalized = safe(goodId);
-        return cargoCompatibility.stream().anyMatch(value -> value.goodId().equals(normalized));
+        return allowedCargoClasses.contains(CargoGood.cargoClass(goodId).id());
     }
 
     public int capacityFor(String goodId) {
         String normalized = safe(goodId);
-        return cargoCompatibility.stream().filter(value -> value.goodId().equals(normalized))
-            .mapToInt(CargoCompatibilitySnapshot::capacity).findFirst().orElse(0);
+        if (!supports(normalized)) return 0;
+        return cargoCapacityProfiles.stream().filter(value -> value.goodId().equals(normalized))
+            .mapToInt(CargoGoodCapacitySnapshot::capacity).findFirst().orElse(capacity);
     }
 
-    public List<String> allowedCargoIds() {
-        return cargoCompatibility.stream().map(CargoCompatibilitySnapshot::goodId).toList();
+    /** Returns the same immutable equipment snapshot with its resolved base mass. */
+    public CargoContainerSnapshot withEmptyMass(double resolvedEmptyMass) {
+        return new CargoContainerSnapshot(displayName, description, templateId,
+            manufacturerId, sizeClass, dispatchPoints, capacity, resolvedEmptyMass,
+            maxDurability, allowedCargoClasses, cargoCapacityProfiles, purchaseCurrencyId,
+            purchasePrice);
     }
 
     /** Presentation alias while screens are migrated from the old level label to size class. */

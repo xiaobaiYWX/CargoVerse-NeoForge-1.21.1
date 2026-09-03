@@ -57,12 +57,30 @@ class TradePointDefinitionTest {
         var missing = config(); missing.getAsJsonArray("production_pools").add(fixed("missing"));
         assertThrows(IllegalArgumentException.class,()->definition(missing).validatePools(pools));
     }
-    @Test void modulesAreOpaqueAndDoNotGenerateInventory() {
-        var json = config(); json.getAsJsonArray("modules").add(json("{\"type\":\"future\",\"cargo_good\":\"addon:any/missing\",\"amount\":12}"));
+    @Test void modulesAreTypedAndDoNotGenerateInventory() {
+        var json = config();
+        json.getAsJsonObject("modules").add("test_module", json("""
+            {"min_prosperity_level":1,"definitions_pool":[
+              {"weight":1,"definition":"addon:shop/first"},
+              {"weight":0,"definition":"addon:shop/disabled"}]}
+            """));
         var config = definition(json);
         assertEquals(1,config.modules().size());
+        assertEquals(1, config.modules().get("test_module").minProsperityLevel());
+        assertEquals(id("addon:shop/first"),
+            TradePointModuleSelector.select("point-a", config).get("test_module").definition());
         var state = TradePointState.initial("port",0,config,cn.or15.cargoverse.trade.production.TradePointProductionLayout.EMPTY);
         assertTrue(state.inputsCargoUnits().isEmpty());
         assertTrue(state.outputCargoUnits().isEmpty());
+    }
+    @Test void rejectsInvalidModulePools() {
+        for (String module : new String[]{
+            "{\"min_prosperity_level\":1,\"definitions_pool\":[]}",
+            "{\"min_prosperity_level\":1,\"definitions_pool\":[{\"weight\":0,\"definition\":\"addon:none\"}]}",
+            "{\"min_prosperity_level\":99,\"definitions_pool\":[{\"weight\":1,\"definition\":\"addon:test\"}]}"
+        }) {
+            var json = config(); json.getAsJsonObject("modules").add("item_shop", json(module));
+            assertThrows(IllegalArgumentException.class, () -> definition(json));
+        }
     }
 }

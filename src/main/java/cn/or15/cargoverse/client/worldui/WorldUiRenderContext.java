@@ -5,12 +5,15 @@ import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -288,6 +291,30 @@ public final class WorldUiRenderContext {
         return this.font.lineHeight * textScale;
     }
 
+    /** Renders a real item model centered inside a world-UI canvas rectangle. */
+    public void drawItem(ItemStack stack, SurfaceRect bounds, double outward,
+                         int light) {
+        Objects.requireNonNull(stack, "stack");
+        Objects.requireNonNull(bounds, "bounds");
+        if (stack.isEmpty()) return;
+        Vec3 center = localPoint(bounds.x() + bounds.width() * 0.5D,
+            bounds.y() + bounds.height() * 0.5D, outward);
+        double width = this.anchor.worldWidth() / this.anchor.canvasWidth()
+            * bounds.width();
+        double height = this.anchor.worldHeight() / this.anchor.canvasHeight()
+            * bounds.height();
+        float scale = (float)(Math.min(width, height) * 0.78D);
+        this.poseStack.pushPose();
+        this.poseStack.translate(center.x, center.y, center.z);
+        this.poseStack.mulPose(itemBasis());
+        this.poseStack.scale(scale, scale, scale);
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack,
+            ItemDisplayContext.GUI, light, this.packedOverlay, this.poseStack,
+            this.buffers, Minecraft.getInstance().level,
+            this.anchor.controllerPos().hashCode());
+        this.poseStack.popPose();
+    }
+
     /** Draws horizontally centered text without exposing the client font to renderers. */
     public void drawCenteredText(Component text, double centerX, double canvasY,
                                  double textScale, double outward, int argb) {
@@ -342,6 +369,19 @@ public final class WorldUiRenderContext {
             .m12((float) this.anchor.down().z)
             .m20((float) -this.anchor.normal().x).m21((float) -this.anchor.normal().y)
             .m22((float) -this.anchor.normal().z);
+    }
+
+    private Matrix4f itemBasis() {
+        return new Matrix4f()
+            .m00((float)this.anchor.right().x)
+            .m01((float)this.anchor.right().y)
+            .m02((float)this.anchor.right().z)
+            .m10((float)-this.anchor.down().x)
+            .m11((float)-this.anchor.down().y)
+            .m12((float)-this.anchor.down().z)
+            .m20((float)this.anchor.normal().x)
+            .m21((float)this.anchor.normal().y)
+            .m22((float)this.anchor.normal().z);
     }
 
     private static void requirePositiveScale(String name, double value) {

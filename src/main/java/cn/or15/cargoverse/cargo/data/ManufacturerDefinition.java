@@ -45,7 +45,6 @@ public record ManufacturerDefinition(
         double capacityMultiplier,
         double emptyMassMultiplier,
         double durabilityMultiplier,
-        double valueMultiplier,
         Map<ResourceLocation, CargoModifier> cargoModifiers,
         Set<ResourceLocation> specialDesigns,
         List<CargoAffixSpec> designDefects
@@ -58,6 +57,10 @@ public record ManufacturerDefinition(
 
         static ContainerTraits fromJson(JsonObject json, String parentContext) {
             String context = parentContext + ".container_traits";
+            if (json.has("value_multiplier")) {
+                throw new IllegalArgumentException("Removed manufacturer field value_multiplier in "
+                    + context + "; manufacturing price belongs to recipe currency_cost");
+            }
             Map<ResourceLocation, CargoModifier> cargoModifiers = new LinkedHashMap<>();
             JsonObject modifierJson = CargoDataJson.optionalObject(json, "cargo_modifiers", context);
             for (Map.Entry<String, JsonElement> entry : modifierJson.entrySet()) {
@@ -73,7 +76,6 @@ public record ManufacturerDefinition(
                 CargoDataJson.optionalMultiplier(json, "capacity_multiplier", context),
                 CargoDataJson.optionalMultiplier(json, "empty_mass_multiplier", context),
                 CargoDataJson.optionalMultiplier(json, "durability_multiplier", context),
-                CargoDataJson.optionalMultiplier(json, "value_multiplier", context),
                 cargoModifiers,
                 specialDesigns,
                 CargoDataJson.affixSpecs(json, "design_defects", context)

@@ -1,8 +1,8 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.cargo.CargoMassFormatter;
+import cn.or15.cargoverse.player.PlayerProfileDefinition;
 import cn.or15.cargoverse.trade.PlayerShippingStatsSavedData;
-import cn.or15.cargoverse.trade.ShippingStatsConfig;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -15,7 +15,7 @@ final class ShippingStatsRadarPanel {
     private static final int CENTER_Y = ShippingTerminalLayout.VEHICLE_Y + 72;
     private static final int RADIUS = 41;
 
-    void render(GuiGraphics graphics, Font font, PlayerShippingStatsSavedData.Snapshot stats, ShippingStatsConfig config) {
+    void render(GuiGraphics graphics, Font font, PlayerShippingStatsSavedData.Snapshot stats, PlayerProfileDefinition.RadarChart config) {
         centered(graphics, font, text("stats.shipping_count"), CENTER_X, ShippingTerminalLayout.VEHICLE_Y + 19, 0x9CD7FF);
         centered(graphics, font, String.valueOf(stats.shippingCount()), CENTER_X, ShippingTerminalLayout.VEHICLE_Y + 30, 0xCDEBFF);
         centered(graphics, font, text("stats.earned_amount"), ShippingTerminalLayout.VEHICLE_X + 36, ShippingTerminalLayout.VEHICLE_Y + 57, 0xFFD36A);
@@ -41,7 +41,7 @@ final class ShippingStatsRadarPanel {
         for (int i = 0; i < 5; i++) { int[] current = valuePoint(i, values); line(g, previous[0], previous[1], current[0], current[1], 0xFFE6C66F); g.fill(current[0] - 1, current[1] - 1, current[0] + 2, current[1] + 2, 0xFFFFE6A3); previous = current; }
     }
 
-    private double[] normalized(PlayerShippingStatsSavedData.Snapshot stats, ShippingStatsConfig config) {
+    private double[] normalized(PlayerShippingStatsSavedData.Snapshot stats, PlayerProfileDefinition.RadarChart config) {
         if (stats.shippingCount() <= 0) return new double[5];
         return new double[] { grow(stats.shippingCount(), config.shippingCountK()), grow(stats.totalWeight(), config.totalWeightK()),
             grow(stats.carrierTicks(), config.carrierTimeKTicks()), Mth.clamp(stats.integrityScore(), 0, 1), grow(stats.earnedAmount(), config.earnedAmountK()) };

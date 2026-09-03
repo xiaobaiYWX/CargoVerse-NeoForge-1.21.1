@@ -5,8 +5,11 @@ import net.minecraft.server.level.ServerLevel;
 public final class TradePointDayProcessor {
     private TradePointDayProcessor() {}
     public static TradePointState recoveredState(ServerLevel level,String id) {
+        var resolved = TradePointDefinitionResolver.resolveBound(level,id);
+        if (resolved.isEmpty()) return TradePointState.empty(
+            TradePointIds.normalize(id), level.getGameTime());
         var data = TradePointEconomySavedData.get(level);
-        var config = TradePointDefinitionResolver.resolve(level,id);
+        var config = resolved.get();
         String key = TradePointIds.effective(id);
         if (data == null) return TradePointState.initial(key,0,config);
         var current = data.getOrCreate(key,level.getGameTime(),config);

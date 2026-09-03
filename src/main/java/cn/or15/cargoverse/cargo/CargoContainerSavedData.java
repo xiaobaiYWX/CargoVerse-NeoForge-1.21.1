@@ -28,6 +28,7 @@ public final class CargoContainerSavedData extends SavedData {
     private final TreeMap<Long, CargoContainerInstance> entries = new TreeMap<>();
     private final Map<UUID, Set<Long>> byOwner = new LinkedHashMap<>();
     private final LinkedHashMap<Long, CargoPhysicalRemoval> pendingRemovals = new LinkedHashMap<>();
+    private final LinkedHashSet<Long> pendingPhysicalRefreshes = new LinkedHashSet<>();
     private long nextContainerId = 1L;
     private long affixScheduleVersion;
 
@@ -56,6 +57,20 @@ public final class CargoContainerSavedData extends SavedData {
                 data.pendingRemovals.put(id, new CargoPhysicalRemoval(id, row.getString("DimensionId")));
             }
         }
+        ListTag refreshes = tag.getList("PendingPhysicalRefreshes", Tag.TAG_COMPOUND);
+        if (refreshes.isEmpty()) {
+            // Compatibility with the first persisted decal-only refresh queue.
+            refreshes = tag.getList("PendingAppearanceRefreshes", Tag.TAG_COMPOUND);
+        }
+        for (int i = 0; i < Math.min(refreshes.size(), SavedDataLimits.MAX_ENTRIES); i++) {
+            long id = refreshes.getCompound(i).getLong("ContainerId");
+            if (id > 0L && data.entries.containsKey(id)) data.pendingPhysicalRefreshes.add(id);
+        }
+        // A bounded, idempotent audit after every restart also repairs saves made
+        // before physical derived-state refresh requests became persistent.
+        for (CargoContainerInstance value : data.entries.values()) {
+            if (value.physical() != null) data.pendingPhysicalRefreshes.add(value.containerId());
+        }
         return data;
     }
 
@@ -78,6 +93,14 @@ public final class CargoContainerSavedData extends SavedData {
             pending.add(row);
         }
         tag.put("PendingPhysicalRemovals", pending);
+        ListTag refreshes = new ListTag();
+        for (long id : pendingPhysicalRefreshes) {
+            if (refreshes.size() >= SavedDataLimits.MAX_ENTRIES) break;
+            CompoundTag row = new CompoundTag();
+            row.putLong("ContainerId", id);
+            refreshes.add(row);
+        }
+        tag.put("PendingPhysicalRefreshes", refreshes);
         return tag;
     }
 
@@ -114,16 +137,9 @@ public final class CargoContainerSavedData extends SavedData {
         if (previous == null) return;
         removeOwner(previous.ownerId(), id);
         pendingRemovals.remove(id);
+        pendingPhysicalRefreshes.remove(id);
         if (scheduled(previous)) affixScheduleVersion++;
         setDirty();
-    }
-
-    public int countActive(UUID owner, String definitionId) {
-        int count = 0;
-        for (CargoContainerInstance value : ownedBy(owner)) {
-            if (value.isActive() && value.containerDefinitionId().equals(safe(definitionId))) count++;
-        }
-        return count;
     }
 
     public List<CargoContainerInstance> scheduledAffixes() {
@@ -181,6 +197,26 @@ public final class CargoContainerSavedData extends SavedData {
             pendingRemovals.remove(first.getKey());
             pendingRemovals.put(first.getKey(), first.getValue());
             out.add(first.getValue());
+        }
+        return List.copyOf(out);
+    }
+
+    public void queuePhysicalRefresh(long id) {
+        if (entries.containsKey(id) && pendingPhysicalRefreshes.add(id)) setDirty();
+    }
+
+    public void completePhysicalRefresh(long id) {
+        if (pendingPhysicalRefreshes.remove(id)) setDirty();
+    }
+
+    public List<Long> pollPendingPhysicalRefreshes(int budget) {
+        int count = Math.min(Math.max(0, budget), pendingPhysicalRefreshes.size());
+        List<Long> out = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            long first = pendingPhysicalRefreshes.iterator().next();
+            pendingPhysicalRefreshes.remove(first);
+            pendingPhysicalRefreshes.add(first);
+            out.add(first);
         }
         return List.copyOf(out);
     }

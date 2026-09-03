@@ -6,6 +6,7 @@ import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.gui.instrument.CompactPercentageBar;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
@@ -28,15 +29,21 @@ public final class WarehouseInformationCabinetDisplay {
     static final int MODE_SLOTS = 7;
 
     private static final SplitFlapDisplay ENTRY = new SplitFlapDisplay(
-        ENTRY_SLOTS, SplitFlapDisplay.Alignment.LEFT);
+        ENTRY_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("inventory_cargo_name"));
     private static final SplitFlapDisplay CAPACITY = new SplitFlapDisplay(
-        CAPACITY_SLOTS, SplitFlapDisplay.Alignment.RIGHT);
+        CAPACITY_SLOTS, SplitFlapDisplay.Alignment.RIGHT,
+        InstrumentInfo.localized("inventory_capacity"));
     private static final SplitFlapDisplay PAGE = new SplitFlapDisplay(
-        PAGE_SLOTS, SplitFlapDisplay.Alignment.CENTER);
+        PAGE_SLOTS, SplitFlapDisplay.Alignment.CENTER,
+        InstrumentInfo.localized("inventory_page"));
     private static final SplitFlapDisplay MODE = new SplitFlapDisplay(
-        MODE_SLOTS, SplitFlapDisplay.Alignment.CENTER);
-    private static final IconMonitor ICON = new IconMonitor();
-    private static final CompactPercentageBar FILL = new CompactPercentageBar();
+        MODE_SLOTS, SplitFlapDisplay.Alignment.CENTER,
+        InstrumentInfo.localized("inventory_mode"));
+    private static final IconMonitor ICON = new IconMonitor(
+        InstrumentInfo.localized("inventory_cargo_icon"));
+    private static final CompactPercentageBar FILL = new CompactPercentageBar(
+        InstrumentInfo.localized("inventory_fill"));
     private static final double[] ROW_Y = {22.0D, 79.0D, 136.0D, 193.0D};
 
     private final InstrumentStateCache<AnimationState> animations =
@@ -47,6 +54,10 @@ public final class WarehouseInformationCabinetDisplay {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = this.animations.stateFor(state.animationKey());
+        if (!state.bound()) {
+            renderUnbound(context, animation);
+            return;
+        }
         if ("page_status".equals(context.surfaceId())) {
             renderPageStatus(context, state, animation);
             return;
@@ -57,6 +68,27 @@ public final class WarehouseInformationCabinetDisplay {
             WorldUiRenderLayers.CONTENT, CargoUiPalette.ACCENT);
         renderColumn(context, state.selectedEntries(), 4.0D,
             state.selectedPage(), animation.entries);
+    }
+
+    private static void renderUnbound(WorldUiRenderContext context,
+                                      AnimationState animation) {
+        if ("page_status".equals(context.surfaceId())) {
+            MODE.renderAnimated(context, TerminalDisplayText.unbound(),
+                new SurfaceRect(0, 112, 128, 32),
+                WorldUiRenderLayers.CONTENT, animation.mode);
+            PAGE.renderAnimated(context, "",
+                new SurfaceRect(8, 156, 112, 32),
+                WorldUiRenderLayers.CONTENT, animation.page);
+            return;
+        }
+        if (!"inventory".equals(context.surfaceId())) return;
+        for (int row = 0; row < ENTRIES_PER_PAGE; row++) {
+            renderEntry(context, null,
+                row == 0 ? TerminalDisplayText.unbound() : "", 4.0D,
+                ROW_Y[row], animation.entries.names[row],
+                animation.entries.capacities[row],
+                animation.entries.icons[row]);
+        }
     }
 
     private static void renderColumn(WorldUiRenderContext context,

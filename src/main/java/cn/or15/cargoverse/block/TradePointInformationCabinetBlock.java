@@ -197,7 +197,8 @@ public final class TradePointInformationCabinetBlock extends BaseEntityBlock {
             instanceof TradePointInformationCabinetBlockEntity terminal)) return false;
         PacketDistributor.sendToPlayer(serverPlayer,
             new OpenTradePointInformationCabinetAdminScreenPacket(
-                terminal.tradePointId()));
+                controllerPos, terminal.tradePointId(),
+                terminal.tradePointDefinitionId()));
         return true;
     }
 

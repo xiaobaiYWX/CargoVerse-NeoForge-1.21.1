@@ -56,7 +56,7 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         licensePanel.render(graphics, font, menu.getLicenseProgress());
-        statsPanel.render(graphics, font, menu.getShippingStats(), menu.getShippingStatsConfig());
+        statsPanel.render(graphics, font, menu.getShippingStats(), menu.getRadarChart());
         previewPanel.render(graphics, font, menu, cargoList.selectedEntry());
         detailController.render(graphics, font);
         cargoList.render(graphics, font, leftPos, topPos);

@@ -66,7 +66,8 @@ public final class CargoUnloaderRenderer
         }
 
         WorldUiWorldRenderer.render(target,
-            new CargoUnloaderViewState(unloader.uiRevision(), unloader.display(),
+            new CargoUnloaderViewState(unloader.uiRevision(),
+                unloader.hasTradePointBinding(), unloader.display(),
                 unloader.getBlockPos().asLong()), partialTick, poseStack, buffers,
             this.font, Vec3.atLowerCornerOf(unloader.getBlockPos()), packedLight,
             packedOverlay);

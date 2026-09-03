@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.trade;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -8,28 +9,51 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public final class TradePointRegistrationService {
     private TradePointRegistrationService() {}
 
-    public static void register(ServerLevel level, String tradePointId, String definitionId, BlockPos pos) {
+    public static boolean register(ServerLevel level, String tradePointId,
+                                   String definitionId, BlockPos pos) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data != null) data.registerTradePoint(TradePointIds.effective(tradePointId), definitionId,
-            level.dimension().location().toString(), pos);
+        ResourceLocation parsedDefinition = ResourceLocation.tryParse(
+            definitionId == null ? "" : definitionId.trim());
+        if (data == null || parsedDefinition == null
+            || !TradePointDefinitionReloadListener.INSTANCE
+                .contains(parsedDefinition)) return false;
+        String effectiveId = TradePointIds.effective(tradePointId);
+        if (effectiveId.isBlank()) return false;
+        TradePointDefinition definition = TradePointDefinitionReloadListener.INSTANCE
+            .get(parsedDefinition.toString());
+        data.registerTradePoint(effectiveId, new TradePointRegistration(
+            parsedDefinition.toString(),
+            level.dimension().location().toString(), pos,
+            TradePointModuleSelector.select(effectiveId, definition)));
+        return true;
     }
 
     public static void unregister(ServerLevel level, String tradePointId, BlockPos pos) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data != null) data.unregisterTradePoint(TradePointIds.effective(tradePointId),
+        String effectiveId = TradePointIds.effective(tradePointId);
+        if (data != null && !effectiveId.isBlank()) data.unregisterTradePoint(effectiveId,
             level.dimension().location().toString(), pos);
     }
 
     public static String registeredDefinitionId(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        return data == null || !isActive(level, tradePointId)
-            ? "" : data.definitionIdFor(TradePointIds.effective(tradePointId));
+        String effectiveId = TradePointIds.effective(tradePointId);
+        return data == null || effectiveId.isBlank() || !isActive(level, effectiveId)
+            ? "" : data.definitionIdFor(effectiveId);
+    }
+
+    public static TradePointModuleBinding moduleBinding(ServerLevel level, String tradePointId, String moduleId) {
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null || moduleId == null || !isActive(level, tradePointId)) return null;
+        TradePointRegistration registration = data.registrationFor(TradePointIds.effective(tradePointId));
+        return registration == null ? null : registration.modules().get(moduleId);
     }
 
     public static boolean isActive(ServerLevel level, String tradePointId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return false;
         String effectiveId = TradePointIds.effective(tradePointId);
+        if (effectiveId.isBlank()) return false;
         TradePointRegistration registration = data.registrationFor(effectiveId);
         if (registration == null || registration.definitionId().isBlank()
             || !level.dimension().location().toString().equals(registration.dimensionId())) return false;

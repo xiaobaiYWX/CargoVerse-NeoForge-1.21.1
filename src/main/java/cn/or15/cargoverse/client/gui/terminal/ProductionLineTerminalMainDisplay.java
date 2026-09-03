@@ -7,6 +7,7 @@ import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
@@ -26,10 +27,18 @@ public final class ProductionLineTerminalMainDisplay {
     static final int CARGO_SLOTS = 27;
 
     private static final SplitFlapDisplay TITLE = new SplitFlapDisplay(
-        TITLE_SLOTS, SplitFlapDisplay.Alignment.LEFT);
-    private static final SplitFlapDisplay CARGO = new SplitFlapDisplay(
-        CARGO_SLOTS, SplitFlapDisplay.Alignment.LEFT);
-    private static final IconMonitor ICON = new IconMonitor();
+        TITLE_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("production_line"));
+    private static final SplitFlapDisplay INPUT_CARGO = new SplitFlapDisplay(
+        CARGO_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("production_input"));
+    private static final SplitFlapDisplay OUTPUT_CARGO = new SplitFlapDisplay(
+        CARGO_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("production_output"));
+    private static final IconMonitor INPUT_ICON = new IconMonitor(
+        InstrumentInfo.localized("production_input_icon"));
+    private static final IconMonitor OUTPUT_ICON = new IconMonitor(
+        InstrumentInfo.localized("production_output_icon"));
     private static final SurfaceRect TITLE_BOUNDS = new SurfaceRect(6, 4, 244, 24);
     private static final double[] INPUT_ROW_Y = {41, 69, 97};
     private static final double OUTPUT_ROW_Y = 134;
@@ -42,6 +51,10 @@ public final class ProductionLineTerminalMainDisplay {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = this.animations.stateFor(state.animationKey());
+        if (!state.bound()) {
+            renderUnbound(context, animation);
+            return;
+        }
         if (state.lines().isEmpty()) {
             renderEmpty(context, animation);
             return;
@@ -61,10 +74,12 @@ public final class ProductionLineTerminalMainDisplay {
             CargoAmountView cargo = inputIndex < line.inputs().size()
                 ? line.inputs().get(inputIndex) : null;
             String emptyLabel = line.inputs().isEmpty() && row == 0 ? "无需输入" : "";
-            renderCargoRow(context, cargo, emptyLabel, INPUT_ROW_Y[row],
+            renderCargoRow(context, INPUT_CARGO, INPUT_ICON, cargo, emptyLabel,
+                INPUT_ROW_Y[row],
                 animation.inputNames[row], animation.inputIcons[row]);
         }
-        renderCargoRow(context, line.output(), "", OUTPUT_ROW_Y,
+        renderCargoRow(context, OUTPUT_CARGO, OUTPUT_ICON, line.output(), "",
+            OUTPUT_ROW_Y,
             animation.outputName, animation.outputIcon);
     }
 
@@ -74,10 +89,24 @@ public final class ProductionLineTerminalMainDisplay {
             TITLE_BOUNDS, WorldUiRenderLayers.CONTENT, animation.title);
         drawSectionLabels(context);
         for (int row = 0; row < INPUTS_PER_PAGE; row++) {
-            renderCargoRow(context, null, "", INPUT_ROW_Y[row],
+            renderCargoRow(context, INPUT_CARGO, INPUT_ICON, null, "",
+                INPUT_ROW_Y[row],
                 animation.inputNames[row], animation.inputIcons[row]);
         }
-        renderCargoRow(context, null, "", OUTPUT_ROW_Y,
+        renderCargoRow(context, OUTPUT_CARGO, OUTPUT_ICON, null, "", OUTPUT_ROW_Y,
+            animation.outputName, animation.outputIcon);
+    }
+
+    private static void renderUnbound(WorldUiRenderContext context,
+                                      AnimationState animation) {
+        TITLE.renderAnimated(context, TerminalDisplayText.unbound(),
+            TITLE_BOUNDS, WorldUiRenderLayers.CONTENT, animation.title);
+        for (int row = 0; row < INPUTS_PER_PAGE; row++) {
+            renderCargoRow(context, INPUT_CARGO, INPUT_ICON, null, "",
+                INPUT_ROW_Y[row],
+                animation.inputNames[row], animation.inputIcons[row]);
+        }
+        renderCargoRow(context, OUTPUT_CARGO, OUTPUT_ICON, null, "", OUTPUT_ROW_Y,
             animation.outputName, animation.outputIcon);
     }
 
@@ -89,6 +118,8 @@ public final class ProductionLineTerminalMainDisplay {
     }
 
     private static void renderCargoRow(WorldUiRenderContext context,
+                                       SplitFlapDisplay cargoInstrument,
+                                       IconMonitor iconInstrument,
                                        CargoAmountView cargo,
                                        String emptyLabel,
                                        double y,
@@ -96,14 +127,15 @@ public final class ProductionLineTerminalMainDisplay {
                                        IconMonitor.AnimationState iconAnimation) {
         SurfaceRect iconBounds = new SurfaceRect(6, y, 25, 24);
         if (cargo == null) {
-            ICON.renderEmpty(context, iconBounds,
+            iconInstrument.renderEmpty(context, iconBounds,
                 WorldUiRenderLayers.CONTENT, iconAnimation);
         } else {
-            ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(cargo.cargoGood()),
-                iconBounds, WorldUiRenderLayers.CONTENT, iconAnimation);
+            iconInstrument.renderAnimated(context,
+                CargoGoodIcon.monitorIcon(cargo.cargoGood()), iconBounds,
+                WorldUiRenderLayers.CONTENT, iconAnimation);
         }
         String value = cargo == null ? emptyLabel : cargoValue(cargo);
-        CARGO.renderAnimated(context, value,
+        cargoInstrument.renderAnimated(context, value,
             new SurfaceRect(34, y + 1, 216, 22),
             WorldUiRenderLayers.CONTENT, nameAnimation);
     }
@@ -145,17 +177,17 @@ public final class ProductionLineTerminalMainDisplay {
         private final SplitFlapDisplay.AnimationState title =
             TITLE.createAnimationState();
         private final SplitFlapDisplay.AnimationState[] inputNames = {
-            CARGO.createAnimationState(), CARGO.createAnimationState(),
-            CARGO.createAnimationState()
+            INPUT_CARGO.createAnimationState(), INPUT_CARGO.createAnimationState(),
+            INPUT_CARGO.createAnimationState()
         };
         private final IconMonitor.AnimationState[] inputIcons = {
-            ICON.createAnimationState(), ICON.createAnimationState(),
-            ICON.createAnimationState()
+            INPUT_ICON.createAnimationState(), INPUT_ICON.createAnimationState(),
+            INPUT_ICON.createAnimationState()
         };
         private final SplitFlapDisplay.AnimationState outputName =
-            CARGO.createAnimationState();
+            OUTPUT_CARGO.createAnimationState();
         private final IconMonitor.AnimationState outputIcon =
-            ICON.createAnimationState();
+            OUTPUT_ICON.createAnimationState();
         private final InputPageCycle inputPages = new InputPageCycle();
     }
 }

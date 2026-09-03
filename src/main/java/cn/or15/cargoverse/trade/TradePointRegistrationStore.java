@@ -18,15 +18,29 @@ final class TradePointRegistrationStore {
         return this.registrations.containsKey(TradePointStateSupport.safe(id));
     }
 
-    Change register(String id, String definitionId, String dimensionId, BlockPos pos) {
+    Change register(String id, TradePointRegistration candidate) {
         String key = TradePointStateSupport.safe(id);
-        String definition = TradePointStateSupport.safe(definitionId);
-        String dimension = TradePointStateSupport.safe(dimensionId);
+        if (candidate == null) return Change.NONE;
+        String definition = TradePointStateSupport.safe(candidate.definitionId());
+        String dimension = TradePointStateSupport.safe(candidate.dimensionId());
+        BlockPos pos = candidate.pos();
         if (key.isBlank() || definition.isBlank() || dimension.isBlank() || pos == null) return Change.NONE;
         if (!this.registrations.containsKey(key)
             && this.registrations.size() >= SavedDataLimits.MAX_ENTRIES) return Change.NONE;
-        TradePointRegistration next = new TradePointRegistration(definition, dimension, pos.immutable());
-        TradePointRegistration previous = this.registrations.put(key, next);
+        TradePointRegistration previous = this.registrations.get(key);
+        Map<String, TradePointModuleBinding> modules = candidate.modules();
+        if (previous != null && previous.definitionId().equals(definition)) {
+            Map<String, TradePointModuleBinding> merged = new LinkedHashMap<>();
+            modules.forEach((moduleId, selected) -> {
+                TradePointModuleBinding existing = previous.modules().get(moduleId);
+                merged.put(moduleId, existing == null ? selected
+                    : new TradePointModuleBinding(selected.minProsperityLevel(),
+                        existing.definition(), existing.selectedOffers()));
+            });
+            modules = merged;
+        }
+        TradePointRegistration next = new TradePointRegistration(definition, dimension, pos.immutable(), modules);
+        this.registrations.put(key, next);
         return new Change(!next.equals(previous), previous != null && !previous.definitionId().equals(definition));
     }
 

@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CargoProductionPoolReloadTest {
-    private static final String POOL_PATH = "addon:trade_points/type/production_line_pools/factory/parts/example.json";
+    private static final String POOL_PATH = "addon:trade_points/production_line_pools/factory/parts/example.json";
 
     @Test
     void preparationReadsNestedPoolsWithoutInterpretingThemAsTradePointsOrPublishingEarly() {
@@ -68,6 +68,31 @@ class CargoProductionPoolReloadTest {
         assertThrows(IllegalArgumentException.class,()->listener.prepare(manager(Map.of(path,config.toString())),InactiveProfiler.INSTANCE));
         assertSame(before,listener.snapshot());
         assertTrue(listener.prepare(manager(Map.of()),InactiveProfiler.INSTANCE).tradePoints().isEmpty());
+    }
+
+    @Test
+    void structureBindingsJoinTheAtomicReloadAndRejectIncompleteRows() {
+        String point = "addon:" + cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY
+            + "/resource/general/default.json";
+        String binding = "addon:trade_point_structure_bindings/resource/general/cloud_farm.json";
+        String complete = """
+            {"schema_version":1,"structure":"addon:cloud_farm","trade_point_definitions":[
+              {"weight":1,"definition":"addon:resource/general/default"}]}
+            """;
+
+        var listener = CargoDataReloadListener.INSTANCE;
+        var prepared = listener.prepare(manager(Map.of(
+            point, cn.or15.cargoverse.trade.TradePointTestData.config().toString(),
+            binding, complete)), InactiveProfiler.INSTANCE);
+        assertTrue(prepared.structureBindings().containsKey(
+            ResourceLocation.parse("addon:cloud_farm")));
+
+        var before = listener.snapshot();
+        assertThrows(IllegalArgumentException.class, () -> listener.prepare(manager(Map.of(
+            point, cn.or15.cargoverse.trade.TradePointTestData.config().toString(),
+            binding, "{\"schema_version\":1,\"structure\":\"addon:cloud_farm\"}"
+        )), InactiveProfiler.INSTANCE));
+        assertSame(before, listener.snapshot());
     }
 
     @SuppressWarnings("unchecked")

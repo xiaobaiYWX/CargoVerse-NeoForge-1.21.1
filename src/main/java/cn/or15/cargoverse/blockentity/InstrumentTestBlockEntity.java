@@ -2,6 +2,7 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.block.TradeMapTableOrientation;
+import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import cn.or15.cargoverse.worldui.WorldUiController;
@@ -11,9 +12,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -24,9 +28,15 @@ import java.util.ArrayList;
 /** Static controller for the reusable instrument preview surface. */
 public final class InstrumentTestBlockEntity extends BlockEntity
     implements WorldUiController {
+    private static final ResourceLocation MODEL_PREVIEW_TEMPLATE =
+        ResourceLocation.fromNamespaceAndPath("cargoverse",
+            "cargo/aui/atlas/aui_atlas_sd_s");
+    private static final String MODEL_PREVIEW_TAG = "ModelPreview";
     private boolean toggleOn;
     private double sliderValue = 50.0D;
     private long worldUiRevision;
+    private CargoStructurePreviewSnapshot modelPreview =
+        CargoStructurePreviewSnapshot.EMPTY;
 
     public InstrumentTestBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INSTRUMENT_TEST.get(), pos, state);
@@ -49,6 +59,10 @@ public final class InstrumentTestBlockEntity extends BlockEntity
 
     public double sliderValue() {
         return this.sliderValue;
+    }
+
+    public CargoStructurePreviewSnapshot modelPreview() {
+        return this.modelPreview;
     }
 
     public boolean setSliderValue(double value) {
@@ -136,11 +150,21 @@ public final class InstrumentTestBlockEntity extends BlockEntity
             this.sliderValue = InstrumentTestWorldUi.SLIDER.quantize(
                 tag.getDouble("SliderValue"));
         }
+        this.modelPreview = tag.contains(MODEL_PREVIEW_TAG, Tag.TAG_COMPOUND)
+            ? CargoStructurePreviewSnapshot.readFromTag(
+                tag.getCompound(MODEL_PREVIEW_TAG))
+            : CargoStructurePreviewSnapshot.EMPTY;
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = saveWithoutMetadata(registries);
+        if (this.level instanceof ServerLevel serverLevel) {
+            this.modelPreview = CargoStructurePreviewSnapshot.readTemplate(
+                serverLevel, MODEL_PREVIEW_TEMPLATE);
+        }
+        tag.put(MODEL_PREVIEW_TAG, this.modelPreview.saveToTag());
+        return tag;
     }
 
     @Override

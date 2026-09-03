@@ -4,7 +4,9 @@ import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -41,6 +43,19 @@ final class TradePointStateCodec {
             row.putString("DefinitionId", TradePointStateSupport.safe(entry.getValue().definitionId()));
             row.putString("DimensionId", TradePointStateSupport.safe(entry.getValue().dimensionId()));
             row.putLong("Pos", entry.getValue().pos().asLong());
+            ListTag modules = new ListTag();
+            entry.getValue().modules().forEach((moduleId, binding) -> {
+                CompoundTag module = new CompoundTag();
+                module.putString("ModuleId", moduleId);
+                module.putInt("MinProsperityLevel", binding.minProsperityLevel());
+                module.putString("Definition", binding.definition().toString());
+                ListTag selectedOffers = new ListTag();
+                binding.selectedOffers().stream().map(StringTag::valueOf)
+                    .forEach(selectedOffers::add);
+                module.put("SelectedOffers", selectedOffers);
+                modules.add(module);
+            });
+            row.put("Modules", modules);
             registrationRows.add(row);
         });
         tag.put("TradePointDefinitions", registrationRows);
@@ -146,10 +161,35 @@ final class TradePointStateCodec {
             String dimension = TradePointStateSupport.safe(row.getString("DimensionId"));
             BlockPos pos = row.contains("Pos", Tag.TAG_LONG) ? BlockPos.of(row.getLong("Pos")) : null;
             if (!id.isBlank() && !definition.isBlank() && !dimension.isBlank() && pos != null) {
-                result.put(id, new TradePointRegistration(definition, dimension, pos));
+                result.put(id, new TradePointRegistration(definition, dimension, pos, decodeModules(row)));
             }
         }
         return Collections.unmodifiableMap(result);
+    }
+
+    private static Map<String, TradePointModuleBinding> decodeModules(CompoundTag registration) {
+        if (!registration.contains("Modules", Tag.TAG_LIST)) return Map.of();
+        ListTag rows = registration.getList("Modules", Tag.TAG_COMPOUND);
+        Map<String, TradePointModuleBinding> result = new LinkedHashMap<>();
+        for (int index = 0; index < Math.min(rows.size(), 64); index++) {
+            CompoundTag row = rows.getCompound(index);
+            String moduleId = TradePointStateSupport.safe(row.getString("ModuleId"));
+            ResourceLocation definition = ResourceLocation.tryParse(row.getString("Definition"));
+            int minLevel = row.getInt("MinProsperityLevel");
+            if (!moduleId.matches("[a-z0-9_.-]+") || definition == null || minLevel < 0
+                || result.containsKey(moduleId)) continue;
+            List<String> selectedOffers = new java.util.ArrayList<>();
+            if (row.contains("SelectedOffers", Tag.TAG_LIST)) {
+                ListTag offers = row.getList("SelectedOffers", Tag.TAG_STRING);
+                for (int offerIndex = 0;
+                     offerIndex < Math.min(offers.size(), 256); offerIndex++) {
+                    selectedOffers.add(offers.getString(offerIndex));
+                }
+            }
+            result.put(moduleId, new TradePointModuleBinding(minLevel,
+                definition, selectedOffers));
+        }
+        return result;
     }
 
     static Map<String, Double> decodeCargoUnits(ListTag rows) {

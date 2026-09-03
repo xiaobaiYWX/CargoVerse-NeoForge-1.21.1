@@ -1,10 +1,14 @@
 package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
+import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.client.gui.instrument.CompactPercentageBar;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
+import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
+import cn.or15.cargoverse.client.gui.instrument.MicroficheReader;
 import cn.or15.cargoverse.client.gui.instrument.PercentageMeter;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.gui.instrument.StatusLight;
@@ -22,6 +26,7 @@ import cn.or15.cargoverse.worldui.test.InstrumentTestWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -34,19 +39,38 @@ import java.util.Locale;
 /** Displays reusable instruments on an expanded preview surface. */
 public final class InstrumentTestRenderer
     implements BlockEntityRenderer<InstrumentTestBlockEntity> {
-    private static final SplitFlapDisplay COUNTER = new SplitFlapDisplay(6);
+    private static final SplitFlapDisplay COUNTER = new SplitFlapDisplay(6,
+        SplitFlapDisplay.Alignment.RIGHT,
+        InstrumentInfo.localized("test_counter"));
     private static final SplitFlapDisplay CODE = new SplitFlapDisplay(
-        8, SplitFlapDisplay.Alignment.LEFT);
+        8, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("test_code"));
     private static final SplitFlapDisplay CENTERED = new SplitFlapDisplay(
-        5, SplitFlapDisplay.Alignment.CENTER);
-    private static final PercentageMeter PERCENTAGE = new PercentageMeter();
-    private static final DeltaIndicator DELTA = new DeltaIndicator(2, 1);
+        5, SplitFlapDisplay.Alignment.CENTER,
+        InstrumentInfo.localized("test_centered"));
+    private static final PercentageMeter PERCENTAGE = new PercentageMeter(
+        InstrumentInfo.localized("test_percentage"));
+    private static final DeltaIndicator DELTA = new DeltaIndicator(2, 1,
+        InstrumentInfo.localized("test_delta"));
     private static final CompactPercentageBar COMPACT_PERCENTAGE =
-        new CompactPercentageBar();
-    private static final IconMonitor ICON_MONITOR = new IconMonitor();
-    private static final StatusLight STATUS_LIGHT = new StatusLight();
+        new CompactPercentageBar(
+            InstrumentInfo.localized("test_compact_percentage"));
+    private static final IconMonitor ICON_MONITOR = new IconMonitor(
+        InstrumentInfo.localized("test_icon"));
+    private static final StatusLight STATUS_LIGHT = new StatusLight(
+        InstrumentInfo.localized("test_status"));
+    private static final MicroficheReader MICROFICHE_READER =
+        new MicroficheReader(InstrumentInfo.localized("test_microfiche"));
+    private static final HolographicProjection HOLOGRAPHIC_PROJECTION =
+        new HolographicProjection(InstrumentInfo.localized("test_hologram"));
+    private static final HolographicProjection.Settings HOLOGRAM_SETTINGS =
+        new HolographicProjection.Settings(0.04F, 0.10D);
     private static final IconMonitor.Icon[] ICON_SAMPLES = {
         icon("activity", 28, 17), icon("trade_value", 27, 26)
+    };
+    private static final MicroficheReader.Content[] MICROFICHE_SAMPLES = {
+        microficheContent("MICROFICHE", "ARCHIVE 01", ICON_SAMPLES[0]),
+        microficheContent("BLACK SIGNAL", "SLIDE 02", ICON_SAMPLES[1])
     };
     private static final String[] CODE_SAMPLES = {
         "CV-A128", "SIGNAL", "READY", "CARGO"
@@ -64,6 +88,9 @@ public final class InstrumentTestRenderer
     private static final InstrumentStateCache<IconMonitor.AnimationState>
         ICON_ANIMATIONS = new InstrumentStateCache<>(
             ignored -> ICON_MONITOR.createAnimationState());
+    private static final InstrumentStateCache<MicroficheReader.AnimationState>
+        MICROFICHE_ANIMATIONS = new InstrumentStateCache<>(
+            ignored -> MICROFICHE_READER.createAnimationState());
 
     private final Font font;
 
@@ -78,32 +105,41 @@ public final class InstrumentTestRenderer
         long seconds = blockEntity.getLevel() == null ? 0L
             : blockEntity.getLevel().getGameTime() / 20L;
         var target = blockEntity.worldUiTargetSnapshot();
+        ClientLevel clientLevel = blockEntity.getLevel() instanceof ClientLevel level
+            ? level : null;
+        int displayLight = clientLevel == null ? packedLight
+            : LevelRenderer.getLightColor(clientLevel,
+                blockEntity.getBlockPos().relative(blockEntity.getBlockState()
+                    .getValue(InstrumentTestBlock.FACING)));
+        int controlLight = clientLevel == null ? packedLight
+            : LevelRenderer.getLightColor(clientLevel,
+                blockEntity.getBlockPos().above());
         WorldUiWorldRenderer.render(target,
             new InstrumentTestViewState(0L, seconds,
                 blockEntity.getBlockPos().asLong()), partialTick,
             poseStack, buffers, this.font,
             Vec3.atLowerCornerOf(blockEntity.getBlockPos()),
-            packedLight, packedOverlay);
-        if (blockEntity.getLevel() instanceof ClientLevel clientLevel) {
+            displayLight, packedOverlay);
+        if (clientLevel != null) {
             Vec3 renderOrigin = Vec3.atLowerCornerOf(blockEntity.getBlockPos());
             WorldUiSliderComponentRenderer.renderPlaced(
                 InstrumentTestWorldUi.SLIDER, blockEntity.sliderValue(),
                 target.requireSurface(InstrumentTestWorldUi.SLIDER.sliderId()),
                 renderOrigin, blockEntity.getBlockState(), poseStack, buffers,
-                this.font, packedLight);
+                this.font, controlLight);
             WorldUiButtonComponentRenderer.renderPlaced(
                 InstrumentTestWorldUi.NORMAL_BUTTON,
                 target.requireSurface(InstrumentTestWorldUi.NORMAL_BUTTON.buttonId()),
                 renderOrigin, clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
                 blockEntity.getBlockPos(), blockEntity.getBlockState(),
-                poseStack, buffers, packedLight);
+                poseStack, buffers, controlLight);
             WorldUiToggleComponentRenderer.renderPlaced(
                 InstrumentTestWorldUi.TOGGLE_SWITCH, blockEntity.toggleOn(),
                 target.requireSurface(
                     InstrumentTestWorldUi.TOGGLE_SWITCH.buttonId()),
                 renderOrigin, clientLevel, InstrumentTestWorldUi.DEFINITION_ID,
                 blockEntity.getBlockPos(), blockEntity.getBlockState(),
-                poseStack, buffers, packedLight);
+                poseStack, buffers, controlLight);
             for (var preview : InstrumentTestWorldUi.LARGE_BUTTONS) {
                 WorldUiLargeButtonComponentRenderer.renderPlaced(
                     preview.instance(),
@@ -111,8 +147,13 @@ public final class InstrumentTestRenderer
                     renderOrigin, clientLevel,
                     InstrumentTestWorldUi.DEFINITION_ID,
                     blockEntity.getBlockPos(), blockEntity.getBlockState(),
-                    poseStack, buffers, this.font, packedLight);
+                    poseStack, buffers, this.font, controlLight);
             }
+            HOLOGRAPHIC_PROJECTION.render(blockEntity.modelPreview(),
+                blockEntity.getBlockState(), poseStack, buffers, controlLight,
+                packedOverlay, renderOrigin,
+                new Vec3(0.5D, 1.001D, 0.25D),
+                HOLOGRAM_SETTINGS);
         }
     }
 
@@ -152,7 +193,14 @@ public final class InstrumentTestRenderer
             new SurfaceRect(4, 143, 140, 41), WorldUiRenderLayers.CONTENT,
             CODE_ANIMATIONS.stateFor(state.animationKey()));
         CENTERED.render(context, "TEST",
-            new SurfaceRect(152, 143, 98, 41), WorldUiRenderLayers.CONTENT);
+            new SurfaceRect(152, 143, 60, 41), WorldUiRenderLayers.CONTENT);
+        MicroficheReader.Content microfiche = MICROFICHE_SAMPLES[
+            (int) Math.floorMod(state.seconds() / 3L,
+                MICROFICHE_SAMPLES.length)];
+        MICROFICHE_READER.renderAnimated(context, microfiche,
+            new SurfaceRect(218, 143, 96, 41),
+            WorldUiRenderLayers.CONTENT,
+            MICROFICHE_ANIMATIONS.stateFor(state.animationKey()));
         renderStatusLights(context);
     }
 
@@ -176,4 +224,15 @@ public final class InstrumentTestRenderer
         return new IconMonitor.Icon(ResourceLocation.fromNamespaceAndPath("cargoverse",
             "textures/gui/elements/" + name + ".png"), width, height);
     }
+
+    private static MicroficheReader.Content microficheContent(
+        String title, String subtitle, IconMonitor.Icon icon) {
+        return new MicroficheReader.Content(java.util.List.of(
+            new MicroficheReader.TextLine(title),
+            new MicroficheReader.TextLine(subtitle)),
+            java.util.List.of(new MicroficheReader.SimpleIcon(
+                icon.texture(), icon.width(), icon.height(),
+                new SurfaceRect(64.0D, 3.0D, 10.0D, 10.0D))));
+    }
+
 }

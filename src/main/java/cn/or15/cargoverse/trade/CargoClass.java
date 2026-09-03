@@ -1,6 +1,8 @@
 package cn.or15.cargoverse.trade;
 
-/** Fixed classification and container decals only. Terminal icons belong exclusively to CargoGood. */
+import net.minecraft.resources.ResourceLocation;
+
+/** Fixed cargo categories shared by compatibility rules and category decals. */
 public enum CargoClass {
     NONE("none", 34),
     AGRICULTURE("agriculture", 38),
@@ -38,6 +40,10 @@ public enum CargoClass {
     public String decalTexturePath() { return "textures/block/decal/cargo_class/" + id + ".png"; }
     public int decalWidth() { return 32; }
     public int decalHeight() { return decalHeight; }
+    public ResourceLocation iconTexture() {
+        return ResourceLocation.fromNamespaceAndPath("cargoverse",
+            decalTexturePath());
+    }
 
     public static CargoClass from(String value) {
         for (CargoClass cargoClass : values()) if (cargoClass.id.equals(value)) return cargoClass;

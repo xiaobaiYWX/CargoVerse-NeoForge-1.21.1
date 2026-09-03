@@ -55,13 +55,19 @@ public final class CargoInstanceRepository {
     public List<CargoContainerInstance> burning() { return data.burning(); }
     public List<CargoContainerInstance> cleanupCandidates(int budget) { return data.cleanupCandidates(budget); }
     public long affixScheduleVersion() { return data.affixScheduleVersion(); }
-    public int countActive(UUID ownerId, String definitionId) { return data.countActive(ownerId, definitionId); }
+    public CargoContainerDispatchPoints.Usage dispatchPointUsage(UUID ownerId, String licenseLevel) {
+        return CargoContainerDispatchPoints.usage(data.ownedBy(ownerId), licenseLevel);
+    }
 
     public void save(CargoContainerInstance asset) {
+        CargoContainerInstance previous = asset == null ? null : data.get(asset.containerId());
         data.put(asset);
         if (asset == null || asset.containerId() <= 0L) return;
         if (asset.physical() == null) CargoSpatialIndex.remove(level, asset.containerId());
         else CargoSpatialIndex.upsert(level, asset.containerId(), asset.physical());
+        if (derivedPhysicalStateChanged(previous, asset)) {
+            data.queuePhysicalRefresh(asset.containerId());
+        }
     }
 
     public void removeOwned(UUID ownerId, long containerId) {
@@ -85,6 +91,12 @@ public final class CargoInstanceRepository {
         return data.pollPendingRemovals(budget);
     }
 
+    public void queuePhysicalRefresh(long containerId) { data.queuePhysicalRefresh(containerId); }
+    public void completePhysicalRefresh(long containerId) { data.completePhysicalRefresh(containerId); }
+    public List<Long> pollPendingPhysicalRefreshes(int budget) {
+        return data.pollPendingPhysicalRefreshes(budget);
+    }
+
     public void attachPhysical(long containerId, CargoPhysicalState physical) {
         CargoContainerInstance asset = data.get(containerId);
         if (asset != null) save(asset.withPhysical(physical));
@@ -93,5 +105,14 @@ public final class CargoInstanceRepository {
     public void clearPhysical(long containerId) {
         CargoContainerInstance asset = data.get(containerId);
         if (asset != null) save(asset.withPhysical(null));
+    }
+
+    private static boolean derivedPhysicalStateChanged(CargoContainerInstance previous,
+                                                       CargoContainerInstance current) {
+        if (current == null || current.physical() == null) return false;
+        if (previous == null || !java.util.Objects.equals(previous.physical(), current.physical())) return true;
+        return Double.compare(previous.totalMass(), current.totalMass()) != 0
+            || !previous.load().cargoGood().equals(current.load().cargoGood())
+            || !previous.load().affixIdsRaw().equals(current.load().affixIdsRaw());
     }
 }

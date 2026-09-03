@@ -34,6 +34,12 @@ public final class SableGameTestIsolation {
         removeAllSubLevels(level);
     }
 
+    @BeforeBatch(batch = "sable_ordinary_04_mass_refresh")
+    @AfterBatch(batch = "sable_ordinary_04_mass_refresh")
+    public static void afterOrdinaryMassRefresh(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
     @BeforeBatch(batch = "sable_heavy_01_kinetics")
     @AfterBatch(batch = "sable_heavy_01_kinetics")
     public static void afterHeavyKinetics(ServerLevel level) {

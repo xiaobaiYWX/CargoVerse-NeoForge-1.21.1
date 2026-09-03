@@ -40,13 +40,24 @@ public final class PercentageMeter {
         3, SplitFlapDisplay.Alignment.RIGHT);
 
     private final int textColor;
+    private final InstrumentInfo info;
 
     public PercentageMeter() {
-        this(CargoUiPalette.ACCENT);
+        this(CargoUiPalette.ACCENT,
+            InstrumentInfo.localized("percentage_meter"));
     }
 
     public PercentageMeter(int textColor) {
+        this(textColor, InstrumentInfo.localized("percentage_meter"));
+    }
+
+    public PercentageMeter(InstrumentInfo info) {
+        this(CargoUiPalette.ACCENT, info);
+    }
+
+    public PercentageMeter(int textColor, InstrumentInfo info) {
         this.textColor = textColor;
+        this.info = Objects.requireNonNull(info, "info");
     }
 
     public AnimationState createAnimationState() {
@@ -148,6 +159,8 @@ public final class PercentageMeter {
             outward + TEXT_LAYER_OFFSET,
             (index, unscaledWidth, lineHeight, verticalFactor) ->
                 digitLayout(layout, index, unscaledWidth, lineHeight, verticalFactor));
+        InstrumentHoverFeedback.render(context,
+            layout.bounds(0, 0, NATIVE_WIDTH, NATIVE_HEIGHT), this.info);
     }
 
     private static SplitFlapFrameRenderer.Glyph digitLayout(

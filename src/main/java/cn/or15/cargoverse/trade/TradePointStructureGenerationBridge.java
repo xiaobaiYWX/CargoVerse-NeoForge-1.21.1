@@ -1,12 +1,5 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
-import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
-import cn.or15.cargoverse.blockentity.ShopTerminalBlockEntity;
-import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity;
-import cn.or15.cargoverse.blockentity.WarehouseInformationCabinetBlockEntity;
-import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
-import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -87,23 +80,13 @@ public final class TradePointStructureGenerationBridge {
                             continue;
                         }
                         BlockEntity blockEntity = level.getBlockEntity(cursor);
-                        if (blockEntity instanceof TradePointRegistrationAnchor terminal) {
-                            terminal.bindGeneratedTradePoint(instanceId, definitionId.toString());
+                        if (blockEntity instanceof TradePointRegistrationAnchor anchor) {
+                            anchor.bindTradePointRegistration(instanceId,
+                                definitionId.toString());
                             mainTerminalPos = cursor.immutable();
-                        } else if (blockEntity instanceof CargoSpawnerBlockEntity terminal) {
-                            terminal.bindGeneratedTradePoint(instanceId);
-                        } else if (blockEntity instanceof ShipIdentifierBlockEntity terminal) {
-                            terminal.bindGeneratedTradePoint(instanceId);
-                        } else if (blockEntity instanceof ShopTerminalBlockEntity terminal) {
-                            terminal.bindGeneratedTradePoint(instanceId, definitionId.toString());
-                        } else if (blockEntity instanceof ProductionLineTerminalBlockEntity terminal) {
-                            terminal.bindGeneratedTradePoint(instanceId);
-                        } else if (blockEntity instanceof WarehouseInformationCabinetBlockEntity cabinet) {
-                            cabinet.bindGeneratedTradePoint(instanceId);
-                        } else if (blockEntity instanceof ContainerLoaderBlockEntity loader) {
-                            loader.bindGeneratedTradePoint(instanceId);
-                        } else if (blockEntity instanceof CargoUnloaderBlockEntity unloader) {
-                            unloader.bindGeneratedTradePoint(instanceId);
+                        } else if (blockEntity
+                            instanceof TradePointInstanceBindingTarget target) {
+                            target.bindTradePointInstance(instanceId);
                         }
                     }
                 }

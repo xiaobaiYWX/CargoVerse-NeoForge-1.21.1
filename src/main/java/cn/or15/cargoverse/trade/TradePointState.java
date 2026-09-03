@@ -28,9 +28,15 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
     }
     static TradePointState initial(String id, long time, TradePointDefinition definition) {
         var snapshot = CargoDataReloadListener.INSTANCE.snapshot();
-        var config = definition == null ? TradePointDefinition.fallback(net.minecraft.resources.ResourceLocation.parse(TradePointIds.DEFAULT)) : definition;
+        var config = Objects.requireNonNull(definition, "definition");
         var layout = TradePointProductionResolver.resolve(config,snapshot.cargo(),snapshot.productionLinePools(),RandomSource.create(id.hashCode()));
         return initial(id,time,config,layout);
+    }
+    static TradePointState empty(String id, long time) {
+        return new TradePointState(id, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            TradePointStateSupport.dayIndex(time,
+                TradePointDefinition.DEFAULT_TICKS_PER_DAY),
+            TradePointProductionLayout.EMPTY, Map.of(), Map.of(), Map.of());
     }
     static TradePointState initial(String id,long time,TradePointDefinition config,TradePointProductionLayout layout) {
         return new TradePointState(id,config.initialProsperityLevel(),0,config.initialActivity(),0,0,0,0,0,0,

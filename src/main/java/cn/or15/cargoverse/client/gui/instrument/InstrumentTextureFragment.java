@@ -17,19 +17,36 @@ record InstrumentTextureFragment(SurfaceRect bounds,
      */
     static InstrumentTextureFragment clip(SurfaceRect textureBounds,
                                           SurfaceRect clipBounds) {
+        return clipTranslated(textureBounds, clipBounds, 0.0D, 0.0D);
+    }
+
+    /**
+     * Applies a render-only translation before clipping. The translated source may temporarily
+     * leave the non-negative surface coordinate space during an animation; only its visible
+     * intersection is materialized as a {@link SurfaceRect}.
+     */
+    static InstrumentTextureFragment clipTranslated(SurfaceRect textureBounds,
+                                                     SurfaceRect clipBounds,
+                                                     double offsetX,
+                                                     double offsetY) {
         Objects.requireNonNull(textureBounds, "textureBounds");
         Objects.requireNonNull(clipBounds, "clipBounds");
-        double x0 = Math.max(textureBounds.x(), clipBounds.x());
-        double y0 = Math.max(textureBounds.y(), clipBounds.y());
-        double x1 = Math.min(textureBounds.right(), clipBounds.right());
-        double y1 = Math.min(textureBounds.bottom(), clipBounds.bottom());
+        if (!Double.isFinite(offsetX) || !Double.isFinite(offsetY)) {
+            throw new IllegalArgumentException("Texture translation must be finite");
+        }
+        double translatedX = textureBounds.x() + offsetX;
+        double translatedY = textureBounds.y() + offsetY;
+        double x0 = Math.max(translatedX, clipBounds.x());
+        double y0 = Math.max(translatedY, clipBounds.y());
+        double x1 = Math.min(translatedX + textureBounds.width(), clipBounds.right());
+        double y1 = Math.min(translatedY + textureBounds.height(), clipBounds.bottom());
         if (x1 <= x0 || y1 <= y0) return null;
         return new InstrumentTextureFragment(
             new SurfaceRect(x0, y0, x1 - x0, y1 - y0),
-            normalized(x0, textureBounds.x(), textureBounds.width()),
-            normalized(y0, textureBounds.y(), textureBounds.height()),
-            normalized(x1, textureBounds.x(), textureBounds.width()),
-            normalized(y1, textureBounds.y(), textureBounds.height()));
+            normalized(x0, translatedX, textureBounds.width()),
+            normalized(y0, translatedY, textureBounds.height()),
+            normalized(x1, translatedX, textureBounds.width()),
+            normalized(y1, translatedY, textureBounds.height()));
     }
 
     int sourceLeft(int textureWidth) {

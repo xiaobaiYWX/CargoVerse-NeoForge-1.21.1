@@ -5,6 +5,7 @@ import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointProgressionService;
 import cn.or15.cargoverse.trade.TradePointDefinition;
+import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -18,7 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 import java.util.Map;
 
-public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
+public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity
+    implements TradePointInstanceBindingTarget {
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
     private static final int DEFAULT_SCAN_WIDTH = 5;
 
@@ -71,7 +73,8 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity {
         return List.copyOf(cn.or15.cargoverse.trade.TradePointDayProcessor.recoveredState(serverLevel,effectiveTradePointId()).inputsCargoUnits().keySet());
     }
 
-    public void bindGeneratedTradePoint(String tradePointId) {
+    @Override
+    public void bindTradePointInstance(String tradePointId) {
         setTradePointId(tradePointId);
         setChanged();
     }

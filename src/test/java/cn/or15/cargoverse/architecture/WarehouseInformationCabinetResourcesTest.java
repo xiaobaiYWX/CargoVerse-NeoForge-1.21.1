@@ -132,8 +132,8 @@ class WarehouseInformationCabinetResourcesTest {
         assertFalse(renderer.contains("PartialModel[] BUTTON_MODELS"));
         assertFalse(client.contains("WAREHOUSE_INFORMATION_CABINET_BUTTONS"));
         assertTrue(display.contains("new SplitFlapDisplay("));
-        assertTrue(display.contains("new IconMonitor()"));
-        assertTrue(display.contains("new CompactPercentageBar()"));
+        assertTrue(display.contains("new IconMonitor("));
+        assertTrue(display.contains("new CompactPercentageBar("));
         assertTrue(screen.contains("void removed()"));
         assertTrue(screen.contains("UpdateWarehouseInformationCabinetTradePointPacket"));
         assertTrue(updatePacket.contains("CargoVerseAdminModeSavedData"));

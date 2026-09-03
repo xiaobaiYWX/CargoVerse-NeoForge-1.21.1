@@ -19,8 +19,7 @@ public final class TradePointIds {
     }
 
     public static String effective(String value) {
-        String normalized = normalize(value);
-        return normalized.isBlank() ? DEFAULT : normalized;
+        return normalize(value);
     }
 
     public static String generated(String instanceId) {

@@ -5,7 +5,7 @@ import cn.or15.cargoverse.registry.ModBlocks;
 import dev.ryanhcode.sable.api.physics.mass.MassTracker;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,11 +14,23 @@ public final class CargoMassPlaceholderHelper {
     private CargoMassPlaceholderHelper() {
     }
 
-    public static MassAssignment assign(ServerLevel level,
+    public static MassAssignment assign(BlockGetter level,
                                         List<BlockPos> blockPositions,
                                         double targetMass) {
+        return assign(level, blockPositions, targetMass, 0.0D);
+    }
+
+    /**
+     * Resolves the container body mass against the authored template before
+     * adding cargo. This keeps cargo mass additive even when a data-defined
+     * empty mass is lower than the template's unavoidable structural mass.
+     */
+    public static MassAssignment assign(BlockGetter level,
+                                        List<BlockPos> blockPositions,
+                                        double configuredContainerMass,
+                                        double cargoMass) {
         if (level == null || blockPositions == null || blockPositions.isEmpty()) {
-            return new MassAssignment(0.0D, 0.0D, 0);
+            return new MassAssignment(0.0D, 0.0D, 0.0D, 0);
         }
 
         List<CargoMassPlaceholderBlockEntity> placeholders = new ArrayList<>();
@@ -33,8 +45,11 @@ public final class CargoMassPlaceholderHelper {
         }
 
         double structuralMass = measure(level, blockPositions);
-        if (placeholders.isEmpty() || !Double.isFinite(targetMass) || targetMass <= structuralMass) {
-            return new MassAssignment(structuralMass, structuralMass, placeholders.size());
+        double containerMass = Math.max(structuralMass, finite(configuredContainerMass));
+        double targetMass = containerMass + finite(cargoMass);
+        if (placeholders.isEmpty() || targetMass <= structuralMass) {
+            return new MassAssignment(structuralMass, containerMass,
+                structuralMass, placeholders.size());
         }
 
         double assignedPerBlock = Math.ceil((targetMass - structuralMass) / placeholders.size());
@@ -42,10 +57,11 @@ public final class CargoMassPlaceholderHelper {
             placeholder.setAssignedMass(assignedPerBlock);
         }
         double effectiveMass = structuralMass + assignedPerBlock * placeholders.size();
-        return new MassAssignment(structuralMass, effectiveMass, placeholders.size());
+        return new MassAssignment(structuralMass, containerMass, effectiveMass,
+            placeholders.size());
     }
 
-    public static double measure(ServerLevel level, List<BlockPos> blockPositions) {
+    public static double measure(BlockGetter level, List<BlockPos> blockPositions) {
         if (level == null || blockPositions == null || blockPositions.isEmpty()) {
             return 0.0D;
         }
@@ -56,7 +72,12 @@ public final class CargoMassPlaceholderHelper {
         )).getMass();
     }
 
-    public record MassAssignment(double structuralMass, double effectiveMass, int placeholderCount) {
+    public record MassAssignment(double structuralMass, double containerMass,
+                                 double effectiveMass, int placeholderCount) {
+    }
+
+    private static double finite(double value) {
+        return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
     }
 
     private record Bounds(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {

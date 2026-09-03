@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "cargoverse:block/item_vending_machine/empty"
+      }
+    }
+  ]
+}

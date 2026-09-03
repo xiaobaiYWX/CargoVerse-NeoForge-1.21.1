@@ -34,6 +34,15 @@ public final class IconMonitor {
     private static final double ICON_LAYER_OFFSET = 0.0003D;
     private static final double SCAN_MASK_LAYER_OFFSET = 0.0004D;
     private static final double SCAN_ICON_LAYER_OFFSET = 0.0005D;
+    private final InstrumentInfo info;
+
+    public IconMonitor() {
+        this(InstrumentInfo.localized("icon_monitor"));
+    }
+
+    public IconMonitor(InstrumentInfo info) {
+        this.info = Objects.requireNonNull(info, "info");
+    }
 
     public AnimationState createAnimationState() {
         return new AnimationState();
@@ -95,8 +104,8 @@ public final class IconMonitor {
         drawGuiIcon(graphics, frame.from(), viewport, viewport, tint);
         if (!frame.transitioning()) return;
         for (SurfaceRect updated : scanRegions(viewport, frame.completedCells())) {
-            drawGuiFragment(graphics, MONITOR, NATIVE_WIDTH, NATIVE_HEIGHT,
-                monitorBounds, updated, 0xFFFFFFFF);
+            InstrumentTextureRenderer.drawGuiFragment(graphics, MONITOR,
+                NATIVE_WIDTH, NATIVE_HEIGHT, monitorBounds, updated, 0xFFFFFFFF);
             drawGuiIcon(graphics, frame.to(), viewport, updated, tint);
         }
     }
@@ -116,6 +125,8 @@ public final class IconMonitor {
             bounds.width(), bounds.height());
         context.drawTexture(MONITOR,
             layout.bounds(0, 0, NATIVE_WIDTH, NATIVE_HEIGHT), outward);
+        InstrumentHoverFeedback.render(context,
+            layout.bounds(0, 0, NATIVE_WIDTH, NATIVE_HEIGHT), this.info);
     }
 
     public void renderEmpty(WorldUiRenderContext context,
@@ -140,9 +151,9 @@ public final class IconMonitor {
             bounds, outward, nowNanos);
     }
 
-    private static void renderWorld(WorldUiRenderContext context, DisplayFrame frame,
-                                    SurfaceRect bounds, double outward,
-                                    long nowNanos) {
+    private void renderWorld(WorldUiRenderContext context, DisplayFrame frame,
+                             SurfaceRect bounds, double outward,
+                             long nowNanos) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(frame, "frame");
         Objects.requireNonNull(bounds, "bounds");
@@ -155,28 +166,16 @@ public final class IconMonitor {
         context.drawTexture(MONITOR, monitorBounds, outward);
         drawWorldIcon(context, frame.from(), viewport, viewport,
             outward + ICON_LAYER_OFFSET, tint);
-        if (!frame.transitioning()) return;
-        for (SurfaceRect updated : scanRegions(viewport, frame.completedCells())) {
-            drawWorldFragment(context, MONITOR, monitorBounds, updated,
-                outward + SCAN_MASK_LAYER_OFFSET, 0xFFFFFFFF, false);
-            drawWorldIcon(context, frame.to(), viewport, updated,
-                outward + SCAN_ICON_LAYER_OFFSET, tint);
+        if (frame.transitioning()) {
+            for (SurfaceRect updated : scanRegions(viewport, frame.completedCells())) {
+                InstrumentTextureRenderer.drawWorldFragment(context, MONITOR,
+                    monitorBounds, updated, outward + SCAN_MASK_LAYER_OFFSET,
+                    0xFFFFFFFF, false);
+                drawWorldIcon(context, frame.to(), viewport, updated,
+                    outward + SCAN_ICON_LAYER_OFFSET, tint);
+            }
         }
-    }
-
-    static SurfaceRect fitIcon(SurfaceRect viewport,
-                               int textureWidth, int textureHeight) {
-        if (textureWidth <= 0 || textureHeight <= 0) {
-            throw new IllegalArgumentException("Icon texture size must be positive");
-        }
-        double scale = Math.min(viewport.width() / textureWidth,
-            viewport.height() / textureHeight);
-        double width = textureWidth * scale;
-        double height = textureHeight * scale;
-        return new SurfaceRect(
-            viewport.x() + (viewport.width() - width) * 0.5D,
-            viewport.y() + (viewport.height() - height) * 0.5D,
-            width, height);
+        InstrumentHoverFeedback.render(context, monitorBounds, this.info);
     }
 
     static List<SurfaceRect> scanRegions(SurfaceRect viewport, int completedCells) {
@@ -205,62 +204,20 @@ public final class IconMonitor {
     private static void drawGuiIcon(GuiGraphics graphics, Icon icon,
                                     SurfaceRect viewport, SurfaceRect clip,
                                     int tint) {
-        SurfaceRect iconBounds = fitIcon(viewport, icon.width(), icon.height());
-        drawGuiFragment(graphics, icon.texture(), icon.width(), icon.height(),
-            iconBounds, clip, tint);
-    }
-
-    private static void drawGuiFragment(GuiGraphics graphics,
-                                        ResourceLocation texture,
-                                        int textureWidth, int textureHeight,
-                                        SurfaceRect fullBounds, SurfaceRect clip,
-                                        int tint) {
-        InstrumentTextureFragment fragment =
-            InstrumentTextureFragment.clip(fullBounds, clip);
-        if (fragment == null) return;
-        SurfaceRect bounds = fragment.bounds();
-        int sourceLeft = fragment.sourceLeft(textureWidth);
-        int sourceTop = fragment.sourceTop(textureHeight);
-        int sourceRight = fragment.sourceRight(textureWidth);
-        int sourceBottom = fragment.sourceBottom(textureHeight);
-        int left = (int) Math.round(bounds.x());
-        int top = (int) Math.round(bounds.y());
-        int right = (int) Math.round(bounds.right());
-        int bottom = (int) Math.round(bounds.bottom());
-        if (right <= left || bottom <= top
-            || sourceRight <= sourceLeft || sourceBottom <= sourceTop) return;
-        InstrumentShaderColor.apply(tint);
-        try {
-            graphics.blit(texture, left, top, right - left, bottom - top,
-                sourceLeft, sourceTop, sourceRight - sourceLeft,
-                sourceBottom - sourceTop, textureWidth, textureHeight);
-        } finally {
-            InstrumentShaderColor.reset();
-        }
+        InstrumentTextureRenderer.drawGuiFragment(graphics, icon.texture(),
+            icon.width(), icon.height(),
+            InstrumentTextureRenderer.fitAspect(viewport,
+                icon.width(), icon.height()),
+            clip, tint);
     }
 
     private static void drawWorldIcon(WorldUiRenderContext context, Icon icon,
                                       SurfaceRect viewport, SurfaceRect clip,
                                       double outward, int tint) {
-        drawWorldFragment(context, icon.texture(),
-            fitIcon(viewport, icon.width(), icon.height()), clip, outward, tint, true);
-    }
-
-    private static void drawWorldFragment(WorldUiRenderContext context,
-                                          ResourceLocation texture,
-                                          SurfaceRect fullBounds, SurfaceRect clip,
-                                          double outward, int tint,
-                                          boolean emissive) {
-        InstrumentTextureFragment fragment =
-            InstrumentTextureFragment.clip(fullBounds, clip);
-        if (fragment == null) return;
-        if (emissive) {
-            context.drawEmissiveTextureRegion(texture, fragment.bounds(), outward, tint,
-                fragment.u0(), fragment.v0(), fragment.u1(), fragment.v1());
-        } else {
-            context.drawTextureRegion(texture, fragment.bounds(), outward, tint,
-                fragment.u0(), fragment.v0(), fragment.u1(), fragment.v1());
-        }
+        InstrumentTextureRenderer.drawWorldFragment(context, icon.texture(),
+            InstrumentTextureRenderer.fitAspect(viewport,
+                icon.width(), icon.height()),
+            clip, outward, tint, true);
     }
 
     private static InstrumentLayout fit(double x, double y,

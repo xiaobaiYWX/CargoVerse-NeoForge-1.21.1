@@ -5,6 +5,7 @@ import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.PercentageMeter;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -17,19 +18,22 @@ import java.util.Objects;
 
 /** Instruments fitted to the model's named cargo-unloader recesses. */
 public final class CargoUnloaderDisplay {
-    private static final IconMonitor ICON = new IconMonitor();
+    private static final IconMonitor ICON = new IconMonitor(
+        InstrumentInfo.localized("cargo_icon"));
     private static final SplitFlapDisplay GOOD_NAME = flap(23,
-        SplitFlapDisplay.Alignment.LEFT);
+        SplitFlapDisplay.Alignment.LEFT, "sale_cargo_name");
     private static final SplitFlapDisplay TOTAL_PRICE = flap(16,
-        SplitFlapDisplay.Alignment.RIGHT);
-    private static final DeltaIndicator PRICE_DELTA = new DeltaIndicator(4, 1);
+        SplitFlapDisplay.Alignment.RIGHT, "sale_total_price");
+    private static final DeltaIndicator PRICE_DELTA = new DeltaIndicator(4, 1,
+        InstrumentInfo.localized("sale_price_change"));
     private static final SplitFlapDisplay CONTAINER_NAME = flap(28,
-        SplitFlapDisplay.Alignment.LEFT);
+        SplitFlapDisplay.Alignment.LEFT, "container_name");
     private static final SplitFlapDisplay CARGO_NAME = flap(15,
-        SplitFlapDisplay.Alignment.LEFT);
+        SplitFlapDisplay.Alignment.LEFT, "container_cargo_name");
     private static final SplitFlapDisplay CAPACITY = flap(15,
-        SplitFlapDisplay.Alignment.RIGHT);
-    private static final PercentageMeter INTEGRITY = new PercentageMeter();
+        SplitFlapDisplay.Alignment.RIGHT, "container_capacity");
+    private static final PercentageMeter INTEGRITY = new PercentageMeter(
+        InstrumentInfo.localized("cargo_integrity"));
     private final InstrumentStateCache<Animation> animations =
         new InstrumentStateCache<>(ignored -> new Animation());
 
@@ -38,6 +42,10 @@ public final class CargoUnloaderDisplay {
         Animation animation = this.animations.stateFor(state.animationKey());
         SurfaceRect full = new SurfaceRect(0, 0, context.canvasWidth(),
             context.canvasHeight());
+        if (!state.bound()) {
+            renderUnbound(context, animation, full);
+            return;
+        }
         switch (context.surfaceId()) {
             case "cargo_icon" -> {
                 if (state.snapshot().sellable()) {
@@ -87,6 +95,33 @@ public final class CargoUnloaderDisplay {
         }
     }
 
+    private static void renderUnbound(WorldUiRenderContext context,
+                                      Animation animation,
+                                      SurfaceRect full) {
+        switch (context.surfaceId()) {
+            case "cargo_icon" -> ICON.renderEmpty(context, full,
+                WorldUiRenderLayers.CONTENT, animation.icon);
+            case "good_name" -> GOOD_NAME.renderAnimated(context,
+                TerminalDisplayText.unbound(), full,
+                WorldUiRenderLayers.CONTENT, animation.goodName);
+            case "total_price" -> TOTAL_PRICE.renderAnimated(context, "", full,
+                WorldUiRenderLayers.CONTENT, animation.totalPrice);
+            case "price_delta" -> PRICE_DELTA.renderAnimatedMessage(context,
+                0.0D, "", full, WorldUiRenderLayers.CONTENT,
+                animation.priceDelta);
+            case "container_name" -> CONTAINER_NAME.renderAnimated(context,
+                "", full, WorldUiRenderLayers.CONTENT,
+                animation.containerName);
+            case "cargo_name" -> CARGO_NAME.renderAnimated(context, "", full,
+                WorldUiRenderLayers.CONTENT, animation.cargoName);
+            case "capacity" -> CAPACITY.renderAnimated(context, "", full,
+                WorldUiRenderLayers.CONTENT, animation.capacity);
+            case "integrity" -> INTEGRITY.renderAnimated(context, 0.0D, full,
+                WorldUiRenderLayers.CONTENT, animation.integrity);
+            default -> { }
+        }
+    }
+
     private static String cargoName(CargoUnloaderDisplaySnapshot snapshot) {
         if (!snapshot.hasCargo()) return "";
         return snapshot.cargoName().isBlank()
@@ -107,8 +142,10 @@ public final class CargoUnloaderDisplay {
             snapshot.totalPrice()), snapshot.currencyName(), 16);
     }
     private static SplitFlapDisplay flap(int slots,
-                                         SplitFlapDisplay.Alignment alignment) {
-        return new SplitFlapDisplay(slots, alignment);
+                                         SplitFlapDisplay.Alignment alignment,
+                                         String purpose) {
+        return new SplitFlapDisplay(slots, alignment,
+            InstrumentInfo.localized(purpose));
     }
 
     private static final class Animation {

@@ -5,6 +5,7 @@ import cn.or15.cargoverse.cargo.CargoPhysicalState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ServerLevelAccessor;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,46 @@ public interface CargoPhysicsAdapter {
 
     default Optional<CargoPhysicsState> getState(ServerLevel level, CargoPhysicalState entry) {
         return Optional.empty();
+    }
+
+    /**
+     * Resolves the actual block storage that owns an assembled cargo structure.
+     * Static structures live in the parent level; physics structures may live in
+     * a provider-owned embedded level with a translated template origin.
+     */
+    default Optional<PhysicalBlockAccess> blockAccess(ServerLevel level, CargoPhysicalState entry) {
+        if (level == null || entry == null || entry.origin() == null) return Optional.empty();
+        return Optional.of(new PhysicalBlockAccess(level, entry.origin()));
+    }
+
+    /**
+     * Reassigns the authored mass-placeholder blocks in the structure's actual
+     * storage. Implementations may additionally notify their physics backend
+     * after the block-entity values change.
+     */
+    default Optional<CargoMassPlaceholderHelper.MassAssignment> assignMass(
+        ServerLevel level, CargoPhysicalState entry, double targetMass) {
+        return assignMass(level, entry, targetMass, 0.0D);
+    }
+
+    default Optional<CargoMassPlaceholderHelper.MassAssignment> assignMass(
+        ServerLevel level, CargoPhysicalState entry, double containerMass,
+        double cargoMass) {
+        Optional<PhysicalBlockAccess> optionalAccess = blockAccess(level, entry);
+        if (optionalAccess.isEmpty() || entry == null) return Optional.empty();
+        long volume = (long) entry.sizeX() * entry.sizeY() * entry.sizeZ();
+        if (volume <= 0L || volume > 65_536L) return Optional.empty();
+        PhysicalBlockAccess access = optionalAccess.get();
+        List<BlockPos> positions = new java.util.ArrayList<>((int) volume);
+        for (int x = 0; x < entry.sizeX(); x++) {
+            for (int y = 0; y < entry.sizeY(); y++) {
+                for (int z = 0; z < entry.sizeZ(); z++) {
+                    positions.add(access.templateOrigin().offset(x, y, z));
+                }
+            }
+        }
+        return Optional.of(CargoMassPlaceholderHelper.assign(
+            access.level(), positions, containerMass, cargoMass));
     }
 
     default boolean hasPhysicsStructureInArea(ServerLevel level, BlockPos origin, Vec3i size) {
@@ -56,5 +97,8 @@ public interface CargoPhysicsAdapter {
         double rotZ,
         double rotW
     ) {
+    }
+
+    record PhysicalBlockAccess(ServerLevelAccessor level, BlockPos templateOrigin) {
     }
 }

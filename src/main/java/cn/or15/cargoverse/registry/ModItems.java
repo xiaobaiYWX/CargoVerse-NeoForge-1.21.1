@@ -44,14 +44,18 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> CARGO_UNLOADER =
         registerBlockItem("cargo_unloader", ModBlocks.CARGO_UNLOADER);
 
+    public static final DeferredHolder<Item, Item> CARGO_MANUFACTURING_PLATFORM =
+        registerBlockItem("cargo_manufacturing_platform",
+            ModBlocks.CARGO_MANUFACTURING_PLATFORM);
+
+    public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
+        registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
+
     public static final DeferredHolder<Item, Item> ENDERITE_BLOCK =
         registerBlockItem("enderite_block", ModBlocks.ENDERITE_BLOCK);
 
     public static final DeferredHolder<Item, Item> ENDERITE_CORE =
         registerBlockItem("enderite_core", ModBlocks.ENDERITE_CORE);
-
-    public static final DeferredHolder<Item, Item> CARGO_ASSEMBLY_TERMINAL =
-        registerBlockItem("cargo_assembly_terminal", ModBlocks.CARGO_ASSEMBLY_TERMINAL);
 
     public static final DeferredHolder<Item, Item> CARGO_MACHINERY_TERMINAL =
         registerBlockItem("cargo_machinery_terminal", ModBlocks.CARGO_MACHINERY_TERMINAL);
@@ -64,9 +68,6 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> SHIPPING_TERMINAL =
         registerBlockItem("shipping_terminal", ModBlocks.SHIPPING_TERMINAL);
-
-    public static final DeferredHolder<Item, Item> SHOP_TERMINAL =
-        registerBlockItem("shop_terminal", ModBlocks.SHOP_TERMINAL);
 
     public static final DeferredHolder<Item, Item> SHIP_VELOCITY =
         registerBlockItem("ship_velocity", ModBlocks.SHIP_VELOCITY);

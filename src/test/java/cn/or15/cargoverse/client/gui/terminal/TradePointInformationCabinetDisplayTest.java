@@ -33,7 +33,8 @@ class TradePointInformationCabinetDisplayTest {
     @Test
     void viewStateClampsActivityAndItsSignedChangeIndependently() {
         TradePointInformationCabinetViewState state =
-            new TradePointInformationCabinetViewState(3L, " 云端农场 ", 9, 2.0D,
+            new TradePointInformationCabinetViewState(3L, true,
+                " 云端农场 ", 9, 2.0D,
                 -2.0D, -4.0D, -20L, 42L);
 
         assertEquals("云端农场", state.displayName());

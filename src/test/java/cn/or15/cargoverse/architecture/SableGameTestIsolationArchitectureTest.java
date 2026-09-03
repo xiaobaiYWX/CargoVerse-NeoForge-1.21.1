@@ -43,7 +43,7 @@ class SableGameTestIsolationArchitectureTest {
         }
 
         assertEquals(gameTestCount, batches.size());
-        assertEquals(12, gameTestCount, "Update the isolated Sable test inventory when adding a fixture");
+        assertEquals(13, gameTestCount, "Update the isolated Sable test inventory when adding a fixture");
 
         String cleanupSource = Files.readString(root.resolve("SableGameTestIsolation.java"));
         Set<String> preparedBatches = collectBatches(BEFORE_BATCH, cleanupSource);

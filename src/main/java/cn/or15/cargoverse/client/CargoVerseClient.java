@@ -1,11 +1,10 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.client.screen.CargoSpawnerScreen;
 import cn.or15.cargoverse.client.screen.ShipIdentifierScreen;
 import cn.or15.cargoverse.client.screen.ShipSensorScreen;
-import cn.or15.cargoverse.client.screen.ShopTerminalScreen;
 import cn.or15.cargoverse.client.screen.ShippingTerminalScreen;
+import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
@@ -18,6 +17,8 @@ import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
+import cn.or15.cargoverse.client.renderer.CargoManufacturingPlatformRenderer;
+import cn.or15.cargoverse.client.renderer.ItemVendingMachineRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.worldui.control.WorldUiControlComponents;
 import net.neoforged.api.distmarker.Dist;
@@ -86,6 +87,10 @@ public final class CargoVerseClient {
         standaloneBlockModel("container_loader/complete");
     public static final ModelResourceLocation CARGO_UNLOADER =
         standaloneBlockModel("cargo_unloader/complete");
+    public static final ModelResourceLocation CARGO_MANUFACTURING_PLATFORM_BODY =
+        standaloneBlockModel("cargo_manufacturing_platform/body");
+    public static final ModelResourceLocation ITEM_VENDING_MACHINE_BODY =
+        standaloneBlockModel("item_vending_machine/body");
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET_BODY =
         standaloneBlockModel("warehouse_information_cabinet/body");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
@@ -122,9 +127,13 @@ public final class CargoVerseClient {
         event.register(WAREHOUSE_INFORMATION_CABINET);
         event.register(CONTAINER_LOADER);
         event.register(CARGO_UNLOADER);
+        event.register(CARGO_MANUFACTURING_PLATFORM_BODY);
+        event.register(ITEM_VENDING_MACHINE_BODY);
         for (var model : WorldUiControlComponents.modelLocations()) {
             event.register(ModelResourceLocation.standalone(model));
         }
+        event.register(ModelResourceLocation.standalone(
+            HolographicProjection.BASE_MODEL));
         event.register(WAREHOUSE_INFORMATION_CABINET_BODY);
         event.register(CARGO_DOCKING_CONNECTOR_LOCK);
         for (ModelResourceLocation handle : CARGO_DOCKING_CONNECTOR_HANDLES) {
@@ -141,9 +150,7 @@ public final class CargoVerseClient {
         TradeMapScreenDispatcher.bind(TradeMapClient::openScreen);
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
         event.register(ModMenus.SELL_TERMINAL.get(), ShipIdentifierScreen::new);
-        event.register(ModMenus.CARGO_ASSEMBLY_TERMINAL.get(), CargoSpawnerScreen::new);
         event.register(ModMenus.SHIPPING_TERMINAL.get(), ShippingTerminalScreen::new);
-        event.register(ModMenus.SHOP_TERMINAL.get(), ShopTerminalScreen::new);
     }
 
     @SubscribeEvent
@@ -189,6 +196,11 @@ public final class CargoVerseClient {
             ContainerLoaderRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_UNLOADER.get(),
             CargoUnloaderRenderer::new);
+        event.registerBlockEntityRenderer(
+            ModBlockEntities.CARGO_MANUFACTURING_PLATFORM.get(),
+            CargoManufacturingPlatformRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ITEM_VENDING_MACHINE.get(),
+            ItemVendingMachineRenderer::new);
     }
 
     private CargoVerseClient() {

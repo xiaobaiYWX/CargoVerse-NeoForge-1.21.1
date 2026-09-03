@@ -11,8 +11,8 @@ public final class TradePointProductionSlotService {
                                 int slot, String selectedLineKey) {
         String id = TradePointIds.effective(tradePointId);
         if (slot < 0 || slot >= TradePointProductionLayout.SLOT_COUNT
-            || (!TradePointIds.DEFAULT.equals(id)
-                && !TradePointRegistrationService.isActive(level, id))) return Result.INVALID;
+            || id.isBlank()
+            || !TradePointRegistrationService.isActive(level, id)) return Result.INVALID;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return Result.INVALID;
         TradePointState state = TradePointDayProcessor.recoveredState(level, id);

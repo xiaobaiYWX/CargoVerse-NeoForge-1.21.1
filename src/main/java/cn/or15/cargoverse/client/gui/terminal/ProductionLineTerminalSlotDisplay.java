@@ -3,6 +3,7 @@ package cn.or15.cargoverse.client.gui.terminal;
 import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.ProductionLineView;
 import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.gui.instrument.StatusLight;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -24,8 +25,10 @@ public final class ProductionLineTerminalSlotDisplay {
     static final int ROW_HEIGHT = 24;
 
     private static final SplitFlapDisplay NAME = new SplitFlapDisplay(
-        NAME_SLOTS, SplitFlapDisplay.Alignment.LEFT);
-    private static final StatusLight SELECTED_LIGHT = new StatusLight();
+        NAME_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("production_slot"));
+    private static final StatusLight SELECTED_LIGHT = new StatusLight(
+        InstrumentInfo.localized("production_slot_status"));
     private static final double ROW_X = 3.0D;
     private static final double ROW_WIDTH = 65.0D;
     private static final double FLAP_Y_OFFSET = 1.0D;
@@ -44,7 +47,8 @@ public final class ProductionLineTerminalSlotDisplay {
         AnimationState animation = this.animations.stateFor(state.animationKey());
         for (int slot = 0; slot < ROW_COUNT; slot++) {
             renderRow(context, names.get(slot), slot,
-                slot == state.selectedSlot(), animation.names[slot]);
+                state.bound() && slot == state.selectedSlot(),
+                animation.names[slot]);
         }
     }
 

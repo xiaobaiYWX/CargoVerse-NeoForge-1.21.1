@@ -2,6 +2,8 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
 import cn.or15.cargoverse.block.CargoDockingPortBlock;
+import cn.or15.cargoverse.cargo.CargoPhysicalState;
+import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import cn.or15.cargoverse.registry.ModBlocks;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.neoforge.gametest.SableTestHelper;
@@ -13,6 +15,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -131,6 +134,42 @@ public final class CargoDockingGameTests {
                     == CargoDockingConnectorBlock.ConnectorState.CONNECTED,
                 "Restored connector did not return to CONNECTED state");
         }).thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = "sable_ordinary_04_mass_refresh", setupTicks = 5, timeoutTicks = 40)
+    public static void massPlaceholderRefreshUpdatesLiveSableBody(GameTestHelper helper) {
+        ServerSubLevel body = SableTestHelper.spawnSubLevel(
+            SubLevelContainer.getContainer(helper.getLevel()),
+            SableTestHelper.absolutePosition(helper, new Vector3d(4.0D, 2.0D, 4.0D)),
+            accessor -> {
+                accessor.setBlock(BlockPos.ZERO,
+                    ModBlocks.CARGO_MASS_PLACEHOLDER.get().defaultBlockState(),
+                    Block.UPDATE_ALL);
+                accessor.setBlock(new BlockPos(1, 0, 0),
+                    Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+            });
+        helper.runAtTickTime(3, () -> {
+            CargoPhysicalState physical = new CargoPhysicalState(
+                helper.getLevel().dimension().location().toString(), "sable",
+                body.getUniqueId().toString(), body.getRuntimeId(),
+                "cargoverse:test_mass_refresh", BlockPos.ZERO, 2, 1, 1, 2);
+            var assignment = CargoPhysicsAdapters.current().assignMass(
+                helper.getLevel(), physical, 1.0D, 75.0D);
+            helper.assertTrue(assignment.isPresent(),
+                "Live Sable body did not accept a mass-placeholder refresh");
+            var value = assignment.orElseThrow();
+            helper.assertTrue(value.placeholderCount() == 1,
+                "Mass refresh did not find the authored placeholder");
+            helper.assertTrue(value.containerMass() >= value.structuralMass(),
+                "Resolved container mass fell below the template mass");
+            helper.assertTrue(value.effectiveMass() >= value.containerMass() + 75.0D,
+                "Cargo mass was not added after resolving the container base mass");
+            double trackedMass = body.getMassTracker().getMass();
+            helper.assertTrue(Math.abs(trackedMass - value.effectiveMass()) < 0.001D,
+                "Sable body retained stale mass: tracked=" + trackedMass
+                    + ", assigned=" + value.effectiveMass());
+            helper.succeed();
+        });
     }
 
     private static ServerSubLevel spawnConnector(GameTestHelper helper, Vector3d position) {

@@ -11,23 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IconMonitorTest {
     @Test
-    void landscapeAndPortraitIconsAreCenteredWithoutDeformation() {
-        SurfaceRect viewport = new SurfaceRect(10, 20, 30, 20);
-
-        assertEquals(new SurfaceRect(10, 22.5D, 30, 15),
-            IconMonitor.fitIcon(viewport, 2, 1));
-        assertEquals(new SurfaceRect(20, 20, 10, 20),
-            IconMonitor.fitIcon(viewport, 1, 2));
-    }
-
-    @Test
     void iconDimensionsMustBePositive() {
         ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
             "cargoverse", "textures/gui/cargo_goods/none.png");
         assertThrows(IllegalArgumentException.class,
             () -> new IconMonitor.Icon(texture, 0, 16));
-        assertThrows(IllegalArgumentException.class,
-            () -> IconMonitor.fitIcon(new SurfaceRect(0, 0, 10, 10), 16, -1));
     }
 
     @Test

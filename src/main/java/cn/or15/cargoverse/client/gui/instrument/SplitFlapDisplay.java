@@ -43,23 +43,38 @@ public final class SplitFlapDisplay {
     private final int slotCount;
     private final Alignment alignment;
     private final int textColor;
+    private final InstrumentInfo info;
 
     /** Creates a right-aligned display using the shared brass accent color. */
     public SplitFlapDisplay(int slotCount) {
-        this(slotCount, Alignment.RIGHT, CargoUiPalette.ACCENT);
+        this(slotCount, Alignment.RIGHT, CargoUiPalette.ACCENT,
+            InstrumentInfo.localized("split_flap"));
     }
 
     public SplitFlapDisplay(int slotCount, Alignment alignment) {
-        this(slotCount, alignment, CargoUiPalette.ACCENT);
+        this(slotCount, alignment, CargoUiPalette.ACCENT,
+            InstrumentInfo.localized("split_flap"));
     }
 
     public SplitFlapDisplay(int slotCount, Alignment alignment, int textColor) {
+        this(slotCount, alignment, textColor,
+            InstrumentInfo.localized("split_flap"));
+    }
+
+    public SplitFlapDisplay(int slotCount, Alignment alignment,
+                            InstrumentInfo info) {
+        this(slotCount, alignment, CargoUiPalette.ACCENT, info);
+    }
+
+    public SplitFlapDisplay(int slotCount, Alignment alignment, int textColor,
+                            InstrumentInfo info) {
         if (slotCount < 1 || slotCount > MAX_SLOTS) {
             throw new IllegalArgumentException("slotCount must be between 1 and " + MAX_SLOTS);
         }
         this.slotCount = slotCount;
         this.alignment = Objects.requireNonNull(alignment, "alignment");
         this.textColor = textColor;
+        this.info = Objects.requireNonNull(info, "info");
     }
 
     /** Draws this instrument into an ordinary screen rectangle while preserving its authored ratio. */
@@ -124,6 +139,8 @@ public final class SplitFlapDisplay {
             (index, unscaledWidth, lineHeight, verticalFactor) ->
                 glyphLayout(layout, index + 1, unscaledWidth,
                     lineHeight, verticalFactor));
+        InstrumentHoverFeedback.render(context,
+            layout.bounds(0, 0, nativeWidth(), nativeHeight()), this.info);
     }
 
     /** Creates the persistent state required by the animated render overloads. */

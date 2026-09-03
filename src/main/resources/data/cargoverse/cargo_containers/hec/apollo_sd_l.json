@@ -6,14 +6,13 @@
   "description": "§lHEC Apollo 标准能源运输 L 型\n§r§7通过醒目的危险标识、分区隔离和安全阀组承运常规燃料与能源材料，是赫利俄斯能源连接聚落、电站和工业设施的标准供应货柜。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Helios Energy Corporation\n§r§l系列：Apollo Series\n§r§l接口：SD 标准对接接口",
   "size_class": "L",
   "trade_currency": "cargoverse:enderite",
-  "max_owned": 7,
-  "base_value": 2045,
+  "dispatch_points": 4,
   "capacity": 44,
   "empty_mass": 110.0,
   "max_durability": 120.0,
-  "allowed_cargo": [
-    "cargoverse:energy_fuel/fuel_resource",
-    "cargoverse:chemical_material/chemical"
+  "allowed_cargo_classes": [
+    "energy_fuel",
+    "chemical_material"
   ],
   "special_designs": [
     "cargoverse:radioactive",

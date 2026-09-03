@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.blockentity.CargoSpawnerBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoDisplayInfo;
@@ -115,7 +114,6 @@ public final class TradeBuybackHelper {
         if (!removed && asset.physical() != null && "sable".equals(asset.physical().physicsProvider())) {
             repository.queuePhysicalRemoval(asset.containerId());
         }
-        clearSpawnerIfMatched(level, asset);
         if (removed) repository.removeOwned(ownerId, asset.containerId());
         TradePointTransactionService.recordSale(
             level,
@@ -137,7 +135,8 @@ public final class TradeBuybackHelper {
             soldMass,
             level.getGameTime(),
             asset.createdGameTime(),
-            ShippingStatsConfigReloadListener.INSTANCE.get().integrityScoreStep()
+            cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener.INSTANCE.get()
+                .radarChart().integrityScoreStep()
         );
         FtbQuestCompat.recordSale(player, asset.containerDefinitionId());
 
@@ -269,14 +268,6 @@ public final class TradeBuybackHelper {
             return -1.0D;
         }
         return asset.load().integrityRatio();
-    }
-
-    private static void clearSpawnerIfMatched(ServerLevel level, CargoContainerInstance asset) {
-        BlockPos pos = asset.sourceTerminal();
-        if (level.getBlockEntity(pos) instanceof CargoSpawnerBlockEntity spawner
-            && spawner.getLastSpawnedShipId() == asset.containerId()) {
-            spawner.clearLastSpawnedData("sold");
-        }
     }
 
     private static String effectiveTradePointId(ShipIdentifierBlockEntity sensor) {

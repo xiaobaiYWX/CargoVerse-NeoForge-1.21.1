@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.client;
 
-import cn.or15.cargoverse.client.screen.CargoSpawnerScreen;
 import cn.or15.cargoverse.client.screen.TerminalFeedbackClient;
 import cn.or15.cargoverse.network.CargoDamageFlashPacket;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
@@ -10,8 +9,10 @@ import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
 import cn.or15.cargoverse.client.screen.ProductionLineTerminalAdminScreen;
+import cn.or15.cargoverse.client.screen.CargoManufacturingPlatformAdminScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.WarehouseInformationCabinetAdminScreen;
+import cn.or15.cargoverse.client.screen.ItemVendingMachineAdminScreen;
 import cn.or15.cargoverse.client.screen.ContainerLoaderAdminScreen;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonAnimations;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderDragController;
@@ -40,11 +41,6 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void flashCargoDamage(CargoDamageFlashPacket packet) {
         CargoDamageFlashRenderer.receive(packet);
-    }
-
-    @Override
-    public void updateCargoSpawnerStock(BlockPos pos, Map<String, Integer> remainingStocks) {
-        CargoSpawnerScreen.handleStockUpdate(pos, remainingStocks);
     }
 
     @Override
@@ -80,9 +76,20 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     }
 
     @Override
-    public void openTradePointInformationCabinetAdminScreen(String tradePointId) {
+    public void openCargoManufacturingPlatformAdminScreen(
+        BlockPos pos, String tradePointId,
+        int spawnOffsetX, int spawnOffsetY, int spawnOffsetZ) {
         Minecraft.getInstance().setScreen(
-            new TradePointInformationCabinetAdminScreen(tradePointId));
+            new CargoManufacturingPlatformAdminScreen(pos, tradePointId,
+                spawnOffsetX, spawnOffsetY, spawnOffsetZ));
+    }
+
+    @Override
+    public void openTradePointInformationCabinetAdminScreen(
+        BlockPos pos, String tradePointId, String tradePointDefinitionId) {
+        Minecraft.getInstance().setScreen(
+            new TradePointInformationCabinetAdminScreen(pos, tradePointId,
+                tradePointDefinitionId));
     }
 
     @Override
@@ -90,6 +97,13 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         BlockPos pos, String tradePointId) {
         Minecraft.getInstance().setScreen(
             new WarehouseInformationCabinetAdminScreen(pos, tradePointId));
+    }
+
+    @Override
+    public void openItemVendingMachineAdminScreen(
+        BlockPos pos, String tradePointId) {
+        Minecraft.getInstance().setScreen(
+            new ItemVendingMachineAdminScreen(pos, tradePointId));
     }
 
     @Override

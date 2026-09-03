@@ -21,13 +21,24 @@ public final class StatusLight {
     private static final double TEXT_LAYER_OFFSET = 0.0003D;
 
     private final int textColor;
+    private final InstrumentInfo info;
 
     public StatusLight() {
-        this(CargoUiPalette.DEFAULT_TEXT);
+        this(CargoUiPalette.DEFAULT_TEXT,
+            InstrumentInfo.localized("status_light"));
     }
 
     public StatusLight(int textColor) {
+        this(textColor, InstrumentInfo.localized("status_light"));
+    }
+
+    public StatusLight(InstrumentInfo info) {
+        this(CargoUiPalette.DEFAULT_TEXT, info);
+    }
+
+    public StatusLight(int textColor, InstrumentInfo info) {
         this.textColor = textColor;
+        this.info = Objects.requireNonNull(info, "info");
     }
 
     public void render(GuiGraphics graphics, Font font, State state,
@@ -89,6 +100,8 @@ public final class StatusLight {
             context.drawEmissiveTexture(state.texture(), lightBounds,
                 outward + LIGHT_LAYER_OFFSET, tint);
         }
+        InstrumentHoverFeedback.render(context,
+            layout.bounds(0, 0, nativeWidth(labelWidth), LIGHT_HEIGHT), this.info);
     }
 
     static int lightTint(State state, long nowNanos) {

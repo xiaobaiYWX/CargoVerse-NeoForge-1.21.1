@@ -14,12 +14,12 @@ class WarehouseInformationCabinetDisplayTest {
         var input = new TradePointSupplyEntry("cargoverse:test/input", 1, 2);
         var output = new TradePointSupplyEntry("cargoverse:test/output", 3, 4);
         var inputState = new WarehouseInformationCabinetViewState(
-            1, List.of(input), List.of(output), 2, 3, true, 42);
+            1, true, List.of(input), List.of(output), 2, 3, true, 42);
         assertEquals("INPUT", inputState.selectedModeLabel());
         assertEquals(List.of(input), inputState.selectedEntries());
         assertEquals(2, inputState.selectedPage());
         var outputState = new WarehouseInformationCabinetViewState(
-            2, List.of(input), List.of(output), 2, 3, false, 42);
+            2, true, List.of(input), List.of(output), 2, 3, false, 42);
         assertEquals("OUTPUT", outputState.selectedModeLabel());
         assertEquals(List.of(output), outputState.selectedEntries());
         assertEquals(3, outputState.selectedPage());

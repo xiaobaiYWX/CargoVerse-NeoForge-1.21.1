@@ -61,6 +61,12 @@ public record CargoContainerInstance(
             createdGameTime, statusSinceEpochMillis, sourceTerminal);
     }
 
+    public CargoContainerInstance withContainer(CargoContainerSnapshot container) {
+        return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
+            container, durability, load, physical, status, invalidReason,
+            createdGameTime, statusSinceEpochMillis, sourceTerminal);
+    }
+
     public CargoContainerInstance withPhysical(CargoPhysicalState physical) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, durability, load, physical, status, invalidReason,

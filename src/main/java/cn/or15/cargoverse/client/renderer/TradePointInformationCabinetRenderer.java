@@ -59,6 +59,7 @@ public final class TradePointInformationCabinetRenderer
 
         WorldUiWorldRenderer.render(cabinet.worldUiTargetSnapshot(),
             new TradePointInformationCabinetViewState(cabinet.uiRevision(),
+                cabinet.hasTradePointDefinition(),
                 cabinet.tradePointDisplayName(), cabinet.prosperityLevel(), cabinet.activity(),
                 cabinet.activityDelta(), cabinet.currentDayTradeValue(),
                 cabinet.remainingTicks(), cabinet.getBlockPos().asLong()),

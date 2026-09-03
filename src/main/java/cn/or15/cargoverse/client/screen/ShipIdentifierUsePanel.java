@@ -133,7 +133,7 @@ final class ShipIdentifierUsePanel {
         lines.add(line("detail.cargo_level", selected.cargoLevel().isBlank() ? info.cargoLevel() : selected.cargoLevel(), 0x9ED9E8));
         lines.add(line("detail.cargo_units", info.cargoUnits(), 0x9ED9E8));
         lines.add(line("detail.weight", CargoMassFormatter.format(info.mass()), 0x9ED9E8));
-        lines.add(line("detail.max_owned", info.maxOwned(), 0xC7D7E5));
+        lines.add(line("detail.dispatch_points", info.dispatchPoints(), 0xC7D7E5));
         lines.add(info.hasIntegrity()
             ? line("detail.max_integrity", info.maxIntegrity(), 0x8ED081)
             : blankLine());

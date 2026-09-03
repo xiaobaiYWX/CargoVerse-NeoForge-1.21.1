@@ -6,19 +6,18 @@
   "description": "§lSPL Courier 快递货柜 S 型\n§r§7采用醒目的橙白识别涂装和轻量化快速锁止结构，服务于急件分拣、区域中转与多站点接力，是云港物流高周转网络的快递单元。该 S 型强调便携与快速交接，适合小批量货物及小型运输平台。\n§r§l制造商：Skyport Logistics\n§r§l系列：Courier Series\n§r§l接口：MC 磁力约束",
   "size_class": "S",
   "trade_currency": "cargoverse:enderite",
-  "max_owned": 10,
-  "base_value": 400,
+  "dispatch_points": 1,
   "capacity": 10,
   "empty_mass": 20.0,
   "max_durability": 70.0,
-  "allowed_cargo": [
-    "cargoverse:agriculture/agriculture",
-    "cargoverse:processed_resource/textile",
-    "cargoverse:mechanical_parts/component",
-    "cargoverse:electronics/electronics",
-    "cargoverse:general_supplies/supplies",
-    "cargoverse:medical_supply/medical",
-    "cargoverse:valuables/luxury"
+  "allowed_cargo_classes": [
+    "agriculture",
+    "processed_resource",
+    "mechanical_parts",
+    "electronics",
+    "general_supplies",
+    "medical_supply",
+    "valuables"
   ],
   "special_designs": [],
   "design_defects": [],

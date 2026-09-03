@@ -6,6 +6,8 @@ import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
 import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
+import cn.or15.cargoverse.client.renderer.CargoManufacturingPlatformRenderer;
+import cn.or15.cargoverse.client.renderer.ItemVendingMachineRenderer;
 import cn.or15.cargoverse.worldui.WorldUiBootstrap;
 
 /** Single client-side integration point for every World UI canvas renderer. */
@@ -20,6 +22,8 @@ public final class WorldUiClientBootstrap {
         WarehouseInformationCabinetRenderer.registerWorldUiRenderer();
         ContainerLoaderRenderer.registerWorldUiRenderer();
         CargoUnloaderRenderer.registerWorldUiRenderer();
+        CargoManufacturingPlatformRenderer.registerWorldUiRenderer();
+        ItemVendingMachineRenderer.registerWorldUiRenderer();
         InstrumentTestRenderer.registerWorldUiRenderer();
         registered = true;
     }

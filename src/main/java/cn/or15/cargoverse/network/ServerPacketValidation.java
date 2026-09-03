@@ -23,11 +23,9 @@ public final class ServerPacketValidation {
     }
 
     private static BlockPos position(AbstractContainerMenu menu) {
-        if (menu instanceof ShopTerminalMenu value) return value.getBlockPos();
         if (menu instanceof ShipIdentifierMenu value) return value.getBlockPos();
         if (menu instanceof ShipSensorMenu value) return value.getBlockPos();
         if (menu instanceof ShippingTerminalMenu value) return value.getBlockPos();
-        if (menu instanceof CargoSpawnerMenu value) return value.getBlockPos();
         return null;
     }
 }

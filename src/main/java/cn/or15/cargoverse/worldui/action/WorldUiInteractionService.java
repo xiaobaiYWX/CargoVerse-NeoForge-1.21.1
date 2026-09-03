@@ -36,6 +36,8 @@ public final class WorldUiInteractionService {
     private final WorldUiActionRegistry actions;
     private final double maxReachSquared;
     private final double planeTolerance;
+    private final WorldUiActionDeduplicator deduplicator =
+        new WorldUiActionDeduplicator();
 
     public WorldUiInteractionService(WorldUiDefinitionRegistry definitions,
                                      WorldUiActionRegistry actions) {
@@ -97,9 +99,20 @@ public final class WorldUiInteractionService {
             this.definitions, target, player.getEyePosition(), player.getLookAngle(),
             Math.sqrt(this.maxReachSquared) + this.planeTolerance);
         if (resolved.isEmpty()) return WorldUiDispatchResult.pass();
+        WorldUiActionDeduplicator.Key requestKey =
+            new WorldUiActionDeduplicator.Key(player.getUUID(),
+                level.dimension().location(), controllerPos,
+                resolved.get().region().actionId());
+        long gameTime = level.getGameTime();
+        if (this.deduplicator.wasAccepted(requestKey, gameTime)) {
+            return WorldUiDispatchResult.handled();
+        }
         WorldUiButtonFeedbackService.broadcast(level, target, resolved.get());
         WorldUiActionResult result = this.actions.execute(new WorldUiActionContext(
             level, player, clickedPart, controller, resolved.get()));
+        if (result.accepted()) {
+            this.deduplicator.markAccepted(requestKey, gameTime);
+        }
         // A resolved region is a correctly pressed button even when its domain
         // action has no effect. Sound acknowledges the physical hit, not success.
         player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(),

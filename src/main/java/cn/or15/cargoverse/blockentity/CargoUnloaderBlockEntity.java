@@ -15,6 +15,7 @@ import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
+import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
@@ -38,7 +39,7 @@ import java.util.List;
 
 /** Trade-point-bound physical cargo-unloading instrument controller. */
 public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntity
-    implements WorldUiController {
+    implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int DEFAULT_SCAN_SIZE = 5;
     private static final int REFRESH_INTERVAL = 10;
     private long uiRevision;
@@ -61,7 +62,8 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     @Override protected int defaultScanWidth() { return DEFAULT_SCAN_SIZE; }
     @Override protected int defaultScanHeight() { return DEFAULT_SCAN_SIZE; }
 
-    public void bindGeneratedTradePoint(String tradePointId) {
+    @Override
+    public void bindTradePointInstance(String tradePointId) {
         setTradePointId(tradePointId);
         refreshDisplay();
         markUpdated();
@@ -83,8 +85,10 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     public CargoUnloaderDisplaySnapshot display() { return this.display; }
     public long uiRevision() { return this.uiRevision; }
     public double requestedUnits() { return this.requestedUnits; }
+    public boolean hasTradePointBinding() { return !getTradePointId().isBlank(); }
 
     public boolean setRequestedUnits(double value) {
+        if (!hasTradePointBinding()) return false;
         double next = CargoUnloaderWorldUi.AMOUNT_SLIDER.quantize(value);
         if (Math.abs(next - this.requestedUnits) < 1.0E-9D) return true;
         this.requestedUnits = next;
@@ -95,7 +99,8 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     }
 
     public boolean changeSelectedContainer(int delta) {
-        if (delta == 0 || !(this.level instanceof ServerLevel serverLevel)) {
+        if (!hasTradePointBinding() || delta == 0
+            || !(this.level instanceof ServerLevel serverLevel)) {
             return false;
         }
         List<CargoContainerInstance> containers = nearbyContainers(serverLevel);
@@ -116,11 +121,16 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     }
 
     public boolean unloadSelectedCargo(ServerPlayer player) {
-        if (player == null || this.selectedContainerId <= 0L) return false;
+        if (!hasTradePointBinding() || player == null
+            || !(this.level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        CargoContainerInstance selected = selectedContainer(serverLevel);
+        if (selected == null || selected.containerId() <= 0L) return false;
         CargoUnloaderTransactionService.Result result =
             CargoUnloaderTransactionService.tryUnload(
             player, TradePointIds.effective(getTradePointId()),
-            this.selectedContainerId, (int) Math.round(this.requestedUnits));
+            selected.containerId(), (int) Math.round(this.requestedUnits));
         player.displayClientMessage(result.message(), true);
         refreshDisplay();
         return result.success();
@@ -180,6 +190,10 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     }
 
     private CargoUnloaderDisplaySnapshot scanDisplay(ServerLevel level) {
+        if (!TradePointRegistrationService.isActive(level, getTradePointId())) {
+            this.selectedContainerId = -1L;
+            return CargoUnloaderDisplaySnapshot.EMPTY;
+        }
         CargoContainerInstance instance = selectedContainer(level);
         int requested = (int) Math.round(this.requestedUnits);
         if (instance == null) {

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "display_name": "基础货柜制造台",
+  "recipes": [
+    {
+      "id": "atlas_sd_l",
+      "min_prosperity_level": 1,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:enderite",
+        "amount": 80
+      },
+      "stock_costs": [
+        {
+          "match_mode": "any",
+          "tags": ["fertilizer"],
+          "amount": 8.0
+        },
+        {
+          "match_mode": "any",
+          "tags": ["energy"],
+          "amount": 10.0
+        }
+      ]
+    },
+    {
+      "id": "atlas_sd_s",
+      "min_prosperity_level": 1,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:enderite",
+        "amount": 80
+      },
+      "stock_costs": [
+        {
+          "match_mode": "any",
+          "tags": ["stone"],
+          "amount": 8.0
+        },
+        {
+          "match_mode": "any",
+          "tags": ["ore"],
+          "amount": 10.0
+        }
+      ]
+    }
+  ]
+}

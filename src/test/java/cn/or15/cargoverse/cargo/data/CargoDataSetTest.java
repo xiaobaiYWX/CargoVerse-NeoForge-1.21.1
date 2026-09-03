@@ -71,11 +71,9 @@ class CargoDataSetTest {
         assertEquals(28, resolved.capacity());
         assertEquals(45.0D, resolved.emptyMass());
         assertEquals(100.0D, resolved.maxDurability());
-        assertEquals(800, resolved.baseValue());
         assertEquals(22, empty.capacity());
         assertEquals(45.0D, empty.emptyMass());
         assertEquals(100.0D, empty.maxDurability());
-        assertEquals(800, empty.baseValue());
         assertEquals("Test", data.container(CONTAINER_ID).orElseThrow().displayName());
         assertEquals("Test container", data.container(CONTAINER_ID).orElseThrow().description());
         assertEquals(CURRENCY_ID, data.container(CONTAINER_ID).orElseThrow().tradeCurrency());
@@ -158,13 +156,14 @@ class CargoDataSetTest {
     }
 
     @Test
-    void rejectsTranslatedGoodNameAndDanglingCompatibility() {
+    void rejectsTranslatedGoodNameAndUnknownCargoClass() {
         var translated = good("Ore", "[]").getAsJsonObject();
         translated.add("display_name", json("{\"translate\":\"old.key\"}"));
         assertThrows(IllegalArgumentException.class, () -> CargoGoodDefinition.fromJson(ORE_ID, translated));
-        assertThrows(IllegalArgumentException.class, () -> CargoDataSet.fromJson(
-            Map.of(), Map.of(CONTAINER_ID, containerJson("cargoverse:aui")),
-            Map.of(MANUFACTURER_ID, neutralManufacturerJson()), CURRENCY_GROUPS));
+        var container = containerJson("cargoverse:aui").getAsJsonObject();
+        container.add("allowed_cargo_classes", json("[\"future\"]"));
+        assertThrows(IllegalArgumentException.class, () ->
+            CargoContainerDefinition.fromJson(CONTAINER_ID, container));
     }
 
     @Test
@@ -190,6 +189,54 @@ class CargoDataSetTest {
     }
 
     @Test
+    void rejectsRemovedContainerBaseValue() {
+        com.google.gson.JsonObject container = containerJson(
+            "cargoverse:aui").getAsJsonObject();
+        container.addProperty("base_value", 800);
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () ->
+                CargoContainerDefinition.fromJson(CONTAINER_ID, container));
+
+        assertTrue(error.getMessage().contains("Removed cargo container field base_value"));
+        assertTrue(error.getMessage().contains("currency_cost"));
+    }
+
+    @Test
+    void rejectsRemovedConcreteCargoWhitelist() {
+        com.google.gson.JsonObject container = containerJson(
+            "cargoverse:aui").getAsJsonObject();
+        container.remove("allowed_cargo_classes");
+        container.add("allowed_cargo", json(
+            "[\"cargoverse:raw_resource/ore\"]"));
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () ->
+                CargoContainerDefinition.fromJson(CONTAINER_ID, container));
+
+        assertTrue(error.getMessage().contains(
+            "Removed cargo container field allowed_cargo"));
+        assertTrue(error.getMessage().contains("allowed_cargo_classes"));
+    }
+
+    @Test
+    void rejectsRemovedManufacturerValueMultiplier() {
+        com.google.gson.JsonObject manufacturer = neutralManufacturerJson()
+            .getAsJsonObject();
+        com.google.gson.JsonObject traits = new com.google.gson.JsonObject();
+        traits.addProperty("value_multiplier", 1.2D);
+        manufacturer.add("container_traits", traits);
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () ->
+                ManufacturerDefinition.fromJson(MANUFACTURER_ID,
+                    manufacturer));
+
+        assertTrue(error.getMessage().contains("Removed manufacturer field value_multiplier"));
+        assertTrue(error.getMessage().contains("currency_cost"));
+    }
+
+    @Test
     void rejectsResolvedAffixCountAboveLimit() {
         Map<ResourceLocation, JsonElement> goods = goodJson();
         goods.put(ORE_ID, good("cargoverse:raw_resource/ore", """
@@ -210,12 +257,11 @@ class CargoDataSetTest {
               "description": "Test container",
               "size_class": "M",
               "trade_currency": "cargoverse:enderite",
-              "max_owned": 1,
-              "base_value": 1,
+              "dispatch_points": 2,
               "capacity": 20,
               "empty_mass": 1.0,
               "max_durability": 100.0,
-              "allowed_cargo": ["cargoverse:raw_resource/ore"],
+              "allowed_cargo_classes": ["raw_resource"],
               "design_defects": [
                 { "id": "cargoverse:cold_chain", "damage_per_second": 1.0 }
               ]
@@ -261,8 +307,15 @@ class CargoDataSetTest {
             cn.or15.cargoverse.trade.TradePointTestData.bundled(
                 cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), pools);
         assertEquals(Set.of(id("resource/general/default")),points.keySet());
-        for (var value : cn.or15.cargoverse.trade.TradePointTestData.bundled("shop_definitions").values())
-            cn.or15.cargoverse.shop.ShopDefinition.fromJson(id("test"),value.getAsJsonObject()).validateGoods(data);
+        var shops = cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener
+            .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
+                cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener.DIRECTORY), data);
+        assertEquals(Set.of(id("resource/general/default_shop")), shops.keySet());
+        var manufacturing = cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener
+            .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
+                cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY), data);
+        assertEquals(Set.of(id("resource/general/default")), manufacturing.keySet());
+        assertEquals(2, manufacturing.get(id("resource/general/default")).recipes().size());
         var layout = cn.or15.cargoverse.trade.production.TradePointProductionResolver.resolve(
             points.get(id("resource/general/default")),data,pools,net.minecraft.util.RandomSource.create(1));
         assertEquals(3,layout.outputGoods().size());
@@ -280,10 +333,21 @@ class CargoDataSetTest {
                 "Missing baseline container for " + manufacturer);
         }
         for (ResourceLocation goodId : goods.keySet()) {
-            assertTrue(data.containers().stream().anyMatch(container -> container.supports(goodId)),
+            CargoClass cargoClass = data.good(goodId).orElseThrow().cargoClass();
+            assertTrue(data.containers().stream().anyMatch(container -> container.supports(cargoClass)),
                 "No baseline container supports " + goodId);
         }
         for (CargoContainerDefinition container : data.containers()) {
+            int expectedDispatchPoints = switch (container.sizeClass()) {
+                case S -> 1;
+                case M -> 2;
+                case L -> 4;
+                case X -> 6;
+                case XL -> 8;
+                case SP -> throw new AssertionError("No first-version SP dispatch mapping");
+            };
+            assertEquals(expectedDispatchPoints, container.dispatchPoints(),
+                "Unexpected dispatch cost for " + container.id());
             String templatePath = "data/" + container.template().getNamespace() + "/structure/"
                 + container.template().getPath() + ".nbt";
             assertTrue(CargoDataSetTest.class.getClassLoader().getResource(templatePath) != null,
@@ -325,12 +389,11 @@ class CargoDataSetTest {
               "description": "Test container",
               "size_class": "M",
               "trade_currency": "cargoverse:enderite",
-              "max_owned": 1,
-              "base_value": 800,
+              "dispatch_points": 2,
               "capacity": 20,
               "empty_mass": 45.0,
               "max_durability": 100.0,
-              "allowed_cargo": ["cargoverse:raw_resource/ore"]
+              "allowed_cargo_classes": ["raw_resource"]
             }
             """.formatted(manufacturer));
     }

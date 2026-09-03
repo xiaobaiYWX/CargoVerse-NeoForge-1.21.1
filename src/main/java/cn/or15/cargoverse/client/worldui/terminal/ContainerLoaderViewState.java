@@ -5,6 +5,7 @@ import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
 
 public record ContainerLoaderViewState(
     long revision,
+    boolean bound,
     ContainerLoaderDisplaySnapshot snapshot,
     long animationKey
 ) implements WorldUiViewState {

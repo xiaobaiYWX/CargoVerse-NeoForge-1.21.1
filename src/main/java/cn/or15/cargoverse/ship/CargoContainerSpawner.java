@@ -60,7 +60,9 @@ public final class CargoContainerSpawner {
         if (placedBlocks.isEmpty())
             return CargoContainerSpawnResult.failure("No cargo blocks found after placement: " + templateId);
         CargoMassPlaceholderHelper.MassAssignment mass = CargoMassPlaceholderHelper.assign(
-            level, placedBlocks, offer.stats().emptyMass());
+            level, placedBlocks, offer.stats().emptyMass(), 0.0D);
+        CargoContainerInstance resolvedAsset = asset.withContainer(
+            asset.container().withEmptyMass(mass.containerMass()));
 
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         CargoPhysicalState entry = new CargoPhysicalState(
@@ -70,7 +72,7 @@ public final class CargoContainerSpawner {
         CargoPhysicsAdapter.AssemblyResult physics = CargoPhysicsAdapters.current().assembleContainer(
             level, cargoBoxId, entry, placedBlocks);
         if (physics.assembled()) entry = entry.withPhysics(physics.provider(), physics.physicsId(), physics.runtimeId());
-        repository.save(asset.withPhysical(entry));
+        repository.save(resolvedAsset.withPhysical(entry));
 
         return CargoContainerSpawnResult.success(offer.container().id().toString(), templateId.toString(), origin,
             cargoBoxId, placedBlocks.size(), offer.displayName(), offer.cargoLevel(), mass.effectiveMass());
@@ -110,4 +112,3 @@ public final class CargoContainerSpawner {
 
     private static String safe(String value) { return value == null ? "" : value.trim(); }
 }
-

@@ -78,7 +78,8 @@ public final class CargoDataSet {
                                                              ResourceLocation cargoGoodId) {
         CargoContainerDefinition container = this.containers.get(containerId);
         CargoGoodDefinition good = this.goods.get(cargoGoodId);
-        if (container == null || good == null || !container.supports(cargoGoodId)) {
+        if (container == null || good == null
+            || !container.supports(good.cargoClass())) {
             return Optional.empty();
         }
         ManufacturerDefinition manufacturer = this.manufacturers.get(container.manufacturer());
@@ -101,9 +102,7 @@ public final class CargoDataSet {
             checkedProduct(container.emptyMass(), traits.emptyMassMultiplier(), 1_000_000_000.0D,
                 "empty mass", container.id()),
             checkedProduct(container.maxDurability(), traits.durabilityMultiplier(), 1_000_000_000.0D,
-                "durability", container.id()),
-            (int) Math.round(checkedProduct(container.baseValue(), traits.valueMultiplier(), Integer.MAX_VALUE,
-                "base value", container.id()))
+                "durability", container.id())
         ));
     }
 
@@ -136,8 +135,8 @@ public final class CargoDataSet {
                 throw new IllegalArgumentException("Unknown manufacturer " + container.manufacturer()
                     + " referenced by cargo container " + container.id());
             }
-            for (ResourceLocation goodId : container.allowedCargo()) {
-                CargoGoodDefinition good = requireGood(goodId, "cargo container " + container.id());
+            for (CargoGoodDefinition good : this.goods.values()) {
+                if (!container.supports(good.cargoClass())) continue;
                 validateResolvedAffixes(container, good, manufacturer);
                 resolve(container, good, manufacturer);
             }
@@ -175,8 +174,6 @@ public final class CargoDataSet {
             "empty mass", container.id());
         checkedProduct(container.maxDurability(), traits.durabilityMultiplier(), 1_000_000_000.0D,
             "durability", container.id());
-        checkedProduct(container.baseValue(), traits.valueMultiplier(), Integer.MAX_VALUE,
-            "base value", container.id());
         checkedProduct(container.capacity(), traits.capacityMultiplier(), Integer.MAX_VALUE,
             "capacity", container.id());
     }
@@ -197,16 +194,13 @@ public final class CargoDataSet {
             "empty mass", container.id());
         double maxDurability = checkedProduct(container.maxDurability(), traits.durabilityMultiplier(), 1_000_000_000.0D,
             "durability", container.id());
-        double value = checkedProduct(container.baseValue(), traits.valueMultiplier(), Integer.MAX_VALUE,
-            "base value", container.id());
         return new ResolvedContainerStats(
             container.id(),
             good.id(),
             manufacturer.id(),
             (int) Math.floor(capacity),
             emptyMass,
-            maxDurability,
-            (int) Math.round(value)
+            maxDurability
         );
     }
 
@@ -245,8 +239,7 @@ public final class CargoDataSet {
         ResourceLocation manufacturerId,
         int capacity,
         double emptyMass,
-        double maxDurability,
-        int baseValue
+        double maxDurability
     ) {
     }
 
@@ -255,8 +248,7 @@ public final class CargoDataSet {
         ResourceLocation manufacturerId,
         int capacity,
         double emptyMass,
-        double maxDurability,
-        int baseValue
+        double maxDurability
     ) {
     }
 }

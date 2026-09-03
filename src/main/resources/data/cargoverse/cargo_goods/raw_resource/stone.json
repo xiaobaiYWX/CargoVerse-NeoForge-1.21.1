@@ -2,7 +2,7 @@
   "schema_version": 1,
   "display_name": "石材",
   "tech_level": 2,
-  "tags": [],
+  "tags": ["stone"],
   "trade_currency": "cargoverse:enderite",
   "unit_mass": 4.0,
   "base_value": 7,

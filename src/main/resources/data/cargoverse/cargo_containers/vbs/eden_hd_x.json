@@ -6,15 +6,14 @@
   "description": "§lVBS Eden 生态模块舱 X 型\n§r§7集成水培、温室、环境调节和循环设施，部署后可持续培育作物并扩充聚落食物生产能力，是绿洲农业联盟的长期生态保障模块。该 X 型服务于大型工程与长距离主干运输，可容纳更完整的设备或更大批量货物。\n§r§l制造商：Verdant BioSystems\n§r§l系列：Eden Series\n§r§l接口：HD 重型保持接口",
   "size_class": "X",
   "trade_currency": "cargoverse:enderite",
-  "max_owned": 5,
-  "base_value": 2600,
+  "dispatch_points": 6,
   "capacity": 72,
   "empty_mass": 140.0,
   "max_durability": 180.0,
-  "allowed_cargo": [
-    "cargoverse:agriculture/agriculture",
-    "cargoverse:livestock/livestock",
-    "cargoverse:research_sample/research_sample"
+  "allowed_cargo_classes": [
+    "agriculture",
+    "livestock",
+    "research_sample"
   ],
   "special_designs": [
     "cargoverse:time_limit",

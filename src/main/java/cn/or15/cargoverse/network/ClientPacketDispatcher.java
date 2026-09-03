@@ -33,10 +33,6 @@ public final class ClientPacketDispatcher {
         handler.flashCargoDamage(packet);
     }
 
-    public static void updateCargoSpawnerStock(BlockPos pos, Map<String, Integer> remainingStocks) {
-        handler.updateCargoSpawnerStock(pos, remainingStocks);
-    }
-
     public static void terminalFeedback(String terminal, boolean success,
                                         String message) {
         handler.terminalFeedback(terminal, success, message);
@@ -62,14 +58,27 @@ public final class ClientPacketDispatcher {
         handler.openProductionLineTerminalAdminScreen(pos, tradePointId);
     }
 
+    public static void openCargoManufacturingPlatformAdminScreen(
+        BlockPos pos, String tradePointId,
+        int spawnOffsetX, int spawnOffsetY, int spawnOffsetZ) {
+        handler.openCargoManufacturingPlatformAdminScreen(pos, tradePointId,
+            spawnOffsetX, spawnOffsetY, spawnOffsetZ);
+    }
+
     public static void openTradePointInformationCabinetAdminScreen(
-        String tradePointId) {
-        handler.openTradePointInformationCabinetAdminScreen(tradePointId);
+        BlockPos pos, String tradePointId, String tradePointDefinitionId) {
+        handler.openTradePointInformationCabinetAdminScreen(pos, tradePointId,
+            tradePointDefinitionId);
     }
 
     public static void openWarehouseInformationCabinetAdminScreen(
         BlockPos pos, String tradePointId) {
         handler.openWarehouseInformationCabinetAdminScreen(pos, tradePointId);
+    }
+
+    public static void openItemVendingMachineAdminScreen(
+        BlockPos pos, String tradePointId) {
+        handler.openItemVendingMachineAdminScreen(pos, tradePointId);
     }
 
     public static void openContainerLoaderAdminScreen(
@@ -117,9 +126,6 @@ public final class ClientPacketDispatcher {
         default void flashCargoDamage(CargoDamageFlashPacket packet) {
         }
 
-        default void updateCargoSpawnerStock(BlockPos pos, Map<String, Integer> remainingStocks) {
-        }
-
         default void terminalFeedback(String terminal, boolean success,
                                       String message) {
         }
@@ -140,11 +146,20 @@ public final class ClientPacketDispatcher {
                                                             String tradePointId) {
         }
 
+        default void openCargoManufacturingPlatformAdminScreen(
+            BlockPos pos, String tradePointId,
+            int spawnOffsetX, int spawnOffsetY, int spawnOffsetZ) {
+        }
+
         default void openTradePointInformationCabinetAdminScreen(
-            String tradePointId) {
+            BlockPos pos, String tradePointId, String tradePointDefinitionId) {
         }
 
         default void openWarehouseInformationCabinetAdminScreen(
+            BlockPos pos, String tradePointId) {
+        }
+
+        default void openItemVendingMachineAdminScreen(
             BlockPos pos, String tradePointId) {
         }
 

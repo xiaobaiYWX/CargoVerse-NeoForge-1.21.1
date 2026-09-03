@@ -42,7 +42,7 @@ public final class CargoInfoService {
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.cargo_units", info.cargoUnits()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", info.purchasePriceText()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.currency", info.definitionCurrencyText()));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.max_owned", info.maxOwned()));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.dispatch_points", info.dispatchPoints()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.weight", CargoMassFormatter.format(info.mass())));
         lines.add("");
         if (info.hasIntegrity()) {

@@ -7,6 +7,8 @@ import java.util.Map;
 
 /** Owns atomic reads and mutations of a trade point's shared cargo-unit inventory. */
 public final class TradePointInventoryService {
+    private static final double EPSILON = 1.0E-9D;
+
     private TradePointInventoryService() {
     }
 
@@ -62,6 +64,95 @@ public final class TradePointInventoryService {
         data.put(copyStateWithInventories(
             state, state.inputsCargoUnits(), Map.copyOf(outputs)));
         return true;
+    }
+
+    /**
+     * Atomically consumes fractional output stock used by data-driven shop
+     * offers and returns an exact rollback receipt.
+     */
+    public static OutputConsumptionResult consumeOutputAmounts(
+        ServerLevel level, String tradePointId,
+        Map<String, Double> requiredAmountsByCargoGood
+    ) {
+        if (level == null || !TradePointRegistrationService.isActive(
+            level, tradePointId)) return OutputConsumptionResult.failure();
+        Map<String, Double> requirements = normalizeInputRequirements(
+            requiredAmountsByCargoGood);
+        if (requirements == null) return OutputConsumptionResult.failure();
+        if (requirements.isEmpty()) {
+            return OutputConsumptionResult.success(OutputConsumptionReceipt.EMPTY);
+        }
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null) return OutputConsumptionResult.failure();
+        TradePointState previous = TradePointDayProcessor.recoveredState(
+            level, tradePointId);
+        Map<String, Double> outputs = new LinkedHashMap<>(
+            previous.outputCargoUnits());
+        for (Map.Entry<String, Double> entry : requirements.entrySet()) {
+            if (!outputs.containsKey(entry.getKey())
+                || outputs.getOrDefault(entry.getKey(), 0.0D) + EPSILON
+                    < entry.getValue()) {
+                return OutputConsumptionResult.failure();
+            }
+        }
+        requirements.forEach((id, amount) -> outputs.put(id,
+            Math.max(0.0D, outputs.getOrDefault(id, 0.0D) - amount)));
+        data.put(previous.withInventories(previous.inputsCargoUnits(),
+            Map.copyOf(outputs)));
+        return OutputConsumptionResult.success(
+            new OutputConsumptionReceipt(data, previous));
+    }
+
+    /**
+     * Atomically consumes a precomputed manufacturing material plan from
+     * input stock and returns an exact rollback receipt.
+     */
+    public static InputConsumptionResult consumeInputUnits(
+        ServerLevel level, String tradePointId,
+        Map<String, Double> requiredUnitsByCargoGood
+    ) {
+        if (level == null || !TradePointRegistrationService.isActive(
+            level, tradePointId)) return InputConsumptionResult.failure();
+        Map<String, Double> requirements = normalizeInputRequirements(
+            requiredUnitsByCargoGood);
+        if (requirements == null) return InputConsumptionResult.failure();
+        if (requirements.isEmpty()) {
+            return InputConsumptionResult.success(InputConsumptionReceipt.EMPTY);
+        }
+        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
+        if (data == null) return InputConsumptionResult.failure();
+        TradePointState previous = TradePointDayProcessor.recoveredState(
+            level, tradePointId);
+        TradePointState consumed = applyInputConsumption(previous, requirements);
+        if (consumed == null) return InputConsumptionResult.failure();
+        data.put(consumed);
+        return InputConsumptionResult.success(
+            new InputConsumptionReceipt(data, previous));
+    }
+
+    static TradePointState applyInputConsumption(
+        TradePointState state, Map<String, Double> requirements
+    ) {
+        if (state == null || requirements == null) return null;
+        if (requirements.isEmpty()) return state;
+        Map<String, Double> inputs = new LinkedHashMap<>(
+            state.inputsCargoUnits());
+        for (Map.Entry<String, Double> entry : requirements.entrySet()) {
+            String cargoGood = CargoGood.normalize(entry.getKey());
+            double required = entry.getValue() == null ? 0.0D : entry.getValue();
+            if (cargoGood.isBlank() || !Double.isFinite(required)
+                || required <= 0.0D || !inputs.containsKey(cargoGood)
+                || inputs.getOrDefault(cargoGood, 0.0D) + EPSILON < required) {
+                return null;
+            }
+        }
+        requirements.forEach((id, required) -> {
+            String cargoGood = CargoGood.normalize(id);
+            inputs.put(cargoGood, Math.max(0.0D,
+                inputs.getOrDefault(cargoGood, 0.0D) - required));
+        });
+        return state.withInventories(Map.copyOf(inputs),
+            state.outputCargoUnits());
     }
 
     /** Compensating action for a transaction that consumed stock but failed before committing. */
@@ -121,5 +212,101 @@ public final class TradePointInventoryService {
             }
         }
         return normalized;
+    }
+
+    private static Map<String, Double> normalizeInputRequirements(
+        Map<String, Double> source
+    ) {
+        if (source == null) return null;
+        Map<String, Double> normalized = new LinkedHashMap<>();
+        for (Map.Entry<String, Double> entry : source.entrySet()) {
+            String type = CargoGood.normalize(entry.getKey());
+            Double amount = entry.getValue();
+            if (type.isBlank() || amount == null || !Double.isFinite(amount)
+                || amount < 0.0D) return null;
+            if (amount == 0.0D) continue;
+            double merged = normalized.getOrDefault(type, 0.0D) + amount;
+            if (!Double.isFinite(merged)) return null;
+            normalized.put(type, merged);
+        }
+        return normalized;
+    }
+
+    public record InputConsumptionResult(boolean success,
+                                         InputConsumptionReceipt receipt) {
+        static InputConsumptionResult success(InputConsumptionReceipt receipt) {
+            return new InputConsumptionResult(true,
+                receipt == null ? InputConsumptionReceipt.EMPTY : receipt);
+        }
+
+        static InputConsumptionResult failure() {
+            return new InputConsumptionResult(false,
+                InputConsumptionReceipt.EMPTY);
+        }
+    }
+
+    public static final class InputConsumptionReceipt {
+        private static final InputConsumptionReceipt EMPTY =
+            new InputConsumptionReceipt(null, null);
+        private final TradePointEconomySavedData data;
+        private final TradePointState previous;
+        private boolean closed;
+
+        private InputConsumptionReceipt(TradePointEconomySavedData data,
+                                        TradePointState previous) {
+            this.data = data;
+            this.previous = previous;
+        }
+
+        public void complete() {
+            this.closed = true;
+        }
+
+        public void restore() {
+            if (this.closed) return;
+            this.closed = true;
+            if (this.data != null && this.previous != null) {
+                this.data.put(this.previous);
+            }
+        }
+    }
+
+    public record OutputConsumptionResult(boolean success,
+                                           OutputConsumptionReceipt receipt) {
+        static OutputConsumptionResult success(OutputConsumptionReceipt receipt) {
+            return new OutputConsumptionResult(true,
+                receipt == null ? OutputConsumptionReceipt.EMPTY : receipt);
+        }
+
+        static OutputConsumptionResult failure() {
+            return new OutputConsumptionResult(false,
+                OutputConsumptionReceipt.EMPTY);
+        }
+    }
+
+    public static final class OutputConsumptionReceipt {
+        private static final OutputConsumptionReceipt EMPTY =
+            new OutputConsumptionReceipt(null, null);
+        private final TradePointEconomySavedData data;
+        private final TradePointState previous;
+        private boolean closed;
+
+        private OutputConsumptionReceipt(TradePointEconomySavedData data,
+                                         TradePointState previous) {
+            this.data = data;
+            this.previous = previous;
+        }
+
+        public void complete() {
+            this.closed = true;
+        }
+
+        public void restore() {
+            if (this.closed) return;
+            this.closed = true;
+            if (this.data != null && this.previous != null) {
+                this.data.put(this.previous);
+            }
+        }
     }
 }

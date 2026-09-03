@@ -28,4 +28,27 @@ class InstrumentTextureFragmentTest {
             new SurfaceRect(0, 0, 10, 10),
             new SurfaceRect(10, 0, 5, 5)));
     }
+
+    @Test
+    void clipsATextureTranslatedAboveTheSurfaceWithoutCreatingNegativeBounds() {
+        InstrumentTextureFragment fragment =
+            InstrumentTextureFragment.clipTranslated(
+                new SurfaceRect(10, 20, 16, 16),
+                new SurfaceRect(10, 20, 80, 40),
+                0.0D, -8.0D);
+
+        assertEquals(new SurfaceRect(10, 20, 16, 8), fragment.bounds());
+        assertEquals(0.0F, fragment.u0());
+        assertEquals(0.5F, fragment.v0());
+        assertEquals(1.0F, fragment.u1());
+        assertEquals(1.0F, fragment.v1());
+    }
+
+    @Test
+    void translatedTextureOutsideTheViewportIsSkipped() {
+        assertNull(InstrumentTextureFragment.clipTranslated(
+            new SurfaceRect(10, 20, 16, 16),
+            new SurfaceRect(10, 20, 80, 40),
+            0.0D, -40.0D));
+    }
 }

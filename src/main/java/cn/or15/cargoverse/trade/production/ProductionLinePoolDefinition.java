@@ -13,7 +13,7 @@ import java.util.Set;
 public record ProductionLinePoolDefinition(ResourceLocation id, int schemaVersion, List<ProductionLineDefinition> lines) {
     public static final int MAX_LINES = 1024;
     public static final String SUBDIRECTORY = "production_line_pools";
-    public static final String DIRECTORY = "trade_points/type/" + SUBDIRECTORY;
+    public static final String DIRECTORY = "trade_points/" + SUBDIRECTORY;
     private static final Set<String> GROUPS = Set.of("resource", "factory", "market");
 
     public ProductionLinePoolDefinition {

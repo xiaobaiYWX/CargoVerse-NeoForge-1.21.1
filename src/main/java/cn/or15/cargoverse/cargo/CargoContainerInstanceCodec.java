@@ -59,36 +59,54 @@ final class CargoContainerInstanceCodec {
         tag.putString("TemplateId", value.templateId());
         tag.putString("ManufacturerId", value.manufacturerId());
         tag.putString("SizeClass", value.sizeClass());
-        tag.putInt("MaxOwned", value.maxOwned());
+        tag.putInt("DispatchPoints", value.dispatchPoints());
         tag.putInt("Capacity", value.capacity());
         tag.putDouble("EmptyMass", value.emptyMass());
         tag.putDouble("MaxDurability", value.maxDurability());
-        tag.putInt("BaseValue", value.baseValue());
-        ListTag compatibility = new ListTag();
-        for (CargoCompatibilitySnapshot profile : value.cargoCompatibility()) {
+        ListTag allowedClasses = new ListTag();
+        value.allowedCargoClasses().forEach(valueId ->
+            allowedClasses.add(StringTag.valueOf(valueId)));
+        tag.put("AllowedCargoClasses", allowedClasses);
+        ListTag capacities = new ListTag();
+        for (CargoGoodCapacitySnapshot profile : value.cargoCapacityProfiles()) {
             CompoundTag row = new CompoundTag();
             row.putString("GoodId", profile.goodId());
             row.putInt("Capacity", profile.capacity());
-            compatibility.add(row);
+            capacities.add(row);
         }
-        tag.put("CargoCompatibility", compatibility);
+        tag.put("CargoCapacityProfiles", capacities);
         tag.putString("PurchaseCurrencyId", value.purchaseCurrencyId());
         tag.putInt("PurchasePrice", value.purchasePrice());
         return tag;
     }
 
     private static CargoContainerSnapshot decodeEquipment(CompoundTag tag) {
-        List<CargoCompatibilitySnapshot> compatibility = new ArrayList<>();
-        ListTag list = tag.getList("CargoCompatibility", Tag.TAG_COMPOUND);
+        List<String> allowedClasses = new ArrayList<>();
+        ListTag classList = tag.getList("AllowedCargoClasses", Tag.TAG_STRING);
+        for (int i = 0; i < Math.min(classList.size(),
+            cn.or15.cargoverse.trade.CargoClass.values().length); i++) {
+            allowedClasses.add(classList.getString(i));
+        }
+        List<CargoGoodCapacitySnapshot> capacities = new ArrayList<>();
+        String capacityKey = tag.contains("CargoCapacityProfiles", Tag.TAG_LIST)
+            ? "CargoCapacityProfiles" : "CargoCompatibility";
+        ListTag list = tag.getList(capacityKey, Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(list.size(), cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS); i++) {
             CompoundTag row = list.getCompound(i);
-            compatibility.add(new CargoCompatibilitySnapshot(string(row, "GoodId"), row.getInt("Capacity")));
+            capacities.add(new CargoGoodCapacitySnapshot(string(row, "GoodId"), row.getInt("Capacity")));
+        }
+        if (allowedClasses.isEmpty()) {
+            capacities.stream().map(CargoGoodCapacitySnapshot::goodId)
+                .map(cn.or15.cargoverse.trade.CargoGood::cargoClass)
+                .map(cn.or15.cargoverse.trade.CargoClass::id)
+                .distinct().forEach(allowedClasses::add);
         }
         return new CargoContainerSnapshot(
             string(tag, "DisplayName"), string(tag, "Description"), string(tag, "TemplateId"),
             string(tag, "ManufacturerId"), string(tag, "SizeClass"),
-            tag.getInt("MaxOwned"), tag.getInt("Capacity"), tag.getDouble("EmptyMass"),
-            tag.getDouble("MaxDurability"), tag.getInt("BaseValue"), List.copyOf(compatibility),
+            dispatchPoints(tag), tag.getInt("Capacity"), tag.getDouble("EmptyMass"),
+            tag.getDouble("MaxDurability"), List.copyOf(allowedClasses),
+            List.copyOf(capacities),
             string(tag, "PurchaseCurrencyId"), tag.getInt("PurchasePrice"));
     }
 
@@ -161,4 +179,14 @@ final class CargoContainerInstanceCodec {
 
     private static CompoundTag compound(CompoundTag tag, String key) { return SavedDataLimits.compound(tag, key); }
     private static String string(CompoundTag tag, String key) { return SavedDataLimits.string(tag, key); }
+    private static int dispatchPoints(CompoundTag tag) {
+        if (tag.contains("DispatchPoints", Tag.TAG_INT)) return Math.max(1, tag.getInt("DispatchPoints"));
+        return switch (string(tag, "SizeClass").toUpperCase(java.util.Locale.ROOT)) {
+            case "M" -> 2;
+            case "L" -> 4;
+            case "X" -> 6;
+            case "XL" -> 8;
+            default -> 1;
+        };
+    }
 }

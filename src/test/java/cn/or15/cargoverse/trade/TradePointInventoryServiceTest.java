@@ -74,4 +74,17 @@ class TradePointInventoryServiceTest {
         assertEquals(4,result.outputs().get(WOOD));
         assertEquals(0,result.outputs().get(ORE));
     }
+
+    @Test void manufacturingInputConsumptionIsAtomicAndSupportsFractionalUnits() {
+        TradePointState original = state(10, 0);
+        TradePointState consumed = TradePointInventoryService.applyInputConsumption(
+            original, Map.of(FOOD, 2.5D));
+
+        assertNotNull(consumed);
+        assertEquals(7.5D, consumed.inputsCargoUnits().get(FOOD));
+        assertEquals(original.outputCargoUnits(), consumed.outputCargoUnits());
+        assertNull(TradePointInventoryService.applyInputConsumption(
+            original, Map.of(FOOD, 10.0001D)));
+        assertEquals(10.0D, original.inputsCargoUnits().get(FOOD));
+    }
 }

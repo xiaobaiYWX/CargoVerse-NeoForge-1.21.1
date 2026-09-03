@@ -6,16 +6,14 @@
   "description": "§lDMC TitanHaul 重型矿运模块 XL 型\n§r§7装甲式承载骨架将高密度载荷直接传递至运输接口，可容纳大型矿块和未经破碎的矿体，代表深岩矿业面向重工业的超高承载能力。该 XL 型属于超规格平台，面向聚落级设施、战略物资和长期部署任务。\n§r§l制造商：Deepcore Mining Corporation\n§r§l系列：TitanHaul Series\n§r§l接口：HD 重型保持接口",
   "size_class": "XL",
   "trade_currency": "cargoverse:enderite",
-  "max_owned": 2,
-  "base_value": 5833,
+  "dispatch_points": 8,
   "capacity": 208,
   "empty_mass": 420.0,
   "max_durability": 180.0,
-  "allowed_cargo": [
-    "cargoverse:raw_resource/ore",
-    "cargoverse:raw_resource/stone",
-    "cargoverse:machinery/machinery",
-    "cargoverse:prefab_structure/structural_module"
+  "allowed_cargo_classes": [
+    "raw_resource",
+    "machinery",
+    "prefab_structure"
   ],
   "special_designs": [
     "cargoverse:flammable"

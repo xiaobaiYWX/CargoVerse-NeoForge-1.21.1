@@ -241,13 +241,17 @@ class WorldUiFrameworkArchitectureTest {
     void surfacesUseEnvironmentLightUnlessAnInstrumentExplicitlyGlows() throws Exception {
         Path clientRoot = Path.of("src/main/java/cn/or15/cargoverse/client");
         for (String renderer : List.of(
-            "renderer/InstrumentTestRenderer.java",
             "renderer/ProductionLineTerminalRenderer.java",
             "renderer/TradePointInformationCabinetRenderer.java")) {
             String source = Files.readString(clientRoot.resolve(renderer));
             assertFalse(source.contains("LightTexture.FULL_BRIGHT"), renderer);
             assertTrue(source.contains("packedLight, packedOverlay"), renderer);
         }
+        String instrumentTest = Files.readString(clientRoot.resolve(
+            "renderer/InstrumentTestRenderer.java"));
+        assertFalse(instrumentTest.contains("LightTexture.FULL_BRIGHT"));
+        assertTrue(instrumentTest.contains("LevelRenderer.getLightColor"));
+        assertTrue(instrumentTest.contains("displayLight, packedOverlay"));
 
         String context = Files.readString(clientRoot.resolve(
             "worldui/WorldUiRenderContext.java"));
@@ -259,11 +263,15 @@ class WorldUiFrameworkArchitectureTest {
 
         String iconMonitor = Files.readString(clientRoot.resolve(
             "gui/instrument/IconMonitor.java"));
+        String textureRenderer = Files.readString(clientRoot.resolve(
+            "gui/instrument/InstrumentTextureRenderer.java"));
         String glowBar = Files.readString(clientRoot.resolve(
             "gui/instrument/CompactPercentageBar.java"));
         String statusLight = Files.readString(clientRoot.resolve(
             "gui/instrument/StatusLight.java"));
-        assertTrue(iconMonitor.contains("drawEmissiveTextureRegion("));
+        assertTrue(iconMonitor.contains("InstrumentTextureRenderer.drawWorldFragment"));
+        assertTrue(iconMonitor.contains("clip, outward, tint, true"));
+        assertTrue(textureRenderer.contains("drawEmissiveTextureRegion("));
         assertTrue(glowBar.contains("drawEmissiveText("));
         assertTrue(statusLight.contains("state == State.OFF"));
         assertTrue(statusLight.contains("drawEmissiveTexture("));
