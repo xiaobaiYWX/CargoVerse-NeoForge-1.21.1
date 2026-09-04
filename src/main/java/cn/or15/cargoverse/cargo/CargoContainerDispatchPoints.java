@@ -14,7 +14,7 @@ public final class CargoContainerDispatchPoints {
         int occupied = 0;
         if (owned != null) {
             for (CargoContainerInstance instance : owned) {
-                if (instance == null) continue;
+                if (instance == null || !instance.isActive()) continue;
                 occupied = saturatedAdd(occupied, pointsFor(instance));
             }
         }

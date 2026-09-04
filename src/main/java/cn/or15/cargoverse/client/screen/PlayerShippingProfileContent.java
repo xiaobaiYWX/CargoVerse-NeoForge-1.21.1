@@ -43,13 +43,16 @@ public final class PlayerShippingProfileContent {
 
     public void render(GuiGraphics graphics, Font font, int bookLeft,
                        int bookTop, int chapterIndex, int subPageIndex,
-                       PlayerShippingProfileViewData profile) {
+                       PlayerShippingProfileViewData profile, int mouseX,
+                       int mouseY, int scrollOffset) {
         SubPage subPage = chapter(chapterIndex).subPages().get(subPageIndex);
         renderBackground(subPage.background(), graphics, bookLeft, bookTop);
         renderPage(subPage.left(), graphics, font, bookLeft, bookTop,
-            PlayerShippingProfileLayout.LEFT_PAGE, profile);
+            PlayerShippingProfileLayout.LEFT_PAGE, profile, mouseX, mouseY,
+            scrollOffset);
         renderPage(subPage.right(), graphics, font, bookLeft, bookTop,
-            PlayerShippingProfileLayout.RIGHT_PAGE, profile);
+            PlayerShippingProfileLayout.RIGHT_PAGE, profile, mouseX, mouseY,
+            scrollOffset);
     }
 
     private static void renderBackground(PageBackground background,
@@ -69,10 +72,12 @@ public final class PlayerShippingProfileContent {
                                    GuiGraphics graphics, Font font,
                                    int bookLeft, int bookTop,
                                    PlayerShippingProfileLayout.PageRegion region,
-                                   PlayerShippingProfileViewData profile) {
+                                   PlayerShippingProfileViewData profile,
+                                   int mouseX, int mouseY, int scrollOffset) {
         renderer.render(new PageCanvas(graphics, font,
             region.screenX(bookLeft, 0), region.screenY(bookTop, 0),
-            region.width(), region.height()), profile);
+            region.width(), region.height(), mouseX, mouseY,
+            Math.max(0, scrollOffset)), profile);
     }
 
     public record Chapter(String id, List<SubPage> subPages) {
@@ -123,7 +128,8 @@ public final class PlayerShippingProfileContent {
      */
     public record PageCanvas(GuiGraphics graphics, Font font,
                              int originX, int originY,
-                             int width, int height) {
+                             int width, int height, int mouseX, int mouseY,
+                             int scrollOffset) {
         public PageCanvas {
             Objects.requireNonNull(graphics, "graphics");
             Objects.requireNonNull(font, "font");
@@ -135,6 +141,14 @@ public final class PlayerShippingProfileContent {
 
         public int screenY(int localY) {
             return originY + localY;
+        }
+
+        public boolean isMouseOver(int localX, int localY, int areaWidth,
+                                   int areaHeight) {
+            return mouseX >= screenX(localX)
+                && mouseX < screenX(localX + areaWidth)
+                && mouseY >= screenY(localY)
+                && mouseY < screenY(localY + areaHeight);
         }
 
         public void drawCentered(Component text, int localY, int color) {

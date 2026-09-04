@@ -126,7 +126,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
                 licenseId, registeredPort, licenseType,
                 registeredAtEpochMillis, licenseValidUntilEpochMillis,
                 licenseLevel, licenseProgressRatio, remainingDispatchPoints,
-                radarData);
+                radarData, java.util.List.of());
         }
 
         CompoundTag toTag() {

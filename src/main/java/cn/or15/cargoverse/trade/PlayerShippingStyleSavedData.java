@@ -173,6 +173,19 @@ public final class PlayerShippingStyleSavedData extends SavedData {
         if (changed) setDirty();
     }
 
+    /**
+     * Drops only the unfinished voyage candidate tied to a discarded
+     * container. Completed legs remain part of the player's historical style.
+     */
+    public void discardPendingLeg(UUID ownerId, long containerId) {
+        if (ownerId == null || containerId <= 0L) return;
+        PendingLeg pending = pendingLegs.get(containerId);
+        if (pending != null && ownerId.equals(pending.ownerId())) {
+            pendingLegs.remove(containerId);
+            setDirty();
+        }
+    }
+
     Runnable compensationFor(UUID playerId, long containerId) {
         List<LegRecord> oldHistory = playerId == null ? null
             : histories.get(playerId);

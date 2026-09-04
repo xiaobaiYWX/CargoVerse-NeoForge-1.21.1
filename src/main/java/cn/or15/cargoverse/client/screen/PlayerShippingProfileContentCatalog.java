@@ -1,8 +1,10 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,16 +25,23 @@ final class PlayerShippingProfileContentCatalog {
     private static final PlayerShippingProfileContent.PageBackground
         PROFILE_OVERVIEW_BACKGROUND = background(
             texture("pages/profile_overview"), 27, 12, 295, 222);
+    private static final PlayerShippingProfileContent.PageBackground
+        CARGO_CONTAINER_INDEX_BACKGROUND = background(
+            texture("pages/cargo_container_index"), 27, 12, 295, 222);
+    private static final PlayerShippingProfileContent.PageBackground
+        CARGO_CONTAINER_ARCHIVE_BACKGROUND = background(
+            texture("pages/cargo_container_archive"), 27, 7, 295, 227);
     private static final PlayerShippingProfileContent.PageRenderer
         EMPTY_PAGE = (canvas, profile) -> {};
 
     private PlayerShippingProfileContentCatalog() {
     }
 
-    static PlayerShippingProfileContent create() {
+    static PlayerShippingProfileContent create(
+        PlayerShippingProfileViewData profile) {
         return new PlayerShippingProfileContent(List.of(
             overviewChapter(),
-            reservedChapter("chapter_2"),
+            cargoContainerChapter(profile),
             reservedChapter("chapter_3"),
             reservedChapter("chapter_4"),
             reservedChapter("chapter_5")
@@ -45,6 +54,34 @@ final class PlayerShippingProfileContentCatalog {
                 PROFILE_OVERVIEW_BACKGROUND,
                 PlayerShippingProfileOverviewPage::renderLeft,
                 PlayerShippingProfileOverviewPage::renderRight)));
+    }
+
+    private static PlayerShippingProfileContent.Chapter cargoContainerChapter(
+        PlayerShippingProfileViewData profile) {
+        List<PlayerShippingProfileContent.SubPage> pages = new ArrayList<>();
+        pages.add(new PlayerShippingProfileContent.SubPage(
+            CARGO_CONTAINER_INDEX_BACKGROUND,
+            PlayerShippingProfileCargoDirectoryPage::render,
+            EMPTY_PAGE));
+        for (int containerIndex = 0;
+             containerIndex < profile.cargoContainers().size();
+             containerIndex += 2) {
+            pages.add(cargoContainerArchiveSubPage(containerIndex));
+        }
+        return chapter("chapter_2", pages);
+    }
+
+    /** One spread can present two containers; append more as the owned list grows. */
+    private static PlayerShippingProfileContent.SubPage
+        cargoContainerArchiveSubPage(int firstContainerIndex) {
+        return new PlayerShippingProfileContent.SubPage(
+            CARGO_CONTAINER_ARCHIVE_BACKGROUND,
+            (canvas, profile) ->
+                PlayerShippingProfileCargoArchivePage.render(
+                    canvas, profile, firstContainerIndex),
+            (canvas, profile) ->
+                PlayerShippingProfileCargoArchivePage.render(
+                    canvas, profile, firstContainerIndex + 1));
     }
 
     /** Keeps two navigable spreads ready for each chapter under construction. */

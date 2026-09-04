@@ -1,53 +1,34 @@
 package cn.or15.cargoverse.block;
 
-import cn.or15.cargoverse.blockentity.ShippingTerminalBlockEntity;
-import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.PushReaction;
 
-public class ShippingTerminalBlock extends AbstractShipSensorBlock {
-    public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+/** Decorative remnant of the retired shipping-terminal system. */
+public class ShippingTerminalBlock extends Block {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public ShippingTerminalBlock() {
-        super(true);
+        super(Properties.of()
+            .strength(3.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .pushReaction(PushReaction.BLOCK));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected MapCodec<? extends AbstractShipSensorBlock> codec() {
+    protected MapCodec<? extends Block> codec() {
         return simpleCodec(properties -> new ShippingTerminalBlock());
-    }
-
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return ModBlockEntities.SHIPPING_TERMINAL.get().create(pos, state);
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof ShippingTerminalBlockEntity terminal && player instanceof ServerPlayer serverPlayer) {
-            terminal.open(serverPlayer);
-            return InteractionResult.CONSUME;
-        }
-        return InteractionResult.PASS;
     }
 
     @Override
@@ -67,7 +48,6 @@ public class ShippingTerminalBlock extends AbstractShipSensorBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
         builder.add(FACING);
     }
 }

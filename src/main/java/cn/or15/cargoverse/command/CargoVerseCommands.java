@@ -7,17 +7,20 @@ import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoLevel;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.player.PlayerProfileDefinition;
 import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.ship.CargoContainerSpawner;
 import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
+import cn.or15.cargoverse.trade.CargoLoadingService;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStyleSavedData;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.ryanhcode.sable.api.command.SubLevelArgumentType;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -147,7 +150,26 @@ public final class CargoVerseCommands {
                             context.getSource(),
                             ResourceLocationArgument.getId(context, "containerDefinitionId"),
                             BlockPosArgument.getLoadedBlockPos(context, "pos")
-                        ))))));
+                        )))))
+            .then(Commands.literal("container")
+                .then(Commands.literal("add_cargo")
+                    .then(Commands.argument("containerId",
+                            LongArgumentType.longArg(1L))
+                        .then(Commands.argument("cargoGoodId",
+                                ResourceLocationArgument.id())
+                            .suggests((context, builder) ->
+                                suggestCargoGoods(builder))
+                            .then(Commands.argument("units",
+                                    IntegerArgumentType.integer(1, 1_000_000))
+                                .executes(context -> addCargo(
+                                    context.getSource(),
+                                    LongArgumentType.getLong(context,
+                                        "containerId"),
+                                    ResourceLocationArgument.getId(context,
+                                        "cargoGoodId"),
+                                    IntegerArgumentType.getInteger(context,
+                                        "units")
+                                ))))))));
     }
 
     private static int monitorPhysics(CommandSourceStack source, ServerSubLevel structure, int seconds)
@@ -332,7 +354,6 @@ public final class CargoVerseCommands {
             () -> Component.translatable(
                 "command.cargoverse.summon.success",
                 containerDefinitionId.toString(),
-                "none",
                 pos.getX(),
                 pos.getY(),
                 pos.getZ(),
@@ -343,9 +364,30 @@ public final class CargoVerseCommands {
         return 1;
     }
 
+    private static int addCargo(CommandSourceStack source, long containerId,
+                                ResourceLocation cargoGoodId, int units) {
+        CargoLoadingService.Result result = CargoLoadingService.addCargoAsAdmin(
+            source.getLevel(), containerId, cargoGoodId.toString(), units);
+        if (!result.success()) {
+            source.sendFailure(result.message());
+            return 0;
+        }
+        source.sendSuccess(() -> result.message(), true);
+        return result.transferredUnits();
+    }
+
     private static CompletableFuture<Suggestions> suggestCargoDefinitions(SuggestionsBuilder builder) {
         return SharedSuggestionProvider.suggest(
             CargoContainerOfferService.containerIds(),
+            builder
+        );
+    }
+
+    private static CompletableFuture<Suggestions> suggestCargoGoods(
+        SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(
+            CargoDataReloadListener.INSTANCE.get().goods().stream()
+                .map(value -> value.id().toString()),
             builder
         );
     }

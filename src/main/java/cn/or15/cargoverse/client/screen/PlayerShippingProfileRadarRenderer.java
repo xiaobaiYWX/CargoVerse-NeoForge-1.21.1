@@ -5,7 +5,7 @@ import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** Adapted plotting layer from the former shipping-terminal radar panel. */
+/** Draws the shipping-style radar chart in the player profile. */
 final class PlayerShippingProfileRadarRenderer {
     private static final int CENTER_X = 65;
     private static final int CENTER_Y = 164;

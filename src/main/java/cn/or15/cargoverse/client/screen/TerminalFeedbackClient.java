@@ -10,9 +10,8 @@ public final class TerminalFeedbackClient {
     public static void handle(String terminal, boolean success,
                               String message) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof ShipIdentifierScreen screen && TerminalFeedbackPacket.SELL_TERMINAL.equals(terminal)) {
-            screen.setFeedback(message, success);
-        } else if (minecraft.screen instanceof ShippingTerminalScreen screen && TerminalFeedbackPacket.SHIPPING_TERMINAL.equals(terminal)) {
+        if (minecraft.screen instanceof ShipIdentifierScreen screen
+            && TerminalFeedbackPacket.SELL_TERMINAL.equals(terminal)) {
             screen.setFeedback(message, success);
         }
     }

@@ -55,6 +55,132 @@ public final class CargoLoadingService {
             requestedUnits));
     }
 
+    /**
+     * Administrator-only cargo mutation used by the command layer. This keeps
+     * container compatibility, capacity, affix resolution and physical refresh
+     * identical to a normal load without consuming trade-point stock, charging
+     * currency, or recording a player trade.
+     */
+    public static Result addCargoAsAdmin(ServerLevel level, long containerId,
+                                         String requestedCargoGood,
+                                         int requestedUnits) {
+        if (level == null || containerId <= 0L || requestedUnits <= 0) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.invalid_arguments"));
+        }
+        return CargoTradeSerialExecutor.execute(level, () ->
+            addCargoAsAdminExclusive(level, containerId, requestedCargoGood,
+                requestedUnits));
+    }
+
+    private static Result addCargoAsAdminExclusive(ServerLevel level,
+                                                    long containerId,
+                                                    String requestedCargoGood,
+                                                    int requestedUnits) {
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        CargoContainerInstance asset = repository.findById(containerId);
+        if (asset == null) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.not_found", containerId));
+        }
+        if (!asset.isActive() || asset.isInvalid()
+            || asset.hasCargo() && asset.load().isInvalid()) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.invalid_container", containerId));
+        }
+
+        CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
+        ResourceLocation containerDefinitionId = ResourceLocation.tryParse(
+            asset.containerDefinitionId());
+        CargoContainerDefinition container = containerDefinitionId == null
+            ? null : data.container(containerDefinitionId).orElse(null);
+        if (container == null) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.unknown_container",
+                asset.containerDefinitionId()));
+        }
+
+        String cargoGood = CargoGood.normalize(requestedCargoGood);
+        ResourceLocation goodId = ResourceLocation.tryParse(cargoGood);
+        CargoGoodDefinition good = goodId == null ? null
+            : data.good(goodId).orElse(null);
+        if (good == null) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.unknown_good",
+                requestedCargoGood));
+        }
+        if (!asset.container().supports(good.id().toString())) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.incompatible",
+                cargoGood, containerId));
+        }
+
+        CargoLoad previousLoad = asset.load();
+        String currentGood = asset.hasCargo() ? previousLoad.cargoGood()
+            : CargoGood.NONE.id();
+        int currentUnits = asset.hasCargo() ? previousLoad.units() : 0;
+        if (!CargoLoadingRules.acceptsCurrentLoad(currentGood, currentUnits,
+            cargoGood)) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.other_cargo_loaded",
+                currentGood));
+        }
+
+        int capacity = asset.container().capacityFor(cargoGood);
+        int remaining = CargoLoadingRules.remainingCapacity(capacity,
+            currentUnits);
+        if (remaining <= 0) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.full", containerId));
+        }
+        if (requestedUnits > remaining) {
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.overload", requestedUnits,
+                remaining));
+        }
+
+        CargoContainerInstance updated;
+        try {
+            data.resolveContainer(container.id(), good.id()).orElseThrow(
+                () -> new IllegalStateException(
+                    "Missing resolved container stats"));
+            List<CargoAffixDefinition> affixes = resolveAffixes(data, container,
+                good);
+            String affixIds = CargoAffixHelper.serializeAffixIds(affixes.stream()
+                .map(value -> value.id().getPath()).toList());
+            CompoundTag affixState = asset.hasCargo()
+                ? previousLoad.affixState() : initialAffixState(level, affixes);
+            CargoGoodSnapshot goodSnapshot = new CargoGoodSnapshot(
+                good.id().toString(), good.displayName(), good.unitMass(),
+                good.baseValue(), good.licenseExperiencePerUnit(),
+                good.prosperityExperiencePerUnit(), good.baseIntegrity(),
+                affixIds, CargoAffixSerialization.encode(affixes));
+            String currencyId = asset.hasCargo()
+                && !previousLoad.settlementCurrencyId().isBlank()
+                ? previousLoad.settlementCurrencyId()
+                : good.tradeCurrency().toString();
+            double previousRatio = asset.hasCargo()
+                ? previousLoad.integrityRatio() : 1.0D;
+            double integrityRatio = CargoLoadingRules.blendedIntegrityRatio(
+                currentUnits, previousRatio, requestedUnits);
+            CargoLoad loaded = CargoLoadMutation.append(previousLoad,
+                goodSnapshot, requestedUnits, integrityRatio, affixState,
+                currencyId, 0, level.getGameTime());
+            updated = asset.withLoad(loaded);
+            repository.save(updated);
+        } catch (RuntimeException exception) {
+            CargoVerseMod.LOGGER.error(
+                "Failed to add administrator cargo {} into container {}",
+                cargoGood, containerId, exception);
+            return Result.failure(Component.translatable(
+                "command.cargoverse.container.add.failed"));
+        }
+        CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
+        return Result.success(Component.translatable(
+            "command.cargoverse.container.add.success", requestedUnits,
+            good.displayName(), containerId), requestedUnits);
+    }
+
     private static Result tryLoadExclusive(ServerPlayer player,
                                            ServerLevel level,
                                            String tradePointId,

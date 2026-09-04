@@ -1,12 +1,16 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.network.DeletePlayerShippingProfileCargoPacket;
+import cn.or15.cargoverse.player.PlayerShippingProfileCargoContainerData;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.Objects;
 
@@ -29,9 +33,11 @@ public final class PlayerShippingProfileScreen extends Screen {
         new PlayerShippingProfileNavigationControls();
     private final PlayerShippingProfilePageTurnAnimation pageTurn =
         new PlayerShippingProfilePageTurnAnimation();
+    private int cargoDirectoryScroll;
+    private PlayerShippingProfileCargoContainerData pendingDelete;
 
     public PlayerShippingProfileScreen(PlayerShippingProfileViewData profile) {
-        this(PlayerShippingProfileContentCatalog.create(), profile);
+        this(PlayerShippingProfileContentCatalog.create(profile), profile);
     }
 
     PlayerShippingProfileScreen(PlayerShippingProfileContent content,
@@ -58,13 +64,21 @@ public final class PlayerShippingProfileScreen extends Screen {
             pageTurn.render(graphics, bookLeft, bookTop, nowMillis);
         } else {
             content.render(graphics, font, bookLeft, bookTop,
-                navigation.chapterIndex(), navigation.subPageIndex(), profile);
+                navigation.chapterIndex(), navigation.subPageIndex(), profile,
+                mouseX, mouseY, cargoDirectoryScroll);
         }
 
         controls.render(graphics, bookLeft, bookTop, mouseX, mouseY,
             navigation.chapterCount(), navigation.chapterIndex(),
-            !pageTurn.isActive() && navigation.hasPreviousSubPage(),
-            !pageTurn.isActive() && navigation.hasNextSubPage());
+            pendingDelete == null && !pageTurn.isActive()
+                && navigation.hasPreviousSubPage(),
+            pendingDelete == null && !pageTurn.isActive()
+                && navigation.hasNextSubPage());
+        if (pendingDelete != null) {
+            PlayerShippingProfileDeleteDialog.render(graphics, font, width,
+                height, mouseX, mouseY,
+                Component.literal(pendingDelete.displayName()));
+        }
         graphics.flush();
     }
 
@@ -94,6 +108,24 @@ public final class PlayerShippingProfileScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (pendingDelete != null) {
+            if (button == 0) {
+                PlayerShippingProfileDeleteDialog.Action action =
+                    PlayerShippingProfileDeleteDialog.actionAt(mouseX,
+                        mouseY, width, height);
+                if (action == PlayerShippingProfileDeleteDialog.Action.CONFIRM) {
+                    long containerId = pendingDelete.containerId();
+                    pendingDelete = null;
+                    PacketDistributor.sendToServer(
+                        new DeletePlayerShippingProfileCargoPacket(
+                            containerId));
+                } else if (action
+                    == PlayerShippingProfileDeleteDialog.Action.CANCEL) {
+                    pendingDelete = null;
+                }
+            }
+            return true;
+        }
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
@@ -109,6 +141,34 @@ public final class PlayerShippingProfileScreen extends Screen {
             requestPageTurn(navigation.chapterStart(chapter));
             return true;
         }
+        if (navigation.chapterIndex()
+            == PlayerShippingProfileCargoDirectoryPage.CHAPTER_INDEX
+            && navigation.subPageIndex() == 0) {
+            int containerIndex =
+                PlayerShippingProfileCargoDirectoryPage.containerAt(
+                    mouseX, mouseY, bookLeft, bookTop, profile,
+                    cargoDirectoryScroll);
+            if (containerIndex >= 0) {
+                requestPageTurn(new PlayerShippingProfileNavigationState.Target(
+                    PlayerShippingProfileCargoDirectoryPage.CHAPTER_INDEX,
+                    PlayerShippingProfileCargoDirectoryPage
+                        .subPageForContainer(containerIndex)));
+                return true;
+            }
+        }
+        if (navigation.chapterIndex()
+            == PlayerShippingProfileCargoDirectoryPage.CHAPTER_INDEX
+            && navigation.subPageIndex() > 0) {
+            int containerIndex =
+                PlayerShippingProfileCargoArchivePage.deleteContainerAt(
+                    mouseX, mouseY, bookLeft, bookTop, profile,
+                    navigation.subPageIndex());
+            if (containerIndex >= 0) {
+                openDeleteConfirmation(
+                    profile.cargoContainers().get(containerIndex));
+                return true;
+            }
+        }
         if (navigation.hasPreviousSubPage()
             && controls.isPreviousArrowAt(mouseX, mouseY,
                 bookLeft, bookTop)) {
@@ -121,6 +181,65 @@ public final class PlayerShippingProfileScreen extends Screen {
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void openDeleteConfirmation(
+        PlayerShippingProfileCargoContainerData container) {
+        pendingDelete = container;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX,
+                                 double scrollY) {
+        if (pendingDelete != null) return true;
+        if (pageTurn.isActive() || navigation.chapterIndex()
+            != PlayerShippingProfileCargoDirectoryPage.CHAPTER_INDEX
+            || navigation.subPageIndex() != 0) {
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        int bookLeft = (width - BACKGROUND_WIDTH) / 2;
+        int bookTop = (height - BACKGROUND_HEIGHT) / 2;
+        if (!PlayerShippingProfileCargoDirectoryPage.isViewportAt(
+            mouseX, mouseY, bookLeft, bookTop)) {
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        int maximum =
+            PlayerShippingProfileCargoDirectoryPage.maximumScroll(
+                profile);
+        if (scrollY > 0.0D) {
+            cargoDirectoryScroll = Math.max(0,
+                cargoDirectoryScroll - 12);
+        } else if (scrollY < 0.0D) {
+            cargoDirectoryScroll = Math.min(maximum,
+                cargoDirectoryScroll + 12);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (pendingDelete != null && keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            pendingDelete = null;
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    public PlayerShippingProfileScreen refreshed(
+        PlayerShippingProfileViewData refreshedProfile) {
+        PlayerShippingProfileScreen refreshed =
+            new PlayerShippingProfileScreen(refreshedProfile);
+        int chapter = Math.min(navigation.chapterIndex(),
+            refreshed.content.chapterCount() - 1);
+        int subPage = Math.min(navigation.subPageIndex(),
+            refreshed.content.subPageCount(chapter) - 1);
+        refreshed.navigation.commit(
+            new PlayerShippingProfileNavigationState.Target(chapter,
+                Math.max(0, subPage)));
+        refreshed.cargoDirectoryScroll = Math.min(cargoDirectoryScroll,
+            PlayerShippingProfileCargoDirectoryPage.maximumScroll(
+                refreshedProfile));
+        return refreshed;
     }
 
     private void requestPageTurn(

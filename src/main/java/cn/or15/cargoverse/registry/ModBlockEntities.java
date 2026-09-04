@@ -5,7 +5,6 @@ import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipVelocityBlockEntity;
-import cn.or15.cargoverse.blockentity.ShippingTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoRailBlockEntity;
 import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
@@ -129,12 +128,6 @@ public final class ModBlockEntities {
         BLOCK_ENTITY_TYPES.register(
             "sell_terminal",
             () -> BlockEntityType.Builder.of(ShipIdentifierBlockEntity::new, ModBlocks.SELL_TERMINAL.get()).build(null)
-        );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShippingTerminalBlockEntity>> SHIPPING_TERMINAL =
-        BLOCK_ENTITY_TYPES.register(
-            "shipping_terminal",
-            () -> BlockEntityType.Builder.of(ShippingTerminalBlockEntity::new, ModBlocks.SHIPPING_TERMINAL.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipVelocityBlockEntity>> SHIP_VELOCITY =

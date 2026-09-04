@@ -1,7 +1,9 @@
 package cn.or15.cargoverse.player;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.Comparator;
 
 /** Immutable server-authored snapshot displayed by the shipping profile GUI. */
 public record PlayerShippingProfileViewData(
@@ -16,7 +18,8 @@ public record PlayerShippingProfileViewData(
     String licenseLevel,
     double licenseProgressRatio,
     int remainingDispatchPoints,
-    PlayerShippingProfileRadarData radarData
+    PlayerShippingProfileRadarData radarData,
+    List<PlayerShippingProfileCargoContainerData> cargoContainers
 ) {
     public static final int MAX_TEXT_LENGTH = 64;
 
@@ -35,13 +38,31 @@ public record PlayerShippingProfileViewData(
         remainingDispatchPoints = Math.max(0, remainingDispatchPoints);
         radarData = Objects.requireNonNullElse(radarData,
             PlayerShippingProfileRadarData.EMPTY);
+        cargoContainers = cargoContainers == null ? List.of()
+            : List.copyOf(cargoContainers.stream()
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparingInt(
+                        PlayerShippingProfileCargoContainerData::directoryOrder)
+                    .thenComparingLong(
+                        PlayerShippingProfileCargoContainerData::containerId))
+                .limit(PlayerShippingProfileCargoContainerData.MAX_CONTAINERS)
+                .toList());
     }
 
     public static PlayerShippingProfileViewData unregistered(
         UUID playerId, String driverName) {
         return new PlayerShippingProfileViewData(false, playerId, driverName,
             "", "", "", 0L, 0L, "", 0.0D, 0,
-            PlayerShippingProfileRadarData.EMPTY);
+            PlayerShippingProfileRadarData.EMPTY, List.of());
+    }
+
+    public PlayerShippingProfileViewData withCargoContainers(
+        List<PlayerShippingProfileCargoContainerData> containers) {
+        return new PlayerShippingProfileViewData(registered, playerId,
+            driverName, licenseId, registeredPort, licenseType,
+            registeredAtEpochMillis, licenseValidUntilEpochMillis,
+            licenseLevel, licenseProgressRatio, remainingDispatchPoints,
+            radarData, containers);
     }
 
     private static String normalize(String value) {
