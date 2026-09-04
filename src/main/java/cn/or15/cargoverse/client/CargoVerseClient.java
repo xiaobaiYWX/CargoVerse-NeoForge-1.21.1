@@ -4,6 +4,7 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.screen.ShipIdentifierScreen;
 import cn.or15.cargoverse.client.screen.ShipSensorScreen;
 import cn.or15.cargoverse.client.screen.ShippingTerminalScreen;
+import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -38,6 +39,7 @@ import cn.or15.cargoverse.client.trademap.TradeMapFillMaterialReloadListener;
 import cn.or15.cargoverse.client.trademap.TradeMapClimateTextureReloadListener;
 import cn.or15.cargoverse.client.trademap.TradeMapTableRenderer;
 import cn.or15.cargoverse.trademap.TradeMapScreenDispatcher;
+import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoVerseClient {
@@ -148,6 +150,9 @@ public final class CargoVerseClient {
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         ClientPacketDispatcher.bind(CargoVerseClientPacketHandler.INSTANCE);
         TradeMapScreenDispatcher.bind(TradeMapClient::openScreen);
+        PlayerShippingProfileScreenDispatcher.bind(profile ->
+            net.minecraft.client.Minecraft.getInstance().setScreen(
+                new PlayerShippingProfileScreen(profile)));
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
         event.register(ModMenus.SELL_TERMINAL.get(), ShipIdentifierScreen::new);
         event.register(ModMenus.SHIPPING_TERMINAL.get(), ShippingTerminalScreen::new);

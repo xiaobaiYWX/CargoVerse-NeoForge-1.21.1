@@ -91,7 +91,6 @@ public final class CargoUnloaderTransactionService {
         int licenseExperience = safeRound(
             loaded.good().licenseExperiencePerUnit() * units
                 * integrityRatio);
-        double soldMass = loaded.good().unitMass() * units;
         CargoLoad remaining = CargoLoadMutation.remove(loaded, units);
         CargoContainerInstance updated = asset.withLoad(remaining);
         try (CargoTradeTransaction transaction = new CargoTradeTransaction()) {
@@ -101,8 +100,10 @@ public final class CargoUnloaderTransactionService {
                 TradePointEconomySavedData.get(level);
             CargoShippingLicenseSavedData licenses =
                 CargoShippingLicenseSavedData.get(level);
-            PlayerShippingStatsSavedData shippingStats =
-                PlayerShippingStatsSavedData.get(level);
+            PlayerShippingStyleSavedData shippingStyle =
+                PlayerShippingStyleSavedData.get(level);
+            Runnable shippingStyleRollback = shippingStyle.compensationFor(
+                player.getUUID(), asset.containerId());
 
             CurrencyService.CreditResult credit = CurrencyService.credit(player,
                 loaded.currencyId(), payout);
@@ -119,13 +120,10 @@ public final class CargoUnloaderTransactionService {
                 () -> licenses.addExperience(player.getUUID(),
                     licenseExperience),
                 licenses.compensationFor(player.getUUID()));
-            transaction.apply("unload.statistics_recorded",
-                () -> shippingStats.recordSale(player.getUUID(), payout,
-                    integrityRatio, soldMass, level.getGameTime(),
-                    asset.createdGameTime(),
-                    cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener.INSTANCE.get()
-                        .radarChart().integrityScoreStep()),
-                shippingStats.compensationFor(player.getUUID()));
+            transaction.apply("unload.shipping_style_recorded",
+                () -> shippingStyle.recordPortMutation(level,
+                    player.getUUID(), pointId, asset, updated),
+                shippingStyleRollback);
             credit.receipt().complete();
             transaction.commit();
         } catch (RuntimeException exception) {

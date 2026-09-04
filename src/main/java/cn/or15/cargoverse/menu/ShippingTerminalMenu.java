@@ -2,12 +2,9 @@ package cn.or15.cargoverse.menu;
 
 import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.registry.ModMenus;
-import cn.or15.cargoverse.player.PlayerProfileDefinition;
 import cn.or15.cargoverse.trade.CargoShippingLicense;
-import cn.or15.cargoverse.trade.PlayerShippingStatsSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -23,8 +20,6 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
     private final List<CargoEntry> entries;
     private final Map<String, CargoStructurePreviewSnapshot> structurePreviews;
     private final CargoShippingLicense.Progress licenseProgress;
-    private final PlayerShippingStatsSavedData.Snapshot shippingStats;
-    private final PlayerProfileDefinition.RadarChart radarChart;
 
     public ShippingTerminalMenu(int containerId, Inventory inventory, FriendlyByteBuf buf) {
         this(
@@ -33,14 +28,13 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
             buf.readBlockPos(),
             readEntries(buf),
             readPreviewMap(buf),
-            readLicenseProgress(buf),
-            readShippingStats(buf),
-            readRadarChart(buf)
+            readLicenseProgress(buf)
         );
     }
 
     public ShippingTerminalMenu(int containerId, Inventory inventory, BlockPos blockPos) {
-        this(containerId, inventory, blockPos, List.of(), Map.of(), new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 120), PlayerShippingStatsSavedData.Snapshot.EMPTY, PlayerProfileDefinition.DEFAULT.radarChart());
+        this(containerId, inventory, blockPos, List.of(), Map.of(),
+            new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 120));
     }
 
     public ShippingTerminalMenu(int containerId,
@@ -48,16 +42,12 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
                                 BlockPos blockPos,
                                 List<CargoEntry> entries,
                                 Map<String, CargoStructurePreviewSnapshot> structurePreviews,
-                                CargoShippingLicense.Progress licenseProgress,
-                                PlayerShippingStatsSavedData.Snapshot shippingStats,
-                                PlayerProfileDefinition.RadarChart radarChart) {
+                                CargoShippingLicense.Progress licenseProgress) {
         super(ModMenus.SHIPPING_TERMINAL.get(), containerId);
         this.blockPos = blockPos;
         this.entries = entries == null ? List.of() : List.copyOf(entries);
         this.structurePreviews = structurePreviews == null ? Map.of() : Map.copyOf(structurePreviews);
         this.licenseProgress = licenseProgress == null ? new CargoShippingLicense.Progress("S", "M", 0, 0.0D, 100) : licenseProgress;
-        this.shippingStats = shippingStats == null ? PlayerShippingStatsSavedData.Snapshot.EMPTY : shippingStats;
-        this.radarChart = radarChart == null ? PlayerProfileDefinition.DEFAULT.radarChart() : radarChart;
     }
 
     public BlockPos getBlockPos() {
@@ -76,14 +66,6 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
         return this.licenseProgress;
     }
 
-    public PlayerShippingStatsSavedData.Snapshot getShippingStats() {
-        return this.shippingStats;
-    }
-
-    public PlayerProfileDefinition.RadarChart getRadarChart() {
-        return this.radarChart;
-    }
-
     @Override
     public boolean stillValid(Player player) {
         return true;
@@ -98,15 +80,11 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
                                      BlockPos blockPos,
                                      List<CargoEntry> entries,
                                      Map<String, CargoStructurePreviewSnapshot> previews,
-                                     CargoShippingLicense.Progress licenseProgress,
-                                     PlayerShippingStatsSavedData.Snapshot shippingStats,
-                                     PlayerProfileDefinition.RadarChart radarChart) {
+                                     CargoShippingLicense.Progress licenseProgress) {
         buf.writeBlockPos(blockPos);
         writeEntries(buf, entries);
         writePreviewMap(buf, previews);
         writeLicenseProgress(buf, licenseProgress);
-        writeShippingStats(buf, shippingStats);
-        writeRadarChart(buf, radarChart);
     }
 
     private static void writeEntries(FriendlyByteBuf buf, List<CargoEntry> entries) {
@@ -194,46 +172,6 @@ public class ShippingTerminalMenu extends AbstractContainerMenu {
             buf.readVarInt(),
             buf.readDouble(),
             buf.readVarInt()
-        );
-    }
-
-    private static void writeShippingStats(FriendlyByteBuf buf, PlayerShippingStatsSavedData.Snapshot stats) {
-        PlayerShippingStatsSavedData.Snapshot safe = stats == null ? PlayerShippingStatsSavedData.Snapshot.EMPTY : stats;
-        buf.writeVarInt(Math.max(0, safe.shippingCount()));
-        buf.writeLong(Math.max(0L, safe.earnedAmount()));
-        buf.writeDouble(Math.max(0.0D, Math.min(1.0D, safe.averageIntegrityRatio())));
-        buf.writeDouble(Math.max(0.0D, Math.min(1.0D, safe.integrityScore())));
-        buf.writeDouble(Math.max(0.0D, safe.totalWeight()));
-        buf.writeLong(Math.max(0L, safe.carrierTicks()));
-    }
-
-    private static PlayerShippingStatsSavedData.Snapshot readShippingStats(FriendlyByteBuf buf) {
-        return new PlayerShippingStatsSavedData.Snapshot(
-            Math.max(0, buf.readVarInt()),
-            Math.max(0L, buf.readLong()),
-            Math.max(0.0D, Math.min(1.0D, buf.readDouble())),
-            Math.max(0.0D, Math.min(1.0D, buf.readDouble())),
-            Math.max(0.0D, buf.readDouble()),
-            Math.max(0L, buf.readLong())
-        );
-    }
-
-    private static void writeRadarChart(FriendlyByteBuf buf, PlayerProfileDefinition.RadarChart config) {
-        PlayerProfileDefinition.RadarChart safe = config == null ? PlayerProfileDefinition.DEFAULT.radarChart() : config;
-        buf.writeDouble(safe.shippingCountK());
-        buf.writeDouble(safe.earnedAmountK());
-        buf.writeDouble(safe.carrierTimeKSeconds());
-        buf.writeDouble(safe.totalWeightK());
-        buf.writeDouble(safe.integrityScoreStep());
-    }
-
-    private static PlayerProfileDefinition.RadarChart readRadarChart(FriendlyByteBuf buf) {
-        return new PlayerProfileDefinition.RadarChart(
-            Math.max(1.0D, buf.readDouble()),
-            Math.max(1.0D, buf.readDouble()),
-            Math.max(1.0D, buf.readDouble()),
-            Math.max(1.0D, buf.readDouble()),
-            Mth.clamp(buf.readDouble(), 0.001D, 1.0D)
         );
     }
 

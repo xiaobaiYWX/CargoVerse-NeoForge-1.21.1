@@ -143,12 +143,20 @@ public final class CargoLoadingService {
                 goodSnapshot, addedUnits, integrityRatio, affixState,
                 currencyId, transactionPrice, level.getGameTime());
             updated = asset.withLoad(loaded);
+            PlayerShippingStyleSavedData shippingStyle =
+                PlayerShippingStyleSavedData.get(level);
+            Runnable shippingStyleRollback = shippingStyle.compensationFor(
+                player.getUUID(), asset.containerId());
             transaction.apply("load.asset_saved",
                 () -> repository.save(updated), () -> repository.save(asset));
             transaction.apply("load.trade_recorded",
                 () -> TradePointTransactionService.recordPurchase(level,
                     tradePointId, cargoGood, transactionPrice, addedUnits),
                 () -> pointData.put(previousPoint));
+            transaction.apply("load.shipping_style_recorded",
+                () -> shippingStyle.recordPortMutation(level,
+                    player.getUUID(), tradePointId, asset, updated),
+                shippingStyleRollback);
             payment.receipt().complete();
             transaction.commit();
         } catch (RuntimeException exception) {

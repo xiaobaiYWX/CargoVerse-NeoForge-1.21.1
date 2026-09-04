@@ -6,11 +6,15 @@ import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoad;
+import cn.or15.cargoverse.cargo.CargoLevel;
+import cn.or15.cargoverse.player.PlayerProfileDefinition;
+import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.ship.CargoContainerSpawner;
 import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
-import cn.or15.cargoverse.trade.PlayerShippingStatsSavedData;
+import cn.or15.cargoverse.trade.PlayerShippingStyleSavedData;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -58,7 +62,24 @@ public final class CargoVerseCommands {
                         .executes(context -> reset(
                             context.getSource(),
                             EntityArgument.getPlayers(context, "targets")
-                        )))))
+                        ))))
+                .then(Commands.literal("set")
+                    .then(Commands.argument("level", StringArgumentType.word())
+                        .suggests((context, builder) ->
+                            suggestLicenseLevels(builder))
+                        .executes(context -> setLicenseLevel(
+                            context.getSource(),
+                            List.of(context.getSource().getPlayerOrException()),
+                            StringArgumentType.getString(context, "level")
+                        ))
+                        .then(Commands.argument("targets",
+                                EntityArgument.players())
+                            .executes(context -> setLicenseLevel(
+                                context.getSource(),
+                                EntityArgument.getPlayers(context, "targets"),
+                                StringArgumentType.getString(context,
+                                    "level")
+                            ))))))
             .then(Commands.literal("shipping_stats")
                 .then(Commands.literal("reset")
                     .executes(context -> resetShippingStats(
@@ -157,8 +178,64 @@ public final class CargoVerseCommands {
         return targets.size();
     }
 
+    private static int setLicenseLevel(CommandSourceStack source,
+                                       Collection<ServerPlayer> targets,
+                                       String rawLevel) {
+        String level = CargoLevel.normalize(rawLevel);
+        PlayerProfileDefinition.LicenseLevel definition =
+            PlayerProfileDefinitionReloadListener.INSTANCE.get().license()
+                .levels().stream()
+                .filter(candidate -> candidate.level().equals(level))
+                .findFirst().orElse(null);
+        if (!CargoLevel.isValid(rawLevel)
+            || !PlayerProfileDefinition.STANDARD_LEVELS.contains(level)
+            || definition == null) {
+            source.sendFailure(Component.translatable(
+                "command.cargoverse.license.set.invalid_level", rawLevel));
+            return 0;
+        }
+
+        PlayerShippingProfileSavedData profiles =
+            PlayerShippingProfileSavedData.get(source.getLevel());
+        CargoShippingLicenseSavedData licenses =
+            CargoShippingLicenseSavedData.get(source.getLevel());
+        int updated = 0;
+        int unregistered = 0;
+        ServerPlayer updatedPlayer = null;
+        for (ServerPlayer player : targets) {
+            if (!profiles.isRegistered(player.getUUID())) {
+                unregistered++;
+                continue;
+            }
+            licenses.setExperience(player.getUUID(),
+                definition.requiredExperience());
+            updated++;
+            updatedPlayer = player;
+        }
+
+        if (updated == 0) {
+            source.sendFailure(Component.translatable(
+                "command.cargoverse.license.set.no_registered_targets"));
+            return 0;
+        }
+        if (updated == 1 && targets.size() == 1) {
+            ServerPlayer player = updatedPlayer;
+            source.sendSuccess(() -> Component.translatable(
+                "command.cargoverse.license.set.success",
+                player.getDisplayName(), level), true);
+        } else {
+            int updatedCount = updated;
+            int unregisteredCount = unregistered;
+            source.sendSuccess(() -> Component.translatable(
+                "command.cargoverse.license.set.multiple", updatedCount,
+                level, unregisteredCount), true);
+        }
+        return updated;
+    }
+
     private static int resetShippingStats(CommandSourceStack source, Collection<ServerPlayer> targets) {
-        PlayerShippingStatsSavedData data = PlayerShippingStatsSavedData.get(source.getLevel());
+        PlayerShippingStyleSavedData data =
+            PlayerShippingStyleSavedData.get(source.getLevel());
         for (ServerPlayer player : targets) {
             data.reset(player.getUUID());
         }
@@ -271,5 +348,14 @@ public final class CargoVerseCommands {
             CargoContainerOfferService.containerIds(),
             builder
         );
+    }
+
+    private static CompletableFuture<Suggestions> suggestLicenseLevels(
+        SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(
+            PlayerProfileDefinitionReloadListener.INSTANCE.get().license()
+                .levels().stream()
+                .map(PlayerProfileDefinition.LicenseLevel::level),
+            builder);
     }
 }

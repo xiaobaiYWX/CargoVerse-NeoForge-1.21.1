@@ -3,11 +3,30 @@
   "display_name": "默认玩家档案",
 
   "radar_chart": {
-    "shipping_count_k": 50.0,
-    "earned_amount_k": 5000.0,
-    "carrier_time_k_seconds": 21600.0,
-    "total_weight_k": 500.0,
-    "integrity_score_step": 0.1
+    "window": {
+      "mode": "recent_cargo_units",
+      "cargo_units": 3000.0,
+      "minimum_cargo_units": 100.0
+    },
+    "load_scale": {
+      "size_factors": {
+        "S": 0.2,
+        "M": 0.4,
+        "L": 0.6,
+        "X": 0.8,
+        "XL": 1.0
+      }
+    },
+    "cargo_value": {
+      "reference_unit_value": 100.0
+    },
+    "richness": {
+      "target_effective_goods": 8.0
+    },
+    "coverage": {
+      "target_effective_trade_points": 6.0
+    },
+    "reliability": {}
   },
 
   "license": {

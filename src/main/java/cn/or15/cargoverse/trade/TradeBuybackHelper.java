@@ -6,6 +6,7 @@ import cn.or15.cargoverse.cargo.CargoDisplayInfo;
 import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
+import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.menu.CargoPricePreview;
@@ -106,7 +107,6 @@ public final class TradeBuybackHelper {
             CurrencyService.give(player, payoutItemId, payout);
         }
 
-        double soldMass = asset.totalMass();
         double saleIntegrityRatio = integrityRatio(asset);
         int baseTradePointExperience = asset.load().tradePointExperience();
         int tradePointExperience = CargoIntegrityReward.apply(baseTradePointExperience, saleIntegrityRatio);
@@ -128,16 +128,9 @@ public final class TradeBuybackHelper {
             saleIntegrityRatio
         );
         CargoShippingLicenseSavedData.get(level).addExperience(ownerId, licenseExperience);
-        PlayerShippingStatsSavedData.get(level).recordSale(
-            ownerId,
-            payout,
-            saleIntegrityRatio,
-            soldMass,
-            level.getGameTime(),
-            asset.createdGameTime(),
-            cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener.INSTANCE.get()
-                .radarChart().integrityScoreStep()
-        );
+        PlayerShippingStyleSavedData.get(level).recordPortMutation(level,
+            ownerId, effectiveTradePointId(sensor), asset,
+            asset.withLoad(CargoLoad.EMPTY));
         FtbQuestCompat.recordSale(player, asset.containerDefinitionId());
 
         String cargoName = CargoDisplayInfo.fromInstance(asset).title();

@@ -11,7 +11,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     private static final String LANG = "screen.cargoverse.shipping_terminal.";
     private final ShippingCargoListPanel cargoList = new ShippingCargoListPanel();
     private final ShippingLicensePanel licensePanel = new ShippingLicensePanel();
-    private final ShippingStatsRadarPanel statsPanel = new ShippingStatsRadarPanel();
     private final ShippingCargoPreviewPanel previewPanel = new ShippingCargoPreviewPanel();
     private final ShippingCargoDetailController detailController;
 
@@ -56,7 +55,6 @@ public class ShippingTerminalScreen extends AbstractContainerScreen<ShippingTerm
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         licensePanel.render(graphics, font, menu.getLicenseProgress());
-        statsPanel.render(graphics, font, menu.getShippingStats(), menu.getRadarChart());
         previewPanel.render(graphics, font, menu, cargoList.selectedEntry());
         detailController.render(graphics, font);
         cargoList.render(graphics, font, leftPos, topPos);

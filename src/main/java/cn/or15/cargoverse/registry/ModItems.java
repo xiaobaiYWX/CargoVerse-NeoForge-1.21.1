@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.item.PlayerShippingProfileItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -17,6 +18,11 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> ENDERITE_SLICES =
         ITEMS.register("enderite_slices", () -> new Item(new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> PLAYER_SHIPPING_PROFILE =
+        ITEMS.register("player_shipping_profile",
+            () -> new PlayerShippingProfileItem(new Item.Properties()
+                .stacksTo(1)));
 
     public static final DeferredHolder<Item, Item> TRADE_MAP_TABLE =
         registerBlockItem("trade_map_table", ModBlocks.TRADE_MAP_TABLE);
@@ -50,6 +56,11 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
+
+    public static final DeferredHolder<Item, Item>
+        LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER = registerBlockItem(
+            "license_registration_terminal_placeholder",
+            ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER);
 
     public static final DeferredHolder<Item, Item> ENDERITE_BLOCK =
         registerBlockItem("enderite_block", ModBlocks.ENDERITE_BLOCK);

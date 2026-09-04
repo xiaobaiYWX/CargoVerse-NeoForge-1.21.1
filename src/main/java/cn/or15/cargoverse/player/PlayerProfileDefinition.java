@@ -27,7 +27,10 @@ public record PlayerProfileDefinition(
     public static final List<String> STANDARD_LEVELS = List.of("S", "M", "L", "X", "XL");
     public static final PlayerProfileDefinition DEFAULT = new PlayerProfileDefinition(
         DEFAULT_ID, 1, "默认玩家档案",
-        new RadarChart(50.0D, 5000.0D, 21600.0D, 500.0D, 0.1D),
+        new RadarChart(3000.0D, 100.0D,
+            Map.of("S", 0.2D, "M", 0.4D, "L", 0.6D,
+                "X", 0.8D, "XL", 1.0D),
+            100.0D, 8.0D, 6.0D),
         new License("S", List.of(
             new LicenseLevel("S", 0), new LicenseLevel("M", 120),
             new LicenseLevel("L", 420), new LicenseLevel("X", 900),
@@ -46,24 +49,93 @@ public record PlayerProfileDefinition(
     }
 
     public record RadarChart(
-        double shippingCountK,
-        double earnedAmountK,
-        double carrierTimeKSeconds,
-        double totalWeightK,
-        double integrityScoreStep
+        double windowCargoUnits,
+        double minimumCargoUnits,
+        Map<String, Double> sizeFactors,
+        double referenceUnitValue,
+        double targetEffectiveGoods,
+        double targetEffectiveTradePoints
     ) {
-        private static RadarChart fromJson(JsonObject json, String parentContext) {
-            String context = "radar_chart in " + parentContext;
-            return new RadarChart(
-                CargoDataJson.requiredDouble(json, "shipping_count_k", Double.MIN_NORMAL, Double.MAX_VALUE, context),
-                CargoDataJson.requiredDouble(json, "earned_amount_k", Double.MIN_NORMAL, Double.MAX_VALUE, context),
-                CargoDataJson.requiredDouble(json, "carrier_time_k_seconds", Double.MIN_NORMAL, Double.MAX_VALUE, context),
-                CargoDataJson.requiredDouble(json, "total_weight_k", Double.MIN_NORMAL, Double.MAX_VALUE, context),
-                CargoDataJson.requiredDouble(json, "integrity_score_step", 0.001D, 1.0D, context));
+        public RadarChart {
+            windowCargoUnits = positive(windowCargoUnits, 3000.0D);
+            minimumCargoUnits = Math.min(windowCargoUnits,
+                positive(minimumCargoUnits, 100.0D));
+            sizeFactors = Map.copyOf(sizeFactors == null ? Map.of()
+                : sizeFactors);
+            referenceUnitValue = positive(referenceUnitValue, 100.0D);
+            targetEffectiveGoods = Math.max(1.000001D,
+                positive(targetEffectiveGoods, 8.0D));
+            targetEffectiveTradePoints = Math.max(1.000001D,
+                positive(targetEffectiveTradePoints, 6.0D));
         }
 
-        public double carrierTimeKTicks() {
-            return carrierTimeKSeconds * 20.0D;
+        private static RadarChart fromJson(JsonObject json, String parentContext) {
+            String context = "radar_chart in " + parentContext;
+            JsonObject window = requiredObject(json, "window", context);
+            String windowMode = CargoDataJson.requiredString(window, "mode",
+                context + " window");
+            if (!"recent_cargo_units".equals(windowMode)) {
+                throw new IllegalArgumentException("Unsupported radar window mode "
+                    + windowMode + " in " + context);
+            }
+            JsonObject loadScale = requiredObject(json, "load_scale", context);
+            JsonObject sizeFactorsJson = requiredObject(loadScale,
+                "size_factors", context + " load_scale");
+            Map<String, Double> sizeFactors = new LinkedHashMap<>();
+            for (String level : STANDARD_LEVELS) {
+                sizeFactors.put(level, CargoDataJson.requiredDouble(
+                    sizeFactorsJson, level, 0.0D, 1.0D,
+                    context + " load_scale.size_factors"));
+            }
+            for (String key : sizeFactorsJson.keySet()) {
+                if (!CargoLevel.isValid(key)) {
+                    throw new IllegalArgumentException("Unknown cargo size "
+                        + key + " in " + context);
+                }
+                sizeFactors.put(key.toUpperCase(java.util.Locale.ROOT),
+                    CargoDataJson.requiredDouble(sizeFactorsJson, key,
+                        0.0D, 1.0D,
+                        context + " load_scale.size_factors"));
+            }
+            double previousFactor = -1.0D;
+            for (String level : STANDARD_LEVELS) {
+                double factor = sizeFactors.get(level);
+                if (factor < previousFactor) {
+                    throw new IllegalArgumentException(
+                        "cargo size factors must not decrease from S to XL in "
+                            + context);
+                }
+                previousFactor = factor;
+            }
+            JsonObject cargoValue = requiredObject(json, "cargo_value", context);
+            JsonObject richness = requiredObject(json, "richness", context);
+            JsonObject coverage = requiredObject(json, "coverage", context);
+            requiredObject(json, "reliability", context);
+            double windowUnits = CargoDataJson.requiredDouble(window,
+                "cargo_units", 1.0D, Double.MAX_VALUE, context + " window");
+            double minimumUnits = CargoDataJson.requiredDouble(window,
+                "minimum_cargo_units", 1.0D, windowUnits,
+                context + " window");
+            return new RadarChart(windowUnits, minimumUnits, sizeFactors,
+                CargoDataJson.requiredDouble(cargoValue,
+                    "reference_unit_value", Double.MIN_NORMAL,
+                    Double.MAX_VALUE, context + " cargo_value"),
+                CargoDataJson.requiredDouble(richness,
+                    "target_effective_goods", 1.000001D,
+                    Double.MAX_VALUE, context + " richness"),
+                CargoDataJson.requiredDouble(coverage,
+                    "target_effective_trade_points", 1.000001D,
+                    Double.MAX_VALUE, context + " coverage"));
+        }
+
+        public double sizeFactor(String sizeClass) {
+            if (sizeClass == null) return 0.0D;
+            return sizeFactors.getOrDefault(
+                sizeClass.trim().toUpperCase(java.util.Locale.ROOT), 0.0D);
+        }
+
+        private static double positive(double value, double fallback) {
+            return Double.isFinite(value) && value > 0.0D ? value : fallback;
         }
     }
 

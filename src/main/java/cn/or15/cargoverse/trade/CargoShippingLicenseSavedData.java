@@ -68,6 +68,18 @@ public class CargoShippingLicenseSavedData extends SavedData {
         setDirty();
     }
 
+    public void setExperience(UUID playerId, int experience) {
+        if (playerId == null) {
+            return;
+        }
+        int safeExperience = Math.max(0, experience);
+        if (!this.experienceByPlayer.containsKey(playerId)
+            || getExperience(playerId) != safeExperience) {
+            this.experienceByPlayer.put(playerId, safeExperience);
+            setDirty();
+        }
+    }
+
     public void resetExperience(UUID playerId) {
         if (playerId != null && this.experienceByPlayer.remove(playerId) != null) {
             setDirty();

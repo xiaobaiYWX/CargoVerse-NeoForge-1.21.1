@@ -35,6 +35,7 @@ import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
 import cn.or15.cargoverse.block.ItemVendingMachineBlock;
+import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -130,6 +131,11 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);
+
+    public static final DeferredHolder<Block, Block>
+        LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER = BLOCKS.register(
+            "license_registration_terminal_placeholder",
+            LicenseRegistrationTerminalPlaceholderBlock::new);
 
     public static final DeferredHolder<Block, Block> CARGO_BLOCK_BLACK =
         registerCargoBlock("cargo_block_black", MapColor.COLOR_BLACK);
