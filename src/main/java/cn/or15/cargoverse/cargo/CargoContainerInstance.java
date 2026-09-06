@@ -18,9 +18,19 @@ public record CargoContainerInstance(
     String invalidReason,
     long createdGameTime,
     long statusSinceEpochMillis,
-    BlockPos sourceTerminal
+    BlockPos sourceTerminal,
+    boolean starterContainer
 ) {
     private static final UUID NIL_UUID = new UUID(0L, 0L);
+
+    public CargoContainerInstance(long containerId, UUID ownerId, String instanceId,
+        String containerDefinitionId, CargoContainerSnapshot container, double durability,
+        CargoLoad load, CargoPhysicalState physical, String status, String invalidReason,
+        long createdGameTime, long statusSinceEpochMillis, BlockPos sourceTerminal) {
+        this(containerId, ownerId, instanceId, containerDefinitionId, container, durability,
+            load, physical, status, invalidReason, createdGameTime, statusSinceEpochMillis,
+            sourceTerminal, false);
+    }
 
     public CargoContainerInstance {
         containerId = Math.max(0L, containerId);
@@ -46,31 +56,31 @@ public record CargoContainerInstance(
     public CargoContainerInstance withStatus(String status, String reason) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, durability, load, physical, status, reason, createdGameTime,
-            statusSinceEpochMillis, sourceTerminal);
+            statusSinceEpochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withStatusSince(long epochMillis) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, durability, load, physical, status, invalidReason,
-            createdGameTime, epochMillis, sourceTerminal);
+            createdGameTime, epochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withLoad(CargoLoad load) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, durability, load, physical, status, invalidReason,
-            createdGameTime, statusSinceEpochMillis, sourceTerminal);
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withContainer(CargoContainerSnapshot container) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, durability, load, physical, status, invalidReason,
-            createdGameTime, statusSinceEpochMillis, sourceTerminal);
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withPhysical(CargoPhysicalState physical) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, durability, load, physical, status, invalidReason,
-            createdGameTime, statusSinceEpochMillis, sourceTerminal);
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer);
     }
 
     private static double finite(double value) {

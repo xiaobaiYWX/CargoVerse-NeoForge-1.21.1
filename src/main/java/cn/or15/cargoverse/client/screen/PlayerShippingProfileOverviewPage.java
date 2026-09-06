@@ -28,8 +28,8 @@ final class PlayerShippingProfileOverviewPage {
                            PlayerShippingProfileViewData profile) {
         heading(canvas, "profile", 0, 4);
         smallText(canvas, "license_id", 62, 24);
-        smallText(canvas, "registered_port", 62, 41);
-        smallText(canvas, "license_type", 62, 60);
+        smallText(canvas, "license_type", 62, 41);
+        smallText(canvas, "registered_port", 62, 60);
         heading(canvas, "driver_information", 1, 79);
         smallText(canvas, "driver_name", 18, 96);
         smallText(canvas, "driver_uuid", 18, 105);
@@ -74,9 +74,9 @@ final class PlayerShippingProfileOverviewPage {
 
         valueCentered(canvas, profile.licenseId(), 85, 32,
             VALUE_TEXT_SCALE);
-        valueCentered(canvas, profile.registeredPort(), 85, 49,
+        valueCentered(canvas, profile.licenseType(), 93, 49,
             VALUE_TEXT_SCALE);
-        valueCentered(canvas, profile.licenseType(), 85, 68,
+        valueCentered(canvas, profile.registeredPort(), 85, 66,
             VALUE_TEXT_SCALE);
         value(canvas, profile.driverName(), 63, 96, VALUE_TEXT_SCALE);
         value(canvas, profile.playerId().toString(), 63, 105, 0.25F);

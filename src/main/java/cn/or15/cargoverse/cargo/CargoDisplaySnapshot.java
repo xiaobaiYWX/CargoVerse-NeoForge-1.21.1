@@ -48,7 +48,7 @@ public record CargoDisplaySnapshot(
         licenseExperience = Math.max(0, licenseExperience);
         tradePointExperience = Math.max(0, tradePointExperience);
         currencyId = safe(currencyId);
-        dispatchPoints = Math.max(1, dispatchPoints);
+        dispatchPoints = Math.max(0, dispatchPoints);
         maxIntegrity = finite(maxIntegrity);
         mass = finite(mass);
         affixIdsRaw = safe(affixIdsRaw);
@@ -64,7 +64,7 @@ public record CargoDisplaySnapshot(
             asset.container().description(), asset.container().templateId(),
             asset.hasCargo() ? load.cargoGood() : CargoGood.NONE.id(), asset.container().sizeClass(),
             asset.hasCargo() ? load.units() : 0, load.baseBuyPrice(), load.baseSellPrice(),
-            load.licenseExperience(), load.tradePointExperience(), load.currencyId(), asset.container().dispatchPoints(),
+            load.licenseExperience(), load.tradePointExperience(), load.currencyId(), CargoContainerDispatchPoints.pointsFor(asset),
             load.maxIntegrity(), asset.totalMass(), load.affixIdsRaw(), load.affixDefinitionsJson(),
             asset.hasCargo() ? load.settlementCurrencyId() : asset.container().purchaseCurrencyId(),
             asset.container().purchasePrice() + (asset.hasCargo() ? load.acquisitionCost() : 0));

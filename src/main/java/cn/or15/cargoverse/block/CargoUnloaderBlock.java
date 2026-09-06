@@ -177,10 +177,7 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
         }
         PacketDistributor.sendToPlayer(serverPlayer,
             new OpenCargoUnloaderAdminScreenPacket(controller,
-                unloader.getTradePointId(), unloader.getScanOffsetX(),
-                unloader.getScanOffsetY(), unloader.getScanOffsetZ(),
-                unloader.getScanWidthX(), unloader.getScanWidthY(),
-                unloader.getScanWidthZ()));
+                unloader.getTradePointId(), unloader.unloadingPointBindings()));
         return WorldUiDispatchResult.handled();
     }
 

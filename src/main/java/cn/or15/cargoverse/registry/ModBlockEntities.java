@@ -19,6 +19,7 @@ import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
+import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -27,6 +28,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CargoVerseMod.MOD_ID);
+
+    public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity>>
+        LICENSE_REGISTRATION_TERMINAL = BLOCK_ENTITY_TYPES.register("license_registration_terminal",
+            () -> BlockEntityType.Builder.of(
+                cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity::new,
+                ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TradeMapTableBlockEntity>> TRADE_MAP_TABLE =
         BLOCK_ENTITY_TYPES.register(
@@ -112,6 +120,16 @@ public final class ModBlockEntities {
                 CargoManufacturingPlatformBlockEntity::new,
                 ModBlocks.CARGO_MANUFACTURING_PLATFORM.get()
             ).build(null)
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<CargoLocatorBlockEntity>> CARGO_LOCATOR =
+        BLOCK_ENTITY_TYPES.register(
+            "cargo_locator",
+            () -> BlockEntityType.Builder.of(CargoLocatorBlockEntity::new,
+                ModBlocks.CONTAINER_LOADING_POINT.get(),
+                ModBlocks.CONTAINER_UNLOADING_POINT.get(),
+                ModBlocks.CONTAINER_SPAWN_POINT.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>,

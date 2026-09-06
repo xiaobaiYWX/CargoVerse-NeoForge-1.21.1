@@ -14,6 +14,8 @@ import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.WarehouseInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.ItemVendingMachineAdminScreen;
 import cn.or15.cargoverse.client.screen.ContainerLoaderAdminScreen;
+import cn.or15.cargoverse.client.screen.CargoLocatorAdminScreen;
+import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonAnimations;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderDragController;
 import cn.or15.cargoverse.network.WorldUiButtonPressPacket;
@@ -77,11 +79,28 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
 
     @Override
     public void openCargoManufacturingPlatformAdminScreen(
-        BlockPos pos, String tradePointId,
-        int spawnOffsetX, int spawnOffsetY, int spawnOffsetZ) {
+        BlockPos pos, String tradePointId, String spawnPointId) {
         Minecraft.getInstance().setScreen(
             new CargoManufacturingPlatformAdminScreen(pos, tradePointId,
-                spawnOffsetX, spawnOffsetY, spawnOffsetZ));
+                spawnPointId));
+    }
+
+    @Override
+    public void openLicenseRegistrationAdminScreen(
+        BlockPos pos, String tradePointId, String spawnPointId) {
+        Minecraft.getInstance().setScreen(
+            new cn.or15.cargoverse.client.screen.LicenseRegistrationAdminScreen(
+                pos, tradePointId, spawnPointId));
+    }
+
+    @Override
+    public void openCargoLocatorAdminScreen(
+        BlockPos pos, CargoLocatorType type, String locatorId,
+        int offsetX, int offsetY, int offsetZ,
+        int widthX, int widthY, int widthZ) {
+        Minecraft.getInstance().setScreen(new CargoLocatorAdminScreen(pos,
+            type, locatorId, offsetX, offsetY, offsetZ, widthX, widthY,
+            widthZ));
     }
 
     @Override
@@ -108,22 +127,16 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
 
     @Override
     public void openContainerLoaderAdminScreen(
-        BlockPos pos, String tradePointId,
-        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-        int scanWidthX, int scanWidthY, int scanWidthZ) {
+        BlockPos pos, String tradePointId, String locatorBindings) {
         Minecraft.getInstance().setScreen(
-            new ContainerLoaderAdminScreen(pos, tradePointId, scanOffsetX,
-                scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ));
+            new ContainerLoaderAdminScreen(pos, tradePointId, locatorBindings));
     }
 
     @Override
     public void openCargoUnloaderAdminScreen(
-        BlockPos pos, String tradePointId,
-        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-        int scanWidthX, int scanWidthY, int scanWidthZ) {
+        BlockPos pos, String tradePointId, String locatorBindings) {
         Minecraft.getInstance().setScreen(
-            new ContainerLoaderAdminScreen(pos, tradePointId, scanOffsetX,
-                scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ,
+            new ContainerLoaderAdminScreen(pos, tradePointId, locatorBindings,
                 true));
     }
 

@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.locator.CargoLocatorId;
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -10,10 +11,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Opens the administrator panel for the cargo manufacturing platform. */
+/** Opens the manufacturing platform trade-point and spawn-point binding panel. */
 public record OpenCargoManufacturingPlatformAdminScreenPacket(
-    BlockPos pos, String tradePointId,
-    int spawnOffsetX, int spawnOffsetY, int spawnOffsetZ
+    BlockPos pos, String tradePointId, String spawnPointId
 ) implements CustomPacketPayload {
     public static final Type<OpenCargoManufacturingPlatformAdminScreenPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
@@ -26,35 +26,28 @@ public record OpenCargoManufacturingPlatformAdminScreenPacket(
     public OpenCargoManufacturingPlatformAdminScreenPacket {
         pos = pos.immutable();
         tradePointId = TradePointIds.effective(tradePointId);
+        spawnPointId = spawnPointId == null ? "" : spawnPointId;
     }
 
-    @Override
-    public Type<OpenCargoManufacturingPlatformAdminScreenPacket> type() {
-        return TYPE;
-    }
+    @Override public Type<OpenCargoManufacturingPlatformAdminScreenPacket> type() { return TYPE; }
 
-    private static void encode(
-        OpenCargoManufacturingPlatformAdminScreenPacket packet,
-        FriendlyByteBuf buffer) {
+    private static void encode(OpenCargoManufacturingPlatformAdminScreenPacket packet,
+                               FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.pos);
         buffer.writeUtf(packet.tradePointId, TradePointIds.MAX_LENGTH);
-        buffer.writeInt(packet.spawnOffsetX);
-        buffer.writeInt(packet.spawnOffsetY);
-        buffer.writeInt(packet.spawnOffsetZ);
+        buffer.writeUtf(packet.spawnPointId, CargoLocatorId.MAX_LENGTH);
     }
 
-    private static OpenCargoManufacturingPlatformAdminScreenPacket decode(
-        FriendlyByteBuf buffer) {
+    private static OpenCargoManufacturingPlatformAdminScreenPacket decode(FriendlyByteBuf buffer) {
         return new OpenCargoManufacturingPlatformAdminScreenPacket(
             buffer.readBlockPos(), buffer.readUtf(TradePointIds.MAX_LENGTH),
-            buffer.readInt(), buffer.readInt(), buffer.readInt());
+            buffer.readUtf(CargoLocatorId.MAX_LENGTH));
     }
 
     public static void handle(OpenCargoManufacturingPlatformAdminScreenPacket packet,
                               IPayloadContext context) {
         context.enqueueWork(() -> ClientPacketDispatcher
             .openCargoManufacturingPlatformAdminScreen(packet.pos,
-                packet.tradePointId, packet.spawnOffsetX,
-                packet.spawnOffsetY, packet.spawnOffsetZ));
+                packet.tradePointId, packet.spawnPointId));
     }
 }

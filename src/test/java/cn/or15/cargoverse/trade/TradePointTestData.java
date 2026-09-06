@@ -18,7 +18,8 @@ public final class TradePointTestData {
     public static JsonObject json(String raw) { return JsonParser.parseString(raw).getAsJsonObject(); }
     public static JsonObject config() {
         return json("""
-            {"schema_version":1,"display_name":"直接显示的名称","node_role":"resource_site",
+            {"schema_version":1,"manufacturer":"cargoverse:rex",
+             "display_name":"直接显示的名称","node_role":"resource_site",
              "ticks_per_day":24000,"tech_level":2,
              "prosperity":{"initial_level":0,"upgrade_experience":[30,80,180,400,800]},
              "activity":{"initial_activity":0,"expected_daily_trade_value":1000,"max_daily_load":2,

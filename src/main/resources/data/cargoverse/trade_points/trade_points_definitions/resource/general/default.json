@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "manufacturer": "cargoverse:rex",
   "display_name": "默认资源贸易点1",
   "node_role": "resource_site",
   "ticks_per_day": 24000,
@@ -18,8 +19,8 @@
     "production_multiplier": { "min": 0.8, "max": 1.5 }
   },
   "pricing": {
-    "buy_price_multiplier": 1.0,
-    "sell_price_multiplier": 1.0,
+    "buy_price_multiplier": 0.8,
+    "sell_price_multiplier": 1.2,
     "dynamic_price": {
       "enabled": false,
       "min_modifier": 0.7,
@@ -37,6 +38,12 @@
     { "pool": "cargoverse:resource/general/default", "mode": "random", "draw_count": 3 }
   ],
   "modules": {
+    "registration_point": {
+      "min_prosperity_level": 0,
+      "definitions_pool": [
+        { "weight": 1, "definition": "cargoverse:oasis_agriculture" }
+      ]
+    },
     "item_shop": {
       "min_prosperity_level": 1,
       "definitions_pool": [

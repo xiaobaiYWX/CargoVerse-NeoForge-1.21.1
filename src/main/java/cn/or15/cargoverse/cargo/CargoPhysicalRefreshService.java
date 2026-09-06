@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -38,11 +39,20 @@ public final class CargoPhysicalRefreshService {
     public static void refreshOrQueue(ServerLevel level,
                                       CargoContainerInstance asset) {
         if (level == null || asset == null || asset.physical() == null) return;
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        if (repository.isRemovalPending(asset.containerId())) {
+            repository.completePhysicalRefresh(asset.containerId());
+            return;
+        }
+        // Derived-state maintenance must not wake frozen assets just to refresh mass/decals.
+        if (!CargoPhysicsAdapters.current().isContainerLoaded(level, asset.physical())) {
+            repository.queuePhysicalRefresh(asset.containerId());
+            return;
+        }
         CargoPhysicalMassService.RefreshResult mass =
             CargoPhysicalMassService.refresh(level, asset);
         CargoPhysicalAppearanceService.RefreshResult appearance =
             CargoPhysicalAppearanceService.refresh(level, asset);
-        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         if (!mass.retry()
             && Double.compare(asset.container().emptyMass(), mass.containerMass()) != 0) {
             asset = asset.withContainer(asset.container().withEmptyMass(

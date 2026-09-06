@@ -42,9 +42,25 @@ final class PlayerShippingProfileCargoArchivePage {
             || containerIndex >= profile.cargoContainers().size()) return;
         PlayerShippingProfileCargoContainerData container =
             profile.cargoContainers().get(containerIndex);
+        renderContainer(canvas, container, "information");
+    }
+
+    static void renderStarter(PlayerShippingProfileContent.PageCanvas canvas,
+                              PlayerShippingProfileViewData profile) {
+        if (profile.starterContainer() != null) {
+            renderContainer(canvas, profile.starterContainer(), "starter_information");
+        } else {
+            canvas.drawCentered(Component.translatable(LANG + "starter_information"), 111, COLOR);
+            canvas.drawScaledCenteredAt(Component.translatable(LANG + (profile.registered()
+                ? "starter_claim_hint" : "starter_register_hint")), 65, 132, 0.5F, COLOR);
+        }
+    }
+
+    private static void renderContainer(PlayerShippingProfileContent.PageCanvas canvas,
+        PlayerShippingProfileCargoContainerData container, String titleKey) {
         renderPreview(canvas, container);
         renderDeleteButton(canvas);
-        canvas.drawCentered(Component.translatable(LANG + "information"),
+        canvas.drawCentered(Component.translatable(LANG + titleKey),
             111, COLOR);
         field(canvas, "gps", location(container), 123);
         field(canvas, "dispatch_points",
@@ -87,7 +103,7 @@ final class PlayerShippingProfileCargoArchivePage {
         return -1;
     }
 
-    private static boolean isDeleteButtonAt(
+    static boolean isDeleteButtonAt(
         double mouseX, double mouseY, int bookLeft, int bookTop,
         PlayerShippingProfileLayout.PageRegion region) {
         int x = region.screenX(bookLeft, DELETE_X);

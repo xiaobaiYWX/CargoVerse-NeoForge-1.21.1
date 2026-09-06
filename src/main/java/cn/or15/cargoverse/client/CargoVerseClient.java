@@ -19,6 +19,7 @@ import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoManufacturingPlatformRenderer;
 import cn.or15.cargoverse.client.renderer.ItemVendingMachineRenderer;
+import cn.or15.cargoverse.client.renderer.LicenseRegistrationTerminalRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.worldui.control.WorldUiControlComponents;
 import net.neoforged.api.distmarker.Dist;
@@ -215,6 +216,9 @@ public final class CargoVerseClient {
             CargoManufacturingPlatformRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ITEM_VENDING_MACHINE.get(),
             ItemVendingMachineRenderer::new);
+        event.registerBlockEntityRenderer(
+            ModBlockEntities.LICENSE_REGISTRATION_TERMINAL.get(),
+            LicenseRegistrationTerminalRenderer::new);
     }
 
     private CargoVerseClient() {

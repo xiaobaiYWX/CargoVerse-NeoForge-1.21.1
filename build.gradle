@@ -378,6 +378,14 @@ tasks.named('test', Test).configure {
     useJUnitPlatform()
     dependsOn testClasspathJar
     classpath = files(testClasspathJar.flatMap { it.outputFile })
+    // The short Windows classpath jar contains only paths, not the classes/resources themselves.
+    // Track their contents explicitly so production edits cannot reuse stale passing test results.
+    inputs.files(sourceSets.test.runtimeClasspath, sourceSets.main.runtimeClasspath)
+        .withPropertyName('effectiveRuntimeClasspath')
+        .withNormalizer(ClasspathNormalizer)
+    inputs.files(fileTree('src/main/java') { include '**/*.java' })
+        .withPropertyName('architectureSources')
+        .withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
     testLogging {
         events 'failed', 'skipped'

@@ -11,6 +11,7 @@ import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -64,6 +65,11 @@ public final class TradeBuybackHelper {
         if (!sensor.isTradePointBound()) {
             return BuybackResult.failure(Component.translatable("message.cargoverse.trade_point.unbound"));
         }
+        if (!PlayerShippingProfileSavedData.get(level)
+            .isRegistered(player.getUUID())) {
+            return BuybackResult.failure(Component.translatable(
+                "message.cargoverse.buyback.license_required"));
+        }
 
         UUID ownerId = player.getUUID();
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
@@ -110,11 +116,8 @@ public final class TradeBuybackHelper {
         double saleIntegrityRatio = integrityRatio(asset);
         int baseTradePointExperience = asset.load().tradePointExperience();
         int tradePointExperience = CargoIntegrityReward.apply(baseTradePointExperience, saleIntegrityRatio);
-        boolean removed = CargoRemovalHelper.remove(level, asset.containerId());
-        if (!removed && asset.physical() != null && "sable".equals(asset.physical().physicsProvider())) {
-            repository.queuePhysicalRemoval(asset.containerId());
-        }
-        if (removed) repository.removeOwned(ownerId, asset.containerId());
+        if (asset.starterContainer()) repository.save(asset.withLoad(CargoLoad.EMPTY));
+        else CargoRemovalHelper.request(level, asset.containerId());
         TradePointTransactionService.recordSale(
             level,
             effectiveTradePointId(sensor),

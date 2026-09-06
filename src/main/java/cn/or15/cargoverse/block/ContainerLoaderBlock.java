@@ -215,9 +215,8 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
             instanceof ContainerLoaderBlockEntity loader)) return result;
         PacketDistributor.sendToPlayer(serverPlayer,
             new OpenContainerLoaderAdminScreenPacket(
-                controllerPos, loader.tradePointId(), loader.scanOffsetX(),
-                loader.scanOffsetY(), loader.scanOffsetZ(),
-                loader.scanWidthX(), loader.scanWidthY(), loader.scanWidthZ()));
+                controllerPos, loader.tradePointId(),
+                loader.loadingPointBindings()));
         return WorldUiDispatchResult.handled();
     }
 

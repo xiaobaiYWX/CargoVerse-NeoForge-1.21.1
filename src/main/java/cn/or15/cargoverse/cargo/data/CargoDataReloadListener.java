@@ -7,6 +7,8 @@ import cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.production.ProductionLinePools;
+import cn.or15.cargoverse.registration.RegistrationPointDefinition;
+import cn.or15.cargoverse.registration.StarterContainerDefinition;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +35,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     private static final String CURRENCY_GROUP_DIRECTORY = "currency_groups";
 
     private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
-        ProductionLinePools.EMPTY, Map.of(), Map.of(), Map.of(), Map.of());
+        ProductionLinePools.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     private volatile long revision;
 
     private CargoDataReloadListener() {
@@ -56,6 +58,26 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             );
             validateComponents(prepared);
             validateTemplates(resourceManager, prepared);
+            Map<ResourceLocation, StarterContainerDefinition> starters = new LinkedHashMap<>();
+            loadDirectory(resourceManager, StarterContainerDefinition.DIRECTORY).forEach((key, value) -> {
+                ResourceLocation id = key.withPrefix("starter_containers/");
+                var definition = StarterContainerDefinition.fromJson(id, value.getAsJsonObject());
+                if (prepared.container(definition.containerDefinition()).isEmpty())
+                    throw new IllegalArgumentException("Unknown starter equipment " + definition.containerDefinition());
+                starters.put(id, definition);
+            });
+            Map<ResourceLocation, RegistrationPointDefinition> registrations = new LinkedHashMap<>();
+            loadDirectory(resourceManager, RegistrationPointDefinition.DIRECTORY).forEach((id, value) -> {
+                var definition = RegistrationPointDefinition.fromJson(id, value.getAsJsonObject());
+                if (definition.starterContainer() != null && !starters.containsKey(definition.starterContainer()))
+                    throw new IllegalArgumentException("Unknown starter container in registration point " + id);
+                for (var item : definition.items()) {
+                    if (!BuiltInRegistries.ITEM.containsKey(item.item())
+                        || item.item().equals(ResourceLocation.parse("minecraft:air")))
+                        throw new IllegalArgumentException("Invalid registration reward item " + item.item());
+                }
+                registrations.put(id, definition);
+            });
             // Validate dependants during preparation, before publishing a replacement goods registry.
             ProductionLinePools pools = ProductionLinePools.fromJson(loadDirectory(resourceManager,
                 cn.or15.cargoverse.trade.production.ProductionLinePoolDefinition.DIRECTORY), prepared);
@@ -74,15 +96,21 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
                 cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), pools);
             for (var definition : tradePoints.values()) {
+                if (prepared.manufacturer(definition.manufacturer()).isEmpty()) {
+                    throw new IllegalArgumentException("Unknown manufacturer "
+                        + definition.manufacturer() + " referenced by trade point "
+                        + definition.id());
+                }
                 validateModuleDefinitions(definition, "item_shop", shops);
                 validateModuleDefinitions(definition,
                     "cargo_manufacturing_platform", manufacturing);
+                validateModuleDefinitions(definition, RegistrationPointDefinition.MODULE, registrations);
             }
             var structureBindings = TradePointStructureBindingReloadListener.parseDefinitions(
                 loadDirectory(resourceManager, TradePointStructureBindingReloadListener.DIRECTORY),
                 tradePoints);
             return new Definitions(prepared, pools, tradePoints, shops,
-                manufacturing, structureBindings);
+                manufacturing, structureBindings, registrations, starters);
         } finally {
             profiler.pop();
         }
@@ -116,12 +144,16 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         Map<ResourceLocation, cn.or15.cargoverse.trade.TradePointDefinition> tradePoints,
         Map<ResourceLocation, cn.or15.cargoverse.shop.ItemShopDefinition> shopDefinitions,
         Map<ResourceLocation, cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition> manufacturingDefinitions,
-        Map<ResourceLocation, TradePointStructureBindingReloadListener.Binding> structureBindings) {
+        Map<ResourceLocation, TradePointStructureBindingReloadListener.Binding> structureBindings,
+        Map<ResourceLocation, RegistrationPointDefinition> registrationPoints,
+        Map<ResourceLocation, StarterContainerDefinition> starterContainers) {
         public Definitions {
             tradePoints = Map.copyOf(tradePoints);
             shopDefinitions = Map.copyOf(shopDefinitions);
             manufacturingDefinitions = Map.copyOf(manufacturingDefinitions);
             structureBindings = Map.copyOf(structureBindings);
+            registrationPoints = Map.copyOf(registrationPoints);
+            starterContainers = Map.copyOf(starterContainers);
         }
     }
 

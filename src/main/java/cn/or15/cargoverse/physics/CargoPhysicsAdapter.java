@@ -19,6 +19,9 @@ public interface CargoPhysicsAdapter {
 
     boolean removeContainer(ServerLevel level, long cargoBoxId, CargoPhysicalState entry);
 
+    /** Observation only: must not request chunks, wake a holding sublevel, or depend on rigid-body validity. */
+    boolean isContainerLoaded(ServerLevel level, CargoPhysicalState entry);
+
     default Map.Entry<Long, CargoPhysicalState> findContainerAt(ServerLevel level, CargoContainerSavedData metadata, BlockPos pos) {
         return metadata == null ? null : metadata.physicalContaining(pos,
             level == null ? "" : level.dimension().location().toString());

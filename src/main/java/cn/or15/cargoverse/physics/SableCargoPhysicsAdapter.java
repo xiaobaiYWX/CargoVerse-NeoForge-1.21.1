@@ -230,6 +230,20 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         return false;
     }
 
+    @Override
+    public boolean isContainerLoaded(ServerLevel level, CargoPhysicalState entry) {
+        if (level == null || entry == null) return false;
+        if (!entry.physicsProvider().isBlank()) return findSubLevel(level, entry).isPresent();
+        BlockPos origin = entry.origin();
+        if (origin == null) return false;
+        for (int x = origin.getX() >> 4; x <= (origin.getX() + Math.max(1, entry.sizeX()) - 1) >> 4; x++) {
+            for (int z = origin.getZ() >> 4; z <= (origin.getZ() + Math.max(1, entry.sizeZ()) - 1) >> 4; z++) {
+                if (!level.hasChunk(x, z)) return false;
+            }
+        }
+        return true;
+    }
+
     private Optional<ServerSubLevel> findSubLevel(ServerLevel level, CargoPhysicalState entry) {
         if (level == null || entry == null || entry.physicsId() == null || entry.physicsId().isBlank()) {
             return Optional.empty();

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class TradePointDefinitionTest {
     @Test void readsNestedConfigurationAndLinearCapacityGrowth() {
         var value = definition();
+        assertEquals(id("cargoverse:rex"), value.manufacturer());
         assertEquals("直接显示的名称",value.displayName());
         assertEquals(2,value.techLevel());
         assertEquals(24000,value.ticksPerDay());
@@ -25,6 +26,10 @@ class TradePointDefinitionTest {
         }
         var json = config(); json.add("display_name",json("{\"translate\":\"old.key\"}"));
         assertThrows(IllegalArgumentException.class,()->definition(json));
+        var missingManufacturer = config(); missingManufacturer.remove("manufacturer");
+        assertThrows(IllegalArgumentException.class, () -> definition(missingManufacturer));
+        var invalidManufacturer = config(); invalidManufacturer.addProperty("manufacturer", "invalid id");
+        assertThrows(IllegalArgumentException.class, () -> definition(invalidManufacturer));
     }
     @Test void validatesDirectoryGroupingAndVersion() {
         for (String path : new String[]{"test:resource/test","test:esource/general/test","test:resource//test"}) {

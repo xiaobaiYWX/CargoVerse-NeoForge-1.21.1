@@ -32,7 +32,9 @@ public final class PlayerShippingProfileViewService {
             PlayerShippingProfileSavedData.get(level);
         if (!profiles.isRegistered(player.getUUID())) {
             return PlayerShippingProfileViewData.unregistered(
-                player.getUUID(), player.getGameProfile().getName());
+                player.getUUID(), player.getGameProfile().getName())
+                .withCargoContainers(cargoContainers(level, player))
+                .withStarterContainer(starterContainer(level, player));
         }
 
         int experience = CargoShippingLicenseSavedData.get(level)
@@ -51,18 +53,51 @@ public final class PlayerShippingProfileViewService {
         return profiles.view(player.getUUID(),
             player.getGameProfile().getName(), progress.currentLevel(),
             progress.progressRatio(), remainingDispatchPoints, radarData)
-            .withCargoContainers(cargoContainers(level, player));
+            .withCargoContainers(cargoContainers(level, player))
+            .withStarterContainer(starterContainer(level, player));
     }
 
     private static List<PlayerShippingProfileCargoContainerData>
         cargoContainers(ServerLevel level, ServerPlayer player) {
         CargoDataSet definitions = CargoDataReloadListener.INSTANCE.get();
         return CargoInstanceRepository.get(level).ownedBy(player.getUUID())
-            .stream().filter(instance -> instance.isActive())
+            .stream().filter(instance -> instance.isActive() && !instance.starterContainer())
             .sorted(Comparator.comparingLong(
                 instance -> instance.containerId()))
             .limit(PlayerShippingProfileCargoContainerData.MAX_CONTAINERS)
-            .map(instance -> {
+            .map(instance -> containerData(level, instance, definitions)).toList();
+    }
+
+    private static PlayerShippingProfileCargoContainerData starterContainer(
+        ServerLevel level, ServerPlayer player) {
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        var entitlement = PlayerShippingProfileSavedData.get(level)
+            .starterEntitlement(player.getUUID());
+        long registeredId = entitlement == null ? 0L
+            : entitlement.containerId();
+        var instance = registeredId <= 0L ? null
+            : repository.findOwnedById(player.getUUID(), registeredId);
+        if (instance == null) {
+            instance = repository.ownedBy(player.getUUID()).stream()
+                .filter(candidate -> candidate.starterContainer()
+                    && !repository.isRemovalPending(candidate.containerId()))
+                .sorted(Comparator
+                    .comparing((cn.or15.cargoverse.cargo.CargoContainerInstance candidate)
+                        -> !candidate.isActive())
+                    .thenComparingLong(candidate -> candidate.containerId()))
+                .findFirst().orElse(null);
+        }
+        if (instance != null) return containerData(level, instance, CargoDataReloadListener.INSTANCE.get());
+        if (entitlement == null || registeredId <= 0L) return null;
+        // Retain a deletable tombstone even if physical-loss handling removed the runtime asset.
+        return new PlayerShippingProfileCargoContainerData(registeredId,
+            "基础货箱（登记记录）", "S", "none", false, "", null, 0, 0, 0, 0, 0,
+            0, 0, List.of(), List.of(), List.of(), CargoStructurePreviewSnapshot.EMPTY);
+    }
+
+    private static PlayerShippingProfileCargoContainerData containerData(
+        ServerLevel level, cn.or15.cargoverse.cargo.CargoContainerInstance instance,
+        CargoDataSet definitions) {
                 var physical = instance.physical();
                 int capacity = instance.hasCargo()
                     ? instance.container().capacityFor(instance.load().goodId())
@@ -73,7 +108,7 @@ public final class PlayerShippingProfileViewService {
                     instance.containerId(), instance.container().displayName(),
                     instance.container().sizeClass(),
                     instance.hasCargo() ? instance.load().goodId() : "none",
-                    physical != null,
+                    physical != null && instance.isActive(),
                     physical == null ? "" : physical.dimensionId(),
                     physical == null ? null : physical.center(),
                     CargoContainerDispatchPoints.pointsFor(instance),
@@ -84,7 +119,6 @@ public final class PlayerShippingProfileViewService {
                     traits.designDefects(),
                     instance.container().allowedCargoClasses(),
                     CargoStructurePreviewSnapshot.read(level, instance));
-            }).toList();
     }
 
     private static ContainerTraits resolvedTraits(CargoDataSet definitions,

@@ -36,6 +36,8 @@ import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
 import cn.or15.cargoverse.block.ItemVendingMachineBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
+import cn.or15.cargoverse.block.CargoLocatorBlock;
+import cn.or15.cargoverse.locator.CargoLocatorType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -128,6 +130,18 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_MANUFACTURING_PLATFORM =
         BLOCKS.register("cargo_manufacturing_platform",
             CargoManufacturingPlatformBlock::new);
+
+    public static final DeferredHolder<Block, Block> CONTAINER_LOADING_POINT =
+        BLOCKS.register("container_loading_point",
+            () -> new CargoLocatorBlock(CargoLocatorType.LOADING));
+
+    public static final DeferredHolder<Block, Block> CONTAINER_UNLOADING_POINT =
+        BLOCKS.register("container_unloading_point",
+            () -> new CargoLocatorBlock(CargoLocatorType.UNLOADING));
+
+    public static final DeferredHolder<Block, Block> CONTAINER_SPAWN_POINT =
+        BLOCKS.register("container_spawn_point",
+            () -> new CargoLocatorBlock(CargoLocatorType.SPAWN));
 
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);

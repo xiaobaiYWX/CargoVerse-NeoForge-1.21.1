@@ -13,6 +13,7 @@ import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingMaterialMatcher;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingOfferService;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingStockSnapshot;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,10 +34,18 @@ final class CargoManufacturingTransaction {
                                   CargoManufacturingPlatformBlockEntity platform,
                                   ServerLevel level,
                                   String saleSlotKey) {
+        if (!PlayerShippingProfileSavedData.get(level)
+            .isRegistered(player.getUUID())) {
+            return failure(PurchaseRestriction.LICENSE,
+                "message.cargoverse.cargo_manufacturing_platform.license_required");
+        }
         String tradePointId = safe(platform.getTradePointId());
         if (tradePointId.isBlank()) return failure(
             PurchaseRestriction.INVALID_DATA,
             "message.cargoverse.trade_point.unbound");
+        var spawnPoint = platform.spawnPoint(level).orElse(null);
+        if (spawnPoint == null) return failure(PurchaseRestriction.INVALID_DATA,
+            "message.cargoverse.cargo_manufacturing_platform.missing_spawn_point");
 
         var catalog = CargoManufacturingOfferService.catalog(level, tradePointId);
         var manufacturing = catalog.resolve(safe(saleSlotKey)).orElse(null);
@@ -67,7 +76,7 @@ final class CargoManufacturingTransaction {
 
         MutationResult mutation = executeMutations(player, platform,
             level, tradePointId, offer, containerDefinitionId, currencyId,
-            price, materialPlan);
+            price, materialPlan, spawnPoint.offsetOrigin());
         if (mutation.failure() != null) return mutation.failure();
         CargoContainerSpawnResult result = mutation.spawnResult();
         if (!result.success()) {
@@ -136,7 +145,7 @@ final class CargoManufacturingTransaction {
         ServerLevel level, String tradePointId,
         CargoContainerOfferService.Offer offer, String containerDefinitionId,
         String currencyId, int price,
-        java.util.Map<String, Double> materialPlan
+        java.util.Map<String, Double> materialPlan, BlockPos spawnOrigin
     ) {
         try (CargoTradeTransaction transaction = new CargoTradeTransaction()) {
             CurrencyService.PaymentResult payment = CurrencyService.take(
@@ -161,8 +170,7 @@ final class CargoManufacturingTransaction {
                 repository.allocateId(), offer, containerDefinitionId,
                 currencyId, price);
             CargoContainerSpawnResult result = platform.spawnEmptyContainer(level,
-                offer, asset, new BlockPos(platform.getSpawnOffsetX(),
-                    platform.getSpawnOffsetY(), platform.getSpawnOffsetZ()));
+                offer, asset, spawnOrigin);
             if (!result.success()) return MutationResult.spawn(result);
             transaction.addCompensation("manufacture.container_spawned", () -> {
                 if (!CargoRemovalHelper.remove(level, result.containerId())) {

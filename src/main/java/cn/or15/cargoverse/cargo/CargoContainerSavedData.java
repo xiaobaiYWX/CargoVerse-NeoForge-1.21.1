@@ -29,6 +29,8 @@ public final class CargoContainerSavedData extends SavedData {
     private final Map<UUID, Set<Long>> byOwner = new LinkedHashMap<>();
     private final LinkedHashMap<Long, CargoPhysicalRemoval> pendingRemovals = new LinkedHashMap<>();
     private final LinkedHashSet<Long> pendingPhysicalRefreshes = new LinkedHashSet<>();
+    private final Map<Long, CargoAssetActivity> activity = new LinkedHashMap<>();
+    private long maintenanceCursor;
     private long nextContainerId = 1L;
     private long affixScheduleVersion;
 
@@ -48,6 +50,10 @@ public final class CargoContainerSavedData extends SavedData {
         for (int i = 0; i < Math.min(containers.size(), SavedDataLimits.MAX_ENTRIES); i++) {
             CargoContainerInstance value = CargoContainerInstanceCodec.decode(containers.getCompound(i));
             if (value != null && value.containerId() > 0L) data.putInternal(value);
+            if (value != null && data.entries.containsKey(value.containerId())) {
+                data.activity.put(value.containerId(), CargoAssetActivity.decode(
+                    containers.getCompound(i).getCompound("AssetActivity")));
+            }
         }
         ListTag pending = tag.getList("PendingPhysicalRemovals", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(pending.size(), SavedDataLimits.MAX_ENTRIES); i++) {
@@ -81,7 +87,10 @@ public final class CargoContainerSavedData extends SavedData {
         ListTag containers = new ListTag();
         for (CargoContainerInstance value : entries.values()) {
             if (containers.size() >= SavedDataLimits.MAX_ENTRIES) break;
-            containers.add(CargoContainerInstanceCodec.encode(value));
+            CompoundTag row = CargoContainerInstanceCodec.encode(value);
+            CargoAssetActivity observed = activity.get(value.containerId());
+            if (observed != null) row.put("AssetActivity", observed.encode());
+            containers.add(row);
         }
         tag.put("Containers", containers);
         ListTag pending = new ListTag();
@@ -138,6 +147,7 @@ public final class CargoContainerSavedData extends SavedData {
         removeOwner(previous.ownerId(), id);
         pendingRemovals.remove(id);
         pendingPhysicalRefreshes.remove(id);
+        activity.remove(id);
         if (scheduled(previous)) affixScheduleVersion++;
         setDirty();
     }
@@ -151,8 +161,38 @@ public final class CargoContainerSavedData extends SavedData {
     public List<CargoContainerInstance> burning() {
         return entries.values().stream().filter(CargoContainerSavedData::burning).toList();
     }
-    public List<CargoContainerInstance> cleanupCandidates(int budget) {
-        return entries.values().stream().filter(value -> !value.isActive()).limit(Math.max(0, budget)).toList();
+    /** Every inspected asset consumes budget, including active and pending assets. */
+    public List<CargoContainerInstance> pollMaintenance(int budget) {
+        if (budget <= 0 || entries.isEmpty()) return List.of();
+        List<CargoContainerInstance> out = new ArrayList<>();
+        for (CargoContainerInstance value : entries.tailMap(maintenanceCursor, false).values()) {
+            out.add(value);
+            if (out.size() >= budget) break;
+        }
+        maintenanceCursor = out.size() < budget ? 0 : out.getLast().containerId();
+        return List.copyOf(out);
+    }
+
+    public CargoAssetActivity observeActivity(long id, long now, boolean unloaded, boolean ownerOnline) {
+        CargoAssetActivity previous = activity.getOrDefault(id, new CargoAssetActivity(0, 0));
+        CargoAssetActivity next = previous.observe(now, unloaded, ownerOnline);
+        if (entries.containsKey(id) && !next.equals(previous)) {
+            activity.put(id, next);
+            setDirty();
+        }
+        return next;
+    }
+
+    public void recordOwnerOnline(UUID owner, long now) {
+        for (long id : byOwner.getOrDefault(owner, Set.of())) {
+            CargoAssetActivity previous = activity.getOrDefault(id, new CargoAssetActivity(0, 0));
+            activity.put(id, new CargoAssetActivity(previous.unloadedSince(), now));
+            setDirty();
+        }
+    }
+
+    public boolean isRemovalPending(long id) {
+        return pendingRemovals.containsKey(id);
     }
     public long affixScheduleVersion() { return affixScheduleVersion; }
 
@@ -223,6 +263,12 @@ public final class CargoContainerSavedData extends SavedData {
 
     private void putInternal(CargoContainerInstance value) {
         CargoContainerInstance previous = entries.put(value.containerId(), value);
+        if (previous != null && !Objects.equals(previous.ownerId(), value.ownerId())) {
+            activity.remove(value.containerId());
+        } else if (previous != null && !Objects.equals(previous.physical(), value.physical())) {
+            CargoAssetActivity observed = activity.get(value.containerId());
+            if (observed != null) activity.put(value.containerId(), new CargoAssetActivity(0, observed.ownerLastOnline()));
+        }
         if (previous != null) removeOwner(previous.ownerId(), previous.containerId());
         byOwner.computeIfAbsent(value.ownerId(), ignored -> new LinkedHashSet<>()).add(value.containerId());
         nextContainerId = Math.max(nextContainerId, value.containerId() + 1L);

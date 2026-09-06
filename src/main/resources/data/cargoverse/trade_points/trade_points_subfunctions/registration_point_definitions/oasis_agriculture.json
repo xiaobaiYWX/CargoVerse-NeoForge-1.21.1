@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "display_name": "绿洲农业联盟",
+  "license_type": "绿洲农业联盟合约特派员",
+  "initial_license_level": "S",
+  "registration_rewards": {
+    "starter_container": {
+      "definition": "cargoverse:starter_containers/oasis_basic"
+    },
+    "items": [
+      {
+        "item": "minecraft:wheat_seeds",
+        "count": 32
+      }
+    ]
+  },
+  "reputation_rewards": {
+    "cargoverse:oasis_agriculture": 50
+  }
+}

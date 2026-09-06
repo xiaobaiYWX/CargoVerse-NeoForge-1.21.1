@@ -4,6 +4,7 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.shop.ItemShopDefinition;
 import cn.or15.cargoverse.shop.ItemShopOutputMatcher;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
@@ -43,6 +44,11 @@ public final class ItemVendingMachineTransaction {
     private static Result execute(ServerPlayer player,
                                   ItemVendingMachineBlockEntity machine,
                                   ServerLevel level) {
+        if (!PlayerShippingProfileSavedData.get(level)
+            .isRegistered(player.getUUID())) {
+            return failure(
+                "message.cargoverse.item_vending_machine.license_required");
+        }
         String tradePointId = machine.tradePointId();
         if (tradePointId.isBlank()
             || !TradePointRegistrationService.isActive(level, tradePointId)) {

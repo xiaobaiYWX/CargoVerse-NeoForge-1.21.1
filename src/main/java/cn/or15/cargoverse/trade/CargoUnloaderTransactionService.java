@@ -8,6 +8,7 @@ import cn.or15.cargoverse.cargo.CargoLoadMutation;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +39,10 @@ public final class CargoUnloaderTransactionService {
                                              String tradePointId,
                                              long containerId,
                                              int requestedUnits) {
+        if (!PlayerShippingProfileSavedData.get(level)
+            .isRegistered(player.getUUID())) {
+            return failure("license_required");
+        }
         String pointId = TradePointIds.effective(tradePointId);
         if (!TradePointRegistrationService.isActive(level, pointId)) {
             return failure("unbound");

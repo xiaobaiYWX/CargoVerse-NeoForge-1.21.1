@@ -5,6 +5,7 @@ import cn.or15.cargoverse.worldui.WorldUiController;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
@@ -24,13 +25,16 @@ public record WorldUiLargeButtonInstance(String buttonId,
         Objects.requireNonNull(component, "component");
         Objects.requireNonNull(color, "color");
         label = Objects.requireNonNull(label, "label").copy();
-        String text = label.getString();
-        if (text.isBlank()) {
-            throw new IllegalArgumentException("large button label must not be blank");
-        }
-        if (text.codePointCount(0, text.length()) > MAX_LABEL_CODE_POINTS) {
-            throw new IllegalArgumentException(
-                "large button label exceeds 16 code points");
+        if (label.getContents() instanceof PlainTextContents plainText) {
+            String text = plainText.text();
+            if (text.isBlank()) {
+                throw new IllegalArgumentException(
+                    "large button label must not be blank");
+            }
+            if (text.codePointCount(0, text.length()) > MAX_LABEL_CODE_POINTS) {
+                throw new IllegalArgumentException(
+                    "large button label exceeds 16 code points");
+            }
         }
     }
 

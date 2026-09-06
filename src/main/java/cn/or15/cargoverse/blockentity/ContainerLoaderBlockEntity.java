@@ -9,6 +9,8 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.locator.CargoLocatorService;
+import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.trade.CargoGood;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointInventoryService;
@@ -39,24 +41,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Trade-point-bound container scanner and packaged instrument controller. */
 public final class ContainerLoaderBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 10;
-    private static final int DEFAULT_SCAN_SIZE = 5;
     private String tradePointId = "";
+    private List<String> loadingPointIds = List.of();
     private long uiRevision;
     private long selectedContainerId = -1L;
     private int selectedCargoIndex;
     private double requestedUnits = 1.0D;
-    private int scanOffsetX;
-    private int scanOffsetY;
-    private int scanOffsetZ;
-    private int scanWidthX = DEFAULT_SCAN_SIZE;
-    private int scanWidthY = DEFAULT_SCAN_SIZE;
-    private int scanWidthZ = DEFAULT_SCAN_SIZE;
     private ContainerLoaderDisplaySnapshot display =
         ContainerLoaderDisplaySnapshot.EMPTY;
 
@@ -97,16 +95,10 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         return true;
     }
 
-    public void setTradeConfig(String id, int offsetX, int offsetY, int offsetZ,
-                               int widthX, int widthY, int widthZ) {
-        String normalized = TradePointIds.normalize(id);
-        this.tradePointId = normalized;
-        this.scanOffsetX = clampOffset(offsetX);
-        this.scanOffsetY = clampOffset(offsetY);
-        this.scanOffsetZ = clampOffset(offsetZ);
-        this.scanWidthX = clampSize(widthX);
-        this.scanWidthY = clampSize(widthY);
-        this.scanWidthZ = clampSize(widthZ);
+    public void setTerminalConfig(String id, String locatorBindings) {
+        this.tradePointId = TradePointIds.normalize(id);
+        this.loadingPointIds = CargoLocatorService.parseBindings(locatorBindings,
+            CargoLocatorType.LOADING);
         this.selectedContainerId = -1L;
         this.selectedCargoIndex = 0;
         this.uiRevision++;
@@ -114,12 +106,11 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         markUpdated();
     }
 
-    public int scanOffsetX() { return this.scanOffsetX; }
-    public int scanOffsetY() { return this.scanOffsetY; }
-    public int scanOffsetZ() { return this.scanOffsetZ; }
-    public int scanWidthX() { return this.scanWidthX; }
-    public int scanWidthY() { return this.scanWidthY; }
-    public int scanWidthZ() { return this.scanWidthZ; }
+    public List<String> loadingPointIds() { return this.loadingPointIds; }
+    public String loadingPointBindings() {
+        return CargoLocatorService.serializeBindings(this.loadingPointIds,
+            CargoLocatorType.LOADING);
+    }
 
     public ContainerLoaderDisplaySnapshot display() {
         return this.display;
@@ -235,16 +226,11 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
                                   HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("TradePointId", this.tradePointId);
+        tag.putString("LoadingPointIds", loadingPointBindings());
         tag.putLong("UiRevision", this.uiRevision);
         tag.putLong("SelectedContainerId", this.selectedContainerId);
         tag.putInt("SelectedCargoIndex", this.selectedCargoIndex);
         tag.putDouble("RequestedUnits", this.requestedUnits);
-        tag.putInt("ScanOffsetX", this.scanOffsetX);
-        tag.putInt("ScanOffsetY", this.scanOffsetY);
-        tag.putInt("ScanOffsetZ", this.scanOffsetZ);
-        tag.putInt("ScanWidthX", this.scanWidthX);
-        tag.putInt("ScanWidthY", this.scanWidthY);
-        tag.putInt("ScanWidthZ", this.scanWidthZ);
     }
 
     @Override
@@ -252,6 +238,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
                                   HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
+        this.loadingPointIds = CargoLocatorService.parseBindings(
+            tag.getString("LoadingPointIds"), CargoLocatorType.LOADING);
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         this.selectedContainerId = tag.contains("SelectedContainerId")
             ? tag.getLong("SelectedContainerId") : -1L;
@@ -260,15 +248,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             this.requestedUnits = ContainerLoaderWorldUi.AMOUNT_SLIDER.quantize(
                 tag.getDouble("RequestedUnits"));
         }
-        this.scanOffsetX = clampOffset(tag.getInt("ScanOffsetX"));
-        this.scanOffsetY = clampOffset(tag.getInt("ScanOffsetY"));
-        this.scanOffsetZ = clampOffset(tag.getInt("ScanOffsetZ"));
-        this.scanWidthX = tag.contains("ScanWidthX")
-            ? clampSize(tag.getInt("ScanWidthX")) : DEFAULT_SCAN_SIZE;
-        this.scanWidthY = tag.contains("ScanWidthY")
-            ? clampSize(tag.getInt("ScanWidthY")) : DEFAULT_SCAN_SIZE;
-        this.scanWidthZ = tag.contains("ScanWidthZ")
-            ? clampSize(tag.getInt("ScanWidthZ")) : DEFAULT_SCAN_SIZE;
         if (tag.contains("UiDisplay", Tag.TAG_COMPOUND)) {
             this.display = ContainerLoaderDisplaySnapshot.read(
                 tag.getCompound("UiDisplay"));
@@ -363,23 +342,25 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
 
     private List<CargoContainerInstance> nearbyContainers(
         ServerLevel serverLevel) {
-        double centerX = this.worldPosition.getX() + 0.5D + this.scanOffsetX;
-        double centerZ = this.worldPosition.getZ() + 0.5D + this.scanOffsetZ;
-        double minY = this.worldPosition.getY() + this.scanOffsetY;
-        double centerY = minY + this.scanWidthZ / 2.0D;
-        double minX = centerX - this.scanWidthX / 2.0D;
-        double maxX = centerX + this.scanWidthX / 2.0D;
-        double minZ = centerZ - this.scanWidthY / 2.0D;
-        double maxZ = centerZ + this.scanWidthY / 2.0D;
-        double maxY = minY + this.scanWidthZ;
-        Vec3 scanCenter = new Vec3(centerX, centerY, centerZ);
+        List<CargoLocatorService.ResolvedLocator> points =
+            CargoLocatorService.resolveAll(serverLevel, CargoLocatorType.LOADING,
+                this.loadingPointIds, tradePointId());
+        if (points.isEmpty()) return List.of();
         CargoInstanceRepository repository = CargoInstanceRepository.get(serverLevel);
-        return repository.queryPhysicalBounds(
-                minX, minY, minZ, maxX, maxY, maxZ)
-            .stream()
+        Map<Long, CargoSpatialIndex.IndexedCargo> found = new LinkedHashMap<>();
+        for (CargoLocatorService.ResolvedLocator point : points) {
+            var box = point.bounds();
+            for (CargoSpatialIndex.IndexedCargo cargo : repository.queryPhysicalBounds(
+                box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) {
+                found.putIfAbsent(cargo.containerId(), cargo);
+            }
+        }
+        return found.values().stream()
             .sorted(Comparator.comparingDouble(
                     (CargoSpatialIndex.IndexedCargo indexed) ->
-                        distanceSquared(indexed, scanCenter))
+                        points.stream().mapToDouble(point ->
+                            distanceSquared(indexed, point.center())).min()
+                            .orElse(Double.MAX_VALUE))
                 .thenComparingLong(CargoSpatialIndex.IndexedCargo::containerId))
             .map(indexed -> repository.findById(indexed.containerId()))
             .filter(java.util.Objects::nonNull)
@@ -441,14 +422,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         double dy = cargo.y() - point.y;
         double dz = cargo.z() - point.z;
         return dx * dx + dy * dy + dz * dz;
-    }
-
-    private static int clampOffset(int value) {
-        return Math.clamp(value, -64, 64);
-    }
-
-    private static int clampSize(int value) {
-        return Math.clamp(value, 1, 64);
     }
 
     private void markUpdated() {

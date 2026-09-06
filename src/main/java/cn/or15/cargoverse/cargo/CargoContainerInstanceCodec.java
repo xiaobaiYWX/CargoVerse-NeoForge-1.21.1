@@ -34,6 +34,7 @@ final class CargoContainerInstanceCodec {
         tag.putLong("CreatedGameTime", value.createdGameTime());
         tag.putLong("StatusSinceEpochMillis", value.statusSinceEpochMillis());
         tag.putLong("SourceTerminal", value.sourceTerminal().asLong());
+        tag.putBoolean("StarterContainer", value.starterContainer());
         return tag;
     }
 
@@ -48,7 +49,8 @@ final class CargoContainerInstanceCodec {
             tag.contains("Load", Tag.TAG_COMPOUND) ? decodeLoad(tag.getCompound("Load")) : CargoLoad.EMPTY,
             tag.contains("Physical", Tag.TAG_COMPOUND) ? decodePhysical(tag.getCompound("Physical")) : null,
             string(tag, "Status"), string(tag, "InvalidReason"), tag.getLong("CreatedGameTime"),
-            tag.getLong("StatusSinceEpochMillis"), BlockPos.of(tag.getLong("SourceTerminal"))
+            tag.getLong("StatusSinceEpochMillis"), BlockPos.of(tag.getLong("SourceTerminal")),
+            tag.getBoolean("StarterContainer")
         );
     }
 

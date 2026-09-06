@@ -54,7 +54,7 @@ public record CargoDisplayInfo(
             asset.hasCargo() ? load.cargoGood() : CargoGood.NONE.id(), asset.container().sizeClass(),
             asset.hasCargo() ? load.units() : 0, affixes, affixNameKeys(load.good(), affixes),
             load.baseBuyPrice(), load.baseSellPrice(), load.licenseExperience(), load.currencyId(),
-            asset.container().dispatchPoints(), integrity, maxIntegrity,
+            CargoContainerDispatchPoints.pointsFor(asset), integrity, maxIntegrity,
             affixes.isEmpty() ? -1.0D : load.integrityRatio(), firstNonBlank(status, "active"), safe(reason),
             asset.hasCargo() ? load.settlementCurrencyId() : asset.container().purchaseCurrencyId(),
             asset.container().purchasePrice() + (asset.hasCargo() ? load.acquisitionCost() : 0),

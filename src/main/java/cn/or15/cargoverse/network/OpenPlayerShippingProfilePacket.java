@@ -57,6 +57,8 @@ public record OpenPlayerShippingProfilePacket(
         buffer.writeVarInt(profile.remainingDispatchPoints());
         writeRadarData(buffer, profile.radarData());
         writeCargoContainers(buffer, profile.cargoContainers());
+        writeCargoContainers(buffer, profile.starterContainer() == null
+            ? List.of() : List.of(profile.starterContainer()));
     }
 
     private static OpenPlayerShippingProfilePacket decode(
@@ -76,11 +78,14 @@ public record OpenPlayerShippingProfilePacket(
         PlayerShippingProfileRadarData radarData = readRadarData(buffer);
         List<PlayerShippingProfileCargoContainerData> cargoContainers =
             readCargoContainers(buffer);
+        var starter = readCargoContainers(buffer);
+        if (starter.size() > 1) throw new IllegalArgumentException("Multiple starter containers");
         return new OpenPlayerShippingProfilePacket(
             new PlayerShippingProfileViewData(registered, playerId,
                 driverName, licenseId, registeredPort, licenseType,
                 registeredAt, validUntil, licenseLevel, licenseProgress,
-                remainingDispatchPoints, radarData, cargoContainers),
+                remainingDispatchPoints, radarData, cargoContainers,
+                starter.isEmpty() ? null : starter.getFirst()),
             preserveNavigation);
     }
 

@@ -53,7 +53,12 @@ public final class CargoInstanceRepository {
     public List<CargoContainerInstance> scheduledAffixes() { return data.scheduledAffixes(); }
     public List<CargoContainerInstance> invalid() { return data.invalid(); }
     public List<CargoContainerInstance> burning() { return data.burning(); }
-    public List<CargoContainerInstance> cleanupCandidates(int budget) { return data.cleanupCandidates(budget); }
+    public List<CargoContainerInstance> pollMaintenance(int budget) { return data.pollMaintenance(budget); }
+    public boolean isRemovalPending(long id) { return data.isRemovalPending(id); }
+    public CargoAssetActivity observeActivity(long id, long now, boolean unloaded, boolean ownerOnline) {
+        return data.observeActivity(id, now, unloaded, ownerOnline);
+    }
+    public void recordOwnerOnline(UUID owner, long now) { data.recordOwnerOnline(owner, now); }
     public long affixScheduleVersion() { return data.affixScheduleVersion(); }
     public CargoContainerDispatchPoints.Usage dispatchPointUsage(UUID ownerId, String licenseLevel) {
         return CargoContainerDispatchPoints.usage(data.ownedBy(ownerId), licenseLevel);
@@ -70,19 +75,26 @@ public final class CargoInstanceRepository {
         }
     }
 
-    public void removeOwned(UUID ownerId, long containerId) {
+    // Called by the deletion service after it has selected the physical owning level.
+    void remove(long containerId) {
         CargoContainerInstance asset = data.get(containerId);
-        if (asset != null && asset.ownerId().equals(ownerId)) data.remove(containerId);
+        boolean requested = data.isRemovalPending(containerId);
+        CargoSpatialIndex.remove(level, containerId);
+        data.remove(containerId);
+        if (asset != null && asset.starterContainer() && requested) {
+            var profiles = cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level);
+            var entitlement = profiles.starterEntitlement(asset.ownerId());
+            if (entitlement != null && entitlement.containerId() == containerId)
+                profiles.setStarterContainerId(asset.ownerId(), 0L);
+        }
     }
 
-    public void remove(long containerId) { data.remove(containerId); }
-
-    public void queuePhysicalRemoval(long containerId) {
+    void queuePhysicalRemoval(long containerId) {
         CargoContainerInstance asset = data.get(containerId);
         if (asset == null) return;
-        String dimensionId = asset != null && asset.physical() != null
+        String dimensionId = asset.physical() != null
             ? asset.physical().dimensionId() : level.dimension().location().toString();
-        save(asset.withStatus("pending_removal", "physical_removal_pending")
+        data.put(asset.withStatus("pending_removal", "physical_removal_pending")
             .withStatusSince(System.currentTimeMillis()));
         data.queueRemoval(containerId, dimensionId);
     }

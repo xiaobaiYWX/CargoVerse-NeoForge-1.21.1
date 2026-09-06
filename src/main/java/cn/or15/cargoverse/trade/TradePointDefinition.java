@@ -7,7 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.*;
 
 /** Configuration only; concrete inventory identities belong to persisted runtime production bindings. */
-public record TradePointDefinition(ResourceLocation id, String displayName, String nodeRole, long ticksPerDay,
+public record TradePointDefinition(ResourceLocation id, ResourceLocation manufacturer, String displayName,
+    String nodeRole, long ticksPerDay,
     int techLevel, Prosperity prosperityConfig, Activity activityConfig, Pricing pricing,
     InventoryProfile inventoryProfile, List<PoolReference> productionPools, Map<String, ModuleDefinition> modules) {
     public static final String DIRECTORY = "trade_points/trade_points_definitions";
@@ -80,7 +81,9 @@ public record TradePointDefinition(ResourceLocation id, String displayName, Stri
         if (pools.size() > 256 || pools.stream().mapToLong(ref -> ref.fixed() ? ref.lineIds().size() : ref.drawCount()).sum() > 1024)
             throw new IllegalArgumentException("Too many requested production lines in " + context);
         Map<String, ModuleDefinition> modules = modules(object(json, "modules", context), prosperity, context);
-        return new TradePointDefinition(id, CargoDataJson.requiredString(json, "display_name", context),
+        return new TradePointDefinition(id,
+            CargoDataJson.requiredResourceLocation(json, "manufacturer", context),
+            CargoDataJson.requiredString(json, "display_name", context),
             CargoDataJson.requiredString(json, "node_role", context), integer(json, "ticks_per_day", 1, Integer.MAX_VALUE, context),
             integer(json, "tech_level", 0, Integer.MAX_VALUE, context), prosperity, activity, pricing, profile, pools, modules);
     }
@@ -92,7 +95,8 @@ public record TradePointDefinition(ResourceLocation id, String displayName, Stri
         }
     }
     public static TradePointDefinition fallback(ResourceLocation id) {
-        return new TradePointDefinition(id, id.toString(), "resource_site", DEFAULT_TICKS_PER_DAY, 0,
+        return new TradePointDefinition(id, ResourceLocation.fromNamespaceAndPath("cargoverse", "unknown"),
+            id.toString(), "resource_site", DEFAULT_TICKS_PER_DAY, 0,
             new Prosperity(0, List.of(30,80,180,400,800)), new Activity(0,1000,2,1,1,0.25,0.8,1.5),
             new Pricing(1,1,false,0.7,1.3,0.03,0.05),
             new InventoryProfile(new Slots(0,120,0.25), new Slots(0,160,0.25)), List.of(), Map.of());

@@ -10,21 +10,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoContainerDispatchPointsTest {
     @Test
-    void allOwnedStatusesConsumePointsAndRemovalReleasesThem() {
+    void onlyActiveAssetsConsumePointsAndPendingDeletionReleasesThem() {
         UUID owner = UUID.randomUUID();
         CargoContainerSavedData data = new CargoContainerSavedData();
-        data.put(withOwnerAndStatus(1L, owner, "invalid"));
-        data.put(withOwnerAndStatus(2L, owner, "pending_removal"));
+        data.put(withOwnerAndStatus(1L, owner, "active"));
+        data.put(withOwnerAndStatus(2L, owner, "active"));
+        data.put(withOwnerAndStatus(3L, owner, "invalid"));
 
         var full = CargoContainerDispatchPoints.usage(data.ownedBy(owner), "S");
         assertEquals(4, full.occupied());
         assertEquals(4, full.budget());
         assertFalse(full.canAcquire(1));
 
-        data.remove(1L);
+        data.put(withOwnerAndStatus(1L, owner, "pending_removal"));
         var released = CargoContainerDispatchPoints.usage(data.ownedBy(owner), "S");
         assertEquals(2, released.occupied());
         assertTrue(released.canAcquire(1));
+        assertEquals(3, data.ownedBy(owner).size(), "Pending/invalid assets remain persisted until removal");
     }
 
     @Test

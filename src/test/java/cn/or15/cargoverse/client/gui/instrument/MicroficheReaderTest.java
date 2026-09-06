@@ -78,6 +78,29 @@ class MicroficheReaderTest {
     }
 
     @Test
+    void customPagesUseTheReaderOwnedSlideTimeline() {
+        MicroficheReader reader = new MicroficheReader();
+        MicroficheReader.PageAnimationState<String> state =
+            reader.createPageAnimationState();
+        long start = 2_000_000_000L;
+
+        assertFalse(state.frame("FIRST", start).transitioning());
+        MicroficheReader.PageFrame<String> started =
+            state.frame("SECOND", start);
+        assertEquals(List.of(
+                new MicroficheReader.PageLayer<>("FIRST", 0.0D),
+                new MicroficheReader.PageLayer<>("SECOND", -60.0D)),
+            started.layers(60.0D));
+
+        MicroficheReader.PageFrame<String> halfway = state.frame("SECOND",
+            start + MicroficheReader.SLIDE_DURATION_NANOS / 2L);
+        assertEquals(List.of(
+                new MicroficheReader.PageLayer<>("FIRST", 30.0D),
+                new MicroficheReader.PageLayer<>("SECOND", -30.0D)),
+            halfway.layers(60.0D));
+    }
+
+    @Test
     void projectionSurfaceDarkensTowardEdgesAndFlickersAsOneLayer() {
         List<MicroficheReader.BackgroundBand> bands =
             MicroficheReader.backgroundBands(new SurfaceRect(10, 20, 80, 40));

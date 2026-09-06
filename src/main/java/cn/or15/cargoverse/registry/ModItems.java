@@ -54,6 +54,18 @@ public final class ModItems {
         registerBlockItem("cargo_manufacturing_platform",
             ModBlocks.CARGO_MANUFACTURING_PLATFORM);
 
+    public static final DeferredHolder<Item, Item> CONTAINER_LOADING_POINT =
+        registerBlockItem("container_loading_point",
+            ModBlocks.CONTAINER_LOADING_POINT);
+
+    public static final DeferredHolder<Item, Item> CONTAINER_UNLOADING_POINT =
+        registerBlockItem("container_unloading_point",
+            ModBlocks.CONTAINER_UNLOADING_POINT);
+
+    public static final DeferredHolder<Item, Item> CONTAINER_SPAWN_POINT =
+        registerBlockItem("container_spawn_point",
+            ModBlocks.CONTAINER_SPAWN_POINT);
+
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
 

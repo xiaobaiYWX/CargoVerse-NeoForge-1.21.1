@@ -27,7 +27,7 @@ final class PlayerShippingProfileContentCatalog {
             texture("pages/profile_overview"), 27, 12, 295, 222);
     private static final PlayerShippingProfileContent.PageBackground
         CARGO_CONTAINER_INDEX_BACKGROUND = background(
-            texture("pages/cargo_container_index"), 27, 12, 295, 222);
+            texture("pages/cargo_container_index"), 27, 7, 295, 227);
     private static final PlayerShippingProfileContent.PageBackground
         CARGO_CONTAINER_ARCHIVE_BACKGROUND = background(
             texture("pages/cargo_container_archive"), 27, 7, 295, 227);
@@ -62,7 +62,7 @@ final class PlayerShippingProfileContentCatalog {
         pages.add(new PlayerShippingProfileContent.SubPage(
             CARGO_CONTAINER_INDEX_BACKGROUND,
             PlayerShippingProfileCargoDirectoryPage::render,
-            EMPTY_PAGE));
+            PlayerShippingProfileCargoArchivePage::renderStarter));
         for (int containerIndex = 0;
              containerIndex < profile.cargoContainers().size();
              containerIndex += 2) {

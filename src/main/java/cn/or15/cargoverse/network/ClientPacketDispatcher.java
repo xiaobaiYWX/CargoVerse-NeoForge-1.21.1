@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.network;
 
+import cn.or15.cargoverse.locator.CargoLocatorType;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -59,10 +60,23 @@ public final class ClientPacketDispatcher {
     }
 
     public static void openCargoManufacturingPlatformAdminScreen(
-        BlockPos pos, String tradePointId,
-        int spawnOffsetX, int spawnOffsetY, int spawnOffsetZ) {
+        BlockPos pos, String tradePointId, String spawnPointId) {
         handler.openCargoManufacturingPlatformAdminScreen(pos, tradePointId,
-            spawnOffsetX, spawnOffsetY, spawnOffsetZ);
+            spawnPointId);
+    }
+
+    public static void openLicenseRegistrationAdminScreen(
+        BlockPos pos, String tradePointId, String spawnPointId) {
+        handler.openLicenseRegistrationAdminScreen(pos, tradePointId,
+            spawnPointId);
+    }
+
+    public static void openCargoLocatorAdminScreen(
+        BlockPos pos, CargoLocatorType type, String locatorId,
+        int offsetX, int offsetY, int offsetZ,
+        int widthX, int widthY, int widthZ) {
+        handler.openCargoLocatorAdminScreen(pos, type, locatorId, offsetX,
+            offsetY, offsetZ, widthX, widthY, widthZ);
     }
 
     public static void openTradePointInformationCabinetAdminScreen(
@@ -82,19 +96,15 @@ public final class ClientPacketDispatcher {
     }
 
     public static void openContainerLoaderAdminScreen(
-        BlockPos pos, String tradePointId,
-        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-        int scanWidthX, int scanWidthY, int scanWidthZ) {
-        handler.openContainerLoaderAdminScreen(pos, tradePointId, scanOffsetX,
-            scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ);
+        BlockPos pos, String tradePointId, String locatorBindings) {
+        handler.openContainerLoaderAdminScreen(pos, tradePointId,
+            locatorBindings);
     }
 
     public static void openCargoUnloaderAdminScreen(
-        BlockPos pos, String tradePointId,
-        int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-        int scanWidthX, int scanWidthY, int scanWidthZ) {
-        handler.openCargoUnloaderAdminScreen(pos, tradePointId, scanOffsetX,
-            scanOffsetY, scanOffsetZ, scanWidthX, scanWidthY, scanWidthZ);
+        BlockPos pos, String tradePointId, String locatorBindings) {
+        handler.openCargoUnloaderAdminScreen(pos, tradePointId,
+            locatorBindings);
     }
 
     public static void pressWorldUiButton(WorldUiButtonPressPacket packet) {
@@ -147,8 +157,16 @@ public final class ClientPacketDispatcher {
         }
 
         default void openCargoManufacturingPlatformAdminScreen(
-            BlockPos pos, String tradePointId,
-            int spawnOffsetX, int spawnOffsetY, int spawnOffsetZ) {
+            BlockPos pos, String tradePointId, String spawnPointId) {
+        }
+
+        default void openLicenseRegistrationAdminScreen(
+            BlockPos pos, String tradePointId, String spawnPointId) {}
+
+        default void openCargoLocatorAdminScreen(
+            BlockPos pos, CargoLocatorType type, String locatorId,
+            int offsetX, int offsetY, int offsetZ,
+            int widthX, int widthY, int widthZ) {
         }
 
         default void openTradePointInformationCabinetAdminScreen(
@@ -164,15 +182,11 @@ public final class ClientPacketDispatcher {
         }
 
         default void openContainerLoaderAdminScreen(
-            BlockPos pos, String tradePointId,
-            int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-            int scanWidthX, int scanWidthY, int scanWidthZ) {
+            BlockPos pos, String tradePointId, String locatorBindings) {
         }
 
         default void openCargoUnloaderAdminScreen(
-            BlockPos pos, String tradePointId,
-            int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-            int scanWidthX, int scanWidthY, int scanWidthZ) {
+            BlockPos pos, String tradePointId, String locatorBindings) {
         }
 
         default void pressWorldUiButton(WorldUiButtonPressPacket packet) {

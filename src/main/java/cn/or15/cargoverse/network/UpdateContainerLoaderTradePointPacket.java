@@ -3,10 +3,12 @@ package cn.or15.cargoverse.network;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
+import cn.or15.cargoverse.locator.CargoLocatorId;
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -14,11 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Applies one administrator-authorized container-loader UUID binding. */
+/** Applies loader trade-point and loading-locator bindings. */
 public record UpdateContainerLoaderTradePointPacket(
-    BlockPos pos, String tradePointId,
-    int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-    int scanWidthX, int scanWidthY, int scanWidthZ
+    BlockPos pos, String tradePointId, String locatorBindings
 ) implements CustomPacketPayload {
     public static final Type<UpdateContainerLoaderTradePointPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
@@ -31,31 +31,23 @@ public record UpdateContainerLoaderTradePointPacket(
     public UpdateContainerLoaderTradePointPacket {
         pos = pos.immutable();
         tradePointId = TradePointIds.normalize(tradePointId);
+        locatorBindings = locatorBindings == null ? "" : locatorBindings;
     }
 
-    @Override
-    public Type<UpdateContainerLoaderTradePointPacket> type() {
-        return TYPE;
-    }
+    @Override public Type<UpdateContainerLoaderTradePointPacket> type() { return TYPE; }
 
     private static void encode(UpdateContainerLoaderTradePointPacket packet,
                                FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.pos);
         buffer.writeUtf(packet.tradePointId, TradePointIds.MAX_LENGTH);
-        buffer.writeInt(packet.scanOffsetX);
-        buffer.writeInt(packet.scanOffsetY);
-        buffer.writeInt(packet.scanOffsetZ);
-        buffer.writeInt(packet.scanWidthX);
-        buffer.writeInt(packet.scanWidthY);
-        buffer.writeInt(packet.scanWidthZ);
+        buffer.writeUtf(packet.locatorBindings,
+            CargoLocatorId.MAX_BINDING_TEXT_LENGTH);
     }
 
-    private static UpdateContainerLoaderTradePointPacket decode(
-        FriendlyByteBuf buffer) {
+    private static UpdateContainerLoaderTradePointPacket decode(FriendlyByteBuf buffer) {
         return new UpdateContainerLoaderTradePointPacket(buffer.readBlockPos(),
-            buffer.readUtf(TradePointIds.MAX_LENGTH), buffer.readInt(),
-            buffer.readInt(), buffer.readInt(), buffer.readInt(),
-            buffer.readInt(), buffer.readInt());
+            buffer.readUtf(TradePointIds.MAX_LENGTH),
+            buffer.readUtf(CargoLocatorId.MAX_BINDING_TEXT_LENGTH));
     }
 
     public static void handle(UpdateContainerLoaderTradePointPacket packet,
@@ -67,13 +59,11 @@ public record UpdateContainerLoaderTradePointPacket(
                 || player.distanceToSqr(Vec3.atCenterOf(packet.pos)) > 64.0D) return;
             if (player.serverLevel().getBlockEntity(packet.pos)
                 instanceof ContainerLoaderBlockEntity loader) {
-                loader.setTradeConfig(packet.tradePointId, packet.scanOffsetX,
-                    packet.scanOffsetY, packet.scanOffsetZ, packet.scanWidthX,
-                    packet.scanWidthY, packet.scanWidthZ);
-                player.displayClientMessage(
-                    net.minecraft.network.chat.Component.translatable(
-                        "message.cargoverse.container_loader.bound",
-                        loader.tradePointId()), true);
+                loader.setTerminalConfig(packet.tradePointId,
+                    packet.locatorBindings);
+                player.displayClientMessage(Component.translatable(
+                    "message.cargoverse.container_loader.bound",
+                    loader.tradePointId()), true);
             }
         });
     }

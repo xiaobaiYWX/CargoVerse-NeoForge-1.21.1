@@ -19,9 +19,20 @@ public record PlayerShippingProfileViewData(
     double licenseProgressRatio,
     int remainingDispatchPoints,
     PlayerShippingProfileRadarData radarData,
-    List<PlayerShippingProfileCargoContainerData> cargoContainers
+    List<PlayerShippingProfileCargoContainerData> cargoContainers,
+    PlayerShippingProfileCargoContainerData starterContainer
 ) {
     public static final int MAX_TEXT_LENGTH = 64;
+
+    public PlayerShippingProfileViewData(boolean registered, UUID playerId, String driverName,
+        String licenseId, String registeredPort, String licenseType, long registeredAtEpochMillis,
+        long licenseValidUntilEpochMillis, String licenseLevel, double licenseProgressRatio,
+        int remainingDispatchPoints, PlayerShippingProfileRadarData radarData,
+        List<PlayerShippingProfileCargoContainerData> cargoContainers) {
+        this(registered, playerId, driverName, licenseId, registeredPort, licenseType,
+            registeredAtEpochMillis, licenseValidUntilEpochMillis, licenseLevel, licenseProgressRatio,
+            remainingDispatchPoints, radarData, cargoContainers, null);
+    }
 
     public PlayerShippingProfileViewData {
         playerId = Objects.requireNonNull(playerId, "playerId");
@@ -62,7 +73,13 @@ public record PlayerShippingProfileViewData(
             driverName, licenseId, registeredPort, licenseType,
             registeredAtEpochMillis, licenseValidUntilEpochMillis,
             licenseLevel, licenseProgressRatio, remainingDispatchPoints,
-            radarData, containers);
+            radarData, containers, starterContainer);
+    }
+
+    public PlayerShippingProfileViewData withStarterContainer(PlayerShippingProfileCargoContainerData starter) {
+        return new PlayerShippingProfileViewData(registered, playerId, driverName, licenseId,
+            registeredPort, licenseType, registeredAtEpochMillis, licenseValidUntilEpochMillis,
+            licenseLevel, licenseProgressRatio, remainingDispatchPoints, radarData, cargoContainers, starter);
     }
 
     private static String normalize(String value) {

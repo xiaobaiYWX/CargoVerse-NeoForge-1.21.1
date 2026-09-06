@@ -18,6 +18,7 @@ import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -187,6 +188,11 @@ public final class CargoLoadingService {
                                            long containerId,
                                            String requestedCargoGood,
                                            int requestedUnits) {
+        if (!PlayerShippingProfileSavedData.get(level)
+            .isRegistered(player.getUUID())) {
+            return Result.failure(Component.translatable(
+                REASON + "license_required"));
+        }
         String cargoGood = CargoGood.normalize(requestedCargoGood);
         CargoContainerInstance asset = CargoInstanceRepository.get(level)
             .findById(containerId);

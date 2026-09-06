@@ -6,6 +6,8 @@ import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformSurfaces;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
+import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalSurfaces;
+import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetSurfaces;
@@ -93,7 +95,11 @@ class WorldUiTerminalSurfaceMatrixTest {
                 facing -> CargoUnloaderSurfaces.create(CONTROLLER, facing, 61.0D)),
             new Terminal("cargo_manufacturing_platform",
                 CargoManufacturingPlatformWorldUi.DEFINITION_ID,
-                facing -> CargoManufacturingPlatformSurfaces.create(CONTROLLER, facing))
+                facing -> CargoManufacturingPlatformSurfaces.create(CONTROLLER, facing)),
+            new Terminal("license_registration_terminal",
+                LicenseRegistrationTerminalWorldUi.DEFINITION_ID,
+                facing -> LicenseRegistrationTerminalSurfaces.create(
+                    CONTROLLER, facing))
         );
     }
 

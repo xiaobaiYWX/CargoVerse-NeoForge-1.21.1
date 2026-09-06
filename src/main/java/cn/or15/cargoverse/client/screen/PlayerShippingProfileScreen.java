@@ -144,6 +144,12 @@ public final class PlayerShippingProfileScreen extends Screen {
         if (navigation.chapterIndex()
             == PlayerShippingProfileCargoDirectoryPage.CHAPTER_INDEX
             && navigation.subPageIndex() == 0) {
+            if (profile.starterContainer() != null
+                && PlayerShippingProfileCargoArchivePage.isDeleteButtonAt(mouseX, mouseY,
+                    bookLeft, bookTop, PlayerShippingProfileLayout.RIGHT_PAGE)) {
+                openDeleteConfirmation(profile.starterContainer());
+                return true;
+            }
             int containerIndex =
                 PlayerShippingProfileCargoDirectoryPage.containerAt(
                     mouseX, mouseY, bookLeft, bookTop, profile,

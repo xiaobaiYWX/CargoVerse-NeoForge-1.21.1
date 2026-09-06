@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.locator.CargoLocatorId;
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -10,11 +11,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Opens the administrator-only cargo-unloader configuration editor. */
+/** Opens the unloader binding editor; scan geometry belongs to locator blocks. */
 public record OpenCargoUnloaderAdminScreenPacket(
-    BlockPos pos, String tradePointId,
-    int scanOffsetX, int scanOffsetY, int scanOffsetZ,
-    int scanWidthX, int scanWidthY, int scanWidthZ
+    BlockPos pos, String tradePointId, String locatorBindings
 ) implements CustomPacketPayload {
     public static final Type<OpenCargoUnloaderAdminScreenPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
@@ -27,36 +26,29 @@ public record OpenCargoUnloaderAdminScreenPacket(
     public OpenCargoUnloaderAdminScreenPacket {
         pos = pos.immutable();
         tradePointId = TradePointIds.effective(tradePointId);
+        locatorBindings = locatorBindings == null ? "" : locatorBindings;
     }
 
-    @Override
-    public Type<OpenCargoUnloaderAdminScreenPacket> type() { return TYPE; }
+    @Override public Type<OpenCargoUnloaderAdminScreenPacket> type() { return TYPE; }
 
     private static void encode(OpenCargoUnloaderAdminScreenPacket packet,
                                FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.pos);
         buffer.writeUtf(packet.tradePointId, TradePointIds.MAX_LENGTH);
-        buffer.writeInt(packet.scanOffsetX);
-        buffer.writeInt(packet.scanOffsetY);
-        buffer.writeInt(packet.scanOffsetZ);
-        buffer.writeInt(packet.scanWidthX);
-        buffer.writeInt(packet.scanWidthY);
-        buffer.writeInt(packet.scanWidthZ);
+        buffer.writeUtf(packet.locatorBindings,
+            CargoLocatorId.MAX_BINDING_TEXT_LENGTH);
     }
 
-    private static OpenCargoUnloaderAdminScreenPacket decode(
-        FriendlyByteBuf buffer) {
+    private static OpenCargoUnloaderAdminScreenPacket decode(FriendlyByteBuf buffer) {
         return new OpenCargoUnloaderAdminScreenPacket(buffer.readBlockPos(),
-            buffer.readUtf(TradePointIds.MAX_LENGTH), buffer.readInt(),
-            buffer.readInt(), buffer.readInt(), buffer.readInt(),
-            buffer.readInt(), buffer.readInt());
+            buffer.readUtf(TradePointIds.MAX_LENGTH),
+            buffer.readUtf(CargoLocatorId.MAX_BINDING_TEXT_LENGTH));
     }
 
     public static void handle(OpenCargoUnloaderAdminScreenPacket packet,
                               IPayloadContext context) {
         context.enqueueWork(() -> ClientPacketDispatcher
             .openCargoUnloaderAdminScreen(packet.pos, packet.tradePointId,
-                packet.scanOffsetX, packet.scanOffsetY, packet.scanOffsetZ,
-                packet.scanWidthX, packet.scanWidthY, packet.scanWidthZ));
+                packet.locatorBindings));
     }
 }

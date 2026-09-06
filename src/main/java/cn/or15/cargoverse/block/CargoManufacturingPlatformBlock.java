@@ -210,8 +210,7 @@ public final class CargoManufacturingPlatformBlock extends BaseEntityBlock
             instanceof CargoManufacturingPlatformBlockEntity platform)) return result;
         PacketDistributor.sendToPlayer(serverPlayer,
             new OpenCargoManufacturingPlatformAdminScreenPacket(controllerPos,
-                platform.getTradePointId(), platform.getSpawnOffsetX(),
-                platform.getSpawnOffsetY(), platform.getSpawnOffsetZ()));
+                platform.getTradePointId(), platform.getSpawnPointId()));
         return WorldUiDispatchResult.handled();
     }
 

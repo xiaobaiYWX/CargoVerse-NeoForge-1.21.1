@@ -56,6 +56,15 @@ public final class MicroficheReader {
         return new AnimationState();
     }
 
+    /**
+     * Creates a retained slide state for callers that provide their own page layout.
+     * The reader continues to own transition timing and movement while the caller
+     * only draws one page at the translated content bounds supplied by the callback.
+     */
+    public <T> PageAnimationState<T> createPageAnimationState() {
+        return new PageAnimationState<>();
+    }
+
     /** Draws the filter into an ordinary GUI rectangle at authored pixel size. */
     public void render(GuiGraphics graphics, int x, int y,
                        int width, int height) {
@@ -123,6 +132,34 @@ public final class MicroficheReader {
                                AnimationState state) {
         renderAnimatedAtTime(context, content, bounds, outward, state,
             System.nanoTime());
+    }
+
+    /**
+     * Draws a world-space reader whose page has a custom layout. Page changes use
+     * the same downward slide as ordinary {@link Content}; the callback receives
+     * translated content bounds plus the fixed viewport for visibility clipping.
+     */
+    public <T> void renderAnimatedPage(WorldUiRenderContext context, T page,
+                                       SurfaceRect bounds, double outward,
+                                       PageAnimationState<T> state,
+                                       WorldPageRenderer<T> renderer) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(page, "page");
+        Objects.requireNonNull(state, "state");
+        Objects.requireNonNull(renderer, "renderer");
+        long nowNanos = System.nanoTime();
+        MicroficheFrameRenderer.FrameLayout layout =
+            MicroficheFrameRenderer.layout(bounds);
+        SurfaceRect viewport = layout.contentBounds();
+        drawWorldBackground(context, viewport, outward, nowNanos);
+        for (PageLayer<T> layer : state.frame(page, nowNanos)
+            .layers(viewport.height())) {
+            renderer.render(context, layer.page(), viewport, layer.offsetY(),
+                outward + CONTENT_LAYER_OFFSET);
+        }
+        MicroficheFrameRenderer.drawWorld(context, layout,
+            outward + FRAME_LAYER_OFFSET);
+        InstrumentHoverFeedback.render(context, bounds, this.info);
     }
 
     void renderAnimatedAtTime(WorldUiRenderContext context, Content content,
@@ -420,6 +457,68 @@ public final class MicroficheReader {
             return new DisplayFrame(this.transition.from(),
                 this.transition.to(), eased, true);
         }
+    }
+
+    /** Retained transition state for a caller-defined immutable page value. */
+    public static final class PageAnimationState<T> {
+        private T target;
+        private PageTransition<T> transition;
+
+        private PageAnimationState() {
+        }
+
+        synchronized PageFrame<T> frame(T requested, long nowNanos) {
+            Objects.requireNonNull(requested, "page");
+            if (this.target == null) {
+                this.target = requested;
+                return PageFrame.stable(requested);
+            }
+            if (!this.target.equals(requested)) {
+                this.transition = new PageTransition<>(this.target, requested,
+                    nowNanos);
+                this.target = requested;
+            }
+            if (this.transition == null) return PageFrame.stable(this.target);
+            long elapsed = Math.max(0L,
+                nowNanos - this.transition.startedNanos());
+            if (elapsed >= SLIDE_DURATION_NANOS) {
+                this.transition = null;
+                return PageFrame.stable(this.target);
+            }
+            double linear = elapsed / (double) SLIDE_DURATION_NANOS;
+            double eased = linear * linear * (3.0D - 2.0D * linear);
+            return new PageFrame<>(this.transition.from(),
+                this.transition.to(), eased, true);
+        }
+    }
+
+    @FunctionalInterface
+    public interface WorldPageRenderer<T> {
+        void render(WorldUiRenderContext context, T page,
+                    SurfaceRect viewport, double offsetY, double outward);
+    }
+
+    record PageFrame<T>(T from, T to, double progress,
+                        boolean transitioning) {
+        private static <T> PageFrame<T> stable(T page) {
+            return new PageFrame<>(page, page, 1.0D, false);
+        }
+
+        List<PageLayer<T>> layers(double viewportHeight) {
+            if (!this.transitioning) {
+                return List.of(new PageLayer<>(this.to, 0.0D));
+            }
+            return List.of(
+                new PageLayer<>(this.from, viewportHeight * this.progress),
+                new PageLayer<>(this.to,
+                    viewportHeight * (this.progress - 1.0D)));
+        }
+    }
+
+    record PageLayer<T>(T page, double offsetY) {
+    }
+
+    private record PageTransition<T>(T from, T to, long startedNanos) {
     }
 
     record DisplayFrame(Content from, Content to,

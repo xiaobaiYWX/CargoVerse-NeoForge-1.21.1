@@ -5,6 +5,9 @@ import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingDisplayService;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingOfferService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.locator.CargoLocatorId;
+import cn.or15.cargoverse.locator.CargoLocatorService;
+import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
 import cn.or15.cargoverse.ship.CargoContainerSpawner;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
@@ -36,13 +39,10 @@ import java.util.List;
 public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 10;
-    private static final int MAX_SPAWN_OFFSET = 64;
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
 
     private String tradePointId = "";
-    private int spawnOffsetX;
-    private int spawnOffsetY = 1;
-    private int spawnOffsetZ;
+    private String spawnPointId = "";
     private int selectedRecipe;
     private int selectedStockPage;
     private long uiRevision;
@@ -60,11 +60,10 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         platform.refreshDisplay();
     }
 
-    public void setTerminalConfig(String tradePointId, int x, int y, int z) {
+    public void setTerminalConfig(String tradePointId, String spawnPointId) {
         this.tradePointId = TradePointIds.normalize(tradePointId);
-        this.spawnOffsetX = clampOffset(x);
-        this.spawnOffsetY = clampOffset(y);
-        this.spawnOffsetZ = clampOffset(z);
+        this.spawnPointId = CargoLocatorService.parseBindings(spawnPointId,
+            CargoLocatorType.SPAWN).stream().findFirst().orElse("");
         resetSelection();
         refreshDisplay();
         markUpdated();
@@ -81,19 +80,23 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
     }
 
     public String getTradePointId() { return this.tradePointId; }
-    public int getSpawnOffsetX() { return this.spawnOffsetX; }
-    public int getSpawnOffsetY() { return this.spawnOffsetY; }
-    public int getSpawnOffsetZ() { return this.spawnOffsetZ; }
+    public String getSpawnPointId() { return this.spawnPointId; }
     public CargoManufacturingPlatformDisplaySnapshot display() { return display; }
     public long uiRevision() { return uiRevision; }
     public boolean isBound() { return !this.tradePointId.isBlank(); }
 
     public CargoContainerSpawnResult spawnEmptyContainer(
         ServerLevel level, CargoContainerOfferService.Offer offer,
-        CargoContainerInstance asset, BlockPos terminalOffset
+        CargoContainerInstance asset, BlockPos spawnOrigin
     ) {
         return CargoContainerSpawner.spawn(level, offer, asset,
-            this.worldPosition, terminalOffset);
+            spawnOrigin, BlockPos.ZERO);
+    }
+
+    public java.util.Optional<CargoLocatorService.ResolvedLocator> spawnPoint(
+        ServerLevel level) {
+        return CargoLocatorService.resolveSpawn(level, this.spawnPointId,
+            this.tradePointId);
     }
 
     public boolean changeRecipe(int delta) {
@@ -124,6 +127,12 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
 
     public boolean makeSelected(ServerPlayer player) {
         if (player == null || !(level instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        if (spawnPoint(serverLevel).isEmpty()) {
+            player.displayClientMessage(Component.translatable(
+                "message.cargoverse.cargo_manufacturing_platform.missing_spawn_point"),
+                true);
             return false;
         }
         List<CargoManufacturingOfferService.Offer> offers =
@@ -164,9 +173,7 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("TradePointId", this.tradePointId);
-        tag.putInt("SpawnOffsetX", this.spawnOffsetX);
-        tag.putInt("SpawnOffsetY", this.spawnOffsetY);
-        tag.putInt("SpawnOffsetZ", this.spawnOffsetZ);
+        tag.putString("SpawnPointId", this.spawnPointId);
         tag.putInt("SelectedRecipe", selectedRecipe);
         tag.putInt("SelectedStockPage", selectedStockPage);
         tag.putLong("UiRevision", uiRevision);
@@ -178,9 +185,9 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
                                   HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
-        this.spawnOffsetX = readOffset(tag, "SpawnOffsetX", 0);
-        this.spawnOffsetY = readOffset(tag, "SpawnOffsetY", 1);
-        this.spawnOffsetZ = readOffset(tag, "SpawnOffsetZ", 0);
+        this.spawnPointId = CargoLocatorService.parseBindings(
+            tag.getString("SpawnPointId"), CargoLocatorType.SPAWN).stream()
+            .findFirst().orElse("");
         selectedRecipe = Math.max(0, tag.getInt("SelectedRecipe"));
         selectedStockPage = Math.max(0, tag.getInt("SelectedStockPage"));
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
@@ -214,7 +221,8 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
     }
 
     private void refreshDisplay() {
-        if (!(level instanceof ServerLevel serverLevel) || !isBound()) {
+        if (!(level instanceof ServerLevel serverLevel) || !isBound()
+            || spawnPoint(serverLevel).isEmpty()) {
             updateDisplay(CargoManufacturingPlatformDisplaySnapshot.EMPTY);
             return;
         }
@@ -238,15 +246,6 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         display = next;
         uiRevision++;
         markUpdated();
-    }
-
-    private static int readOffset(CompoundTag tag, String key, int fallback) {
-        return tag.contains(key) ? clampOffset(tag.getInt(key)) : fallback;
-    }
-
-    private static int clampOffset(int value) {
-        return Math.max(-MAX_SPAWN_OFFSET,
-            Math.min(MAX_SPAWN_OFFSET, value));
     }
 
     public Component getDisplayName() {

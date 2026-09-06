@@ -21,20 +21,21 @@ public final class PlayerShippingProfileCargoDeleteService {
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         CargoContainerInstance instance = repository.findOwnedById(
             player.getUUID(), containerId);
-        if (instance == null || !instance.isActive()) {
+        var profiles = PlayerShippingProfileSavedData.get(level);
+        var starter = profiles.starterEntitlement(player.getUUID());
+        boolean registeredStarter = starter != null && starter.containerId() == containerId;
+        boolean starterAsset = instance != null && instance.starterContainer();
+        if (instance == null && registeredStarter && repository.findById(containerId) == null) {
+            profiles.setStarterContainerId(player.getUUID(), 0L);
+            return Result.success(message("deleted"));
+        }
+        if (instance == null || (!instance.isActive() && !starterAsset)) {
             return Result.failure(message("not_found"));
         }
 
-        boolean removed = CargoRemovalHelper.remove(level, containerId);
-        if (!removed) {
-            if (instance.physical() == null
-                || !"sable".equals(instance.physical().physicsProvider())) {
-                return Result.failure(message("failed"));
-            }
-            // Preserve enough physical metadata to finish deleting an
-            // unloaded Sable sublevel, while hiding the tombstone from UI.
-            repository.queuePhysicalRemoval(containerId);
-        }
+        CargoRemovalHelper.request(level, containerId);
+        // Revocation is immediate; pending physical cleanup cannot operate as owned equipment.
+        if (registeredStarter) profiles.setStarterContainerId(player.getUUID(), 0L);
         PlayerShippingStyleSavedData.get(level).discardPendingLeg(
             player.getUUID(), containerId);
         return Result.success(message("deleted"));

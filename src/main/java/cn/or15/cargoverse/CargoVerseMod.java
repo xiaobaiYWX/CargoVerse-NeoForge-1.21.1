@@ -14,6 +14,7 @@ import cn.or15.cargoverse.config.CargoVerseConfig;
 import cn.or15.cargoverse.currency.CurrencyDefinitionReloadListener;
 import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.maintenance.SavedDataCleanupManager;
+import cn.or15.cargoverse.maintenance.CargoAssetMaintenance;
 import cn.or15.cargoverse.network.CargoVerseNetwork;
 import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -62,6 +63,8 @@ public class CargoVerseMod {
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
         NeoForge.EVENT_BUS.addListener(TradeMapStructureDiscovery::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(TradeMapSharedMarkerSync::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(CargoAssetMaintenance::onLogin);
+        NeoForge.EVENT_BUS.addListener(CargoAssetMaintenance::onLogout);
         NeoForge.EVENT_BUS.addListener(TradeMapSharedMarkerSync::onPlayerChangedDimension);
         NeoForge.EVENT_BUS.addListener(DecalInteractionHandler::onRightClickBlock);
         NeoForge.EVENT_BUS.register(CargoDockingConnectorInteractionHandler.class);

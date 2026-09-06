@@ -7,6 +7,8 @@ import cn.or15.cargoverse.cargo.CargoSpatialIndex;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.locator.CargoLocatorService;
+import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.trade.CargoUnloaderTransactionService;
 import cn.or15.cargoverse.trade.CargoTransactionQuantity;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
@@ -27,21 +29,28 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Trade-point-bound physical cargo-unloading instrument controller. */
-public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntity
+public final class CargoUnloaderBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
-    private static final int DEFAULT_SCAN_SIZE = 5;
     private static final int REFRESH_INTERVAL = 10;
+    private String tradePointId = "";
+    private List<String> unloadingPointIds = List.of();
     private long uiRevision;
     private long selectedContainerId = -1L;
     private double requestedUnits = 1.0D;
@@ -49,7 +58,6 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
 
     public CargoUnloaderBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CARGO_UNLOADER.get(), pos, state);
-        setScanWidths(DEFAULT_SCAN_SIZE, DEFAULT_SCAN_SIZE, DEFAULT_SCAN_SIZE);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state,
@@ -59,23 +67,17 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
         unloader.refreshDisplay();
     }
 
-    @Override protected int defaultScanWidth() { return DEFAULT_SCAN_SIZE; }
-    @Override protected int defaultScanHeight() { return DEFAULT_SCAN_SIZE; }
-
     @Override
     public void bindTradePointInstance(String tradePointId) {
-        setTradePointId(tradePointId);
+        this.tradePointId = TradePointIds.normalize(tradePointId);
         refreshDisplay();
         markUpdated();
     }
 
-    public void setTradeConfig(ServerLevel level, String tradePointId,
-                               int offsetX, int offsetY, int offsetZ,
-                               int widthX, int widthY, int widthZ) {
-        setTradePointId(tradePointId);
-        syncTradePointDefinitionCache(level);
-        setScanOffsetX(offsetX); setScanOffsetY(offsetY); setScanOffsetZ(offsetZ);
-        setScanWidths(widthX, widthY, widthZ);
+    public void setTerminalConfig(String tradePointId, String locatorBindings) {
+        this.tradePointId = TradePointIds.normalize(tradePointId);
+        this.unloadingPointIds = CargoLocatorService.parseBindings(locatorBindings,
+            CargoLocatorType.UNLOADING);
         this.selectedContainerId = -1L;
         this.uiRevision++;
         refreshDisplay();
@@ -85,7 +87,13 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     public CargoUnloaderDisplaySnapshot display() { return this.display; }
     public long uiRevision() { return this.uiRevision; }
     public double requestedUnits() { return this.requestedUnits; }
-    public boolean hasTradePointBinding() { return !getTradePointId().isBlank(); }
+    public String getTradePointId() { return this.tradePointId; }
+    public boolean hasTradePointBinding() { return !this.tradePointId.isBlank(); }
+    public List<String> unloadingPointIds() { return this.unloadingPointIds; }
+    public String unloadingPointBindings() {
+        return CargoLocatorService.serializeBindings(this.unloadingPointIds,
+            CargoLocatorType.UNLOADING);
+    }
 
     public boolean setRequestedUnits(double value) {
         if (!hasTradePointBinding()) return false;
@@ -154,6 +162,8 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     @Override protected void saveAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putString("TradePointId", this.tradePointId);
+        tag.putString("UnloadingPointIds", unloadingPointBindings());
         tag.putLong("UiRevision", this.uiRevision);
         tag.putLong("SelectedContainerId", this.selectedContainerId);
         tag.putDouble("RequestedUnits", this.requestedUnits);
@@ -162,6 +172,9 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     @Override protected void loadAdditional(CompoundTag tag,
                                              HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
+        this.unloadingPointIds = CargoLocatorService.parseBindings(
+            tag.getString("UnloadingPointIds"), CargoLocatorType.UNLOADING);
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         this.selectedContainerId = tag.contains("SelectedContainerId")
             ? tag.getLong("SelectedContainerId") : -1L;
@@ -178,6 +191,10 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
         CompoundTag tag = saveWithoutMetadata(registries);
         tag.put("UiDisplay", this.display.write());
         return tag;
+    }
+
+    @Override public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     private void refreshDisplay() {
@@ -253,18 +270,24 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
     }
 
     private List<CargoContainerInstance> nearbyContainers(ServerLevel level) {
-        double centerX = this.worldPosition.getX() + 0.5D + this.scanOffsetX;
-        double centerZ = this.worldPosition.getZ() + 0.5D + this.scanOffsetZ;
-        double minY = this.worldPosition.getY() + this.scanOffsetY;
-        double centerY = minY + this.scanWidthZ / 2.0D;
-        Vec3 center = new Vec3(centerX, centerY, centerZ);
+        List<CargoLocatorService.ResolvedLocator> points =
+            CargoLocatorService.resolveAll(level, CargoLocatorType.UNLOADING,
+                this.unloadingPointIds, this.tradePointId);
+        if (points.isEmpty()) return List.of();
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        return repository.queryPhysicalBounds(centerX - this.scanWidthX / 2.0D,
-                minY, centerZ - this.scanWidthY / 2.0D,
-                centerX + this.scanWidthX / 2.0D, minY + this.scanWidthZ,
-                centerZ + this.scanWidthY / 2.0D).stream()
+        Map<Long, CargoSpatialIndex.IndexedCargo> found = new LinkedHashMap<>();
+        for (CargoLocatorService.ResolvedLocator point : points) {
+            var box = point.bounds();
+            for (CargoSpatialIndex.IndexedCargo cargo : repository.queryPhysicalBounds(
+                box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) {
+                found.putIfAbsent(cargo.containerId(), cargo);
+            }
+        }
+        return found.values().stream()
             .sorted(Comparator.comparingDouble(
-                (CargoSpatialIndex.IndexedCargo value) -> distance(value, center))
+                (CargoSpatialIndex.IndexedCargo value) -> points.stream()
+                    .mapToDouble(point -> distance(value, point.center())).min()
+                    .orElse(Double.MAX_VALUE))
                 .thenComparingLong(CargoSpatialIndex.IndexedCargo::containerId))
             .map(value -> repository.findById(value.containerId()))
             .filter(java.util.Objects::nonNull).toList();
@@ -281,17 +304,9 @@ public final class CargoUnloaderBlockEntity extends AbstractShipSensorBlockEntit
         return value >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.round(value);
     }
 
-    @Override protected CompoundTag buildCandidateTag(ShipSensorScanResult scanned) {
-        CompoundTag tag = new CompoundTag();
-        tag.putLong("ShipId", scanned.shipId());
-        tag.putString("ShipName", scanned.slug());
-        tag.putString("OwnerId", scanned.ownerId());
-        tag.putString("CargoGood", scanned.cargoGood());
-        tag.putDouble("Distance", scanned.distance());
-        return tag;
-    }
-
-    @Override protected Component getDisplayTitle() {
-        return Component.translatable("block.cargoverse.cargo_unloader");
+    private void markUpdated() {
+        setChanged();
+        if (this.level != null) this.level.sendBlockUpdated(this.worldPosition,
+            getBlockState(), getBlockState(), 3);
     }
 }
