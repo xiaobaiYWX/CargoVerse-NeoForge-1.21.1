@@ -11,6 +11,7 @@ import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.trade.CargoUnloaderTransactionService;
 import cn.or15.cargoverse.trade.CargoTransactionQuantity;
+import cn.or15.cargoverse.trade.ManufacturerTradeService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointIds;
@@ -233,8 +234,11 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         int capacity = instance.container().capacityFor(loaded.goodId());
         double ratio = loaded.maxIntegrity() <= 0.0D ? 1.0D : loaded.integrityRatio();
         String pointId = TradePointIds.effective(getTradePointId());
-        double modifier = TradePointPricingService.currentSellModifier(level,
-            pointId, loaded.cargoGood());
+        double marketModifier = TradePointPricingService.currentSellModifier(
+            level, pointId, loaded.cargoGood());
+        double signedModifier = ManufacturerTradeService.signedSellModifier(
+            level, pointId, instance.ownerId());
+        double modifier = marketModifier * signedModifier;
         var pointState = TradePointDayProcessor.recoveredState(level, pointId);
         boolean demanded = pointState.inputsCargoUnits().containsKey(
             loaded.cargoGood());
@@ -255,7 +259,8 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         int effectiveUnits = CargoTransactionQuantity.unloading(requested,
             loaded.units(), sellable ? remaining : 0.0D);
         int price = sellable ? safeRound(loaded.good().baseValuePerUnit()
-            * (double) effectiveUnits * modifier * ratio) : 0;
+            * (double) effectiveUnits * marketModifier * ratio
+            * signedModifier) : 0;
         return new CargoUnloaderDisplaySnapshot(instance.containerId(),
             containerName, loaded.cargoGood(), goodName, loaded.units(), capacity,
             ratio, modifier, price, CurrencyService.displayName(loaded.currencyId()),

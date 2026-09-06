@@ -5,10 +5,16 @@
   "description": { "translate": "manufacturer.cargoverse.spl.description" },
   "container_traits": {},
   "reputation": {
-    "tiers": [
-      { "id": "hostile", "min_reputation": -1000 },
-      { "id": "neutral", "min_reputation": 0 },
-      { "id": "trusted", "min_reputation": 1000 }
-    ]
+    "levels": [
+      { "level": 0, "required_points": 0, "display_name": "陌生人员" }
+    ],
+    "trade_contribution": {
+      "value_per_point": 100.0,
+      "supply_preferences": []
+    },
+    "signed_courier_bonus": {
+      "buy_price_modifier": 1.0,
+      "sell_price_modifier": 1.0
+    }
   }
 }

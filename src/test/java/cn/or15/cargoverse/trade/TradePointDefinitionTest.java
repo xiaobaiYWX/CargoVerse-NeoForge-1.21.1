@@ -19,6 +19,11 @@ class TradePointDefinitionTest {
         assertEquals(80,value.prosperityRequirementForNextLevel(1));
         assertFalse(value.pricing().dynamicEnabled());
     }
+    @Test void acceptsAnExplicitManufacturerlessTradePoint() {
+        var json = config();
+        json.addProperty("manufacturer", "none");
+        assertNull(definition(json).manufacturer());
+    }
     @Test void rejectsRemovedSectionsAndTranslatedDisplayName() {
         for (String field : new String[]{"sales","acquisitions","output_resources","consumed_resources","dynamic_economy","cargo_sale"}) {
             var json = config(); json.add(field,new JsonObject());

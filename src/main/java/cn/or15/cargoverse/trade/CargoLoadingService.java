@@ -231,7 +231,9 @@ public final class CargoLoadingService {
         int addedUnits = quantity.effectiveUnits();
         int transactionPrice = safeRound(good.baseValue() * (double) addedUnits
             * TradePointPricingService.currentBuyModifier(level, tradePointId,
-                cargoGood));
+                cargoGood)
+            * ManufacturerTradeService.signedBuyModifier(level, tradePointId,
+                player.getUUID()));
         CargoContainerInstance updated;
         try (CargoTradeTransaction transaction = new CargoTradeTransaction()) {
             CurrencyService.PaymentResult payment = CurrencyService.take(player,
@@ -341,7 +343,9 @@ public final class CargoLoadingService {
         String currencyId = "";
         double marketModifier = !soldHere ? 1.0D
             : TradePointPricingService.currentBuyModifier(level, tradePointId,
-                cargoGood);
+                cargoGood) * ManufacturerTradeService.signedBuyModifier(level,
+                    tradePointId, containerEval.instance() == null ? null
+                        : containerEval.instance().ownerId());
 
         if (!containerEval.selectable()) reason = keyPath(containerEval.reason());
         else if (!soldHere) reason = "not_sold";

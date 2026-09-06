@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -48,14 +49,16 @@ public final class PlayerShippingProfileSavedData extends SavedData {
     }
 
     public Registration register(UUID playerId, String name, long now,
-                                 String port, RegistrationPointDefinition definition) {
+                                 String port, ResourceLocation manufacturer,
+                                 RegistrationPointDefinition definition) {
         Entry existing = entries.get(playerId);
         if (existing != null) {
             return new Registration(existing.licenseId(), false);
         }
         Entry created = new Entry(normalizeName(name), nextLicenseId(),
             normalizeName(port), normalizeName(definition.licenseType()),
-            Math.max(0L, now), 0L);
+            Objects.requireNonNull(manufacturer, "manufacturer").toString(),
+            Math.max(0L, now), 0L, Map.of());
         entries.put(playerId, created);
         starterEntitlements.put(playerId, new StarterEntitlement(
             definition.id().toString(), definition.starterContainer() == null
@@ -80,6 +83,47 @@ public final class PlayerShippingProfileSavedData extends SavedData {
 
     public boolean isRegistered(UUID playerId) {
         return playerId != null && entries.containsKey(playerId);
+    }
+
+    public ResourceLocation licenseManufacturer(UUID playerId) {
+        Entry entry = entries.get(playerId);
+        return entry == null ? null
+            : ResourceLocation.tryParse(entry.licenseManufacturer());
+    }
+
+    public double manufacturerReputation(UUID playerId,
+                                         ResourceLocation manufacturer) {
+        Entry entry = entries.get(playerId);
+        if (entry == null || manufacturer == null) return 0.0D;
+        return entry.manufacturerReputation().getOrDefault(
+            manufacturer.toString(), 0.0D);
+    }
+
+    public void addManufacturerReputation(UUID playerId,
+                                          ResourceLocation manufacturer,
+                                          double amount) {
+        if (amount <= 0.0D || !Double.isFinite(amount)) return;
+        Entry entry = Objects.requireNonNull(entries.get(playerId),
+            "Missing registered shipping profile");
+        double current = manufacturerReputation(playerId, manufacturer);
+        setManufacturerReputation(playerId, manufacturer, current + amount);
+    }
+
+    public void setManufacturerReputation(UUID playerId,
+                                          ResourceLocation manufacturer,
+                                          double points) {
+        Entry entry = Objects.requireNonNull(entries.get(playerId),
+            "Missing registered shipping profile");
+        Objects.requireNonNull(manufacturer, "manufacturer");
+        if (!Double.isFinite(points) || points < 0.0D) {
+            throw new IllegalArgumentException("Reputation points must be finite and non-negative");
+        }
+        Map<String, Double> updated = new LinkedHashMap<>(
+            entry.manufacturerReputation());
+        if (points == 0.0D) updated.remove(manufacturer.toString());
+        else updated.put(manufacturer.toString(), points);
+        entries.put(playerId, entry.withManufacturerReputation(updated));
+        setDirty();
     }
 
     /** Removes the complete personal profile while leaving owned cargo assets untouched. */
@@ -156,8 +200,20 @@ public final class PlayerShippingProfileSavedData extends SavedData {
 
     private record Entry(String driverName, String licenseId,
                          String registeredPort, String licenseType,
+                         String licenseManufacturer,
                          long registeredAtEpochMillis,
-                         long licenseValidUntilEpochMillis) {
+                         long licenseValidUntilEpochMillis,
+                         Map<String, Double> manufacturerReputation) {
+        private Entry {
+            manufacturerReputation = Map.copyOf(manufacturerReputation);
+        }
+
+        Entry withManufacturerReputation(Map<String, Double> values) {
+            return new Entry(driverName, licenseId, registeredPort, licenseType,
+                licenseManufacturer, registeredAtEpochMillis,
+                licenseValidUntilEpochMillis, values);
+        }
+
         PlayerShippingProfileViewData toView(UUID playerId,
                                              String licenseLevel,
                                              double licenseProgressRatio,
@@ -176,18 +232,44 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             tag.putString("LicenseId", licenseId);
             tag.putString("RegisteredPort", registeredPort);
             tag.putString("LicenseType", licenseType);
+            tag.putString("LicenseManufacturer", licenseManufacturer);
             tag.putLong("RegisteredAt", registeredAtEpochMillis);
             tag.putLong("LicenseValidUntil", licenseValidUntilEpochMillis);
+            ListTag reputationList = new ListTag();
+            manufacturerReputation.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .limit(SavedDataLimits.MAX_ENTRIES)
+                .forEach(value -> {
+                    CompoundTag reputationTag = new CompoundTag();
+                    reputationTag.putString("Manufacturer", value.getKey());
+                    reputationTag.putDouble("Points", value.getValue());
+                    reputationList.add(reputationTag);
+                });
+            tag.put("ManufacturerReputation", reputationList);
             return tag;
         }
 
         static Entry fromTag(CompoundTag tag) {
+            Map<String, Double> reputation = new LinkedHashMap<>();
+            ListTag list = tag.getList("ManufacturerReputation",
+                Tag.TAG_COMPOUND);
+            for (int i = 0; i < Math.min(list.size(),
+                SavedDataLimits.MAX_ENTRIES); i++) {
+                CompoundTag value = list.getCompound(i);
+                String manufacturer = value.getString("Manufacturer");
+                double points = value.getDouble("Points");
+                if (ResourceLocation.tryParse(manufacturer) != null
+                    && Double.isFinite(points) && points > 0.0D) {
+                    reputation.put(manufacturer, points);
+                }
+            }
             return new Entry(normalizeName(tag.getString("DriverName")),
                 normalizeName(tag.getString("LicenseId")),
                 normalizeName(tag.getString("RegisteredPort")),
                 normalizeName(tag.getString("LicenseType")),
+                tag.getString("LicenseManufacturer"),
                 Math.max(0L, tag.getLong("RegisteredAt")),
-                Math.max(0L, tag.getLong("LicenseValidUntil")));
+                Math.max(0L, tag.getLong("LicenseValidUntil")), reputation);
         }
     }
 }

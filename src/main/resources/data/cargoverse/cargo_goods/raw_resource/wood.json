@@ -2,7 +2,7 @@
   "schema_version": 1,
   "display_name": "木材",
   "tech_level": 2,
-  "tags": [],
+  "tags": ["wood"],
   "trade_currency": "cargoverse:enderite",
   "unit_mass": 3.0,
   "base_value": 10,

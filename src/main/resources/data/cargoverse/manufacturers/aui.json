@@ -12,10 +12,52 @@
     "design_defects": []
   },
   "reputation": {
-    "tiers": [
-      { "id": "hostile", "min_reputation": -1000 },
-      { "id": "neutral", "min_reputation": 0 },
-      { "id": "trusted", "min_reputation": 1000 }
-    ]
+    "levels": [
+      {
+        "level": 0,
+        "required_points": 0,
+        "display_name": "陌生人员"
+      },
+      {
+        "level": 1,
+        "required_points": 100,
+        "display_name": "登记承运人"
+      },
+      {
+        "level": 2,
+        "required_points": 300,
+        "display_name": "农业合作承运人"
+      },
+      {
+        "level": 3,
+        "required_points": 700,
+        "display_name": "认证农业物流商"
+      },
+      {
+        "level": 4,
+        "required_points": 1500,
+        "display_name": "优先合作方"
+      },
+      {
+        "level": 5,
+        "required_points": 3000,
+        "display_name": "联盟核心特派员"
+      }
+    ],
+
+    "trade_contribution": {
+      "value_per_point": 100.0,
+      "supply_preferences": [
+        {
+          "match_mode": "any",
+          "tags": ["ore", "wood"],
+          "priority": 1.5
+        }
+      ]
+    },
+    "signed_courier_bonus": {
+      "buy_price_modifier": 0.95,
+      "sell_price_modifier": 1.05
+    }
   }
 }

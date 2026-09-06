@@ -96,7 +96,8 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
                 cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), pools);
             for (var definition : tradePoints.values()) {
-                if (prepared.manufacturer(definition.manufacturer()).isEmpty()) {
+                if (definition.manufacturer() != null
+                    && prepared.manufacturer(definition.manufacturer()).isEmpty()) {
                     throw new IllegalArgumentException("Unknown manufacturer "
                         + definition.manufacturer() + " referenced by trade point "
                         + definition.id());
@@ -236,6 +237,8 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         data.manufacturers().forEach(manufacturer -> {
             manufacturer.displayName().toComponent();
             manufacturer.description().toComponent();
+            manufacturer.reputation().levels().forEach(level ->
+                level.displayName().toComponent());
         });
     }
 }

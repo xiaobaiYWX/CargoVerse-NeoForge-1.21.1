@@ -18,6 +18,7 @@ import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.CargoLoadingService;
+import cn.or15.cargoverse.trade.ManufacturerTradeService;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
@@ -403,7 +404,9 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         double maximumStock = TradePointDefinitionResolver.resolve(level,
             tradePointId()).outputCapacity(pointState.prosperityLevel());
         double priceModifier = TradePointPricingService.currentBuyModifier(
-            level, tradePointId(), id);
+            level, tradePointId(), id)
+            * ManufacturerTradeService.signedBuyModifier(level,
+                tradePointId(), container.ownerId());
         String currencyId = container.hasCargo()
             && !container.load().settlementCurrencyId().isBlank()
             ? container.load().settlementCurrencyId()

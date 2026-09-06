@@ -28,10 +28,12 @@ public final class PlayerRegistrationService {
         if (license == null) return message("unavailable");
 
         var profiles = PlayerShippingProfileSavedData.get(level);
-        String port = TradePointDefinitionResolver.resolve(level,
-            terminal.getTradePointId()).displayName();
+        var tradePoint = TradePointDefinitionResolver.resolve(level,
+            terminal.getTradePointId());
+        if (tradePoint.manufacturer() == null) return message("unavailable");
+        String port = tradePoint.displayName();
         var registration = profiles.register(player.getUUID(), player.getGameProfile().getName(),
-            System.currentTimeMillis(), port, definition);
+            System.currentTimeMillis(), port, tradePoint.manufacturer(), definition);
         if (registration.newlyRegistered()) {
             CargoShippingLicenseSavedData.get(level).setExperience(player.getUUID(), license.requiredExperience());
             for (var reward : definition.items()) {

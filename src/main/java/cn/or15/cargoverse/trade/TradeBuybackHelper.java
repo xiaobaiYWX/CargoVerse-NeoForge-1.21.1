@@ -126,6 +126,15 @@ public final class TradeBuybackHelper {
             tradePointExperience,
             asset.load().units()
         );
+        ManufacturerTradeService.Contribution contribution =
+            ManufacturerTradeService.supplyContribution(level,
+                effectiveTradePointId(sensor), match.cargoGood(),
+                asset.load().units());
+        if (contribution.awarded()) {
+            PlayerShippingProfileSavedData.get(level)
+                .addManufacturerReputation(ownerId, contribution.manufacturer(),
+                    contribution.points());
+        }
         int licenseExperience = CargoIntegrityReward.apply(
             asset.load().licenseExperience(),
             saleIntegrityRatio
@@ -224,11 +233,15 @@ public final class TradeBuybackHelper {
                                      String cargoGood) {
         double tradePointMultiplier = level == null
             ? 1.0D
-            : TradePointPricingService.currentSellModifier(level, effectiveTradePointId(sensor), cargoGood);
-        return applyIntegrity(
+            : TradePointPricingService.currentSellModifier(level,
+                effectiveTradePointId(sensor), cargoGood);
+        int priceBeforeSignedBonus = applyIntegrity(
             Math.max(0, (int) Math.round(asset.load().baseSellPrice() * tradePointMultiplier)),
             asset
         );
+        return safeRound(priceBeforeSignedBonus
+            * ManufacturerTradeService.signedSellModifier(level,
+                effectiveTradePointId(sensor), asset.ownerId()));
     }
 
     private static CargoPricePreview buildPricePreview(ServerLevel level,
@@ -236,12 +249,17 @@ public final class TradeBuybackHelper {
                                                        CargoContainerInstance asset,
                                                        String cargoGood) {
         String tradePointId = effectiveTradePointId(sensor);
-        double currentTradePointMultiplier = TradePointPricingService.currentSellModifier(level, tradePointId, cargoGood);
+        double currentTradePointMultiplier = TradePointPricingService.currentSellModifier(
+            level, tradePointId, cargoGood);
         int marketPrice = asset.load().baseSellPrice();
-        int currentPrice = applyIntegrity(
+        int priceBeforeSignedBonus = applyIntegrity(
             Math.max(0, (int) Math.round(marketPrice * currentTradePointMultiplier)),
             asset
         );
+        int currentPrice = safeRound(
+            priceBeforeSignedBonus
+                * ManufacturerTradeService.signedSellModifier(level,
+                    tradePointId, asset.ownerId()));
         int deltaPercent = marketPrice <= 0 ? 0 : TradePointPricingService.deltaPercent(currentPrice, marketPrice);
         String invalidReason = !asset.load().isInvalid() ? "" : safe(asset.load().invalidReason());
         return new CargoPricePreview(
@@ -287,6 +305,12 @@ public final class TradeBuybackHelper {
 
     private static String safe(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    private static int safeRound(double value) {
+        if (!Double.isFinite(value) || value <= 0.0D) return 0;
+        return value >= Integer.MAX_VALUE ? Integer.MAX_VALUE
+            : (int) Math.round(value);
     }
 
     private record CandidateMatch(

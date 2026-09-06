@@ -82,7 +82,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             throw new IllegalArgumentException("Too many requested production lines in " + context);
         Map<String, ModuleDefinition> modules = modules(object(json, "modules", context), prosperity, context);
         return new TradePointDefinition(id,
-            CargoDataJson.requiredResourceLocation(json, "manufacturer", context),
+            manufacturer(json, context),
             CargoDataJson.requiredString(json, "display_name", context),
             CargoDataJson.requiredString(json, "node_role", context), integer(json, "ticks_per_day", 1, Integer.MAX_VALUE, context),
             integer(json, "tech_level", 0, Integer.MAX_VALUE, context), prosperity, activity, pricing, profile, pools, modules);
@@ -95,7 +95,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         }
     }
     public static TradePointDefinition fallback(ResourceLocation id) {
-        return new TradePointDefinition(id, ResourceLocation.fromNamespaceAndPath("cargoverse", "unknown"),
+        return new TradePointDefinition(id, null,
             id.toString(), "resource_site", DEFAULT_TICKS_PER_DAY, 0,
             new Prosperity(0, List.of(30,80,180,400,800)), new Activity(0,1000,2,1,1,0.25,0.8,1.5),
             new Pricing(1,1,false,0.7,1.3,0.03,0.05),
@@ -177,5 +177,21 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
     private static JsonArray array(JsonObject j,String k,String c) {
         if (!j.has(k) || !j.get(k).isJsonArray()) throw new IllegalArgumentException("Expected array " + k + " in " + c);
         return j.getAsJsonArray(k);
+    }
+    private static ResourceLocation manufacturer(JsonObject json,
+                                                 String context) {
+        String raw = CargoDataJson.requiredString(json, "manufacturer",
+            context);
+        if (raw.equals("none")) return null;
+        if (!raw.contains(":")) {
+            throw new IllegalArgumentException("manufacturer must be 'none' or a namespaced resource ID in "
+                + context + ": " + raw);
+        }
+        ResourceLocation id = ResourceLocation.tryParse(raw);
+        if (id == null) {
+            throw new IllegalArgumentException("Invalid manufacturer in "
+                + context + ": " + raw);
+        }
+        return id;
     }
 }

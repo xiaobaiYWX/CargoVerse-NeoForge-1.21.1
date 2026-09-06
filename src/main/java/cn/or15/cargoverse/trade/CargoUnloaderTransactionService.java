@@ -83,7 +83,9 @@ public final class CargoUnloaderTransactionService {
             ? 1.0D : loaded.integrityRatio();
         int payout = safeRound(loaded.good().baseValuePerUnit()
             * (double) units * sellModifier(level, pointId,
-                loaded.cargoGood()) * integrityRatio);
+                loaded.cargoGood()) * integrityRatio
+            * ManufacturerTradeService.signedSellModifier(level, pointId,
+                player.getUUID()));
         if (payout > 0 && loaded.currencyId().isBlank()) {
             return failure("missing_currency");
         }
@@ -107,6 +109,14 @@ public final class CargoUnloaderTransactionService {
                 CargoShippingLicenseSavedData.get(level);
             PlayerShippingStyleSavedData shippingStyle =
                 PlayerShippingStyleSavedData.get(level);
+            PlayerShippingProfileSavedData profiles =
+                PlayerShippingProfileSavedData.get(level);
+            ManufacturerTradeService.Contribution contribution =
+                ManufacturerTradeService.supplyContribution(level, pointId,
+                    loaded.cargoGood(), units);
+            double previousReputation = contribution.awarded()
+                ? profiles.manufacturerReputation(player.getUUID(),
+                    contribution.manufacturer()) : 0.0D;
             Runnable shippingStyleRollback = shippingStyle.compensationFor(
                 player.getUUID(), asset.containerId());
 
@@ -129,6 +139,13 @@ public final class CargoUnloaderTransactionService {
                 () -> shippingStyle.recordPortMutation(level,
                     player.getUUID(), pointId, asset, updated),
                 shippingStyleRollback);
+            if (contribution.awarded()) {
+                transaction.apply("unload.manufacturer_reputation_recorded",
+                    () -> profiles.addManufacturerReputation(player.getUUID(),
+                        contribution.manufacturer(), contribution.points()),
+                    () -> profiles.setManufacturerReputation(player.getUUID(),
+                        contribution.manufacturer(), previousReputation));
+            }
             credit.receipt().complete();
             transaction.commit();
         } catch (RuntimeException exception) {

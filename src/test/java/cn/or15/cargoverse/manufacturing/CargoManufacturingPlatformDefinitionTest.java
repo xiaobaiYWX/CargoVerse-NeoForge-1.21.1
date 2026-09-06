@@ -257,7 +257,12 @@ class CargoManufacturingPlatformDefinitionTest {
                 {
                   "schema_version": 1,
                   "code": "TEST",
-                  "display_name": "Test Manufacturer"
+                  "display_name": "Test Manufacturer",
+                  "reputation": {
+                    "levels": [{"level":0,"required_points":0,"display_name":"Neutral"}],
+                    "trade_contribution":{"value_per_point":100,"supply_preferences":[]},
+                    "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}
+                  }
                 }
                 """)), Set.of(CURRENCY_ID));
     }

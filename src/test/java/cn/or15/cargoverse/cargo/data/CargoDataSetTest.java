@@ -59,6 +59,11 @@ class CargoDataSetTest {
                 "cargo_modifiers": {
                   "cargoverse:raw_resource/ore": { "capacity_multiplier": 1.3 }
                 }
+              },
+              "reputation": {
+                "levels": [{"level":0,"required_points":0,"display_name":"Neutral"}],
+                "trade_contribution":{"value_per_point":100,"supply_preferences":[]},
+                "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}
               }
             }
             """));
@@ -403,7 +408,12 @@ class CargoDataSetTest {
             {
               "schema_version": 1,
               "code": "AUI",
-              "display_name": { "text": "AUI" }
+              "display_name": { "text": "AUI" },
+              "reputation": {
+                "levels": [{"level":0,"required_points":0,"display_name":"Neutral"}],
+                "trade_contribution":{"value_per_point":100,"supply_preferences":[]},
+                "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}
+              }
             }
             """);
     }
