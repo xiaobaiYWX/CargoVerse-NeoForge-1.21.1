@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "manufacturer": "cargoverse:rex",
+  "manufacturer": "cargoverse:vbs",
   "display_name": "默认资源贸易点1",
   "node_role": "resource_site",
   "ticks_per_day": 24000,

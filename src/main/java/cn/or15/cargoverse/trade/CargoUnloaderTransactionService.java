@@ -8,6 +8,7 @@ import cn.or15.cargoverse.cargo.CargoLoadMutation;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -99,6 +100,7 @@ public final class CargoUnloaderTransactionService {
             loaded.good().licenseExperiencePerUnit() * units
                 * integrityRatio);
         CargoLoad remaining = CargoLoadMutation.remove(loaded, units);
+        long completedAtEpochMillis = System.currentTimeMillis();
         CargoContainerInstance updated = asset.withLoad(remaining);
         try (CargoTradeTransaction transaction = new CargoTradeTransaction()) {
             TradePointState previousPoint = TradePointDayProcessor.recoveredState(
@@ -109,6 +111,10 @@ public final class CargoUnloaderTransactionService {
                 CargoShippingLicenseSavedData.get(level);
             PlayerShippingStyleSavedData shippingStyle =
                 PlayerShippingStyleSavedData.get(level);
+            PlayerCareerStatisticsSavedData careerStatistics =
+                PlayerCareerStatisticsSavedData.get(level);
+            PlayerShippingStyleSavedData.CompletedLeg completedLeg =
+                shippingStyle.completedLeg(player.getUUID(), pointId, asset);
             PlayerShippingProfileSavedData profiles =
                 PlayerShippingProfileSavedData.get(level);
             ManufacturerTradeService.Contribution contribution =
@@ -119,6 +125,8 @@ public final class CargoUnloaderTransactionService {
                     contribution.manufacturer()) : 0.0D;
             Runnable shippingStyleRollback = shippingStyle.compensationFor(
                 player.getUUID(), asset.containerId());
+            Runnable careerStatisticsRollback =
+                careerStatistics.compensationFor(player.getUUID());
 
             CurrencyService.CreditResult credit = CurrencyService.credit(player,
                 loaded.currencyId(), payout);
@@ -139,6 +147,14 @@ public final class CargoUnloaderTransactionService {
                 () -> shippingStyle.recordPortMutation(level,
                     player.getUUID(), pointId, asset, updated),
                 shippingStyleRollback);
+            transaction.apply("unload.career_statistics_recorded", () -> {
+                CargoTradeCareerStatistics.recordDelivery(careerStatistics,
+                    player.getUUID(), completedLeg, pointId, loaded,
+                    remaining, units, payout, completedAtEpochMillis);
+            }, careerStatisticsRollback);
+            ManufacturerTradeService.recordDiscovery(transaction, level,
+                pointId, player.getUUID(),
+                "unload.manufacturer_discovered");
             if (contribution.awarded()) {
                 transaction.apply("unload.manufacturer_reputation_recorded",
                     () -> profiles.addManufacturerReputation(player.getUUID(),

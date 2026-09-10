@@ -20,6 +20,7 @@ import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
+import cn.or15.cargoverse.blockentity.PortableTankBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -141,6 +142,12 @@ public final class ModBlockEntities {
                 ModBlocks.ITEM_VENDING_MACHINE.get()
             ).build(null)
         );
+
+    public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<PortableTankBlockEntity>> PORTABLE_TANK =
+        BLOCK_ENTITY_TYPES.register("portable_tank",
+            () -> BlockEntityType.Builder.of(PortableTankBlockEntity::new,
+                ModBlocks.PORTABLE_TANK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipIdentifierBlockEntity>> SELL_TERMINAL =
         BLOCK_ENTITY_TYPES.register(

@@ -5,7 +5,7 @@
   "display_name": "BDS Fortress 堡垒部署模块 XL 型",
   "description": "§lBDS Fortress 堡垒部署模块 XL 型\n§r§7将厚重装甲、大型防御装备、指挥设施和基础保障单元整合为可部署模块，用于在高风险区域快速建立长期前线基地。该 XL 型属于超规格平台，面向聚落级设施、战略物资和长期部署任务。\n§r§l制造商：Bastion Defense Systems\n§r§l系列：Fortress Series\n§r§l接口：HD 重型保持接口",
   "size_class": "XL",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
   "capacity": 72,
   "empty_mass": 240.0,

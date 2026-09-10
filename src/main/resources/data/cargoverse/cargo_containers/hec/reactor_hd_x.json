@@ -5,7 +5,7 @@
   "display_name": "HEC Reactor 高能设备运输 X 型",
   "description": "§lHEC Reactor 高能设备运输 X 型\n§r§7以厚重屏蔽层、多级安全锁和强化防护结构封装反应设备核心部件及高能装置，只允许在具备资质的设施之间进行受控运输。该 X 型服务于大型工程与长距离主干运输，可容纳更完整的设备或更大批量货物。\n§r§l制造商：Helios Energy Corporation\n§r§l系列：Reactor Series\n§r§l接口：HD 重型保持接口",
   "size_class": "X",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,
   "capacity": 84,
   "empty_mass": 220.0,

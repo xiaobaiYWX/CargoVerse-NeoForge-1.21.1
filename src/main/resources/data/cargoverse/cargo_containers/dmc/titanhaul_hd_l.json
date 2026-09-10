@@ -5,7 +5,7 @@
   "display_name": "DMC TitanHaul 重型矿运模块 L 型",
   "description": "§lDMC TitanHaul 重型矿运模块 L 型\n§r§7装甲式承载骨架将高密度载荷直接传递至运输接口，可容纳大型矿块和未经破碎的矿体，代表深岩矿业面向重工业的超高承载能力。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Deepcore Mining Corporation\n§r§l系列：TitanHaul Series\n§r§l接口：HD 重型保持接口",
   "size_class": "L",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
   "capacity": 52,
   "empty_mass": 105.0,

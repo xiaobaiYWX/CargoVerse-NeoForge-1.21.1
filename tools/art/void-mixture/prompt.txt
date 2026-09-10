@@ -1,0 +1,10 @@
+Use case: stylized-concept
+Asset type: four tiny pixel-art particle SPRITES to be layered and animated in a Minecraft End-portal-inspired fluid.
+Create a square TRANSPARENT PNG arranged as EXACTLY 2 columns by 2 rows, four equal square cells with NO gutters, borders, labels, checkerboard, or background paint. Each cell is an 8x8 logical pixel canvas enlarged nearest-neighbor; the complete atlas is a crisp 16x16 logical pixel drawing enlarged to image size.
+Each cell contains one small isolated horizontal particle pointing RIGHT: a bright blocky square head at the right, followed by a short tail of 2 to 4 square pixels fading toward the LEFT. Keep particles centered inside each 8x8 cell and fully contained with at least one logical pixel of transparent padding all around.
+Top left: a 1x1 head with a faint 2-pixel tail.
+Top right: a 1x1 head with a 3-pixel tapering stepped tail.
+Bottom left: a 2x2 head with a 3-pixel short rectangular tail.
+Bottom right: a 2x2 head with a 4-pixel faint stepped tail.
+Use white and light grey ONLY for the bright heads, dim grey for the tails, genuine transparent empty space and gradually decreasing alpha in tails. These neutral sprites will be tinted dark teal, blue-grey and pale sea-green by an offline animation baker.
+The head and tail must be made of solid crisp square pixel clusters, not soft halos or brush strokes. Match the visual idea of a vanilla Minecraft End portal speck with a few trailing texels, not a sparkle icon or shooting-star illustration. No crosses, rays, five-point stars, circles, glow, blur, shadows, text or perspective. Never paint a black background or a transparency checkerboard.

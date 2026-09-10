@@ -17,8 +17,20 @@ class StarterRegistrationTest {
                 {"schema_version":1,"display_name":"Contract","license_type":"Contract Agent","initial_license_level":"S",
                  "registration_rewards":{"starter_container":{"definition":"test:starter_containers/basic"},
                  "items":[{"item":"minecraft:wheat_seeds","count":32}]},
-                 "reputation_rewards":{"test:oasis":50}}
+                 "reputation_rewards":{"reputation_rewards":50}}
                 """).getAsJsonObject());
+    }
+
+    @Test void registrationDefinitionUsesOneSigningManufacturerReward() {
+        assertEquals(50, definition("reward").reputationReward());
+        var legacy = JsonParser.parseString("""
+            {"schema_version":1,"display_name":"Contract","license_type":"Agent",
+             "initial_license_level":"S","registration_rewards":{"items":[]},
+             "reputation_rewards":{"test:oasis":50}}
+            """).getAsJsonObject();
+        assertThrows(IllegalArgumentException.class, () ->
+            RegistrationPointDefinition.fromJson(
+                ResourceLocation.parse("test:legacy"), legacy));
     }
 
     @Test void registrationDefinitionRequiresASeparateLicenseType() {
@@ -34,20 +46,34 @@ class StarterRegistrationTest {
         UUID player = UUID.randomUUID();
         var data = new PlayerShippingProfileSavedData();
         assertTrue(data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first")).newlyRegistered());
+        assertEquals(50.0D,
+            data.manufacturerReputation(player, MANUFACTURER));
         data.setStarterContainerId(player, 42L);
         var restored = PlayerShippingProfileSavedData.load(data.save(new CompoundTag(), null), null);
         assertFalse(restored.register(player, "Driver", 200L, "Other", MANUFACTURER, definition("second")).newlyRegistered());
+        assertEquals(50.0D,
+            restored.manufacturerReputation(player, MANUFACTURER));
         assertEquals(42L, restored.starterEntitlement(player).containerId());
         assertEquals("test:first", restored.starterEntitlement(player).registrationDefinition());
         assertEquals("Contract Agent", restored.view(player, "Driver", "S", 0.0D,
             0, PlayerShippingProfileRadarData.EMPTY).licenseType());
         assertEquals(MANUFACTURER, restored.licenseManufacturer(player));
+        assertEquals(java.util.List.of(MANUFACTURER),
+            restored.discoveredManufacturers(player));
+        ResourceLocation secondManufacturer =
+            ResourceLocation.parse("test:second_manufacturer");
+        assertTrue(restored.discoverManufacturer(player, secondManufacturer));
+        assertFalse(restored.discoverManufacturer(player, MANUFACTURER));
+        assertEquals(java.util.List.of(MANUFACTURER, secondManufacturer),
+            restored.discoveredManufacturers(player));
         restored.addManufacturerReputation(player, MANUFACTURER, 12.5D);
-        assertEquals(12.5D, restored.manufacturerReputation(player,
+        assertEquals(62.5D, restored.manufacturerReputation(player,
             MANUFACTURER));
+        assertEquals(java.util.List.of(MANUFACTURER, secondManufacturer),
+            restored.discoveredManufacturers(player));
         restored = PlayerShippingProfileSavedData.load(
             restored.save(new CompoundTag(), null), null);
-        assertEquals(12.5D, restored.manufacturerReputation(player,
+        assertEquals(62.5D, restored.manufacturerReputation(player,
             MANUFACTURER));
         restored.setStarterContainerId(player, 0L);
         assertTrue(restored.isRegistered(player));
@@ -55,26 +81,45 @@ class StarterRegistrationTest {
         assertFalse(restored.register(player, "Driver", 300L, "Port", MANUFACTURER, definition("first")).newlyRegistered());
     }
 
-    @Test void cancellationDeletesProfileAndEntitlementSoRegistrationStartsFresh() {
+    @Test void cancellationPreservesDiscoveriesAndUnrelatedReputation() {
         UUID player = UUID.randomUUID();
         var data = new PlayerShippingProfileSavedData();
         data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first"));
         data.setStarterContainerId(player, 42L);
+        ResourceLocation otherManufacturer =
+            ResourceLocation.parse("test:other_manufacturer");
+        assertTrue(data.discoverManufacturer(player, otherManufacturer));
+        data.setManufacturerReputation(player, MANUFACTURER, 12.5D);
+        data.setManufacturerReputation(player, otherManufacturer, 25.0D);
 
         assertTrue(data.unregister(player));
         assertFalse(data.isRegistered(player));
         assertNull(data.starterEntitlement(player));
         assertNull(data.licenseManufacturer(player));
+        assertEquals(java.util.List.of(MANUFACTURER, otherManufacturer),
+            data.discoveredManufacturers(player));
         assertEquals(0.0D, data.manufacturerReputation(player, MANUFACTURER));
+        assertEquals(25.0D,
+            data.manufacturerReputation(player, otherManufacturer));
         assertFalse(data.unregister(player));
 
         var restored = PlayerShippingProfileSavedData.load(
             data.save(new CompoundTag(), null), null);
         assertFalse(restored.isRegistered(player));
         assertNull(restored.starterEntitlement(player));
+        assertEquals(java.util.List.of(MANUFACTURER, otherManufacturer),
+            restored.discoveredManufacturers(player));
+        assertEquals(0.0D,
+            restored.manufacturerReputation(player, MANUFACTURER));
+        assertEquals(25.0D,
+            restored.manufacturerReputation(player, otherManufacturer));
         assertTrue(restored.register(player, "Driver", 200L, "Other Port",
             MANUFACTURER, definition("second")).newlyRegistered());
         assertEquals("test:second",
             restored.starterEntitlement(player).registrationDefinition());
+        assertEquals(java.util.List.of(MANUFACTURER, otherManufacturer),
+            restored.discoveredManufacturers(player));
+        assertEquals(25.0D,
+            restored.manufacturerReputation(player, otherManufacturer));
     }
 }

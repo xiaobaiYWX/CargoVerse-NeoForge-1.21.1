@@ -5,7 +5,7 @@
   "display_name": "AUI Titan 重载货柜 X 型",
   "description": "§lAUI Titan 超规格运输模块 X 型\n§r§7天穹联合工业[Titan]系列大型工业运输模块，针对区域级资源运输与大型工程建设任务开发。相比标准货柜采用更厚重的承载框架与增强型连接结构，可安全运输大型机械、矿产资源以及高重量工业组件，是专业运输飞艇的重要组成部分。\n§r§l制造商：Aether Union Industries\n§r§l系列：Titan Series\n§r§l接口：HD 重型保持接口",
   "size_class": "X",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,
   "capacity": 96,
   "empty_mass": 190.0,

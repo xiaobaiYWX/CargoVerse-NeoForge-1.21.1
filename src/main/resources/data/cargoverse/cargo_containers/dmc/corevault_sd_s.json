@@ -5,7 +5,7 @@
   "display_name": "DMC CoreVault 稀有矿物存储 S 型",
   "description": "§lDMC CoreVault 稀有矿物存储 S 型\n§r§7通过装甲外壳、缓冲内衬与分隔式内仓保护宝石、稀有晶体及高纯矿物，并以独立封条满足矿区和交易点之间的安全交接。该 S 型强调便携与快速交接，适合小批量货物及小型运输平台。\n§r§l制造商：Deepcore Mining Corporation\n§r§l系列：CoreVault Series\n§r§l接口：SD 标准对接接口",
   "size_class": "S",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
   "capacity": 8,
   "empty_mass": 38.0,

@@ -54,6 +54,44 @@ public final class ManufacturerTradeService {
             : new Contribution(manufacturer.id(), points);
     }
 
+    static void recordDiscovery(CargoTradeTransaction transaction,
+                                ServerLevel level, String tradePointId,
+                                UUID playerId, String checkpoint) {
+        ResourceLocation manufacturer = manufacturerAtTradePoint(level,
+            tradePointId);
+        if (manufacturer == null) return;
+        PlayerShippingProfileSavedData profiles =
+            PlayerShippingProfileSavedData.get(level);
+        boolean previouslyDiscovered = profiles.hasDiscoveredManufacturer(
+            playerId, manufacturer);
+        transaction.apply(checkpoint,
+            () -> profiles.discoverManufacturer(playerId, manufacturer),
+            previouslyDiscovered ? () -> {}
+                : () -> profiles.removeDiscoveredManufacturer(playerId,
+                    manufacturer));
+    }
+
+    static void recordDiscovery(ServerLevel level, String tradePointId,
+                                UUID playerId) {
+        ResourceLocation manufacturer = manufacturerAtTradePoint(level,
+            tradePointId);
+        if (manufacturer != null) {
+            PlayerShippingProfileSavedData.get(level)
+                .discoverManufacturer(playerId, manufacturer);
+        }
+    }
+
+    /** Returns the manufacturer assigned to a usable trade point, if any. */
+    private static ResourceLocation manufacturerAtTradePoint(ServerLevel level,
+                                                             String tradePointId) {
+        if (level == null) return null;
+        ResourceLocation manufacturer = TradePointDefinitionResolver.resolve(
+            level, tradePointId).manufacturer();
+        if (manufacturer == null) return null;
+        return CargoDataReloadListener.INSTANCE.get()
+            .manufacturer(manufacturer).isPresent() ? manufacturer : null;
+    }
+
     private static ManufacturerDefinition signedManufacturer(ServerLevel level,
                                                               String tradePointId,
                                                               UUID playerId) {

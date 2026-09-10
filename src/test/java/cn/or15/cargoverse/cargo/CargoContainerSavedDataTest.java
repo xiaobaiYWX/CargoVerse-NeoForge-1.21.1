@@ -98,7 +98,7 @@ class CargoContainerSavedDataTest {
         CargoContainerInstance instance = loaded(30L);
         CargoGoodSnapshot good = new CargoGoodSnapshot("addon:future/ore", "Saved cargo",
             2.0D, 20, 1.0D, 1.0D, 100.0D, "", "[]");
-        CargoLoad load = new CargoLoad(good, 3, 90.0D, new CompoundTag(), "cargoverse:enderite",
+        CargoLoad load = new CargoLoad(good, 3, 90.0D, new CompoundTag(), "cargoverse:void_byte",
             60, 1200L, "active", "", 0L);
         CargoContainerInstance decoded = CargoContainerInstanceCodec.decode(
             CargoContainerInstanceCodec.encode(instance.withLoad(load)));
@@ -153,14 +153,14 @@ class CargoContainerSavedDataTest {
         CargoGoodSnapshot good = new CargoGoodSnapshot(
             "cargoverse:raw_resource/ore", "Ore", 2.0D, 20, 1.0D, 1.0D, 100.0D,
             "cargoverse:fragile", "[]");
-        CargoLoad load = new CargoLoad(good, 12, 73.0D, state, "cargoverse:enderite",
+        CargoLoad load = new CargoLoad(good, 12, 73.0D, state, "cargoverse:void_byte",
             240, 1200L, "active", "", 0L);
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(
             "Atlas M", "Container", "cargoverse:cargo/aui/atlas/aui_atlas_sd_m", "cargoverse:aui",
             "M", 2, 22, 45.0D, 100.0D,
             List.of("raw_resource"),
             List.of(new CargoGoodCapacitySnapshot("cargoverse:raw_resource/ore", 22)),
-            "cargoverse:enderite", 800);
+            "cargoverse:void_byte", 800);
         CargoPhysicalState physical = new CargoPhysicalState(
             "minecraft:overworld", "sable", "00000000-0000-0000-0000-000000000001", 5,
             equipment.templateId(), new BlockPos(1, 2, 3), 5, 4, 7, 100);

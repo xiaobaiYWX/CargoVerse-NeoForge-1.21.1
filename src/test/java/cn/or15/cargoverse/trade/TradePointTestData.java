@@ -39,7 +39,7 @@ public final class TradePointTestData {
     public static JsonObject good(int tech,int value,String... tags) {
         var result = json("""
             {"schema_version":1,"display_name":"测试货物","tech_level":0,"tags":[],
-             "trade_currency":"cargoverse:enderite","unit_mass":2,"base_value":10,
+             "trade_currency":"cargoverse:void_byte","unit_mass":2,"base_value":10,
              "license_experience_per_unit":1,"prosperity_experience_per_unit":0.5,
              "base_integrity":100,"transport_requirements":[]}
             """);
@@ -48,7 +48,7 @@ public final class TradePointTestData {
         return result;
     }
     public static CargoDataSet data(Map<ResourceLocation,JsonElement> goods) {
-        return CargoDataSet.fromJson(goods,Map.of(),Map.of(),Set.of(id("cargoverse:enderite")));
+        return CargoDataSet.fromJson(goods,Map.of(),Map.of());
     }
     public static CargoDataSet goods() {
         return data(Map.of(id(ORE),good(1,10,"ore"),id(WOOD),good(1,10,"wood"),id(FOOD),good(1,10,"food")));

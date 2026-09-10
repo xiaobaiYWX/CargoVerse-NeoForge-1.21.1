@@ -22,7 +22,7 @@ class CargoGoodDefinitionTest {
         assertEquals(Set.of("mechanical_part", "create_component", "precision_component", "industrial_component"), good.tags());
         assertEquals("精密构件", good.displayName());
         assertNull(good.icon());
-        assertEquals(ResourceLocation.parse("cargoverse:enderite"), good.tradeCurrency());
+        assertEquals(ResourceLocation.parse("cargoverse:void_byte"), good.tradeCurrency());
         assertEquals(2.0D, good.unitMass());
         assertEquals(10, good.baseValue());
         assertEquals(1.0D, good.licenseExperiencePerUnit());
@@ -136,7 +136,7 @@ class CargoGoodDefinitionTest {
               "display_name": "精密构件",
               "tech_level": 2,
               "tags": ["mechanical_part", "create_component", "precision_component", "industrial_component"],
-              "trade_currency": "cargoverse:enderite",
+              "trade_currency": "cargoverse:void_byte",
               "unit_mass": 2.0,
               "base_value": 10,
               "license_experience_per_unit": 1.0,

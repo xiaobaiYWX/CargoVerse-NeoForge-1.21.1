@@ -263,7 +263,8 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
             * signedModifier) : 0;
         return new CargoUnloaderDisplaySnapshot(instance.containerId(),
             containerName, loaded.cargoGood(), goodName, loaded.units(), capacity,
-            ratio, modifier, price, CurrencyService.displayName(loaded.currencyId()),
+            ratio, modifier, price,
+            CurrencyService.displayAbbreviation(loaded.currencyId()),
             requested, sellable);
     }
 

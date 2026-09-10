@@ -5,7 +5,7 @@
   "display_name": "AUI Vulcan 工业设备运输 L 型",
   "description": "§lAUI Vulcan 工业设备运输 L 型\n§r§7以标准供电接口、可调式设备固定座和工业级承载框架保护机床、动力总成及成套机械，是天穹联合工业服务聚落生产体系的专业设备载体。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Aether Union Industries\n§r§l系列：Vulcan Series\n§r§l接口：SD 标准对接接口",
   "size_class": "L",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
   "capacity": 32,
   "empty_mass": 116.0,

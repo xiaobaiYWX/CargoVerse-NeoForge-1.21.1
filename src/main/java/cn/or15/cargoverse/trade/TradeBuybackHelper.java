@@ -11,6 +11,7 @@ import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.menu.ShipIdentifierMenu;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import net.minecraft.core.BlockPos;
@@ -101,16 +102,19 @@ public final class TradeBuybackHelper {
                 "message.cargoverse.buyback.inventory_full"));
         }
         int payout = computePayout(level, sensor, asset, match.cargoGood());
-        String payoutItemId = asset.load().currencyId();
-        if (payout > 0 && payoutItemId.isBlank()) {
+        String payoutCurrencyId = asset.load().currencyId();
+        if (payout > 0 && payoutCurrencyId.isBlank()) {
             return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.missing_currency"));
         }
 
         if (payout > 0) {
-            if (!CurrencyService.isValid(payoutItemId)) {
-                return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.invalid_currency", payoutItemId));
+            if (!CurrencyService.isValid(payoutCurrencyId)) {
+                return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.invalid_currency", payoutCurrencyId));
             }
-            CurrencyService.give(player, payoutItemId, payout);
+            if (!CurrencyService.give(player, payoutCurrencyId, payout)) {
+                return BuybackResult.failure(Component.translatable(
+                    "message.cargoverse.buyback.payment_failed"));
+            }
         }
 
         double saleIntegrityRatio = integrityRatio(asset);
@@ -126,13 +130,17 @@ public final class TradeBuybackHelper {
             tradePointExperience,
             asset.load().units()
         );
+        PlayerShippingProfileSavedData profiles =
+            PlayerShippingProfileSavedData.get(level);
+        ManufacturerTradeService.recordDiscovery(level,
+            effectiveTradePointId(sensor), ownerId);
         ManufacturerTradeService.Contribution contribution =
             ManufacturerTradeService.supplyContribution(level,
                 effectiveTradePointId(sensor), match.cargoGood(),
                 asset.load().units());
         if (contribution.awarded()) {
-            PlayerShippingProfileSavedData.get(level)
-                .addManufacturerReputation(ownerId, contribution.manufacturer(),
+            profiles.addManufacturerReputation(ownerId,
+                    contribution.manufacturer(),
                     contribution.points());
         }
         int licenseExperience = CargoIntegrityReward.apply(
@@ -140,14 +148,24 @@ public final class TradeBuybackHelper {
             saleIntegrityRatio
         );
         CargoShippingLicenseSavedData.get(level).addExperience(ownerId, licenseExperience);
-        PlayerShippingStyleSavedData.get(level).recordPortMutation(level,
-            ownerId, effectiveTradePointId(sensor), asset,
+        String tradePointId = effectiveTradePointId(sensor);
+        PlayerShippingStyleSavedData shippingStyle =
+            PlayerShippingStyleSavedData.get(level);
+        PlayerShippingStyleSavedData.CompletedLeg completedLeg =
+            shippingStyle.completedLeg(ownerId, tradePointId, asset);
+        shippingStyle.recordPortMutation(level,
+            ownerId, tradePointId, asset,
             asset.withLoad(CargoLoad.EMPTY));
+        PlayerCareerStatisticsSavedData careerStatistics =
+            PlayerCareerStatisticsSavedData.get(level);
+        CargoTradeCareerStatistics.recordDelivery(careerStatistics, ownerId,
+            completedLeg, tradePointId, asset.load(), CargoLoad.EMPTY,
+            asset.load().units(), payout, System.currentTimeMillis());
         FtbQuestCompat.recordSale(player, asset.containerDefinitionId());
 
         String cargoName = CargoDisplayInfo.fromInstance(asset).title();
         if (payout > 0) {
-            return BuybackResult.success(Component.translatable("message.cargoverse.buyback.sold_with_payout", cargoName, payoutItemName(payoutItemId), payout));
+            return BuybackResult.success(Component.translatable("message.cargoverse.buyback.sold_with_payout", cargoName, payoutCurrencyName(payoutCurrencyId), payout));
         } else {
             return BuybackResult.success(Component.translatable("message.cargoverse.buyback.sold", cargoName));
         }
@@ -292,8 +310,8 @@ public final class TradeBuybackHelper {
         return tradePointId;
     }
 
-    private static String payoutItemName(String itemId) {
-        return CurrencyService.displayName(itemId);
+    private static String payoutCurrencyName(String currencyId) {
+        return CurrencyService.displayName(currencyId);
     }
 
     private static String previewTitle(CargoContainerInstance asset) {

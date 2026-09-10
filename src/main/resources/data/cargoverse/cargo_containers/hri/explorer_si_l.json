@@ -5,7 +5,7 @@
   "display_name": "HRI Explorer 科考样本舱 L 型",
   "description": "§lHRI Explorer 科考样本舱 L 型\n§r§7通过模块化保存单元和耐候外壳收纳土壤、矿物、生物样本及现场仪器，使地平线研究院的调查队能在复杂遗迹环境中完成采集与回运。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Horizon Research Institute\n§r§l系列：Explorer Series\n§r§l接口：SI 滑轨接口",
   "size_class": "L",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
   "capacity": 32,
   "empty_mass": 100.0,

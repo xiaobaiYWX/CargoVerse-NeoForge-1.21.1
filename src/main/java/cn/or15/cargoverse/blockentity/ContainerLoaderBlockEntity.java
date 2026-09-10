@@ -416,7 +416,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
                 .map(spec -> spec.id().toString()).toList());
         return new CargoOption(id, good.displayName(), good.unitMass(),
             affixes, stock, maximumStock, good.baseValue(), priceModifier,
-            CurrencyService.displayName(currencyId));
+            CurrencyService.displayAbbreviation(currencyId));
     }
 
     private static double distanceSquared(CargoSpatialIndex.IndexedCargo cargo,

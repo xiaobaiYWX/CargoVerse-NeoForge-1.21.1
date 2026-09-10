@@ -74,7 +74,7 @@ class CargoUnloaderResourcesTest {
         assertTrue(block.contains("CargoVerseAdminModeSavedData"));
         assertTrue(block.contains("OpenCargoUnloaderAdminScreenPacket"));
         assertFalse(block.contains("openMenu"));
-        assertTrue(screen.contains("UNLOADER_LANG"));
+        assertTrue(screen.contains("this.lang = unloader"));
         assertTrue(screen.contains(
             "screen.cargoverse.cargo_unloader_admin."));
         assertTrue(screen.contains("UpdateCargoUnloaderTradePointPacket"));

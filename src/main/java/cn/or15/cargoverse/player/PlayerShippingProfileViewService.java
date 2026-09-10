@@ -11,6 +11,7 @@ import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import cn.or15.cargoverse.trade.PlayerShippingStyleSavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -30,11 +31,17 @@ public final class PlayerShippingProfileViewService {
                                                        ServerPlayer player) {
         PlayerShippingProfileSavedData profiles =
             PlayerShippingProfileSavedData.get(level);
+        PlayerCareerStatisticsViewData careerStatistics =
+            PlayerCareerStatisticsViewData.from(
+                PlayerCareerStatisticsSavedData.get(level).statistics(
+                    player.getUUID()));
         if (!profiles.isRegistered(player.getUUID())) {
             return PlayerShippingProfileViewData.unregistered(
                 player.getUUID(), player.getGameProfile().getName())
                 .withCargoContainers(cargoContainers(level, player))
-                .withStarterContainer(starterContainer(level, player));
+                .withStarterContainer(starterContainer(level, player))
+                .withManufacturers(manufacturers(profiles, player))
+                .withCareerStatistics(careerStatistics);
         }
 
         int experience = CargoShippingLicenseSavedData.get(level)
@@ -53,8 +60,46 @@ public final class PlayerShippingProfileViewService {
         return profiles.view(player.getUUID(),
             player.getGameProfile().getName(), progress.currentLevel(),
             progress.progressRatio(), remainingDispatchPoints, radarData)
+            .withRegisteredPort(issuingAuthority(profiles, player))
             .withCargoContainers(cargoContainers(level, player))
-            .withStarterContainer(starterContainer(level, player));
+            .withStarterContainer(starterContainer(level, player))
+            .withManufacturers(manufacturers(profiles, player))
+            .withCareerStatistics(careerStatistics);
+    }
+
+    private static String issuingAuthority(
+        PlayerShippingProfileSavedData profiles, ServerPlayer player) {
+        ResourceLocation manufacturerId = profiles.licenseManufacturer(
+            player.getUUID());
+        return CargoDataReloadListener.INSTANCE.get()
+            .manufacturer(manufacturerId)
+            .map(manufacturer -> manufacturer.displayName().toComponent()
+                .getString())
+            .orElse("");
+    }
+
+    private static List<PlayerShippingProfileManufacturerData> manufacturers(
+        PlayerShippingProfileSavedData profiles, ServerPlayer player) {
+        CargoDataSet definitions = CargoDataReloadListener.INSTANCE.get();
+        return profiles.discoveredManufacturers(player.getUUID()).stream()
+            .limit(PlayerShippingProfileManufacturerData.MAX_MANUFACTURERS)
+            .map(definitions::manufacturer).flatMap(java.util.Optional::stream)
+            .map(manufacturer -> {
+                double points = profiles.manufacturerReputation(
+                    player.getUUID(), manufacturer.id());
+                var reputation = manufacturer.reputation();
+                var current = reputation.levelFor(points);
+                int nextIndex = current.level() + 1;
+                boolean maximum = nextIndex >= reputation.levels().size();
+                double nextPoints = maximum
+                    ? current.requiredPoints()
+                    : reputation.levels().get(nextIndex).requiredPoints();
+                return new PlayerShippingProfileManufacturerData(
+                    manufacturer.id().toString(), manufacturer.code(),
+                    manufacturer.description().toComponent(),
+                    current.level(), current.displayName().toComponent(),
+                    points, nextPoints, maximum);
+            }).toList();
     }
 
     private static List<PlayerShippingProfileCargoContainerData>

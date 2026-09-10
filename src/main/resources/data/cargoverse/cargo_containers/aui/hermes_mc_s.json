@@ -5,7 +5,7 @@
   "display_name": "AUI Hermes 轻量化货柜 S 型",
   "description": "§lAUI Hermes 快速货运箱 S 型\n§r§7天穹联合工业[Hermes]系列最小规格轻型货运箱，专为个人飞艇、短途运输以及紧急补给任务设计。采用轻量化结构与快速装卸接口，可在有限空间内实现高效货物周转，是小型运输艇与私人贸易网络中的常用型号。\n§r§l制造商：Aether Union Industries\n§r§l系列：Hermes Series\n§r§l接口：MC 磁力约束",
   "size_class": "S",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
   "capacity": 10,
   "empty_mass": 22.0,

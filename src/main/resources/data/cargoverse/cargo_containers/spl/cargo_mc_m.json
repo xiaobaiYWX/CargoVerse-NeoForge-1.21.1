@@ -5,7 +5,7 @@
   "display_name": "SPL Cargo 普通物流货柜 M 型",
   "description": "§lSPL Cargo 普通物流货柜 M 型\n§r§7以低制造成本、简洁维护和通用装载为核心，可承接多数普通商品与聚落补给，是云港物流支线及干线运输中的经济型主力货柜。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Skyport Logistics\n§r§l系列：Cargo Series\n§r§l接口：MC 磁力约束",
   "size_class": "M",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 22,
   "empty_mass": 40.0,

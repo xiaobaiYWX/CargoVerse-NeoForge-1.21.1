@@ -3,7 +3,7 @@
   "display_name": "能源原料",
   "tech_level": 2,
   "tags": ["energy"],
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3.5,
   "base_value": 22,
   "license_experience_per_unit": 1.5,

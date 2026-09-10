@@ -4,6 +4,7 @@ import cn.or15.cargoverse.cargo.data.CargoDataJson;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.CargoDataText;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
+import cn.or15.cargoverse.currency.CurrencyIds;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -133,8 +134,8 @@ public record CargoManufacturingPlatformDefinition(
         requireOnlyFields(json, CURRENCY_FIELDS, context + " currency_cost");
         ResourceLocation currency = CargoDataJson.requiredResourceLocation(
             json, "currency", context);
-        if (!cargo.currencyGroups().contains(currency)) {
-            throw new IllegalArgumentException("Unknown currency " + currency
+        if (!CurrencyIds.VOID_BYTE.equals(currency)) {
+            throw new IllegalArgumentException("Unsupported currency " + currency
                 + " in " + context);
         }
         return new CurrencyCost(currency, CargoDataJson.requiredDouble(json,

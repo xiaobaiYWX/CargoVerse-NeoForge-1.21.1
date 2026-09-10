@@ -16,7 +16,7 @@
         "count": 1
       },
       "price": {
-        "currency": "cargoverse:enderite",
+        "currency": "cargoverse:void_byte",
         "amount": 32
       },
       "output_costs": [
@@ -37,7 +37,7 @@
         "count": 3
       },
       "price": {
-        "currency": "cargoverse:enderite",
+        "currency": "cargoverse:void_byte",
         "amount": 64
       },
       "output_costs": [

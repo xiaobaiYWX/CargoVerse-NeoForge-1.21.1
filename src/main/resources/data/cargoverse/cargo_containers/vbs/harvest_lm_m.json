@@ -5,7 +5,7 @@
   "display_name": "VBS Harvest 农业运输箱 M 型",
   "description": "§lVBS Harvest 农业运输箱 M 型\n§r§7为谷物、蔬果和日常口粮提供易清洁、便于通风与批量堆放的经济型空间，连接农场、集市及聚落仓储的高频农业运输。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Verdant BioSystems\n§r§l系列：Harvest Series\n§r§l接口：LM 绑扎固定",
   "size_class": "M",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 28,
   "empty_mass": 38.0,

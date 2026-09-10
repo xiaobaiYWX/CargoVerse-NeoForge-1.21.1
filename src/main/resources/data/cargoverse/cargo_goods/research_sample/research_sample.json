@@ -3,7 +3,7 @@
   "display_name": "科研样本",
   "tech_level": 2,
   "tags": [],
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1.5,
   "base_value": 120,
   "license_experience_per_unit": 6.0,

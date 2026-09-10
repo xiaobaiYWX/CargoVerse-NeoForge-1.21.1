@@ -5,7 +5,7 @@
   "display_name": "SPL Express 特快专递舱 S 型",
   "description": "§lSPL Express 特快专递舱 S 型\n§r§7采用独立安全封装和可快速核验的交接设计，专门承运限时文件、精密小件与高价值急件，并优先进入云港物流的高速运输链路。该 S 型强调便携与快速交接，适合小批量货物及小型运输平台。\n§r§l制造商：Skyport Logistics\n§r§l系列：Express Series\n§r§l接口：MC 磁力约束",
   "size_class": "S",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
   "capacity": 8,
   "empty_mass": 18.0,

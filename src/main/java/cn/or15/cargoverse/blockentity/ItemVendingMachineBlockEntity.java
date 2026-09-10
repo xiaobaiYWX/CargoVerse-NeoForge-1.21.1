@@ -385,7 +385,8 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
         updateDisplay(new ItemVendingMachineDisplaySnapshot(
             this.selectedOfferIndex, offers.size(), page, pageCount,
             this.purchaseQuantity, Math.max(0L, totalPrice),
-            CurrencyService.displayName(selected.price().currency().toString()),
+            CurrencyService.displayAbbreviation(
+                selected.price().currency().toString()),
             rows));
     }
 

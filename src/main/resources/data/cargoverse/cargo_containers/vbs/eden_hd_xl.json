@@ -5,7 +5,7 @@
   "display_name": "VBS Eden 生态模块舱 XL 型",
   "description": "§lVBS Eden 生态模块舱 XL 型\n§r§7集成水培、温室、环境调节和循环设施，部署后可持续培育作物并扩充聚落食物生产能力，是绿洲农业联盟的长期生态保障模块。该 XL 型属于超规格平台，面向聚落级设施、战略物资和长期部署任务。\n§r§l制造商：Verdant BioSystems\n§r§l系列：Eden Series\n§r§l接口：HD 重型保持接口",
   "size_class": "XL",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
   "capacity": 144,
   "empty_mass": 280.0,

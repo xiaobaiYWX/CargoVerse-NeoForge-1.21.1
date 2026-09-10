@@ -17,7 +17,7 @@ class CargoContainerLifecycleTest {
             original.container().withEmptyMass(65.0D));
         CargoLoad load = CargoLoadMutation.append(CargoLoad.EMPTY,
             good("cargoverse:raw_resource/ore", 2.5D, 100.0D), 4,
-            1.0D, new CompoundTag(), "cargoverse:enderite", 40, 1L);
+            1.0D, new CompoundTag(), "cargoverse:void_byte", 40, 1L);
 
         assertEquals(65.0D, resolved.totalMass());
         assertEquals(75.0D, resolved.withLoad(load).totalMass());
@@ -32,7 +32,7 @@ class CargoContainerLifecycleTest {
 
         CargoLoad firstLoad = CargoLoadMutation.append(CargoLoad.EMPTY,
             good("cargoverse:raw_resource/ore", 2.5D, 100.0D), 12,
-            1.0D, affixes("fragile"), "cargoverse:enderite", 240, 100L);
+            1.0D, affixes("fragile"), "cargoverse:void_byte", 240, 100L);
         CargoContainerInstance loaded = roundTrip(empty.withLoad(firstLoad));
         assertEquals(12, loaded.load().units());
         assertEquals(240, loaded.load().acquisitionCost());
@@ -64,7 +64,7 @@ class CargoContainerLifecycleTest {
 
         CargoLoad secondLoad = CargoLoadMutation.append(unloaded.load(),
             good("cargoverse:agriculture/grain", 1.0D, 80.0D), 9,
-            0.75D, affixes("moisture_proof"), "cargoverse:enderite", 90, 500L);
+            0.75D, affixes("moisture_proof"), "cargoverse:void_byte", 90, 500L);
         CargoContainerInstance reloaded = roundTrip(unloaded.withLoad(secondLoad));
         assertEquals("cargoverse:agriculture/grain", reloaded.load().cargoGood());
         assertEquals(9, reloaded.load().units());
@@ -87,7 +87,7 @@ class CargoContainerLifecycleTest {
             List.of("raw_resource", "agriculture"),
             List.of(new CargoGoodCapacitySnapshot("cargoverse:raw_resource/ore", 20),
                 new CargoGoodCapacitySnapshot("cargoverse:agriculture/grain", 20)),
-            "cargoverse:enderite", 1000);
+            "cargoverse:void_byte", 1000);
         CargoPhysicalState physical = new CargoPhysicalState(
             "minecraft:overworld", "sable",
             "00000000-0000-0000-0000-000000000001", 1,

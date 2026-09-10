@@ -5,7 +5,7 @@
   "display_name": "AUI Nomad 野外部署模块 L 型",
   "description": "§lAUI Nomad 野外部署模块 L 型\n§r§7将标准货柜改造成具备基础供能、物资组织与环境防护能力的部署单元，供科考队、维修队和远征人员快速建立临时据点。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Aether Union Industries\n§r§l系列：Nomad Series\n§r§l接口：HD 重型保持接口",
   "size_class": "L",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
   "capacity": 40,
   "empty_mass": 80.0,

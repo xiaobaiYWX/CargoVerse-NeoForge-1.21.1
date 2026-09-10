@@ -5,6 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.HashSet;
 import java.util.List;
@@ -179,6 +180,31 @@ public final class PlayerShippingProfileContent {
                                          int localY, float scale, int color) {
             int scaledWidth = Math.round(font.width(text) * scale);
             drawScaled(text, centerX - scaledWidth / 2, localY, scale, color);
+        }
+
+        public void drawScaledWrapped(Component text, int localX, int localY,
+                                      int areaWidth, int areaHeight,
+                                      float scale, int color) {
+            if (scale <= 0.0F || areaWidth <= 0 || areaHeight <= 0) return;
+            int sourceWidth = Math.max(1,
+                (int) Math.floor(areaWidth / scale));
+            List<FormattedCharSequence> lines = font.split(text, sourceWidth);
+            int lineStep = font.lineHeight + 1;
+            int maximumLines = Math.max(1,
+                (int) Math.floor(areaHeight / (lineStep * scale)));
+            graphics.pose().pushPose();
+            try {
+                graphics.pose().translate(screenX(localX), screenY(localY),
+                    0.0F);
+                graphics.pose().scale(scale, scale, 1.0F);
+                for (int index = 0;
+                     index < Math.min(lines.size(), maximumLines); index++) {
+                    graphics.drawString(font, lines.get(index), 0,
+                        index * lineStep, color, false);
+                }
+            } finally {
+                graphics.pose().popPose();
+            }
         }
     }
 }

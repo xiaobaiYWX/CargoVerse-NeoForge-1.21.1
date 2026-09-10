@@ -27,7 +27,7 @@ class CargoProductionPoolReloadTest {
             POOL_PATH, "{\"schema_version\":1,\"lines\":[]}",
             "addon:trade_points/type/resource/default.json", "{\"ignored_old_format\":true}",
             "addon:"+cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY+"/resource/general/default.json",
-            cn.or15.cargoverse.trade.TradePointTestData.config().toString())), InactiveProfiler.INSTANCE);
+            tradePointWithoutManufacturer())), InactiveProfiler.INSTANCE);
         assertEquals(1, prepared.productionLinePools().all().size());
         assertTrue(prepared.productionLinePools().get(ResourceLocation.parse("addon:factory/parts/example")).isPresent());
         assertSame(before, listener.snapshot());
@@ -82,17 +82,23 @@ class CargoProductionPoolReloadTest {
 
         var listener = CargoDataReloadListener.INSTANCE;
         var prepared = listener.prepare(manager(Map.of(
-            point, cn.or15.cargoverse.trade.TradePointTestData.config().toString(),
+            point, tradePointWithoutManufacturer(),
             binding, complete)), InactiveProfiler.INSTANCE);
         assertTrue(prepared.structureBindings().containsKey(
             ResourceLocation.parse("addon:cloud_farm")));
 
         var before = listener.snapshot();
         assertThrows(IllegalArgumentException.class, () -> listener.prepare(manager(Map.of(
-            point, cn.or15.cargoverse.trade.TradePointTestData.config().toString(),
+            point, tradePointWithoutManufacturer(),
             binding, "{\"schema_version\":1,\"structure\":\"addon:cloud_farm\"}"
         )), InactiveProfiler.INSTANCE));
         assertSame(before, listener.snapshot());
+    }
+
+    private static String tradePointWithoutManufacturer() {
+        var tradePoint = cn.or15.cargoverse.trade.TradePointTestData.config();
+        tradePoint.addProperty("manufacturer", "none");
+        return tradePoint.toString();
     }
 
     @SuppressWarnings("unchecked")

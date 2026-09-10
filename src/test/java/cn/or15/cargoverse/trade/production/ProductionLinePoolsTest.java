@@ -22,7 +22,7 @@ class ProductionLinePoolsTest {
     private static final ResourceLocation WHEAT = id("cargoverse:agriculture/wheat");
     private static final ResourceLocation FERTILIZER = id("cargoverse:chemical_material/fertilizer");
     private static final ResourceLocation ENERGY = id("cargoverse:energy_fuel/battery");
-    private static final Set<ResourceLocation> CURRENCIES = Set.of(id("cargoverse:enderite"));
+    private static final Set<ResourceLocation> CURRENCIES = Set.of(id("cargoverse:void_byte"));
 
     @Test
     void readsUserSchemaAndCalculatesPerBatchConsumptionWithoutRounding() {
@@ -265,7 +265,7 @@ class ProductionLinePoolsTest {
     private static JsonObject goodJson(int tech, String tags) {
         return json("""
             {"schema_version":1,"display_name":"测试货物","tech_level":%d,"tags":%s,
-             "trade_currency":"cargoverse:enderite","unit_mass":2,"base_value":10,
+             "trade_currency":"cargoverse:void_byte","unit_mass":2,"base_value":10,
              "license_experience_per_unit":1,"prosperity_experience_per_unit":0.5,"base_integrity":100,
              "transport_requirements":[]}
             """.formatted(tech, tags));
@@ -292,7 +292,7 @@ class ProductionLinePoolsTest {
     }
 
     private static ProductionLinePools compile(JsonObject pool) { return ProductionLinePools.fromJson(Map.of(POOL, pool), data(goodsJson())); }
-    private static CargoDataSet data(Map<ResourceLocation, JsonElement> goods) { return CargoDataSet.fromJson(goods, Map.of(), Map.of(), CURRENCIES); }
+    private static CargoDataSet data(Map<ResourceLocation, JsonElement> goods) { return CargoDataSet.fromJson(goods, Map.of(), Map.of()); }
     private static ResourceLocation id(String id) { return ResourceLocation.parse(id); }
     private static JsonObject json(String raw) { return JsonParser.parseString(raw).getAsJsonObject(); }
 }

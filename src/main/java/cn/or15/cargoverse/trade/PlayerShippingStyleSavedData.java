@@ -165,6 +165,33 @@ public final class PlayerShippingStyleSavedData extends SavedData {
             reliabilityTotal / totalUnits);
     }
 
+    /** Returns the lifetime-statistics event that the next mutation will close. */
+    public CompletedLeg completedLeg(UUID ownerId, String tradePointId,
+                                     CargoContainerInstance arrived) {
+        if (ownerId == null || arrived == null) return null;
+        PendingLeg pending = pendingLegs.get(arrived.containerId());
+        String destination = TradePointIds.normalize(tradePointId);
+        if (pending == null || !pending.ownerId().equals(ownerId)
+            || pending.originTradePointId().equals(destination)
+            || destination.isBlank() || !arrived.hasCargo()
+            || !pending.cargoGoodId().equals(arrived.load().cargoGood())) {
+            return null;
+        }
+        long departedUnits = Math.max(0L, Math.round(pending.units()));
+        long arrivedUnits = Math.min(departedUnits,
+            Math.max(0L, arrived.load().units()));
+        if (departedUnits <= 0L || arrivedUnits <= 0L) return null;
+        double arrivalIntegrity = safeIntegrity(arrived);
+        double reliability = pending.startIntegrityRatio() <= 0.0D
+            ? arrivalIntegrity : clamp(arrivalIntegrity
+                / pending.startIntegrityRatio());
+        double lostUnits = Math.max(0.0D, departedUnits - arrivedUnits)
+            + arrivedUnits * (1.0D - reliability);
+        return new CompletedLeg(pending.originTradePointId(), destination,
+            pending.cargoClassId(), departedUnits, pending.unitMass(),
+            lostUnits);
+    }
+
     public void reset(UUID playerId) {
         if (playerId == null) return;
         boolean changed = histories.remove(playerId) != null;
@@ -288,8 +315,10 @@ public final class PlayerShippingStyleSavedData extends SavedData {
 
     private record PendingLeg(long containerId, UUID ownerId,
                               String originTradePointId, String sizeClass,
-                              String cargoGoodId, double units,
-                              int unitValue, double startLoadRatio,
+                              String cargoGoodId, String cargoClassId,
+                              double units,
+                              int unitValue, double unitMass,
+                              double startLoadRatio,
                               double startIntegrityRatio,
                               long startedGameTime) {
         static PendingLeg capture(UUID ownerId, String pointId,
@@ -301,8 +330,13 @@ public final class PlayerShippingStyleSavedData extends SavedData {
             return new PendingLeg(instance.containerId(), ownerId,
                 TradePointIds.normalize(pointId), instance.container().sizeClass(),
                 instance.hasCargo() ? instance.load().cargoGood() : "",
+                instance.hasCargo()
+                    ? instance.load().good().cargoClass().id()
+                    : CargoClass.NONE.id(),
                 units, instance.hasCargo()
                     ? instance.load().good().baseValuePerUnit() : 0,
+                instance.hasCargo()
+                    ? instance.load().good().unitMass() : 0.0D,
                 capacity <= 0 ? 0.0D : clamp(units / (double) capacity),
                 safeIntegrity(instance), Math.max(0L, gameTime));
         }
@@ -314,8 +348,10 @@ public final class PlayerShippingStyleSavedData extends SavedData {
             tag.putString("OriginTradePointId", originTradePointId);
             tag.putString("SizeClass", sizeClass);
             tag.putString("CargoGoodId", cargoGoodId);
+            tag.putString("CargoClass", cargoClassId);
             tag.putDouble("Units", units);
             tag.putInt("UnitValue", unitValue);
+            tag.putDouble("UnitMass", unitMass);
             tag.putDouble("StartLoadRatio", startLoadRatio);
             tag.putDouble("StartIntegrityRatio", startIntegrityRatio);
             tag.putLong("StartedGameTime", startedGameTime);
@@ -327,8 +363,10 @@ public final class PlayerShippingStyleSavedData extends SavedData {
                 tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null,
                 TradePointIds.normalize(tag.getString("OriginTradePointId")),
                 tag.getString("SizeClass"), tag.getString("CargoGoodId"),
+                CargoClass.from(tag.getString("CargoClass")).id(),
                 Math.max(0.0D, tag.getDouble("Units")),
                 Math.max(0, tag.getInt("UnitValue")),
+                Math.max(0.0D, tag.getDouble("UnitMass")),
                 clamp(tag.getDouble("StartLoadRatio")),
                 clamp(tag.getDouble("StartIntegrityRatio")),
                 Math.max(0L, tag.getLong("StartedGameTime")));
@@ -388,5 +426,12 @@ public final class PlayerShippingStyleSavedData extends SavedData {
                 clamp(tag.getDouble("ReliabilityRatio")),
                 Math.max(0L, tag.getLong("CompletedGameTime")));
         }
+    }
+
+    public record CompletedLeg(String originTradePointId,
+                               String destinationTradePointId,
+                               String cargoClassId, long carriedUnits,
+                               double unitMass,
+                               double lostUnits) {
     }
 }

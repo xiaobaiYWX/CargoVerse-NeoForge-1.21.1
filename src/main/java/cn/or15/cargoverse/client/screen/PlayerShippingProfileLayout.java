@@ -23,7 +23,7 @@ public final class PlayerShippingProfileLayout {
     public static final int CHAPTER_TAB_HEIGHT = 29;
     public static final int CHAPTER_TAB_STEP_Y = 31;
     public static final int CHAPTER_TAB_HOVER_EXTENSION = 5;
-    public static final int CHAPTER_TAB_SELECTED_EXTENSION = 10;
+    public static final int CHAPTER_TAB_SELECTED_EXTENSION = 20;
 
     public static final int PAGE_ARROW_WIDTH = 14;
     public static final int PAGE_ARROW_HEIGHT = 18;

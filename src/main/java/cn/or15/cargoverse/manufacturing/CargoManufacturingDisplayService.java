@@ -41,7 +41,7 @@ public final class CargoManufacturingDisplayService {
                 .map(CargoClass::id).toList(), offer.container().stats().capacity(),
             offer.container().stats().maxDurability(),
             offer.container().stats().emptyMass(), container.dispatchPoints(),
-            offer.price(), CurrencyService.displayName(offer.currencyId()),
+            offer.price(), CurrencyService.displayAbbreviation(offer.currencyId()),
             stockPage, pageCount, rows,
             container.specialDesigns().stream().sorted()
                 .map(ResourceLocation::toString).toList(),

@@ -33,6 +33,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CONTAINER_UNLOADING_POINT.get());
                 output.accept(ModItems.CONTAINER_SPAWN_POINT.get());
                 output.accept(ModItems.ITEM_VENDING_MACHINE.get());
+                output.accept(ModItems.PORTABLE_TANK.get());
+                output.accept(ModItems.VOID_MIXTURE_BUCKET.get());
+                output.accept(ModItems.VOID_SETTLEMENT_UNIT.get());
                 output.accept(ModItems.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get());
                 output.accept(ModItems.ENDERITE_BLOCK.get());
                 output.accept(ModItems.ENDERITE_CORE.get());

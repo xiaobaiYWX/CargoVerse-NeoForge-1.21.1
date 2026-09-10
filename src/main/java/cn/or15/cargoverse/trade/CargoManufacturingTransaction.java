@@ -128,7 +128,7 @@ final class CargoManufacturingTransaction {
         if (price > 0 && !CurrencyService.isValid(currencyId)) {
             return PurchaseResult.failure(PurchaseRestriction.INVALID_DATA,
                 Component.translatable(
-                    "message.cargoverse.cargo_spawn.invalid_payment_item",
+                    "message.cargoverse.cargo_spawn.invalid_currency",
                     currencyId));
         }
         if (CurrencyService.availableValue(player, currencyId) < price) {

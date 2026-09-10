@@ -5,16 +5,15 @@ import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import java.util.*;
 
-/** Registration contract; reputation rewards are reserved, never applied yet. */
+/** Registration contract and its one-time starter rewards. */
 public record RegistrationPointDefinition(ResourceLocation id, String displayName,
     String licenseType, String initialLicenseLevel, ResourceLocation starterContainer,
-    List<ItemReward> items, Map<ResourceLocation, Integer> reputationRewards) {
+    List<ItemReward> items, int reputationReward) {
     public static final String DIRECTORY =
         "trade_points/trade_points_subfunctions/registration_point_definitions";
     public static final String MODULE = "registration_point";
     public RegistrationPointDefinition {
         items = List.copyOf(items);
-        reputationRewards = Map.copyOf(reputationRewards);
     }
 
     public static RegistrationPointDefinition fromJson(ResourceLocation id, JsonObject json) {
@@ -39,13 +38,17 @@ public record RegistrationPointDefinition(ResourceLocation id, String displayNam
                 CargoDataJson.requiredInt(item, "count", 1, 4096, context)));
         }
         if (items.size() > 64) throw new IllegalArgumentException("Too many registration item rewards: " + id);
-        Map<ResourceLocation, Integer> reputation = new LinkedHashMap<>();
-        if (json.has("reputation_rewards")) {
-            var values = json.getAsJsonObject("reputation_rewards");
-            for (String key : values.keySet()) reputation.put(ResourceLocation.parse(key),
-                CargoDataJson.requiredInt(values, key, 0, 1_000_000, context));
+        if (!json.has("reputation_rewards")
+            || !json.get("reputation_rewards").isJsonObject()) {
+            throw new IllegalArgumentException(
+                "reputation_rewards must be an object in " + context);
         }
-        return new RegistrationPointDefinition(id, name, licenseType, level, starter, items, reputation);
+        JsonObject reputation = json.getAsJsonObject("reputation_rewards");
+        int reputationReward = CargoDataJson.requiredInt(reputation,
+            "reputation_rewards", 0, 1_000_000,
+            context + ".reputation_rewards");
+        return new RegistrationPointDefinition(id, name, licenseType, level,
+            starter, items, reputationReward);
     }
 
     public record ItemReward(ResourceLocation item, int count) {}

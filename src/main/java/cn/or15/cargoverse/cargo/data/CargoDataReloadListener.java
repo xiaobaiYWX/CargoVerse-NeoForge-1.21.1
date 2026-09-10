@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.cargo.data;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.currency.CurrencyDefinitionReloadListener;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener;
 import cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
@@ -32,7 +31,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     private static final String GOOD_DIRECTORY = "cargo_goods";
     private static final String CONTAINER_DIRECTORY = "cargo_containers";
     private static final String MANUFACTURER_DIRECTORY = "manufacturers";
-    private static final String CURRENCY_GROUP_DIRECTORY = "currency_groups";
 
     private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
         ProductionLinePools.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
@@ -52,9 +50,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             CargoDataSet prepared = CargoDataSet.fromJson(
                 loadDirectory(resourceManager, GOOD_DIRECTORY),
                 loadDirectory(resourceManager, CONTAINER_DIRECTORY),
-                loadDirectory(resourceManager, MANUFACTURER_DIRECTORY),
-                CurrencyDefinitionReloadListener.parseDefinitions(
-                    loadDirectory(resourceManager, CURRENCY_GROUP_DIRECTORY), false).keySet()
+                loadDirectory(resourceManager, MANUFACTURER_DIRECTORY)
             );
             validateComponents(prepared);
             validateTemplates(resourceManager, prepared);

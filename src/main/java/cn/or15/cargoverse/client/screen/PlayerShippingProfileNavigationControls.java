@@ -5,16 +5,19 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.List;
+
 /**
  * Draws and hit-tests chapter tabs and sub-page arrows.
  */
 final class PlayerShippingProfileNavigationControls {
-    private static final ResourceLocation CHAPTER_TAB_START =
-        texture("chapter_tab_start");
-    private static final ResourceLocation CHAPTER_TAB_CENTRAL =
-        texture("chapter_tab_central");
-    private static final ResourceLocation CHAPTER_TAB_END =
-        texture("chapter_tab_end");
+    private static final List<ChapterTabTextures> CHAPTER_TABS = List.of(
+        chapterTab("tag1"),
+        chapterTab("tag2"),
+        chapterTab("tag3"),
+        chapterTab("tag4"),
+        chapterTab("tag5")
+    );
     private static final ResourceLocation PAGE_ARROW = texture("page_arrow");
 
     void render(GuiGraphics graphics, int bookLeft, int bookTop,
@@ -83,27 +86,29 @@ final class PlayerShippingProfileNavigationControls {
             : hovered
                 ? PlayerShippingProfileLayout.CHAPTER_TAB_HOVER_EXTENSION
                 : 0;
-        drawChapterTabParts(graphics, x - extension, y, extension, hovered);
+        drawChapterTabParts(graphics, x - extension, y, extension, hovered,
+            CHAPTER_TABS.get(chapter));
     }
 
     private static void drawChapterTabParts(GuiGraphics graphics,
                                             int x, int y, int extension,
-                                            boolean hovered) {
+                                            boolean hovered,
+                                            ChapterTabTextures textures) {
         int centralWidth = PlayerShippingProfileLayout.CHAPTER_TAB_CENTRAL_WIDTH
             + extension;
         if (hovered) {
             RenderSystem.setShaderColor(1.25F, 1.25F, 1.25F, 1.0F);
         }
 
-        blitTabPart(graphics, CHAPTER_TAB_START, x, y,
+        blitTabPart(graphics, textures.start(), x, y,
             PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH,
             PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH);
         int centralX = x
             + PlayerShippingProfileLayout.CHAPTER_TAB_START_WIDTH;
-        blitTabPart(graphics, CHAPTER_TAB_CENTRAL, centralX, y,
+        blitTabPart(graphics, textures.central(), centralX, y,
             centralWidth,
             PlayerShippingProfileLayout.CHAPTER_TAB_CENTRAL_WIDTH);
-        blitTabPart(graphics, CHAPTER_TAB_END, centralX + centralWidth, y,
+        blitTabPart(graphics, textures.end(), centralX + centralWidth, y,
             PlayerShippingProfileLayout.CHAPTER_TAB_END_WIDTH,
             PlayerShippingProfileLayout.CHAPTER_TAB_END_WIDTH);
 
@@ -171,5 +176,16 @@ final class PlayerShippingProfileNavigationControls {
         return ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
             "textures/gui/player_shipping_profile/navigation/" + name
                 + ".png");
+    }
+
+    private static ChapterTabTextures chapterTab(String tag) {
+        String root = "chapter_tabs/" + tag + "/";
+        return new ChapterTabTextures(texture(root + "start"),
+            texture(root + "central"), texture(root + "end"));
+    }
+
+    private record ChapterTabTextures(ResourceLocation start,
+                                      ResourceLocation central,
+                                      ResourceLocation end) {
     }
 }

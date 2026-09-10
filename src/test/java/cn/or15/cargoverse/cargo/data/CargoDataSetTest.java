@@ -44,8 +44,8 @@ class CargoDataSetTest {
     private static final ResourceLocation CONTAINER_ID = id("aui/atlas_sd_m");
     private static final ResourceLocation ORE_ID = id("cargoverse:raw_resource/ore");
     private static final ResourceLocation MANUFACTURER_ID = id("aui");
-    private static final ResourceLocation CURRENCY_ID = id("enderite");
-    private static final Set<ResourceLocation> CURRENCY_GROUPS = Set.of(CURRENCY_ID);
+    private static final ResourceLocation CURRENCY_ID =
+        id("cargoverse:void_byte");
 
     @Test
     void parsesAndResolvesCrossReferencedDefinitions() {
@@ -69,7 +69,7 @@ class CargoDataSetTest {
             """));
         Map<ResourceLocation, JsonElement> containers = Map.of(CONTAINER_ID, containerJson("cargoverse:aui"));
 
-        CargoDataSet data = CargoDataSet.fromJson(goodJson(), containers, manufacturers, CURRENCY_GROUPS);
+        CargoDataSet data = CargoDataSet.fromJson(goodJson(), containers, manufacturers);
         CargoDataSet.ResolvedContainerStats resolved = data.resolveContainer(CONTAINER_ID, ORE_ID).orElseThrow();
         CargoDataSet.ResolvedEmptyContainerStats empty = data.resolveEmptyContainer(CONTAINER_ID).orElseThrow();
 
@@ -90,13 +90,13 @@ class CargoDataSetTest {
     void allowsDataPacksToAddAndRemoveGoodsAndNamespaces() {
         Map<ResourceLocation, JsonElement> goods = goodJson();
         goods.put(id("addon:raw_resource/ore"), good("Addon ore", "[]"));
-        CargoDataSet first = CargoDataSet.fromJson(goods, Map.of(), Map.of(), CURRENCY_GROUPS);
+        CargoDataSet first = CargoDataSet.fromJson(goods, Map.of(), Map.of());
         assertEquals(2, first.goods().size());
         goods.remove(ORE_ID);
-        CargoDataSet second = CargoDataSet.fromJson(goods, Map.of(), Map.of(), CURRENCY_GROUPS);
+        CargoDataSet second = CargoDataSet.fromJson(goods, Map.of(), Map.of());
         assertTrue(second.good(ORE_ID).isEmpty());
         assertEquals("Addon ore", second.good(id("addon:raw_resource/ore")).orElseThrow().displayName());
-        assertTrue(CargoDataSet.fromJson(Map.of(), Map.of(), Map.of(), CURRENCY_GROUPS).goods().isEmpty());
+        assertTrue(CargoDataSet.fromJson(Map.of(), Map.of(), Map.of()).goods().isEmpty());
     }
 
     @Test
@@ -105,8 +105,7 @@ class CargoDataSetTest {
             CargoDataSet.fromJson(
                 goodJson(),
                 Map.of(CONTAINER_ID, containerJson("cargoverse:missing")),
-                Map.of(MANUFACTURER_ID, neutralManufacturerJson()),
-                CURRENCY_GROUPS));
+                Map.of(MANUFACTURER_ID, neutralManufacturerJson())));
 
         assertTrue(error.getMessage().contains("Unknown manufacturer"));
     }
@@ -119,10 +118,9 @@ class CargoDataSetTest {
             CargoDataSet.fromJson(
                 goodJson(),
                 Map.of(CONTAINER_ID, container),
-                Map.of(MANUFACTURER_ID, neutralManufacturerJson()),
-                CURRENCY_GROUPS));
+                Map.of(MANUFACTURER_ID, neutralManufacturerJson())));
 
-        assertTrue(error.getMessage().contains("Unknown currency group"));
+        assertTrue(error.getMessage().contains("Unsupported currency"));
         assertTrue(error.getMessage().contains("cargoverse:missing"));
         assertTrue(error.getMessage().contains("cargo container"));
     }
@@ -133,9 +131,9 @@ class CargoDataSetTest {
         goods.get(ORE_ID).getAsJsonObject().addProperty("trade_currency", "cargoverse:missing");
 
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
-            CargoDataSet.fromJson(goods, Map.of(), Map.of(), CURRENCY_GROUPS));
+            CargoDataSet.fromJson(goods, Map.of(), Map.of()));
 
-        assertTrue(error.getMessage().contains("Unknown currency group"));
+        assertTrue(error.getMessage().contains("Unsupported currency"));
         assertTrue(error.getMessage().contains("cargoverse:missing"));
         assertTrue(error.getMessage().contains("cargo good"));
     }
@@ -147,7 +145,7 @@ class CargoDataSetTest {
         var data = CargoDataSet.fromJson(Map.of(
             id("addon:future/ore"), good("Future ore", "[]"),
             id("addon:another_unknown/ore"), good("Other ore", "[]"),
-            id("addon:none/ore"), good("Unclassified ore", "[]")), Map.of(), Map.of(), CURRENCY_GROUPS);
+            id("addon:none/ore"), good("Unclassified ore", "[]")), Map.of(), Map.of());
         assertEquals(3, data.goods().size());
         for (var goodId : new String[]{"addon:future/ore", "addon:another_unknown/ore", "addon:none/ore"}) {
             var loaded = data.good(id(goodId)).orElseThrow();
@@ -261,7 +259,7 @@ class CargoDataSetTest {
               "display_name": "Test",
               "description": "Test container",
               "size_class": "M",
-              "trade_currency": "cargoverse:enderite",
+              "trade_currency": "cargoverse:void_byte",
               "dispatch_points": 2,
               "capacity": 20,
               "empty_mass": 1.0,
@@ -277,8 +275,7 @@ class CargoDataSetTest {
             CargoDataSet.fromJson(
                 goods,
                 Map.of(CONTAINER_ID, container),
-                Map.of(MANUFACTURER_ID, neutralManufacturerJson()),
-                CURRENCY_GROUPS));
+                Map.of(MANUFACTURER_ID, neutralManufacturerJson())));
 
         assertTrue(error.getMessage().contains("Resolved affix count"));
     }
@@ -303,7 +300,7 @@ class CargoDataSetTest {
             containers.put(id(path), resourceJson("cargo_containers/" + path + ".json"));
         }
 
-        CargoDataSet data = CargoDataSet.fromJson(goods, containers, manufacturers, CURRENCY_GROUPS);
+        CargoDataSet data = CargoDataSet.fromJson(goods, containers, manufacturers);
 
         var pools = cn.or15.cargoverse.trade.production.ProductionLinePools.fromJson(
             cn.or15.cargoverse.trade.TradePointTestData.bundled(
@@ -373,7 +370,7 @@ class CargoDataSetTest {
               "display_name": "%s",
               "tech_level": 2,
               "tags": [],
-              "trade_currency": "cargoverse:enderite",
+              "trade_currency": "cargoverse:void_byte",
               "unit_mass": 1.0,
               "base_value": 10,
               "license_experience_per_unit": 1.0,
@@ -393,7 +390,7 @@ class CargoDataSetTest {
               "display_name": "Test",
               "description": "Test container",
               "size_class": "M",
-              "trade_currency": "cargoverse:enderite",
+              "trade_currency": "cargoverse:void_byte",
               "dispatch_points": 2,
               "capacity": 20,
               "empty_mass": 45.0,

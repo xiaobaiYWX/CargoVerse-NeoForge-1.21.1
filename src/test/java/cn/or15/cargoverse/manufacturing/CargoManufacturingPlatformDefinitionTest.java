@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CargoManufacturingPlatformDefinitionTest {
     private static final ResourceLocation DEFINITION_ID = id("test:basic");
     private static final ResourceLocation CONTAINER_ID = id("test:maker/basic");
-    private static final ResourceLocation CURRENCY_ID = id("test:credits");
+    private static final ResourceLocation CURRENCY_ID = id("cargoverse:void_byte");
 
     @Test
     void parsesCompleteDefinitionAndResolvesReferences() {
@@ -58,7 +58,7 @@ class CargoManufacturingPlatformDefinitionTest {
             "Unknown cargo container");
         assertInvalid(json -> recipe(json).getAsJsonObject("currency_cost")
             .addProperty("currency", "test:missing"), cargo,
-            "Unknown currency");
+            "Unsupported currency");
         assertInvalid(json -> recipe(json).getAsJsonArray("stock_costs")
             .get(0).getAsJsonObject().add("tags", JsonParser.parseString("[]")),
             cargo, "at least one");
@@ -211,7 +211,7 @@ class CargoManufacturingPlatformDefinitionTest {
                 "required_license_level": "S",
                 "cargo_container_definition": "test:maker/basic",
                 "currency_cost": {
-                  "currency": "test:credits",
+                  "currency": "cargoverse:void_byte",
                   "amount": 80.5
                 },
                 "stock_costs": [
@@ -245,7 +245,7 @@ class CargoManufacturingPlatformDefinitionTest {
                   "manufacturer": "test:maker",
                   "display_name": "Basic",
                   "size_class": "S",
-                  "trade_currency": "test:credits",
+                  "trade_currency": "cargoverse:void_byte",
                   "dispatch_points": 1,
                   "capacity": 10,
                   "empty_mass": 20.0,
@@ -264,7 +264,7 @@ class CargoManufacturingPlatformDefinitionTest {
                     "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}
                   }
                 }
-                """)), Set.of(CURRENCY_ID));
+                """)));
     }
 
     private static JsonElement good(String name, int techLevel, int baseValue,
@@ -278,7 +278,7 @@ class CargoManufacturingPlatformDefinitionTest {
               "display_name": "%s",
               "tech_level": %d,
               "tags": [%s],
-              "trade_currency": "test:credits",
+              "trade_currency": "cargoverse:void_byte",
               "unit_mass": 1.0,
               "base_value": %d,
               "license_experience_per_unit": 1.0,

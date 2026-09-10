@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.registration;
 
 import cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
@@ -31,9 +32,14 @@ public final class PlayerRegistrationService {
         var tradePoint = TradePointDefinitionResolver.resolve(level,
             terminal.getTradePointId());
         if (tradePoint.manufacturer() == null) return message("unavailable");
-        String port = tradePoint.displayName();
+        var manufacturer = CargoDataReloadListener.INSTANCE.get()
+            .manufacturer(tradePoint.manufacturer()).orElse(null);
+        if (manufacturer == null) return message("unavailable");
+        String issuingAuthority = manufacturer.displayName().toComponent()
+            .getString();
         var registration = profiles.register(player.getUUID(), player.getGameProfile().getName(),
-            System.currentTimeMillis(), port, tradePoint.manufacturer(), definition);
+            System.currentTimeMillis(), issuingAuthority,
+            tradePoint.manufacturer(), definition);
         if (registration.newlyRegistered()) {
             CargoShippingLicenseSavedData.get(level).setExperience(player.getUUID(), license.requiredExperience());
             for (var reward : definition.items()) {

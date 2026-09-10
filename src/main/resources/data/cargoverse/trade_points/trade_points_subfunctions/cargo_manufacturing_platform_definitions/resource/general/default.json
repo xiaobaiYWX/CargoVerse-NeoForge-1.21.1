@@ -8,7 +8,7 @@
       "required_license_level": "S",
       "cargo_container_definition": "cargoverse:aui/atlas_sd_l",
       "currency_cost": {
-        "currency": "cargoverse:enderite",
+        "currency": "cargoverse:void_byte",
         "amount": 80
       },
       "stock_costs": [
@@ -30,7 +30,7 @@
       "required_license_level": "S",
       "cargo_container_definition": "cargoverse:aui/atlas_sd_s",
       "currency_cost": {
-        "currency": "cargoverse:enderite",
+        "currency": "cargoverse:void_byte",
         "amount": 80
       },
       "stock_costs": [

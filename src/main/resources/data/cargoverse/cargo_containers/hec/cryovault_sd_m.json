@@ -5,7 +5,7 @@
   "display_name": "HEC CryoVault 特殊化学存储 M 型",
   "description": "§lHEC CryoVault 特殊化学存储 M 型\n§r§7依靠冗余制冷回路和危险品密封层维持低温化学品及高活性介质的稳定状态，满足实验室和能源设施之间的特种运输要求。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Helios Energy Corporation\n§r§l系列：CryoVault Series\n§r§l接口：SD 标准对接接口",
   "size_class": "M",
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 16,
   "empty_mass": 80.0,

@@ -1,21 +1,27 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
-import cn.or15.cargoverse.player.PlayerShippingProfileRadarData;
-import cn.or15.cargoverse.player.PlayerShippingProfileCargoContainerData;
-import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
+import cn.or15.cargoverse.player.PlayerShippingProfileCargoContainerData;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsViewData;
+import cn.or15.cargoverse.player.PlayerShippingProfileManufacturerData;
+import cn.or15.cargoverse.player.PlayerShippingProfileRadarData;
+import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
+import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /** Opens the profile book with an authoritative snapshot from the server. */
 public record OpenPlayerShippingProfilePacket(
@@ -56,9 +62,12 @@ public record OpenPlayerShippingProfilePacket(
         buffer.writeDouble(profile.licenseProgressRatio());
         buffer.writeVarInt(profile.remainingDispatchPoints());
         writeRadarData(buffer, profile.radarData());
+        PlayerCareerStatisticsStreamCodec.write(buffer,
+            profile.careerStatistics());
         writeCargoContainers(buffer, profile.cargoContainers());
         writeCargoContainers(buffer, profile.starterContainer() == null
             ? List.of() : List.of(profile.starterContainer()));
+        writeManufacturers(buffer, profile.manufacturers());
     }
 
     private static OpenPlayerShippingProfilePacket decode(
@@ -76,17 +85,59 @@ public record OpenPlayerShippingProfilePacket(
         double licenseProgress = buffer.readDouble();
         int remainingDispatchPoints = buffer.readVarInt();
         PlayerShippingProfileRadarData radarData = readRadarData(buffer);
+        PlayerCareerStatisticsViewData careerStatistics =
+            PlayerCareerStatisticsStreamCodec.read(buffer);
         List<PlayerShippingProfileCargoContainerData> cargoContainers =
             readCargoContainers(buffer);
         var starter = readCargoContainers(buffer);
-        if (starter.size() > 1) throw new IllegalArgumentException("Multiple starter containers");
+        if (starter.size() > 1) {
+            throw new IllegalArgumentException("Multiple starter containers");
+        }
+        List<PlayerShippingProfileManufacturerData> manufacturers =
+            readManufacturers(buffer);
         return new OpenPlayerShippingProfilePacket(
             new PlayerShippingProfileViewData(registered, playerId,
                 driverName, licenseId, registeredPort, licenseType,
                 registeredAt, validUntil, licenseLevel, licenseProgress,
                 remainingDispatchPoints, radarData, cargoContainers,
-                starter.isEmpty() ? null : starter.getFirst()),
+                starter.isEmpty() ? null : starter.getFirst(), manufacturers,
+                careerStatistics),
             preserveNavigation);
+    }
+
+    private static void writeManufacturers(
+        RegistryFriendlyByteBuf buffer,
+        List<PlayerShippingProfileManufacturerData> manufacturers) {
+        int count = Math.min(manufacturers.size(),
+            PlayerShippingProfileManufacturerData.MAX_MANUFACTURERS);
+        buffer.writeVarInt(count);
+        for (int index = 0; index < count; index++) {
+            var manufacturer = manufacturers.get(index);
+            writeText(buffer, manufacturer.manufacturerId());
+            writeText(buffer, manufacturer.code());
+            writeComponent(buffer, manufacturer.description());
+            buffer.writeVarInt(manufacturer.reputationLevel());
+            writeComponent(buffer, manufacturer.relationship());
+            buffer.writeDouble(manufacturer.reputationPoints());
+            buffer.writeDouble(manufacturer.nextLevelPoints());
+            buffer.writeBoolean(manufacturer.maximumLevel());
+        }
+    }
+
+    private static List<PlayerShippingProfileManufacturerData>
+        readManufacturers(RegistryFriendlyByteBuf buffer) {
+        int count = readCount(buffer,
+            PlayerShippingProfileManufacturerData.MAX_MANUFACTURERS);
+        List<PlayerShippingProfileManufacturerData> manufacturers =
+            new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            manufacturers.add(new PlayerShippingProfileManufacturerData(
+                readText(buffer), readText(buffer), readComponent(buffer),
+                buffer.readVarInt(), readComponent(buffer),
+                buffer.readDouble(), buffer.readDouble(),
+                buffer.readBoolean()));
+        }
+        return List.copyOf(manufacturers);
     }
 
     private static void writeCargoContainers(
@@ -190,6 +241,21 @@ public record OpenPlayerShippingProfilePacket(
 
     private static String readText(FriendlyByteBuf buffer) {
         return buffer.readUtf(PlayerShippingProfileViewData.MAX_TEXT_LENGTH);
+    }
+
+    private static void writeComponent(FriendlyByteBuf buffer,
+                                       Component value) {
+        String json = ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE,
+            value).getOrThrow().toString();
+        buffer.writeUtf(json,
+            PlayerShippingProfileManufacturerData.MAX_COMPONENT_JSON_LENGTH);
+    }
+
+    private static Component readComponent(FriendlyByteBuf buffer) {
+        String json = buffer.readUtf(
+            PlayerShippingProfileManufacturerData.MAX_COMPONENT_JSON_LENGTH);
+        return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE,
+            JsonParser.parseString(json)).getOrThrow();
     }
 
     public static void handle(OpenPlayerShippingProfilePacket packet,

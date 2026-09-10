@@ -3,7 +3,7 @@
   "display_name": "化工材料",
   "tech_level": 2,
   "tags": ["fertilizer"],
-  "trade_currency": "cargoverse:enderite",
+  "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3.0,
   "base_value": 40,
   "license_experience_per_unit": 2.5,

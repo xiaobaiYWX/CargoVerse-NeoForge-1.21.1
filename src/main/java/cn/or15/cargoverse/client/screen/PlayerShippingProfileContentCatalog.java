@@ -31,6 +31,12 @@ final class PlayerShippingProfileContentCatalog {
     private static final PlayerShippingProfileContent.PageBackground
         CARGO_CONTAINER_ARCHIVE_BACKGROUND = background(
             texture("pages/cargo_container_archive"), 27, 7, 295, 227);
+    private static final PlayerShippingProfileContent.PageBackground
+        MANUFACTURER_REPUTATION_BACKGROUND = background(
+            texture("pages/manufacturer_reputation"), 27, 12, 295, 222);
+    private static final PlayerShippingProfileContent.PageBackground
+        STATISTICS_BACKGROUND = background(
+            texture("pages/statistics"), 27, 12, 295, 222);
     private static final PlayerShippingProfileContent.PageRenderer
         EMPTY_PAGE = (canvas, profile) -> {};
 
@@ -42,8 +48,8 @@ final class PlayerShippingProfileContentCatalog {
         return new PlayerShippingProfileContent(List.of(
             overviewChapter(),
             cargoContainerChapter(profile),
-            reservedChapter("chapter_3"),
-            reservedChapter("chapter_4"),
+            manufacturerReputationChapter(profile),
+            statisticsChapter(),
             reservedChapter("chapter_5")
         ));
     }
@@ -82,6 +88,32 @@ final class PlayerShippingProfileContentCatalog {
             (canvas, profile) ->
                 PlayerShippingProfileCargoArchivePage.render(
                     canvas, profile, firstContainerIndex + 1));
+    }
+
+    private static PlayerShippingProfileContent.Chapter
+        manufacturerReputationChapter(PlayerShippingProfileViewData profile) {
+        int spreadCount = Math.max(1,
+            (profile.manufacturers().size() + 1) / 2);
+        List<PlayerShippingProfileContent.SubPage> pages = new ArrayList<>(
+            spreadCount);
+        for (int spread = 0; spread < spreadCount; spread++) {
+            int firstManufacturer = spread * 2;
+            pages.add(new PlayerShippingProfileContent.SubPage(
+                MANUFACTURER_REPUTATION_BACKGROUND,
+                (canvas, data) -> PlayerShippingProfileManufacturerPage.render(
+                    canvas, data, firstManufacturer),
+                (canvas, data) -> PlayerShippingProfileManufacturerPage.render(
+                    canvas, data, firstManufacturer + 1)));
+        }
+        return chapter("chapter_3", pages);
+    }
+
+    private static PlayerShippingProfileContent.Chapter statisticsChapter() {
+        return chapter("chapter_4", List.of(
+            new PlayerShippingProfileContent.SubPage(
+                STATISTICS_BACKGROUND,
+                PlayerShippingProfileStatisticsPage::renderLeft,
+                PlayerShippingProfileStatisticsPage::renderRight)));
     }
 
     /** Keeps two navigable spreads ready for each chapter under construction. */

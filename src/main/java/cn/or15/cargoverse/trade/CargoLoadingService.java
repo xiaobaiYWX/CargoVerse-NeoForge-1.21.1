@@ -18,6 +18,7 @@ import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -279,8 +280,15 @@ public final class CargoLoadingService {
             updated = asset.withLoad(loaded);
             PlayerShippingStyleSavedData shippingStyle =
                 PlayerShippingStyleSavedData.get(level);
+            PlayerCareerStatisticsSavedData careerStatistics =
+                PlayerCareerStatisticsSavedData.get(level);
+            PlayerShippingStyleSavedData.CompletedLeg completedLeg =
+                shippingStyle.completedLeg(player.getUUID(), tradePointId,
+                    asset);
             Runnable shippingStyleRollback = shippingStyle.compensationFor(
                 player.getUUID(), asset.containerId());
+            Runnable careerStatisticsRollback =
+                careerStatistics.compensationFor(player.getUUID());
             transaction.apply("load.asset_saved",
                 () -> repository.save(updated), () -> repository.save(asset));
             transaction.apply("load.trade_recorded",
@@ -291,6 +299,14 @@ public final class CargoLoadingService {
                 () -> shippingStyle.recordPortMutation(level,
                     player.getUUID(), tradePointId, asset, updated),
                 shippingStyleRollback);
+            transaction.apply("load.career_statistics_recorded", () -> {
+                CargoTradeCareerStatistics.recordPurchase(careerStatistics,
+                    player.getUUID(), completedLeg, tradePointId,
+                    transactionPrice);
+            }, careerStatisticsRollback);
+            ManufacturerTradeService.recordDiscovery(transaction, level,
+                tradePointId, player.getUUID(),
+                "load.manufacturer_discovered");
             payment.receipt().complete();
             transaction.commit();
         } catch (RuntimeException exception) {

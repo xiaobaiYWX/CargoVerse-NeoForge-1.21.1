@@ -1,247 +1,159 @@
 package cn.or15.cargoverse.currency;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import cn.or15.cargoverse.item.VoidSettlementUnitItem;
+import cn.or15.cargoverse.registry.ModItems;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
+/**
+ * Fixed Void Byte settlement backed by physical settlement-unit items carried
+ * in the player's inventory. Void mixture and fluid containers are deliberately
+ * outside the transaction boundary until phase-transposition is implemented.
+ */
 public final class CurrencyService {
-    public static final String DEFAULT_CURRENCY_ID = "cargoverse:enderite";
+    public static final String DEFAULT_CURRENCY_ID =
+        CurrencyIds.VOID_BYTE.toString();
+    public static final String DISPLAY_NAME = "虚空字节（VB）";
+    public static final String DISPLAY_ABBREVIATION = "VB";
 
     private CurrencyService() {
     }
 
     public static boolean isValid(String currencyId) {
-        return resolve(currencyId) != null;
+        return DEFAULT_CURRENCY_ID.equals(normalize(currencyId));
     }
 
     public static long availableValue(Player player, String currencyId) {
-        ResolvedCurrency currency = resolve(currencyId);
-        if (player == null || currency == null) return 0L;
+        if (player == null || !isValid(currencyId)) return 0L;
         long total = 0L;
-        for (CurrencyDefinition.Denomination denomination : currency.denominations()) {
-            Item item = resolveItem(denomination.item());
-            long count = countItem(player, item);
-            try {
-                total = Math.addExact(total, Math.multiplyExact(count, denomination.value()));
-            } catch (ArithmeticException ignored) {
-                return Long.MAX_VALUE;
-            }
+        for (ItemStack wallet : carriedWallets(player)) {
+            long balance = VoidSettlementUnitItem.balance(wallet);
+            if (Long.MAX_VALUE - total < balance) return Long.MAX_VALUE;
+            total += balance;
         }
         return total;
     }
 
-    public static PaymentResult take(ServerPlayer player, String currencyId, long amount) {
+    public static PaymentResult take(ServerPlayer player, String currencyId,
+                                     long amount) {
         if (amount <= 0L) return PaymentResult.success(PaymentReceipt.EMPTY);
-        ResolvedCurrency currency = resolve(currencyId);
-        if (player == null || currency == null) return PaymentResult.invalid();
-        if (availableValue(player, currencyId) < amount) return PaymentResult.insufficient();
-
-        Map<Item, Long> available = new LinkedHashMap<>();
-        for (CurrencyDefinition.Denomination denomination : currency.denominations()) {
-            Item item = resolveItem(denomination.item());
-            if (item == null) return PaymentResult.invalid();
-            available.put(item, countItem(player, item));
+        if (player == null || !isValid(currencyId)) return PaymentResult.invalid();
+        if (availableValue(player, currencyId) < amount) {
+            return PaymentResult.insufficient();
         }
 
-        Map<Item, Long> removal = new LinkedHashMap<>();
+        List<WalletDelta> debited = new ArrayList<>();
         long remaining = amount;
-        long removedValue = 0L;
-        CurrencyDefinition.Denomination smallestSingleOverpay = null;
-        for (CurrencyDefinition.Denomination denomination : currency.denominations()) {
-            Item item = resolveItem(denomination.item());
-            if (available.getOrDefault(item, 0L) > 0L && denomination.value() >= amount
-                && (smallestSingleOverpay == null || denomination.value() < smallestSingleOverpay.value())) {
-                smallestSingleOverpay = denomination;
-            }
-        }
-        for (CurrencyDefinition.Denomination denomination : currency.denominations()) {
-            Item item = resolveItem(denomination.item());
-            long count = Math.min(available.getOrDefault(item, 0L), remaining / denomination.value());
-            if (count <= 0L) continue;
-            removal.put(item, count);
-            available.put(item, available.get(item) - count);
-            remaining -= count * denomination.value();
-            removedValue += count * denomination.value();
+        for (ItemStack wallet : carriedWallets(player)) {
+            if (remaining <= 0L) break;
+            long balance = VoidSettlementUnitItem.balance(wallet);
+            long debit = Math.min(balance, remaining);
+            if (debit <= 0L) continue;
+            VoidSettlementUnitItem.setBalance(wallet, balance - debit);
+            debited.add(new WalletDelta(wallet, debit));
+            remaining -= debit;
         }
         if (remaining > 0L) {
-            CurrencyDefinition.Denomination breaker = null;
-            for (CurrencyDefinition.Denomination denomination : currency.denominations()) {
-                Item item = resolveItem(denomination.item());
-                if (available.getOrDefault(item, 0L) > 0L && denomination.value() >= remaining
-                    && (breaker == null || denomination.value() < breaker.value())) {
-                    breaker = denomination;
-                }
-            }
-            if (breaker == null) return PaymentResult.insufficient();
-            Item item = resolveItem(breaker.item());
-            removal.merge(item, 1L, Long::sum);
-            removedValue += breaker.value();
+            restoreDebited(debited);
+            return PaymentResult.insufficient();
         }
-        if (smallestSingleOverpay != null && smallestSingleOverpay.value() < removedValue) {
-            removal.clear();
-            removal.put(resolveItem(smallestSingleOverpay.item()), 1L);
-            removedValue = smallestSingleOverpay.value();
-        }
-
-        List<ItemStack> removed = new ArrayList<>();
-        removal.forEach((item, count) -> removeItem(player, item, count, removed));
-        long change = removedValue - amount;
-        return PaymentResult.success(new PaymentReceipt(player, currency, removed, change));
+        player.getInventory().setChanged();
+        return PaymentResult.success(new PaymentReceipt(player, debited));
     }
 
-    public static boolean give(ServerPlayer player, String currencyId, long amount) {
+    public static boolean give(ServerPlayer player, String currencyId,
+                               long amount) {
         CreditResult result = credit(player, currencyId, amount);
         if (!result.success()) return false;
         result.receipt().complete();
         return true;
     }
 
-    /** Gives currency immediately while retaining an exact synchronous rollback receipt. */
-    public static CreditResult credit(ServerPlayer player, String currencyId, long amount) {
-        ResolvedCurrency currency = resolve(currencyId);
-        if (player == null || currency == null || amount < 0L) return CreditResult.failure();
-        if (amount == 0L) return CreditResult.success(CreditReceipt.EMPTY);
-        InventorySnapshot before = InventorySnapshot.capture(player);
-        List<ItemEntity> dropped = new ArrayList<>();
-        try {
-            giveValue(player, currency, amount, dropped);
-            return CreditResult.success(new CreditReceipt(player, before, dropped));
-        } catch (RuntimeException exception) {
-            before.restore(player);
-            dropped.forEach(ItemEntity::discard);
+    /** Credits the first Void Settlement Unit carried by the player. */
+    public static CreditResult credit(ServerPlayer player, String currencyId,
+                                      long amount) {
+        if (player == null || !isValid(currencyId) || amount < 0L) {
             return CreditResult.failure();
         }
+        if (amount == 0L) return CreditResult.success(CreditReceipt.EMPTY);
+
+        List<ItemStack> wallets = carriedWallets(player);
+        if (wallets.isEmpty()) return CreditResult.failure();
+        ItemStack wallet = wallets.getFirst();
+        long oldBalance = VoidSettlementUnitItem.balance(wallet);
+        VoidSettlementUnitItem.setBalance(wallet, oldBalance + amount);
+        player.getInventory().setChanged();
+        return CreditResult.success(new CreditReceipt(player,
+            new WalletDelta(wallet, amount)));
     }
 
     public static String displayName(String currencyId) {
-        CurrencyDefinition group = CurrencyDefinitionReloadListener.INSTANCE.get(currencyId);
-        if (group != null) return group.displayName();
-        ResourceLocation displayItemId = displayItem(currencyId);
-        Item item = resolveItem(displayItemId);
-        return item == null ? currencyId : item.getDescription().getString();
+        return isValid(currencyId) ? DISPLAY_NAME : currencyId;
     }
 
-    private static ResourceLocation displayItem(String currencyId) {
-        CurrencyDefinition group = CurrencyDefinitionReloadListener.INSTANCE.get(currencyId);
-        if (group != null) return group.baseItem();
-        ResourceLocation id = ResourceLocation.tryParse(currencyId == null ? "" : currencyId.trim());
-        return resolveItem(id) == null ? null : id;
+    /** Compact unit used by space-constrained physical instruments. */
+    public static String displayAbbreviation(String currencyId) {
+        return isValid(currencyId) ? DISPLAY_ABBREVIATION : currencyId;
     }
 
-    private static ResolvedCurrency resolve(String currencyId) {
-        CurrencyDefinition group = CurrencyDefinitionReloadListener.INSTANCE.get(currencyId);
-        if (group != null) return new ResolvedCurrency(group.displayName(), group.denominations());
-        ResourceLocation id = ResourceLocation.tryParse(currencyId == null ? "" : currencyId.trim());
-        Item item = resolveItem(id);
-        if (item == null) return null;
-        return new ResolvedCurrency(item.getDescription().getString(), List.of(new CurrencyDefinition.Denomination(id, 1L)));
+    private static String normalize(String value) {
+        return value == null ? "" : value.trim();
     }
 
-    private static Item resolveItem(ResourceLocation id) {
-        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) return null;
-        Item item = BuiltInRegistries.ITEM.get(id);
-        return item == Items.AIR ? null : item;
+    private static List<ItemStack> carriedWallets(Player player) {
+        List<ItemStack> result = new ArrayList<>();
+        collectWallets(player.getInventory().items, result);
+        collectWallets(player.getInventory().offhand, result);
+        return result;
     }
 
-    private static long countItem(Player player, Item item) {
-        if (item == null) return 0L;
-        long total = 0L;
-        for (ItemStack stack : player.getInventory().items) if (stack.is(item)) total += stack.getCount();
-        for (ItemStack stack : player.getInventory().offhand) if (stack.is(item)) total += stack.getCount();
-        return total;
-    }
-
-    private static void removeItem(ServerPlayer player, Item item, long count, List<ItemStack> removed) {
-        long remaining = removeFrom(player.getInventory().items, item, count, removed);
-        if (remaining > 0L) removeFrom(player.getInventory().offhand, item, remaining, removed);
-    }
-
-    private static long removeFrom(List<ItemStack> stacks, Item item, long remaining, List<ItemStack> removed) {
+    private static void collectWallets(List<ItemStack> stacks,
+                                       List<ItemStack> result) {
         for (ItemStack stack : stacks) {
-            if (remaining <= 0L) break;
-            if (stack.isEmpty() || !stack.is(item)) continue;
-            int taken = (int) Math.min(remaining, stack.getCount());
-            stack.shrink(taken);
-            removed.add(new ItemStack(item, taken));
-            remaining -= taken;
-        }
-        return remaining;
-    }
-
-    private static void giveValue(ServerPlayer player, ResolvedCurrency currency, long amount) {
-        giveValue(player, currency, amount, null);
-    }
-
-    private static void giveValue(ServerPlayer player, ResolvedCurrency currency,
-                                  long amount, List<ItemEntity> dropped) {
-        long remaining = amount;
-        for (CurrencyDefinition.Denomination denomination : currency.denominations()) {
-            long count = remaining / denomination.value();
-            remaining %= denomination.value();
-            giveItems(player, resolveItem(denomination.item()), count, dropped);
-        }
-    }
-
-    private static void giveItems(ServerPlayer player, Item item, long count,
-                                  List<ItemEntity> dropped) {
-        if (item == null) return;
-        long remaining = count;
-        int maxStackSize = new ItemStack(item).getMaxStackSize();
-        while (remaining > 0L) {
-            int size = (int) Math.min(remaining, maxStackSize);
-            ItemStack stack = new ItemStack(item, size);
-            player.getInventory().add(stack);
-            if (!stack.isEmpty()) {
-                ItemEntity entity = player.drop(stack, false);
-                if (dropped != null && entity != null) dropped.add(entity);
+            if (!stack.isEmpty()
+                && stack.is(ModItems.VOID_SETTLEMENT_UNIT.get())) {
+                result.add(stack);
             }
-            remaining -= size;
         }
     }
 
-    private record InventorySnapshot(List<ItemStack> items,
-                                     List<ItemStack> armor,
-                                     List<ItemStack> offhand) {
-        static InventorySnapshot capture(ServerPlayer player) {
-            return new InventorySnapshot(copy(player.getInventory().items),
-                copy(player.getInventory().armor), copy(player.getInventory().offhand));
-        }
-
-        void restore(ServerPlayer player) {
-            restore(player.getInventory().items, this.items);
-            restore(player.getInventory().armor, this.armor);
-            restore(player.getInventory().offhand, this.offhand);
-            player.getInventory().setChanged();
-        }
-
-        private static List<ItemStack> copy(List<ItemStack> stacks) {
-            return stacks.stream().map(ItemStack::copy).toList();
-        }
-
-        private static void restore(List<ItemStack> target, List<ItemStack> source) {
-            int size = Math.min(target.size(), source.size());
-            for (int i = 0; i < size; i++) target.set(i, source.get(i).copy());
+    private static void restoreDebited(List<WalletDelta> deltas) {
+        for (int i = deltas.size() - 1; i >= 0; i--) {
+            WalletDelta delta = deltas.get(i);
+            VoidSettlementUnitItem.setBalance(delta.stack(),
+                VoidSettlementUnitItem.balance(delta.stack()) + delta.amount());
         }
     }
 
-    private record ResolvedCurrency(String displayName, List<CurrencyDefinition.Denomination> denominations) {
+    private static void removeCredit(WalletDelta delta) {
+        VoidSettlementUnitItem.setBalance(delta.stack(),
+            VoidSettlementUnitItem.balance(delta.stack()) - delta.amount());
+    }
+
+    private record WalletDelta(ItemStack stack, long amount) {
     }
 
     public record PaymentResult(Status status, PaymentReceipt receipt) {
-        public static PaymentResult success(PaymentReceipt receipt) { return new PaymentResult(Status.SUCCESS, receipt); }
-        public static PaymentResult invalid() { return new PaymentResult(Status.INVALID_CURRENCY, PaymentReceipt.EMPTY); }
-        public static PaymentResult insufficient() { return new PaymentResult(Status.INSUFFICIENT, PaymentReceipt.EMPTY); }
-        public boolean success() { return status == Status.SUCCESS; }
+        public static PaymentResult success(PaymentReceipt receipt) {
+            return new PaymentResult(Status.SUCCESS, receipt);
+        }
+
+        public static PaymentResult invalid() {
+            return new PaymentResult(Status.INVALID_CURRENCY,
+                PaymentReceipt.EMPTY);
+        }
+
+        public static PaymentResult insufficient() {
+            return new PaymentResult(Status.INSUFFICIENT,
+                PaymentReceipt.EMPTY);
+        }
+
+        public boolean success() {
+            return status == Status.SUCCESS;
+        }
     }
 
     public enum Status { SUCCESS, INVALID_CURRENCY, INSUFFICIENT }
@@ -257,17 +169,15 @@ public final class CurrencyService {
     }
 
     public static final class CreditReceipt {
-        private static final CreditReceipt EMPTY = new CreditReceipt(null, null, List.of());
+        private static final CreditReceipt EMPTY = new CreditReceipt(null,
+            null);
         private final ServerPlayer player;
-        private final InventorySnapshot before;
-        private final List<ItemEntity> dropped;
+        private final WalletDelta credit;
         private boolean closed;
 
-        private CreditReceipt(ServerPlayer player, InventorySnapshot before,
-                              List<ItemEntity> dropped) {
+        private CreditReceipt(ServerPlayer player, WalletDelta credit) {
             this.player = player;
-            this.before = before;
-            this.dropped = List.copyOf(dropped);
+            this.credit = credit;
         }
 
         public void complete() {
@@ -277,54 +187,33 @@ public final class CurrencyService {
         public void refund() {
             if (this.closed) return;
             this.closed = true;
-            if (this.player == null || this.before == null) return;
-            this.before.restore(this.player);
-            this.dropped.forEach(ItemEntity::discard);
+            if (this.credit != null) removeCredit(this.credit);
+            if (this.player != null) this.player.getInventory().setChanged();
         }
     }
 
     public static final class PaymentReceipt {
-        private static final PaymentReceipt EMPTY = new PaymentReceipt(null, null, List.of(), 0L);
+        private static final PaymentReceipt EMPTY = new PaymentReceipt(null,
+            List.of());
         private final ServerPlayer player;
-        private final ResolvedCurrency currency;
-        private final List<ItemStack> removed;
-        private final long change;
+        private final List<WalletDelta> debited;
         private boolean closed;
 
-        private PaymentReceipt(ServerPlayer player, ResolvedCurrency currency, List<ItemStack> removed, long change) {
+        private PaymentReceipt(ServerPlayer player,
+                               List<WalletDelta> debited) {
             this.player = player;
-            this.currency = currency;
-            this.removed = List.copyOf(removed);
-            this.change = Math.max(0L, change);
+            this.debited = List.copyOf(debited);
         }
 
         public void complete() {
-            if (closed) return;
-            if (player == null || currency == null || change <= 0L) {
-                closed = true;
-                return;
-            }
-            InventorySnapshot before = InventorySnapshot.capture(player);
-            List<ItemEntity> dropped = new ArrayList<>();
-            try {
-                giveValue(player, currency, change, dropped);
-                closed = true;
-            } catch (RuntimeException exception) {
-                before.restore(player);
-                dropped.forEach(ItemEntity::discard);
-                throw exception;
-            }
+            this.closed = true;
         }
 
         public void refund() {
-            if (closed) return;
-            closed = true;
-            if (player == null) return;
-            for (ItemStack stack : removed) {
-                ItemStack copy = stack.copy();
-                player.getInventory().add(copy);
-                if (!copy.isEmpty()) player.drop(copy, false);
-            }
+            if (this.closed) return;
+            this.closed = true;
+            restoreDebited(this.debited);
+            if (this.player != null) this.player.getInventory().setChanged();
         }
     }
 }

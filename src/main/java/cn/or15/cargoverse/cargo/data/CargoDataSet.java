@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.data;
 
+import cn.or15.cargoverse.currency.CurrencyIds;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.ResourceLocation;
 
@@ -14,36 +15,32 @@ import java.util.Set;
 
 /** Immutable, cross-validated snapshot of all first-generation cargo data definitions. */
 public final class CargoDataSet {
-    public static final CargoDataSet EMPTY = new CargoDataSet(Map.of(), Map.of(), Map.of(), Set.of(), false);
+    public static final CargoDataSet EMPTY = new CargoDataSet(Map.of(), Map.of(), Map.of(), false);
 
     private final Map<ResourceLocation, CargoGoodDefinition> goods;
     private final Map<ResourceLocation, CargoContainerDefinition> containers;
     private final Map<ResourceLocation, ManufacturerDefinition> manufacturers;
-    private final Set<ResourceLocation> currencyGroups;
 
     private CargoDataSet(Map<ResourceLocation, CargoGoodDefinition> goods,
                          Map<ResourceLocation, CargoContainerDefinition> containers,
                          Map<ResourceLocation, ManufacturerDefinition> manufacturers,
-                         Set<ResourceLocation> currencyGroups,
                          boolean validate) {
         this.goods = Map.copyOf(goods);
         this.containers = Map.copyOf(containers);
         this.manufacturers = Map.copyOf(manufacturers);
-        this.currencyGroups = Set.copyOf(currencyGroups);
         if (validate) validate();
     }
 
     public static CargoDataSet fromJson(Map<ResourceLocation, JsonElement> goodJson,
                                         Map<ResourceLocation, JsonElement> containerJson,
-                                        Map<ResourceLocation, JsonElement> manufacturerJson,
-                                        Set<ResourceLocation> currencyGroups) {
+                                        Map<ResourceLocation, JsonElement> manufacturerJson) {
         Map<ResourceLocation, CargoGoodDefinition> goods = parseDefinitions(
             goodJson, "cargo good", CargoGoodDefinition::fromJson);
         Map<ResourceLocation, ManufacturerDefinition> manufacturers = parseDefinitions(
             manufacturerJson, "manufacturer", ManufacturerDefinition::fromJson);
         Map<ResourceLocation, CargoContainerDefinition> containers = parseDefinitions(
             containerJson, "cargo container", CargoContainerDefinition::fromJson);
-        return new CargoDataSet(goods, containers, manufacturers, currencyGroups, true);
+        return new CargoDataSet(goods, containers, manufacturers, true);
     }
 
     public Optional<CargoGoodDefinition> good(ResourceLocation id) {
@@ -68,10 +65,6 @@ public final class CargoDataSet {
 
     public Collection<ManufacturerDefinition> manufacturers() {
         return this.manufacturers.values();
-    }
-
-    public Set<ResourceLocation> currencyGroups() {
-        return this.currencyGroups;
     }
 
     public Optional<ResolvedContainerStats> resolveContainer(ResourceLocation containerId,
@@ -109,8 +102,8 @@ public final class CargoDataSet {
     private void validate() {
         if (goods.size() > CargoGoodCatalog.MAX_GOODS) throw new IllegalArgumentException("Too many cargo goods");
         for (CargoGoodDefinition good : this.goods.values()) {
-            if (!this.currencyGroups.contains(good.tradeCurrency())) {
-                throw new IllegalArgumentException("Unknown currency group " + good.tradeCurrency()
+            if (!CurrencyIds.VOID_BYTE.equals(good.tradeCurrency())) {
+                throw new IllegalArgumentException("Unsupported currency " + good.tradeCurrency()
                     + " referenced by cargo good " + good.id());
             }
         }
@@ -126,8 +119,8 @@ public final class CargoDataSet {
         }
 
         for (CargoContainerDefinition container : this.containers.values()) {
-            if (!this.currencyGroups.contains(container.tradeCurrency())) {
-                throw new IllegalArgumentException("Unknown currency group " + container.tradeCurrency()
+            if (!CurrencyIds.VOID_BYTE.equals(container.tradeCurrency())) {
+                throw new IllegalArgumentException("Unsupported currency " + container.tradeCurrency()
                     + " referenced by cargo container " + container.id());
             }
             ManufacturerDefinition manufacturer = this.manufacturers.get(container.manufacturer());

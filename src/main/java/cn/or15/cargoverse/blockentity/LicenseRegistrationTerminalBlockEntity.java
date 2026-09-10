@@ -6,6 +6,7 @@ import cn.or15.cargoverse.registration.RegistrationPointResolver;
 import cn.or15.cargoverse.registration.PlayerLicenseCancellationService;
 import cn.or15.cargoverse.registration.PlayerRegistrationService;
 import cn.or15.cargoverse.registration.StarterContainerService;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileRadarData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -309,7 +310,11 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         var profile = profiles.view(player.getUUID(), player.getGameProfile().getName(),
             "", 0.0D, 0, PlayerShippingProfileRadarData.EMPTY);
         registrationLicenseType = normalizeDisplayName(profile.licenseType());
-        registrationIssuingAuthority = normalizeDisplayName(profile.registeredPort());
+        registrationIssuingAuthority = CargoDataReloadListener.INSTANCE.get()
+            .manufacturer(profiles.licenseManufacturer(player.getUUID()))
+            .map(manufacturer -> normalizeDisplayName(
+                manufacturer.displayName().toComponent().getString()))
+            .orElse("");
     }
 
     private boolean confirmRegistration(ServerPlayer player) {
