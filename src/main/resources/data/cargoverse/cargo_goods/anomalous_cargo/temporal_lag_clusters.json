@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "display_name": "时滞晶簇",
+  "tech_level": 5,
+  "tags": [
+    "ingredient.anomalous_cargo.temporal_lag_clusters"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 2,
+  "base_value": 24000,
+  "license_experience_per_unit": 4,
+  "prosperity_experience_per_unit": 2,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 10,
+      "damage_amount": 5
+    },
+    {
+      "id": "cargoverse:light_sensitive",
+      "light_threshold": 12,
+      "damage_per_second": 0.5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/anomalous_cargo/temporal_lag_clusters.png"
+}

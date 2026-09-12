@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "display_name": "地平线研究院",
+  "license_type": "地平线研究院合约特派员",
+  "initial_license_level": "S",
+  "registration_rewards": {
+    "starter_container": {
+      "definition": "cargoverse:starter_containers/hri_basic"
+    },
+    "items": []
+  },
+  "reputation_rewards": {
+    "reputation_rewards": 50
+  }
+}

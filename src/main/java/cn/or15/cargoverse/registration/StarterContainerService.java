@@ -11,8 +11,6 @@ import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.ship.CargoContainerSpawner;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
-import cn.or15.cargoverse.trade.CargoShippingLicense;
-import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -59,17 +57,8 @@ public final class StarterContainerService {
 
         var offer = resolveOffer(entitlement);
         if (offer == null) return failed("unavailable");
-        var progress = CargoShippingLicense.progress(
-            CargoShippingLicenseSavedData.get(level)
-                .getExperience(player.getUUID()));
-        var usage = repository.dispatchPointUsage(player.getUUID(),
-            progress.currentLevel());
-        if (!usage.canAcquire(offer.container().dispatchPoints())) {
-            return new ClaimResult(Status.FAILED, Component.translatable(
-                "message.cargoverse.cargo_spawn.dispatch_points_exceeded",
-                usage.occupied(), usage.budget(),
-                offer.container().dispatchPoints()));
-        }
+        // Initial transport is guaranteed even if ordinary containers fill or exceed the budget.
+        // The one-starter entitlement above still prevents repeated issuance.
 
         var point = CargoLocatorService.resolveSpawn(level,
             terminal.getSpawnPointId(), terminal.getTradePointId()).orElse(null);

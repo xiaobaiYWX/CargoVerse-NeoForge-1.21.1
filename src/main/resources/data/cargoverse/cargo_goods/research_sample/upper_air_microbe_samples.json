@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "display_name": "高空微生物样本",
+  "tech_level": 3,
+  "tags": [
+    "ingredient.research_sample.upper_air_microbe_samples"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1.5,
+  "base_value": 270,
+  "license_experience_per_unit": 2,
+  "prosperity_experience_per_unit": 1,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:time_limit",
+      "time_tick": 48000
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/research_sample/upper_air_microbe_samples.png"
+}

@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "automated_cargo_handlers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.automated_cargo_handlers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 1,
+      "capacity_per_good": 3,
+      "daily_restock_per_good": 1
+    },
+    {
+      "id": "industrial_pump_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.industrial_pump_sets"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "precision_machine_tools",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.precision_machine_tools"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 1,
+      "capacity_per_good": 3,
+      "daily_restock_per_good": 1
+    },
+    {
+      "id": "hydraulic_cylinders",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.hydraulic_cylinders"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "precision_bearings",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.precision_bearings"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "standard_container_couplings",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.standard_container_couplings"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "transmission_gears",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.transmission_gears"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 27.75,
+      "daily_consumption_per_good": 9.25,
+      "accept_when_full": false
+    },
+    {
+      "id": "precision_measuring_instruments",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.precision_measuring_instruments"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 6,
+      "daily_consumption_per_good": 2,
+      "accept_when_full": false
+    },
+    {
+      "id": "industrial_sensors",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.industrial_sensors"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 4.5,
+      "daily_consumption_per_good": 1.5,
+      "accept_when_full": false
+    },
+    {
+      "id": "old_world_alloy_fragments",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.old_world_alloy_fragments"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 1,
+      "daily_consumption_per_good": 0,
+      "accept_when_full": false
+    }
+  ]
+}

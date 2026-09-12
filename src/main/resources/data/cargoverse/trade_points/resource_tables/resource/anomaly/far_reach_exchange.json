@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "non_euclidean_components",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.anomalous_cargo.non_euclidean_components"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 1,
+      "capacity_per_good": 1,
+      "daily_restock_per_good": 0
+    },
+    {
+      "id": "temporal_lag_clusters",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.anomalous_cargo.temporal_lag_clusters"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 1,
+      "capacity_per_good": 1,
+      "daily_restock_per_good": 0
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "stabilized_ender_grains",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.stabilized_ender_grains"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 18,
+      "daily_consumption_per_good": 6,
+      "accept_when_full": false
+    },
+    {
+      "id": "contained_void_mixture",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.anomalous_cargo.contained_void_mixture"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 9,
+      "daily_consumption_per_good": 3,
+      "accept_when_full": false
+    }
+  ]
+}

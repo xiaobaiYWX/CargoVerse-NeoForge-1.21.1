@@ -2,28 +2,26 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/spl/courier/spl_courier_mc_m",
   "manufacturer": "cargoverse:spl",
-  "display_name": "SPL Courier 快递货柜 M 型",
-  "description": "§lSPL Courier 快递货柜 M 型\n§r§7采用醒目的橙白识别涂装和轻量化快速锁止结构，服务于急件分拣、区域中转与多站点接力，是云港物流高周转网络的快递单元。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Skyport Logistics\n§r§l系列：Courier Series\n§r§l接口：MC 磁力约束",
+  "display_name": "SPL Courier 轻型配送柜 M 型",
+  "description": "§lSPL Courier 轻型配送柜 M 型\n§r§7为偏远聚落配送和独立运输者设计的轻型货柜，空重较低，适合小批物资周转。\n§r§l制造商：云港物流集团 / Skyport Logistics\n§r§l系列：Courier 轻型配送柜",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 20,
-  "empty_mass": 40.0,
-  "max_durability": 70.0,
+  "empty_mass": 32,
+  "max_durability": 70,
   "allowed_cargo_classes": [
     "agriculture",
-    "energy_fuel",
-    "processed_resource",
-    "mechanical_parts",
-    "electronics",
+    "aquatic",
     "general_supplies",
     "medical_supply",
+    "electronics",
+    "tools_equipment",
     "valuables"
   ],
   "special_designs": [],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "courier"
+    "series.spl.courier"
   ]
 }

@@ -1,0 +1,4 @@
+{
+  "schema_version": 1,
+  "container_definition": "cargoverse:rex/salvage_lm_s"
+}

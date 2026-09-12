@@ -13,8 +13,7 @@ public final class TradePointInventoryService {
     }
 
     public static double outputUnits(ServerLevel level, String tradePointId, String cargoGood) {
-        return TradePointDayProcessor.recoveredState(level, tradePointId).outputCargoUnits()
-            .getOrDefault(CargoGood.normalize(cargoGood), 0.0D);
+        return availableSaleUnits(TradePointDayProcessor.recoveredState(level, tradePointId), cargoGood);
     }
 
     public static double inputUnits(ServerLevel level, String tradePointId, String cargoGood) {
@@ -28,9 +27,17 @@ public final class TradePointInventoryService {
     }
 
     static double outputUnits(TradePointState state, String cargoGood) {
+        return availableSaleUnits(state, cargoGood);
+    }
+
+    static double availableSaleUnits(TradePointState state, String cargoGood) {
         if (state == null) return 0.0D;
-        return Math.max(0.0D,
-            state.outputCargoUnits().getOrDefault(CargoGood.normalize(cargoGood), 0.0D));
+        String id = CargoGood.normalize(cargoGood);
+        var listing = state.resourceCatalog().sale(id);
+        if (listing.isEmpty()) return 0.0D;
+        return listing.get().createInventory()
+            ? Math.max(0.0D, state.outputCargoUnits().getOrDefault(id, 0.0D))
+            : Double.MAX_VALUE;
     }
 
     public static boolean hasOutputUnits(ServerLevel level, String tradePointId, String cargoGood, int requiredUnits) {
@@ -55,12 +62,16 @@ public final class TradePointInventoryService {
         if (requirements == null) return false;
         if (requirements.isEmpty()) return true;
         for (Map.Entry<String, Long> entry : requirements.entrySet()) {
-            if (state.outputCargoUnits().getOrDefault(entry.getKey(), 0.0D) < entry.getValue()) return false;
+            var listing = state.resourceCatalog().sale(entry.getKey());
+            if (listing.isEmpty() || listing.get().createInventory()
+                && state.outputCargoUnits().getOrDefault(entry.getKey(), 0.0D) < entry.getValue()) return false;
         }
 
         Map<String, Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
-        requirements.forEach((type, units) -> outputs.compute(type, (ignored, current) ->
-            Math.max(0.0D, (current == null ? 0.0D : current) - units)));
+        requirements.forEach((type, units) -> state.resourceCatalog().sale(type)
+            .filter(cn.or15.cargoverse.trade.resource.TradePointResourceCatalog.SaleEntry::createInventory)
+            .ifPresent(ignored -> outputs.compute(type, (key, current) ->
+                Math.max(0.0D, (current == null ? 0.0D : current) - units))));
         data.put(copyStateWithInventories(
             state, state.inputsCargoUnits(), Map.copyOf(outputs)));
         return true;
@@ -89,14 +100,16 @@ public final class TradePointInventoryService {
         Map<String, Double> outputs = new LinkedHashMap<>(
             previous.outputCargoUnits());
         for (Map.Entry<String, Double> entry : requirements.entrySet()) {
-            if (!outputs.containsKey(entry.getKey())
-                || outputs.getOrDefault(entry.getKey(), 0.0D) + EPSILON
-                    < entry.getValue()) {
+            var listing = previous.resourceCatalog().sale(entry.getKey());
+            if (listing.isEmpty() || listing.get().createInventory()
+                && outputs.getOrDefault(entry.getKey(), 0.0D) + EPSILON < entry.getValue()) {
                 return OutputConsumptionResult.failure();
             }
         }
-        requirements.forEach((id, amount) -> outputs.put(id,
-            Math.max(0.0D, outputs.getOrDefault(id, 0.0D) - amount)));
+        requirements.forEach((id, amount) -> previous.resourceCatalog().sale(id)
+            .filter(cn.or15.cargoverse.trade.resource.TradePointResourceCatalog.SaleEntry::createInventory)
+            .ifPresent(ignored -> outputs.put(id,
+                Math.max(0.0D, outputs.getOrDefault(id, 0.0D) - amount))));
         data.put(previous.withInventories(previous.inputsCargoUnits(),
             Map.copyOf(outputs)));
         return OutputConsumptionResult.success(
@@ -160,40 +173,34 @@ public final class TradePointInventoryService {
         if (level == null || units <= 0 || !TradePointRegistrationService.isActive(level, tradePointId)) return;
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null) return;
-        TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
         String type = CargoGood.normalize(cargoGood);
 
         TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         Map<String, Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
-        if (!state.outputCargoUnits().containsKey(type)) return;
-        double maximum = definition.outputCapacity(state.prosperityLevel());
-        outputs.put(type, Math.min(maximum, outputs.getOrDefault(type, 0.0D) + units));
+        var listing = state.resourceCatalog().sale(type).orElse(null);
+        if (listing == null || !listing.createInventory()) return;
+        outputs.put(type, Math.min(listing.capacityPerGood(), outputs.getOrDefault(type, 0.0D) + units));
         data.put(copyStateWithInventories(state, state.inputsCargoUnits(), Map.copyOf(outputs)));
     }
 
-    /** Production uses frozen bindings, never tags or freshly drawn recipes. */
-    static Recovery recover(TradePointState state, TradePointDefinition definition, double productionScale,
-                            cn.or15.cargoverse.cargo.data.CargoDataSet goods) {
+    /** Applies exact per-day restock and consumption. Sale and acquisition stocks never transfer between each other. */
+    static Recovery recover(TradePointState state, long days) {
         Map<String,Double> inputs = new LinkedHashMap<>(state.inputsCargoUnits());
         Map<String,Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
-        // Slot order is production priority. Drawn but unslotted lines stay disabled.
-        for (var line : state.productionLayout().activeLines()) {
-            if (goods.good(line.output().cargoGood()).isEmpty()
-                || line.inputs().stream().anyMatch(input -> goods.good(input.cargoGood()).isEmpty())) continue;
-            String output = line.output().cargoGood().toString();
-            double current = outputs.getOrDefault(output,0D);
-            double room = Math.max(0,definition.outputCapacity(state.prosperityLevel())-current);
-            double scale = Math.min(Math.max(0,productionScale),room/line.output().amount());
-            for (var entry : line.inputAmounts().entrySet())
-                scale = Math.min(scale,inputs.getOrDefault(entry.getKey().toString(),0D)/entry.getValue());
-            if (!(scale > 0)) continue;
-            for (var entry : line.inputAmounts().entrySet()) {
-                String id = entry.getKey().toString();
-                inputs.put(id,Math.max(0,inputs.get(id)-entry.getValue()*scale));
-            }
-            outputs.put(output,Math.min(definition.outputCapacity(state.prosperityLevel()),current+line.output().amount()*scale));
-        }
+        state.resourceCatalog().sales().stream().filter(e -> e.createInventory() && e.dailyRestockPerGood() > 0).forEach(e -> {
+            String id = e.cargoGood().toString();
+            outputs.put(id, Math.min(e.capacityPerGood(), safeChange(outputs.getOrDefault(id, 0D), e.dailyRestockPerGood(), days, true)));
+        });
+        state.resourceCatalog().acquisitions().stream().filter(e -> e.createInventory() && e.dailyConsumptionPerGood() > 0).forEach(e -> {
+            String id = e.cargoGood().toString();
+            inputs.put(id, Math.max(0, safeChange(inputs.getOrDefault(id, 0D), e.dailyConsumptionPerGood(), days, false)));
+        });
         return new Recovery(Map.copyOf(inputs),Map.copyOf(outputs));
+    }
+    private static double safeChange(double current, double perDay, long days, boolean add) {
+        double delta = perDay * Math.max(0L, days);
+        if (!Double.isFinite(delta)) return add ? Double.MAX_VALUE : 0;
+        return add ? current + delta : current - delta;
     }
     static TradePointState copyStateWithInventories(TradePointState state,Map<String,Double> inputs,Map<String,Double> outputs) {
         return state.withInventories(inputs,outputs);

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "display_name": "精密铜线",
+  "tech_level": 3,
+  "tags": [
+    "ingredient.refined_resource.precision_copper_wire",
+    "electrical_conductor"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 4,
+  "base_value": 510,
+  "license_experience_per_unit": 2,
+  "prosperity_experience_per_unit": 1,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:moisture_proof",
+      "damage_per_second": 0.5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/refined_resource/precision_copper_wire.png"
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 6,
+      "capacity_per_good": 18,
+      "daily_restock_per_good": 6
+    },
+    {
+      "id": "containerized_water_stations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.containerized_water_stations"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 1,
+      "capacity_per_good": 3,
+      "daily_restock_per_good": 1
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "industrial_pump_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.industrial_pump_sets"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 3,
+      "daily_consumption_per_good": 1,
+      "accept_when_full": false
+    },
+    {
+      "id": "heavy_metal_filter_cake",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.heavy_metal_filter_cake"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 12,
+      "daily_consumption_per_good": 4,
+      "accept_when_full": false
+    },
+    {
+      "id": "spent_isotope_sources",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_isotope_sources"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 6,
+      "daily_consumption_per_good": 2,
+      "accept_when_full": false
+    },
+    {
+      "id": "spent_acid_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_acid_drums"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 12,
+      "daily_consumption_per_good": 4,
+      "accept_when_full": false
+    },
+    {
+      "id": "contaminated_adsorbent",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.contaminated_adsorbent"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 7.5,
+      "daily_consumption_per_good": 2.5,
+      "accept_when_full": false
+    }
+  ]
+}

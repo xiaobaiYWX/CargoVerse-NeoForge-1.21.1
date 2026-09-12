@@ -4,6 +4,7 @@ import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.trade.TradePointDefinition;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
+import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointProgressionService;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureInstanceSavedData;
@@ -175,10 +176,13 @@ public final class TradeMapStructureDiscovery {
             TradeMapSharedMarkerSavedData.get(level.getServer()).discoverTradePoint(
                 instance.instanceId(), player.getGameProfile().getName(),
                 System.currentTimeMillis());
+        var resourceCatalog = TradePointDayProcessor.recoveredState(level,
+            instance.instanceId()).resourceCatalog();
         output.add(new TradeMapTradePointMarkersPacket.Entry(instance.instanceId(),
             dimension, structureId, definition.displayName(), prosperity,
             markerPosition, bounds.minX(), bounds.minZ(), bounds.maxX(),
-            bounds.maxZ(), discovery));
+            bounds.maxZ(), List.copyOf(resourceCatalog.acquisitionGoods()),
+            List.copyOf(resourceCatalog.saleGoods()), discovery));
     }
 
     private record CheckedPosition(ResourceLocation dimension, long blockPosition) {

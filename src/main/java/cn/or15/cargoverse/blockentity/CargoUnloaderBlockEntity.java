@@ -240,14 +240,13 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
             level, pointId, instance.ownerId());
         double modifier = marketModifier * signedModifier;
         var pointState = TradePointDayProcessor.recoveredState(level, pointId);
-        boolean demanded = pointState.inputsCargoUnits().containsKey(
-            loaded.cargoGood());
-        double remaining = demanded
-            ? Math.max(0.0D, TradePointDefinitionResolver.resolve(level, pointId)
-                .inputCapacity(pointState.prosperityLevel())
-                - TradePointInventoryService.inputUnits(level, pointId,
-                    loaded.cargoGood()))
-            : 0.0D;
+        var acquisition = pointState.resourceCatalog().acquisition(loaded.cargoGood()).orElse(null);
+        boolean demanded = acquisition != null;
+        double remaining = !demanded ? 0.0D
+            : !acquisition.createInventory() || acquisition.acceptWhenFull()
+                ? Double.MAX_VALUE
+                : Math.max(0.0D, acquisition.capacityPerGood()
+                    - TradePointInventoryService.inputUnits(level, pointId, loaded.cargoGood()));
         boolean sellable = TradePointRegistrationService.isActive(level, pointId)
             && demanded && remaining > 0.0001D && good != null
             && instance.isActive() && !instance.isInvalid()

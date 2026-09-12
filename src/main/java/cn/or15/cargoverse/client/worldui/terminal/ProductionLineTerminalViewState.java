@@ -2,7 +2,6 @@ package cn.or15.cargoverse.client.worldui.terminal;
 
 import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.ProductionLineView;
 import cn.or15.cargoverse.client.worldui.WorldUiViewState;
-import cn.or15.cargoverse.trade.production.TradePointProductionLayout;
 
 import java.util.List;
 
@@ -21,6 +20,6 @@ public record ProductionLineTerminalViewState(long revision,
             : Math.max(0, Math.min(selectedLine, lines.size() - 1));
         lineSlots = lineSlots == null ? List.of() : List.copyOf(lineSlots);
         selectedSlot = Math.max(0, Math.min(selectedSlot,
-            TradePointProductionLayout.SLOT_COUNT - 1));
+            cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SLOT_COUNT - 1));
     }
 }

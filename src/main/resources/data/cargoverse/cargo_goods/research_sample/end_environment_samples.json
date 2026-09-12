@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "display_name": "末地环境样本",
+  "tech_level": 4,
+  "tags": [
+    "ingredient.research_sample.end_environment_samples"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1.5,
+  "base_value": 1600,
+  "license_experience_per_unit": 3,
+  "prosperity_experience_per_unit": 1.5,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:light_sensitive",
+      "light_threshold": 12,
+      "damage_per_second": 0.5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/research_sample/end_environment_samples.png"
+}

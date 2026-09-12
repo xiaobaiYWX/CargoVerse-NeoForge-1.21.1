@@ -90,13 +90,15 @@ public final class TradeBuybackHelper {
 
         CargoContainerInstance asset = match.asset();
         var state = TradePointDayProcessor.recoveredState(level, effectiveTradePointId(sensor));
-        var definition = TradePointDefinitionResolver.resolve(level, effectiveTradePointId(sensor));
         var goodId = net.minecraft.resources.ResourceLocation.tryParse(match.cargoGood());
         if (cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().good(goodId).isEmpty()
-            || !state.inputsCargoUnits().containsKey(match.cargoGood())) {
+            || state.resourceCatalog().acquisition(match.cargoGood()).isEmpty()) {
             return BuybackResult.failure(Component.translatable("message.cargoverse.buyback.no_valid_cargo"));
         }
-        double remaining = definition.inputCapacity(state.prosperityLevel()) - state.inputsCargoUnits().get(match.cargoGood());
+        var acquisition = state.resourceCatalog().acquisition(match.cargoGood()).orElseThrow();
+        double remaining = !acquisition.createInventory() || acquisition.acceptWhenFull()
+            ? Double.MAX_VALUE : acquisition.capacityPerGood()
+                - state.inputsCargoUnits().getOrDefault(match.cargoGood(), 0D);
         if (asset.load().units() > remaining) {
             return BuybackResult.failure(Component.translatable(
                 "message.cargoverse.buyback.inventory_full"));

@@ -2,32 +2,26 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/bds/fortress/bds_fortress_hd_xl",
   "manufacturer": "cargoverse:bds",
-  "display_name": "BDS Fortress 堡垒部署模块 XL 型",
-  "description": "§lBDS Fortress 堡垒部署模块 XL 型\n§r§7将厚重装甲、大型防御装备、指挥设施和基础保障单元整合为可部署模块，用于在高风险区域快速建立长期前线基地。该 XL 型属于超规格平台，面向聚落级设施、战略物资和长期部署任务。\n§r§l制造商：Bastion Defense Systems\n§r§l系列：Fortress Series\n§r§l接口：HD 重型保持接口",
+  "display_name": "BDS Fortress 工事运输堡 XL 型",
+  "description": "§lBDS Fortress 工事运输堡 XL 型\n§r§7承运大型防御工事、建材和配套装备，以高耐久结构、缓冲及固定设计保障工程交付。\n§r§l制造商：铁壁防务集团 / Bastion Defense Systems\n§r§l系列：Fortress 工事运输堡",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
   "capacity": 72,
-  "empty_mass": 240.0,
-  "max_durability": 300.0,
+  "empty_mass": 288,
+  "max_durability": 300,
   "allowed_cargo_classes": [
-    "weapon_armor",
-    "machinery",
-    "construction_material",
     "prefab_structure",
-    "general_supplies"
+    "construction_material",
+    "weapon_armor",
+    "machinery"
   ],
   "special_designs": [
     "cargoverse:fragile",
-    "cargoverse:radioactive"
+    "cargoverse:keep_upright"
   ],
-  "design_defects": [
-    {
-      "id": "cargoverse:keep_upright"
-    }
-  ],
+  "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "heavy_defense"
+    "series.bds.fortress"
   ]
 }

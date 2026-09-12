@@ -202,7 +202,7 @@ class InstrumentComponentArchitectureTest {
         assertTrue(source.contains("InstrumentInfo.localized("));
         assertTrue(source.contains("StatusLight.State.GREEN"));
         assertTrue(source.contains("StatusLight.State.YELLOW"));
-        assertTrue(source.contains("TradePointProductionLayout.SLOT_COUNT"));
+        assertTrue(source.contains("ProductionLineTerminalBlockEntity.SLOT_COUNT"));
         assertTrue(source.contains("InstrumentStateCache<"));
         assertFalse(source.contains("空槽位"));
         assertFalse(source.contains("SELECTION_BACKGROUND"));

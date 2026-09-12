@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "iron_concentrate",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.iron_concentrate"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 4,
+      "capacity_per_good": 12,
+      "daily_restock_per_good": 4
+    },
+    {
+      "id": "copper_concentrate",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.copper_concentrate"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 4,
+      "capacity_per_good": 12,
+      "daily_restock_per_good": 4
+    },
+    {
+      "id": "heavy_metal_filter_cake",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.heavy_metal_filter_cake"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 8,
+      "capacity_per_good": 24,
+      "daily_restock_per_good": 8
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "hematite_ore",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.hematite_ore"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 48,
+      "daily_consumption_per_good": 16,
+      "accept_when_full": false
+    },
+    {
+      "id": "copper_ore",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.copper_ore"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 48,
+      "daily_consumption_per_good": 16,
+      "accept_when_full": false
+    },
+    {
+      "id": "coke_fuel",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.coke_fuel"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 42.75,
+      "daily_consumption_per_good": 14.25,
+      "accept_when_full": false
+    }
+  ]
+}

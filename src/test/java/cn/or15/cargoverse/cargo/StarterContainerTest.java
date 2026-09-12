@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StarterContainerTest {
-    @Test void markerSurvivesUpdatesAndPersistenceWithNormalDispatchCost() {
+    @Test void markerSurvivesUpdatesAndPersistenceWithZeroEffectiveDispatchCost() {
         var source = CargoContainerSavedDataTest.loaded(42L);
         var starter = new CargoContainerInstance(source.containerId(), source.ownerId(), source.instanceId(),
             source.containerDefinitionId(), source.container(), source.durability(), source.load(),
@@ -17,10 +17,14 @@ class StarterContainerTest {
         assertTrue(restored.starterContainer());
         int points = CargoContainerDispatchPoints.pointsFor(source);
         assertTrue(points > 0);
-        assertEquals(points, CargoContainerDispatchPoints.pointsFor(restored));
-        assertEquals(points, CargoDisplaySnapshot.fromAsset(restored).dispatchPoints());
+        assertEquals(source.container().dispatchPoints(), restored.container().dispatchPoints(),
+            "The stored model cost is preserved; the asset entitlement supplies the exemption");
+        assertEquals(0, CargoContainerDispatchPoints.pointsFor(restored));
+        assertEquals(0, CargoDisplaySnapshot.fromAsset(restored).dispatchPoints());
         var usage = CargoContainerDispatchPoints.usage(java.util.List.of(starter), "S");
-        assertEquals(points, usage.occupied());
+        assertEquals(0, usage.occupied());
+        assertEquals(points, CargoContainerDispatchPoints.usage(java.util.List.of(source, starter), "S").occupied(),
+            "An ordinary copy of the same model must still consume points");
     }
 
     @Test void existingOrdinarySavesDoNotBecomeStarterEquipment() {

@@ -57,10 +57,10 @@ final class TradeMapMarkerInfoPanel {
             marker.structureId(), left, top);
         y = renderCargoSection(graphics, font,
             Component.translatable("screen.cargoverse.trade_map.info.consumed_cargo"),
-            marker.consumedCargoGoods(), marker.catalogKnown(), left, y);
+            marker.consumedCargoGoods(), left, y);
         renderCargoSection(graphics, font,
             Component.translatable("screen.cargoverse.trade_map.info.output_cargo"),
-            marker.outputCargoGoods(), marker.catalogKnown(), left, y);
+            marker.outputCargoGoods(), left, y);
     }
 
     private static void drawBackground(GuiGraphics graphics, int left, int top,
@@ -95,15 +95,9 @@ final class TradeMapMarkerInfoPanel {
 
     private static int renderCargoSection(GuiGraphics graphics, Font font,
                                           Component label, List<String> cargoGoods,
-                                          boolean catalogKnown, int left, int y) {
+                                          int left, int y) {
         int x = left + PADDING;
         drawText(graphics, font, label, x, y);
-        if (!catalogKnown) {
-            graphics.drawString(font,
-                Component.translatable("screen.cargoverse.trade_map.info.unrecorded"),
-                x + font.width(label) + 4, y, INK, false);
-            return y + LINE_STEP;
-        }
         if (cargoGoods.isEmpty()) {
             graphics.drawString(font,
                 Component.translatable("screen.cargoverse.trade_map.info.none"),

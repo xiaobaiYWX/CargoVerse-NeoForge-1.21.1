@@ -70,13 +70,13 @@ public final class CargoUnloaderTransactionService {
             TradePointDefinitionResolver.resolve(level, pointId);
         TradePointState state =
             TradePointDayProcessor.recoveredState(level, pointId);
-        if (!state.inputsCargoUnits().containsKey(loaded.cargoGood())) {
+        var acquisition = state.resourceCatalog().acquisition(loaded.cargoGood()).orElse(null);
+        if (acquisition == null) {
             return failure("not_demanded");
         }
-        double marketRemaining = Math.max(0.0D,
-            definition.inputCapacity(state.prosperityLevel())
-                - TradePointInventoryService.inputUnits(state,
-                    loaded.cargoGood()));
+        double marketRemaining = !acquisition.createInventory() || acquisition.acceptWhenFull()
+            ? Double.MAX_VALUE : Math.max(0.0D, acquisition.capacityPerGood()
+                - TradePointInventoryService.inputUnits(state, loaded.cargoGood()));
         int units = CargoTransactionQuantity.unloading(requestedUnits,
             loaded.units(), marketRemaining);
         if (units <= 0) return failure("inventory_full");
@@ -182,7 +182,7 @@ public final class CargoUnloaderTransactionService {
     private static double sellModifier(ServerLevel level, String tradePointId,
                                        String cargoGood) {
         return TradePointDayProcessor.recoveredState(level, tradePointId)
-            .inputsCargoUnits().containsKey(cargoGood)
+            .resourceCatalog().acquisition(cargoGood).isPresent()
             ? TradePointPricingService.currentSellModifier(level,
                 tradePointId, cargoGood) : 1.0D;
     }

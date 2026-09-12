@@ -2,13 +2,8 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.ProductionLineTerminalBlock;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointIds;
-import cn.or15.cargoverse.trade.TradePointRegistrationService;
-import cn.or15.cargoverse.trade.TradePointProductionSlotService;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
-import cn.or15.cargoverse.trade.production.ResolvedProductionLine;
-import cn.or15.cargoverse.trade.production.TradePointProductionLayout;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalSurfaces;
@@ -22,7 +17,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -33,8 +27,8 @@ import java.util.Objects;
 /** Trade-point-bound controller, display snapshot and page state for the terminal. */
 public final class ProductionLineTerminalBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
-    private static final int REFRESH_INTERVAL = 40;
     private static final int MAX_SYNCED_LINES = 1024;
+    public static final int SLOT_COUNT = 5;
     private String tradePointId = "";
     private int selectedLine;
     private int selectedSlot;
@@ -44,13 +38,6 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
 
     public ProductionLineTerminalBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PRODUCTION_LINE_TERMINAL.get(), pos, state);
-    }
-
-    public static void serverTick(Level level, BlockPos pos, BlockState state,
-                                  ProductionLineTerminalBlockEntity terminal) {
-        if (!(level instanceof ServerLevel serverLevel)
-            || (serverLevel.getGameTime() + pos.asLong()) % REFRESH_INTERVAL != 0L) return;
-        terminal.refreshLines();
     }
 
     @Override
@@ -93,53 +80,6 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
         return this.revision;
     }
 
-    public boolean selectPreviousLine() {
-        return selectRelative(-1);
-    }
-
-    public boolean selectNextLine() {
-        return selectRelative(1);
-    }
-
-    public boolean selectPreviousSlot() {
-        return selectSlotRelative(-1);
-    }
-
-    public boolean selectNextSlot() {
-        return selectSlotRelative(1);
-    }
-
-    public TradePointProductionSlotService.Result toggleSelectedSlot() {
-        if (!(this.level instanceof ServerLevel serverLevel)) {
-            return TradePointProductionSlotService.Result.INVALID;
-        }
-        String selectedKey = this.lines.isEmpty() ? ""
-            : this.lines.get(this.selectedLine).lineKey();
-        TradePointProductionSlotService.Result result = TradePointProductionSlotService.toggle(
-            serverLevel, effectiveTradePointId(), this.selectedSlot, selectedKey);
-        if (result == TradePointProductionSlotService.Result.ADDED
-            || result == TradePointProductionSlotService.Result.REMOVED) refreshLines();
-        return result;
-    }
-
-    private boolean selectRelative(int delta) {
-        if (!hasTradePointBinding() || !(this.level instanceof ServerLevel)
-            || this.lines.isEmpty()) return false;
-        this.selectedLine = Math.floorMod(this.selectedLine + delta, this.lines.size());
-        this.revision++;
-        markUpdated();
-        return true;
-    }
-
-    private boolean selectSlotRelative(int delta) {
-        if (!hasTradePointBinding() || !(this.level instanceof ServerLevel)) return false;
-        this.selectedSlot = Math.floorMod(this.selectedSlot + delta,
-            TradePointProductionLayout.SLOT_COUNT);
-        this.revision++;
-        markUpdated();
-        return true;
-    }
-
     public String tradePointId() {
         return effectiveTradePointId();
     }
@@ -159,31 +99,7 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
     }
 
     private void refreshLines() {
-        if (!(this.level instanceof ServerLevel serverLevel)) return;
-        // A structure-generated UUID waits for the main trade-point terminal to
-        // register its definition. This prevents an early fallback layout from
-        // becoming the permanent production layout for that instance.
-        if (!TradePointRegistrationService.isActive(serverLevel,
-            this.tradePointId)) {
-            clearLines();
-            return;
-        }
-        TradePointProductionLayout layout = TradePointDayProcessor
-            .recoveredState(serverLevel, effectiveTradePointId()).productionLayout();
-        List<ProductionLineView> refreshed = layout.selectedLines().stream()
-            .limit(MAX_SYNCED_LINES)
-            .map(ProductionLineTerminalBlockEntity::view)
-            .toList();
-        List<String> refreshedSlots = layout.lineSlots();
-        int normalizedSelection = refreshed.isEmpty() ? 0
-            : Math.min(this.selectedLine, refreshed.size() - 1);
-        if (refreshed.equals(this.lines) && refreshedSlots.equals(this.lineSlots)
-            && normalizedSelection == this.selectedLine) return;
-        this.lines = refreshed;
-        this.lineSlots = refreshedSlots;
-        this.selectedLine = normalizedSelection;
-        this.revision++;
-        markUpdated();
+        clearLines();
     }
 
     private void clearLines() {
@@ -196,15 +112,6 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
         this.selectedSlot = 0;
         this.revision++;
         markUpdated();
-    }
-
-    private static ProductionLineView view(ResolvedProductionLine line) {
-        List<CargoAmountView> inputs = line.inputs().stream()
-            .filter(input -> input.amount() > 0.0D)
-            .map(input -> new CargoAmountView(input.cargoGood().toString(), input.amount()))
-            .toList();
-        return new ProductionLineView(TradePointProductionLayout.lineKey(line), line.displayName(), inputs,
-            new CargoAmountView(line.output().cargoGood().toString(), line.output().amount()));
     }
 
     @Override
@@ -245,7 +152,7 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
         this.selectedLine = Math.max(0, tag.getInt("SelectedLine"));
         this.selectedSlot = Math.max(0, Math.min(tag.getInt("SelectedSlot"),
-            TradePointProductionLayout.SLOT_COUNT - 1));
+            SLOT_COUNT - 1));
         this.revision = Math.max(0L, tag.getLong("UiRevision"));
         if (tag.contains("UiLines", Tag.TAG_LIST)) {
             this.lines = readLines(tag.getList("UiLines", Tag.TAG_COMPOUND));
@@ -284,7 +191,7 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
             ListTag inputs = new ListTag();
             line.inputs().forEach(input -> inputs.add(writeCargo(input)));
             tag.put("Inputs", inputs);
-            tag.put("Output", writeCargo(line.output()));
+            if (line.output() != null) tag.put("Output", writeCargo(line.output()));
             result.add(tag);
         }
         return result;
@@ -303,16 +210,16 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
             CompoundTag tag = tags.getCompound(index);
             String lineKey = tag.getString("LineKey").trim();
             String displayName = tag.getString("DisplayName").trim();
-            if (lineKey.isBlank() || displayName.isBlank()
-                || !tag.contains("Output", Tag.TAG_COMPOUND)) continue;
+            if (lineKey.isBlank() || displayName.isBlank()) continue;
             List<CargoAmountView> inputs = new ArrayList<>();
             ListTag inputTags = tag.getList("Inputs", Tag.TAG_COMPOUND);
             for (int inputIndex = 0; inputIndex < inputTags.size(); inputIndex++) {
                 CargoAmountView input = readCargo(inputTags.getCompound(inputIndex));
                 if (input != null) inputs.add(input);
             }
-            CargoAmountView output = readCargo(tag.getCompound("Output"));
-            if (output != null) result.add(new ProductionLineView(lineKey, displayName, inputs, output));
+            CargoAmountView output = tag.contains("Output", Tag.TAG_COMPOUND)
+                ? readCargo(tag.getCompound("Output")) : null;
+            result.add(new ProductionLineView(lineKey, displayName, inputs, output));
         }
         return List.copyOf(result);
     }
@@ -326,7 +233,7 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
 
     private static ListTag writeSlots(List<String> slots) {
         ListTag result = new ListTag();
-        for (int index = 0; index < TradePointProductionLayout.SLOT_COUNT; index++) {
+        for (int index = 0; index < SLOT_COUNT; index++) {
             CompoundTag row = new CompoundTag();
             row.putString("LineKey", index < slots.size() ? slots.get(index) : "");
             result.add(row);
@@ -344,7 +251,7 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
 
     private static List<String> emptySlots() {
         return List.copyOf(java.util.Collections.nCopies(
-            TradePointProductionLayout.SLOT_COUNT, ""));
+            SLOT_COUNT, ""));
     }
 
     public record ProductionLineView(String lineKey,
@@ -355,7 +262,6 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
             Objects.requireNonNull(lineKey, "lineKey");
             Objects.requireNonNull(displayName, "displayName");
             inputs = List.copyOf(inputs);
-            Objects.requireNonNull(output, "output");
         }
     }
 

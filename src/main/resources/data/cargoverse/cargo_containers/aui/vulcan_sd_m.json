@@ -2,26 +2,28 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/vulcan/aui_vulcan_sd_m",
   "manufacturer": "cargoverse:aui",
-  "display_name": "AUI Vulcan 工业设备运输 M 型",
-  "description": "§lAUI Vulcan 工业设备运输 M 型\n§r§7以标准供电接口、可调式设备固定座和工业级承载框架保护机床、动力总成及成套机械，是天穹联合工业服务聚落生产体系的专业设备载体。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Aether Union Industries\n§r§l系列：Vulcan Series\n§r§l接口：SD 标准对接接口",
+  "display_name": "AUI Vulcan 精密工业柜 M 型",
+  "description": "§lAUI Vulcan 精密工业柜 M 型\n§r§7承运工业成套设备、精密部件与载具，使用缓冲和防潮设计保护易损工业货物。\n§r§l制造商：天穹联合工业 / Aether Union Industries\n§r§l系列：Vulcan 精密工业柜",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 16,
-  "empty_mass": 58.0,
-  "max_durability": 130.0,
+  "empty_mass": 52,
+  "max_durability": 140,
   "allowed_cargo_classes": [
-    "mechanical_parts",
     "machinery",
-    "electronics"
+    "mechanical_parts",
+    "electronics",
+    "refined_resource",
+    "tools_equipment",
+    "vehicle"
   ],
   "special_designs": [
-    "cargoverse:moisture_proof",
-    "cargoverse:fragile"
+    "cargoverse:fragile",
+    "cargoverse:moisture_proof"
   ],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "industrial_equipment"
+    "series.aui.vulcan"
   ]
 }

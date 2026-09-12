@@ -3,27 +3,26 @@
   "template": "cargoverse:cargo/hri/explorer/hri_explorer_si_m",
   "manufacturer": "cargoverse:hri",
   "display_name": "HRI Explorer 科考样本舱 M 型",
-  "description": "§lHRI Explorer 科考样本舱 M 型\n§r§7通过模块化保存单元和耐候外壳收纳土壤、矿物、生物样本及现场仪器，使地平线研究院的调查队能在复杂遗迹环境中完成采集与回运。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Horizon Research Institute\n§r§l系列：Explorer Series\n§r§l接口：SI 滑轨接口",
+  "description": "§lHRI Explorer 科考样本舱 M 型\n§r§7面向科考样本和采样器材往返，通过缓冲、防潮与遮光设计保护研究物资。\n§r§l制造商：地平线研究院 / Horizon Research Institute\n§r§l系列：Explorer 科考样本舱",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 16,
-  "empty_mass": 50.0,
-  "max_durability": 125.0,
+  "empty_mass": 48,
+  "max_durability": 125,
   "allowed_cargo_classes": [
-    "electronics",
-    "general_supplies",
-    "medical_supply",
     "research_sample",
-    "anomalous_cargo"
+    "tools_equipment",
+    "medical_supply",
+    "special_resource"
   ],
   "special_designs": [
+    "cargoverse:fragile",
     "cargoverse:moisture_proof",
     "cargoverse:light_sensitive"
   ],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "research"
+    "series.hri.explorer"
   ]
 }

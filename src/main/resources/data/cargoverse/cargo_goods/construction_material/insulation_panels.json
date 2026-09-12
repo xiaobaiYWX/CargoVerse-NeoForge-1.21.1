@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "display_name": "保温板材",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.construction_material.insulation_panels"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1.5,
+  "base_value": 260,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:moisture_proof",
+      "damage_per_second": 0.5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/construction_material/insulation_panels.png"
+}

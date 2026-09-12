@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:hri",
+  "display_name": "地平线野外科考站",
+  "node_role": "research_outpost",
+  "ticks_per_day": 24000,
+  "tech_level": 4,
+  "prosperity": {
+    "initial_level": 0,
+    "upgrade_experience": [
+      100,
+      300,
+      800,
+      2000,
+      5000
+    ]
+  },
+  "activity": {
+    "initial_activity": 0,
+    "expected_daily_trade_value": 9600,
+    "max_daily_load": 2,
+    "input_trade_weight": 1,
+    "output_trade_weight": 1,
+    "response_rate": 0.25
+  },
+  "pricing": {
+    "buy_price_multiplier": 1.15,
+    "sell_price_multiplier": 0.95,
+    "dynamic_price": {
+      "enabled": false,
+      "min_modifier": 0.7,
+      "max_modifier": 1.3,
+      "trade_step": 0.03,
+      "daily_recovery_step": 0.05
+    }
+  },
+  "resource_table": "cargoverse:resource/research/field_station",
+  "modules": {
+    "registration_point": {
+      "min_prosperity_level": 0,
+      "definitions_pool": [
+        {
+          "weight": 1,
+          "definition": "cargoverse:hri_research"
+        }
+      ]
+    }
+  }
+}

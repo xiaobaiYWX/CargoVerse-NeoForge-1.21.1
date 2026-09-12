@@ -20,9 +20,6 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(Registries.ITEM, CargoVerseMod.MOD_ID);
 
-    public static final DeferredHolder<Item, Item> ENDERITE_SLICES =
-        ITEMS.register("enderite_slices", () -> new Item(new Item.Properties()));
-
     public static final DeferredHolder<Item, Item> PLAYER_SHIPPING_PROFILE =
         ITEMS.register("player_shipping_profile",
             () -> new PlayerShippingProfileItem(new Item.Properties()
@@ -90,12 +87,6 @@ public final class ModItems {
         LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER = registerBlockItem(
             "license_registration_terminal_placeholder",
             ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER);
-
-    public static final DeferredHolder<Item, Item> ENDERITE_BLOCK =
-        registerBlockItem("enderite_block", ModBlocks.ENDERITE_BLOCK);
-
-    public static final DeferredHolder<Item, Item> ENDERITE_CORE =
-        registerBlockItem("enderite_core", ModBlocks.ENDERITE_CORE);
 
     public static final DeferredHolder<Item, Item> CARGO_MACHINERY_TERMINAL =
         registerBlockItem("cargo_machinery_terminal", ModBlocks.CARGO_MACHINERY_TERMINAL);

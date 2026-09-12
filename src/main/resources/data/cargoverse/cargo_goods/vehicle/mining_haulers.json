@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "display_name": "矿用运输车",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.vehicle.mining_haulers"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 8,
+  "base_value": 790,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [],
+  "icon": "cargoverse:textures/gui/cargo_goods/vehicle/mining_haulers.png"
+}

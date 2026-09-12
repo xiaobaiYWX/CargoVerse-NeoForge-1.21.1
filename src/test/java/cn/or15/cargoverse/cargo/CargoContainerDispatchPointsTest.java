@@ -43,6 +43,26 @@ class CargoContainerDispatchPointsTest {
         assertFalse(usage.canAcquire(1));
     }
 
+    @Test
+    void starterDoesNotIncreaseFullOrOverBudgetOwnership() {
+        UUID owner = UUID.randomUUID();
+        var ordinary = withOwnerAndStatus(1L, owner, "active");
+        var starter = new CargoContainerInstance(4L, owner, "starter",
+            ordinary.containerDefinitionId(), ordinary.container(), ordinary.durability(),
+            ordinary.load(), ordinary.physical(), "active", "", 1L, 0L,
+            ordinary.sourceTerminal(), true);
+        var full = CargoContainerDispatchPoints.usage(java.util.List.of(
+            ordinary, withOwnerAndStatus(2L, owner, "active"), starter), "S");
+        assertEquals(4, full.occupied());
+        assertEquals(0, CargoContainerDispatchPoints.pointsFor(starter));
+        assertFalse(full.canAcquire(1));
+        var over = CargoContainerDispatchPoints.usage(java.util.List.of(
+            ordinary, withOwnerAndStatus(2L, owner, "active"),
+            withOwnerAndStatus(3L, owner, "active"), starter), "S");
+        assertEquals(6, over.occupied());
+        assertFalse(over.canAcquire(1), "Starter exemption does not permit extra ordinary purchases");
+    }
+
     private static CargoContainerInstance withOwnerAndStatus(long id, UUID owner, String status) {
         CargoContainerInstance source = CargoContainerSavedDataTest.loaded(id);
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(

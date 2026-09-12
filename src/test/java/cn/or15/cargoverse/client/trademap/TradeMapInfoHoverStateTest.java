@@ -37,7 +37,7 @@ class TradeMapInfoHoverStateTest {
 
     private static TradeMapTradePointMarker marker() {
         return new TradeMapTradePointMarker("test", ResourceLocation.parse("cargoverse:test"), "Test", 1,
-            BlockPos.ZERO, 0, 0, 1, 1, List.of(), List.of("addon:agriculture/rice"), true,
+            BlockPos.ZERO, 0, 0, 1, 1, List.of(), List.of("addon:agriculture/rice"),
             new TradeMapDiscoveryInfo("", 0), 0);
     }
 }

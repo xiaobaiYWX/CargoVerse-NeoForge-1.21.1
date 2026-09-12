@@ -2,22 +2,22 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_m",
   "manufacturer": "cargoverse:dmc",
-  "display_name": "DMC Boreal 矿石运输箱 M 型",
-  "description": "§lDMC Boreal 矿石运输箱 M 型\n§r§7粗犷的耐磨框架能够承受原矿装载时的撞击和碎石摩擦，结构简单且便于矿区现场修补，是深岩矿业基层采掘作业的标准矿石箱。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Deepcore Mining Corporation\n§r§l系列：Boreal Series\n§r§l接口：SD 标准对接接口",
+  "display_name": "DMC Boreal 矿冶散料柜 M 型",
+  "description": "§lDMC Boreal 矿冶散料柜 M 型\n§r§7承运原矿、精矿和冶炼材料，结合矿业承载设计与耐用结构服务矿冶供应链。\n§r§l制造商：深岩矿业集团 / Deepcore Mining Corporation\n§r§l系列：Boreal 矿冶散料柜",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 24,
-  "empty_mass": 60.0,
-  "max_durability": 130.0,
+  "empty_mass": 44,
+  "max_durability": 130,
   "allowed_cargo_classes": [
     "raw_resource",
-    "machinery"
+    "processed_resource",
+    "refined_resource"
   ],
   "special_designs": [],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "mining"
+    "series.dmc.boreal"
   ]
 }

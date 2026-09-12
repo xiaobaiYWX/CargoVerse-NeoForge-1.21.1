@@ -31,6 +31,12 @@ public final class ProductionLineTerminalSurfaces {
             ProductionLineTerminalWorldUi.SLOTS_HEIGHT,
             Vec3.ZERO, 0.0D);
 
+        return List.of(main, slots);
+    }
+
+    /** Decorative button poses retained by the model; these are not registered hit surfaces. */
+    public static List<SurfaceAnchor> createDecorativeButtons(
+        BlockPos controller, Direction facing) {
         Vec3 previewPivot = modelPoint(30.0D, 16.0D, -1.0D);
         SurfaceAnchor previewPrevious = tiltedButton(controller, facing,
             ProductionLineTerminalWorldUi.PREVIEW_PREVIOUS_BUTTON,
@@ -60,8 +66,8 @@ public final class ProductionLineTerminalSurfaces {
             modelPoint(-13.0D, 15.5D, -1.5D),
             new Vec3(-1, 0, 0), new Vec3(0, 0, -1), new Vec3(0, 1, 0),
             confirmPivot, BUTTON_ANGLE);
-        return List.of(main, slots, previewPrevious, previewNext,
-            slotPrevious, slotNext, slotToggle);
+        return List.of(previewPrevious, previewNext, slotPrevious,
+            slotNext, slotToggle);
     }
 
     private static SurfaceAnchor tiltedButton(

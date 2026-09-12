@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "aviation_fuel_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.aviation_fuel_drums"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 4,
+      "capacity_per_good": 12,
+      "daily_restock_per_good": 4
+    },
+    {
+      "id": "biomass_briquettes",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.biomass_briquettes"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 8,
+      "capacity_per_good": 24,
+      "daily_restock_per_good": 8
+    },
+    {
+      "id": "coke_fuel",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.coke_fuel"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 8,
+      "capacity_per_good": 24,
+      "daily_restock_per_good": 8
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "spent_isotope_sources",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_isotope_sources"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "conifer_logs",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.conifer_logs"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 27.75,
+      "daily_consumption_per_good": 9.25,
+      "accept_when_full": false
+    }
+  ]
+}

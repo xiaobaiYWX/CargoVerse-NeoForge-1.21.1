@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "display_name": "光学玻璃坯",
+  "tech_level": 3,
+  "tags": [
+    "ingredient.refined_resource.optical_glass_blanks"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 2.5,
+  "base_value": 210,
+  "license_experience_per_unit": 2,
+  "prosperity_experience_per_unit": 1,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 10,
+      "damage_amount": 5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/refined_resource/optical_glass_blanks.png"
+}

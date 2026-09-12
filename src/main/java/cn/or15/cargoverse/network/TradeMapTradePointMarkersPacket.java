@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 /** Small per-player discovery payload for generated trade-point structures. */
@@ -35,8 +36,8 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
         return TYPE;
     }
 
-    private static void encode(TradeMapTradePointMarkersPacket packet,
-                               FriendlyByteBuf buffer) {
+    static void encode(TradeMapTradePointMarkersPacket packet,
+                       FriendlyByteBuf buffer) {
         buffer.writeVarInt(packet.entries.size());
         for (Entry entry : packet.entries) {
             buffer.writeUtf(entry.instanceId, 256);
@@ -49,11 +50,13 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
             buffer.writeInt(entry.minZ);
             buffer.writeInt(entry.maxX);
             buffer.writeInt(entry.maxZ);
+            writeCargoGoods(buffer, entry.consumedCargoGoods);
+            writeCargoGoods(buffer, entry.outputCargoGoods);
             entry.discovery.write(buffer);
         }
     }
 
-    private static TradeMapTradePointMarkersPacket decode(FriendlyByteBuf buffer) {
+    static TradeMapTradePointMarkersPacket decode(FriendlyByteBuf buffer) {
         int count = Math.min(MAX_ENTRIES, Math.max(0, buffer.readVarInt()));
         List<Entry> entries = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
@@ -67,11 +70,14 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
             int minZ = buffer.readInt();
             int maxX = buffer.readInt();
             int maxZ = buffer.readInt();
+            List<String> consumedCargoGoods = readCargoGoods(buffer);
+            List<String> outputCargoGoods = readCargoGoods(buffer);
             TradeMapDiscoveryInfo discovery = TradeMapDiscoveryInfo.read(buffer);
             if (!instanceId.isBlank() && dimension != null && structureId != null) {
                 entries.add(new Entry(instanceId, dimension, structureId,
                     displayName, prosperityLevel, position, minX, minZ,
-                    maxX, maxZ, discovery));
+                    maxX, maxZ, consumedCargoGoods, outputCargoGoods,
+                    discovery));
             }
         }
         return new TradeMapTradePointMarkersPacket(entries);
@@ -87,7 +93,10 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
                         ResourceLocation structureId, String displayName,
                         int prosperityLevel,
                         BlockPos position, int minX, int minZ,
-                        int maxX, int maxZ, TradeMapDiscoveryInfo discovery) {
+                        int maxX, int maxZ,
+                        List<String> consumedCargoGoods,
+                        List<String> outputCargoGoods,
+                        TradeMapDiscoveryInfo discovery) {
         public Entry {
             displayName = displayName == null ? "" : displayName.trim();
             if (displayName.length() > 256) {
@@ -106,7 +115,37 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
                 minZ = maxZ;
                 maxZ = swap;
             }
+            consumedCargoGoods = sanitizeCargoGoods(consumedCargoGoods);
+            outputCargoGoods = sanitizeCargoGoods(outputCargoGoods);
         }
 
+    }
+
+    private static void writeCargoGoods(FriendlyByteBuf buffer,
+                                        List<String> cargoGoods) {
+        buffer.writeVarInt(cargoGoods.size());
+        cargoGoods.forEach(cargoGood -> buffer.writeUtf(cargoGood, 256));
+    }
+
+    private static List<String> readCargoGoods(FriendlyByteBuf buffer) {
+        int count = CargoGoodNetworkLimits.goodsCount(buffer.readVarInt());
+        List<String> cargoGoods = new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            cargoGoods.add(buffer.readUtf(256));
+        }
+        return cargoGoods;
+    }
+
+    private static List<String> sanitizeCargoGoods(List<String> values) {
+        if (values == null || values.isEmpty()) return List.of();
+        LinkedHashSet<String> result = new LinkedHashSet<>();
+        for (String value : values) {
+            ResourceLocation id = ResourceLocation.tryParse(value);
+            if (id != null) result.add(id.toString());
+            if (result.size() >= cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS) {
+                break;
+            }
+        }
+        return List.copyOf(result);
     }
 }

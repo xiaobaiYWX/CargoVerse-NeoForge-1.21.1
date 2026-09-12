@@ -1,12 +1,16 @@
 {
   "schema_version": 1,
   "code": "AUI",
-  "display_name": { "translate": "manufacturer.cargoverse.aui" },
-  "description": { "translate": "manufacturer.cargoverse.aui.description" },
+  "display_name": {
+    "translate": "manufacturer.cargoverse.aui"
+  },
+  "description": {
+    "translate": "manufacturer.cargoverse.aui.description"
+  },
   "container_traits": {
     "capacity_multiplier": 1.1,
-    "empty_mass_multiplier": 1.0,
-    "durability_multiplier": 1.0,
+    "empty_mass_multiplier": 1,
+    "durability_multiplier": 1,
     "cargo_modifiers": {},
     "special_designs": [],
     "design_defects": []
@@ -44,13 +48,16 @@
         "display_name": "联盟核心特派员"
       }
     ],
-
     "trade_contribution": {
-      "value_per_point": 100.0,
+      "value_per_point": 100,
       "supply_preferences": [
         {
           "match_mode": "any",
-          "tags": ["ore", "wood"],
+          "tags": [
+            "ingredient.raw_resource.hematite_ore",
+            "ingredient.raw_resource.copper_ore",
+            "ingredient.raw_resource.conifer_logs"
+          ],
           "priority": 1.5
         }
       ]

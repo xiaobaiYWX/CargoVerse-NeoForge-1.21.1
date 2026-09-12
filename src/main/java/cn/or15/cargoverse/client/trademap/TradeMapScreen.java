@@ -164,6 +164,19 @@ final class TradeMapScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        TradeMapViewport viewport = viewport();
+        if (viewport.contains(mouseX, mouseY)) {
+            TradeMapVisibleMarkers visibleMarkers = this.controller.markersInside(
+                viewport.minWorldX(), viewport.minWorldZ(),
+                viewport.maxWorldX(), viewport.maxWorldZ());
+            if (this.markerLayer.mouseClicked(viewport, visibleMarkers,
+                mouseX, mouseY, button)) return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button,
                                 double dragX, double dragY) {
         if (button == 0 && viewport().contains(mouseX, mouseY)) {

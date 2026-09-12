@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "display_name": "地层岩芯",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.research_sample.stratigraphic_core_samples"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1.5,
+  "base_value": 250,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 10,
+      "damage_amount": 5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/research_sample/stratigraphic_core_samples.png"
+}

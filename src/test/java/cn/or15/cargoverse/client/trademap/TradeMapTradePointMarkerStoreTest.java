@@ -29,23 +29,22 @@ class TradeMapTradePointMarkerStoreTest {
             -60,
             145,
             -20,
+            List.of("cargoverse:agriculture/agriculture"),
+            List.of("cargoverse:general_supplies/supplies"),
             new TradeMapDiscoveryInfo("Alice", 1_700_000_000_000L)
         )));
-        store.updateTerminalData(new BlockPos(121, 82, -44), 5,
-            List.of("cargoverse:agriculture/agriculture"), List.of("cargoverse:general_supplies/supplies"));
         store.flush();
 
         TradeMapTradePointMarker reloaded =
             new TradeMapTradePointMarkerStore(directory).markers().iterator().next();
         assertEquals("trade-point-one", reloaded.instanceId());
         assertEquals("Sky Harbor", reloaded.displayName());
-        assertEquals(5, reloaded.prosperityLevel());
+        assertEquals(2, reloaded.prosperityLevel());
         assertEquals(terminal, reloaded.position());
         assertEquals(ResourceLocation.parse("cargoverse:cloud_farm"),
             reloaded.structureId());
         assertEquals(List.of("cargoverse:agriculture/agriculture"), reloaded.consumedCargoGoods());
         assertEquals(List.of("cargoverse:general_supplies/supplies"), reloaded.outputCargoGoods());
-        assertEquals(true, reloaded.catalogKnown());
         assertEquals("Alice", reloaded.discovery().playerName());
         assertEquals(1_700_000_000_000L, reloaded.discovery().discoveredAt());
         assertEquals(true, reloaded.lastVisitedAt() > 0L);
@@ -73,12 +72,12 @@ class TradeMapTradePointMarkerStoreTest {
             0,
             1,
             1,
+            List.of(),
+            List.of(),
             new TradeMapDiscoveryInfo("Alice", 1_700_000_000_000L)
         )));
 
         TradeMapTradePointMarker marker = store.markers().iterator().next();
         assertEquals(5, marker.prosperityLevel());
-        store.updateTerminalData(terminal, -4, List.of(), List.of());
-        assertEquals(0, store.markers().iterator().next().prosperityLevel());
     }
 }

@@ -41,11 +41,12 @@ class TradePointRegistrationStoreTest {
     @Test
     void changingRegisteredDefinitionReinitializesItsRuntimeState() {
         TradePointEconomySavedData data = new TradePointEconomySavedData();
-        TradePointDefinition first = TradePointTestData.definition();
+        TradePointDefinition first = withoutResourceTable(TradePointTestData.definition());
         var secondJson = TradePointTestData.config();
         secondJson.getAsJsonObject("activity")
             .addProperty("initial_activity", 0.75D);
-        TradePointDefinition second = TradePointTestData.definition(secondJson);
+        TradePointDefinition second = withoutResourceTable(
+            TradePointTestData.definition(secondJson));
 
         data.registerTradePoint("point", registration(
             "test:resource/general/first", Map.of()));
@@ -63,5 +64,13 @@ class TradePointRegistrationStoreTest {
 
     private static TradePointModuleBinding binding(int level, String definition) {
         return new TradePointModuleBinding(level, ResourceLocation.parse(definition));
+    }
+
+    private static TradePointDefinition withoutResourceTable(
+        TradePointDefinition source) {
+        return new TradePointDefinition(source.id(), source.manufacturer(),
+            source.displayName(), source.nodeRole(), source.ticksPerDay(),
+            source.techLevel(), source.prosperityConfig(), source.activityConfig(),
+            source.pricing(), null, source.modules());
     }
 }

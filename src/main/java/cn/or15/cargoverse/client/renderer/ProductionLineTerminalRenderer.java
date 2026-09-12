@@ -10,6 +10,7 @@ import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.ProductionLineTerminalViewState;
+import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -64,9 +65,13 @@ public final class ProductionLineTerminalRenderer
         poseStack.popPose();
 
         if (terminal.getLevel() instanceof ClientLevel clientLevel) {
-            for (var button : ProductionLineTerminalWorldUi.PHYSICAL_BUTTONS) {
+            var buttonAnchors = ProductionLineTerminalSurfaces.createDecorativeButtons(
+                terminal.getBlockPos(), state.getValue(ProductionLineTerminalBlock.FACING));
+            for (int index = 0;
+                 index < ProductionLineTerminalWorldUi.PHYSICAL_BUTTONS.size(); index++) {
+                var button = ProductionLineTerminalWorldUi.PHYSICAL_BUTTONS.get(index);
                 WorldUiButtonComponentRenderer.renderPlaced(button,
-                    target.requireSurface(button.buttonId()), renderOrigin,
+                    buttonAnchors.get(index), renderOrigin,
                     clientLevel,
                     ProductionLineTerminalWorldUi.DEFINITION_ID,
                     terminal.getBlockPos(), state, poseStack, buffers, packedLight);

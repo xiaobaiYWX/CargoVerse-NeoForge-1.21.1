@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "display_name": "未鉴定残件",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.none.unidentified_fragments",
+    "reserved_unidentified"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 3,
+  "base_value": 0,
+  "license_experience_per_unit": 0,
+  "prosperity_experience_per_unit": 0,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 10,
+      "damage_amount": 5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/none/unidentified_fragments.png"
+}

@@ -2,31 +2,23 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_l",
   "manufacturer": "cargoverse:hec",
-  "display_name": "HEC Reactor 高能设备运输 L 型",
-  "description": "§lHEC Reactor 高能设备运输 L 型\n§r§7以厚重屏蔽层、多级安全锁和强化防护结构封装反应设备核心部件及高能装置，只允许在具备资质的设施之间进行受控运输。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Helios Energy Corporation\n§r§l系列：Reactor Series\n§r§l接口：HD 重型保持接口",
+  "display_name": "HEC Reactor 屏蔽危货柜 L 型",
+  "description": "§lHEC Reactor 屏蔽危货柜 L 型\n§r§7以屏蔽与固定结构承运退役放射源等危险货物，较低容量换取高耐久与放射性防护。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：Reactor 屏蔽危货柜",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 42,
-  "empty_mass": 110.0,
-  "max_durability": 180.0,
+  "capacity": 24,
+  "empty_mass": 120,
+  "max_durability": 190,
   "allowed_cargo_classes": [
-    "energy_fuel",
-    "machinery",
-    "electronics",
-    "anomalous_cargo"
+    "hazardous_material"
   ],
   "special_designs": [
     "cargoverse:radioactive",
-    "cargoverse:flammable"
+    "cargoverse:keep_upright"
   ],
-  "design_defects": [
-    {
-      "id": "cargoverse:cold_proof"
-    }
-  ],
+  "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "heavy_energy"
+    "series.hec.reactor"
   ]
 }

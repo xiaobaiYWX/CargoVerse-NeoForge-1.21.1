@@ -257,6 +257,7 @@ public final class ContainerLoaderDisplay {
     }
 
     static String stockValue(double current, double maximum) {
+        if (maximum == Double.MAX_VALUE) return "N/A";
         return TerminalDisplayText.fitWithSuffix(compact(current),
             "/" + compact(maximum), METRIC_SLOTS);
     }

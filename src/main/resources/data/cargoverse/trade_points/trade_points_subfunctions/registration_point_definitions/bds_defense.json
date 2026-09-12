@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "display_name": "铁壁防务集团",
+  "license_type": "铁壁防务集团合约特派员",
+  "initial_license_level": "S",
+  "registration_rewards": {
+    "starter_container": {
+      "definition": "cargoverse:starter_containers/bds_basic"
+    },
+    "items": []
+  },
+  "reputation_rewards": {
+    "reputation_rewards": 50
+  }
+}

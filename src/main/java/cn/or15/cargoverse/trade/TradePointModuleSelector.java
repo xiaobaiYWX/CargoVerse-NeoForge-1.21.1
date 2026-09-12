@@ -5,9 +5,7 @@ import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.shop.ItemShopCatalogSelector;
 import cn.or15.cargoverse.shop.ItemShopDefinition;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
-import cn.or15.cargoverse.trade.production.TradePointProductionResolver;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -23,9 +21,10 @@ final class TradePointModuleSelector {
         var data = CargoDataReloadListener.INSTANCE.snapshot();
         List<CargoGoodDefinition> outputGoods = definition.modules()
             .containsKey(ItemShopRuntimeCatalog.MODULE_ID)
-            ? TradePointProductionResolver.resolve(definition, data.cargo(),
-                data.productionLinePools(), RandomSource.create(tradePointId.hashCode()))
-                .outputGoods().stream().map(ResourceLocation::tryParse)
+            ? (definition.resourceTable() == null ? java.util.stream.Stream.<String>empty()
+                : data.resourceTables().resolve(definition.resourceTable()).stream()
+                    .flatMap(catalog -> catalog.saleGoods().stream()))
+                .map(ResourceLocation::tryParse)
                 .map(data.cargo()::good).flatMap(java.util.Optional::stream)
                 .toList()
             : List.of();

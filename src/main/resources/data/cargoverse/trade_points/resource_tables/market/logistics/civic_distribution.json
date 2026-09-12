@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 8,
+      "capacity_per_good": 24,
+      "daily_restock_per_good": 8
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "prefab_habitat_pods",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.prefab_habitat_pods"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 5.25,
+      "daily_consumption_per_good": 1.75,
+      "accept_when_full": false
+    },
+    {
+      "id": "bagged_wheat",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.bagged_wheat"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 21,
+      "daily_consumption_per_good": 7,
+      "accept_when_full": false
+    },
+    {
+      "id": "industrial_cotton_cloth",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.industrial_cotton_cloth"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 14.25,
+      "daily_consumption_per_good": 4.75,
+      "accept_when_full": false
+    },
+    {
+      "id": "biomass_briquettes",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.biomass_briquettes"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 24,
+      "daily_consumption_per_good": 8,
+      "accept_when_full": false
+    },
+    {
+      "id": "glowstone_luminant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.glowstone_luminant"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 7.5,
+      "daily_consumption_per_good": 2.5,
+      "accept_when_full": false
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 21,
+      "daily_consumption_per_good": 7,
+      "accept_when_full": false
+    }
+  ]
+}

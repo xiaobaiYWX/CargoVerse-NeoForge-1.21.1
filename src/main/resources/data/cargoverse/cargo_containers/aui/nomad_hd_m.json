@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/aui/nomad/aui_nomad_hd_m",
+  "manufacturer": "cargoverse:aui",
+  "display_name": "AUI Nomad 拓殖工程柜 M 型",
+  "description": "§lAUI Nomad 拓殖工程柜 M 型\n§r§7承运拓殖设施、工程建材与部署物资，采用缓冲、防潮与固定设计，适合中小型工程交付。\n§r§l制造商：天穹联合工业 / Aether Union Industries\n§r§l系列：Nomad 拓殖工程柜",
+  "size_class": "M",
+  "trade_currency": "cargoverse:void_byte",
+  "dispatch_points": 2,
+  "capacity": 16,
+  "empty_mass": 56,
+  "max_durability": 160,
+  "allowed_cargo_classes": [
+    "prefab_structure",
+    "construction_material",
+    "machinery",
+    "general_supplies"
+  ],
+  "special_designs": [
+    "cargoverse:fragile",
+    "cargoverse:moisture_proof",
+    "cargoverse:keep_upright"
+  ],
+  "design_defects": [],
+  "tags": [
+    "series.aui.nomad"
+  ]
+}

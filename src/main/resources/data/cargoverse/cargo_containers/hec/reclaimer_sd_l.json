@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/hec/reclaimer/hec_reclaimer_sd_l",
+  "manufacturer": "cargoverse:hec",
+  "display_name": "HEC Reclaimer 工业废料柜 L 型",
+  "description": "§lHEC Reclaimer 工业废料柜 L 型\n§r§7承运工业回收料与低单价大宗废物，提供固定设计及经济的大容量周转方案。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：Reclaimer 工业废料柜",
+  "size_class": "L",
+  "trade_currency": "cargoverse:void_byte",
+  "dispatch_points": 4,
+  "capacity": 48,
+  "empty_mass": 128,
+  "max_durability": 130,
+  "allowed_cargo_classes": [
+    "hazardous_material"
+  ],
+  "special_designs": [
+    "cargoverse:keep_upright"
+  ],
+  "design_defects": [],
+  "tags": [
+    "series.hec.reclaimer"
+  ]
+}

@@ -4,23 +4,27 @@
   "recipes": [
     {
       "id": "atlas_sd_l",
-      "min_prosperity_level": 1,
-      "required_license_level": "S",
+      "min_prosperity_level": 3,
+      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:aui/atlas_sd_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 80
+        "amount": 320
       },
       "stock_costs": [
         {
           "match_mode": "any",
-          "tags": ["fertilizer"],
-          "amount": 8.0
+          "tags": [
+            "ingredient.chemical_material.compound_fertilizer"
+          ],
+          "amount": 8
         },
         {
           "match_mode": "any",
-          "tags": ["energy"],
-          "amount": 10.0
+          "tags": [
+            "ingredient.energy_fuel.biomass_briquettes"
+          ],
+          "amount": 10
         }
       ]
     },
@@ -36,13 +40,17 @@
       "stock_costs": [
         {
           "match_mode": "any",
-          "tags": ["stone"],
-          "amount": 8.0
+          "tags": [
+            "ingredient.construction_material.bagged_cement"
+          ],
+          "amount": 8
         },
         {
           "match_mode": "any",
-          "tags": ["ore"],
-          "amount": 10.0
+          "tags": [
+            "ingredient.raw_resource.hematite_ore"
+          ],
+          "amount": 10
         }
       ]
     }

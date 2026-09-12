@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "display_name": "轻型巡逻艇",
+  "tech_level": 3,
+  "tags": [
+    "ingredient.vehicle.light_patrol_boats"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 6,
+  "base_value": 760,
+  "license_experience_per_unit": 2,
+  "prosperity_experience_per_unit": 1,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 10,
+      "damage_amount": 5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/vehicle/light_patrol_boats.png"
+}

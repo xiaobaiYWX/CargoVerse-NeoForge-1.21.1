@@ -65,12 +65,14 @@ public class ShipIdentifierBlockEntity extends AbstractShipSensorBlockEntity
 
     public boolean acceptsCargoGood(String cargoGood) {
         if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return false;
-        return cn.or15.cargoverse.trade.TradePointDayProcessor.recoveredState(serverLevel,effectiveTradePointId()).inputsCargoUnits().containsKey(cargoGood);
+        return cn.or15.cargoverse.trade.TradePointDayProcessor.recoveredState(serverLevel,effectiveTradePointId())
+            .resourceCatalog().acquisition(cargoGood).isPresent();
     }
 
     public List<String> acceptedCargoGoods() {
         if (!(this.level instanceof ServerLevel serverLevel) || !isTradePointBound()) return List.of();
-        return List.copyOf(cn.or15.cargoverse.trade.TradePointDayProcessor.recoveredState(serverLevel,effectiveTradePointId()).inputsCargoUnits().keySet());
+        return List.copyOf(cn.or15.cargoverse.trade.TradePointDayProcessor.recoveredState(serverLevel,effectiveTradePointId())
+            .resourceCatalog().acquisitionGoods());
     }
 
     @Override

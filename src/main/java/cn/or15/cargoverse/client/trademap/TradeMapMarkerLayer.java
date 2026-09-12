@@ -12,6 +12,8 @@ import static cn.or15.cargoverse.client.trademap.TradeMapMarkerAssets.*;
 final class TradeMapMarkerLayer {
     private static final double ARTWORK_SCALE = 0.5D;
     private final TradeMapInfoHoverState infoHover = new TradeMapInfoHoverState();
+    private final TradeMapInfoSelectionState infoSelection =
+        new TradeMapInfoSelectionState();
 
     TradeMapMarkerLayer() {
     }
@@ -33,6 +35,26 @@ final class TradeMapMarkerLayer {
             sourceBlockX, sourceBlockZ);
         renderHoveredMarkerInfo(graphics, font, viewport, mouseX, mouseY,
             visibleMarkers);
+    }
+
+    boolean mouseClicked(TradeMapViewport viewport,
+                         TradeMapVisibleMarkers visibleMarkers,
+                         double mouseX, double mouseY, int button) {
+        if (button != 0 || !viewport.contains(mouseX, mouseY)) return false;
+        List<TradeMapTradePointMarker> tradePoints = visibleMarkers.tradePoints();
+        for (int index = tradePoints.size() - 1; index >= 0; index--) {
+            TradeMapTradePointMarker marker = tradePoints.get(index);
+            if (!markerIconContains(viewport, marker.position().getX(),
+                marker.position().getZ(), TRADE_POINT_START_WIDTH,
+                TRADE_POINT_START_HEIGHT, TRADE_POINT_ANCHOR_X,
+                TRADE_POINT_ANCHOR_Y, mouseX, mouseY)) continue;
+            this.infoSelection.toggle(marker);
+            this.infoHover.clear();
+            return true;
+        }
+        this.infoSelection.clear();
+        this.infoHover.clear();
+        return false;
     }
 
     static double markerScreenScale(double mapScale) {
@@ -86,11 +108,22 @@ final class TradeMapMarkerLayer {
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
         int mouseX, int mouseY, TradeMapVisibleMarkers visibleMarkers
     ) {
+        var tradePoints = visibleMarkers.tradePoints();
+        TradeMapTradePointMarker selected = this.infoSelection.selected(tradePoints);
+        if (selected != null) {
+            int markerX = viewport.worldToScreenX(selected.position().getX());
+            int markerY = viewport.worldToScreenZ(selected.position().getZ());
+            double panelScale = markerInfoPanelScale(viewport.scale());
+            int[] position = infoPanelPosition(viewport, markerX, markerY,
+                TradeMapMarkerInfoPanel.height(selected), panelScale);
+            renderTradePointInfoAt(graphics, font, viewport, selected,
+                position[0], position[1]);
+            return;
+        }
         if (!viewport.contains(mouseX, mouseY)) {
             infoHover.clear();
             return;
         }
-        var tradePoints = visibleMarkers.tradePoints();
         var retained = infoHover.retain(viewport, tradePoints, mouseX, mouseY);
         if (retained != null) {
             renderTradePointInfoAt(graphics, font, viewport, retained, infoHover.left(), infoHover.top());

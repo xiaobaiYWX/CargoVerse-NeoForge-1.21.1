@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "upper_air_microbe_samples",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.upper_air_microbe_samples"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "end_environment_samples",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.end_environment_samples"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 1,
+      "capacity_per_good": 3,
+      "daily_restock_per_good": 1
+    },
+    {
+      "id": "ruin_material_sections",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.ruin_material_sections"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "field_sampling_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.field_sampling_kits"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "precision_measuring_instruments",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.precision_measuring_instruments"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "stratigraphic_core_samples",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.stratigraphic_core_samples"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 27.75,
+      "daily_consumption_per_good": 9.25,
+      "accept_when_full": false
+    },
+    {
+      "id": "culture_medium",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.culture_medium"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 12,
+      "daily_consumption_per_good": 4,
+      "accept_when_full": false
+    },
+    {
+      "id": "survey_drones",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.survey_drones"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 3,
+      "daily_consumption_per_good": 0.75,
+      "accept_when_full": false
+    }
+  ]
+}

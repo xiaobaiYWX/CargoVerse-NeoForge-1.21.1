@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "display_name": "标准货柜接口总成",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.mechanical_parts.standard_container_couplings"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 3,
+  "base_value": 640,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [],
+  "icon": "cargoverse:textures/gui/cargo_goods/mechanical_parts/standard_container_couplings.png"
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "display_name": "工业水泵机组",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.machinery.industrial_pump_sets"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 4.5,
+  "base_value": 700,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [],
+  "icon": "cargoverse:textures/gui/cargo_goods/machinery/industrial_pump_sets.png"
+}

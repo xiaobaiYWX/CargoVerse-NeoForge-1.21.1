@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "display_name": "耐用工装",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.general_supplies.durable_workwear"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1,
+  "base_value": 360,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [],
+  "icon": "cargoverse:textures/gui/cargo_goods/general_supplies/durable_workwear.png"
+}

@@ -2,31 +2,27 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
   "manufacturer": "cargoverse:aui",
-  "display_name": "AUI Atlas 标准货柜 M 型",
-  "description": "§lAUI Atlas 标准货柜 M 型\n§r§7[Atlas]系列的主力型号，也是天穹联合工业销量最高的标准货柜。M型货柜在容量、重量和通用性之间取得平衡，被广泛应用于商业运输、资源贸易以及工业补给任务。\n§r§l制造商：Aether Union Industries  \n§r§l系列：Atlas Series \n§r§l接口：SD 标准对接接口",
+  "display_name": "AUI Atlas 标准干货柜 M 型",
+  "description": "§lAUI Atlas 标准干货柜 M 型\n§r§7面向跨行业基础运输，提供广泛的干货兼容性、可靠耐久与标准化维护。\n§r§l制造商：天穹联合工业 / Aether Union Industries\n§r§l系列：Atlas 标准干货柜",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 20,
-  "empty_mass": 45.0,
-  "max_durability": 100.0,
+  "empty_mass": 40,
+  "max_durability": 100,
   "allowed_cargo_classes": [
     "agriculture",
     "raw_resource",
-    "energy_fuel",
     "processed_resource",
-    "weapon_armor",
+    "refined_resource",
     "mechanical_parts",
-    "electronics",
     "construction_material",
     "general_supplies",
-    "medical_supply",
-    "valuables"
+    "tools_equipment"
   ],
   "special_designs": [],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "general_purpose"
+    "series.aui.atlas"
   ]
 }

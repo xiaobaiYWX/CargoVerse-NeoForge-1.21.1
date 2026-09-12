@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "display_name": "集装式净水站",
+  "tech_level": 3,
+  "tags": [
+    "ingredient.prefab_structure.containerized_water_stations"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 8,
+  "base_value": 1070,
+  "license_experience_per_unit": 2,
+  "prosperity_experience_per_unit": 1,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 10,
+      "damage_amount": 5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/prefab_structure/containerized_water_stations.png"
+}

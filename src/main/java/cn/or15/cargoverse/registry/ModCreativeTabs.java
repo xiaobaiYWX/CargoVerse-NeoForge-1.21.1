@@ -18,7 +18,6 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.cargoverse.main"))
             .icon(() -> new ItemStack(ModItems.CARGO_MANUFACTURING_PLATFORM.get()))
             .displayItems((parameters, output) -> {
-                output.accept(ModItems.ENDERITE_SLICES.get());
                 output.accept(ModItems.PLAYER_SHIPPING_PROFILE.get());
                 output.accept(ModItems.TRADE_MAP_TABLE.get());
                 output.accept(ModItems.NAVIGATION_MARK.get());
@@ -37,8 +36,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.VOID_MIXTURE_BUCKET.get());
                 output.accept(ModItems.VOID_SETTLEMENT_UNIT.get());
                 output.accept(ModItems.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get());
-                output.accept(ModItems.ENDERITE_BLOCK.get());
-                output.accept(ModItems.ENDERITE_CORE.get());
                 output.accept(ModItems.CARGO_MACHINERY_TERMINAL.get());
                 output.accept(ModItems.TRADE_POINT_TERMINAL.get());
                 output.accept(ModItems.SELL_TERMINAL.get());

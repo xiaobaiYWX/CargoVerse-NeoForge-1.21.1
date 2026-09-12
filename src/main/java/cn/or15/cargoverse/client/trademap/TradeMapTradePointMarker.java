@@ -15,7 +15,6 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
                                 int maxX, int maxZ,
                                 List<String> consumedCargoGoods,
                                 List<String> outputCargoGoods,
-                                boolean catalogKnown,
                                 TradeMapDiscoveryInfo discovery,
                                 long lastVisitedAt) {
     TradeMapTradePointMarker {
@@ -32,12 +31,4 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
             ? this.instanceId : this.displayName);
     }
 
-    TradeMapTradePointMarker withTerminalData(int level,
-                                               List<String> consumedCargoGoods,
-                                               List<String> outputCargoGoods) {
-        return new TradeMapTradePointMarker(this.instanceId, this.structureId,
-            this.displayName, level, this.position, this.minX, this.minZ,
-            this.maxX, this.maxZ, consumedCargoGoods, outputCargoGoods, true,
-            this.discovery, this.lastVisitedAt);
-    }
 }

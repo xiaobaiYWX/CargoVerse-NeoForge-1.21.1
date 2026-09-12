@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "display_name": "疫苗制剂",
+  "tech_level": 3,
+  "tags": [
+    "ingredient.medical_supply.vaccine_preparations"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1.5,
+  "base_value": 560,
+  "license_experience_per_unit": 2,
+  "prosperity_experience_per_unit": 1,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:time_limit",
+      "time_tick": 48000
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/medical_supply/vaccine_preparations.png"
+}

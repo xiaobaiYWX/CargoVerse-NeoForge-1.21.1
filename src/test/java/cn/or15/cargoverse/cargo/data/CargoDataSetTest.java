@@ -14,32 +14,72 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoDataSetTest {
     private static final String[] BUNDLED_CONTAINER_PATHS = {
-        "aui/atlas_sd_l", "aui/atlas_sd_m", "aui/atlas_sd_s", "aui/atlas_sd_x",
-        "aui/hermes_mc_l", "aui/hermes_mc_m", "aui/hermes_mc_s",
-        "aui/nomad_hd_l", "aui/nomad_hd_x",
-        "aui/titan_hd_l", "aui/titan_hd_x", "aui/titan_hd_xl",
-        "aui/vulcan_sd_l", "aui/vulcan_sd_m", "aui/vulcan_sd_x",
-        "bds/bastion_mc_l", "bds/bastion_mc_x", "bds/fortress_hd_xl",
-        "bds/sentinel_mc_m", "bds/sentinel_mc_s",
-        "dmc/boreal_sd_l", "dmc/boreal_sd_m",
-        "dmc/corevault_sd_m", "dmc/corevault_sd_s",
-        "dmc/titanhaul_hd_l", "dmc/titanhaul_hd_x", "dmc/titanhaul_hd_xl",
-        "hec/apollo_sd_l", "hec/apollo_sd_m",
-        "hec/cryovault_sd_m", "hec/cryovault_sd_s",
-        "hec/reactor_hd_l", "hec/reactor_hd_x",
-        "hri/archive_si_m", "hri/archive_si_s",
-        "hri/explorer_si_l", "hri/explorer_si_m", "hri/explorer_si_s",
-        "rex/salvage_lm_l", "rex/salvage_lm_m", "rex/salvage_lm_s",
-        "spl/cargo_mc_l", "spl/cargo_mc_m",
-        "spl/courier_mc_m", "spl/courier_mc_s", "spl/express_mc_s",
-        "vbs/biopod_sd_m", "vbs/biopod_sd_s",
-        "vbs/eden_hd_x", "vbs/eden_hd_xl",
-        "vbs/harvest_lm_l", "vbs/harvest_lm_m"
+        "aui/atlas_sd_l",
+        "aui/atlas_sd_m",
+        "aui/atlas_sd_s",
+        "aui/atlas_sd_x",
+        "aui/hermes_mc_l",
+        "aui/hermes_mc_m",
+        "aui/hermes_mc_s",
+        "aui/nomad_hd_l",
+        "aui/nomad_hd_m",
+        "aui/nomad_hd_x",
+        "aui/titan_hd_l",
+        "aui/titan_hd_x",
+        "aui/titan_hd_xl",
+        "aui/vulcan_sd_l",
+        "aui/vulcan_sd_m",
+        "aui/vulcan_sd_x",
+        "bds/bastion_mc_l",
+        "bds/bastion_mc_x",
+        "bds/fortress_hd_xl",
+        "bds/sentinel_mc_m",
+        "bds/sentinel_mc_s",
+        "dmc/boreal_sd_l",
+        "dmc/boreal_sd_m",
+        "dmc/corevault_sd_m",
+        "dmc/corevault_sd_s",
+        "dmc/titanhaul_hd_l",
+        "dmc/titanhaul_hd_x",
+        "dmc/titanhaul_hd_xl",
+        "hec/apollo_sd_l",
+        "hec/apollo_sd_m",
+        "hec/apollo_sd_s",
+        "hec/cryovault_sd_l",
+        "hec/cryovault_sd_m",
+        "hec/cryovault_sd_s",
+        "hec/reactor_hd_l",
+        "hec/reactor_hd_m",
+        "hec/reactor_hd_x",
+        "hec/reclaimer_sd_l",
+        "hec/reclaimer_sd_m",
+        "hri/archive_si_m",
+        "hri/archive_si_s",
+        "hri/explorer_si_l",
+        "hri/explorer_si_m",
+        "hri/explorer_si_s",
+        "rex/salvage_lm_l",
+        "rex/salvage_lm_m",
+        "rex/salvage_lm_s",
+        "spl/cargo_mc_l",
+        "spl/cargo_mc_m",
+        "spl/courier_mc_m",
+        "spl/courier_mc_s",
+        "spl/express_mc_s",
+        "vbs/biopod_sd_l",
+        "vbs/biopod_sd_m",
+        "vbs/biopod_sd_s",
+        "vbs/eden_hd_x",
+        "vbs/eden_hd_xl",
+        "vbs/harvest_lm_l",
+        "vbs/harvest_lm_m",
+        "vbs/harvest_lm_s"
     };
     private static final ResourceLocation CONTAINER_ID = id("aui/atlas_sd_m");
     private static final ResourceLocation ORE_ID = id("cargoverse:raw_resource/ore");
@@ -170,15 +210,6 @@ class CargoDataSetTest {
     }
 
     @Test
-    void validatesTradePointPoolReferences() {
-        var config = cn.or15.cargoverse.trade.TradePointTestData.config();
-        config.getAsJsonArray("production_pools").add(cn.or15.cargoverse.trade.TradePointTestData.fixed("missing"));
-        var definition = cn.or15.cargoverse.trade.TradePointTestData.definition(config);
-        assertThrows(IllegalArgumentException.class, () -> definition.validatePools(
-            cn.or15.cargoverse.trade.production.ProductionLinePools.EMPTY));
-    }
-
-    @Test
     void rejectsLegacyComponentContainerDisplayName() {
         com.google.gson.JsonObject container = containerJson("cargoverse:aui").getAsJsonObject();
         container.add("display_name", json("""
@@ -302,13 +333,103 @@ class CargoDataSetTest {
 
         CargoDataSet data = CargoDataSet.fromJson(goods, containers, manufacturers);
 
-        var pools = cn.or15.cargoverse.trade.production.ProductionLinePools.fromJson(
+        Map<String, String> starterModels = Map.of(
+            "aui_basic", "aui/atlas_sd_s", "spl_basic", "spl/courier_mc_s",
+            "dmc_basic", "dmc/boreal_sd_m", "oasis_basic", "vbs/harvest_lm_s",
+            "hec_basic", "hec/apollo_sd_s", "hri_basic", "hri/explorer_si_s",
+            "bds_basic", "bds/sentinel_mc_s", "rex_basic", "rex/salvage_lm_s");
+        var starterJson = cn.or15.cargoverse.trade.TradePointTestData.bundled(
+            cn.or15.cargoverse.registration.StarterContainerDefinition.DIRECTORY);
+        assertEquals(starterModels.keySet().stream().map(CargoDataSetTest::id)
+            .collect(java.util.stream.Collectors.toSet()), starterJson.keySet());
+        Set<ResourceLocation> starterManufacturers = new java.util.HashSet<>();
+        for (var entry : starterModels.entrySet()) {
+            var starter = cn.or15.cargoverse.registration.StarterContainerDefinition.fromJson(
+                id("starter_containers/" + entry.getKey()), starterJson.get(id(entry.getKey())).getAsJsonObject());
+            assertEquals(id(entry.getValue()), starter.containerDefinition());
+            var model = data.container(starter.containerDefinition()).orElseThrow();
+            assertTrue(starterManufacturers.add(model.manufacturer()), "One starter per manufacturer");
+            assertEquals(entry.getKey().equals("dmc_basic") ? "M" : "S", model.sizeClass().name());
+            assertTrue(model.dispatchPoints() > 0, "Ordinary copies must retain their model cost");
+        }
+        assertEquals(manufacturers.keySet(), starterManufacturers);
+        Map<String, String> registrations = Map.of(
+            "aui_industry", "aui_basic", "spl_logistics", "spl_basic",
+            "dmc_mining", "dmc_basic", "oasis_agriculture", "oasis_basic",
+            "hec_energy", "hec_basic", "hri_research", "hri_basic",
+            "bds_defense", "bds_basic", "rex_exchange", "rex_basic");
+        var registrationJson = cn.or15.cargoverse.trade.TradePointTestData.bundled(
+            cn.or15.cargoverse.registration.RegistrationPointDefinition.DIRECTORY);
+        assertEquals(registrations.keySet().stream().map(CargoDataSetTest::id)
+            .collect(java.util.stream.Collectors.toSet()), registrationJson.keySet());
+        for (var entry : registrations.entrySet()) {
+            var registration = cn.or15.cargoverse.registration.RegistrationPointDefinition.fromJson(
+                id(entry.getKey()), registrationJson.get(id(entry.getKey())).getAsJsonObject());
+            assertEquals(id("starter_containers/" + entry.getValue()), registration.starterContainer());
+            assertEquals("S", registration.initialLicenseLevel());
+        }
+
+        var resourceTables = cn.or15.cargoverse.trade.resource.ResourceTables.fromJson(
             cn.or15.cargoverse.trade.TradePointTestData.bundled(
-                cn.or15.cargoverse.trade.production.ProductionLinePoolDefinition.DIRECTORY), data);
+                cn.or15.cargoverse.trade.resource.ResourceTableDefinition.DIRECTORY), data);
         var points = cn.or15.cargoverse.trade.TradePointDefinitionReloadListener.parseDefinitions(
             cn.or15.cargoverse.trade.TradePointTestData.bundled(
-                cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), pools);
-        assertEquals(Set.of(id("resource/general/default")),points.keySet());
+                cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables);
+        assertEquals(25, points.size()); // 24 trading sites and the retained demonstration point.
+        assertTrue(points.containsKey(id("resource/general/default")));
+        assertEquals(26, resourceTables.all().size());
+        Set<ResourceLocation> supplied = new java.util.HashSet<>();
+        Set<ResourceLocation> acquired = new java.util.HashSet<>();
+        Set<ResourceLocation> boundRegistrations = new java.util.HashSet<>();
+        Map<ResourceLocation, Integer> sitesPerManufacturer = new LinkedHashMap<>();
+        int finiteBatches = 0;
+        int demandOnlySites = 0;
+        boolean hasFractionalConsumption = false;
+        for (var point : points.values()) {
+            if (point.id().equals(id("resource/general/default"))) continue;
+            assertTrue(manufacturers.containsKey(point.manufacturer()));
+            sitesPerManufacturer.merge(point.manufacturer(), 1, Integer::sum);
+            assertEquals(point.id(), point.resourceTable(), "Each site owns its resource table");
+            var siteCatalog = resourceTables.resolve(point.resourceTable()).orElseThrow();
+            if (siteCatalog.sales().isEmpty()) demandOnlySites++;
+            for (var sale : siteCatalog.sales()) {
+                assertTrue(supplied.add(sale.cargoGood()), "Duplicate primary source: " + sale.cargoGood());
+                assertTrue(sale.createInventory());
+                assertTrue(sale.initialAmount() > 0, "New sites must offer an initial shipment");
+                if (sale.dailyRestockPerGood() == 0) {
+                    finiteBatches++;
+                    assertEquals(1D, sale.initialAmount());
+                    assertEquals(1D, sale.capacityPerGood());
+                }
+            }
+            for (var acquisition : siteCatalog.acquisitions()) {
+                assertTrue(acquired.add(acquisition.cargoGood()), "Duplicate primary destination: " + acquisition.cargoGood());
+                assertTrue(acquisition.createInventory());
+                assertFalse(acquisition.acceptWhenFull());
+                assertEquals(0D, acquisition.initialAmount());
+                hasFractionalConsumption |= acquisition.dailyConsumptionPerGood()
+                    != Math.floor(acquisition.dailyConsumptionPerGood());
+            }
+            assertTrue(Set.of("registration_point").containsAll(point.modules().keySet()));
+            var registration = point.modules().get("registration_point");
+            if (registration != null) {
+                assertEquals(0, registration.minProsperityLevel());
+                assertEquals(1, registration.definitionsPool().size());
+                var registrationId = registration.definitionsPool().getFirst().definition();
+                assertTrue(registrationJson.containsKey(registrationId));
+                assertTrue(boundRegistrations.add(registrationId), "One entry point per registration definition");
+            }
+        }
+        var formalGoods = data.goods().stream().filter(good -> good.cargoClass() != CargoClass.NONE)
+            .map(CargoGoodDefinition::id).collect(java.util.stream.Collectors.toSet());
+        assertEquals(formalGoods, supplied);
+        assertEquals(formalGoods, acquired);
+        assertEquals(manufacturers.keySet(), sitesPerManufacturer.keySet());
+        assertTrue(sitesPerManufacturer.values().stream().allMatch(count -> count == 3));
+        assertEquals(registrationJson.keySet(), boundRegistrations);
+        assertEquals(6, finiteBatches);
+        assertEquals(3, demandOnlySites);
+        assertTrue(hasFractionalConsumption, "Density-adjusted consumption must retain fractions");
         var shops = cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener
             .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
                 cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener.DIRECTORY), data);
@@ -318,17 +439,91 @@ class CargoDataSetTest {
                 cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY), data);
         assertEquals(Set.of(id("resource/general/default")), manufacturing.keySet());
         assertEquals(2, manufacturing.get(id("resource/general/default")).recipes().size());
-        var layout = cn.or15.cargoverse.trade.production.TradePointProductionResolver.resolve(
-            points.get(id("resource/general/default")),data,pools,net.minecraft.util.RandomSource.create(1));
-        assertEquals(3,layout.outputGoods().size());
-        assertEquals(Set.of("cargoverse:chemical_material/chemical","cargoverse:energy_fuel/fuel_resource"),layout.inputGoods());
+        for (var recipe : manufacturing.get(id("resource/general/default")).recipes()) {
+            boolean large = recipe.cargoContainerDefinition().equals(id("aui/atlas_sd_l"));
+            assertEquals(large ? 320.0D : 80.0D, recipe.currencyCost().amount());
+            assertEquals(large ? "L" : "S", recipe.requiredLicenseLevel());
+            assertEquals(large ? 3 : 1, recipe.minProsperityLevel());
+        }
+        var catalog = resourceTables.resolve(points.get(id("resource/general/default")).resourceTable()).orElseThrow();
+        assertEquals(3,catalog.saleGoods().size());
+        assertEquals(Set.of("cargoverse:chemical_material/compound_fertilizer",
+            "cargoverse:energy_fuel/biomass_briquettes"),catalog.acquisitionGoods());
 
-        assertEquals(20, data.goods().size());
+        assertEquals(104, data.goods().size());
+        assertEquals(4, data.goods().stream().filter(good -> good.cargoClass() == CargoClass.NONE).count());
+        for (CargoClass cargoClass : CargoClass.values()) {
+            assertTrue(data.goods().stream().filter(good -> good.cargoClass() == cargoClass).count() >= 4,
+                "Missing goods for class " + cargoClass);
+        }
+        assertTrue(data.good(ORE_ID).isEmpty(), "Legacy generic ore must not remain registered");
+        Set<ResourceLocation> iconLocations = new java.util.HashSet<>();
+        Set<String> iconPixels = new java.util.HashSet<>();
+        for (var good : data.goods()) {
+            var icon = good.icon();
+            assertTrue(icon != null, "Missing bundled icon for " + good.id());
+            assertTrue(iconLocations.add(icon), "Bundled goods must have distinct icons: " + good.id());
+            String iconPath = "assets/" + icon.getNamespace() + "/" + icon.getPath();
+            try (var stream = getClass().getClassLoader().getResourceAsStream(iconPath)) {
+                assertTrue(stream != null, "Missing bundled texture " + iconPath);
+                var image = javax.imageio.ImageIO.read(stream);
+                assertTrue(image != null, "Unreadable PNG " + iconPath);
+                assertEquals(32, image.getWidth(), iconPath);
+                assertEquals(32, image.getHeight(), iconPath);
+                assertTrue(image.getColorModel().hasAlpha(), "No transparency in " + iconPath);
+                int[] pixels = image.getRGB(0, 0, 32, 32, null, 0, 32);
+                assertTrue(java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) == 0),
+                    "No transparent padding in " + iconPath);
+                assertTrue(java.util.Arrays.stream(pixels).anyMatch(pixel -> (pixel >>> 24) > 0),
+                    "Empty sprite " + iconPath);
+                assertTrue(iconPixels.add(java.util.Arrays.toString(pixels)),
+                    "Duplicate sprite content for " + good.id());
+            }
+            String exactTag = "ingredient." + good.id().getPath().replace('/', '.');
+            assertTrue(good.tags().contains(exactTag), "Missing exact ingredient tag for " + good.id());
+            assertEquals(1, data.goods().stream().filter(candidate -> candidate.tags().contains(exactTag)).count(),
+                "Ingredient tag must identify exactly one good: " + exactTag);
+            assertTrue(good.transportRequirements().size() <= 2, "Too many transport requirements for " + good.id());
+            if (good.cargoClass() == CargoClass.NONE) {
+                assertEquals(0, good.baseValue());
+                assertTrue(resourceTables.all().stream()
+                    .map(table -> resourceTables.resolve(table.id()).orElseThrow())
+                    .flatMap(table -> table.sales().stream())
+                    .noneMatch(entry -> entry.cargoGood().equals(good.id())),
+                    "Reserved good must not have a bundled sale listing: " + good.id());
+            }
+        }
         assertEquals(8, data.manufacturers().size());
-        assertEquals(52, data.containers().size());
-        assertEquals(22, data.resolveContainer(CONTAINER_ID, ORE_ID).orElseThrow().capacity());
-        assertEquals(31, data.resolveContainer(id("dmc/boreal_sd_m"), ORE_ID).orElseThrow().capacity());
-        assertEquals(35, data.resolveContainer(id("vbs/harvest_lm_m"), id("cargoverse:agriculture/agriculture")).orElseThrow().capacity());
+        assertEquals(60, data.containers().size());
+        // Check the source inventory too: a stale retired JSON must not silently load alongside the manifest.
+        var containerRoot = java.nio.file.Path.of("src/main/resources/data/cargoverse/cargo_containers");
+        try (var files = java.nio.file.Files.walk(containerRoot)) {
+            Set<String> sourceIds = files.filter(path -> path.toString().endsWith(".json"))
+                .map(path -> containerRoot.relativize(path).toString().replace('\\', '/'))
+                .map(path -> path.substring(0, path.length() - 5))
+                .collect(java.util.stream.Collectors.toSet());
+            assertEquals(Set.of(BUNDLED_CONTAINER_PATHS), sourceIds);
+        }
+        Set<ResourceLocation> placeholders = Set.of();
+        for (CargoContainerDefinition container : data.containers()) {
+            boolean placeholder = placeholders.contains(container.id());
+            assertEquals(placeholder, container.tags().contains("placeholder_structure"), container.id().toString());
+            if (placeholder) {
+                assertEquals(id("cargo/aui/atlas/aui_atlas_sd_s"), container.template());
+            } else {
+                String[] parts = container.id().getPath().split("/");
+                String family = parts[1].substring(0, parts[1].indexOf('_'));
+                assertEquals(id("cargo/" + parts[0] + "/" + family + "/" + parts[0] + "_" + parts[1]),
+                    container.template(), "Each completed model must use its own template");
+            }
+            assertTrue(container.designDefects().isEmpty(), container.id().toString());
+            assertTrue(!container.specialDesigns().contains(id("time_limit")), container.id().toString());
+            assertTrue(!container.supports(CargoClass.NONE), container.id().toString());
+        }
+        var hematite = id("cargoverse:raw_resource/hematite_ore");
+        assertEquals(22, data.resolveContainer(CONTAINER_ID, hematite).orElseThrow().capacity());
+        assertEquals(31, data.resolveContainer(id("dmc/boreal_sd_m"), hematite).orElseThrow().capacity());
+        assertEquals(30, data.resolveContainer(id("vbs/harvest_lm_m"), id("cargoverse:agriculture/bagged_wheat")).orElseThrow().capacity());
         assertEquals(6, data.resolveEmptyContainer(id("hri/archive_si_s")).orElseThrow().capacity());
         for (String manufacturer : new String[]{"aui", "spl", "dmc", "vbs", "hec", "hri", "bds", "rex"}) {
             assertTrue(data.containers().stream().anyMatch(container -> container.manufacturer().equals(id(manufacturer))),
@@ -336,6 +531,7 @@ class CargoDataSetTest {
         }
         for (ResourceLocation goodId : goods.keySet()) {
             CargoClass cargoClass = data.good(goodId).orElseThrow().cargoClass();
+            if (cargoClass == CargoClass.NONE) continue; // Registered reserves are not deployed cargo.
             assertTrue(data.containers().stream().anyMatch(container -> container.supports(cargoClass)),
                 "No baseline container supports " + goodId);
         }

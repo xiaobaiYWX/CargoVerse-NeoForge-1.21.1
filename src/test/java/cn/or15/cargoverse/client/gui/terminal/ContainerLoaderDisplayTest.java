@@ -20,6 +20,8 @@ class ContainerLoaderDisplayTest {
         assertEquals("246Kpg", ContainerLoaderDisplay.massValue(245.5D));
         assertEquals("37/100", ContainerLoaderDisplay.stockValue(37.0D,
             100.0D));
+        assertEquals("N/A", ContainerLoaderDisplay.stockValue(
+            Double.MAX_VALUE, Double.MAX_VALUE));
         assertEquals("1.5t", ContainerLoaderDisplay.unitMassValue(1_500.0D));
         assertEquals("999Kpg", ContainerLoaderDisplay.unitMassValue(999.0D));
         assertEquals("480终币", ContainerLoaderDisplay.priceValue(480, "终币"));

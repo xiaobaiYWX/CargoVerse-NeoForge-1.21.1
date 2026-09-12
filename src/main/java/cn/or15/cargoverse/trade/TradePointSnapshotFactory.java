@@ -23,14 +23,16 @@ public final class TradePointSnapshotFactory {
         long dayProgress = Math.floorMod(level.getGameTime(), ticksPerDay);
         long ticksToNextDay = dayProgress == 0L ? ticksPerDay : ticksPerDay - dayProgress;
         List<TradePointSupplyEntry> inputs = new ArrayList<>();
-        state.inputsCargoUnits().forEach((type, stock) -> inputs.add(new TradePointSupplyEntry(type,
-            stock, definition.inputCapacity(state.prosperityLevel()))));
+        state.resourceCatalog().acquisitions().stream().filter(e -> e.createInventory())
+            .forEach(e -> inputs.add(new TradePointSupplyEntry(e.cargoGood().toString(),
+                state.inputsCargoUnits().getOrDefault(e.cargoGood().toString(), 0D), e.capacityPerGood())));
         List<TradePointSupplyEntry> outputs = new ArrayList<>();
-        state.outputCargoUnits().forEach((type, stock) -> outputs.add(new TradePointSupplyEntry(type,
-            stock, definition.outputCapacity(state.prosperityLevel()))));
+        state.resourceCatalog().sales().stream().filter(e -> e.createInventory())
+            .forEach(e -> outputs.add(new TradePointSupplyEntry(e.cargoGood().toString(),
+                state.outputCargoUnits().getOrDefault(e.cargoGood().toString(), 0D), e.capacityPerGood())));
         return new TradePointSnapshot(definition.displayName(), state.prosperityLevel(),
             state.prosperityExperience(), nextRequirement, state.activity(), state.currentDayTradeValue(),
             ticksToNextDay, ticksPerDay, inputs, outputs,
-            List.copyOf(state.outputCargoUnits().keySet()), List.copyOf(state.inputsCargoUnits().keySet()));
+            List.copyOf(state.resourceCatalog().saleGoods()), List.copyOf(state.resourceCatalog().acquisitionGoods()));
     }
 }

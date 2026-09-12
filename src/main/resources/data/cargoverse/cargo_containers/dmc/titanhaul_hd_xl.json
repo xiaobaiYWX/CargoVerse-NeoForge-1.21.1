@@ -2,25 +2,23 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/dmc/titanhaul/dmc_titanhaul_hd_xl",
   "manufacturer": "cargoverse:dmc",
-  "display_name": "DMC TitanHaul 重型矿运模块 XL 型",
-  "description": "§lDMC TitanHaul 重型矿运模块 XL 型\n§r§7装甲式承载骨架将高密度载荷直接传递至运输接口，可容纳大型矿块和未经破碎的矿体，代表深岩矿业面向重工业的超高承载能力。该 XL 型属于超规格平台，面向聚落级设施、战略物资和长期部署任务。\n§r§l制造商：Deepcore Mining Corporation\n§r§l系列：TitanHaul Series\n§r§l接口：HD 重型保持接口",
+  "display_name": "DMC TitanHaul 重装运输柜 XL 型",
+  "description": "§lDMC TitanHaul 重装运输柜 XL 型\n§r§7面向采矿设备、重型载具及重建材的大宗运输，以厚重结构换取高容量与耐久。\n§r§l制造商：深岩矿业集团 / Deepcore Mining Corporation\n§r§l系列：TitanHaul 重装运输柜",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 208,
-  "empty_mass": 420.0,
-  "max_durability": 180.0,
+  "capacity": 156,
+  "empty_mass": 324,
+  "max_durability": 180,
   "allowed_cargo_classes": [
     "raw_resource",
     "machinery",
-    "prefab_structure"
+    "vehicle",
+    "construction_material"
   ],
-  "special_designs": [
-    "cargoverse:flammable"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "heavy_mining"
+    "series.dmc.titanhaul"
   ]
 }

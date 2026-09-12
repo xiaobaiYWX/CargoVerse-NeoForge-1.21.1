@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "display_name": "护卫护甲",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.weapon_armor.guard_armor"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 3,
+  "base_value": 480,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [],
+  "icon": "cargoverse:textures/gui/cargo_goods/weapon_armor/guard_armor.png"
+}

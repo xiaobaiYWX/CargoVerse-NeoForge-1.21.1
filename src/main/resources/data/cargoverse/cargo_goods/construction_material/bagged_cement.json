@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "display_name": "袋装水泥",
+  "tech_level": 1,
+  "tags": [
+    "ingredient.construction_material.bagged_cement"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 4.5,
+  "base_value": 30,
+  "license_experience_per_unit": 1,
+  "prosperity_experience_per_unit": 0.5,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:moisture_proof",
+      "damage_per_second": 0.5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/construction_material/bagged_cement.png"
+}

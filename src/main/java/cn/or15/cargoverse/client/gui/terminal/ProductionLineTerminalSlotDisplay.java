@@ -9,7 +9,6 @@ import cn.or15.cargoverse.client.gui.instrument.StatusLight;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
 import cn.or15.cargoverse.client.worldui.terminal.ProductionLineTerminalViewState;
-import cn.or15.cargoverse.trade.production.TradePointProductionLayout;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ import java.util.Objects;
 /** Five priority-ordered split-flap rows used to configure active production lines. */
 public final class ProductionLineTerminalSlotDisplay {
     static final int NAME_SLOTS = 7;
-    static final int ROW_COUNT = TradePointProductionLayout.SLOT_COUNT;
+    static final int ROW_COUNT = cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SLOT_COUNT;
     static final int ROW_HEIGHT = 24;
 
     private static final SplitFlapDisplay NAME = new SplitFlapDisplay(
@@ -43,11 +42,9 @@ public final class ProductionLineTerminalSlotDisplay {
                        ProductionLineTerminalViewState state) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
-        List<String> names = slotNames(state.lines(), state.lineSlots());
         AnimationState animation = this.animations.stateFor(state.animationKey());
         for (int slot = 0; slot < ROW_COUNT; slot++) {
-            renderRow(context, names.get(slot), slot,
-                state.bound() && slot == state.selectedSlot(),
+            renderRow(context, "", slot, false,
                 animation.names[slot]);
         }
     }

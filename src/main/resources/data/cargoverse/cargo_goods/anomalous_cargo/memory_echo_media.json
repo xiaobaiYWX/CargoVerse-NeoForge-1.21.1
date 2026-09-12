@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "display_name": "记忆回声介质",
+  "tech_level": 4,
+  "tags": [
+    "ingredient.anomalous_cargo.memory_echo_media"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1,
+  "base_value": 9000,
+  "license_experience_per_unit": 3,
+  "prosperity_experience_per_unit": 1.5,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:light_sensitive",
+      "light_threshold": 12,
+      "damage_per_second": 0.5
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/anomalous_cargo/memory_echo_media.png"
+}

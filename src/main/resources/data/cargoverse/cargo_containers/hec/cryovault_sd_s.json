@@ -2,33 +2,27 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/hec/cryovault/hec_cryovault_sd_s",
   "manufacturer": "cargoverse:hec",
-  "display_name": "HEC CryoVault 特殊化学存储 S 型",
-  "description": "§lHEC CryoVault 特殊化学存储 S 型\n§r§7依靠冗余制冷回路和危险品密封层维持低温化学品及高活性介质的稳定状态，满足实验室和能源设施之间的特种运输要求。该 S 型强调便携与快速交接，适合小批量货物及小型运输平台。\n§r§l制造商：Helios Energy Corporation\n§r§l系列：CryoVault Series\n§r§l接口：SD 标准对接接口",
+  "display_name": "HEC CryoVault 遮光保存柜 S 型",
+  "description": "§lHEC CryoVault 遮光保存柜 S 型\n§r§7通过遮光、防潮与固定设计保存敏感试剂、药品和样本，适合需要被动环境保护的运输。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：CryoVault 遮光保存柜",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
   "capacity": 8,
-  "empty_mass": 40.0,
-  "max_durability": 145.0,
+  "empty_mass": 30,
+  "max_durability": 140,
   "allowed_cargo_classes": [
-    "energy_fuel",
     "chemical_material",
     "medical_supply",
+    "aquatic",
     "research_sample"
   ],
   "special_designs": [
-    "cargoverse:radioactive",
-    "cargoverse:flammable",
     "cargoverse:light_sensitive",
-    "cargoverse:cold_chain"
+    "cargoverse:moisture_proof",
+    "cargoverse:keep_upright"
   ],
-  "design_defects": [
-    {
-      "id": "cargoverse:time_limit"
-    }
-  ],
+  "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "cryogenic"
+    "series.hec.cryovault"
   ]
 }

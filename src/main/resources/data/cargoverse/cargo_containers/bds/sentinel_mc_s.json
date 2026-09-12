@@ -2,26 +2,25 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/bds/sentinel/bds_sentinel_mc_s",
   "manufacturer": "cargoverse:bds",
-  "display_name": "BDS Sentinel 安防设备箱 S 型",
-  "description": "§lBDS Sentinel 安防设备箱 S 型\n§r§7利用内部缓冲、电磁防护和标准化设备分区承运传感器、监控终端与控制器，帮助铁壁防务团队快速建立区域警戒网络。该 S 型强调便携与快速交接，适合小批量货物及小型运输平台。\n§r§l制造商：Bastion Defense Systems\n§r§l系列：Sentinel Series\n§r§l接口：MC 磁力约束",
+  "display_name": "BDS Sentinel 安防装备柜 S 型",
+  "description": "§lBDS Sentinel 安防装备柜 S 型\n§r§7承运小批安防装备、电子器件与工具，以高耐久结构和缓冲、防潮设计保障航线补给。\n§r§l制造商：铁壁防务集团 / Bastion Defense Systems\n§r§l系列：Sentinel 安防装备柜",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
-  "capacity": 10,
-  "empty_mass": 36.0,
-  "max_durability": 150.0,
+  "capacity": 8,
+  "empty_mass": 28,
+  "max_durability": 180,
   "allowed_cargo_classes": [
     "weapon_armor",
-    "mechanical_parts",
-    "electronics"
+    "electronics",
+    "tools_equipment"
   ],
   "special_designs": [
-    "cargoverse:moisture_proof",
-    "cargoverse:fragile"
+    "cargoverse:fragile",
+    "cargoverse:moisture_proof"
   ],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "security_systems"
+    "series.bds.sentinel"
   ]
 }

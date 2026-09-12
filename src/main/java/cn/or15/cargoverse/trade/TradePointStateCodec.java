@@ -15,7 +15,7 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    static final int DATA_VERSION = 8;
+    static final int DATA_VERSION = 9;
 
     private TradePointStateCodec() {
     }
@@ -88,7 +88,7 @@ final class TradePointStateCodec {
     }
 
     private static TradePointState decodeState(CompoundTag tag) {
-        requireList(tag, "SelectedLines");
+        if (!tag.contains("ResourceCatalog", Tag.TAG_COMPOUND)) throw new IllegalArgumentException("Missing resource catalog");
         requireList(tag, "InputsCargoUnits");
         requireList(tag, "OutputCargoUnits");
         requireList(tag, "CargoGoodEconomy");
@@ -107,7 +107,7 @@ final class TradePointStateCodec {
             tag.getDouble("ProsperityExperience"), tag.getDouble("Activity"),
             tag.getLong("TotalTradeValue"), tag.getInt("TotalCargoBought"), tag.getInt("TotalCargoSold"),
             tag.getLong("LastTradeGameTime"), tag.getInt("InactiveDays"), tag.getDouble("CurrentDayTradeValue"),
-            tag.getLong("LastActivityDay"), TradePointProductionCodec.decode(tag.getList("SelectedLines",Tag.TAG_COMPOUND)),
+            tag.getLong("LastActivityDay"), TradePointResourceCatalogCodec.decode(tag.getCompound("ResourceCatalog")),
             decodeCargoUnits(tag.getList("InputsCargoUnits", Tag.TAG_COMPOUND)),
             decodeCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND)), economy);
     }
@@ -125,7 +125,7 @@ final class TradePointStateCodec {
         tag.putInt("InactiveDays", state.inactiveDays());
         tag.putDouble("CurrentDayTradeValue",state.currentDayTradeValue());
         tag.putLong("LastActivityDay",state.lastActivityDay());
-        tag.put("SelectedLines",TradePointProductionCodec.encode(state.productionLayout()));
+        tag.put("ResourceCatalog", TradePointResourceCatalogCodec.encode(state.resourceCatalog()));
         tag.put("InputsCargoUnits", encodeCargoUnits(state.inputsCargoUnits()));
         tag.put("OutputCargoUnits", encodeCargoUnits(state.outputCargoUnits()));
         ListTag economyRows = new ListTag();

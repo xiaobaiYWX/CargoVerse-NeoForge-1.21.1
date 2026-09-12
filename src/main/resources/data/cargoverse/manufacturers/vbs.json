@@ -1,25 +1,58 @@
 {
   "schema_version": 1,
   "code": "VBS",
-  "display_name": { "translate": "manufacturer.cargoverse.vbs" },
-  "description": { "translate": "manufacturer.cargoverse.vbs.description" },
+  "display_name": {
+    "translate": "manufacturer.cargoverse.vbs"
+  },
+  "description": {
+    "translate": "manufacturer.cargoverse.vbs.description"
+  },
   "container_traits": {
     "cargo_modifiers": {
-      "cargoverse:agriculture/agriculture": { "capacity_multiplier": 1.25 },
-      "cargoverse:livestock/livestock": { "capacity_multiplier": 1.25 }
+      "cargoverse:agriculture/bagged_wheat": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:agriculture/cotton_bales": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:agriculture/greenhouse_fruit": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:agriculture/sealed_seed_grain": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:agriculture/hydroponic_leafy_greens": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:livestock/breeding_sheep": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:livestock/breeding_poultry": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:livestock/pollinator_colonies": {
+        "capacity_multiplier": 1.25
+      },
+      "cargoverse:livestock/hatchery_fry": {
+        "capacity_multiplier": 1.25
+      }
     }
   },
   "reputation": {
     "levels": [
-      { "level": 0, "required_points": 0, "display_name": "陌生人员" }
+      {
+        "level": 0,
+        "required_points": 0,
+        "display_name": "陌生人员"
+      }
     ],
     "trade_contribution": {
-      "value_per_point": 100.0,
+      "value_per_point": 100,
       "supply_preferences": []
     },
     "signed_courier_bonus": {
-      "buy_price_modifier": 1.0,
-      "sell_price_modifier": 1.0
+      "buy_price_modifier": 1,
+      "sell_price_modifier": 1
     }
   }
 }

@@ -22,8 +22,10 @@
       "output_costs": [
         {
           "match_mode": "any",
-          "tags": ["mechanical_part"],
-          "amount": 1.0
+          "tags": [
+            "ingredient.mechanical_parts.standard_container_couplings"
+          ],
+          "amount": 1
         }
       ]
     },
@@ -43,8 +45,11 @@
       "output_costs": [
         {
           "match_mode": "any",
-          "tags": ["ore", "metal"],
-          "amount": 1.0
+          "tags": [
+            "ingredient.raw_resource.hematite_ore",
+            "ingredient.refined_resource.structural_steel_ingots"
+          ],
+          "amount": 1
         }
       ]
     }

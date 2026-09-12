@@ -51,56 +51,14 @@ public final class ProductionLineTerminalMainDisplay {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = this.animations.stateFor(state.animationKey());
-        if (!state.bound()) {
-            renderUnbound(context, animation);
-            return;
-        }
-        if (state.lines().isEmpty()) {
-            renderEmpty(context, animation);
-            return;
-        }
-
-        ProductionLineView line = state.lines().get(state.selectedLine());
-        TITLE.renderAnimated(context,
-            titleValue(line.displayName(), state.selectedLine(), state.lines().size()),
-            TITLE_BOUNDS, WorldUiRenderLayers.CONTENT, animation.title);
-        drawSectionLabels(context);
-
-        int inputPage = animation.inputPages.page(
-            line.lineKey(), line.inputs().size(), state.seconds());
-        int firstInput = inputPage * INPUTS_PER_PAGE;
-        for (int row = 0; row < INPUTS_PER_PAGE; row++) {
-            int inputIndex = firstInput + row;
-            CargoAmountView cargo = inputIndex < line.inputs().size()
-                ? line.inputs().get(inputIndex) : null;
-            String emptyLabel = line.inputs().isEmpty() && row == 0 ? "无需输入" : "";
-            renderCargoRow(context, INPUT_CARGO, INPUT_ICON, cargo, emptyLabel,
-                INPUT_ROW_Y[row],
-                animation.inputNames[row], animation.inputIcons[row]);
-        }
-        renderCargoRow(context, OUTPUT_CARGO, OUTPUT_ICON, line.output(), "",
-            OUTPUT_ROW_Y,
-            animation.outputName, animation.outputIcon);
+        renderEmpty(context, animation);
     }
 
     private static void renderEmpty(WorldUiRenderContext context,
                                     AnimationState animation) {
-        TITLE.renderAnimated(context, titleValue("未配置生产线", -1, 0),
+        TITLE.renderAnimated(context, titleValue("功能已停用", -1, 0),
             TITLE_BOUNDS, WorldUiRenderLayers.CONTENT, animation.title);
         drawSectionLabels(context);
-        for (int row = 0; row < INPUTS_PER_PAGE; row++) {
-            renderCargoRow(context, INPUT_CARGO, INPUT_ICON, null, "",
-                INPUT_ROW_Y[row],
-                animation.inputNames[row], animation.inputIcons[row]);
-        }
-        renderCargoRow(context, OUTPUT_CARGO, OUTPUT_ICON, null, "", OUTPUT_ROW_Y,
-            animation.outputName, animation.outputIcon);
-    }
-
-    private static void renderUnbound(WorldUiRenderContext context,
-                                      AnimationState animation) {
-        TITLE.renderAnimated(context, TerminalDisplayText.unbound(),
-            TITLE_BOUNDS, WorldUiRenderLayers.CONTENT, animation.title);
         for (int row = 0; row < INPUTS_PER_PAGE; row++) {
             renderCargoRow(context, INPUT_CARGO, INPUT_ICON, null, "",
                 INPUT_ROW_Y[row],

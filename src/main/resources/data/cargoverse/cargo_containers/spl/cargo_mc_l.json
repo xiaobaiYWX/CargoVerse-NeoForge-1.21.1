@@ -2,30 +2,26 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_l",
   "manufacturer": "cargoverse:spl",
-  "display_name": "SPL Cargo 普通物流货柜 L 型",
-  "description": "§lSPL Cargo 普通物流货柜 L 型\n§r§7以低制造成本、简洁维护和通用装载为核心，可承接多数普通商品与聚落补给，是云港物流支线及干线运输中的经济型主力货柜。该 L 型扩大了承载空间并强化受力结构，面向批量货流和大型运输平台。\n§r§l制造商：Skyport Logistics\n§r§l系列：Cargo Series\n§r§l接口：MC 磁力约束",
+  "display_name": "SPL Cargo 干线周转柜 L 型",
+  "description": "§lSPL Cargo 干线周转柜 L 型\n§r§7面向区域集散与干线周转，以较低空重和制造费提高常规干货运输效率。\n§r§l制造商：云港物流集团 / Skyport Logistics\n§r§l系列：Cargo 干线周转柜",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
   "capacity": 44,
-  "empty_mass": 80.0,
-  "max_durability": 90.0,
+  "empty_mass": 72,
+  "max_durability": 90,
   "allowed_cargo_classes": [
     "agriculture",
     "raw_resource",
     "processed_resource",
+    "refined_resource",
     "mechanical_parts",
     "construction_material",
     "general_supplies"
   ],
   "special_designs": [],
-  "design_defects": [
-    {
-      "id": "cargoverse:moisture_proof"
-    }
-  ],
+  "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "general_purpose"
+    "series.spl.cargo"
   ]
 }

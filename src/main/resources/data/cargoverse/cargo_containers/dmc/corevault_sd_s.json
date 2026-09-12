@@ -2,29 +2,26 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/dmc/corevault/dmc_corevault_sd_s",
   "manufacturer": "cargoverse:dmc",
-  "display_name": "DMC CoreVault 稀有矿物存储 S 型",
-  "description": "§lDMC CoreVault 稀有矿物存储 S 型\n§r§7通过装甲外壳、缓冲内衬与分隔式内仓保护宝石、稀有晶体及高纯矿物，并以独立封条满足矿区和交易点之间的安全交接。该 S 型强调便携与快速交接，适合小批量货物及小型运输平台。\n§r§l制造商：Deepcore Mining Corporation\n§r§l系列：CoreVault Series\n§r§l接口：SD 标准对接接口",
+  "display_name": "DMC CoreVault 稀材防护柜 S 型",
+  "description": "§lDMC CoreVault 稀材防护柜 S 型\n§r§7通过缓冲和防潮封装承运稀有矿材、贵重品及研究样本，适合高价值矿业交接。\n§r§l制造商：深岩矿业集团 / Deepcore Mining Corporation\n§r§l系列：CoreVault 稀材防护柜",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
   "capacity": 8,
-  "empty_mass": 38.0,
-  "max_durability": 140.0,
+  "empty_mass": 30,
+  "max_durability": 140,
   "allowed_cargo_classes": [
-    "raw_resource",
-    "valuables",
+    "special_resource",
+    "refined_resource",
     "research_sample",
-    "anomalous_cargo"
+    "valuables"
   ],
   "special_designs": [
     "cargoverse:fragile",
-    "cargoverse:keep_upright",
-    "cargoverse:moisture_proof",
-    "cargoverse:radioactive"
+    "cargoverse:moisture_proof"
   ],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "secure_mineral"
+    "series.dmc.corevault"
   ]
 }

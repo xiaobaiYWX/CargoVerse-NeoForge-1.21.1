@@ -15,8 +15,7 @@
     "max_daily_load": 2.0,
     "input_trade_weight": 1.0,
     "output_trade_weight": 1.0,
-    "response_rate": 0.25,
-    "production_multiplier": { "min": 0.8, "max": 1.5 }
+    "response_rate": 0.25
   },
   "pricing": {
     "buy_price_multiplier": 0.8,
@@ -29,14 +28,7 @@
       "daily_recovery_step": 0.05
     }
   },
-  "inventory_profile": {
-    "input_slots": { "slot_count": 4, "capacity_per_slot": 120.0, "capacity_growth_per_level": 0.25 },
-    "output_slots": { "slot_count": 3, "capacity_per_slot": 160.0, "capacity_growth_per_level": 0.25 }
-  },
-  "production_pools": [
-    { "pool": "cargoverse:resource/general/default", "mode": "fixed", "line_ids": ["ore_natural", "wood_natural"] },
-    { "pool": "cargoverse:resource/general/default", "mode": "random", "draw_count": 3 }
-  ],
+  "resource_table": "cargoverse:resource/general/default",
   "modules": {
     "registration_point": {
       "min_prosperity_level": 0,

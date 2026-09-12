@@ -2,36 +2,26 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/vbs/eden/vbs_eden_hd_x",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS Eden 生态模块舱 X 型",
-  "description": "§lVBS Eden 生态模块舱 X 型\n§r§7集成水培、温室、环境调节和循环设施，部署后可持续培育作物并扩充聚落食物生产能力，是绿洲农业联盟的长期生态保障模块。该 X 型服务于大型工程与长距离主干运输，可容纳更完整的设备或更大批量货物。\n§r§l制造商：Verdant BioSystems\n§r§l系列：Eden Series\n§r§l接口：HD 重型保持接口",
+  "display_name": "VBS Eden 生态工程舱 X 型",
+  "description": "§lVBS Eden 生态工程舱 X 型\n§r§7承运大型生态工程模块、活体及配套设备，采用缓冲、固定与御寒设计服务生态拓殖。\n§r§l制造商：绿洲农业联盟 / Verdant BioSystems\n§r§l系列：Eden 生态工程舱",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,
-  "capacity": 72,
-  "empty_mass": 140.0,
-  "max_durability": 180.0,
+  "capacity": 56,
+  "empty_mass": 168,
+  "max_durability": 180,
   "allowed_cargo_classes": [
-    "agriculture",
+    "prefab_structure",
     "livestock",
-    "research_sample"
+    "machinery"
   ],
   "special_designs": [
-    "cargoverse:time_limit",
-    "cargoverse:moisture_proof",
-    "cargoverse:cold_proof",
-    "cargoverse:cold_chain",
-    "cargoverse:height_limit"
+    "cargoverse:fragile",
+    "cargoverse:keep_upright",
+    "cargoverse:cold_proof"
   ],
-  "design_defects": [
-    {
-      "id": "cargoverse:keep_upright"
-    },
-    {
-      "id": "cargoverse:fragile"
-    }
-  ],
+  "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "ecosystem"
+    "series.vbs.eden"
   ]
 }

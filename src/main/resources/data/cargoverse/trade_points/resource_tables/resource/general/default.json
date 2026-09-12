@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "hematite_ore",
+      "selector": {
+        "match_mode": "all",
+        "tags": ["ingredient.raw_resource.hematite_ore"]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 160,
+      "daily_restock_per_good": 12
+    },
+    {
+      "id": "conifer_logs",
+      "selector": {
+        "match_mode": "all",
+        "tags": ["ingredient.raw_resource.conifer_logs"]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 160,
+      "daily_restock_per_good": 6
+    },
+    {
+      "id": "greenhouse_fruit",
+      "selector": {
+        "match_mode": "all",
+        "tags": ["ingredient.agriculture.greenhouse_fruit"]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 160,
+      "daily_restock_per_good": 12
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "compound_fertilizer",
+      "selector": {
+        "match_mode": "all",
+        "tags": ["ingredient.chemical_material.compound_fertilizer"]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 120,
+      "daily_consumption_per_good": 6,
+      "accept_when_full": false
+    },
+    {
+      "id": "biomass_briquettes",
+      "selector": {
+        "match_mode": "all",
+        "tags": ["ingredient.energy_fuel.biomass_briquettes"]
+      },
+      "create_inventory": true,
+      "initial_amount": 0,
+      "capacity_per_good": 120,
+      "daily_consumption_per_good": 12,
+      "accept_when_full": false
+    }
+  ]
+}

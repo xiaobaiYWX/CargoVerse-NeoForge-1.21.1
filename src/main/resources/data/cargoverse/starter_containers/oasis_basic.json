@@ -1,4 +1,4 @@
 {
   "schema_version": 1,
-  "container_definition": "cargoverse:aui/atlas_sd_s"
+  "container_definition": "cargoverse:vbs/harvest_lm_s"
 }

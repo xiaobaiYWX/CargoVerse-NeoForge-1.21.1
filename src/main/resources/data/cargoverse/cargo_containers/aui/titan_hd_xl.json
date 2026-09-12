@@ -2,30 +2,24 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/titan/aui_titan_hd_xl",
   "manufacturer": "cargoverse:aui",
-  "display_name": "AUI Titan 重载货柜 XL 型",
-  "description": "§lAUI Titan 超大型工业模块 XL 型\n§r§7天穹联合工业[Titan]系列最高规格运输模块，为大型飞艇、工业舰以及空中工程平台设计。采用多层强化结构与重型接口系统，可用于运输超大型机械、预制建筑模块以及关键工程设施，是大型工业项目与区域建设任务中的核心运输单元。\n§r§l制造商：Aether Union Industries\n§r§l系列：Titan Series\n§r§l接口：HD 重型保持接口",
+  "display_name": "AUI Titan 大宗结构柜 XL 型",
+  "description": "§lAUI Titan 大宗结构柜 XL 型\n§r§7面向金属、钢梁和结构模块的大宗运输，以较高装载容量承接大型工程货流。\n§r§l制造商：天穹联合工业 / Aether Union Industries\n§r§l系列：Titan 大宗结构柜",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 192,
-  "empty_mass": 380.0,
-  "max_durability": 165.0,
+  "capacity": 144,
+  "empty_mass": 300,
+  "max_durability": 150,
   "allowed_cargo_classes": [
     "raw_resource",
-    "energy_fuel",
     "processed_resource",
-    "weapon_armor",
-    "mechanical_parts",
-    "machinery",
-    "electronics",
+    "refined_resource",
     "construction_material",
-    "prefab_structure",
-    "general_supplies"
+    "prefab_structure"
   ],
   "special_designs": [],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "heavy_industrial"
+    "series.aui.titan"
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "display_name": "净水补给箱",
+  "tech_level": 1,
+  "tags": [
+    "ingredient.general_supplies.potable_water_crates"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 3,
+  "base_value": 25,
+  "license_experience_per_unit": 1,
+  "prosperity_experience_per_unit": 0.5,
+  "base_integrity": 100,
+  "transport_requirements": [],
+  "icon": "cargoverse:textures/gui/cargo_goods/general_supplies/potable_water_crates.png"
+}

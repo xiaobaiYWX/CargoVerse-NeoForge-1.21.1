@@ -2,29 +2,28 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/vulcan/aui_vulcan_sd_x",
   "manufacturer": "cargoverse:aui",
-  "display_name": "AUI Vulcan 工业设备运输 X 型",
-  "description": "§lAUI Vulcan 工业设备运输 X 型\n§r§7以标准供电接口、可调式设备固定座和工业级承载框架保护机床、动力总成及成套机械，是天穹联合工业服务聚落生产体系的专业设备载体。该 X 型服务于大型工程与长距离主干运输，可容纳更完整的设备或更大批量货物。\n§r§l制造商：Aether Union Industries\n§r§l系列：Vulcan Series\n§r§l接口：SD 标准对接接口",
+  "display_name": "AUI Vulcan 精密工业柜 X 型",
+  "description": "§lAUI Vulcan 精密工业柜 X 型\n§r§7承运工业成套设备、精密部件与载具，使用缓冲和防潮设计保护易损工业货物。\n§r§l制造商：天穹联合工业 / Aether Union Industries\n§r§l系列：Vulcan 精密工业柜",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,
-  "capacity": 64,
-  "empty_mass": 232.0,
-  "max_durability": 130.0,
+  "capacity": 56,
+  "empty_mass": 182,
+  "max_durability": 140,
   "allowed_cargo_classes": [
-    "weapon_armor",
-    "mechanical_parts",
     "machinery",
+    "mechanical_parts",
     "electronics",
-    "construction_material",
-    "prefab_structure"
+    "refined_resource",
+    "tools_equipment",
+    "vehicle"
   ],
   "special_designs": [
-    "cargoverse:moisture_proof",
-    "cargoverse:fragile"
+    "cargoverse:fragile",
+    "cargoverse:moisture_proof"
   ],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "industrial_equipment"
+    "series.aui.vulcan"
   ]
 }

@@ -5,7 +5,8 @@ import cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionRelo
 import cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
-import cn.or15.cargoverse.trade.production.ProductionLinePools;
+import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
+import cn.or15.cargoverse.trade.resource.ResourceTables;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import cn.or15.cargoverse.registration.StarterContainerDefinition;
 import com.google.gson.JsonElement;
@@ -33,7 +34,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     private static final String MANUFACTURER_DIRECTORY = "manufacturers";
 
     private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
-        ProductionLinePools.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
+        ResourceTables.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     private volatile long revision;
 
     private CargoDataReloadListener() {
@@ -75,8 +76,8 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 registrations.put(id, definition);
             });
             // Validate dependants during preparation, before publishing a replacement goods registry.
-            ProductionLinePools pools = ProductionLinePools.fromJson(loadDirectory(resourceManager,
-                cn.or15.cargoverse.trade.production.ProductionLinePoolDefinition.DIRECTORY), prepared);
+            ResourceTables resourceTables = ResourceTables.fromJson(
+                loadDirectory(resourceManager, ResourceTableDefinition.DIRECTORY), prepared);
             var shops = ItemShopDefinitionReloadListener.parseDefinitions(
                 loadDirectory(resourceManager,
                     ItemShopDefinitionReloadListener.DIRECTORY), prepared);
@@ -90,7 +91,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             manufacturing.values().forEach(definition ->
                 definition.displayName().toComponent());
             var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
-                cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), pools);
+                cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables);
             for (var definition : tradePoints.values()) {
                 if (definition.manufacturer() != null
                     && prepared.manufacturer(definition.manufacturer()).isEmpty()) {
@@ -106,7 +107,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             var structureBindings = TradePointStructureBindingReloadListener.parseDefinitions(
                 loadDirectory(resourceManager, TradePointStructureBindingReloadListener.DIRECTORY),
                 tradePoints);
-            return new Definitions(prepared, pools, tradePoints, shops,
+            return new Definitions(prepared, resourceTables, tradePoints, shops,
                 manufacturing, structureBindings, registrations, starters);
         } finally {
             profiler.pop();
@@ -121,10 +122,10 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.replace(
             prepared.manufacturingDefinitions());
         this.revision++;
-        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo goods, {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} production line pools, {} trade points and {} structure bindings",
+        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo goods, {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} resource tables, {} trade points and {} structure bindings",
             prepared.cargo().goods().size(), prepared.cargo().containers().size(), prepared.cargo().manufacturers().size(),
             prepared.shopDefinitions().size(), prepared.manufacturingDefinitions().size(),
-            prepared.productionLinePools().all().size(),
+            prepared.resourceTables().all().size(),
             prepared.tradePoints().size(), prepared.structureBindings().size());
     }
 
@@ -132,12 +133,12 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         return this.definitions.cargo();
     }
 
-    public ProductionLinePools productionLinePools() { return this.definitions.productionLinePools(); }
+    public ResourceTables resourceTables() { return this.definitions.resourceTables(); }
 
     /** Capture once when using interdependent registries to avoid crossing a reload boundary. */
     public Definitions snapshot() { return this.definitions; }
 
-    public record Definitions(CargoDataSet cargo, ProductionLinePools productionLinePools,
+    public record Definitions(CargoDataSet cargo, ResourceTables resourceTables,
         Map<ResourceLocation, cn.or15.cargoverse.trade.TradePointDefinition> tradePoints,
         Map<ResourceLocation, cn.or15.cargoverse.shop.ItemShopDefinition> shopDefinitions,
         Map<ResourceLocation, cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition> manufacturingDefinitions,

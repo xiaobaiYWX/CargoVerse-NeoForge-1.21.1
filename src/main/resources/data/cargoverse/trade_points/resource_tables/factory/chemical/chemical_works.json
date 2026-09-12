@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "compound_fertilizer",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.compound_fertilizer"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 8,
+      "capacity_per_good": 24,
+      "daily_restock_per_good": 8
+    },
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 8,
+      "capacity_per_good": 24,
+      "daily_restock_per_good": 8
+    },
+    {
+      "id": "sealing_resin",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.sealing_resin"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 4,
+      "capacity_per_good": 12,
+      "daily_restock_per_good": 4
+    },
+    {
+      "id": "glowstone_luminant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.glowstone_luminant"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 4,
+      "capacity_per_good": 12,
+      "daily_restock_per_good": 4
+    },
+    {
+      "id": "nether_quartz_clusters",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.nether_quartz_clusters"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 2,
+      "capacity_per_good": 6,
+      "daily_restock_per_good": 2
+    },
+    {
+      "id": "spent_acid_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_acid_drums"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 8,
+      "capacity_per_good": 24,
+      "daily_restock_per_good": 8
+    }
+  ],
+  "acquisitions": []
+}

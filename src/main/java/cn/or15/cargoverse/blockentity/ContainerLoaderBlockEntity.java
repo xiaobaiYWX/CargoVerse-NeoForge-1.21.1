@@ -376,7 +376,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             String loadedGood = container.hasCargo()
                 ? container.load().cargoGood() : CargoGood.NONE.id();
             return TradePointDayProcessor.recoveredState(level, tradePointId())
-                .outputCargoUnits().keySet().stream()
+                .resourceCatalog().saleGoods().stream()
                 .sorted()
                 .filter(id -> TradePointInventoryService.outputUnits(
                     level, tradePointId(), id) >= 1.0D)
@@ -399,10 +399,10 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         String id = good.id().toString();
         double stock = TradePointInventoryService.outputUnits(level,
             tradePointId(), id);
-        var pointState = TradePointDayProcessor.recoveredState(level,
-            tradePointId());
-        double maximumStock = TradePointDefinitionResolver.resolve(level,
-            tradePointId()).outputCapacity(pointState.prosperityLevel());
+        var listing = TradePointDayProcessor.recoveredState(level, tradePointId())
+            .resourceCatalog().sale(id).orElseThrow();
+        double maximumStock = listing.createInventory()
+            ? listing.capacityPerGood() : Double.MAX_VALUE;
         double priceModifier = TradePointPricingService.currentBuyModifier(
             level, tradePointId(), id)
             * ManufacturerTradeService.signedBuyModifier(level,

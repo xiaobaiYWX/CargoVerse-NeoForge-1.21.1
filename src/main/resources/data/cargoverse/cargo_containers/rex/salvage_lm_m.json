@@ -2,28 +2,26 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_m",
   "manufacturer": "cargoverse:rex",
-  "display_name": "REX Salvage 回收货柜 M 型",
-  "description": "§lREX Salvage 回收货柜 M 型\n§r§7由不同年代的回收框架与异厂零件拼装而成，外壳保留多次涂改的编号，适合运输旧设备、拆解部件和来源复杂的遗迹材料。该 M 型在容量、重量与周转效率之间取得平衡，是系列中的常用主力规格。\n§r§l制造商：Remnant Exchange\n§r§l系列：Salvage Series\n§r§l接口：LM 绑扎固定",
+  "display_name": "REX Salvage 旧世打捞柜 M 型",
+  "description": "§lREX Salvage 旧世打捞柜 M 型\n§r§7由遗民贸易协会筛选翻修的旧世打捞柜，提供基础缓冲，以较低成本承运遗物和特殊材料。\n§r§l制造商：遗民贸易协会 / Remnant Exchange\n§r§l系列：Salvage 旧世打捞柜",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 22,
-  "empty_mass": 55.0,
-  "max_durability": 75.0,
+  "capacity": 18,
+  "empty_mass": 44,
+  "max_durability": 80,
   "allowed_cargo_classes": [
-    "raw_resource",
-    "processed_resource",
-    "weapon_armor",
-    "mechanical_parts",
-    "machinery",
+    "valuables",
+    "special_resource",
+    "research_sample",
     "electronics",
-    "construction_material",
-    "general_supplies"
+    "anomalous_cargo"
   ],
-  "special_designs": [],
+  "special_designs": [
+    "cargoverse:fragile"
+  ],
   "design_defects": [],
   "tags": [
-    "migrated_legacy",
-    "salvage"
+    "series.rex.salvage"
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/hec/apollo/hec_apollo_sd_s",
+  "manufacturer": "cargoverse:hec",
+  "display_name": "HEC Apollo 燃料化工柜 S 型",
+  "description": "§lHEC Apollo 燃料化工柜 S 型\n§r§7面向燃料与工业化学材料供应，使用防火、防潮和固定设计满足能源运输需求。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：Apollo 燃料化工柜",
+  "size_class": "S",
+  "trade_currency": "cargoverse:void_byte",
+  "dispatch_points": 1,
+  "capacity": 10,
+  "empty_mass": 28,
+  "max_durability": 130,
+  "allowed_cargo_classes": [
+    "energy_fuel",
+    "chemical_material"
+  ],
+  "special_designs": [
+    "cargoverse:flammable",
+    "cargoverse:keep_upright",
+    "cargoverse:moisture_proof"
+  ],
+  "design_defects": [],
+  "tags": [
+    "series.hec.apollo"
+  ]
+}

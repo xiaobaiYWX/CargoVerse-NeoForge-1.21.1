@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "display_name": "授粉蜂群",
+  "tech_level": 2,
+  "tags": [
+    "ingredient.livestock.pollinator_colonies"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 1,
+  "base_value": 240,
+  "license_experience_per_unit": 1.5,
+  "prosperity_experience_per_unit": 0.75,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:cold_proof",
+      "damage_per_second": 0.5
+    },
+    {
+      "id": "cargoverse:keep_upright",
+      "damage_per_second": 0.5,
+      "min_up_dot": 0.6
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/livestock/pollinator_colonies.png"
+}

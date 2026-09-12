@@ -15,8 +15,6 @@ import cn.or15.cargoverse.block.StaticDecalBlock;
 import cn.or15.cargoverse.block.WideStaticDecalBlock;
 import cn.or15.cargoverse.block.CargoClassDecalMarkerBlock;
 import cn.or15.cargoverse.block.AffixDecalMarkerBlock;
-import cn.or15.cargoverse.block.EnderiteBlock;
-import cn.or15.cargoverse.block.EnderiteCoreBlock;
 import cn.or15.cargoverse.block.FreightElectromagnetBlock;
 import cn.or15.cargoverse.block.MagneticBoardBlock;
 import cn.or15.cargoverse.block.CargoRailBlock;
@@ -213,12 +211,6 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CARGO_MASS_PLACEHOLDER =
         BLOCKS.register("cargo_mass_placeholder", CargoMassPlaceholderBlock::new);
-
-    public static final DeferredHolder<Block, Block> ENDERITE_BLOCK =
-        BLOCKS.register("enderite_block", EnderiteBlock::new);
-
-    public static final DeferredHolder<Block, Block> ENDERITE_CORE =
-        BLOCKS.register("enderite_core", EnderiteCoreBlock::new);
 
     public static final Map<DyeColor, DeferredHolder<Block, Block>> CARGO_PERFORATED_PLATES =
         registerCargoPerforatedPlates(false);

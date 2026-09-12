@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "display_name": "失效同位素源",
+  "tech_level": 4,
+  "tags": [
+    "ingredient.hazardous_material.spent_isotope_sources"
+  ],
+  "trade_currency": "cargoverse:void_byte",
+  "unit_mass": 4,
+  "base_value": 400,
+  "license_experience_per_unit": 3,
+  "prosperity_experience_per_unit": 1.5,
+  "base_integrity": 100,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:radioactive",
+      "radius": 4,
+      "effect_ids": [
+        "minecraft:nausea"
+      ],
+      "effect_duration_ticks": 80,
+      "effect_amplifier": 0
+    }
+  ],
+  "icon": "cargoverse:textures/gui/cargo_goods/hazardous_material/spent_isotope_sources.png"
+}

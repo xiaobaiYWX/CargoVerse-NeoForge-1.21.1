@@ -1,22 +1,22 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.trade.production.ProductionLinePools;
+import cn.or15.cargoverse.trade.resource.ResourceTables;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.ResourceLocation;
 import java.util.*;
 
-/** Read facade over the atomically published cargo, production-pool and trade-point definitions. */
+/** Read facade over the atomically published cargo, resource-table and trade-point definitions. */
 public final class TradePointDefinitionReloadListener {
     public static final TradePointDefinitionReloadListener INSTANCE = new TradePointDefinitionReloadListener();
     private TradePointDefinitionReloadListener() {}
     public static Map<ResourceLocation, TradePointDefinition> parseDefinitions(Map<ResourceLocation, JsonElement> resources,
-                                                                              ProductionLinePools pools) {
+                                                                              ResourceTables tables) {
         Map<ResourceLocation, TradePointDefinition> out = new LinkedHashMap<>();
         resources.forEach((id, json) -> {
             if (json == null || !json.isJsonObject()) throw new IllegalArgumentException("Trade point must be an object: " + id);
             var value = TradePointDefinition.fromJson(id, json.getAsJsonObject());
-            value.validatePools(pools);
+            value.validateResourceTable(tables);
             out.put(id,value);
         });
         return Map.copyOf(out);

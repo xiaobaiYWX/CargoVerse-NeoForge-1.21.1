@@ -20,8 +20,11 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 - CargoClass 硬编码大类与 CargoGood 数据包货物、独立货柜容器与制造商定义；
 - 基于 Create Aeronautics / Sable 的物理货柜生成与运输；
 - 按 `tradePointId + 完整 cargo_good ID` 隔离的动态经济；
-- 贸易点输入库存、产出库存、自然增长和配方生产；
+- 贸易点资源表、独立收购/出售库存与每日自然周转；
 - 完整度、运输词条、失效反馈和货柜自动清理；
+- 制造商发现顺序、独立声望、签约运输员价格修正与注册声望奖励；
+- 不随许可证注销清除的玩家生涯统计与近期航段记录；
+- 使用虚空结算器承载的单一虚空字节结算，以及虚空混合物和便携储罐；
 - 世界表面货柜制造台、物品售货机、货柜装载机、货物卸载机、许可证注册终端、生产线终端、贸易点与仓库信息柜；
 - 组件化世界表面仪表、四向按钮、大按钮、钮子开关和有界数值滑轨；
 - 静态贴花、CargoClass 占位贴花和 Affixes 警示槽位；
@@ -45,8 +48,9 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 ├─ cargo_goods/<class>/<good>.json
 ├─ cargo_containers
 ├─ manufacturers
-├─ currency_groups
+├─ starter_containers
 ├─ trade_points
+├─ trade_points/resource_tables
 ├─ trade_point_structure_bindings/<factory|market|resource>
 └─ trade_points/trade_points_subfunctions/
    ├─ shop_definitions
@@ -56,7 +60,8 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 服务端运行时状态
 ├─ 货柜实例
 ├─ 贸易点经济
-├─ 运输许可
+├─ 运输许可、制造商发现与声望
+├─ 玩家生涯统计
 └─ 结构实例绑定
         ↓
 世界表面终端、管理员 GUI、HUD、物理结构与交易操作
@@ -71,8 +76,8 @@ data/<namespace>/
 ├─ cargo_goods/<class>/<good>.json
 ├─ cargo_containers/
 ├─ manufacturers/
-├─ currency_groups/
 ├─ trade_points/
+│  ├─ resource_tables/
 │  └─ trade_points_subfunctions/
 │     ├─ shop_definitions/
 │     ├─ cargo_manufacturing_platform_definitions/
@@ -86,9 +91,11 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-装载货物由贸易点 `sales.resources` 决定；卸货需求由 `acquisitions.resources` 决定，两者均以 `namespace:class/good` 为键。一级分类固定为 24 类，二级货物可由数据包增删；分类贴花已接入 V3.0 图标，未知分类使用 none。
+装载货物与卸货需求由贸易点引用的资源表决定。资源表以标签筛选货物，并在贸易点实例创建时冻结为具体 `namespace:class/good`；收购和出售各自维护库存，也可通过 `create_inventory: false` 配置为无库存交易。一级分类固定为 24 类，二级货物可由数据包增删；分类贴花已接入 V3.0 图标，未知分类使用 none。
 
-`cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。`shipping_terminal` 与 `trade_point_terminal` 是普通装饰方块。
+`cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。生产线终端当前仅保留方块、模型与停用提示，不参与贸易点运算；`shipping_terminal` 与 `trade_point_terminal` 是普通装饰方块。
+
+交易币种固定为 `cargoverse:void_byte`。玩家必须携带 `cargoverse:void_settlement_unit` 才能完成需要付款或收款的业务；终端价格仪表统一显示缩写 `VB`。`cargoverse:void_mixture` 及便携储罐属于独立流体储运链路，当前不直接转换为交易余额。
 
 ## 文档
 
@@ -103,6 +110,7 @@ data/<namespace>/
 - [贸易点运行时与经济](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/01_贸易点运行时与经济.md)
 - [贸易点结构生成与制作](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/02_贸易点结构生成层与制作规范.md)
 - [数据包维护流程](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/01_数据包维护流程.md)
+- [虚空字节与虚空混合物](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/07货币系统/01_虚空字节与虚空混合物.md)
 - [命令](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/03_命令.md)
 - [世界表面 UI 系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/09世界表面UI系统/README.md)
 - [服务器性能检查](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/04_服务器性能检查.md)

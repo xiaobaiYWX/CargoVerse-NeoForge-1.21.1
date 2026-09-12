@@ -83,7 +83,7 @@ public final class TradePointTransactionService {
             addInt(state.totalCargoSold(), roundedUnits(totalAmount)),
             level.getGameTime(), state.inactiveDays(),
             Double.isFinite(dailyValue) ? dailyValue : Double.MAX_VALUE,
-            state.lastActivityDay(), state.productionLayout(),
+            state.lastActivityDay(), state.resourceCatalog(),
             state.inputsCargoUnits(), state.outputCargoUnits(), economy));
     }
 
@@ -98,7 +98,7 @@ public final class TradePointTransactionService {
             add(state.totalTradeValue(), value), state.totalCargoBought(),
             state.totalCargoSold(), level.getGameTime(), state.inactiveDays(),
             state.currentDayTradeValue(), state.lastActivityDay(),
-            state.productionLayout(), state.inputsCargoUnits(),
+            state.resourceCatalog(), state.inputsCargoUnits(),
             state.outputCargoUnits(), state.cargoGoodEconomy()));
     }
 
@@ -115,7 +115,7 @@ public final class TradePointTransactionService {
                         "Invalid vending cargo consumption: " + rawId + "=" + rawAmount);
                 }
                 String cargoId = parsed.toString();
-                if (!state.outputCargoUnits().containsKey(cargoId)) {
+                if (state.resourceCatalog().sale(cargoId).isEmpty()) {
                     throw new IllegalStateException(
                         "Vending consumed cargo outside the trade point output stock: "
                             + cargoId);
@@ -156,8 +156,8 @@ public final class TradePointTransactionService {
         var state = TradePointDayProcessor.recoveredState(level, id);
         var definition = CargoDataReloadListener.INSTANCE.get()
             .good(ResourceLocation.tryParse(good)).orElse(null);
-        if (definition == null || !(input ? state.inputsCargoUnits()
-            : state.outputCargoUnits()).containsKey(good)) return;
+        if (definition == null || (input ? state.resourceCatalog().acquisition(good)
+            : state.resourceCatalog().sale(good)).isEmpty()) return;
         data.put(applyCargoTrade(state, config, good, definition.baseValue(),
             value, experience, units, input, addStock, level.getGameTime()));
     }
@@ -176,8 +176,9 @@ public final class TradePointTransactionService {
         Map<String, Double> inputs =
             new LinkedHashMap<>(state.inputsCargoUnits());
         if (addStock && input) {
-            inputs.put(good, Math.min(config.inputCapacity(progress.level()),
-                inputs.getOrDefault(good, 0D) + units));
+            int addedUnits = units;
+            state.resourceCatalog().acquisition(good).filter(entry -> entry.createInventory()).ifPresent(entry ->
+                inputs.put(good, Math.min(entry.capacityPerGood(), inputs.getOrDefault(good, 0D) + addedUnits)));
         }
         Map<String, CargoGoodEconomyState> economy =
             new LinkedHashMap<>(state.cargoGoodEconomy());
@@ -204,7 +205,7 @@ public final class TradePointTransactionService {
             addInt(state.totalCargoSold(), input ? 0 : units), time,
             state.inactiveDays(),
             Double.isFinite(daily) ? daily : Double.MAX_VALUE,
-            state.lastActivityDay(), state.productionLayout(), inputs,
+            state.lastActivityDay(), state.resourceCatalog(), inputs,
             state.outputCargoUnits(), economy);
     }
 

@@ -57,13 +57,8 @@ class TradePointUnboundTerminalArchitectureTest {
     void unboundInstrumentContentUsesAnExplicitViewState() throws Exception {
         assertUnboundDisplay("client/gui/terminal/TradePointInformationCabinetDisplay.java");
         assertUnboundDisplay("client/gui/terminal/WarehouseInformationCabinetDisplay.java");
-        assertUnboundDisplay("client/gui/terminal/ProductionLineTerminalMainDisplay.java");
         assertUnboundDisplay("client/gui/terminal/ContainerLoaderDisplay.java");
         assertUnboundDisplay("client/gui/terminal/CargoUnloaderDisplay.java");
-
-        String slots = Files.readString(JAVA.resolve(
-            "client/gui/terminal/ProductionLineTerminalSlotDisplay.java"));
-        assertTrue(slots.contains("state.bound()"));
 
         String text = Files.readString(JAVA.resolve(
             "client/gui/terminal/TerminalDisplayText.java"));

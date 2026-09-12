@@ -31,25 +31,24 @@ public final class TradePointDayProcessor {
         return true;
     }
     static TradePointState recover(TradePointState state,long time,TradePointDefinition definition) {
-        return recover(state,time,definition,CargoDataReloadListener.INSTANCE.get());
+        return recoverInternal(state,time,definition);
     }
-    static TradePointState recover(TradePointState state,long time,TradePointDefinition definition,
-                                  cn.or15.cargoverse.cargo.data.CargoDataSet goods) {
+    private static TradePointState recoverInternal(TradePointState state,long time,TradePointDefinition definition) {
         long day = TradePointStateSupport.dayIndex(time,definition.ticksPerDay());
         // Clock rollback never settles the same day twice or discards pending value.
         if (day <= state.lastActivityDay()) return state;
         long days = day-state.lastActivityDay();
         var activity = TradePointProgressionService.recoverActivity(state.activity(),days,state.currentDayTradeValue(),definition);
-        var stocks = TradePointInventoryService.recover(state,definition,activity.productionScale(),goods);
+        var stocks = TradePointInventoryService.recover(state, days);
         long idle = state.currentDayTradeValue() > 0 ? days-1 : Math.min(Integer.MAX_VALUE,(long)state.inactiveDays()+Math.min(days,Integer.MAX_VALUE));
         var prices = TradePointPricingService.recoverPrices(state.cargoGoodEconomy(),definition,days);
         return new TradePointState(state.tradePointId(),state.prosperityLevel(),state.prosperityExperience(),activity.activity(),
             state.totalTradeValue(),state.totalCargoBought(),state.totalCargoSold(),state.lastTradeGameTime(),
-            (int)Math.min(Integer.MAX_VALUE,idle),0,day,state.productionLayout(),stocks.inputs(),stocks.outputs(),prices);
+            (int)Math.min(Integer.MAX_VALUE,idle),0,day,state.resourceCatalog(),stocks.inputs(),stocks.outputs(),prices);
     }
     private static TradePointState withDay(TradePointState s,long day) {
         return new TradePointState(s.tradePointId(),s.prosperityLevel(),s.prosperityExperience(),s.activity(),s.totalTradeValue(),
             s.totalCargoBought(),s.totalCargoSold(),s.lastTradeGameTime(),s.inactiveDays(),s.currentDayTradeValue(),day,
-            s.productionLayout(),s.inputsCargoUnits(),s.outputCargoUnits(),s.cargoGoodEconomy());
+            s.resourceCatalog(),s.inputsCargoUnits(),s.outputCargoUnits(),s.cargoGoodEconomy());
     }
 }
