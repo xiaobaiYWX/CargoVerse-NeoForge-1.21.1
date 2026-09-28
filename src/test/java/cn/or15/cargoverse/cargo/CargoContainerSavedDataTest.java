@@ -137,14 +137,7 @@ class CargoContainerSavedDataTest {
 
         CompoundTag saved = data.save(new CompoundTag(), null);
         CargoContainerSavedData restored = CargoContainerSavedData.load(saved, null);
-        assertEquals(List.of(43L, 41L), restored.pollPendingPhysicalRefreshes(10));
-
-        CompoundTag legacy = saved.copy();
-        legacy.put("PendingAppearanceRefreshes",
-            legacy.get("PendingPhysicalRefreshes").copy());
-        legacy.remove("PendingPhysicalRefreshes");
-        CargoContainerSavedData migrated = CargoContainerSavedData.load(legacy, null);
-        assertEquals(List.of(43L, 41L), migrated.pollPendingPhysicalRefreshes(10));
+        assertEquals(List.of(43L), restored.pollPendingPhysicalRefreshes(10));
     }
 
     static CargoContainerInstance loaded(long id) {

@@ -34,11 +34,6 @@ public final class ClientPacketDispatcher {
         handler.flashCargoDamage(packet);
     }
 
-    public static void terminalFeedback(String terminal, boolean success,
-                                        String message) {
-        handler.terminalFeedback(terminal, success, message);
-    }
-
     public static void syncTradeMapStructureMarkers(
         List<TradeMapStructureMarkersPacket.Entry> entries) {
         handler.syncTradeMapStructureMarkers(entries);
@@ -63,6 +58,11 @@ public final class ClientPacketDispatcher {
         BlockPos pos, String tradePointId, String spawnPointId) {
         handler.openCargoManufacturingPlatformAdminScreen(pos, tradePointId,
             spawnPointId);
+    }
+
+    public static void openCargoManufacturingOrder(
+        OpenCargoManufacturingOrderPacket packet) {
+        handler.openCargoManufacturingOrder(packet);
     }
 
     public static void openLicenseRegistrationAdminScreen(
@@ -136,10 +136,6 @@ public final class ClientPacketDispatcher {
         default void flashCargoDamage(CargoDamageFlashPacket packet) {
         }
 
-        default void terminalFeedback(String terminal, boolean success,
-                                      String message) {
-        }
-
         default void syncTradeMapStructureMarkers(
             List<TradeMapStructureMarkersPacket.Entry> entries) {
         }
@@ -158,6 +154,10 @@ public final class ClientPacketDispatcher {
 
         default void openCargoManufacturingPlatformAdminScreen(
             BlockPos pos, String tradePointId, String spawnPointId) {
+        }
+
+        default void openCargoManufacturingOrder(
+            OpenCargoManufacturingOrderPacket packet) {
         }
 
         default void openLicenseRegistrationAdminScreen(

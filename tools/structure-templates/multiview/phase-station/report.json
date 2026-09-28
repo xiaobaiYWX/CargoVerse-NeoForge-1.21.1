@@ -1,0 +1,329 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "虚空相位研究站 · 一体式重做",
+    "size": [
+      73,
+      28,
+      69
+    ],
+    "solid_blocks": 36783,
+    "levels": [
+      5,
+      14,
+      18
+    ],
+    "entry": [
+      35,
+      6,
+      27
+    ],
+    "zones": [
+      {
+        "label": "共用 H 收发平台",
+        "rect": [
+          18,
+          0,
+          54,
+          29
+        ]
+      },
+      {
+        "label": "营业前厅与环廊前翼",
+        "rect": [
+          10,
+          27,
+          62,
+          43
+        ]
+      },
+      {
+        "label": "三叶式实验舱组",
+        "rect": [
+          2,
+          40,
+          70,
+          68
+        ]
+      },
+      {
+        "label": "露天中央相位庭院",
+        "rect": [
+          25,
+          41,
+          47,
+          57
+        ]
+      },
+      {
+        "label": "弧形保障与散热框架",
+        "rect": [
+          0,
+          40,
+          72,
+          56
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "西侧平台设备带",
+        "box": [
+          19,
+          6,
+          7,
+          21,
+          9,
+          20
+        ]
+      },
+      {
+        "label": "东侧平台设备带",
+        "box": [
+          51,
+          6,
+          7,
+          53,
+          9,
+          20
+        ]
+      },
+      {
+        "label": "23×23 共用 H 作业面与净空",
+        "box": [
+          25,
+          6,
+          2,
+          47,
+          31,
+          24
+        ]
+      },
+      {
+        "label": "唯一主信息柜与研究登记终端",
+        "box": [
+          25,
+          6,
+          32,
+          30,
+          9,
+          36
+        ]
+      },
+      {
+        "label": "西侧异常隔离内部空舱",
+        "box": [
+          5,
+          6,
+          43,
+          21,
+          13,
+          59
+        ]
+      },
+      {
+        "label": "东侧样本分析内部空舱",
+        "box": [
+          51,
+          6,
+          43,
+          67,
+          13,
+          59
+        ]
+      },
+      {
+        "label": "后侧相位观测内部空舱",
+        "box": [
+          28,
+          6,
+          50,
+          44,
+          15,
+          66
+        ]
+      },
+      {
+        "label": "稳相环中央贯通净空",
+        "box": [
+          29,
+          10,
+          44,
+          43,
+          27,
+          47
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          33,
+          26,
+          37,
+          28
+        ],
+        5,
+        "platform to research lobby approach"
+      ],
+      [
+        [
+          18,
+          27,
+          30,
+          27
+        ],
+        5,
+        "platform west rear bypass"
+      ],
+      [
+        [
+          39,
+          27,
+          54,
+          27
+        ],
+        5,
+        "platform east rear bypass"
+      ],
+      [
+        [
+          33,
+          30,
+          36,
+          40
+        ],
+        5,
+        "public lobby main aisle"
+      ],
+      [
+        [
+          16,
+          34,
+          56,
+          38
+        ],
+        5,
+        "front gallery cross aisle"
+      ]
+    ],
+    "materials": [
+      "blue_terracotta",
+      "calcite",
+      "chain",
+      "cyan_terracotta",
+      "dark_oak_door",
+      "deepslate_bricks",
+      "end_stone",
+      "gray_concrete",
+      "light_blue_stained_glass",
+      "light_gray_terracotta",
+      "oxidized_cut_copper",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "quartz_bricks",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "soul_lantern",
+      "stone",
+      "white_concrete"
+    ],
+    "pad_origin": [
+      18,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "虚空相位研究站 · 同平台编辑组件",
+    "size": [
+      37,
+      16,
+      30
+    ],
+    "solid_blocks": 7115,
+    "levels": [
+      5
+    ],
+    "entry": [
+      17,
+      6,
+      29
+    ],
+    "zones": [
+      {
+        "label": "同一座共用 H 收发平台",
+        "rect": [
+          0,
+          0,
+          36,
+          29
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "西侧平台设备带",
+        "box": [
+          1,
+          6,
+          7,
+          3,
+          9,
+          20
+        ]
+      },
+      {
+        "label": "东侧平台设备带",
+        "box": [
+          33,
+          6,
+          7,
+          35,
+          9,
+          20
+        ]
+      },
+      {
+        "label": "23×23 共用 H 作业面与净空",
+        "box": [
+          7,
+          6,
+          2,
+          29,
+          31,
+          24
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "blue_terracotta",
+      "calcite",
+      "chain",
+      "cyan_terracotta",
+      "dark_oak_door",
+      "deepslate_bricks",
+      "end_stone",
+      "gray_concrete",
+      "light_blue_stained_glass",
+      "light_gray_terracotta",
+      "oxidized_cut_copper",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "quartz_bricks",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "soul_lantern",
+      "stone",
+      "white_concrete"
+    ]
+  }
+]

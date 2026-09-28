@@ -27,13 +27,11 @@ class ContainerLoaderResourcesTest {
         "src/main/java/cn/or15/cargoverse");
 
     @Test
-    void footprintContainsNineStructuralCellsForEveryHorizontalFacing() {
-        // The tenth enum value is retained only to remove old saved placeholders.
-        assertEquals(10, ContainerLoaderBlock.Part.values().length);
+    void footprintContainsNineCellsForEveryHorizontalFacing() {
+        assertEquals(9, ContainerLoaderBlock.Part.values().length);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             Set<BlockPos> positions = new HashSet<>();
             Arrays.stream(ContainerLoaderBlock.Part.values())
-                .filter(ContainerLoaderBlock.Part::structural)
                 .map(part -> part.position(BlockPos.ZERO, facing))
                 .forEach(positions::add);
             assertEquals(9, positions.size());

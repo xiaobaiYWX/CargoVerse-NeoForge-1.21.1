@@ -1,0 +1,696 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "绿洲生物工程站 · VBS 悬空一体式",
+    "size": [
+      72,
+      22,
+      55
+    ],
+    "solid_blocks": 15788,
+    "levels": [
+      4,
+      5,
+      12,
+      14
+    ],
+    "entry": [
+      25,
+      4,
+      4
+    ],
+    "zones": [
+      {
+        "label": "生态模块玻璃厅",
+        "rect": [
+          4,
+          11,
+          18,
+          47
+        ]
+      },
+      {
+        "label": "培养与检测玻璃厅",
+        "rect": [
+          18,
+          11,
+          32,
+          47
+        ]
+      },
+      {
+        "label": "营业入口玻璃前室",
+        "rect": [
+          22,
+          6,
+          29,
+          12
+        ]
+      },
+      {
+        "label": "医疗制剂与洁净仓翼",
+        "rect": [
+          40,
+          34,
+          59,
+          49
+        ]
+      },
+      {
+        "label": "样本与种群接收区",
+        "rect": [
+          60,
+          34,
+          67,
+          49
+        ]
+      },
+      {
+        "label": "共用H收发平台",
+        "rect": [
+          39,
+          4,
+          63,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "生态模块玻璃厅西侧空床",
+        "box": [
+          6,
+          7,
+          17,
+          8,
+          10,
+          26
+        ]
+      },
+      {
+        "label": "生态模块玻璃厅东侧空床",
+        "box": [
+          14,
+          7,
+          32,
+          16,
+          10,
+          42
+        ]
+      },
+      {
+        "label": "培养与检测玻璃厅西侧空床",
+        "box": [
+          20,
+          7,
+          17,
+          22,
+          10,
+          26
+        ]
+      },
+      {
+        "label": "培养与检测玻璃厅东侧空床",
+        "box": [
+          28,
+          7,
+          32,
+          30,
+          10,
+          42
+        ]
+      },
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          23,
+          6,
+          8,
+          24,
+          8,
+          9
+        ]
+      },
+      {
+        "label": "仓库查询终端",
+        "box": [
+          27,
+          6,
+          8,
+          28,
+          8,
+          9
+        ]
+      },
+      {
+        "label": "普通药品空位",
+        "box": [
+          50,
+          6,
+          45,
+          53,
+          9,
+          48
+        ]
+      },
+      {
+        "label": "样本接收设备空位",
+        "box": [
+          62,
+          6,
+          36,
+          64,
+          8,
+          38
+        ]
+      },
+      {
+        "label": "种群与样本分隔空位",
+        "box": [
+          65,
+          6,
+          43,
+          66,
+          9,
+          48
+        ]
+      },
+      {
+        "label": "装载设备位",
+        "box": [
+          66,
+          5,
+          7,
+          69,
+          8,
+          11
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          66,
+          5,
+          20,
+          69,
+          8,
+          24
+        ]
+      },
+      {
+        "label": "25×25共用货柜作业面",
+        "box": [
+          39,
+          5,
+          4,
+          63,
+          27,
+          28
+        ]
+      },
+      {
+        "label": "避光制剂空位",
+        "box": [
+          55,
+          6,
+          46,
+          58,
+          9,
+          48
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          10,
+          12,
+          12,
+          46
+        ],
+        5,
+        "生态模块玻璃厅 central aisle"
+      ],
+      [
+        [
+          24,
+          12,
+          26,
+          46
+        ],
+        5,
+        "培养与检测玻璃厅 central aisle"
+      ],
+      [
+        [
+          16,
+          13,
+          20,
+          15
+        ],
+        5,
+        "inter-nave cross aisle"
+      ],
+      [
+        [
+          16,
+          28,
+          20,
+          30
+        ],
+        5,
+        "inter-nave cross aisle"
+      ],
+      [
+        [
+          16,
+          44,
+          20,
+          46
+        ],
+        5,
+        "inter-nave cross aisle"
+      ],
+      [
+        [
+          25,
+          7,
+          26,
+          16
+        ],
+        5,
+        "lobby to eastern nave"
+      ],
+      [
+        [
+          24,
+          5,
+          27,
+          5
+        ],
+        5,
+        "lobby entry steps"
+      ],
+      [
+        [
+          31,
+          6,
+          31,
+          8
+        ],
+        5,
+        "lobby side step"
+      ],
+      [
+        [
+          31,
+          42,
+          44,
+          44
+        ],
+        5,
+        "greenhouse to service wing"
+      ],
+      [
+        [
+          61,
+          35,
+          65,
+          38
+        ],
+        5,
+        "sample reception"
+      ],
+      [
+        [
+          63,
+          42,
+          64,
+          48
+        ],
+        5,
+        "separated sample inner room"
+      ],
+      [
+        [
+          56,
+          36,
+          58,
+          36
+        ],
+        5,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          37,
+          58,
+          37
+        ],
+        6,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          38,
+          58,
+          38
+        ],
+        7,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          39,
+          58,
+          39
+        ],
+        8,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          40,
+          58,
+          40
+        ],
+        9,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          41,
+          58,
+          41
+        ],
+        10,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          42,
+          58,
+          42
+        ],
+        11,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          43,
+          58,
+          43
+        ],
+        12,
+        "internal roof stair"
+      ],
+      [
+        [
+          56,
+          44,
+          58,
+          47
+        ],
+        12,
+        "roof exit landing"
+      ],
+      [
+        [
+          43,
+          37,
+          45,
+          37
+        ],
+        12,
+        "roof corner stair"
+      ],
+      [
+        [
+          43,
+          38,
+          45,
+          38
+        ],
+        13,
+        "roof corner stair"
+      ],
+      [
+        [
+          43,
+          39,
+          45,
+          39
+        ],
+        14,
+        "roof corner stair"
+      ],
+      [
+        [
+          43,
+          40,
+          45,
+          43
+        ],
+        14,
+        "raised roof landing"
+      ],
+      [
+        [
+          22,
+          2,
+          30,
+          2
+        ],
+        4,
+        "front public deck"
+      ],
+      [
+        [
+          24,
+          3,
+          28,
+          4
+        ],
+        4,
+        "vestibule approach"
+      ],
+      [
+        [
+          35,
+          4,
+          37,
+          38
+        ],
+        4,
+        "main public walk outside greenhouse"
+      ],
+      [
+        [
+          32,
+          7,
+          37,
+          7
+        ],
+        4,
+        "lobby to public walk"
+      ],
+      [
+        [
+          36,
+          30,
+          68,
+          32
+        ],
+        4,
+        "pad to medical wing bypass"
+      ],
+      [
+        [
+          64,
+          3,
+          65,
+          30
+        ],
+        4,
+        "platform equipment-side bypass"
+      ],
+      [
+        [
+          41,
+          35,
+          54,
+          38
+        ],
+        5,
+        "medical public passage"
+      ],
+      [
+        [
+          41,
+          42,
+          53,
+          43
+        ],
+        5,
+        "medical rear cross passage"
+      ],
+      [
+        [
+          55,
+          35,
+          59,
+          35
+        ],
+        5,
+        "front route across stair entrance"
+      ],
+      [
+        [
+          61,
+          35,
+          65,
+          38
+        ],
+        5,
+        "east sample front passage"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "chiseled_stone_bricks",
+      "dark_oak_door",
+      "dark_oak_planks",
+      "dirt",
+      "end_rod",
+      "glass",
+      "glass_pane",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "lime_terracotta",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "quartz_pillar",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_quartz_stairs",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_dark_oak_log",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      38,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "绿洲生物工程站 · 平台编辑组件",
+    "size": [
+      34,
+      8,
+      31
+    ],
+    "solid_blocks": 2514,
+    "levels": [
+      4
+    ],
+    "entry": [
+      0,
+      4,
+      30
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          1,
+          4,
+          25,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备位",
+        "box": [
+          28,
+          5,
+          7,
+          31,
+          8,
+          11
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          28,
+          5,
+          20,
+          31,
+          8,
+          24
+        ]
+      },
+      {
+        "label": "25×25共用货柜作业面",
+        "box": [
+          1,
+          5,
+          4,
+          25,
+          27,
+          28
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "chiseled_stone_bricks",
+      "dark_oak_door",
+      "dark_oak_planks",
+      "dirt",
+      "end_rod",
+      "glass",
+      "glass_pane",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "lime_terracotta",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "quartz_pillar",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_quartz_stairs",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_dark_oak_log",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

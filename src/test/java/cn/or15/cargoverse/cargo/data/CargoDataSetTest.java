@@ -438,13 +438,14 @@ class CargoDataSetTest {
             .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
                 cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY), data);
         assertEquals(Set.of(id("resource/general/default")), manufacturing.keySet());
-        assertEquals(2, manufacturing.get(id("resource/general/default")).recipes().size());
-        for (var recipe : manufacturing.get(id("resource/general/default")).recipes()) {
-            boolean large = recipe.cargoContainerDefinition().equals(id("aui/atlas_sd_l"));
-            assertEquals(large ? 320.0D : 80.0D, recipe.currencyCost().amount());
-            assertEquals(large ? "L" : "S", recipe.requiredLicenseLevel());
-            assertEquals(large ? 3 : 1, recipe.minProsperityLevel());
-        }
+        var recipes = manufacturing.get(id("resource/general/default")).recipes();
+        assertEquals(1, recipes.size());
+        var recipe = recipes.getFirst();
+        assertEquals(id("aui/atlas_sd_s"), recipe.cargoContainerDefinition());
+        assertEquals(80, recipe.currencyCost().amount());
+        assertEquals("S", recipe.requiredLicenseLevel());
+        assertEquals(0, recipe.minProsperityLevel());
+        assertEquals(4, recipe.itemCosts().size());
         var catalog = resourceTables.resolve(points.get(id("resource/general/default")).resourceTable()).orElseThrow();
         assertEquals(3,catalog.saleGoods().size());
         assertEquals(Set.of("cargoverse:chemical_material/compound_fertilizer",

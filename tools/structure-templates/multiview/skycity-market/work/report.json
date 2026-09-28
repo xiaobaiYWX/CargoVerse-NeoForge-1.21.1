@@ -1,0 +1,787 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "天空城综合市场 · SPL 地表一体式",
+    "size": [
+      74,
+      25,
+      66
+    ],
+    "solid_blocks": 23180,
+    "levels": [
+      2,
+      3,
+      9
+    ],
+    "entry": [
+      55,
+      3,
+      45
+    ],
+    "zones": [
+      {
+        "label": "三户生活与珍品门店",
+        "rect": [
+          9,
+          47,
+          50,
+          62
+        ]
+      },
+      {
+        "label": "同楼二层住宅与共用廊道",
+        "rect": [
+          4,
+          42,
+          50,
+          62
+        ]
+      },
+      {
+        "label": "公共营业厅与步行广场",
+        "rect": [
+          36,
+          34,
+          69,
+          62
+        ]
+      },
+      {
+        "label": "两列八摊生鲜街",
+        "rect": [
+          3,
+          6,
+          31,
+          36
+        ]
+      },
+      {
+        "label": "共用 H 收发侧院",
+        "rect": [
+          40,
+          7,
+          64,
+          31
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "生活用品店留空",
+        "box": [
+          11,
+          4,
+          53,
+          14,
+          7,
+          59
+        ]
+      },
+      {
+        "label": "住宅 1 内部留空",
+        "box": [
+          11,
+          10,
+          51,
+          20,
+          13,
+          60
+        ]
+      },
+      {
+        "label": "酒饮礼品店留空",
+        "box": [
+          24,
+          4,
+          53,
+          27,
+          7,
+          59
+        ]
+      },
+      {
+        "label": "住宅 2 内部留空",
+        "box": [
+          24,
+          10,
+          51,
+          33,
+          13,
+          60
+        ]
+      },
+      {
+        "label": "珍品门店留空",
+        "box": [
+          37,
+          4,
+          53,
+          41,
+          7,
+          59
+        ]
+      },
+      {
+        "label": "住宅 3 内部留空",
+        "box": [
+          37,
+          10,
+          51,
+          48,
+          13,
+          60
+        ]
+      },
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          62,
+          4,
+          48,
+          65,
+          6,
+          50
+        ]
+      },
+      {
+        "label": "公告与便民设备空位",
+        "box": [
+          52,
+          4,
+          49,
+          54,
+          6,
+          52
+        ]
+      },
+      {
+        "label": "后部值班储藏空位",
+        "box": [
+          63,
+          4,
+          59,
+          67,
+          7,
+          60
+        ]
+      },
+      {
+        "label": "生鲜摊位 1",
+        "box": [
+          5,
+          4,
+          9,
+          11,
+          5,
+          12
+        ]
+      },
+      {
+        "label": "生鲜摊位 2",
+        "box": [
+          5,
+          4,
+          16,
+          11,
+          5,
+          19
+        ]
+      },
+      {
+        "label": "生鲜摊位 3",
+        "box": [
+          5,
+          4,
+          23,
+          11,
+          5,
+          26
+        ]
+      },
+      {
+        "label": "生鲜摊位 4",
+        "box": [
+          5,
+          4,
+          30,
+          11,
+          5,
+          33
+        ]
+      },
+      {
+        "label": "生鲜摊位 5",
+        "box": [
+          23,
+          4,
+          9,
+          29,
+          5,
+          12
+        ]
+      },
+      {
+        "label": "生鲜摊位 6",
+        "box": [
+          23,
+          4,
+          16,
+          29,
+          5,
+          19
+        ]
+      },
+      {
+        "label": "生鲜摊位 7",
+        "box": [
+          23,
+          4,
+          23,
+          29,
+          5,
+          26
+        ]
+      },
+      {
+        "label": "生鲜摊位 8",
+        "box": [
+          23,
+          4,
+          30,
+          29,
+          5,
+          33
+        ]
+      },
+      {
+        "label": "装载设备空位",
+        "box": [
+          68,
+          3,
+          12,
+          71,
+          6,
+          16
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          68,
+          3,
+          24,
+          71,
+          6,
+          28
+        ]
+      },
+      {
+        "label": "25×25 共用航空作业面",
+        "box": [
+          40,
+          3,
+          7,
+          64,
+          31,
+          31
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          15,
+          48,
+          16,
+          60
+        ],
+        3,
+        "shop 1 floor aisle"
+      ],
+      [
+        [
+          15,
+          48,
+          16,
+          60
+        ],
+        9,
+        "residence 1 floor aisle"
+      ],
+      [
+        [
+          28,
+          48,
+          29,
+          60
+        ],
+        3,
+        "shop 2 floor aisle"
+      ],
+      [
+        [
+          28,
+          48,
+          29,
+          60
+        ],
+        9,
+        "residence 2 floor aisle"
+      ],
+      [
+        [
+          42,
+          48,
+          43,
+          60
+        ],
+        3,
+        "shop 3 floor aisle"
+      ],
+      [
+        [
+          42,
+          48,
+          43,
+          60
+        ],
+        9,
+        "residence 3 floor aisle"
+      ],
+      [
+        [
+          5,
+          38,
+          7,
+          38
+        ],
+        3,
+        "upper residential stair"
+      ],
+      [
+        [
+          5,
+          39,
+          7,
+          39
+        ],
+        4,
+        "upper residential stair"
+      ],
+      [
+        [
+          5,
+          40,
+          7,
+          40
+        ],
+        5,
+        "upper residential stair"
+      ],
+      [
+        [
+          5,
+          41,
+          7,
+          41
+        ],
+        6,
+        "upper residential stair"
+      ],
+      [
+        [
+          5,
+          42,
+          7,
+          42
+        ],
+        7,
+        "upper residential stair"
+      ],
+      [
+        [
+          5,
+          43,
+          7,
+          43
+        ],
+        8,
+        "upper residential stair"
+      ],
+      [
+        [
+          5,
+          44,
+          7,
+          44
+        ],
+        9,
+        "upper residential stair"
+      ],
+      [
+        [
+          5,
+          45,
+          7,
+          46
+        ],
+        9,
+        "upper stair landing"
+      ],
+      [
+        [
+          5,
+          44,
+          49,
+          46
+        ],
+        9,
+        "shared residential gallery"
+      ],
+      [
+        [
+          15,
+          43,
+          16,
+          46
+        ],
+        3,
+        "shop sheltered entrance"
+      ],
+      [
+        [
+          28,
+          43,
+          29,
+          46
+        ],
+        3,
+        "shop sheltered entrance"
+      ],
+      [
+        [
+          42,
+          43,
+          43,
+          46
+        ],
+        3,
+        "shop sheltered entrance"
+      ],
+      [
+        [
+          54,
+          42,
+          57,
+          45
+        ],
+        3,
+        "public office porch"
+      ],
+      [
+        [
+          55,
+          47,
+          59,
+          55
+        ],
+        3,
+        "public trade hall"
+      ],
+      [
+        [
+          58,
+          54,
+          60,
+          60
+        ],
+        3,
+        "office rear staff access"
+      ],
+      [
+        [
+          5,
+          9,
+          11,
+          12
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          5,
+          16,
+          11,
+          19
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          5,
+          23,
+          11,
+          26
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          5,
+          30,
+          11,
+          33
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          23,
+          9,
+          29,
+          12
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          23,
+          16,
+          29,
+          19
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          23,
+          23,
+          29,
+          26
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          23,
+          30,
+          29,
+          33
+        ],
+        3,
+        "empty fresh stall"
+      ],
+      [
+        [
+          14,
+          4,
+          20,
+          39
+        ],
+        2,
+        "seven-wide fresh market street"
+      ],
+      [
+        [
+          1,
+          7,
+          2,
+          35
+        ],
+        2,
+        "west fresh stall staff path"
+      ],
+      [
+        [
+          32,
+          7,
+          34,
+          35
+        ],
+        2,
+        "east fresh stall staff path"
+      ],
+      [
+        [
+          36,
+          4,
+          39,
+          38
+        ],
+        2,
+        "cargo court west public bypass"
+      ],
+      [
+        [
+          65,
+          4,
+          67,
+          37
+        ],
+        2,
+        "cargo court equipment bypass"
+      ],
+      [
+        [
+          36,
+          4,
+          71,
+          6
+        ],
+        2,
+        "cargo court front route"
+      ],
+      [
+        [
+          9,
+          38,
+          69,
+          40
+        ],
+        2,
+        "pedestrian square to trade hall"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "bricks",
+      "calcite",
+      "dark_oak_stairs",
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "gray_concrete",
+      "green_terracotta",
+      "lantern",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "orange_wool",
+      "polished_andesite",
+      "polished_blackstone",
+      "polished_deepslate_stairs",
+      "sea_lantern",
+      "smooth_sandstone",
+      "smooth_stone",
+      "spruce_door",
+      "spruce_fence",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "white_concrete",
+      "white_wool",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      36,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "天空城综合市场 · H 侧院编辑组件",
+    "size": [
+      38,
+      6,
+      40
+    ],
+    "solid_blocks": 4639,
+    "levels": [
+      2
+    ],
+    "entry": [
+      1,
+      2,
+      37
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用 H 平台",
+        "rect": [
+          4,
+          7,
+          28,
+          31
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备空位",
+        "box": [
+          32,
+          3,
+          12,
+          35,
+          6,
+          16
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          32,
+          3,
+          24,
+          35,
+          6,
+          28
+        ]
+      },
+      {
+        "label": "25×25 共用航空作业面",
+        "box": [
+          4,
+          3,
+          7,
+          28,
+          31,
+          31
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "bricks",
+      "calcite",
+      "dark_oak_stairs",
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "gray_concrete",
+      "green_terracotta",
+      "lantern",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "orange_wool",
+      "polished_andesite",
+      "polished_blackstone",
+      "polished_deepslate_stairs",
+      "sea_lantern",
+      "smooth_sandstone",
+      "smooth_stone",
+      "spruce_door",
+      "spruce_fence",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "white_concrete",
+      "white_wool",
+      "yellow_terracotta"
+    ]
+  }
+]

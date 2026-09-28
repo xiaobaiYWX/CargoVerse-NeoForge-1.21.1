@@ -64,18 +64,9 @@ public final class CargoContainerSavedData extends SavedData {
             }
         }
         ListTag refreshes = tag.getList("PendingPhysicalRefreshes", Tag.TAG_COMPOUND);
-        if (refreshes.isEmpty()) {
-            // Compatibility with the first persisted decal-only refresh queue.
-            refreshes = tag.getList("PendingAppearanceRefreshes", Tag.TAG_COMPOUND);
-        }
         for (int i = 0; i < Math.min(refreshes.size(), SavedDataLimits.MAX_ENTRIES); i++) {
             long id = refreshes.getCompound(i).getLong("ContainerId");
             if (id > 0L && data.entries.containsKey(id)) data.pendingPhysicalRefreshes.add(id);
-        }
-        // A bounded, idempotent audit after every restart also repairs saves made
-        // before physical derived-state refresh requests became persistent.
-        for (CargoContainerInstance value : data.entries.values()) {
-            if (value.physical() != null) data.pendingPhysicalRefreshes.add(value.containerId());
         }
         return data;
     }

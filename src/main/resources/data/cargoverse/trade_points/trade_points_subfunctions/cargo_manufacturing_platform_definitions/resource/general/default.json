@@ -1,57 +1,21 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "display_name": "基础货柜制造台",
   "recipes": [
     {
-      "id": "atlas_sd_l",
-      "min_prosperity_level": 3,
-      "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:aui/atlas_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 320
-      },
-      "stock_costs": [
-        {
-          "match_mode": "any",
-          "tags": [
-            "ingredient.chemical_material.compound_fertilizer"
-          ],
-          "amount": 8
-        },
-        {
-          "match_mode": "any",
-          "tags": [
-            "ingredient.energy_fuel.biomass_briquettes"
-          ],
-          "amount": 10
-        }
-      ]
-    },
-    {
       "id": "atlas_sd_s",
-      "min_prosperity_level": 1,
+      "min_prosperity_level": 0,
       "required_license_level": "S",
       "cargo_container_definition": "cargoverse:aui/atlas_sd_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 80
       },
-      "stock_costs": [
-        {
-          "match_mode": "any",
-          "tags": [
-            "ingredient.construction_material.bagged_cement"
-          ],
-          "amount": 8
-        },
-        {
-          "match_mode": "any",
-          "tags": [
-            "ingredient.raw_resource.hematite_ore"
-          ],
-          "amount": 10
-        }
+      "item_costs": [
+        { "ingredient": { "item": "minecraft:iron_ingot" }, "count": 16 },
+        { "ingredient": { "item": "minecraft:oak_planks" }, "count": 8 },
+        { "ingredient": { "item": "minecraft:glass" }, "count": 4 },
+        { "ingredient": { "item": "minecraft:redstone" }, "count": 2 }
       ]
     }
   ]

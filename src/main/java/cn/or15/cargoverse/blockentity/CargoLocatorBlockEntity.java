@@ -86,12 +86,19 @@ public final class CargoLocatorBlockEntity extends BlockEntity
     }
 
     public AABB areaBounds() {
-        double centerX = this.worldPosition.getX() + 0.5D + this.offsetX;
-        double centerZ = this.worldPosition.getZ() + 0.5D + this.offsetZ;
-        double minY = this.worldPosition.getY() + this.offsetY;
-        return new AABB(centerX - this.widthX / 2.0D, minY,
-            centerZ - this.widthY / 2.0D, centerX + this.widthX / 2.0D,
-            minY + this.widthZ, centerZ + this.widthY / 2.0D);
+        return configuredAreaBounds(this.worldPosition, this.offsetX,
+            this.offsetY, this.offsetZ, this.widthX, this.widthY,
+            this.widthZ);
+    }
+
+    static AABB configuredAreaBounds(BlockPos pointPos, int offsetX,
+                                     int offsetY, int offsetZ, int widthX,
+                                     int widthY, int widthZ) {
+        BlockPos center = pointPos.offset(offsetX, offsetY, offsetZ);
+        BlockPos minimum = center.offset(-widthX / 2, 0, -widthZ / 2);
+        return new AABB(minimum.getX(), minimum.getY(), minimum.getZ(),
+            minimum.getX() + widthX, minimum.getY() + widthY,
+            minimum.getZ() + widthZ);
     }
 
     public Vec3 areaCenter() {

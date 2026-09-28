@@ -64,8 +64,9 @@ class CargoContainerManufacturingPriceArchitectureTest {
         assertTrue(facade.contains("CargoManufacturingTransaction.execute"));
         assertFalse(facade.contains("CurrencyService"));
         assertFalse(facade.contains("TradePointInventoryService"));
-        assertTrue(transaction.contains("CargoManufacturingMaterialMatcher.assess"));
-        assertTrue(transaction.contains("consumeInputUnits"));
+        assertTrue(transaction.contains("CargoManufacturingItemMatcher.assess"));
+        assertTrue(transaction.contains("CargoManufacturingItemMatcher.consume"));
+        assertFalse(transaction.contains("TradePointInventoryService"));
         assertTrue(transaction.contains("addCompensation"));
         assertTrue(blockEntity.contains("CargoManufacturingDisplayService.project"));
         assertFalse(blockEntity.contains("CargoDataReloadListener"));

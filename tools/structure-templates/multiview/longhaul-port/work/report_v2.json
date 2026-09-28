@@ -1,0 +1,576 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "远航货运枢纽 · 一体式重做第二版",
+    "size": [
+      72,
+      27,
+      62
+    ],
+    "solid_blocks": 17293,
+    "levels": [
+      5,
+      10,
+      14
+    ],
+    "entry": [
+      35,
+      5,
+      30
+    ],
+    "zones": [
+      {
+        "label": "建设物资接收翼",
+        "rect": [
+          2,
+          33,
+          20,
+          57
+        ]
+      },
+      {
+        "label": "航修与地勤翼",
+        "rect": [
+          50,
+          33,
+          69,
+          57
+        ]
+      },
+      {
+        "label": "中央两层港务调度厅",
+        "rect": [
+          24,
+          30,
+          47,
+          58
+        ]
+      },
+      {
+        "label": "三格宽双跑外梯",
+        "rect": [
+          19,
+          30,
+          27,
+          39
+        ]
+      },
+      {
+        "label": "后部低位静态检修门架",
+        "rect": [
+          49,
+          56,
+          70,
+          61
+        ]
+      },
+      {
+        "label": "共用 H 收发平台",
+        "rect": [
+          18,
+          0,
+          54,
+          33
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "建设物资西仓预留",
+        "box": [
+          4,
+          6,
+          42,
+          10,
+          11,
+          53
+        ]
+      },
+      {
+        "label": "建设物资东仓预留",
+        "box": [
+          12,
+          6,
+          42,
+          18,
+          11,
+          53
+        ]
+      },
+      {
+        "label": "航修库预留",
+        "box": [
+          52,
+          6,
+          42,
+          58,
+          11,
+          53
+        ]
+      },
+      {
+        "label": "地勤库预留",
+        "box": [
+          61,
+          6,
+          42,
+          67,
+          11,
+          53
+        ]
+      },
+      {
+        "label": "唯一主信息柜及港务营业预留",
+        "box": [
+          28,
+          6,
+          39,
+          32,
+          9,
+          43
+        ]
+      },
+      {
+        "label": "上层调度设备预留",
+        "box": [
+          32,
+          15,
+          46,
+          39,
+          18,
+          53
+        ]
+      },
+      {
+        "label": "后部开放检修预留",
+        "box": [
+          51,
+          6,
+          57,
+          68,
+          12,
+          60
+        ]
+      },
+      {
+        "label": "西侧装载设备预留",
+        "box": [
+          18,
+          6,
+          10,
+          20,
+          10,
+          22
+        ]
+      },
+      {
+        "label": "东侧卸载设备预留",
+        "box": [
+          52,
+          6,
+          10,
+          54,
+          10,
+          22
+        ]
+      },
+      {
+        "label": "27×27 共用 H 航空作业面",
+        "box": [
+          23,
+          6,
+          3,
+          49,
+          31,
+          29
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          6,
+          34,
+          8,
+          43
+        ],
+        5,
+        "建设物资接收翼 main aisle"
+      ],
+      [
+        [
+          14,
+          34,
+          16,
+          43
+        ],
+        5,
+        "建设物资接收翼 main aisle"
+      ],
+      [
+        [
+          54,
+          34,
+          56,
+          43
+        ],
+        5,
+        "航修与地勤翼 main aisle"
+      ],
+      [
+        [
+          63,
+          34,
+          65,
+          43
+        ],
+        5,
+        "航修与地勤翼 main aisle"
+      ],
+      [
+        [
+          34,
+          30,
+          37,
+          33
+        ],
+        5,
+        "central public entry"
+      ],
+      [
+        [
+          34,
+          36,
+          37,
+          55
+        ],
+        5,
+        "dispatch ground aisle"
+      ],
+      [
+        [
+          33,
+          36,
+          38,
+          55
+        ],
+        14,
+        "upper operations circulation"
+      ],
+      [
+        [
+          20,
+          31,
+          22,
+          31
+        ],
+        6,
+        "tower stair lower flight"
+      ],
+      [
+        [
+          20,
+          32,
+          22,
+          32
+        ],
+        7,
+        "tower stair lower flight"
+      ],
+      [
+        [
+          20,
+          33,
+          22,
+          33
+        ],
+        8,
+        "tower stair lower flight"
+      ],
+      [
+        [
+          20,
+          34,
+          22,
+          34
+        ],
+        9,
+        "tower stair lower flight"
+      ],
+      [
+        [
+          20,
+          35,
+          22,
+          35
+        ],
+        10,
+        "tower stair lower flight"
+      ],
+      [
+        [
+          20,
+          36,
+          26,
+          38
+        ],
+        10,
+        "tower stair middle landing"
+      ],
+      [
+        [
+          24,
+          35,
+          26,
+          35
+        ],
+        11,
+        "tower stair upper flight"
+      ],
+      [
+        [
+          24,
+          34,
+          26,
+          34
+        ],
+        12,
+        "tower stair upper flight"
+      ],
+      [
+        [
+          24,
+          33,
+          26,
+          33
+        ],
+        13,
+        "tower stair upper flight"
+      ],
+      [
+        [
+          24,
+          32,
+          26,
+          32
+        ],
+        14,
+        "tower stair upper flight"
+      ],
+      [
+        [
+          24,
+          30,
+          26,
+          32
+        ],
+        14,
+        "tower stair upper landing"
+      ],
+      [
+        [
+          28,
+          31,
+          28,
+          33
+        ],
+        14,
+        "tower stair balcony link"
+      ],
+      [
+        [
+          47,
+          57,
+          49,
+          60
+        ],
+        5,
+        "rear service court passage"
+      ],
+      [
+        [
+          21,
+          3,
+          22,
+          29
+        ],
+        5,
+        "H west public bypass"
+      ],
+      [
+        [
+          50,
+          3,
+          51,
+          29
+        ],
+        5,
+        "H east public bypass"
+      ],
+      [
+        [
+          33,
+          0,
+          38,
+          2
+        ],
+        5,
+        "H front entry"
+      ],
+      [
+        [
+          21,
+          30,
+          31,
+          30
+        ],
+        5,
+        "west cross apron"
+      ],
+      [
+        [
+          40,
+          30,
+          50,
+          30
+        ],
+        5,
+        "east cross apron"
+      ],
+      [
+        [
+          4,
+          31,
+          17,
+          32
+        ],
+        5,
+        "left wing forecourt"
+      ],
+      [
+        [
+          54,
+          31,
+          67,
+          32
+        ],
+        5,
+        "right wing forecourt"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "chain",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "polished_andesite",
+      "polished_andesite_stairs",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_stone",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      18,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "远航货运枢纽 · 同平台编辑组件",
+    "size": [
+      37,
+      8,
+      34
+    ],
+    "solid_blocks": 4181,
+    "levels": [
+      5
+    ],
+    "entry": [
+      17,
+      5,
+      0
+    ],
+    "zones": [
+      {
+        "label": "同一座共用 H 收发平台",
+        "rect": [
+          0,
+          0,
+          36,
+          33
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "西侧装载设备预留",
+        "box": [
+          0,
+          6,
+          10,
+          2,
+          10,
+          22
+        ]
+      },
+      {
+        "label": "东侧卸载设备预留",
+        "box": [
+          34,
+          6,
+          10,
+          36,
+          10,
+          22
+        ]
+      },
+      {
+        "label": "27×27 共用 H 航空作业面",
+        "box": [
+          5,
+          6,
+          3,
+          31,
+          31,
+          29
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "chain",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "polished_andesite",
+      "polished_andesite_stairs",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_stone",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

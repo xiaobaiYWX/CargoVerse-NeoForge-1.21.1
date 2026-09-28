@@ -1,0 +1,195 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "远界异常交换站 · 分栋制作与首层连廊",
+    "size": [
+      73,
+      26,
+      72
+    ],
+    "solid_blocks": 19534,
+    "levels": [
+      3,
+      13
+    ],
+    "entry": [
+      27,
+      3,
+      21
+    ],
+    "zones": [
+      {
+        "label": "折翼营业屋",
+        "rect": [
+          1,
+          2,
+          29,
+          28
+        ]
+      },
+      {
+        "label": "双库保管所",
+        "rect": [
+          38,
+          2,
+          70,
+          30
+        ]
+      },
+      {
+        "label": "开放接收与观测棚",
+        "rect": [
+          2,
+          43,
+          30,
+          67
+        ]
+      },
+      {
+        "label": "共用 H 平台",
+        "rect": [
+          36,
+          39,
+          72,
+          71
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "deepslate_tiles",
+      "end_stone_bricks",
+      "gray_concrete",
+      "lantern",
+      "light_gray_stained_glass",
+      "mossy_stone_bricks",
+      "polished_andesite",
+      "polished_deepslate",
+      "smooth_stone",
+      "spruce_door",
+      "spruce_fence",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "modules": [
+      {
+        "name": "trade_lodge",
+        "title": "折翼营业与值守屋",
+        "origin": [
+          1,
+          0,
+          2
+        ],
+        "size": [
+          29,
+          22,
+          27
+        ]
+      },
+      {
+        "name": "twin_vaults",
+        "title": "高窗中廊双库保管所",
+        "origin": [
+          38,
+          0,
+          2
+        ],
+        "size": [
+          33,
+          24,
+          29
+        ]
+      },
+      {
+        "name": "receiving_lookout",
+        "title": "开放接收棚与高位观测甲板",
+        "origin": [
+          2,
+          0,
+          43
+        ],
+        "size": [
+          29,
+          26,
+          25
+        ]
+      },
+      {
+        "name": "cargo_platform",
+        "title": "远界异常交换站共用 H 平台",
+        "origin": [
+          36,
+          0,
+          39
+        ],
+        "size": [
+          37,
+          7,
+          33
+        ]
+      }
+    ],
+    "pad_origin": [
+      36,
+      0,
+      39
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "远界异常交换站共用 H 平台",
+    "size": [
+      37,
+      7,
+      33
+    ],
+    "solid_blocks": 4245,
+    "levels": [
+      3
+    ],
+    "entry": [
+      18,
+      3,
+      0
+    ],
+    "zones": [],
+    "reserves": [
+      {
+        "label": "25×25共用作业面及上空",
+        "box": [
+          6,
+          4,
+          5,
+          30,
+          31,
+          29
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "deepslate_tiles",
+      "gray_concrete",
+      "lantern",
+      "mossy_stone_bricks",
+      "polished_andesite",
+      "polished_deepslate",
+      "smooth_stone",
+      "spruce_fence",
+      "stone_brick_slab",
+      "stone_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.client;
 
-import cn.or15.cargoverse.client.screen.TerminalFeedbackClient;
 import cn.or15.cargoverse.network.CargoDamageFlashPacket;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
@@ -10,6 +9,7 @@ import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
 import cn.or15.cargoverse.client.screen.ProductionLineTerminalAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingPlatformAdminScreen;
+import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.WarehouseInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.ItemVendingMachineAdminScreen;
@@ -20,6 +20,7 @@ import cn.or15.cargoverse.client.worldui.button.WorldUiButtonAnimations;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderDragController;
 import cn.or15.cargoverse.network.WorldUiButtonPressPacket;
 import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
+import cn.or15.cargoverse.network.OpenCargoManufacturingOrderPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
@@ -43,12 +44,6 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void flashCargoDamage(CargoDamageFlashPacket packet) {
         CargoDamageFlashRenderer.receive(packet);
-    }
-
-    @Override
-    public void terminalFeedback(String terminal, boolean success,
-                                 String message) {
-        TerminalFeedbackClient.handle(terminal, success, message);
     }
 
     @Override
@@ -83,6 +78,13 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         Minecraft.getInstance().setScreen(
             new CargoManufacturingPlatformAdminScreen(pos, tradePointId,
                 spawnPointId));
+    }
+
+    @Override
+    public void openCargoManufacturingOrder(
+        OpenCargoManufacturingOrderPacket packet) {
+        Minecraft.getInstance().setScreen(
+            new CargoManufacturingOrderScreen(packet));
     }
 
     @Override

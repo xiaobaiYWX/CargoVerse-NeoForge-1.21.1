@@ -1,11 +1,12 @@
 package cn.or15.cargoverse.manufacturing;
 
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
 import cn.or15.cargoverse.trade.CargoClass;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformDisplaySnapshot;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Items;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ import java.util.List;
 
 /** Projects one server-authoritative manufacturing offer onto terminal instruments. */
 public final class CargoManufacturingDisplayService {
-    public static final int STOCK_ROWS_PER_PAGE = 3;
+    public static final int MATERIAL_ROWS_PER_PAGE = 3;
 
     private CargoManufacturingDisplayService() {
     }
@@ -22,19 +23,16 @@ public final class CargoManufacturingDisplayService {
                                      CargoManufacturingOfferService.Offer offer,
                                      int recipeIndex,
                                      int recipeCount,
-                                     int requestedStockPage,
-                                     CargoManufacturingStockSnapshot stock) {
+                                     int requestedMaterialPage) {
         if (level == null || offer == null) return Projection.EMPTY;
-        stock = stock == null ? CargoManufacturingStockSnapshot.EMPTY : stock;
         var recipe = offer.recipe();
         var container = offer.container().container();
-        int pageCount = Math.max(1, (recipe.stockCosts().size()
-            + STOCK_ROWS_PER_PAGE - 1) / STOCK_ROWS_PER_PAGE);
-        int stockPage = Math.min(Math.max(0, requestedStockPage), pageCount - 1);
-        var assessment = CargoManufacturingMaterialMatcher.assess(recipe,
-            CargoDataReloadListener.INSTANCE.get(), stock.amounts());
-        List<CargoManufacturingPlatformDisplaySnapshot.StockRow> rows =
-            stockRows(recipe, assessment, stockPage);
+        int pageCount = Math.max(1, (recipe.itemCosts().size()
+            + MATERIAL_ROWS_PER_PAGE - 1) / MATERIAL_ROWS_PER_PAGE);
+        int materialPage = Math.min(Math.max(0, requestedMaterialPage),
+            pageCount - 1);
+        List<CargoManufacturingPlatformDisplaySnapshot.MaterialRow> rows =
+            materialRows(recipe, materialPage);
         var snapshot = new CargoManufacturingPlatformDisplaySnapshot(
             recipeIndex, recipeCount, offer.container().displayName(),
             offer.container().description(), container.allowedCargoClasses().stream()
@@ -42,41 +40,41 @@ public final class CargoManufacturingDisplayService {
             offer.container().stats().maxDurability(),
             offer.container().stats().emptyMass(), container.dispatchPoints(),
             offer.price(), CurrencyService.displayAbbreviation(offer.currencyId()),
-            stockPage, pageCount, rows,
+            materialPage, pageCount, rows,
             container.specialDesigns().stream().sorted()
                 .map(ResourceLocation::toString).toList(),
             CargoStructurePreviewSnapshot.readTemplate(level, container.template()));
-        return new Projection(stockPage, snapshot);
+        return new Projection(materialPage, snapshot);
     }
 
-    private static List<CargoManufacturingPlatformDisplaySnapshot.StockRow>
-    stockRows(CargoManufacturingPlatformDefinition.Recipe recipe,
-              CargoManufacturingMaterialMatcher.StockAssessment assessment,
-              int page) {
-        List<CargoManufacturingPlatformDisplaySnapshot.StockRow> rows =
+    private static List<CargoManufacturingPlatformDisplaySnapshot.MaterialRow>
+    materialRows(CargoManufacturingPlatformDefinition.Recipe recipe,
+                 int page) {
+        List<CargoManufacturingPlatformDisplaySnapshot.MaterialRow> rows =
             new ArrayList<>();
-        int start = page * STOCK_ROWS_PER_PAGE;
-        int end = Math.min(start + STOCK_ROWS_PER_PAGE,
-            recipe.stockCosts().size());
+        int start = page * MATERIAL_ROWS_PER_PAGE;
+        int end = Math.min(start + MATERIAL_ROWS_PER_PAGE,
+            recipe.itemCosts().size());
         for (int index = start; index < end; index++) {
-            var matches = assessment.costs().get(index).matches();
-            if (matches.isEmpty()) continue;
-            var selected = matches.getFirst();
-            rows.add(new CargoManufacturingPlatformDisplaySnapshot.StockRow(
-                selected.displayName(), selected.id().toString(),
-                recipe.stockCosts().get(index).amount(),
-                assessment.costs().get(index).sufficient()));
+            var cost = recipe.itemCosts().get(index);
+            ResourceLocation representative = cost.ingredient().representative();
+            var item = BuiltInRegistries.ITEM.get(representative);
+            String label = item == Items.AIR
+                ? cost.ingredient().displayLabel()
+                : item.getDescription().getString();
+            rows.add(new CargoManufacturingPlatformDisplaySnapshot.MaterialRow(
+                label, representative.toString(), cost.count()));
         }
         return List.copyOf(rows);
     }
 
-    public record Projection(int stockPage,
+    public record Projection(int materialPage,
                              CargoManufacturingPlatformDisplaySnapshot snapshot) {
         private static final Projection EMPTY = new Projection(0,
             CargoManufacturingPlatformDisplaySnapshot.EMPTY);
 
         public Projection {
-            stockPage = Math.max(0, stockPage);
+            materialPage = Math.max(0, materialPage);
             snapshot = snapshot == null
                 ? CargoManufacturingPlatformDisplaySnapshot.EMPTY : snapshot;
         }

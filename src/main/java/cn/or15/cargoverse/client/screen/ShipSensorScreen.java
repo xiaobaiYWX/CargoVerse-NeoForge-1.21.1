@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.blockentity.AbstractShipSensorBlockEntity;
-import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipVelocityBlockEntity;
 import cn.or15.cargoverse.client.preview.ShipSensorRangePreview;
 import cn.or15.cargoverse.menu.ShipSensorMenu;
@@ -151,14 +150,6 @@ public class ShipSensorScreen extends AbstractContainerScreen<ShipSensorMenu> {
     }
 
     private int drawSensorFields(GuiGraphics graphics, AbstractShipSensorBlockEntity sensor, CompoundTag tag, int y) {
-        if (sensor instanceof ShipIdentifierBlockEntity) {
-            CargoScrollingText.draw(graphics, this.font, formatShipLabel(tag),
-                22, y, 136, 0xFFFFFF, false, this.leftPos, this.topPos);
-            CargoCompactText.draw(graphics, this.font, trim(text("label.position", formatVec3(tag, "Pos"))), 22, y + 10, 0xC8D6F0, false);
-            CargoCompactText.draw(graphics, this.font, text("label.distance", format(tag.getDouble("Distance"))), 22, y + 20, 0xC8D6F0, false);
-            return y + 32;
-        }
-
         if (sensor instanceof ShipVelocityBlockEntity) {
             CargoScrollingText.draw(graphics, this.font, formatShipLabel(tag),
                 22, y, 136, 0xFFFFFF, false, this.leftPos, this.topPos);

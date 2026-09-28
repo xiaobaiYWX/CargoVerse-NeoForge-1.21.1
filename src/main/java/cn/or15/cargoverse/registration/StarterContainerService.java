@@ -10,6 +10,7 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.ship.CargoContainerSpawner;
+import cn.or15.cargoverse.ship.CargoSpawnAreaValidator;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -67,22 +68,12 @@ public final class StarterContainerService {
             .get(offer.container().template()).orElse(null);
         if (template == null) return failed("unavailable");
         var size = template.getSize();
-        if (size.getX() > point.bounds().getXsize()
-            || size.getY() > point.bounds().getYsize()
-            || size.getZ() > point.bounds().getZsize()) {
+        if (!CargoSpawnAreaValidator.fits(point.bounds(), size)) {
             return failed("spawn_range_small");
         }
-        BlockPos origin = point.offsetOrigin().offset(
-            -size.getX() / 2, 0, -size.getZ() / 2);
-        for (BlockPos pos : BlockPos.betweenClosed(origin, origin.offset(
-            size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
-            if (!level.isInWorldBounds(pos)
-                || !level.getWorldBorder().isWithinBounds(pos)
-                || !level.getChunkSource().hasChunk(pos.getX() >> 4,
-                    pos.getZ() >> 4)
-                || !level.getBlockState(pos).isAir()) {
-                return failed("spawn_blocked");
-            }
+        var area = CargoSpawnAreaValidator.validate(level, point.bounds());
+        if (!area.clear()) {
+            return new ClaimResult(Status.FAILED, area.message());
         }
 
         var equipment = new CargoContainerSnapshot(offer.displayName(),

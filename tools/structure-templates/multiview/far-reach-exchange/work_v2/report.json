@@ -1,0 +1,232 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "远界异常交换站 · 总图驱动的紧密主体与开放前场",
+    "size": [
+      74,
+      34,
+      64
+    ],
+    "solid_blocks": 35018,
+    "levels": [
+      7,
+      8,
+      23
+    ],
+    "entry": [
+      29,
+      8,
+      38
+    ],
+    "zones": [
+      {
+        "label": "营业厅",
+        "rect": [
+          17,
+          34,
+          40,
+          62
+        ]
+      },
+      {
+        "label": "保管翼",
+        "rect": [
+          41,
+          40,
+          70,
+          62
+        ]
+      },
+      {
+        "label": "观测塔",
+        "rect": [
+          2,
+          43,
+          16,
+          57
+        ]
+      },
+      {
+        "label": "接收棚",
+        "rect": [
+          2,
+          8,
+          26,
+          26
+        ]
+      },
+      {
+        "label": "H 平台",
+        "rect": [
+          35,
+          1,
+          71,
+          33
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "deepslate_tiles",
+      "end_stone",
+      "end_stone_bricks",
+      "gray_concrete",
+      "gray_stained_glass",
+      "lantern",
+      "polished_andesite",
+      "smooth_stone",
+      "spruce_door",
+      "spruce_fence",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "waxed_exposed_cut_copper",
+      "waxed_exposed_cut_copper_slab",
+      "waxed_exposed_cut_copper_stairs",
+      "waxed_weathered_cut_copper",
+      "waxed_weathered_cut_copper_slab",
+      "waxed_weathered_cut_copper_stairs",
+      "white_concrete"
+    ],
+    "modules": [
+      {
+        "name": "main_hall",
+        "title": "高脊营业厅",
+        "origin": [
+          17,
+          0,
+          34
+        ],
+        "size": [
+          24,
+          29,
+          29
+        ]
+      },
+      {
+        "name": "vault_wing",
+        "title": "低保管翼",
+        "origin": [
+          41,
+          0,
+          40
+        ],
+        "size": [
+          30,
+          22,
+          23
+        ]
+      },
+      {
+        "name": "watchtower",
+        "title": "附着观测塔",
+        "origin": [
+          2,
+          0,
+          43
+        ],
+        "size": [
+          15,
+          34,
+          15
+        ]
+      },
+      {
+        "name": "tight_joints",
+        "title": "主体接合段",
+        "origin": [
+          15,
+          0,
+          43
+        ],
+        "size": [
+          26,
+          21,
+          17
+        ]
+      },
+      {
+        "name": "receiving_shed",
+        "title": "独立开放接收棚",
+        "origin": [
+          2,
+          0,
+          8
+        ],
+        "size": [
+          25,
+          19,
+          19
+        ]
+      },
+      {
+        "name": "cargo_platform",
+        "title": "共用 H 平台",
+        "origin": [
+          35,
+          0,
+          1
+        ],
+        "size": [
+          37,
+          11,
+          33
+        ]
+      }
+    ],
+    "pad_origin": [
+      35,
+      0,
+      1
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "共用 H 平台",
+    "size": [
+      37,
+      11,
+      33
+    ],
+    "solid_blocks": 3811,
+    "levels": [
+      7
+    ],
+    "entry": [
+      0,
+      7,
+      28
+    ],
+    "zones": [],
+    "reserves": [
+      {
+        "label": "25×25共用作业面",
+        "box": [
+          6,
+          8,
+          4,
+          30,
+          35,
+          28
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "gray_concrete",
+      "lantern",
+      "polished_andesite",
+      "smooth_stone",
+      "spruce_fence",
+      "stone_bricks",
+      "white_concrete"
+    ]
+  }
+]

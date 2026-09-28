@@ -7,7 +7,7 @@ import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoTemplateBlock;
 import cn.or15.cargoverse.block.CargoMassPlaceholderBlock;
 import cn.or15.cargoverse.block.CargoPerforatedShelfBlock;
-import cn.or15.cargoverse.block.ShipIdentifierBlock;
+import cn.or15.cargoverse.block.SellTerminalBlock;
 import cn.or15.cargoverse.block.ShipVelocityBlock;
 import cn.or15.cargoverse.block.ShippingTerminalBlock;
 import cn.or15.cargoverse.block.TradePointTerminalBlock;
@@ -64,7 +64,7 @@ public final class ModBlocks {
         BLOCKS.register("trade_point_terminal", TradePointTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> SELL_TERMINAL =
-        BLOCKS.register("sell_terminal", ShipIdentifierBlock::new);
+        BLOCKS.register("sell_terminal", SellTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> SHIPPING_TERMINAL =
         BLOCKS.register("shipping_terminal", ShippingTerminalBlock::new);

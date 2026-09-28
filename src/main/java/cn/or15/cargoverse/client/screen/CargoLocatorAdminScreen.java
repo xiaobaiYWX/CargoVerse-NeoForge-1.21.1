@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
-import cn.or15.cargoverse.client.preview.ShipSensorRangePreview;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.network.UpdateCargoLocatorConfigPacket;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,7 +30,6 @@ public final class CargoLocatorAdminScreen extends Screen {
     private EditBox widthX;
     private EditBox widthY;
     private EditBox widthZ;
-    private Button previewButton;
     private String lastSent = "";
 
     public CargoLocatorAdminScreen(BlockPos pos, CargoLocatorType type,
@@ -70,10 +68,7 @@ public final class CargoLocatorAdminScreen extends Screen {
         this.widthY = number(left + 186, top + 139, this.initial[4], false);
         this.widthZ = number(left + 312, top + 139, this.initial[5], false);
         addRenderableWidget(Button.builder(Component.translatable(LANG + "save"),
-            button -> save()).pos(left + 72, top + 176).size(126, 20).build());
-        this.previewButton = addRenderableWidget(Button.builder(
-            Component.translatable(LANG + "preview"), button -> preview())
-            .pos(left + 232, top + 176).size(126, 20).build());
+            button -> save()).pos(left + 152, top + 176).size(126, 20).build());
     }
 
     @Override
@@ -117,21 +112,6 @@ public final class CargoLocatorAdminScreen extends Screen {
             || text.matches(signed ? "-?\\d{0,3}" : "\\d{0,2}"));
         box.setValue(String.valueOf(value));
         return addRenderableWidget(box);
-    }
-
-    private void preview() {
-        if (this.minecraft == null || this.minecraft.level == null) return;
-        if (ShipSensorRangePreview.isActive(this.minecraft.level, this.pos)) {
-            ShipSensorRangePreview.clear();
-        } else {
-            Config config = config();
-            ShipSensorRangePreview.show(this.minecraft.level, this.pos,
-                config.offsetX, config.offsetY, config.offsetZ, config.widthX,
-                config.widthY, config.widthZ);
-        }
-        this.previewButton.setMessage(Component.translatable(
-            ShipSensorRangePreview.isActive(this.minecraft.level, this.pos)
-                ? LANG + "hide_preview" : LANG + "preview"));
     }
 
     private void save() {

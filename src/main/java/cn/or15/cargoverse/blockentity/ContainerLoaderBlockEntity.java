@@ -67,8 +67,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
                                   ContainerLoaderBlockEntity loader) {
         if (!(level instanceof ServerLevel)
             || (level.getGameTime() + pos.asLong()) % REFRESH_INTERVAL != 0L) return;
-        ContainerLoaderBlock.removeLegacyPlaceholder(level, pos,
-            state.getValue(ContainerLoaderBlock.FACING));
         loader.refreshDisplay();
     }
 

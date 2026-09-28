@@ -1,0 +1,672 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "旧世珍品商馆 · REX 地表一体式",
+    "size": [
+      70,
+      32,
+      58
+    ],
+    "solid_blocks": 22491,
+    "levels": [
+      1,
+      5,
+      6
+    ],
+    "entry": [
+      15,
+      6,
+      15
+    ],
+    "zones": [
+      {
+        "label": "通高珍品展厅及后洽谈间",
+        "rect": [
+          4,
+          16,
+          28,
+          51
+        ]
+      },
+      {
+        "label": "下沉酒藏及前部采光井",
+        "rect": [
+          4,
+          7,
+          28,
+          33
+        ]
+      },
+      {
+        "label": "宝石验收与独立储藏间",
+        "rect": [
+          29,
+          37,
+          41,
+          53
+        ]
+      },
+      {
+        "label": "铜顶修复封装翼",
+        "rect": [
+          42,
+          37,
+          65,
+          53
+        ]
+      },
+      {
+        "label": "共用 H 侧院",
+        "rect": [
+          36,
+          7,
+          60,
+          31
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "唯一主信息柜／入口接待",
+        "box": [
+          11,
+          7,
+          18,
+          13,
+          9,
+          20
+        ]
+      },
+      {
+        "label": "西侧珍品展示空位",
+        "box": [
+          5,
+          7,
+          25,
+          8,
+          10,
+          35
+        ]
+      },
+      {
+        "label": "东侧珍品展示空位",
+        "box": [
+          24,
+          7,
+          35,
+          27,
+          10,
+          39
+        ]
+      },
+      {
+        "label": "后部洽谈空位",
+        "box": [
+          11,
+          7,
+          46,
+          14,
+          10,
+          49
+        ]
+      },
+      {
+        "label": "酒藏西侧空位",
+        "box": [
+          7,
+          2,
+          20,
+          11,
+          4,
+          30
+        ]
+      },
+      {
+        "label": "成品暂存空位",
+        "box": [
+          19,
+          2,
+          18,
+          22,
+          4,
+          20
+        ]
+      },
+      {
+        "label": "宝石验收工作空位",
+        "box": [
+          30,
+          7,
+          40,
+          32,
+          10,
+          44
+        ]
+      },
+      {
+        "label": "鉴定间后角储藏",
+        "box": [
+          30,
+          7,
+          50,
+          35,
+          10,
+          52
+        ]
+      },
+      {
+        "label": "修复工作空位",
+        "box": [
+          43,
+          7,
+          47,
+          49,
+          10,
+          51
+        ]
+      },
+      {
+        "label": "封装工作空位",
+        "box": [
+          54,
+          7,
+          47,
+          57,
+          10,
+          51
+        ]
+      },
+      {
+        "label": "装载设备空位",
+        "box": [
+          65,
+          6,
+          12,
+          67,
+          9,
+          16
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          65,
+          6,
+          24,
+          67,
+          9,
+          28
+        ]
+      },
+      {
+        "label": "25×25 共用航空作业面",
+        "box": [
+          36,
+          6,
+          7,
+          60,
+          31,
+          31
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          15,
+          17,
+          17,
+          49
+        ],
+        6,
+        "gallery main aisle"
+      ],
+      [
+        [
+          10,
+          40,
+          22,
+          42
+        ],
+        6,
+        "gallery cross aisle"
+      ],
+      [
+        [
+          14,
+          11,
+          18,
+          15
+        ],
+        6,
+        "gallery front porch"
+      ],
+      [
+        [
+          13,
+          2,
+          19,
+          8
+        ],
+        5,
+        "gallery street approach"
+      ],
+      [
+        [
+          23,
+          8,
+          25,
+          8
+        ],
+        5,
+        "cellar exterior descending stairs"
+      ],
+      [
+        [
+          23,
+          9,
+          25,
+          9
+        ],
+        4,
+        "cellar exterior descending stairs"
+      ],
+      [
+        [
+          23,
+          10,
+          25,
+          10
+        ],
+        3,
+        "cellar exterior descending stairs"
+      ],
+      [
+        [
+          23,
+          11,
+          25,
+          11
+        ],
+        2,
+        "cellar exterior descending stairs"
+      ],
+      [
+        [
+          23,
+          12,
+          25,
+          12
+        ],
+        1,
+        "cellar exterior descending stairs"
+      ],
+      [
+        [
+          23,
+          13,
+          25,
+          15
+        ],
+        1,
+        "cellar lightwell landing"
+      ],
+      [
+        [
+          14,
+          19,
+          17,
+          31
+        ],
+        1,
+        "cellar centre aisle"
+      ],
+      [
+        [
+          14,
+          21,
+          24,
+          23
+        ],
+        1,
+        "cellar entry cross aisle"
+      ],
+      [
+        [
+          23,
+          26,
+          25,
+          26
+        ],
+        1,
+        "cellar to gallery internal stairs"
+      ],
+      [
+        [
+          23,
+          27,
+          25,
+          27
+        ],
+        2,
+        "cellar to gallery internal stairs"
+      ],
+      [
+        [
+          23,
+          28,
+          25,
+          28
+        ],
+        3,
+        "cellar to gallery internal stairs"
+      ],
+      [
+        [
+          23,
+          29,
+          25,
+          29
+        ],
+        4,
+        "cellar to gallery internal stairs"
+      ],
+      [
+        [
+          23,
+          30,
+          25,
+          30
+        ],
+        5,
+        "cellar to gallery internal stairs"
+      ],
+      [
+        [
+          23,
+          31,
+          25,
+          31
+        ],
+        6,
+        "cellar to gallery internal stairs"
+      ],
+      [
+        [
+          23,
+          32,
+          25,
+          33
+        ],
+        6,
+        "cellar upper landing"
+      ],
+      [
+        [
+          33,
+          34,
+          34,
+          36
+        ],
+        6,
+        "service door porch"
+      ],
+      [
+        [
+          46,
+          34,
+          47,
+          36
+        ],
+        6,
+        "service door porch"
+      ],
+      [
+        [
+          58,
+          34,
+          59,
+          36
+        ],
+        6,
+        "service door porch"
+      ],
+      [
+        [
+          26,
+          42,
+          40,
+          43
+        ],
+        6,
+        "gallery to acceptance"
+      ],
+      [
+        [
+          38,
+          43,
+          63,
+          45
+        ],
+        6,
+        "service wing shared passage"
+      ],
+      [
+        [
+          33,
+          38,
+          34,
+          47
+        ],
+        6,
+        "acceptance room approach"
+      ],
+      [
+        [
+          46,
+          38,
+          47,
+          51
+        ],
+        6,
+        "restoration room approach"
+      ],
+      [
+        [
+          58,
+          38,
+          59,
+          51
+        ],
+        6,
+        "packing room approach"
+      ],
+      [
+        [
+          31,
+          3,
+          34,
+          32
+        ],
+        5,
+        "aviation court west public bypass"
+      ],
+      [
+        [
+          61,
+          4,
+          63,
+          32
+        ],
+        5,
+        "aviation court east public bypass"
+      ],
+      [
+        [
+          28,
+          3,
+          67,
+          5
+        ],
+        5,
+        "front cross approach"
+      ],
+      [
+        [
+          35,
+          32,
+          64,
+          32
+        ],
+        5,
+        "service wing outside approach"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "calcite",
+      "cracked_stone_bricks",
+      "dark_oak_door",
+      "dark_oak_fence",
+      "dark_oak_log",
+      "dark_oak_planks",
+      "dark_oak_slab",
+      "dark_oak_stairs",
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "deepslate_tiles",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "mossy_stone_bricks",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_blackstone",
+      "polished_deepslate",
+      "polished_deepslate_stairs",
+      "sea_lantern",
+      "smooth_stone",
+      "spruce_planks",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_dark_oak_log",
+      "stripped_oak_log",
+      "tuff_brick_slab",
+      "tuff_bricks",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_weathered_cut_copper_slab",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      30,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "旧世珍品商馆 · H 侧院编辑组件",
+    "size": [
+      40,
+      9,
+      34
+    ],
+    "solid_blocks": 4165,
+    "levels": [
+      5
+    ],
+    "entry": [
+      2,
+      5,
+      3
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用 H 平台",
+        "rect": [
+          6,
+          7,
+          30,
+          31
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备空位",
+        "box": [
+          35,
+          6,
+          12,
+          37,
+          9,
+          16
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          35,
+          6,
+          24,
+          37,
+          9,
+          28
+        ]
+      },
+      {
+        "label": "25×25 共用航空作业面",
+        "box": [
+          6,
+          6,
+          7,
+          30,
+          31,
+          31
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "calcite",
+      "cracked_stone_bricks",
+      "dark_oak_door",
+      "dark_oak_fence",
+      "dark_oak_log",
+      "dark_oak_planks",
+      "dark_oak_slab",
+      "dark_oak_stairs",
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "deepslate_tiles",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "mossy_stone_bricks",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_blackstone",
+      "polished_deepslate",
+      "polished_deepslate_stairs",
+      "sea_lantern",
+      "smooth_stone",
+      "spruce_planks",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_dark_oak_log",
+      "stripped_oak_log",
+      "tuff_brick_slab",
+      "tuff_bricks",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_weathered_cut_copper_slab",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

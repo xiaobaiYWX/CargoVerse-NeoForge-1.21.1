@@ -1,0 +1,298 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "云泽水产与育种站 · 总图先行整站",
+    "size": [
+      76,
+      31,
+      73
+    ],
+    "solid_blocks": 47682,
+    "levels": [
+      6,
+      7,
+      8
+    ],
+    "entry": [
+      37,
+      6,
+      5
+    ],
+    "zones": [
+      {
+        "label": "育种温室",
+        "rect": [
+          4,
+          41,
+          29,
+          70
+        ]
+      },
+      {
+        "label": "营业调度翼",
+        "rect": [
+          31,
+          44,
+          43,
+          67
+        ]
+      },
+      {
+        "label": "整理冷藏棚",
+        "rect": [
+          45,
+          44,
+          72,
+          67
+        ]
+      },
+      {
+        "label": "深浅池组",
+        "rect": [
+          2,
+          5,
+          35,
+          35
+        ]
+      },
+      {
+        "label": "共用 H 平台",
+        "rect": [
+          40,
+          3,
+          74,
+          36
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "azalea_leaves",
+      "dark_prismarine",
+      "dark_prismarine_slab",
+      "dark_prismarine_stairs",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_blue_stained_glass",
+      "lime_concrete",
+      "mossy_stone_bricks",
+      "polished_andesite",
+      "polished_diorite",
+      "prismarine_bricks",
+      "quartz_bricks",
+      "quartz_pillar",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_quartz_stairs",
+      "smooth_stone",
+      "spruce_door",
+      "spruce_planks",
+      "spruce_stairs",
+      "stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "water",
+      "white_concrete"
+    ],
+    "modules": [
+      {
+        "name": "conservatory",
+        "title": "高脊玻璃育种温室",
+        "origin": [
+          3,
+          0,
+          38
+        ],
+        "size": [
+          27,
+          31,
+          34
+        ]
+      },
+      {
+        "name": "dispatch_office",
+        "title": "紧接温室的营业调度翼",
+        "origin": [
+          31,
+          0,
+          42
+        ],
+        "size": [
+          13,
+          21,
+          28
+        ]
+      },
+      {
+        "name": "fresh_goods_shed",
+        "title": "前开敞整理廊与后部冷藏室",
+        "origin": [
+          45,
+          0,
+          42
+        ],
+        "size": [
+          29,
+          21,
+          28
+        ]
+      },
+      {
+        "name": "greenhouse_office_joint",
+        "title": "温室—营业翼接合条带",
+        "origin": [
+          30,
+          0,
+          40
+        ],
+        "size": [
+          1,
+          17,
+          32
+        ]
+      },
+      {
+        "name": "office_service_joint",
+        "title": "营业翼—鲜货棚接合条带",
+        "origin": [
+          44,
+          0,
+          42
+        ],
+        "size": [
+          1,
+          20,
+          28
+        ]
+      },
+      {
+        "name": "aquaculture_pools",
+        "title": "双深池与双浅槽",
+        "origin": [
+          2,
+          0,
+          5
+        ],
+        "size": [
+          34,
+          10,
+          31
+        ]
+      },
+      {
+        "name": "cargo_platform",
+        "title": "共用收发 H 平台",
+        "origin": [
+          40,
+          0,
+          3
+        ],
+        "size": [
+          35,
+          12,
+          34
+        ]
+      }
+    ],
+    "pools": [
+      {
+        "bounds": [
+          3,
+          6,
+          16,
+          18
+        ],
+        "bottom": 1,
+        "water_top": 5,
+        "water_depth": 4
+      },
+      {
+        "bounds": [
+          3,
+          23,
+          16,
+          35
+        ],
+        "bottom": 1,
+        "water_top": 5,
+        "water_depth": 4
+      },
+      {
+        "bounds": [
+          21,
+          6,
+          34,
+          18
+        ],
+        "bottom": 4,
+        "water_top": 5,
+        "water_depth": 1
+      },
+      {
+        "bounds": [
+          21,
+          23,
+          34,
+          35
+        ],
+        "bottom": 4,
+        "water_top": 5,
+        "water_depth": 1
+      }
+    ],
+    "pad_origin": [
+      40,
+      0,
+      3
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "共用收发 H 平台",
+    "size": [
+      35,
+      12,
+      34
+    ],
+    "solid_blocks": 6122,
+    "levels": [
+      8
+    ],
+    "entry": [
+      0,
+      7,
+      19
+    ],
+    "zones": [],
+    "reserves": [
+      {
+        "label": "共用收发净空",
+        "box": [
+          5,
+          9,
+          4,
+          29,
+          39,
+          28
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "lime_concrete",
+      "polished_andesite",
+      "smooth_quartz",
+      "smooth_stone",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "white_concrete"
+    ]
+  }
+]

@@ -90,23 +90,16 @@ final class CargoContainerInstanceCodec {
             allowedClasses.add(classList.getString(i));
         }
         List<CargoGoodCapacitySnapshot> capacities = new ArrayList<>();
-        String capacityKey = tag.contains("CargoCapacityProfiles", Tag.TAG_LIST)
-            ? "CargoCapacityProfiles" : "CargoCompatibility";
-        ListTag list = tag.getList(capacityKey, Tag.TAG_COMPOUND);
+        ListTag list = tag.getList("CargoCapacityProfiles", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(list.size(), cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS); i++) {
             CompoundTag row = list.getCompound(i);
             capacities.add(new CargoGoodCapacitySnapshot(string(row, "GoodId"), row.getInt("Capacity")));
         }
-        if (allowedClasses.isEmpty()) {
-            capacities.stream().map(CargoGoodCapacitySnapshot::goodId)
-                .map(cn.or15.cargoverse.trade.CargoGood::cargoClass)
-                .map(cn.or15.cargoverse.trade.CargoClass::id)
-                .distinct().forEach(allowedClasses::add);
-        }
         return new CargoContainerSnapshot(
             string(tag, "DisplayName"), string(tag, "Description"), string(tag, "TemplateId"),
             string(tag, "ManufacturerId"), string(tag, "SizeClass"),
-            dispatchPoints(tag), tag.getInt("Capacity"), tag.getDouble("EmptyMass"),
+            Math.max(1, tag.getInt("DispatchPoints")), tag.getInt("Capacity"),
+            tag.getDouble("EmptyMass"),
             tag.getDouble("MaxDurability"), List.copyOf(allowedClasses),
             List.copyOf(capacities),
             string(tag, "PurchaseCurrencyId"), tag.getInt("PurchasePrice"));
@@ -181,14 +174,4 @@ final class CargoContainerInstanceCodec {
 
     private static CompoundTag compound(CompoundTag tag, String key) { return SavedDataLimits.compound(tag, key); }
     private static String string(CompoundTag tag, String key) { return SavedDataLimits.string(tag, key); }
-    private static int dispatchPoints(CompoundTag tag) {
-        if (tag.contains("DispatchPoints", Tag.TAG_INT)) return Math.max(1, tag.getInt("DispatchPoints"));
-        return switch (string(tag, "SizeClass").toUpperCase(java.util.Locale.ROOT)) {
-            case "M" -> 2;
-            case "L" -> 4;
-            case "X" -> 6;
-            case "XL" -> 8;
-            default -> 1;
-        };
-    }
 }

@@ -1,0 +1,594 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "梯田农林站 · 一体式重做",
+    "size": [
+      74,
+      26,
+      62
+    ],
+    "solid_blocks": 38982,
+    "levels": [
+      2,
+      4,
+      6,
+      7
+    ],
+    "entry": [
+      34,
+      7,
+      29
+    ],
+    "zones": [
+      {
+        "label": "三级低矮梯田与三格宽楼梯",
+        "rect": [
+          0,
+          0,
+          33,
+          31
+        ]
+      },
+      {
+        "label": "农林营业与双开口农业大厅",
+        "rect": [
+          18,
+          29,
+          50,
+          60
+        ]
+      },
+      {
+        "label": "大厅左侧林木板材与织物廊棚",
+        "rect": [
+          1,
+          34,
+          17,
+          58
+        ]
+      },
+      {
+        "label": "果蔬育种温室",
+        "rect": [
+          53,
+          33,
+          73,
+          60
+        ]
+      },
+      {
+        "label": "共用 H 收发平台",
+        "rect": [
+          34,
+          0,
+          72,
+          32
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "下层粮棉种植床预留",
+        "box": [
+          3,
+          3,
+          3,
+          24,
+          5,
+          7
+        ]
+      },
+      {
+        "label": "中层粮棉种植床预留",
+        "box": [
+          3,
+          5,
+          12,
+          24,
+          7,
+          16
+        ]
+      },
+      {
+        "label": "上层粮棉种植床预留",
+        "box": [
+          3,
+          7,
+          21,
+          24,
+          9,
+          26
+        ]
+      },
+      {
+        "label": "农产品仓储整理预留",
+        "box": [
+          21,
+          8,
+          43,
+          27,
+          13,
+          55
+        ]
+      },
+      {
+        "label": "生态物资接收预留",
+        "box": [
+          41,
+          8,
+          43,
+          47,
+          13,
+          55
+        ]
+      },
+      {
+        "label": "唯一主信息柜与登记终端预留",
+        "box": [
+          30,
+          8,
+          39,
+          37,
+          11,
+          42
+        ]
+      },
+      {
+        "label": "林木板材与织物空棚",
+        "box": [
+          3,
+          8,
+          39,
+          16,
+          11,
+          54
+        ]
+      },
+      {
+        "label": "温室西侧种植带预留",
+        "box": [
+          56,
+          8,
+          38,
+          59,
+          11,
+          56
+        ]
+      },
+      {
+        "label": "温室东侧种植带预留",
+        "box": [
+          66,
+          8,
+          38,
+          69,
+          11,
+          56
+        ]
+      },
+      {
+        "label": "西侧装载设备带",
+        "box": [
+          35,
+          8,
+          9,
+          37,
+          11,
+          21
+        ]
+      },
+      {
+        "label": "东侧卸载设备带",
+        "box": [
+          68,
+          8,
+          9,
+          70,
+          11,
+          21
+        ]
+      },
+      {
+        "label": "25×25 共用 H 作业面与净空",
+        "box": [
+          40,
+          8,
+          3,
+          64,
+          31,
+          27
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          30,
+          8,
+          32,
+          8
+        ],
+        3,
+        "terrace stair lower to middle"
+      ],
+      [
+        [
+          30,
+          9,
+          32,
+          9
+        ],
+        4,
+        "terrace stair lower to middle"
+      ],
+      [
+        [
+          30,
+          17,
+          32,
+          17
+        ],
+        5,
+        "terrace stair middle to upper"
+      ],
+      [
+        [
+          30,
+          18,
+          32,
+          18
+        ],
+        6,
+        "terrace stair middle to upper"
+      ],
+      [
+        [
+          30,
+          27,
+          32,
+          27
+        ],
+        7,
+        "terrace stair upper to yard"
+      ],
+      [
+        [
+          30,
+          6,
+          32,
+          7
+        ],
+        2,
+        "terrace stair landing"
+      ],
+      [
+        [
+          30,
+          10,
+          32,
+          12
+        ],
+        4,
+        "terrace stair landing"
+      ],
+      [
+        [
+          30,
+          19,
+          32,
+          21
+        ],
+        6,
+        "terrace stair landing"
+      ],
+      [
+        [
+          30,
+          28,
+          32,
+          31
+        ],
+        7,
+        "terrace stair landing"
+      ],
+      [
+        [
+          23,
+          33,
+          25,
+          47
+        ],
+        7,
+        "农产品仓储整理预留 aisle"
+      ],
+      [
+        [
+          43,
+          33,
+          45,
+          47
+        ],
+        7,
+        "生态物资接收预留 aisle"
+      ],
+      [
+        [
+          34,
+          29,
+          35,
+          33
+        ],
+        7,
+        "public entrance approach"
+      ],
+      [
+        [
+          33,
+          35,
+          36,
+          52
+        ],
+        7,
+        "hall central circulation"
+      ],
+      [
+        [
+          3,
+          37,
+          16,
+          38
+        ],
+        7,
+        "timber shed frontage"
+      ],
+      [
+        [
+          3,
+          42,
+          16,
+          44
+        ],
+        7,
+        "timber shed middle aisle"
+      ],
+      [
+        [
+          61,
+          35,
+          64,
+          57
+        ],
+        7,
+        "greenhouse central aisle"
+      ],
+      [
+        [
+          51,
+          32,
+          53,
+          57
+        ],
+        7,
+        "hall greenhouse link"
+      ],
+      [
+        [
+          35,
+          3,
+          38,
+          27
+        ],
+        7,
+        "H west bypass"
+      ],
+      [
+        [
+          66,
+          3,
+          69,
+          27
+        ],
+        7,
+        "H east bypass"
+      ],
+      [
+        [
+          49,
+          0,
+          55,
+          0
+        ],
+        5,
+        "H front access stair"
+      ],
+      [
+        [
+          49,
+          1,
+          55,
+          1
+        ],
+        6,
+        "H front access stair"
+      ],
+      [
+        [
+          49,
+          2,
+          55,
+          2
+        ],
+        7,
+        "H front access stair"
+      ],
+      [
+        [
+          39,
+          29,
+          71,
+          32
+        ],
+        7,
+        "station public cross yard"
+      ],
+      [
+        [
+          2,
+          29,
+          28,
+          32
+        ],
+        7,
+        "terrace to hall yard"
+      ],
+      [
+        [
+          2,
+          31,
+          17,
+          33
+        ],
+        7,
+        "timber shed approach"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "birch_door",
+      "chain",
+      "coarse_dirt",
+      "cobblestone_wall",
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "deepslate_tiles",
+      "dirt",
+      "grass_block",
+      "gray_concrete",
+      "lantern",
+      "light_gray_stained_glass",
+      "lime_terracotta",
+      "mud",
+      "mud_bricks",
+      "packed_mud",
+      "polished_andesite",
+      "polished_granite",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_stone",
+      "spruce_door",
+      "spruce_planks",
+      "spruce_slab",
+      "stone",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "water",
+      "white_concrete",
+      "white_terracotta"
+    ],
+    "pad_origin": [
+      34,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "梯田农林站 · 同平台编辑组件",
+    "size": [
+      39,
+      11,
+      32
+    ],
+    "solid_blocks": 9776,
+    "levels": [
+      7
+    ],
+    "entry": [
+      18,
+      7,
+      0
+    ],
+    "zones": [
+      {
+        "label": "同一座共用 H 收发平台",
+        "rect": [
+          0,
+          0,
+          38,
+          31
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "西侧装载设备带",
+        "box": [
+          1,
+          8,
+          9,
+          3,
+          11,
+          21
+        ]
+      },
+      {
+        "label": "东侧卸载设备带",
+        "box": [
+          34,
+          8,
+          9,
+          36,
+          11,
+          21
+        ]
+      },
+      {
+        "label": "25×25 共用 H 作业面与净空",
+        "box": [
+          6,
+          8,
+          3,
+          30,
+          31,
+          27
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "birch_door",
+      "chain",
+      "coarse_dirt",
+      "cobblestone_wall",
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "deepslate_tiles",
+      "dirt",
+      "grass_block",
+      "gray_concrete",
+      "lantern",
+      "light_gray_stained_glass",
+      "lime_terracotta",
+      "mud",
+      "mud_bricks",
+      "packed_mud",
+      "polished_andesite",
+      "polished_granite",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_stone",
+      "spruce_door",
+      "spruce_planks",
+      "spruce_slab",
+      "stone",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "water",
+      "white_concrete",
+      "white_terracotta"
+    ]
+  }
+]

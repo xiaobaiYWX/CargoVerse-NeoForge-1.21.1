@@ -1,0 +1,804 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "铁壁防务装备站 · BDS 悬空一体式",
+    "size": [
+      74,
+      27,
+      59
+    ],
+    "solid_blocks": 22013,
+    "levels": [
+      5,
+      9,
+      11,
+      15,
+      20
+    ],
+    "entry": [
+      24,
+      5,
+      5
+    ],
+    "zones": [
+      {
+        "label": "扶壁制式装备库",
+        "rect": [
+          4,
+          25,
+          25,
+          55
+        ]
+      },
+      {
+        "label": "登记营业堡及屋顶值守室",
+        "rect": [
+          17,
+          13,
+          31,
+          26
+        ]
+      },
+      {
+        "label": "开放重型装备机库",
+        "rect": [
+          32,
+          33,
+          65,
+          48
+        ]
+      },
+      {
+        "label": "后侧检验封装与检修廊",
+        "rect": [
+          35,
+          47,
+          63,
+          55
+        ]
+      },
+      {
+        "label": "共用H收发平台",
+        "rect": [
+          39,
+          4,
+          63,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "护甲与制式装备侧带",
+        "box": [
+          6,
+          6,
+          31,
+          10,
+          10,
+          43
+        ]
+      },
+      {
+        "label": "弩机与器材侧带",
+        "box": [
+          19,
+          6,
+          36,
+          23,
+          10,
+          43
+        ]
+      },
+      {
+        "label": "独立弹药陈列间",
+        "box": [
+          18,
+          6,
+          49,
+          23,
+          10,
+          53
+        ]
+      },
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          18,
+          10,
+          15,
+          20,
+          12,
+          17
+        ]
+      },
+      {
+        "label": "仓库查询终端",
+        "box": [
+          28,
+          10,
+          15,
+          30,
+          12,
+          17
+        ]
+      },
+      {
+        "label": "防务注册终端",
+        "box": [
+          18,
+          10,
+          21,
+          20,
+          12,
+          23
+        ]
+      },
+      {
+        "label": "重型炮组展示空位",
+        "box": [
+          42,
+          6,
+          40,
+          52,
+          10,
+          44
+        ]
+      },
+      {
+        "label": "检验设备预留",
+        "box": [
+          37,
+          6,
+          51,
+          39,
+          8,
+          53
+        ]
+      },
+      {
+        "label": "封装工位预留",
+        "box": [
+          46,
+          6,
+          51,
+          49,
+          8,
+          53
+        ]
+      },
+      {
+        "label": "封存箱陈列预留",
+        "box": [
+          56,
+          6,
+          51,
+          59,
+          8,
+          53
+        ]
+      },
+      {
+        "label": "装载设备位",
+        "box": [
+          67,
+          6,
+          8,
+          70,
+          9,
+          12
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          67,
+          6,
+          21,
+          70,
+          9,
+          25
+        ]
+      },
+      {
+        "label": "25×25共用货柜作业面",
+        "box": [
+          39,
+          6,
+          4,
+          63,
+          29,
+          28
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          12,
+          26,
+          14,
+          46
+        ],
+        5,
+        "vault central aisle"
+      ],
+      [
+        [
+          14,
+          48,
+          16,
+          54
+        ],
+        5,
+        "rear closed store aisle"
+      ],
+      [
+        [
+          9,
+          26,
+          15,
+          28
+        ],
+        5,
+        "vault front cross route"
+      ],
+      [
+        [
+          22,
+          6,
+          27,
+          6
+        ],
+        5,
+        "public entrance stair"
+      ],
+      [
+        [
+          22,
+          7,
+          27,
+          7
+        ],
+        6,
+        "public entrance stair"
+      ],
+      [
+        [
+          22,
+          8,
+          27,
+          8
+        ],
+        7,
+        "public entrance stair"
+      ],
+      [
+        [
+          22,
+          9,
+          27,
+          9
+        ],
+        8,
+        "public entrance stair"
+      ],
+      [
+        [
+          22,
+          10,
+          27,
+          10
+        ],
+        9,
+        "public entrance stair"
+      ],
+      [
+        [
+          22,
+          11,
+          27,
+          11
+        ],
+        9,
+        "front stair landing"
+      ],
+      [
+        [
+          23,
+          14,
+          25,
+          24
+        ],
+        9,
+        "registration center"
+      ],
+      [
+        [
+          32,
+          18,
+          34,
+          18
+        ],
+        9,
+        "bastion exterior roof stair"
+      ],
+      [
+        [
+          32,
+          19,
+          34,
+          19
+        ],
+        10,
+        "bastion exterior roof stair"
+      ],
+      [
+        [
+          32,
+          20,
+          34,
+          20
+        ],
+        11,
+        "bastion exterior roof stair"
+      ],
+      [
+        [
+          32,
+          21,
+          34,
+          21
+        ],
+        12,
+        "bastion exterior roof stair"
+      ],
+      [
+        [
+          32,
+          22,
+          34,
+          22
+        ],
+        13,
+        "bastion exterior roof stair"
+      ],
+      [
+        [
+          32,
+          23,
+          34,
+          23
+        ],
+        14,
+        "bastion exterior roof stair"
+      ],
+      [
+        [
+          32,
+          24,
+          34,
+          24
+        ],
+        15,
+        "bastion exterior roof stair"
+      ],
+      [
+        [
+          30,
+          25,
+          33,
+          26
+        ],
+        15,
+        "bastion roof landing"
+      ],
+      [
+        [
+          30,
+          17,
+          31,
+          26
+        ],
+        15,
+        "bastion east roof walk"
+      ],
+      [
+        [
+          23,
+          16,
+          30,
+          17
+        ],
+        15,
+        "bastion front roof walk"
+      ],
+      [
+        [
+          24,
+          20,
+          25,
+          24
+        ],
+        15,
+        "upper duty room"
+      ],
+      [
+        [
+          20,
+          28,
+          22,
+          28
+        ],
+        9,
+        "registration to store stair"
+      ],
+      [
+        [
+          20,
+          29,
+          22,
+          29
+        ],
+        8,
+        "registration to store stair"
+      ],
+      [
+        [
+          20,
+          30,
+          22,
+          30
+        ],
+        7,
+        "registration to store stair"
+      ],
+      [
+        [
+          20,
+          31,
+          22,
+          31
+        ],
+        6,
+        "registration to store stair"
+      ],
+      [
+        [
+          20,
+          32,
+          22,
+          32
+        ],
+        5,
+        "registration to store stair"
+      ],
+      [
+        [
+          20,
+          33,
+          22,
+          35
+        ],
+        5,
+        "store rear stair foot"
+      ],
+      [
+        [
+          42,
+          34,
+          52,
+          45
+        ],
+        5,
+        "open central equipment bay"
+      ],
+      [
+        [
+          38,
+          50,
+          42,
+          53
+        ],
+        5,
+        "rear inspection room"
+      ],
+      [
+        [
+          47,
+          50,
+          51,
+          53
+        ],
+        5,
+        "rear packing room"
+      ],
+      [
+        [
+          56,
+          50,
+          59,
+          53
+        ],
+        5,
+        "rear sealed storage room"
+      ],
+      [
+        [
+          59,
+          39,
+          61,
+          39
+        ],
+        5,
+        "hangar gallery stair"
+      ],
+      [
+        [
+          59,
+          40,
+          61,
+          40
+        ],
+        6,
+        "hangar gallery stair"
+      ],
+      [
+        [
+          59,
+          41,
+          61,
+          41
+        ],
+        7,
+        "hangar gallery stair"
+      ],
+      [
+        [
+          59,
+          42,
+          61,
+          42
+        ],
+        8,
+        "hangar gallery stair"
+      ],
+      [
+        [
+          59,
+          43,
+          61,
+          43
+        ],
+        9,
+        "hangar gallery stair"
+      ],
+      [
+        [
+          59,
+          44,
+          61,
+          44
+        ],
+        10,
+        "hangar gallery stair"
+      ],
+      [
+        [
+          59,
+          45,
+          61,
+          45
+        ],
+        11,
+        "hangar gallery stair"
+      ],
+      [
+        [
+          59,
+          46,
+          61,
+          48
+        ],
+        11,
+        "gallery stair landing"
+      ],
+      [
+        [
+          36,
+          48,
+          61,
+          48
+        ],
+        11,
+        "rear inspection gallery"
+      ],
+      [
+        [
+          24,
+          44,
+          38,
+          46
+        ],
+        5,
+        "equipment store to hangar link"
+      ],
+      [
+        [
+          22,
+          3,
+          28,
+          5
+        ],
+        5,
+        "public stair approach"
+      ],
+      [
+        [
+          28,
+          3,
+          70,
+          3
+        ],
+        5,
+        "front public bypass"
+      ],
+      [
+        [
+          36,
+          4,
+          38,
+          31
+        ],
+        5,
+        "bastion and apron separating path"
+      ],
+      [
+        [
+          36,
+          29,
+          70,
+          31
+        ],
+        5,
+        "hangar forecourt bypass"
+      ],
+      [
+        [
+          64,
+          3,
+          66,
+          30
+        ],
+        5,
+        "equipment side bypass"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "chain",
+      "deepslate_brick_slab",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_concrete",
+      "gray_stained_glass",
+      "green_terracotta",
+      "iron_bars",
+      "ladder",
+      "lantern",
+      "lightning_rod",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_blackstone",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "sea_lantern",
+      "smooth_stone",
+      "spruce_door",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      37,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "铁壁防务装备站 · 平台编辑组件",
+    "size": [
+      37,
+      9,
+      32
+    ],
+    "solid_blocks": 4003,
+    "levels": [
+      5
+    ],
+    "entry": [
+      0,
+      5,
+      30
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          2,
+          4,
+          26,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备位",
+        "box": [
+          30,
+          6,
+          8,
+          33,
+          9,
+          12
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          30,
+          6,
+          21,
+          33,
+          9,
+          25
+        ]
+      },
+      {
+        "label": "25×25共用货柜作业面",
+        "box": [
+          2,
+          6,
+          4,
+          26,
+          29,
+          28
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "chain",
+      "deepslate_brick_slab",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_concrete",
+      "gray_stained_glass",
+      "green_terracotta",
+      "iron_bars",
+      "ladder",
+      "lantern",
+      "lightning_rod",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_blackstone",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "sea_lantern",
+      "smooth_stone",
+      "spruce_door",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

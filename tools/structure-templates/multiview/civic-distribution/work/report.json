@@ -1,0 +1,634 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "云港民生集配站 · SPL 悬空一体式",
+    "size": [
+      66,
+      23,
+      58
+    ],
+    "solid_blocks": 17848,
+    "levels": [
+      2,
+      5
+    ],
+    "entry": [
+      6,
+      5,
+      34
+    ],
+    "zones": [
+      {
+        "label": "高侧窗民生分拣厅",
+        "rect": [
+          4,
+          35,
+          35,
+          54
+        ]
+      },
+      {
+        "label": "三格成品补给仓",
+        "rect": [
+          36,
+          35,
+          60,
+          54
+        ]
+      },
+      {
+        "label": "玻璃登记前厅与检验后间",
+        "rect": [
+          43,
+          10,
+          62,
+          25
+        ]
+      },
+      {
+        "label": "L形开放验收廊",
+        "rect": [
+          35,
+          23,
+          61,
+          34
+        ]
+      },
+      {
+        "label": "前侧登临平台与短梯",
+        "rect": [
+          47,
+          0,
+          56,
+          6
+        ]
+      },
+      {
+        "label": "共用 H 民生货运甲板",
+        "rect": [
+          5,
+          4,
+          29,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          5,
+          6,
+          37,
+          8,
+          8,
+          39
+        ]
+      },
+      {
+        "label": "入口值班与仓库查询空位",
+        "box": [
+          9,
+          6,
+          37,
+          10,
+          8,
+          40
+        ]
+      },
+      {
+        "label": "分拣北侧设备带",
+        "box": [
+          12,
+          6,
+          37,
+          17,
+          10,
+          40
+        ]
+      },
+      {
+        "label": "分拣南侧设备带",
+        "box": [
+          6,
+          6,
+          50,
+          17,
+          10,
+          52
+        ]
+      },
+      {
+        "label": "包装补给暂存空位",
+        "box": [
+          28,
+          6,
+          49,
+          33,
+          10,
+          52
+        ]
+      },
+      {
+        "label": "口粮仓留空",
+        "box": [
+          38,
+          6,
+          47,
+          42,
+          9,
+          52
+        ]
+      },
+      {
+        "label": "工装仓留空",
+        "box": [
+          46,
+          6,
+          47,
+          50,
+          9,
+          52
+        ]
+      },
+      {
+        "label": "灯具仓留空",
+        "box": [
+          54,
+          6,
+          47,
+          58,
+          9,
+          52
+        ]
+      },
+      {
+        "label": "已有注册模块终端预留",
+        "box": [
+          45,
+          6,
+          13,
+          48,
+          8,
+          16
+        ]
+      },
+      {
+        "label": "候办与辅助登记空位",
+        "box": [
+          56,
+          6,
+          13,
+          60,
+          8,
+          17
+        ]
+      },
+      {
+        "label": "室内检验设备空位",
+        "box": [
+          45,
+          6,
+          21,
+          48,
+          8,
+          21
+        ]
+      },
+      {
+        "label": "后间办公空位",
+        "box": [
+          56,
+          6,
+          22,
+          60,
+          8,
+          24
+        ]
+      },
+      {
+        "label": "人工验收廊设备空位",
+        "box": [
+          36,
+          6,
+          25,
+          36,
+          8,
+          28
+        ]
+      },
+      {
+        "label": "人工验收长廊留空",
+        "box": [
+          46,
+          6,
+          32,
+          50,
+          8,
+          32
+        ]
+      },
+      {
+        "label": "装载设备空位",
+        "box": [
+          7,
+          6,
+          30,
+          14,
+          9,
+          32
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          20,
+          6,
+          30,
+          27,
+          9,
+          32
+        ]
+      },
+      {
+        "label": "25×25 共用航空作业面",
+        "box": [
+          5,
+          6,
+          4,
+          29,
+          31,
+          28
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          6,
+          36,
+          8,
+          43
+        ],
+        5,
+        "sorting public entry"
+      ],
+      [
+        [
+          5,
+          43,
+          34,
+          47
+        ],
+        5,
+        "five-wide sorting cross aisle"
+      ],
+      [
+        [
+          14,
+          36,
+          16,
+          42
+        ],
+        5,
+        "sorting front bay approach"
+      ],
+      [
+        [
+          22,
+          36,
+          24,
+          42
+        ],
+        5,
+        "sorting front bay approach"
+      ],
+      [
+        [
+          30,
+          36,
+          32,
+          42
+        ],
+        5,
+        "sorting front bay approach"
+      ],
+      [
+        [
+          20,
+          48,
+          22,
+          53
+        ],
+        5,
+        "sorting rear doorway approach"
+      ],
+      [
+        [
+          38,
+          36,
+          40,
+          51
+        ],
+        5,
+        "supply room 1 aisle"
+      ],
+      [
+        [
+          46,
+          36,
+          48,
+          51
+        ],
+        5,
+        "supply room 2 aisle"
+      ],
+      [
+        [
+          54,
+          36,
+          56,
+          51
+        ],
+        5,
+        "supply room 3 aisle"
+      ],
+      [
+        [
+          32,
+          43,
+          40,
+          45
+        ],
+        5,
+        "sorting to supply room link"
+      ],
+      [
+        [
+          51,
+          11,
+          53,
+          24
+        ],
+        5,
+        "registration hall to rear office"
+      ],
+      [
+        [
+          44,
+          22,
+          53,
+          24
+        ],
+        5,
+        "inspection support room aisle"
+      ],
+      [
+        [
+          37,
+          23,
+          40,
+          33
+        ],
+        5,
+        "covered inspection corridor"
+      ],
+      [
+        [
+          36,
+          33,
+          59,
+          34
+        ],
+        5,
+        "warehouse front covered route"
+      ],
+      [
+        [
+          40,
+          22,
+          42,
+          24
+        ],
+        5,
+        "annex side entry approach"
+      ],
+      [
+        [
+          50,
+          3,
+          52,
+          3
+        ],
+        2,
+        "front public boarding stairs"
+      ],
+      [
+        [
+          50,
+          4,
+          52,
+          4
+        ],
+        3,
+        "front public boarding stairs"
+      ],
+      [
+        [
+          50,
+          5,
+          52,
+          5
+        ],
+        4,
+        "front public boarding stairs"
+      ],
+      [
+        [
+          50,
+          6,
+          52,
+          6
+        ],
+        5,
+        "front public boarding stairs"
+      ],
+      [
+        [
+          48,
+          1,
+          55,
+          1
+        ],
+        2,
+        "lower boarding landing"
+      ],
+      [
+        [
+          50,
+          7,
+          53,
+          9
+        ],
+        5,
+        "front annex landing"
+      ],
+      [
+        [
+          1,
+          3,
+          3,
+          34
+        ],
+        5,
+        "H west public bypass"
+      ],
+      [
+        [
+          30,
+          3,
+          33,
+          34
+        ],
+        5,
+        "H east public bypass"
+      ],
+      [
+        [
+          4,
+          1,
+          44,
+          3
+        ],
+        5,
+        "front public cross path"
+      ],
+      [
+        [
+          4,
+          33,
+          34,
+          34
+        ],
+        5,
+        "depot public forecourt"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_sandstone",
+      "smooth_stone",
+      "spruce_door",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_weathered_cut_copper_slab",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "云港民生集配站 · 共用甲板编辑组件",
+    "size": [
+      35,
+      10,
+      35
+    ],
+    "solid_blocks": 4068,
+    "levels": [
+      5
+    ],
+    "entry": [
+      31,
+      5,
+      33
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用 H 平台",
+        "rect": [
+          5,
+          4,
+          29,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备空位",
+        "box": [
+          7,
+          6,
+          30,
+          14,
+          9,
+          32
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          20,
+          6,
+          30,
+          27,
+          9,
+          32
+        ]
+      },
+      {
+        "label": "25×25 共用航空作业面",
+        "box": [
+          5,
+          6,
+          4,
+          29,
+          31,
+          28
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_sandstone",
+      "smooth_stone",
+      "spruce_door",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_weathered_cut_copper_slab",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

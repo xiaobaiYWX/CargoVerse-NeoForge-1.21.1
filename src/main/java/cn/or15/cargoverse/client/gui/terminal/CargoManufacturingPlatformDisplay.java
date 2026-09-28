@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
 import cn.or15.cargoverse.client.gui.CargoAffixIcon;
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.client.gui.instrument.*;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
@@ -10,6 +9,11 @@ import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformDisplaySnap
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformWorldUi;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import cn.or15.cargoverse.trade.CargoClass;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -32,7 +36,7 @@ public final class CargoManufacturingPlatformDisplay {
         SplitFlapDisplay.Alignment.LEFT, InstrumentInfo.localized("stock_material"));
     private static final SplitFlapDisplay STOCK_PAGE = display(7, "stock_page");
     private static final SplitFlapDisplay CURRENCY = display(16, "manufacturing_price");
-    private static final IconMonitor STOCK_ICON = new IconMonitor(
+    private static final ItemIconMonitor STOCK_ICON = new ItemIconMonitor(
         InstrumentInfo.localized("stock_material_icon"));
     private static final IconMonitor TRANSPORT_REQUIREMENT_ICON = new IconMonitor(
         InstrumentInfo.localized("satisfied_transport_requirements"));
@@ -75,7 +79,7 @@ public final class CargoManufacturingPlatformDisplay {
             DISPATCH.renderAnimated(context, populated ? Integer.toString(snapshot.dispatchPoints()) : "",
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.dispatch);
         } else if (CargoManufacturingPlatformWorldUi.STOCK_PAGE.equals(id)) {
-            STOCK_PAGE.renderAnimated(context, populated ? (snapshot.stockPage()+1)+"/"+snapshot.stockPageCount() : "",
+            STOCK_PAGE.renderAnimated(context, populated ? (snapshot.materialPage()+1)+"/"+snapshot.materialPageCount() : "",
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.stockPage);
         } else if (CargoManufacturingPlatformWorldUi.CURRENCY.equals(id)) {
             CURRENCY.renderAnimated(context, populated ? snapshot.price()+snapshot.currencyName() : "",
@@ -90,18 +94,18 @@ public final class CargoManufacturingPlatformDisplay {
                                             boolean populated, AnimationState animation) {
         String id = context.surfaceId();
         for (int i=0;i<3;i++) {
-            var row = populated && i < snapshot.stockRows().size() ? snapshot.stockRows().get(i) : null;
+            var row = populated && i < snapshot.materialRows().size() ? snapshot.materialRows().get(i) : null;
             if (CargoManufacturingPlatformWorldUi.STOCK_NAMES.get(i).equals(id)) {
-                STOCK_NAME.renderAnimated(context, row == null ? "" : row.label()+" "+compact(row.amount()),
+                STOCK_NAME.renderAnimated(context, row == null ? "" : row.label()+" x"+row.count(),
                     context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.stockNames[i]); return;
             }
             if (CargoManufacturingPlatformWorldUi.STOCK_ICONS.get(i).equals(id)) {
-                if (row == null || row.cargoGood().isBlank()) STOCK_ICON.renderEmpty(context, context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.stockIcons[i]);
-                else STOCK_ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(row.cargoGood()), context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.stockIcons[i]);
+                STOCK_ICON.render(context, materialStack(row), context.canvasBounds(),
+                    WorldUiRenderLayers.CONTENT);
                 return;
             }
             if (CargoManufacturingPlatformWorldUi.STOCK_LIGHTS.get(i).equals(id)) {
-                LIGHT.render(context, row == null ? StatusLight.State.OFF : row.available() ? StatusLight.State.GREEN : StatusLight.State.RED,
+                LIGHT.render(context, StatusLight.State.OFF,
                     context.canvasBounds(), WorldUiRenderLayers.CONTENT); return;
             }
         }
@@ -116,6 +120,17 @@ public final class CargoManufacturingPlatformDisplay {
                 animation.transportRequirements[i]);
             return;
         }
+    }
+
+    private static ItemStack materialStack(
+        CargoManufacturingPlatformDisplaySnapshot.MaterialRow row) {
+        if (row == null) return ItemStack.EMPTY;
+        ResourceLocation id = ResourceLocation.tryParse(row.itemId());
+        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+            return ItemStack.EMPTY;
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     private static void metric(SplitFlapDisplay instrument,
@@ -202,7 +217,6 @@ public final class CargoManufacturingPlatformDisplay {
         final SplitFlapDisplay.AnimationState capacity=CAPACITY.createAnimationState(), durability=DURABILITY.createAnimationState(), mass=MASS.createAnimationState();
         final SplitFlapDisplay.AnimationState dispatch=DISPATCH.createAnimationState(), stockPage=STOCK_PAGE.createAnimationState(), currency=CURRENCY.createAnimationState();
         final SplitFlapDisplay.AnimationState[] stockNames={STOCK_NAME.createAnimationState(),STOCK_NAME.createAnimationState(),STOCK_NAME.createAnimationState()};
-        final IconMonitor.AnimationState[] stockIcons={STOCK_ICON.createAnimationState(),STOCK_ICON.createAnimationState(),STOCK_ICON.createAnimationState()};
         final IconMonitor.AnimationState[] transportRequirements={
             TRANSPORT_REQUIREMENT_ICON.createAnimationState(),
             TRANSPORT_REQUIREMENT_ICON.createAnimationState(),

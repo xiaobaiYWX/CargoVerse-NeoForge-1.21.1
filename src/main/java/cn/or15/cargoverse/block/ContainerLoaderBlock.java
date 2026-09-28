@@ -78,7 +78,7 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
         Direction facing = context.getHorizontalDirection().getOpposite();
         BlockPos controllerPos = context.getClickedPos();
         for (Part part : Part.values()) {
-            if (!part.structural() || part == Part.CONTROLLER) continue;
+            if (part == Part.CONTROLLER) continue;
             BlockPos partPos = part.position(controllerPos, facing);
             if (context.getLevel().isOutsideBuildHeight(partPos)
                 || !context.getLevel().getWorldBorder().isWithinBounds(partPos)
@@ -104,42 +104,23 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
         if (!(controller.getBlock() instanceof ContainerLoaderBlock)
             || controller.getValue(PART) != Part.CONTROLLER) return false;
         for (Part part : Part.values()) {
-            if (!part.structural() || part == Part.CONTROLLER) continue;
+            if (part == Part.CONTROLLER) continue;
             BlockState current = level.getBlockState(part.position(controllerPos, facing));
             if (!current.canBeReplaced() && !isExpectedPart(current, facing, part)) {
                 return false;
             }
         }
         for (Part part : Part.values()) {
-            if (!part.structural() || part == Part.CONTROLLER) continue;
+            if (part == Part.CONTROLLER) continue;
             level.setBlock(part.position(controllerPos, facing),
                 controller.setValue(PART, part), Block.UPDATE_ALL);
         }
         return true;
     }
 
-    /** Removes the one legacy upper-front placeholder without breaking the terminal. */
-    public static void removeLegacyPlaceholder(Level level,
-                                               BlockPos controllerPos,
-                                               Direction facing) {
-        BlockPos legacyPos = Part.TOP_FRONT_RIGHT.position(controllerPos, facing);
-        if (!isExpectedPart(level.getBlockState(legacyPos), facing,
-            Part.TOP_FRONT_RIGHT)) return;
-        CLEANING_UP.set(true);
-        try {
-            level.removeBlock(legacyPos, false);
-        } finally {
-            CLEANING_UP.set(false);
-        }
-    }
-
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos,
                             BlockState newState, boolean movedByPiston) {
-        if (!state.getValue(PART).structural()) {
-            super.onRemove(state, level, pos, newState, movedByPiston);
-            return;
-        }
         if (!level.isClientSide && !state.is(newState.getBlock()) && !CLEANING_UP.get()) {
             BlockPos controllerPos = controllerPosition(pos, state);
             Direction facing = state.getValue(FACING);
@@ -166,15 +147,13 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level,
                                   BlockPos pos, CollisionContext context) {
-        return state.getValue(PART).structural()
-            ? Shapes.block() : Shapes.empty();
+        return Shapes.block();
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level,
                                             BlockPos pos, CollisionContext context) {
-        return state.getValue(PART).structural()
-            ? Shapes.block() : Shapes.empty();
+        return Shapes.block();
     }
 
     @Override
@@ -285,7 +264,6 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
             || controllerState.getValue(PART) != Part.CONTROLLER) return false;
         Direction facing = controllerState.getValue(FACING);
         for (Part part : Part.values()) {
-            if (!part.structural()) continue;
             if (!isExpectedPart(level.getBlockState(part.position(controllerPos, facing)),
                 facing, part)) return false;
         }
@@ -299,8 +277,6 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
         BOTTOM_BACK_LEFT("bottom_back_left", -1, 0, -1),
         BOTTOM_BACK_CENTER("bottom_back_center", 0, 0, -1),
         BOTTOM_BACK_RIGHT("bottom_back_right", 1, 0, -1),
-        // Kept as a legacy serialized value so existing worlds can be cleaned safely.
-        TOP_FRONT_RIGHT("top_front_right", 1, 1, 0, false),
         TOP_BACK_LEFT("top_back_left", -1, 1, -1),
         TOP_BACK_CENTER("top_back_center", 0, 1, -1),
         TOP_BACK_RIGHT("top_back_right", 1, 1, -1);
@@ -309,26 +285,16 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
         private final int localX;
         private final int localY;
         private final int localDepth;
-        private final boolean structural;
-
         Part(String serializedName, int localX, int localY, int localDepth) {
-            this(serializedName, localX, localY, localDepth, true);
-        }
-
-        Part(String serializedName, int localX, int localY, int localDepth,
-             boolean structural) {
             this.serializedName = serializedName;
             this.localX = localX;
             this.localY = localY;
             this.localDepth = localDepth;
-            this.structural = structural;
         }
 
         public int localX() { return this.localX; }
         public int localY() { return this.localY; }
         public int localDepth() { return this.localDepth; }
-        public boolean structural() { return this.structural; }
-
         public BlockPos position(BlockPos controllerPos, Direction facing) {
             return controllerPos.relative(facing.getClockWise(), this.localX)
                 .above(this.localY).relative(facing, this.localDepth);

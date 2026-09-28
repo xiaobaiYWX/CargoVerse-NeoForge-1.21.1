@@ -1,0 +1,392 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "虚空相位研究站 · 折线环廊三叶庭院重做",
+    "size": [
+      65,
+      30,
+      80
+    ],
+    "solid_blocks": 19643,
+    "levels": [
+      3,
+      5,
+      14
+    ],
+    "entry": [
+      31,
+      5,
+      34
+    ],
+    "zones": [
+      {
+        "label": "西侧异常隔离舱",
+        "rect": [
+          1,
+          41,
+          21,
+          61
+        ]
+      },
+      {
+        "label": "东侧样本分析舱",
+        "rect": [
+          43,
+          41,
+          63,
+          61
+        ]
+      },
+      {
+        "label": "后侧相位观测舱",
+        "rect": [
+          21,
+          57,
+          43,
+          79
+        ]
+      },
+      {
+        "label": "折线前厅与环廊入口",
+        "rect": [
+          23,
+          33,
+          40,
+          43
+        ]
+      },
+      {
+        "label": "闭合稳相环与露天庭院",
+        "rect": [
+          21,
+          43,
+          43,
+          57
+        ]
+      },
+      {
+        "label": "西侧散热构架",
+        "rect": [
+          1,
+          62,
+          17,
+          75
+        ]
+      },
+      {
+        "label": "东侧散热构架",
+        "rect": [
+          47,
+          62,
+          63,
+          75
+        ]
+      },
+      {
+        "label": "25×25 共用 H 平台、设备带与短桥",
+        "rect": [
+          14,
+          0,
+          50,
+          34
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "西侧异常隔离舱设备预留",
+        "box": [
+          7,
+          6,
+          48,
+          15,
+          10,
+          54
+        ]
+      },
+      {
+        "label": "东侧样本分析舱设备预留",
+        "box": [
+          49,
+          6,
+          48,
+          57,
+          10,
+          54
+        ]
+      },
+      {
+        "label": "后侧相位观测舱设备预留",
+        "box": [
+          28,
+          6,
+          65,
+          36,
+          10,
+          71
+        ]
+      },
+      {
+        "label": "唯一主信息柜与研究登记",
+        "box": [
+          26,
+          6,
+          37,
+          28,
+          8,
+          40
+        ]
+      },
+      {
+        "label": "仓库查询与服务终端",
+        "box": [
+          35,
+          6,
+          37,
+          37,
+          8,
+          40
+        ]
+      },
+      {
+        "label": "相位环中心净空",
+        "box": [
+          28,
+          14,
+          48,
+          36,
+          23,
+          52
+        ]
+      },
+      {
+        "label": "露天庭院前部维护作业区",
+        "box": [
+          27,
+          6,
+          44,
+          37,
+          8,
+          46
+        ]
+      },
+      {
+        "label": "装载设备带",
+        "box": [
+          16,
+          4,
+          9,
+          18,
+          7,
+          21
+        ]
+      },
+      {
+        "label": "卸载设备带",
+        "box": [
+          46,
+          4,
+          9,
+          48,
+          7,
+          21
+        ]
+      },
+      {
+        "label": "共用 H 作业面及二十格净空",
+        "box": [
+          20,
+          4,
+          3,
+          44,
+          23,
+          27
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          30,
+          36,
+          33,
+          41
+        ],
+        5,
+        "foyer to phase court"
+      ],
+      [
+        [
+          29,
+          43,
+          35,
+          47
+        ],
+        5,
+        "court entrance walk"
+      ],
+      [
+        [
+          29,
+          29,
+          34,
+          32
+        ],
+        3,
+        "bridge approach"
+      ],
+      [
+        [
+          30,
+          33,
+          33,
+          33
+        ],
+        4,
+        "lower foyer stair"
+      ],
+      [
+        [
+          30,
+          34,
+          33,
+          34
+        ],
+        5,
+        "upper foyer stair"
+      ],
+      [
+        [
+          18,
+          6,
+          19,
+          24
+        ],
+        3,
+        "H west bypass"
+      ],
+      [
+        [
+          45,
+          6,
+          46,
+          24
+        ],
+        3,
+        "H east bypass"
+      ]
+    ],
+    "materials": [
+      "birch_door",
+      "blue_concrete",
+      "deepslate_bricks",
+      "iron_bars",
+      "lantern",
+      "light_blue_stained_glass",
+      "polished_andesite",
+      "polished_deepslate",
+      "polished_deepslate_wall",
+      "quartz_bricks",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "waxed_oxidized_cut_copper",
+      "white_concrete"
+    ],
+    "pad_origin": [
+      14,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "虚空相位研究站 · 同平台编辑组件",
+    "size": [
+      37,
+      6,
+      33
+    ],
+    "solid_blocks": 3168,
+    "levels": [
+      3
+    ],
+    "entry": [
+      17,
+      3,
+      32
+    ],
+    "zones": [
+      {
+        "label": "共用平台与短桥前段",
+        "rect": [
+          0,
+          0,
+          36,
+          32
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备带",
+        "box": [
+          2,
+          4,
+          9,
+          4,
+          7,
+          21
+        ]
+      },
+      {
+        "label": "卸载设备带",
+        "box": [
+          32,
+          4,
+          9,
+          34,
+          7,
+          21
+        ]
+      },
+      {
+        "label": "共用 H 作业面及二十格净空",
+        "box": [
+          6,
+          4,
+          3,
+          30,
+          23,
+          27
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "birch_door",
+      "blue_concrete",
+      "deepslate_bricks",
+      "iron_bars",
+      "lantern",
+      "light_blue_stained_glass",
+      "polished_andesite",
+      "polished_deepslate",
+      "polished_deepslate_wall",
+      "quartz_bricks",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "waxed_oxidized_cut_copper",
+      "white_concrete"
+    ]
+  }
+]

@@ -88,8 +88,10 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 .parseDefinitions(loadDirectory(resourceManager,
                     CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY),
                     prepared);
-            manufacturing.values().forEach(definition ->
-                definition.displayName().toComponent());
+            manufacturing.values().forEach(definition -> {
+                definition.displayName().toComponent();
+                definition.validateIngredients();
+            });
             var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
                 cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables);
             for (var definition : tradePoints.values()) {

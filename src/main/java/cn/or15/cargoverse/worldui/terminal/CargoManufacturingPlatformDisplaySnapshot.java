@@ -12,7 +12,7 @@ public record CargoManufacturingPlatformDisplaySnapshot(
     int recipeIndex, int recipeCount, String displayName, String description,
     List<String> compatibleCargoClasses, int capacity, double maxDurability, double emptyMass,
     int dispatchPoints, int price, String currencyName,
-    int stockPage, int stockPageCount, List<StockRow> stockRows,
+    int materialPage, int materialPageCount, List<MaterialRow> materialRows,
     List<String> specialDesigns, CargoStructurePreviewSnapshot preview
 ) {
     public static final CargoManufacturingPlatformDisplaySnapshot EMPTY =
@@ -35,9 +35,9 @@ public record CargoManufacturingPlatformDisplaySnapshot(
         dispatchPoints = Math.max(0, dispatchPoints);
         price = Math.max(0, price);
         currencyName = safe(currencyName);
-        stockPage = Math.max(0, stockPage);
-        stockPageCount = Math.max(0, stockPageCount);
-        stockRows = List.copyOf(stockRows == null ? List.of() : stockRows);
+        materialPage = Math.max(0, materialPage);
+        materialPageCount = Math.max(0, materialPageCount);
+        materialRows = List.copyOf(materialRows == null ? List.of() : materialRows);
         specialDesigns = (specialDesigns == null ? List.<String>of() : specialDesigns)
             .stream().map(CargoManufacturingPlatformDisplaySnapshot::safe)
             .filter(value -> !value.isBlank()).limit(5).toList();
@@ -63,11 +63,11 @@ public record CargoManufacturingPlatformDisplaySnapshot(
         tag.putInt("DispatchPoints", dispatchPoints);
         tag.putInt("Price", price);
         tag.putString("CurrencyName", currencyName);
-        tag.putInt("StockPage", stockPage);
-        tag.putInt("StockPageCount", stockPageCount);
+        tag.putInt("MaterialPage", materialPage);
+        tag.putInt("MaterialPageCount", materialPageCount);
         ListTag rows = new ListTag();
-        stockRows.forEach(row -> rows.add(row.write()));
-        tag.put("StockRows", rows);
+        materialRows.forEach(row -> rows.add(row.write()));
+        tag.put("MaterialRows", rows);
         ListTag designs = new ListTag();
         specialDesigns.forEach(id -> {
             CompoundTag row = new CompoundTag();
@@ -81,10 +81,10 @@ public record CargoManufacturingPlatformDisplaySnapshot(
 
     public static CargoManufacturingPlatformDisplaySnapshot read(CompoundTag tag) {
         if (tag == null || tag.isEmpty()) return EMPTY;
-        ListTag rowTags = tag.getList("StockRows", Tag.TAG_COMPOUND);
-        java.util.ArrayList<StockRow> rows = new java.util.ArrayList<>();
+        ListTag rowTags = tag.getList("MaterialRows", Tag.TAG_COMPOUND);
+        java.util.ArrayList<MaterialRow> rows = new java.util.ArrayList<>();
         for (int i = 0; i < Math.min(3, rowTags.size()); i++) {
-            rows.add(StockRow.read(rowTags.getCompound(i)));
+            rows.add(MaterialRow.read(rowTags.getCompound(i)));
         }
         ListTag designTags = tag.getList("SpecialDesigns", Tag.TAG_COMPOUND);
         java.util.ArrayList<String> designs = new java.util.ArrayList<>();
@@ -102,33 +102,31 @@ public record CargoManufacturingPlatformDisplaySnapshot(
             compatibleCargoClasses, tag.getInt("Capacity"),
             tag.getDouble("MaxDurability"), tag.getDouble("EmptyMass"),
             tag.getInt("DispatchPoints"), tag.getInt("Price"),
-            tag.getString("CurrencyName"), tag.getInt("StockPage"),
-            tag.getInt("StockPageCount"), rows, designs,
+            tag.getString("CurrencyName"), tag.getInt("MaterialPage"),
+            tag.getInt("MaterialPageCount"), rows, designs,
             tag.contains("Preview", Tag.TAG_COMPOUND)
                 ? CargoStructurePreviewSnapshot.readFromTag(tag.getCompound("Preview"))
                 : CargoStructurePreviewSnapshot.EMPTY);
     }
 
-    public record StockRow(String label, String cargoGood, double amount,
-                           boolean available) {
-        public StockRow {
+    public record MaterialRow(String label, String itemId, int count) {
+        public MaterialRow {
             label = safe(label);
-            cargoGood = safe(cargoGood);
-            amount = finite(amount);
+            itemId = safe(itemId);
+            count = Math.max(0, count);
         }
 
         CompoundTag write() {
             CompoundTag tag = new CompoundTag();
             tag.putString("Label", label);
-            tag.putString("CargoGood", cargoGood);
-            tag.putDouble("Amount", amount);
-            tag.putBoolean("Available", available);
+            tag.putString("ItemId", itemId);
+            tag.putInt("Count", count);
             return tag;
         }
 
-        static StockRow read(CompoundTag tag) {
-            return new StockRow(tag.getString("Label"), tag.getString("CargoGood"),
-                tag.getDouble("Amount"), tag.getBoolean("Available"));
+        static MaterialRow read(CompoundTag tag) {
+            return new MaterialRow(tag.getString("Label"),
+                tag.getString("ItemId"), tag.getInt("Count"));
         }
     }
 

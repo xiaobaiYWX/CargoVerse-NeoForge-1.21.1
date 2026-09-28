@@ -1,0 +1,669 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "精密电子与测绘中心 · HRI 一体式",
+    "size": [
+      61,
+      31,
+      53
+    ],
+    "solid_blocks": 14004,
+    "levels": [
+      4,
+      6,
+      12,
+      18,
+      22
+    ],
+    "entry": [
+      43,
+      4,
+      5
+    ],
+    "zones": [
+      {
+        "label": "营业前厅与电子设备仓",
+        "rect": [
+          33,
+          8,
+          51,
+          33
+        ]
+      },
+      {
+        "label": "光学与硅材双室",
+        "rect": [
+          34,
+          34,
+          50,
+          47
+        ]
+      },
+      {
+        "label": "三跨无人机整备棚",
+        "rect": [
+          3,
+          38,
+          24,
+          49
+        ]
+      },
+      {
+        "label": "外梯与通信观测设施",
+        "rect": [
+          43,
+          24,
+          56,
+          32
+        ]
+      },
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          4,
+          8,
+          28,
+          32
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          36,
+          7,
+          13,
+          38,
+          9,
+          15
+        ]
+      },
+      {
+        "label": "仓库查询终端",
+        "box": [
+          47,
+          7,
+          13,
+          49,
+          9,
+          15
+        ]
+      },
+      {
+        "label": "电子设备柜空位",
+        "box": [
+          35,
+          7,
+          22,
+          38,
+          10,
+          30
+        ]
+      },
+      {
+        "label": "电子设备备用空位",
+        "box": [
+          47,
+          7,
+          22,
+          49,
+          10,
+          30
+        ]
+      },
+      {
+        "label": "光学材料空位",
+        "box": [
+          35,
+          7,
+          37,
+          38,
+          10,
+          40
+        ]
+      },
+      {
+        "label": "硅材封闭空位",
+        "box": [
+          47,
+          7,
+          37,
+          49,
+          10,
+          44
+        ]
+      },
+      {
+        "label": "无人机整备空位",
+        "box": [
+          5,
+          7,
+          42,
+          7,
+          9,
+          46
+        ]
+      },
+      {
+        "label": "无人机整备空位",
+        "box": [
+          12,
+          7,
+          42,
+          14,
+          9,
+          46
+        ]
+      },
+      {
+        "label": "无人机整备空位",
+        "box": [
+          19,
+          7,
+          42,
+          21,
+          9,
+          46
+        ]
+      },
+      {
+        "label": "装载设备位",
+        "box": [
+          9,
+          5,
+          2,
+          12,
+          8,
+          5
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          22,
+          5,
+          2,
+          25,
+          8,
+          5
+        ]
+      },
+      {
+        "label": "共用货柜作业面",
+        "box": [
+          4,
+          5,
+          8,
+          28,
+          24,
+          32
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          41,
+          18,
+          44,
+          46
+        ],
+        6,
+        "ground central corridor"
+      ],
+      [
+        [
+          34,
+          42,
+          39,
+          45
+        ],
+        6,
+        "optical room to link"
+      ],
+      [
+        [
+          36,
+          18,
+          44,
+          24
+        ],
+        12,
+        "upper front mezzanine"
+      ],
+      [
+        [
+          48,
+          27,
+          50,
+          46
+        ],
+        12,
+        "upper east gallery"
+      ],
+      [
+        [
+          42,
+          6,
+          46,
+          6
+        ],
+        5,
+        "entry tread"
+      ],
+      [
+        [
+          42,
+          7,
+          46,
+          7
+        ],
+        6,
+        "entry tread"
+      ],
+      [
+        [
+          42,
+          10,
+          45,
+          16
+        ],
+        6,
+        "front reception route"
+      ],
+      [
+        [
+          36,
+          10,
+          50,
+          14
+        ],
+        12,
+        "front terrace"
+      ],
+      [
+        [
+          53,
+          4,
+          55,
+          4
+        ],
+        5,
+        "terrace stair 0"
+      ],
+      [
+        [
+          53,
+          5,
+          55,
+          5
+        ],
+        6,
+        "terrace stair 1"
+      ],
+      [
+        [
+          53,
+          6,
+          55,
+          6
+        ],
+        7,
+        "terrace stair 2"
+      ],
+      [
+        [
+          53,
+          7,
+          55,
+          7
+        ],
+        8,
+        "terrace stair 3"
+      ],
+      [
+        [
+          53,
+          8,
+          55,
+          8
+        ],
+        9,
+        "terrace stair 4"
+      ],
+      [
+        [
+          53,
+          9,
+          55,
+          9
+        ],
+        10,
+        "terrace stair 5"
+      ],
+      [
+        [
+          53,
+          10,
+          55,
+          10
+        ],
+        11,
+        "terrace stair 6"
+      ],
+      [
+        [
+          53,
+          11,
+          55,
+          11
+        ],
+        12,
+        "terrace stair 7"
+      ],
+      [
+        [
+          53,
+          15,
+          55,
+          15
+        ],
+        13,
+        "roof stair 0"
+      ],
+      [
+        [
+          53,
+          16,
+          55,
+          16
+        ],
+        14,
+        "roof stair 1"
+      ],
+      [
+        [
+          53,
+          17,
+          55,
+          17
+        ],
+        15,
+        "roof stair 2"
+      ],
+      [
+        [
+          53,
+          18,
+          55,
+          18
+        ],
+        16,
+        "roof stair 3"
+      ],
+      [
+        [
+          53,
+          19,
+          55,
+          19
+        ],
+        17,
+        "roof stair 4"
+      ],
+      [
+        [
+          53,
+          20,
+          55,
+          20
+        ],
+        18,
+        "roof stair 5"
+      ],
+      [
+        [
+          51,
+          12,
+          55,
+          14
+        ],
+        12,
+        "terrace landing"
+      ],
+      [
+        [
+          50,
+          21,
+          55,
+          23
+        ],
+        18,
+        "roof landing"
+      ],
+      [
+        [
+          5,
+          39,
+          8,
+          42
+        ],
+        5,
+        "open maintenance bay"
+      ],
+      [
+        [
+          12,
+          39,
+          15,
+          42
+        ],
+        5,
+        "open maintenance bay"
+      ],
+      [
+        [
+          19,
+          39,
+          22,
+          42
+        ],
+        5,
+        "open maintenance bay"
+      ],
+      [
+        [
+          26,
+          43,
+          31,
+          45
+        ],
+        6,
+        "covered link"
+      ],
+      [
+        [
+          34,
+          19,
+          40,
+          23
+        ],
+        18,
+        "roof public walk"
+      ],
+      [
+        [
+          48,
+          34,
+          50,
+          46
+        ],
+        18,
+        "roof equipment access"
+      ],
+      [
+        [
+          1,
+          6,
+          40,
+          7
+        ],
+        4,
+        "front public bypass"
+      ],
+      [
+        [
+          41,
+          5,
+          50,
+          5
+        ],
+        4,
+        "entrance approach"
+      ],
+      [
+        [
+          29,
+          8,
+          31,
+          36
+        ],
+        4,
+        "apron east bypass"
+      ],
+      [
+        [
+          2,
+          34,
+          31,
+          36
+        ],
+        4,
+        "apron rear bypass"
+      ]
+    ],
+    "materials": [
+      "blue_terracotta",
+      "chain",
+      "dark_oak_door",
+      "deepslate_bricks",
+      "gray_stained_glass",
+      "iron_bars",
+      "ladder",
+      "lantern",
+      "light_gray_concrete",
+      "lightning_rod",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "waxed_exposed_copper_grate",
+      "white_concrete",
+      "yellow_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "精密电子与测绘中心 · 平台编辑组件",
+    "size": [
+      32,
+      7,
+      36
+    ],
+    "solid_blocks": 2745,
+    "levels": [
+      4
+    ],
+    "entry": [
+      31,
+      4,
+      6
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          4,
+          8,
+          28,
+          32
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备位",
+        "box": [
+          9,
+          5,
+          2,
+          12,
+          8,
+          5
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          22,
+          5,
+          2,
+          25,
+          8,
+          5
+        ]
+      },
+      {
+        "label": "共用货柜作业面",
+        "box": [
+          4,
+          5,
+          8,
+          28,
+          24,
+          32
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "blue_terracotta",
+      "chain",
+      "dark_oak_door",
+      "deepslate_bricks",
+      "gray_stained_glass",
+      "iron_bars",
+      "ladder",
+      "lantern",
+      "light_gray_concrete",
+      "lightning_rod",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "waxed_exposed_copper_grate",
+      "white_concrete",
+      "yellow_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

@@ -95,10 +95,6 @@ public record ContainerLoaderDisplaySnapshot(
 
     public static ContainerLoaderDisplaySnapshot read(CompoundTag tag) {
         if (tag == null || tag.isEmpty()) return EMPTY;
-        // CargoMass was used by the first display snapshot version. Keep it as
-        // a migration fallback until the next server refresh supplies unit mass.
-        double cargoUnitMass = tag.contains("CargoUnitMass")
-            ? tag.getDouble("CargoUnitMass") : tag.getDouble("CargoMass");
         return new ContainerLoaderDisplaySnapshot(
             tag.getLong("ContainerId"), tag.getString("ContainerName"),
             tag.getString("LoadedCargoGood"),
@@ -106,7 +102,8 @@ public record ContainerLoaderDisplaySnapshot(
             tag.getDouble("ContainerMass"), tag.getDouble("DurabilityRatio"),
             tag.getString("CargoGood"), tag.getString("CargoName"),
             tag.getString("AffixIds"), tag.getDouble("TradePointStock"),
-            tag.getDouble("TradePointMaximumStock"), cargoUnitMass,
+            tag.getDouble("TradePointMaximumStock"),
+            tag.getDouble("CargoUnitMass"),
             tag.getInt("CargoTotalPrice"), tag.getString("CurrencyName"),
             tag.getInt("RequestedUnits"), tag.getDouble("RequestedMass"),
             tag.getBoolean("CapacityExceeded"));

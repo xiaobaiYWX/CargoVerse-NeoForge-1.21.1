@@ -1,0 +1,708 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "远航货运枢纽 · SPL 悬空一体式",
+    "size": [
+      76,
+      29,
+      66
+    ],
+    "solid_blocks": 20292,
+    "levels": [
+      5,
+      13,
+      21
+    ],
+    "entry": [
+      9,
+      5,
+      34
+    ],
+    "zones": [
+      {
+        "label": "接货营业与港务管理",
+        "rect": [
+          3,
+          35,
+          18,
+          62
+        ]
+      },
+      {
+        "label": "两格建设物资空仓",
+        "rect": [
+          19,
+          36,
+          33,
+          48
+        ]
+      },
+      {
+        "label": "偏置玻璃塔台",
+        "rect": [
+          5,
+          46,
+          19,
+          59
+        ]
+      },
+      {
+        "label": "双开口航修与地勤库",
+        "rect": [
+          51,
+          36,
+          72,
+          60
+        ]
+      },
+      {
+        "label": "开放后院与静态检修门架",
+        "rect": [
+          34,
+          36,
+          49,
+          61
+        ]
+      },
+      {
+        "label": "共用 H 航空甲板",
+        "rect": [
+          25,
+          3,
+          53,
+          31
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          4,
+          6,
+          37,
+          7,
+          8,
+          39
+        ]
+      },
+      {
+        "label": "接货记录与查询设备",
+        "box": [
+          5,
+          6,
+          43,
+          8,
+          9,
+          46
+        ]
+      },
+      {
+        "label": "后部港务记录空位",
+        "box": [
+          4,
+          6,
+          58,
+          10,
+          9,
+          60
+        ]
+      },
+      {
+        "label": "建设物资西仓空位",
+        "box": [
+          20,
+          6,
+          45,
+          24,
+          9,
+          47
+        ]
+      },
+      {
+        "label": "建设物资东仓空位",
+        "box": [
+          28,
+          6,
+          43,
+          32,
+          10,
+          47
+        ]
+      },
+      {
+        "label": "塔台调度席留空",
+        "box": [
+          7,
+          22,
+          54,
+          16,
+          24,
+          57
+        ]
+      },
+      {
+        "label": "航修库空位",
+        "box": [
+          53,
+          6,
+          45,
+          59,
+          10,
+          51
+        ]
+      },
+      {
+        "label": "地勤库空位",
+        "box": [
+          64,
+          6,
+          45,
+          70,
+          10,
+          51
+        ]
+      },
+      {
+        "label": "开放航修场空位",
+        "box": [
+          37,
+          6,
+          44,
+          46,
+          12,
+          54
+        ]
+      },
+      {
+        "label": "装载设备空位",
+        "box": [
+          18,
+          6,
+          13,
+          21,
+          10,
+          23
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          58,
+          6,
+          13,
+          61,
+          10,
+          23
+        ]
+      },
+      {
+        "label": "29×29 共用航空作业面",
+        "box": [
+          25,
+          6,
+          3,
+          53,
+          31,
+          31
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          9,
+          32,
+          11,
+          34
+        ],
+        5,
+        "sheltered public entrance"
+      ],
+      [
+        [
+          9,
+          36,
+          11,
+          47
+        ],
+        5,
+        "public office approach"
+      ],
+      [
+        [
+          14,
+          37,
+          16,
+          60
+        ],
+        5,
+        "office records circulation"
+      ],
+      [
+        [
+          14,
+          42,
+          24,
+          44
+        ],
+        5,
+        "office to construction material bays"
+      ],
+      [
+        [
+          21,
+          37,
+          23,
+          46
+        ],
+        5,
+        "construction bay aisle"
+      ],
+      [
+        [
+          28,
+          37,
+          30,
+          46
+        ],
+        5,
+        "construction bay aisle"
+      ],
+      [
+        [
+          7,
+          50,
+          18,
+          52
+        ],
+        21,
+        "tower control room arrival"
+      ],
+      [
+        [
+          24,
+          52,
+          26,
+          52
+        ],
+        5,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          53,
+          26,
+          53
+        ],
+        6,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          54,
+          26,
+          54
+        ],
+        7,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          55,
+          26,
+          55
+        ],
+        8,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          56,
+          26,
+          56
+        ],
+        9,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          57,
+          26,
+          57
+        ],
+        10,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          58,
+          26,
+          58
+        ],
+        11,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          59,
+          26,
+          59
+        ],
+        12,
+        "tower first flight"
+      ],
+      [
+        [
+          24,
+          60,
+          26,
+          60
+        ],
+        13,
+        "tower first flight"
+      ],
+      [
+        [
+          20,
+          61,
+          26,
+          63
+        ],
+        13,
+        "switchback intermediate landing"
+      ],
+      [
+        [
+          20,
+          60,
+          22,
+          60
+        ],
+        13,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          59,
+          22,
+          59
+        ],
+        14,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          58,
+          22,
+          58
+        ],
+        15,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          57,
+          22,
+          57
+        ],
+        16,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          56,
+          22,
+          56
+        ],
+        17,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          55,
+          22,
+          55
+        ],
+        18,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          54,
+          22,
+          54
+        ],
+        19,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          53,
+          22,
+          53
+        ],
+        20,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          52,
+          22,
+          52
+        ],
+        21,
+        "tower second flight"
+      ],
+      [
+        [
+          20,
+          49,
+          22,
+          51
+        ],
+        21,
+        "tower upper side landing"
+      ],
+      [
+        [
+          23,
+          50,
+          30,
+          51
+        ],
+        5,
+        "tower ground approach"
+      ],
+      [
+        [
+          55,
+          37,
+          57,
+          58
+        ],
+        5,
+        "maintenance bay main aisle"
+      ],
+      [
+        [
+          66,
+          37,
+          68,
+          58
+        ],
+        5,
+        "maintenance bay main aisle"
+      ],
+      [
+        [
+          54,
+          55,
+          69,
+          57
+        ],
+        5,
+        "maintenance rear cross passage"
+      ],
+      [
+        [
+          37,
+          36,
+          46,
+          60
+        ],
+        5,
+        "open rear maintenance court"
+      ],
+      [
+        [
+          22,
+          3,
+          24,
+          31
+        ],
+        5,
+        "H west public bypass"
+      ],
+      [
+        [
+          54,
+          3,
+          56,
+          31
+        ],
+        5,
+        "H east public bypass"
+      ],
+      [
+        [
+          25,
+          1,
+          53,
+          2
+        ],
+        5,
+        "H front perimeter path"
+      ],
+      [
+        [
+          6,
+          33,
+          49,
+          34
+        ],
+        5,
+        "public office forecourt"
+      ],
+      [
+        [
+          36,
+          32,
+          54,
+          33
+        ],
+        5,
+        "pad to rear court"
+      ],
+      [
+        [
+          57,
+          32,
+          70,
+          34
+        ],
+        5,
+        "hangar forecourt"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "dark_oak_door",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_andesite_stairs",
+      "polished_blackstone",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "sea_lantern",
+      "smooth_stone",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      16,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "远航货运枢纽 · 共用甲板编辑组件",
+    "size": [
+      47,
+      10,
+      33
+    ],
+    "solid_blocks": 5230,
+    "levels": [
+      5
+    ],
+    "entry": [
+      7,
+      5,
+      31
+    ],
+    "zones": [
+      {
+        "label": "29×29 共用 H 平台",
+        "rect": [
+          9,
+          3,
+          37,
+          31
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备空位",
+        "box": [
+          2,
+          6,
+          13,
+          5,
+          10,
+          23
+        ]
+      },
+      {
+        "label": "卸载设备空位",
+        "box": [
+          42,
+          6,
+          13,
+          45,
+          10,
+          23
+        ]
+      },
+      {
+        "label": "29×29 共用航空作业面",
+        "box": [
+          9,
+          6,
+          3,
+          37,
+          31,
+          31
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "dark_oak_door",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "light_gray_stained_glass",
+      "orange_concrete",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_andesite_stairs",
+      "polished_blackstone",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "sea_lantern",
+      "smooth_stone",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

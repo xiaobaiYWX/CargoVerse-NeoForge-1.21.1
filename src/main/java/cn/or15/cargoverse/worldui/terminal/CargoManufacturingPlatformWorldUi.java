@@ -60,8 +60,8 @@ public final class CargoManufacturingPlatformWorldUi {
 
     private static WorldUiButtonSet<CargoManufacturingPlatformBlockEntity> createButtons() {
         var builder = WorldUiButtonSet.builder(DEFINITION_ID, CargoManufacturingPlatformBlockEntity.class);
-        PREVIOUS_STOCK.install(builder, id("cargo_manufacturing_platform/previous_stock"), (c, be) -> result(be.changeStockPage(-1)));
-        NEXT_STOCK.install(builder, id("cargo_manufacturing_platform/next_stock"), (c, be) -> result(be.changeStockPage(1)));
+        PREVIOUS_STOCK.install(builder, id("cargo_manufacturing_platform/previous_stock"), (c, be) -> result(be.changeMaterialPage(-1)));
+        NEXT_STOCK.install(builder, id("cargo_manufacturing_platform/next_stock"), (c, be) -> result(be.changeMaterialPage(1)));
         NEXT_RECIPE.install(builder, id("cargo_manufacturing_platform/next_recipe"), (c, be) -> result(be.changeRecipe(1)));
         PREVIOUS_RECIPE.install(builder, id("cargo_manufacturing_platform/previous_recipe"), (c, be) -> result(be.changeRecipe(-1)));
         MAKE.install(builder, id("cargo_manufacturing_platform/make"), (c, be) -> result(be.makeSelected(c.player())));

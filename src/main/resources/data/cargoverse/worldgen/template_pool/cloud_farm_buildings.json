@@ -5,7 +5,7 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "cargoverse:trade_point/cloud_farm/buildings/cloud_farm_building_acquisition_station",
+        "location": "cargoverse:resource/cloud_farm/cloud_farm_building_acquisition_station",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
@@ -14,7 +14,7 @@
       "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "cargoverse:trade_point/cloud_farm/buildings/cloud_farm_building_beet_fields",
+        "location": "cargoverse:resource/cloud_farm/cloud_farm_building_beet_fields",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
@@ -23,7 +23,7 @@
       "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "cargoverse:trade_point/cloud_farm/buildings/cloud_farm_building_carrot_fields",
+        "location": "cargoverse:resource/cloud_farm/cloud_farm_building_carrot_fields",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
@@ -32,7 +32,7 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "cargoverse:trade_point/cloud_farm/buildings/cloud_farm_building_farmhouse",
+        "location": "cargoverse:resource/cloud_farm/cloud_farm_building_farmhouse",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
@@ -41,7 +41,7 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "cargoverse:trade_point/cloud_farm/buildings/cloud_farm_building_helipad",
+        "location": "cargoverse:resource/cloud_farm/cloud_farm_building_helipad",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
@@ -50,7 +50,7 @@
       "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "cargoverse:trade_point/cloud_farm/buildings/cloud_farm_building_potato_fields",
+        "location": "cargoverse:resource/cloud_farm/cloud_farm_building_potato_fields",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
@@ -59,7 +59,7 @@
       "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "cargoverse:trade_point/cloud_farm/buildings/cloud_farm_building_wheat_fields",
+        "location": "cargoverse:resource/cloud_farm/cloud_farm_building_wheat_fields",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }

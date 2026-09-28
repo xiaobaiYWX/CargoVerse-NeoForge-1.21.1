@@ -3,7 +3,6 @@ package cn.or15.cargoverse.registry;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
-import cn.or15.cargoverse.blockentity.ShipIdentifierBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipVelocityBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoRailBlockEntity;
@@ -148,12 +147,6 @@ public final class ModBlockEntities {
         BLOCK_ENTITY_TYPES.register("portable_tank",
             () -> BlockEntityType.Builder.of(PortableTankBlockEntity::new,
                 ModBlocks.PORTABLE_TANK.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipIdentifierBlockEntity>> SELL_TERMINAL =
-        BLOCK_ENTITY_TYPES.register(
-            "sell_terminal",
-            () -> BlockEntityType.Builder.of(ShipIdentifierBlockEntity::new, ModBlocks.SELL_TERMINAL.get()).build(null)
-        );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipVelocityBlockEntity>> SHIP_VELOCITY =
         BLOCK_ENTITY_TYPES.register(

@@ -60,21 +60,9 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
                                    double unitMass,
                                    double lostUnits) {
         if (playerId == null || carriedUnits <= 0L) return;
-        Statistics old = statistics(playerId);
-        Statistics updated = new Statistics(
-            add(old.totalCarriedUnits(), carriedUnits),
-            add(old.totalTransportMass(), carriedUnits * finite(unitMass)),
-            old.totalDeliveredUnits(), old.totalDeliveredMass(),
-            add(old.completedLegs(), 1L), old.totalRevenue(),
-            old.totalCargoPurchaseSpend(),
-            add(old.totalLostUnits(), finite(lostUnits)),
-            old.highestSingleRevenue(),
-            withVisited(old.visitedTradePoints(), originTradePointId,
-                destinationTradePointId),
-            withCargoClassTotal(old.cargoClassTotals(), cargoClassId,
-                carriedUnits, carriedUnits * finite(unitMass)),
-            old.recentDeliveries());
-        put(playerId, updated);
+        put(playerId, statistics(playerId).withCompletedLeg(
+            originTradePointId, destinationTradePointId, cargoClassId,
+            carriedUnits, unitMass, lostUnits));
     }
 
     public void recordCargoDelivery(UUID playerId, String tradePointId,
@@ -83,48 +71,22 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
                                     long acquisitionCost,
                                     long completedAtEpochMillis) {
         if (playerId == null || deliveredUnits <= 0L) return;
-        Statistics old = statistics(playerId);
-        long safeRevenue = Math.max(0L, revenue);
-        Statistics updated = new Statistics(old.totalCarriedUnits(),
-            old.totalTransportMass(),
-            add(old.totalDeliveredUnits(), deliveredUnits),
-            add(old.totalDeliveredMass(), deliveredUnits * finite(unitMass)),
-            old.completedLegs(), add(old.totalRevenue(), safeRevenue),
-            old.totalCargoPurchaseSpend(), old.totalLostUnits(),
-            Math.max(old.highestSingleRevenue(), safeRevenue),
-            withVisited(old.visitedTradePoints(), tradePointId),
-            old.cargoClassTotals(),
-            withRecentDelivery(old.recentDeliveries(), cargoGoodId,
-                safeRevenue - Math.max(0L, acquisitionCost),
-                completedAtEpochMillis));
-        put(playerId, updated);
+        put(playerId, statistics(playerId).withDelivery(tradePointId,
+            cargoGoodId, deliveredUnits, unitMass, revenue, acquisitionCost,
+            completedAtEpochMillis));
     }
 
     public void recordCargoPurchase(UUID playerId, String tradePointId,
                                     long expenditure) {
         if (playerId == null || expenditure < 0L) return;
-        Statistics old = statistics(playerId);
-        Statistics updated = new Statistics(old.totalCarriedUnits(),
-            old.totalTransportMass(), old.totalDeliveredUnits(),
-            old.totalDeliveredMass(), old.completedLegs(), old.totalRevenue(),
-            add(old.totalCargoPurchaseSpend(), expenditure),
-            old.totalLostUnits(), old.highestSingleRevenue(),
-            withVisited(old.visitedTradePoints(), tradePointId),
-            old.cargoClassTotals(), old.recentDeliveries());
-        put(playerId, updated);
+        put(playerId, statistics(playerId).withPurchase(tradePointId,
+            expenditure));
     }
 
     public void recordCargoLoss(UUID playerId, double lostUnits) {
         if (playerId == null || !Double.isFinite(lostUnits)
             || lostUnits <= 0.0D) return;
-        Statistics old = statistics(playerId);
-        put(playerId, new Statistics(old.totalCarriedUnits(),
-            old.totalTransportMass(), old.totalDeliveredUnits(),
-            old.totalDeliveredMass(), old.completedLegs(), old.totalRevenue(),
-            old.totalCargoPurchaseSpend(),
-            add(old.totalLostUnits(), lostUnits),
-            old.highestSingleRevenue(), old.visitedTradePoints(),
-            old.cargoClassTotals(), old.recentDeliveries()));
+        put(playerId, statistics(playerId).withLoss(lostUnits));
     }
 
     /** Captures the whole player row for an enclosing trade transaction. */
@@ -272,6 +234,55 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
                 : List.copyOf(recentDeliveries.stream()
                     .filter(java.util.Objects::nonNull)
                     .limit(MAX_RECENT_DELIVERIES).toList());
+        }
+
+        Statistics withCompletedLeg(String originTradePointId,
+                                    String destinationTradePointId,
+                                    String cargoClassId, long carriedUnits,
+                                    double unitMass, double lostUnits) {
+            double mass = carriedUnits * finite(unitMass);
+            return new Statistics(add(totalCarriedUnits, carriedUnits),
+                add(totalTransportMass, mass), totalDeliveredUnits,
+                totalDeliveredMass, add(completedLegs, 1L), totalRevenue,
+                totalCargoPurchaseSpend, add(totalLostUnits, lostUnits),
+                highestSingleRevenue, withVisited(visitedTradePoints,
+                originTradePointId, destinationTradePointId),
+                withCargoClassTotal(cargoClassTotals, cargoClassId,
+                    carriedUnits, mass), recentDeliveries);
+        }
+
+        Statistics withDelivery(String tradePointId, String cargoGoodId,
+                                long deliveredUnits, double unitMass,
+                                long revenue, long acquisitionCost,
+                                long completedAtEpochMillis) {
+            long safeRevenue = Math.max(0L, revenue);
+            return new Statistics(totalCarriedUnits, totalTransportMass,
+                add(totalDeliveredUnits, deliveredUnits),
+                add(totalDeliveredMass, deliveredUnits * finite(unitMass)),
+                completedLegs, add(totalRevenue, safeRevenue),
+                totalCargoPurchaseSpend, totalLostUnits,
+                Math.max(highestSingleRevenue, safeRevenue),
+                withVisited(visitedTradePoints, tradePointId),
+                cargoClassTotals, withRecentDelivery(recentDeliveries,
+                    cargoGoodId, safeRevenue - Math.max(0L, acquisitionCost),
+                    completedAtEpochMillis));
+        }
+
+        Statistics withPurchase(String tradePointId, long expenditure) {
+            return new Statistics(totalCarriedUnits, totalTransportMass,
+                totalDeliveredUnits, totalDeliveredMass, completedLegs,
+                totalRevenue, add(totalCargoPurchaseSpend, expenditure),
+                totalLostUnits, highestSingleRevenue,
+                withVisited(visitedTradePoints, tradePointId),
+                cargoClassTotals, recentDeliveries);
+        }
+
+        Statistics withLoss(double lostUnits) {
+            return new Statistics(totalCarriedUnits, totalTransportMass,
+                totalDeliveredUnits, totalDeliveredMass, completedLegs,
+                totalRevenue, totalCargoPurchaseSpend,
+                add(totalLostUnits, lostUnits), highestSingleRevenue,
+                visitedTradePoints, cargoClassTotals, recentDeliveries);
         }
 
         public long netTransportRevenue() {

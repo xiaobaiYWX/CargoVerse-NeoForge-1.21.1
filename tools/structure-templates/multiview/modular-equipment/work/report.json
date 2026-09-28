@@ -1,0 +1,877 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "通用机电装备厂 · AUI 悬空一体式",
+    "size": [
+      74,
+      27,
+      61
+    ],
+    "solid_blocks": 21057,
+    "levels": [
+      4,
+      5,
+      7,
+      14,
+      19
+    ],
+    "entry": [
+      54,
+      5,
+      29
+    ],
+    "zones": [
+      {
+        "label": "三组锯齿采光顶车间",
+        "rect": [
+          5,
+          21,
+          40,
+          57
+        ]
+      },
+      {
+        "label": "下沉检修坑与后侧调试带",
+        "rect": [
+          20,
+          25,
+          27,
+          49
+        ]
+      },
+      {
+        "label": "部件立体仓与窄夹层",
+        "rect": [
+          44,
+          41,
+          68,
+          57
+        ]
+      },
+      {
+        "label": "玻璃营业前厅与值班间",
+        "rect": [
+          41,
+          32,
+          68,
+          42
+        ]
+      },
+      {
+        "label": "共用H收发平台",
+        "rect": [
+          42,
+          4,
+          66,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "整机展示西侧空位",
+        "box": [
+          7,
+          8,
+          32,
+          13,
+          12,
+          49
+        ]
+      },
+      {
+        "label": "整机展示东侧空位",
+        "box": [
+          35,
+          8,
+          24,
+          38,
+          12,
+          31
+        ]
+      },
+      {
+        "label": "调试设备空位",
+        "box": [
+          21,
+          8,
+          42,
+          26,
+          12,
+          49
+        ]
+      },
+      {
+        "label": "齿轮轴承货架空位",
+        "box": [
+          45,
+          8,
+          46,
+          48,
+          12,
+          51
+        ]
+      },
+      {
+        "label": "液压缸与接口总成空位",
+        "box": [
+          64,
+          8,
+          46,
+          67,
+          12,
+          51
+        ]
+      },
+      {
+        "label": "后侧部件仓位",
+        "box": [
+          50,
+          8,
+          54,
+          52,
+          12,
+          56
+        ]
+      },
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          45,
+          8,
+          34,
+          48,
+          10,
+          35
+        ]
+      },
+      {
+        "label": "仓库查询终端",
+        "box": [
+          57,
+          8,
+          34,
+          59,
+          10,
+          35
+        ]
+      },
+      {
+        "label": "值班室设备空位",
+        "box": [
+          64,
+          8,
+          39,
+          66,
+          10,
+          40
+        ]
+      },
+      {
+        "label": "装载设备位",
+        "box": [
+          70,
+          6,
+          7,
+          72,
+          9,
+          11
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          70,
+          6,
+          21,
+          72,
+          9,
+          25
+        ]
+      },
+      {
+        "label": "25×25共用货柜作业面",
+        "box": [
+          42,
+          6,
+          4,
+          66,
+          29,
+          28
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          17,
+          22,
+          19,
+          55
+        ],
+        7,
+        "west machinery aisle"
+      ],
+      [
+        [
+          29,
+          22,
+          31,
+          55
+        ],
+        7,
+        "east machinery aisle"
+      ],
+      [
+        [
+          7,
+          54,
+          38,
+          56
+        ],
+        7,
+        "rear hall cross aisle"
+      ],
+      [
+        [
+          22,
+          36,
+          24,
+          36
+        ],
+        7,
+        "service pit stair"
+      ],
+      [
+        [
+          22,
+          35,
+          24,
+          35
+        ],
+        6,
+        "service pit stair"
+      ],
+      [
+        [
+          22,
+          34,
+          24,
+          34
+        ],
+        5,
+        "service pit stair"
+      ],
+      [
+        [
+          22,
+          33,
+          24,
+          33
+        ],
+        4,
+        "service pit stair"
+      ],
+      [
+        [
+          22,
+          28,
+          24,
+          32
+        ],
+        4,
+        "service pit lower path"
+      ],
+      [
+        [
+          21,
+          37,
+          27,
+          40
+        ],
+        7,
+        "service pit upper approach"
+      ],
+      [
+        [
+          1,
+          23,
+          3,
+          23
+        ],
+        7,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          24,
+          3,
+          24
+        ],
+        8,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          25,
+          3,
+          25
+        ],
+        9,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          26,
+          3,
+          26
+        ],
+        10,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          27,
+          3,
+          27
+        ],
+        11,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          28,
+          3,
+          28
+        ],
+        12,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          29,
+          3,
+          29
+        ],
+        13,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          30,
+          3,
+          30
+        ],
+        14,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          31,
+          3,
+          31
+        ],
+        15,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          32,
+          3,
+          32
+        ],
+        16,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          33,
+          3,
+          33
+        ],
+        17,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          34,
+          3,
+          34
+        ],
+        18,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          35,
+          3,
+          35
+        ],
+        19,
+        "west clerestory access stair"
+      ],
+      [
+        [
+          1,
+          36,
+          3,
+          54
+        ],
+        19,
+        "clerestory maintenance gallery"
+      ],
+      [
+        [
+          53,
+          42,
+          55,
+          56
+        ],
+        7,
+        "parts floor central route"
+      ],
+      [
+        [
+          45,
+          45,
+          47,
+          52
+        ],
+        14,
+        "parts west mezzanine"
+      ],
+      [
+        [
+          65,
+          45,
+          67,
+          52
+        ],
+        14,
+        "parts east mezzanine"
+      ],
+      [
+        [
+          49,
+          42,
+          63,
+          43
+        ],
+        14,
+        "parts front mezzanine"
+      ],
+      [
+        [
+          49,
+          54,
+          63,
+          56
+        ],
+        14,
+        "parts rear mezzanine"
+      ],
+      [
+        [
+          60,
+          44,
+          62,
+          44
+        ],
+        7,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          45,
+          62,
+          45
+        ],
+        8,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          46,
+          62,
+          46
+        ],
+        9,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          47,
+          62,
+          47
+        ],
+        10,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          48,
+          62,
+          48
+        ],
+        11,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          49,
+          62,
+          49
+        ],
+        12,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          50,
+          62,
+          50
+        ],
+        13,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          51,
+          62,
+          51
+        ],
+        14,
+        "parts mezzanine stair"
+      ],
+      [
+        [
+          60,
+          52,
+          62,
+          54
+        ],
+        14,
+        "parts mezzanine landing"
+      ],
+      [
+        [
+          38,
+          46,
+          46,
+          48
+        ],
+        7,
+        "hall to parts warehouse"
+      ],
+      [
+        [
+          44,
+          35,
+          60,
+          38
+        ],
+        7,
+        "public office route"
+      ],
+      [
+        [
+          53,
+          33,
+          55,
+          40
+        ],
+        7,
+        "office front to warehouse"
+      ],
+      [
+        [
+          38,
+          36,
+          44,
+          38
+        ],
+        7,
+        "office to machinery hall"
+      ],
+      [
+        [
+          63,
+          35,
+          66,
+          40
+        ],
+        7,
+        "staff room route"
+      ],
+      [
+        [
+          51,
+          29,
+          56,
+          29
+        ],
+        5,
+        "office entry steps"
+      ],
+      [
+        [
+          51,
+          30,
+          56,
+          30
+        ],
+        6,
+        "office entry steps"
+      ],
+      [
+        [
+          51,
+          31,
+          56,
+          31
+        ],
+        7,
+        "office entry steps"
+      ],
+      [
+        [
+          36,
+          13,
+          39,
+          13
+        ],
+        5,
+        "main deck approach steps"
+      ],
+      [
+        [
+          36,
+          14,
+          39,
+          14
+        ],
+        6,
+        "main deck approach steps"
+      ],
+      [
+        [
+          36,
+          15,
+          39,
+          15
+        ],
+        7,
+        "main deck approach steps"
+      ],
+      [
+        [
+          36,
+          4,
+          39,
+          12
+        ],
+        5,
+        "lower deck west bypass"
+      ],
+      [
+        [
+          36,
+          16,
+          38,
+          19
+        ],
+        7,
+        "factory entry landing"
+      ],
+      [
+        [
+          6,
+          17,
+          38,
+          19
+        ],
+        7,
+        "factory public forecourt"
+      ],
+      [
+        [
+          36,
+          2,
+          71,
+          3
+        ],
+        5,
+        "front public bypass"
+      ],
+      [
+        [
+          67,
+          4,
+          69,
+          30
+        ],
+        5,
+        "pad equipment side bypass"
+      ],
+      [
+        [
+          58,
+          29,
+          69,
+          31
+        ],
+        5,
+        "office east approach"
+      ],
+      [
+        [
+          42,
+          29,
+          49,
+          31
+        ],
+        5,
+        "office west approach"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "bricks",
+      "chain",
+      "cyan_concrete",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "light_gray_stained_glass",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_andesite_stairs",
+      "polished_blackstone",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "spruce_door",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      41,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "通用机电装备厂 · 平台编辑组件",
+    "size": [
+      33,
+      9,
+      32
+    ],
+    "solid_blocks": 3615,
+    "levels": [
+      5
+    ],
+    "entry": [
+      12,
+      5,
+      29
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          1,
+          4,
+          25,
+          28
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备位",
+        "box": [
+          29,
+          6,
+          7,
+          31,
+          9,
+          11
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          29,
+          6,
+          21,
+          31,
+          9,
+          25
+        ]
+      },
+      {
+        "label": "25×25共用货柜作业面",
+        "box": [
+          1,
+          6,
+          4,
+          25,
+          29,
+          28
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "bricks",
+      "chain",
+      "cyan_concrete",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "light_gray_stained_glass",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_andesite_stairs",
+      "polished_blackstone",
+      "polished_deepslate",
+      "sea_lantern",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "spruce_door",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "white_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

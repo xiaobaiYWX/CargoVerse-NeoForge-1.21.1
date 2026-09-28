@@ -1,0 +1,533 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "赫利俄斯燃料供应站 · 一体式",
+    "size": [
+      61,
+      19,
+      55
+    ],
+    "solid_blocks": 13304,
+    "levels": [
+      4,
+      6,
+      10
+    ],
+    "entry": [
+      13,
+      4,
+      4
+    ],
+    "zones": [
+      {
+        "label": "营业与登记",
+        "rect": [
+          8,
+          7,
+          22,
+          18
+        ]
+      },
+      {
+        "label": "固体燃料与储能库",
+        "rect": [
+          3,
+          19,
+          23,
+          33
+        ]
+      },
+      {
+        "label": "封闭返运隔间",
+        "rect": [
+          4,
+          34,
+          11,
+          42
+        ]
+      },
+      {
+        "label": "卧式双罐与检修廊",
+        "rect": [
+          24,
+          24,
+          55,
+          53
+        ]
+      },
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          28,
+          3,
+          52,
+          27
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "唯一信息柜",
+        "box": [
+          9,
+          7,
+          14,
+          10,
+          9,
+          16
+        ]
+      },
+      {
+        "label": "登记与查询终端",
+        "box": [
+          19,
+          7,
+          14,
+          21,
+          9,
+          16
+        ]
+      },
+      {
+        "label": "固体燃料陈列空位",
+        "box": [
+          5,
+          7,
+          22,
+          9,
+          9,
+          31
+        ]
+      },
+      {
+        "label": "储能设备空位",
+        "box": [
+          17,
+          7,
+          22,
+          21,
+          10,
+          31
+        ]
+      },
+      {
+        "label": "返运封存空位",
+        "box": [
+          8,
+          7,
+          40,
+          10,
+          9,
+          42
+        ]
+      },
+      {
+        "label": "装载设备位",
+        "box": [
+          55,
+          5,
+          8,
+          58,
+          8,
+          11
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          55,
+          5,
+          21,
+          58,
+          8,
+          24
+        ]
+      },
+      {
+        "label": "共用货柜作业范围",
+        "box": [
+          28,
+          5,
+          3,
+          52,
+          24,
+          27
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          11,
+          4,
+          16,
+          4
+        ],
+        4,
+        "main porch step 0"
+      ],
+      [
+        [
+          11,
+          5,
+          16,
+          5
+        ],
+        5,
+        "main porch step 1"
+      ],
+      [
+        [
+          11,
+          6,
+          16,
+          6
+        ],
+        6,
+        "main porch step 2"
+      ],
+      [
+        [
+          24,
+          38,
+          24,
+          41
+        ],
+        6,
+        "rear exit step"
+      ],
+      [
+        [
+          25,
+          38,
+          25,
+          41
+        ],
+        5,
+        "rear exit step"
+      ],
+      [
+        [
+          12,
+          14,
+          15,
+          41
+        ],
+        6,
+        "central indoor route"
+      ],
+      [
+        [
+          8,
+          35,
+          10,
+          35
+        ],
+        6,
+        "return room vestibule"
+      ],
+      [
+        [
+          5,
+          35,
+          6,
+          41
+        ],
+        6,
+        "return room dog-leg"
+      ],
+      [
+        [
+          16,
+          39,
+          22,
+          40
+        ],
+        6,
+        "rear exit approach"
+      ],
+      [
+        [
+          24,
+          24,
+          26,
+          24
+        ],
+        4,
+        "tank gallery stair 0"
+      ],
+      [
+        [
+          24,
+          25,
+          26,
+          25
+        ],
+        5,
+        "tank gallery stair 1"
+      ],
+      [
+        [
+          24,
+          26,
+          26,
+          26
+        ],
+        6,
+        "tank gallery stair 2"
+      ],
+      [
+        [
+          24,
+          27,
+          26,
+          27
+        ],
+        7,
+        "tank gallery stair 3"
+      ],
+      [
+        [
+          24,
+          28,
+          26,
+          28
+        ],
+        8,
+        "tank gallery stair 4"
+      ],
+      [
+        [
+          24,
+          29,
+          26,
+          29
+        ],
+        9,
+        "tank gallery stair 5"
+      ],
+      [
+        [
+          24,
+          30,
+          26,
+          30
+        ],
+        10,
+        "tank gallery stair 6"
+      ],
+      [
+        [
+          24,
+          31,
+          27,
+          32
+        ],
+        10,
+        "gallery landing"
+      ],
+      [
+        [
+          28,
+          32,
+          54,
+          32
+        ],
+        10,
+        "front inspection gallery"
+      ],
+      [
+        [
+          41,
+          33,
+          42,
+          51
+        ],
+        10,
+        "between tanks gallery"
+      ],
+      [
+        [
+          54,
+          2,
+          54,
+          29
+        ],
+        4,
+        "equipment frontage"
+      ],
+      [
+        [
+          28,
+          29,
+          59,
+          29
+        ],
+        4,
+        "apron rear bypass"
+      ],
+      [
+        [
+          28,
+          1,
+          59,
+          1
+        ],
+        4,
+        "apron front bypass"
+      ],
+      [
+        [
+          20,
+          7,
+          26,
+          10
+        ],
+        4,
+        "office to apron public route"
+      ],
+      [
+        [
+          25,
+          11,
+          26,
+          22
+        ],
+        4,
+        "side public path"
+      ]
+    ],
+    "materials": [
+      "bricks",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_stained_glass",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "polished_andesite",
+      "polished_blackstone",
+      "polished_deepslate",
+      "quartz_pillar",
+      "red_terracotta",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_stone",
+      "spruce_log",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "tuff_bricks",
+      "waxed_exposed_cut_copper",
+      "waxed_exposed_cut_copper_slab",
+      "waxed_oxidized_cut_copper",
+      "waxed_oxidized_cut_copper_slab",
+      "white_concrete",
+      "yellow_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      28,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "赫利俄斯燃料供应站 · 平台编辑组件",
+    "size": [
+      33,
+      7,
+      30
+    ],
+    "solid_blocks": 2380,
+    "levels": [
+      4
+    ],
+    "entry": [
+      0,
+      4,
+      29
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          0,
+          3,
+          24,
+          27
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备位",
+        "box": [
+          27,
+          5,
+          8,
+          30,
+          8,
+          11
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          27,
+          5,
+          21,
+          30,
+          8,
+          24
+        ]
+      },
+      {
+        "label": "共用货柜作业范围",
+        "box": [
+          0,
+          5,
+          3,
+          24,
+          24,
+          27
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "bricks",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_stained_glass",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "polished_andesite",
+      "polished_blackstone",
+      "polished_deepslate",
+      "quartz_pillar",
+      "red_terracotta",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_stone",
+      "spruce_log",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "tuff_bricks",
+      "waxed_exposed_cut_copper",
+      "waxed_exposed_cut_copper_slab",
+      "waxed_oxidized_cut_copper",
+      "waxed_oxidized_cut_copper_slab",
+      "white_concrete",
+      "yellow_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

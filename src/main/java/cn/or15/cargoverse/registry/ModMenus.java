@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.menu.ShipIdentifierMenu;
 import cn.or15.cargoverse.menu.ShipSensorMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -15,9 +14,6 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ShipSensorMenu>> SHIP_SENSOR =
         MENUS.register("ship_sensor", () -> IMenuTypeExtension.create(ShipSensorMenu::new));
-
-    public static final DeferredHolder<MenuType<?>, MenuType<ShipIdentifierMenu>> SELL_TERMINAL =
-        MENUS.register("sell_terminal_menu", () -> IMenuTypeExtension.create(ShipIdentifierMenu::new));
 
     private ModMenus() {
     }

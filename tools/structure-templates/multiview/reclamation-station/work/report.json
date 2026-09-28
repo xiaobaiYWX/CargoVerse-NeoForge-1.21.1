@@ -1,0 +1,729 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "净水与环境处理站 · HEC 地表一体式",
+    "size": [
+      64,
+      16,
+      55
+    ],
+    "solid_blocks": 15336,
+    "levels": [
+      2,
+      4,
+      6
+    ],
+    "entry": [
+      30,
+      2,
+      26
+    ],
+    "zones": [
+      {
+        "label": "前处理池",
+        "rect": [
+          4,
+          6,
+          23,
+          24
+        ]
+      },
+      {
+        "label": "后处理池",
+        "rect": [
+          4,
+          29,
+          23,
+          47
+        ]
+      },
+      {
+        "label": "清洁泵间",
+        "rect": [
+          27,
+          37,
+          35,
+          51
+        ]
+      },
+      {
+        "label": "危废接收双格室",
+        "rect": [
+          36,
+          37,
+          50,
+          51
+        ]
+      },
+      {
+        "label": "厚壁同位素隔离间",
+        "rect": [
+          51,
+          37,
+          59,
+          51
+        ]
+      },
+      {
+        "label": "营业与设备登记",
+        "rect": [
+          27,
+          29,
+          36,
+          36
+        ]
+      },
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          33,
+          1,
+          57,
+          25
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "前池设备空间",
+        "box": [
+          7,
+          3,
+          10,
+          10,
+          5,
+          20
+        ]
+      },
+      {
+        "label": "后池设备空间",
+        "box": [
+          17,
+          3,
+          35,
+          20,
+          5,
+          43
+        ]
+      },
+      {
+        "label": "废物接收设备空位",
+        "box": [
+          38,
+          5,
+          47,
+          40,
+          8,
+          48
+        ]
+      },
+      {
+        "label": "废物接收设备空位",
+        "box": [
+          46,
+          5,
+          47,
+          48,
+          8,
+          48
+        ]
+      },
+      {
+        "label": "清洁泵设备空位",
+        "box": [
+          28,
+          5,
+          45,
+          29,
+          8,
+          49
+        ]
+      },
+      {
+        "label": "净水补给空位",
+        "box": [
+          33,
+          5,
+          45,
+          34,
+          8,
+          49
+        ]
+      },
+      {
+        "label": "同位素隔离设备空位",
+        "box": [
+          55,
+          5,
+          46,
+          57,
+          8,
+          49
+        ]
+      },
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          28,
+          5,
+          32,
+          29,
+          7,
+          34
+        ]
+      },
+      {
+        "label": "仓库查询终端",
+        "box": [
+          34,
+          5,
+          32,
+          35,
+          7,
+          34
+        ]
+      },
+      {
+        "label": "装载设备位",
+        "box": [
+          60,
+          3,
+          7,
+          61,
+          5,
+          9
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          60,
+          3,
+          19,
+          61,
+          5,
+          21
+        ]
+      },
+      {
+        "label": "共用货柜作业面",
+        "box": [
+          33,
+          3,
+          1,
+          57,
+          22,
+          25
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          12,
+          19,
+          14,
+          19
+        ],
+        2,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          20,
+          14,
+          20
+        ],
+        3,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          21,
+          14,
+          21
+        ],
+        4,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          22,
+          14,
+          22
+        ],
+        5,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          23,
+          14,
+          23
+        ],
+        6,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          34,
+          14,
+          34
+        ],
+        2,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          33,
+          14,
+          33
+        ],
+        3,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          32,
+          14,
+          32
+        ],
+        4,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          31,
+          14,
+          31
+        ],
+        5,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          30,
+          14,
+          30
+        ],
+        6,
+        "dry basin inner stair"
+      ],
+      [
+        [
+          12,
+          1,
+          14,
+          1
+        ],
+        2,
+        "front pool access"
+      ],
+      [
+        [
+          12,
+          2,
+          14,
+          2
+        ],
+        3,
+        "front pool access"
+      ],
+      [
+        [
+          12,
+          3,
+          14,
+          3
+        ],
+        4,
+        "front pool access"
+      ],
+      [
+        [
+          12,
+          4,
+          14,
+          4
+        ],
+        5,
+        "front pool access"
+      ],
+      [
+        [
+          12,
+          5,
+          14,
+          5
+        ],
+        6,
+        "front pool access"
+      ],
+      [
+        [
+          12,
+          24,
+          14,
+          29
+        ],
+        6,
+        "shared inspection bridge"
+      ],
+      [
+        [
+          12,
+          6,
+          14,
+          6
+        ],
+        6,
+        "front pool landing"
+      ],
+      [
+        [
+          16,
+          9,
+          20,
+          20
+        ],
+        2,
+        "front dry basin floor"
+      ],
+      [
+        [
+          16,
+          33,
+          20,
+          43
+        ],
+        2,
+        "rear dry basin floor"
+      ],
+      [
+        [
+          37,
+          35,
+          40,
+          35
+        ],
+        3,
+        "receiving entrance step"
+      ],
+      [
+        [
+          37,
+          36,
+          40,
+          36
+        ],
+        4,
+        "receiving entrance step"
+      ],
+      [
+        [
+          45,
+          35,
+          48,
+          35
+        ],
+        3,
+        "receiving entrance step"
+      ],
+      [
+        [
+          45,
+          36,
+          48,
+          36
+        ],
+        4,
+        "receiving entrance step"
+      ],
+      [
+        [
+          30,
+          38,
+          32,
+          49
+        ],
+        4,
+        "clean pump aisle"
+      ],
+      [
+        [
+          37,
+          38,
+          41,
+          42
+        ],
+        4,
+        "waste cell west vestibule"
+      ],
+      [
+        [
+          45,
+          38,
+          49,
+          42
+        ],
+        4,
+        "waste cell east vestibule"
+      ],
+      [
+        [
+          53,
+          35,
+          56,
+          35
+        ],
+        3,
+        "receiving entrance step"
+      ],
+      [
+        [
+          53,
+          36,
+          56,
+          36
+        ],
+        4,
+        "receiving entrance step"
+      ],
+      [
+        [
+          53,
+          38,
+          54,
+          40
+        ],
+        4,
+        "isolation vestibule"
+      ],
+      [
+        [
+          53,
+          41,
+          54,
+          43
+        ],
+        4,
+        "isolation dog-leg"
+      ],
+      [
+        [
+          53,
+          45,
+          54,
+          49
+        ],
+        4,
+        "isolation rear room"
+      ],
+      [
+        [
+          29,
+          27,
+          32,
+          27
+        ],
+        3,
+        "public entry step"
+      ],
+      [
+        [
+          29,
+          28,
+          32,
+          28
+        ],
+        4,
+        "public entry step"
+      ],
+      [
+        [
+          30,
+          30,
+          32,
+          35
+        ],
+        4,
+        "public reception route"
+      ],
+      [
+        [
+          26,
+          2,
+          28,
+          26
+        ],
+        2,
+        "pool and apron separator path"
+      ],
+      [
+        [
+          33,
+          26,
+          58,
+          27
+        ],
+        2,
+        "apron rear bypass"
+      ],
+      [
+        [
+          38,
+          29,
+          58,
+          33
+        ],
+        2,
+        "process frontage public route"
+      ],
+      [
+        [
+          58,
+          2,
+          58,
+          27
+        ],
+        2,
+        "equipment frontage"
+      ]
+    ],
+    "materials": [
+      "bricks",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_stained_glass",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "polished_andesite",
+      "polished_blackstone",
+      "prismarine_brick_stairs",
+      "prismarine_bricks",
+      "red_terracotta",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_stone",
+      "stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "tuff_bricks",
+      "waxed_exposed_copper_grate",
+      "waxed_exposed_cut_copper",
+      "waxed_oxidized_cut_copper",
+      "white_concrete",
+      "yellow_concrete"
+    ],
+    "pad_origin": [
+      33,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "净水与环境处理站 · 平台编辑组件",
+    "size": [
+      31,
+      7,
+      27
+    ],
+    "solid_blocks": 2597,
+    "levels": [
+      2
+    ],
+    "entry": [
+      0,
+      2,
+      26
+    ],
+    "zones": [
+      {
+        "label": "25×25 共用H平台",
+        "rect": [
+          0,
+          1,
+          24,
+          25
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备位",
+        "box": [
+          27,
+          3,
+          7,
+          28,
+          5,
+          9
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          27,
+          3,
+          19,
+          28,
+          5,
+          21
+        ]
+      },
+      {
+        "label": "共用货柜作业面",
+        "box": [
+          0,
+          3,
+          1,
+          24,
+          22,
+          25
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "bricks",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "deepslate_tiles",
+      "gray_stained_glass",
+      "iron_bars",
+      "lantern",
+      "light_gray_concrete",
+      "polished_andesite",
+      "polished_blackstone",
+      "prismarine_brick_stairs",
+      "prismarine_bricks",
+      "red_terracotta",
+      "sea_lantern",
+      "smooth_quartz",
+      "smooth_stone",
+      "stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "tuff_bricks",
+      "waxed_exposed_copper_grate",
+      "waxed_exposed_cut_copper",
+      "waxed_oxidized_cut_copper",
+      "white_concrete",
+      "yellow_concrete"
+    ]
+  }
+]

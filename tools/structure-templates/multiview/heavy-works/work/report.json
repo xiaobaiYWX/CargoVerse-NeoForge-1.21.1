@@ -1,0 +1,758 @@
+[
+  {
+    "file": "station.nbt",
+    "name": "重工材料与矿机厂 · DMC 地表一体式",
+    "size": [
+      76,
+      23,
+      64
+    ],
+    "solid_blocks": 22793,
+    "levels": [
+      2,
+      3,
+      20
+    ],
+    "entry": [
+      19,
+      2,
+      6
+    ],
+    "zones": [
+      {
+        "label": "分段拱顶矿机总装厅",
+        "rect": [
+          4,
+          33,
+          46,
+          59
+        ]
+      },
+      {
+        "label": "金属成品库与营业前厅",
+        "rect": [
+          4,
+          8,
+          24,
+          30
+        ]
+      },
+      {
+        "label": "封闭特殊矿产品柜面",
+        "rect": [
+          24,
+          8,
+          34,
+          23
+        ]
+      },
+      {
+        "label": "开放龙门吊零部件检修场",
+        "rect": [
+          50,
+          35,
+          74,
+          60
+        ]
+      },
+      {
+        "label": "29×29共用H平台",
+        "rect": [
+          38,
+          2,
+          66,
+          30
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "破碎机展示空位",
+        "box": [
+          7,
+          4,
+          51,
+          16,
+          10,
+          56
+        ]
+      },
+      {
+        "label": "矿用运输车展示空位",
+        "box": [
+          22,
+          4,
+          51,
+          32,
+          10,
+          56
+        ]
+      },
+      {
+        "label": "唯一主信息柜",
+        "box": [
+          15,
+          4,
+          10,
+          16,
+          6,
+          11
+        ]
+      },
+      {
+        "label": "仓库查询终端",
+        "box": [
+          22,
+          4,
+          10,
+          23,
+          6,
+          11
+        ]
+      },
+      {
+        "label": "结构钢与到货材料仓位",
+        "box": [
+          5,
+          4,
+          16,
+          7,
+          8,
+          27
+        ]
+      },
+      {
+        "label": "铜线与手工具仓位",
+        "box": [
+          11,
+          4,
+          16,
+          13,
+          8,
+          27
+        ]
+      },
+      {
+        "label": "特殊矿产品封闭陈列空位",
+        "box": [
+          31,
+          4,
+          12,
+          33,
+          7,
+          21
+        ]
+      },
+      {
+        "label": "零部件检修空位",
+        "box": [
+          55,
+          3,
+          46,
+          65,
+          8,
+          53
+        ]
+      },
+      {
+        "label": "装载设备位",
+        "box": [
+          70,
+          3,
+          6,
+          73,
+          6,
+          10
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          70,
+          3,
+          21,
+          73,
+          6,
+          25
+        ]
+      },
+      {
+        "label": "29×29共用货柜作业面",
+        "box": [
+          38,
+          3,
+          2,
+          66,
+          29,
+          30
+        ]
+      }
+    ],
+    "routes": [
+      [
+        [
+          6,
+          44,
+          45,
+          48
+        ],
+        3,
+        "assembly five-wide longitudinal aisle"
+      ],
+      [
+        [
+          35,
+          34,
+          42,
+          43
+        ],
+        3,
+        "main equipment door approach"
+      ],
+      [
+        [
+          35,
+          32,
+          43,
+          32
+        ],
+        3,
+        "equipment threshold step"
+      ],
+      [
+        [
+          47,
+          37,
+          47,
+          42
+        ],
+        3,
+        "east front service threshold"
+      ],
+      [
+        [
+          47,
+          50,
+          47,
+          55
+        ],
+        3,
+        "east rear service threshold"
+      ],
+      [
+        [
+          18,
+          9,
+          21,
+          20
+        ],
+        3,
+        "public reception spine"
+      ],
+      [
+        [
+          8,
+          12,
+          23,
+          14
+        ],
+        3,
+        "reception to metals warehouse"
+      ],
+      [
+        [
+          8,
+          15,
+          10,
+          28
+        ],
+        3,
+        "metals storage aisle"
+      ],
+      [
+        [
+          22,
+          15,
+          30,
+          17
+        ],
+        3,
+        "mineral room passage"
+      ],
+      [
+        [
+          26,
+          10,
+          30,
+          21
+        ],
+        3,
+        "mineral room clear centre"
+      ],
+      [
+        [
+          20,
+          23,
+          22,
+          29
+        ],
+        3,
+        "rear staff passage"
+      ],
+      [
+        [
+          17,
+          7,
+          21,
+          7
+        ],
+        3,
+        "reception entry step"
+      ],
+      [
+        [
+          21,
+          31,
+          22,
+          32
+        ],
+        3,
+        "store to assembly passage"
+      ],
+      [
+        [
+          20,
+          34,
+          23,
+          43
+        ],
+        3,
+        "rear link to hall aisle"
+      ],
+      [
+        [
+          72,
+          36,
+          74,
+          36
+        ],
+        2,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          37,
+          74,
+          37
+        ],
+        3,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          38,
+          74,
+          38
+        ],
+        4,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          39,
+          74,
+          39
+        ],
+        5,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          40,
+          74,
+          40
+        ],
+        6,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          41,
+          74,
+          41
+        ],
+        7,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          42,
+          74,
+          42
+        ],
+        8,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          43,
+          74,
+          43
+        ],
+        9,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          44,
+          74,
+          44
+        ],
+        10,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          45,
+          74,
+          45
+        ],
+        11,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          46,
+          74,
+          46
+        ],
+        12,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          47,
+          74,
+          47
+        ],
+        13,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          48,
+          74,
+          48
+        ],
+        14,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          49,
+          74,
+          49
+        ],
+        15,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          50,
+          74,
+          50
+        ],
+        16,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          51,
+          74,
+          51
+        ],
+        17,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          52,
+          74,
+          52
+        ],
+        18,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          53,
+          74,
+          53
+        ],
+        19,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          54,
+          74,
+          54
+        ],
+        20,
+        "gantry access stair"
+      ],
+      [
+        [
+          72,
+          55,
+          74,
+          58
+        ],
+        20,
+        "gantry stair landing"
+      ],
+      [
+        [
+          69,
+          44,
+          70,
+          58
+        ],
+        20,
+        "gantry side maintenance walk"
+      ],
+      [
+        [
+          51,
+          41,
+          70,
+          42
+        ],
+        20,
+        "gantry crossbeam walk"
+      ],
+      [
+        [
+          55,
+          36,
+          66,
+          55
+        ],
+        2,
+        "service slab central working space"
+      ],
+      [
+        [
+          35,
+          3,
+          37,
+          30
+        ],
+        2,
+        "reception and platform west bypass"
+      ],
+      [
+        [
+          67,
+          2,
+          69,
+          31
+        ],
+        2,
+        "platform east equipment bypass"
+      ],
+      [
+        [
+          35,
+          31,
+          73,
+          31
+        ],
+        2,
+        "heavy equipment forecourt cross route"
+      ],
+      [
+        [
+          14,
+          3,
+          34,
+          4
+        ],
+        2,
+        "reception front public route"
+      ],
+      [
+        [
+          17,
+          5,
+          21,
+          6
+        ],
+        2,
+        "reception front door approach"
+      ],
+      [
+        [
+          25,
+          25,
+          34,
+          29
+        ],
+        2,
+        "wing rear public passage"
+      ],
+      [
+        [
+          48,
+          36,
+          49,
+          60
+        ],
+        2,
+        "hall to service yard external path"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "bricks",
+      "chain",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_andesite_stairs",
+      "polished_blackstone",
+      "polished_blackstone_wall",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "sea_lantern",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_concrete",
+      "yellow_terracotta"
+    ],
+    "pad_origin": [
+      35,
+      0,
+      0
+    ]
+  },
+  {
+    "file": "cargo_platform.nbt",
+    "name": "重工材料与矿机厂 · 平台编辑组件",
+    "size": [
+      41,
+      3,
+      32
+    ],
+    "solid_blocks": 3936,
+    "levels": [
+      2
+    ],
+    "entry": [
+      0,
+      2,
+      16
+    ],
+    "zones": [
+      {
+        "label": "29×29 共用H平台",
+        "rect": [
+          3,
+          2,
+          31,
+          30
+        ]
+      }
+    ],
+    "reserves": [
+      {
+        "label": "装载设备位",
+        "box": [
+          35,
+          3,
+          6,
+          38,
+          6,
+          10
+        ]
+      },
+      {
+        "label": "卸载设备位",
+        "box": [
+          35,
+          3,
+          21,
+          38,
+          6,
+          25
+        ]
+      },
+      {
+        "label": "29×29共用货柜作业面",
+        "box": [
+          3,
+          3,
+          2,
+          31,
+          29,
+          30
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "bricks",
+      "chain",
+      "dark_oak_door",
+      "deepslate_tile_slab",
+      "gray_concrete",
+      "iron_bars",
+      "lantern",
+      "light_gray_stained_glass",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_andesite_stairs",
+      "polished_blackstone",
+      "polished_blackstone_wall",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "sea_lantern",
+      "smooth_stone",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "tuff_bricks",
+      "white_concrete",
+      "yellow_concrete",
+      "yellow_terracotta"
+    ]
+  }
+]

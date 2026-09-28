@@ -48,8 +48,11 @@ public final class CargoContainerSpawner {
 
         BlockPos bottomCenter = triggerPos.offset(terminalOffset == null ? BlockPos.ZERO : terminalOffset);
         BlockPos origin = bottomCenter.offset(-size.getX() / 2, 0, -size.getZ() / 2);
-        if (CargoPhysicsAdapters.current().hasPhysicsStructureInArea(level, origin, size))
-            return CargoContainerSpawnResult.failure("Cargo spawn area is occupied by a physics structure");
+        CargoSpawnAreaValidator.Result area = CargoSpawnAreaValidator.validate(
+            level, origin, size);
+        if (!area.clear()) {
+            return CargoContainerSpawnResult.failure(area.failureCode());
+        }
         if (!template.placeInWorld(level, origin, origin,
             new StructurePlaceSettings().setIgnoreEntities(true), level.random, Block.UPDATE_ALL))
             return CargoContainerSpawnResult.failure("Template placement failed: " + templateId);

@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.client.screen.ShipIdentifierScreen;
 import cn.or15.cargoverse.client.screen.ShipSensorScreen;
 import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
@@ -189,7 +188,6 @@ public final class CargoVerseClient {
                 }
             });
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
-        event.register(ModMenus.SELL_TERMINAL.get(), ShipIdentifierScreen::new);
     }
 
     @SubscribeEvent

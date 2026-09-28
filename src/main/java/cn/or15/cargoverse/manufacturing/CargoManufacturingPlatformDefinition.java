@@ -3,12 +3,16 @@ package cn.or15.cargoverse.manufacturing;
 import cn.or15.cargoverse.cargo.data.CargoDataJson;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.CargoDataText;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.currency.CurrencyIds;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -18,7 +22,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
-/** Immutable, strictly validated definition for one cargo manufacturing platform. */
+/** Strict v2 definition for player-supplied cargo-container manufacturing. */
 public record CargoManufacturingPlatformDefinition(
     ResourceLocation id,
     int schemaVersion,
@@ -27,18 +31,21 @@ public record CargoManufacturingPlatformDefinition(
 ) {
     public static final String DIRECTORY =
         "trade_points/trade_points_subfunctions/cargo_manufacturing_platform_definitions";
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
     public static final int MAX_RECIPES = 256;
+    public static final int MAX_ITEM_COSTS = 8;
+    public static final int MAX_ITEM_COUNT = 4096;
 
     private static final Set<String> TOP_LEVEL_FIELDS = Set.of(
         "schema_version", "display_name", "recipes");
     private static final Set<String> RECIPE_FIELDS = Set.of(
         "id", "min_prosperity_level", "required_license_level",
-        "cargo_container_definition", "currency_cost", "stock_costs");
+        "cargo_container_definition", "currency_cost", "item_costs");
     private static final Set<String> CURRENCY_FIELDS = Set.of(
         "currency", "amount");
-    private static final Set<String> STOCK_FIELDS = Set.of(
-        "match_mode", "tags", "amount");
+    private static final Set<String> ITEM_COST_FIELDS = Set.of(
+        "ingredient", "count");
+    private static final Set<String> INGREDIENT_FIELDS = Set.of("item", "tag");
     private static final Set<String> LICENSE_LEVELS = Set.of(
         "S", "M", "L", "X", "XL", "SP");
 
@@ -49,15 +56,19 @@ public record CargoManufacturingPlatformDefinition(
     }
 
     public static CargoManufacturingPlatformDefinition fromJson(
-        ResourceLocation id,
-        JsonObject json,
-        CargoDataSet cargo
+        ResourceLocation id, JsonObject json, CargoDataSet cargo
     ) {
         String context = "cargo manufacturing platform " + id;
         Objects.requireNonNull(json, "json");
         Objects.requireNonNull(cargo, "cargo");
         requireOnlyFields(json, TOP_LEVEL_FIELDS, context);
-        CargoDataJson.requireSchemaVersion(json, context);
+        int schemaVersion = CargoDataJson.requiredInt(json, "schema_version",
+            1, Integer.MAX_VALUE, context);
+        if (schemaVersion != SCHEMA_VERSION) {
+            throw new IllegalArgumentException("Unsupported schema_version "
+                + schemaVersion + " in " + context + "; expected "
+                + SCHEMA_VERSION + " (v1 stock_costs are not supported)");
+        }
         CargoDataText displayName = CargoDataText.fromJson(
             json.get("display_name"), "display_name", context);
 
@@ -68,6 +79,7 @@ public record CargoManufacturingPlatformDefinition(
         }
         List<Recipe> recipes = new ArrayList<>();
         Set<String> recipeIds = new HashSet<>();
+        Set<ResourceLocation> containerIds = new HashSet<>();
         for (JsonElement element : recipeArray) {
             if (element == null || !element.isJsonObject()) {
                 throw new IllegalArgumentException(
@@ -79,22 +91,27 @@ public record CargoManufacturingPlatformDefinition(
                 throw new IllegalArgumentException("Duplicate recipe ID "
                     + recipe.id() + " in " + context);
             }
+            if (!containerIds.add(recipe.cargoContainerDefinition())) {
+                throw new IllegalArgumentException(
+                    "Duplicate cargo_container_definition "
+                        + recipe.cargoContainerDefinition() + " in " + context);
+            }
             recipes.add(recipe);
         }
-        return new CargoManufacturingPlatformDefinition(id, SCHEMA_VERSION,
+        return new CargoManufacturingPlatformDefinition(id, schemaVersion,
             displayName, recipes);
     }
 
     private static Recipe parseRecipe(JsonObject json, CargoDataSet cargo,
                                       String parentContext) {
-        String context = parentContext + " recipe";
-        requireOnlyFields(json, RECIPE_FIELDS, context);
-        String recipeId = CargoDataJson.requiredString(json, "id", context);
+        requireOnlyFields(json, RECIPE_FIELDS, parentContext + " recipe");
+        String recipeId = CargoDataJson.requiredString(json, "id",
+            parentContext + " recipe");
         if (!recipeId.matches("[a-z0-9_.-]+")) {
             throw new IllegalArgumentException("Invalid recipe ID " + recipeId
                 + " in " + parentContext);
         }
-        context = parentContext + " recipe " + recipeId;
+        String context = parentContext + " recipe " + recipeId;
         int prosperity = CargoDataJson.requiredInt(json,
             "min_prosperity_level", 0, Integer.MAX_VALUE, context);
         String license = CargoDataJson.requiredString(json,
@@ -110,62 +127,98 @@ public record CargoManufacturingPlatformDefinition(
                 + container + " in " + context);
         }
         CurrencyCost currency = parseCurrency(requiredObject(json,
-            "currency_cost", context), cargo, context);
-        JsonArray stockArray = requiredArray(json, "stock_costs", context);
-        if (stockArray.size() > 64) {
-            throw new IllegalArgumentException(
-                "stock_costs exceeds 64 entries in " + context);
+            "currency_cost", context), context);
+        JsonArray itemArray = requiredArray(json, "item_costs", context);
+        if (itemArray.isEmpty() || itemArray.size() > MAX_ITEM_COSTS) {
+            throw new IllegalArgumentException("item_costs must contain 1.."
+                + MAX_ITEM_COSTS + " entries in " + context);
         }
-        List<StockCost> stockCosts = new ArrayList<>();
-        for (JsonElement element : stockArray) {
+        List<ItemCost> itemCosts = new ArrayList<>();
+        for (int index = 0; index < itemArray.size(); index++) {
+            JsonElement element = itemArray.get(index);
             if (element == null || !element.isJsonObject()) {
                 throw new IllegalArgumentException(
-                    "stock_costs entries must be objects in " + context);
+                    "item_costs entries must be objects in " + context);
             }
-            stockCosts.add(parseStockCost(element.getAsJsonObject(), context));
+            itemCosts.add(parseItemCost(element.getAsJsonObject(), context,
+                index));
         }
         return new Recipe(recipeId, prosperity, license, container, currency,
-            stockCosts);
+            itemCosts);
     }
 
     private static CurrencyCost parseCurrency(JsonObject json,
-                                              CargoDataSet cargo,
                                               String context) {
-        requireOnlyFields(json, CURRENCY_FIELDS, context + " currency_cost");
+        String nested = context + " currency_cost";
+        requireOnlyFields(json, CURRENCY_FIELDS, nested);
         ResourceLocation currency = CargoDataJson.requiredResourceLocation(
-            json, "currency", context);
+            json, "currency", nested);
         if (!CurrencyIds.VOID_BYTE.equals(currency)) {
             throw new IllegalArgumentException("Unsupported currency " + currency
-                + " in " + context);
+                + " in " + nested);
         }
-        return new CurrencyCost(currency, CargoDataJson.requiredDouble(json,
-            "amount", 0.0D, 1_000_000_000_000.0D, context));
+        return new CurrencyCost(currency, CargoDataJson.requiredInt(json,
+            "amount", 0, Integer.MAX_VALUE, nested));
     }
 
-    private static StockCost parseStockCost(JsonObject json, String context) {
-        requireOnlyFields(json, STOCK_FIELDS, context + " stock_cost");
-        String rawMode = CargoDataJson.requiredString(json, "match_mode",
-            context);
-        MatchMode mode = switch (rawMode) {
-            case "any" -> MatchMode.ANY;
-            case "all" -> MatchMode.ALL;
-            default -> throw new IllegalArgumentException("Unknown match_mode "
-                + rawMode + " in " + context);
-        };
-        Set<String> tags = CargoDataJson.stringSet(json, "tags", context);
-        if (tags.isEmpty()) {
+    private static ItemCost parseItemCost(JsonObject json, String context,
+                                          int index) {
+        String nested = context + " item_costs[" + index + "]";
+        requireOnlyFields(json, ITEM_COST_FIELDS, nested);
+        Ingredient ingredient = parseIngredient(requiredObject(json,
+            "ingredient", nested), nested);
+        int count = CargoDataJson.requiredInt(json, "count", 1,
+            MAX_ITEM_COUNT, nested);
+        return new ItemCost(ingredient, count);
+    }
+
+    private static Ingredient parseIngredient(JsonObject json,
+                                              String context) {
+        String nested = context + " ingredient";
+        requireOnlyFields(json, INGREDIENT_FIELDS, nested);
+        boolean hasItem = json.has("item");
+        boolean hasTag = json.has("tag");
+        if (hasItem == hasTag) {
             throw new IllegalArgumentException(
-                "tags must contain at least one entry in " + context);
+                "ingredient must contain exactly one of item or tag in "
+                    + nested);
         }
-        for (String tag : tags) {
-            if (!tag.matches("[a-z0-9_.-]+")) {
-                throw new IllegalArgumentException("Invalid cargo tag " + tag
-                    + " in " + context);
+        if (hasItem) {
+            ResourceLocation itemId = CargoDataJson.requiredResourceLocation(
+                json, "item", nested);
+            return Ingredient.item(itemId);
+        }
+        ResourceLocation tagId = CargoDataJson.requiredResourceLocation(json,
+            "tag", nested);
+        return Ingredient.tag(tagId);
+    }
+
+    /** Resolves registry-backed material references during the live data reload. */
+    public void validateIngredients() {
+        for (Recipe recipe : recipes) {
+            for (int index = 0; index < recipe.itemCosts().size(); index++) {
+                Ingredient ingredient = recipe.itemCosts().get(index).ingredient();
+                String context = "cargo manufacturing platform " + id
+                    + " recipe " + recipe.id() + " item_costs[" + index + "]";
+                if (ingredient.item() != null) {
+                    ResourceLocation itemId = ingredient.item();
+                    if (!BuiltInRegistries.ITEM.containsKey(itemId)
+                        || !supportedCandidate(BuiltInRegistries.ITEM.get(itemId))) {
+                        throw new IllegalArgumentException("Unknown or unsupported item "
+                            + itemId + " in " + context);
+                    }
+                } else if (ingredient.candidates().isEmpty()) {
+                    throw new IllegalArgumentException(
+                        "Unknown, empty, or unsupported item tag "
+                            + ingredient.tag() + " in " + context);
+                }
             }
         }
-        double amount = CargoDataJson.requiredDouble(json, "amount",
-            Double.MIN_NORMAL, 1_000_000_000.0D, context);
-        return new StockCost(mode, tags, amount);
+    }
+
+    private static boolean supportedCandidate(Item item) {
+        return item != null && item != Items.AIR
+            && !item.hasCraftingRemainingItem(new ItemStack(item));
     }
 
     private static JsonObject requiredObject(JsonObject json, String field,
@@ -188,8 +241,7 @@ public record CargoManufacturingPlatformDefinition(
         return value.getAsJsonArray();
     }
 
-    private static void requireOnlyFields(JsonObject json,
-                                          Set<String> allowed,
+    private static void requireOnlyFields(JsonObject json, Set<String> allowed,
                                           String context) {
         Set<String> unknown = new LinkedHashSet<>(json.keySet());
         unknown.removeAll(allowed);
@@ -199,38 +251,78 @@ public record CargoManufacturingPlatformDefinition(
         }
     }
 
-    public record Recipe(
-        String id,
-        int minProsperityLevel,
-        String requiredLicenseLevel,
-        ResourceLocation cargoContainerDefinition,
-        CurrencyCost currencyCost,
-        List<StockCost> stockCosts
-    ) {
+    public record Recipe(String id, int minProsperityLevel,
+                         String requiredLicenseLevel,
+                         ResourceLocation cargoContainerDefinition,
+                         CurrencyCost currencyCost,
+                         List<ItemCost> itemCosts) {
         public Recipe {
-            stockCosts = List.copyOf(stockCosts);
+            itemCosts = List.copyOf(itemCosts);
         }
     }
 
-    public record CurrencyCost(ResourceLocation currency, double amount) {
+    public record CurrencyCost(ResourceLocation currency, int amount) {
     }
 
-    public record StockCost(MatchMode matchMode, Set<String> tags,
-                            double amount) {
-        public StockCost {
-            tags = Set.copyOf(tags);
-        }
-
-        public boolean matches(CargoGoodDefinition good) {
-            if (good == null) return false;
-            return matchMode == MatchMode.ALL
-                ? good.tags().containsAll(tags)
-                : tags.stream().anyMatch(good.tags()::contains);
+    public record ItemCost(Ingredient ingredient, int count) {
+        public ItemCost {
+            Objects.requireNonNull(ingredient, "ingredient");
+            if (count < 1 || count > MAX_ITEM_COUNT) {
+                throw new IllegalArgumentException("count must be in [1, "
+                    + MAX_ITEM_COUNT + "]");
+            }
         }
     }
 
-    public enum MatchMode {
-        ANY,
-        ALL
+    public record Ingredient(ResourceLocation item, ResourceLocation tag) {
+        public Ingredient {
+            if ((item == null) == (tag == null)) {
+                throw new IllegalArgumentException(
+                    "Ingredient must contain exactly one item or tag");
+            }
+        }
+
+        public static Ingredient item(ResourceLocation id) {
+            return new Ingredient(Objects.requireNonNull(id), null);
+        }
+
+        public static Ingredient tag(ResourceLocation id) {
+            return new Ingredient(null, Objects.requireNonNull(id));
+        }
+
+        public boolean matches(net.minecraft.world.item.ItemStack stack) {
+            if (stack == null || stack.isEmpty()) return false;
+            if (item != null) {
+                return item.equals(BuiltInRegistries.ITEM.getKey(
+                    stack.getItem()));
+            }
+            return stack.is(TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM, tag));
+        }
+
+        public List<ResourceLocation> candidates() {
+            if (item != null) return List.of(item);
+            var key = TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                tag);
+            return BuiltInRegistries.ITEM.getTag(key).stream()
+                .flatMap(holders -> holders.stream())
+                .map(holder -> holder.value())
+                .filter(CargoManufacturingPlatformDefinition::supportedCandidate)
+                .map(BuiltInRegistries.ITEM::getKey)
+                .filter(Objects::nonNull)
+                .sorted()
+                .toList();
+        }
+
+        public ResourceLocation representative() {
+            List<ResourceLocation> values = candidates();
+            return values.isEmpty()
+                ? ResourceLocation.withDefaultNamespace("air")
+                : values.getFirst();
+        }
+
+        public String displayLabel() {
+            return item != null ? item.toString() : "#" + tag;
+        }
     }
 }

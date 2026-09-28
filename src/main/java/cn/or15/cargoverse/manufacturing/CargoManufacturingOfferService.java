@@ -1,7 +1,5 @@
 package cn.or15.cargoverse.manufacturing;
 
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.menu.CargoPricePreview;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointModuleBinding;
@@ -33,15 +31,11 @@ public final class CargoManufacturingOfferService {
                 binding.definition().toString());
         if (definition == null) return Catalog.EMPTY;
         var state = TradePointDayProcessor.recoveredState(level, tradePointId);
-        var stock = CargoManufacturingStockSnapshot.from(state);
-        var cargo = CargoDataReloadListener.INSTANCE.get();
         List<Offer> offers = definition.recipes().stream()
-            .filter(recipe -> CargoManufacturingMaterialMatcher.hasRequiredStockTypes(
-                recipe, cargo, stock.amounts()))
             .map(recipe -> create(binding, definition, recipe))
             .flatMap(Optional::stream)
             .toList();
-        return new Catalog(offers, stock, state.prosperityLevel());
+        return new Catalog(offers, state.prosperityLevel());
     }
 
     public static Optional<Offer> resolve(ServerLevel level,
@@ -98,21 +92,13 @@ public final class CargoManufacturingOfferService {
             return recipe.currencyCost().currency().toString();
         }
 
-        public CargoPricePreview pricePreview() {
-            return new CargoPricePreview(currencyId(), price, price, 0,
-                -1.0D, true, "");
-        }
     }
 
-    public record Catalog(List<Offer> offers,
-                          CargoManufacturingStockSnapshot stock,
-                          int prosperityLevel) {
-        private static final Catalog EMPTY = new Catalog(List.of(),
-            CargoManufacturingStockSnapshot.EMPTY, 0);
+    public record Catalog(List<Offer> offers, int prosperityLevel) {
+        private static final Catalog EMPTY = new Catalog(List.of(), 0);
 
         public Catalog {
             offers = offers == null ? List.of() : List.copyOf(offers);
-            stock = stock == null ? CargoManufacturingStockSnapshot.EMPTY : stock;
             prosperityLevel = Math.max(0, prosperityLevel);
         }
 

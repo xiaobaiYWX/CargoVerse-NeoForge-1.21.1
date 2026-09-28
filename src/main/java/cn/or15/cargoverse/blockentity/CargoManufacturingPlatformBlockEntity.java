@@ -11,7 +11,7 @@ import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
 import cn.or15.cargoverse.ship.CargoContainerSpawner;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
-import cn.or15.cargoverse.trade.CargoManufacturingPurchaseService;
+import cn.or15.cargoverse.trade.CargoManufacturingOrderService;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
@@ -44,7 +44,7 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
     private String tradePointId = "";
     private String spawnPointId = "";
     private int selectedRecipe;
-    private int selectedStockPage;
+    private int selectedMaterialPage;
     private long uiRevision;
     private CargoManufacturingPlatformDisplaySnapshot display =
         CargoManufacturingPlatformDisplaySnapshot.EMPTY;
@@ -107,18 +107,18 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         if (offers.size() <= 1) return false;
         selectedRecipe = Math.floorMod(selectedRecipe + Integer.signum(delta),
             offers.size());
-        selectedStockPage = 0;
+        selectedMaterialPage = 0;
         uiRevision++;
         refreshDisplay();
         markUpdated();
         return true;
     }
 
-    public boolean changeStockPage(int delta) {
-        if (delta == 0 || display.stockPageCount() <= 1) return false;
-        selectedStockPage = Math.floorMod(
-            selectedStockPage + Integer.signum(delta),
-            display.stockPageCount());
+    public boolean changeMaterialPage(int delta) {
+        if (delta == 0 || display.materialPageCount() <= 1) return false;
+        selectedMaterialPage = Math.floorMod(
+            selectedMaterialPage + Integer.signum(delta),
+            display.materialPageCount());
         uiRevision++;
         refreshDisplay();
         markUpdated();
@@ -140,11 +140,10 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
                 this.tradePointId).offers();
         if (offers.isEmpty()) return false;
         var offer = offers.get(Math.min(selectedRecipe, offers.size() - 1));
-        var result = CargoManufacturingPurchaseService.purchase(player, this,
+        CargoManufacturingOrderService.open(player, this,
             offer.saleSlotKey());
-        player.displayClientMessage(result.message(), true);
         refreshDisplay();
-        return result.success();
+        return true;
     }
 
     @Override
@@ -175,7 +174,7 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         tag.putString("TradePointId", this.tradePointId);
         tag.putString("SpawnPointId", this.spawnPointId);
         tag.putInt("SelectedRecipe", selectedRecipe);
-        tag.putInt("SelectedStockPage", selectedStockPage);
+        tag.putInt("SelectedMaterialPage", selectedMaterialPage);
         tag.putLong("UiRevision", uiRevision);
         tag.put("ManufacturingDisplay", display.write());
     }
@@ -189,7 +188,8 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
             tag.getString("SpawnPointId"), CargoLocatorType.SPAWN).stream()
             .findFirst().orElse("");
         selectedRecipe = Math.max(0, tag.getInt("SelectedRecipe"));
-        selectedStockPage = Math.max(0, tag.getInt("SelectedStockPage"));
+        selectedMaterialPage = Math.max(0,
+            tag.getInt("SelectedMaterialPage"));
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         display = tag.contains("ManufacturingDisplay", Tag.TAG_COMPOUND)
             ? CargoManufacturingPlatformDisplaySnapshot.read(
@@ -217,7 +217,7 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
 
     private void resetSelection() {
         selectedRecipe = 0;
-        selectedStockPage = 0;
+        selectedMaterialPage = 0;
     }
 
     private void refreshDisplay() {
@@ -236,8 +236,8 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         selectedRecipe = Math.min(selectedRecipe, offers.size() - 1);
         var projection = CargoManufacturingDisplayService.project(serverLevel,
             offers.get(selectedRecipe), selectedRecipe, offers.size(),
-            selectedStockPage, catalog.stock());
-        selectedStockPage = projection.stockPage();
+            selectedMaterialPage);
+        selectedMaterialPage = projection.materialPage();
         updateDisplay(projection.snapshot());
     }
 

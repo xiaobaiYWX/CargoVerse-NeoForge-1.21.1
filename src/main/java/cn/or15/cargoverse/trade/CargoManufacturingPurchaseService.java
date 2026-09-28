@@ -12,7 +12,8 @@ public final class CargoManufacturingPurchaseService {
 
     public static PurchaseResult purchase(
         ServerPlayer player, CargoManufacturingPlatformBlockEntity platform,
-        String saleSlotKey
+        String saleSlotKey, long expectedDataRevision,
+        String expectedMaterialFingerprint
     ) {
         if (player == null || platform == null
             || !(player.level() instanceof ServerLevel level)) {
@@ -21,7 +22,8 @@ public final class CargoManufacturingPurchaseService {
         }
         return CargoTradeSerialExecutor.execute(level,
             () -> CargoManufacturingTransaction.execute(player, platform,
-                level, saleSlotKey));
+                level, saleSlotKey, expectedDataRevision,
+                expectedMaterialFingerprint));
     }
 
     public enum PurchaseRestriction {
@@ -29,11 +31,11 @@ public final class CargoManufacturingPurchaseService {
         PROSPERITY,
         LICENSE,
         FUNDS,
-        INPUT_STOCK,
-        OUTPUT_STOCK,
+        MATERIALS,
         DISPATCH_POINTS,
         INVALID_DATA,
-        SPAWN_BLOCKED
+        SPAWN_BLOCKED,
+        STALE
     }
 
     public record PurchaseResult(boolean success, Component message,
