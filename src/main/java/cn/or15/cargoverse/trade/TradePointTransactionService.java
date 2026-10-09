@@ -105,11 +105,6 @@ public final class TradePointTransactionService {
             state.currentDayShopSales(), economy);
     }
 
-    private static int roundedUnits(double amount) {
-        if (!Double.isFinite(amount) || amount <= 0.0D) return 0;
-        return (int)Math.min(Integer.MAX_VALUE, Math.round(amount));
-    }
-
     private static long add(long left, long right) {
         long safeLeft = Math.max(0L, left);
         long safeRight = Math.max(0L, right);

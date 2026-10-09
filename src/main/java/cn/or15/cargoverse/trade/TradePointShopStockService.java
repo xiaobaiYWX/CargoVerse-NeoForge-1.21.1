@@ -1,15 +1,13 @@
-package cn.or15.cargoverse.shop;
+package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.trade.TradePointDayProcessor;
-import cn.or15.cargoverse.trade.TradePointEconomySavedData;
-import cn.or15.cargoverse.trade.TradePointState;
+import cn.or15.cargoverse.shop.ItemShopDefinition;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.LinkedHashMap;
 
-/** Per-trade-point daily stock for item-shop offers. */
-public final class ItemShopStockService {
-    private ItemShopStockService() {
+/** Owns per-trade-point, per-trade-day stock for item-shop offers. */
+public final class TradePointShopStockService {
+    private TradePointShopStockService() {
     }
 
     public static int remaining(TradePointState state,
@@ -37,7 +35,7 @@ public final class ItemShopStockService {
             return Consumption.failure();
         }
         if (offer.stock().unlimited()) {
-            return Consumption.success(Receipt.EMPTY);
+            return Consumption.success(Receipt.noop());
         }
         int oldSold = state.currentDayShopSales().getOrDefault(offer.id(), 0);
         if (oldSold > Integer.MAX_VALUE - quantity) {
@@ -57,12 +55,11 @@ public final class ItemShopStockService {
         }
 
         private static Consumption failure() {
-            return new Consumption(false, Receipt.EMPTY);
+            return new Consumption(false, Receipt.noop());
         }
     }
 
     public static final class Receipt {
-        private static final Receipt EMPTY = new Receipt(null, null);
         private final TradePointEconomySavedData data;
         private final TradePointState previous;
         private boolean closed;
@@ -71,6 +68,10 @@ public final class ItemShopStockService {
                         TradePointState previous) {
             this.data = data;
             this.previous = previous;
+        }
+
+        private static Receipt noop() {
+            return new Receipt(null, null);
         }
 
         public void complete() {

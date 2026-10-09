@@ -7,7 +7,6 @@ import cn.or15.cargoverse.currency.CurrencyIds;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.shop.ItemShopDefinition;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
-import cn.or15.cargoverse.shop.ItemShopStockService;
 import cn.or15.cargoverse.shop.ItemVendingMachinePurchaseService;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -73,7 +72,7 @@ public final class ItemVendingMachineTransaction {
             return failure("message.cargoverse.item_vending_machine.invalid_item");
         }
 
-        if (!ItemShopStockService.canPurchase(state, offer, quantity)) {
+        if (!TradePointShopStockService.canPurchase(state, offer, quantity)) {
             return failure(
             "message.cargoverse.item_vending_machine.purchase_limit");
         }
@@ -91,7 +90,7 @@ public final class ItemVendingMachineTransaction {
             transaction.addCompensation("vending.payment_taken",
                 payment.receipt()::refund);
 
-            var stock = ItemShopStockService.consume(level, tradePointId,
+            var stock = TradePointShopStockService.consume(level, tradePointId,
                 offer, quantity);
             if (!stock.success()) return failure(
                 "message.cargoverse.item_vending_machine.purchase_limit");

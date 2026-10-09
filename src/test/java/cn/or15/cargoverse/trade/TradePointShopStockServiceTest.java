@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.shop.ItemShopDefinition;
-import cn.or15.cargoverse.shop.ItemShopStockService;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ItemShopStockServiceTest {
+class TradePointShopStockServiceTest {
     @Test
     void finiteStockIsSharedStateAndResetsOnNextTradeDay() {
         var offer = offer(ItemShopDefinition.Stock.limitedStock(10));
@@ -19,20 +18,20 @@ class ItemShopStockServiceTest {
             TradePointTestData.definition(), TradePointTestData.catalog())
             .withCurrentDayShopSales(Map.of(offer.id(), 7));
 
-        assertEquals(3, ItemShopStockService.remaining(state, offer));
-        assertTrue(ItemShopStockService.canPurchase(state, offer, 3));
-        assertFalse(ItemShopStockService.canPurchase(state, offer, 4));
+        assertEquals(3, TradePointShopStockService.remaining(state, offer));
+        assertTrue(TradePointShopStockService.canPurchase(state, offer, 3));
+        assertFalse(TradePointShopStockService.canPurchase(state, offer, 4));
 
         TradePointState nextDay = TradePointDayProcessor.recover(state, 24_000,
             TradePointTestData.definition());
         assertTrue(nextDay.currentDayShopSales().isEmpty());
-        assertEquals(10, ItemShopStockService.remaining(nextDay, offer));
+        assertEquals(10, TradePointShopStockService.remaining(nextDay, offer));
     }
 
     @Test
     void unlimitedStockNeverCreatesAQuantityLimit() {
         var offer = offer(ItemShopDefinition.Stock.unlimitedStock());
-        assertEquals(Integer.MAX_VALUE, ItemShopStockService.remaining(
+        assertEquals(Integer.MAX_VALUE, TradePointShopStockService.remaining(
             TradePointState.initial("port", 0, TradePointTestData.definition(),
                 TradePointTestData.catalog()), offer));
     }

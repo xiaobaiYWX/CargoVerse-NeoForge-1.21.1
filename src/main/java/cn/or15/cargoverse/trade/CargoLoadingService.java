@@ -1,18 +1,11 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.cargo.CargoAffixDefinition;
-import cn.or15.cargoverse.cargo.CargoAffixHelper;
-import cn.or15.cargoverse.cargo.CargoAffixDefinitionParser;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoLoad;
-import cn.or15.cargoverse.cargo.CargoLoadMutation;
 import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
-import cn.or15.cargoverse.cargo.CargoGoodSnapshot;
-import cn.or15.cargoverse.cargo.CargoAffixSerialization;
-import cn.or15.cargoverse.cargo.data.CargoAffixSpec;
 import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
@@ -20,16 +13,11 @@ import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /** Server-authoritative good options and loading transaction. */
@@ -147,29 +135,12 @@ public final class CargoLoadingService {
             data.resolveContainer(container.id(), good.id()).orElseThrow(
                 () -> new IllegalStateException(
                     "Missing resolved container stats"));
-            List<CargoAffixDefinition> affixes = resolveAffixes(container,
-                good);
-            String affixIds = CargoAffixHelper.serializeAffixIds(affixes.stream()
-                .map(value -> value.id().getPath()).toList());
-            CompoundTag affixState = asset.hasCargo()
-                ? previousLoad.affixState() : initialAffixState(level, affixes);
-            CargoGoodSnapshot goodSnapshot = new CargoGoodSnapshot(
-                good.id().toString(), good.displayName(), good.unitMass(),
-                good.baseValue(), good.licenseExperiencePerUnit(),
-                good.prosperityExperiencePerUnit(), good.baseIntegrity(),
-                affixIds, CargoAffixSerialization.encode(affixes));
             String currencyId = asset.hasCargo()
                 && !previousLoad.settlementCurrencyId().isBlank()
                 ? previousLoad.settlementCurrencyId()
                 : good.tradeCurrency().toString();
-            double previousRatio = asset.hasCargo()
-                ? previousLoad.integrityRatio() : 1.0D;
-            double integrityRatio = CargoLoadingRules.blendedIntegrityRatio(
-                currentUnits, previousRatio, requestedUnits);
-            CargoLoad loaded = CargoLoadMutation.append(previousLoad,
-                goodSnapshot, requestedUnits, integrityRatio, affixState,
-                currencyId, 0, level.getGameTime());
-            updated = asset.withLoad(loaded);
+            updated = CargoLoadAssembler.append(asset, container, good,
+                requestedUnits, currencyId, 0, level.getGameTime());
             repository.save(updated);
         } catch (RuntimeException exception) {
             CargoVerseMod.LOGGER.error(
@@ -261,25 +232,9 @@ public final class CargoLoadingService {
             CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
             data.resolveContainer(container.id(), good.id()).orElseThrow(
                 () -> new IllegalStateException("Missing resolved container stats"));
-            List<CargoAffixDefinition> affixes = resolveAffixes(container,
-                good);
-            String affixIds = CargoAffixHelper.serializeAffixIds(affixes.stream().map(value -> value.id().getPath()).toList());
-            double previousRatio = asset.hasCargo()
-                ? asset.load().integrityRatio() : 1.0D;
-            double integrityRatio = CargoLoadingRules.blendedIntegrityRatio(
-                asset.hasCargo() ? previousLoad.units() : 0, previousRatio, addedUnits);
-            CompoundTag affixState = asset.hasCargo()
-                ? previousLoad.affixState()
-                : initialAffixState(level, affixes);
-            CargoGoodSnapshot goodSnapshot = new CargoGoodSnapshot(
-                good.id().toString(), good.displayName(), good.unitMass(),
-                good.baseValue(), good.licenseExperiencePerUnit(),
-                good.prosperityExperiencePerUnit(), good.baseIntegrity(),
-                affixIds, CargoAffixSerialization.encode(affixes));
-            CargoLoad loaded = CargoLoadMutation.append(previousLoad,
-                goodSnapshot, addedUnits, integrityRatio, affixState,
-                currencyId, transactionPrice, level.getGameTime());
-            updated = asset.withLoad(loaded);
+            updated = CargoLoadAssembler.append(asset, container, good,
+                addedUnits, currencyId, transactionPrice,
+                level.getGameTime());
             PlayerShippingStyleSavedData shippingStyle =
                 PlayerShippingStyleSavedData.get(level);
             PlayerCareerStatisticsSavedData careerStatistics =
@@ -405,34 +360,6 @@ public final class CargoLoadingService {
         return good.tradeCurrency().toString();
     }
 
-    private static List<CargoAffixDefinition> resolveAffixes(CargoContainerDefinition container,
-                                                             CargoGoodDefinition good) {
-        Map<ResourceLocation, CargoAffixSpec> specs = new LinkedHashMap<>();
-        good.transportRequirements().forEach(value -> specs.put(value.id(), value));
-        container.specialDesigns().forEach(specs::remove);
-        container.designDefects().forEach(value -> specs.put(value.id(), value));
-        List<CargoAffixDefinition> definitions = new ArrayList<>();
-        for (CargoAffixSpec spec : specs.values()) {
-            definitions.add(CargoAffixDefinitionParser.parse(container.id(), spec));
-        }
-        return List.copyOf(definitions);
-    }
-
-    private static CompoundTag initialAffixState(ServerLevel level, List<CargoAffixDefinition> affixes) {
-        CompoundTag root = new CompoundTag();
-        for (CargoAffixDefinition affix : affixes) {
-            if (!"time_limit".equals(affix.type())) continue;
-            CompoundTag state = new CompoundTag();
-            state.putLong("deadlineGameTime", saturatedAdd(level.getGameTime(),
-                Math.max(20, affix.paramAsInt("time_limit_ticks", 24000))));
-            root.put(affix.id().toString(), state);
-        }
-        return root;
-    }
-
-    private static long saturatedAdd(long a, long b) {
-        return b > 0L && a > Long.MAX_VALUE - b ? Long.MAX_VALUE : a + b;
-    }
     private static String keyPath(String translationKey) {
         return translationKey != null && translationKey.startsWith(REASON) ? translationKey.substring(REASON.length()) : "invalid";
     }

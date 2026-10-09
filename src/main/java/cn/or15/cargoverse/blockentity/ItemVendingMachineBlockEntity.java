@@ -5,7 +5,7 @@ import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.currency.CurrencyIds;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
-import cn.or15.cargoverse.shop.ItemShopStockService;
+import cn.or15.cargoverse.trade.TradePointShopStockService;
 import cn.or15.cargoverse.shop.ItemVendingMachinePurchaseService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointIds;
@@ -370,7 +370,7 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
                         ? "x" + offer.result().count() : ""),
                 remainingStock(state, offer),
                 index == this.selectedOfferIndex,
-                ItemShopStockService.canPurchase(state, offer,
+                TradePointShopStockService.canPurchase(state, offer,
                     this.purchaseQuantity)));
         }
         var selected = offers.get(this.selectedOfferIndex);
@@ -387,7 +387,7 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
     private static String remainingStock(
         cn.or15.cargoverse.trade.TradePointState state,
         cn.or15.cargoverse.shop.ItemShopDefinition.Offer offer) {
-        int count = ItemShopStockService.remaining(state, offer);
+        int count = TradePointShopStockService.remaining(state, offer);
         return count == Integer.MAX_VALUE ? "MAX" : Integer.toString(count);
     }
 
