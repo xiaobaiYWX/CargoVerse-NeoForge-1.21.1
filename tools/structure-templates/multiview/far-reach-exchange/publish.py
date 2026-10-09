@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[5]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 SITE=DOCS/'10数据包定义与模板/07_贸易点/resource/远界异常交换站'
-A='../../../../assets/images/trade_points/resource/anomaly/far_reach_exchange/assembled'
+A='../../../../assets/images/trade_points/resource/sky_station/far_reach_exchange/assembled'
 
 def main():
     file=SITE/'00_总体说明.md';old=file.read_text(encoding='utf-8')
@@ -105,10 +105,10 @@ REX 没有固定品牌点缀色。主体使用末地石砖、石砖、少量苔�
 完整站点只加载：
 
 ```text
-cargoverse:resource/far_reach_exchange/station
+cargoverse:resource/sky_station/far_reach_exchange/station
 ```
 
-平台已包含在整站中。仅单独编辑该组件时使用 `cargoverse:resource/far_reach_exchange/cargo_platform`，不在整站旁重复放置第二座。
+平台已包含在整站中。仅单独编辑该组件时使用 `cargoverse:resource/sky_station/far_reach_exchange/cargo_platform`，不在整站旁重复放置第二座。
 
 存档相对目录为 `generated/cargoverse/structures/resource/far_reach_exchange/`，本次提交内容只有上述正式 NBT。独立制作的中间模型、生成脚本和过程记录不放入存档。已有旧四单体及早期双平台文件保留为历史资产，不属于本版加载组合，也不再作为当前结构图依据。
 

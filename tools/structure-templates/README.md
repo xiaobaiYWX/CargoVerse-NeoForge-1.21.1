@@ -1,5 +1,27 @@
 # 结构模板制作工具
 
+## 已导出整站的同步与预览
+
+从模组工程目录执行以下命令，输入为存档 `generated/cargoverse/structures` 根目录：
+
+```text
+node tools/structure-templates/import-ground-stations.cjs <structures-root>
+node tools/structure-templates/import-sky-stations.cjs <structures-root>
+node tools/structure-templates/sync-trade-point-runtime.cjs
+```
+
+地面导入工具读取 `trade_point/<大类>/ground_station/<站名>.nbt`，天空导入工具按 manifest 的 `source_relative` 读取。两者完整保存原始导出，更新尺寸、设备、校验值与单站实录；发布工具清除实例绑定字段后写入运行时目录。G01～G08 无制造模块，按实际收售方向验收设备；天空站保留制造目录。导入遇到设备缺失或重复信息柜会停止，明确暂缓的地面站可用 `--skip G05` 排除。
+
+只调整自然生成时，先编辑对应贸易点目录的 `生成规则/00_生成规则.md`，再运行 `node tools/structure-templates/sync-trade-point-runtime.cjs --worldgen-only`。该入口读取本站群系、权重、高度与共享布点参数，只更新世界结构、结构集、群系标签及 manifest 生成记录，不导入 NBT、经济定义或制造配方。同组布点参数及共用群系标签不一致时，在写入前报错；无需维护另一份天空站群系清单。
+
+地面预览直接读取发布 NBT，使用本地游戏、模组模型和纹理：
+
+```text
+python tools/structure-templates/render-ground-stations.py <minecraft-client.jar> --asset-jar <create.jar> --asset-jar <ftb-quests.jar>
+```
+
+结果写入各站 `结构设计/assets/structure_preview.png`，总体说明与结构总览引用同一张双视角图。预览为离线渲染，方块实体动态界面与实体不模拟，不能代替实机地形或交易验收。新导出同步完成后应重新生成对应预览。
+
 现行规范为[结构模板工作流：多视角概念图到 NBT](../../../CargoVerse-Docs/docs/10数据包定义与模板/07_贸易点/结构搭建说明/结构模板工作流.md)。普通／一般流程和高级流程均已停止作为新建入口，不再直接运行旧批次的 `--station` 选项来补齐新站点。
 
 ## 当前制作顺序

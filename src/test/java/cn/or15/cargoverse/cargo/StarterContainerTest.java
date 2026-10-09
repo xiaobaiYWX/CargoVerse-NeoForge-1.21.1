@@ -7,7 +7,7 @@ class StarterContainerTest {
     @Test void markerSurvivesUpdatesAndPersistenceWithZeroEffectiveDispatchCost() {
         var source = CargoContainerSavedDataTest.loaded(42L);
         var starter = new CargoContainerInstance(source.containerId(), source.ownerId(), source.instanceId(),
-            source.containerDefinitionId(), source.container(), source.durability(), source.load(),
+            source.containerDefinitionId(), source.container(), source.load(),
             source.physical(), source.status(), source.invalidReason(), source.createdGameTime(),
             source.statusSinceEpochMillis(), source.sourceTerminal(), true);
         var updated = starter.withLoad(CargoLoad.EMPTY).withContainer(source.container())

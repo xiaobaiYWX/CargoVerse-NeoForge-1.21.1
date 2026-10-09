@@ -12,8 +12,8 @@ ROOT=Path(__file__).resolve().parents[5]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 TRADE=DOCS/'10数据包定义与模板/07_贸易点'
 STATION=TRADE/'factory/防务/铁壁防务装备站'
-IMAGES=DOCS/'assets/images/trade_points/factory/defense/defense_arsenal'
-PREFIX='../../../../../assets/images/trade_points/factory/defense/defense_arsenal'
+IMAGES=DOCS/'assets/images/trade_points/factory/sky_station/defense_arsenal'
+PREFIX='../../../../../assets/images/trade_points/factory/sky_station/defense_arsenal'
 COMMON='../../../../../assets/images/trade_points/common'
 
 def main():
@@ -74,10 +74,10 @@ def main():
         '| 单体 | 空间用途 | 相对坐标 X, Y, Z（含边界） |',
         '| --- | --- | --- |',*reserves,'',
         '登记营业堡预留唯一主信息柜、注册终端与查询终端。其余建筑仅保留设备和陈列空间；实际功能、物品和实例绑定另行配置。预留范围须结合设备真实占地调整。','',
-        f'每站放置一座已有[共用收发货平台](../../../结构搭建说明/共用收发货平台.md)，使用 `cargoverse:trade_points/factory/defense/defense_arsenal/cargo_platform` 加载；本站目录内已提供独立的 `cargo_platform.nbt`。共用模板为 43 × 12 × 35，Y=4 甲板中央保留 H 标识。[平台外观]({COMMON}/shared_cargo_platform_exterior.png) · [平台平面]({COMMON}/shared_cargo_platform_plan.png)。','',
+        f'每站放置一座已有[共用收发货平台](../../../结构搭建说明/共用收发货平台.md)，使用 `cargoverse:trade_points/factory/sky_station/defense_arsenal/cargo_platform` 加载；本站目录内已提供独立的 `cargo_platform.nbt`。共用模板为 43 × 12 × 35，Y=4 甲板中央保留 H 标识。[平台外观]({COMMON}/shared_cargo_platform_exterior.png) · [平台平面]({COMMON}/shared_cargo_platform_plan.png)。','',
         '站内主路连接营业堡与共用平台，其他单体留三至五格人员通道及檐口间隔。高棚与屋顶步道避开飞行接近路线，共用平台上方的连续净空结合整站场地保留。','',
         '### 文件与加载','',
-        '专用模板存放于 `<存档目录>/generated/cargoverse/structures/trade_points/factory/defense/defense_arsenal/`，目录包含四个专用 NBT 及 `cargo_platform.nbt`。专用结构方块加载名称：','',
+        '专用模板存放于 `<存档目录>/generated/cargoverse/structures/trade_points/factory/sky_station/defense_arsenal/`，目录包含四个专用 NBT 及 `cargo_platform.nbt`。专用结构方块加载名称：','',
         '```text',
         *[t['structureId'] for t in report['templates']],
         '```','',

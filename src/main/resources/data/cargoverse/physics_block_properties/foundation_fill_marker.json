@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:foundation_fill_marker",
+  "properties": {
+    "sable:mass": 0.0
+  }
+}

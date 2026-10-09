@@ -83,10 +83,10 @@ class CargoContainerLifecycleTest {
     private static CargoContainerInstance container() {
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(
             "Lifecycle", "Lifecycle container", "cargoverse:cargo/test",
-            "cargoverse:test", "M", 2, 20, 40.0D, 100.0D,
+            "cargoverse:test", "M", 2, 20, 40.0D,
             List.of("raw_resource", "agriculture"),
-            List.of(new CargoGoodCapacitySnapshot("cargoverse:raw_resource/ore", 20),
-                new CargoGoodCapacitySnapshot("cargoverse:agriculture/grain", 20)),
+            List.of(new CargoClassCapacitySnapshot("raw_resource", 20),
+                new CargoClassCapacitySnapshot("agriculture", 20)),
             "cargoverse:void_byte", 1000);
         CargoPhysicalState physical = new CargoPhysicalState(
             "minecraft:overworld", "sable",
@@ -94,7 +94,7 @@ class CargoContainerLifecycleTest {
             equipment.templateId(), BlockPos.ZERO, 5, 4, 7, 100);
         return new CargoContainerInstance(77L,
             UUID.fromString("11111111-2222-3333-4444-555555555555"),
-            "lifecycle", "cargoverse:test", equipment, 100.0D,
+            "lifecycle", "cargoverse:test", equipment,
             CargoLoad.EMPTY, physical, "active", "", 1L, 0L,
             BlockPos.ZERO);
     }

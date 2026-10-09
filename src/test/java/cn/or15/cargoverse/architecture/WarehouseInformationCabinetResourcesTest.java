@@ -49,13 +49,13 @@ class WarehouseInformationCabinetResourcesTest {
             model.getAsJsonObject("textures").get("0").getAsString());
         JsonArray elements = model.getAsJsonArray("elements");
         assertFalse(elements.isEmpty());
-        assertEquals(6, elements.size());
+        assertEquals(4, elements.size());
         long buttonCount = elements.asList().stream()
             .map(value -> value.getAsJsonObject())
             .filter(element -> element.has("name")
                 && "button".equals(element.get("name").getAsString()))
             .count();
-        assertEquals(4, buttonCount);
+        assertEquals(2, buttonCount);
         double minX = Double.POSITIVE_INFINITY;
         double minY = Double.POSITIVE_INFINITY;
         double minZ = Double.POSITIVE_INFINITY;
@@ -86,17 +86,25 @@ class WarehouseInformationCabinetResourcesTest {
         assertNotNull(texture);
         assertEquals(128, texture.getWidth());
         assertEquals(128, texture.getHeight());
-        assertTrue(Files.isRegularFile(ASSETS.resolve(
+        for (String side : java.util.List.of("input", "output")) {
+            assertTrue(Files.isRegularFile(ASSETS.resolve(
+                "blockstates/warehouse_" + side
+                    + "_information_cabinet.json")));
+            assertTrue(Files.isRegularFile(ASSETS.resolve(
+                "models/item/warehouse_" + side
+                    + "_information_cabinet.json")));
+        }
+        assertFalse(Files.exists(ASSETS.resolve(
             "blockstates/warehouse_information_cabinet.json")));
-        assertTrue(Files.isRegularFile(ASSETS.resolve(
+        assertFalse(Files.exists(ASSETS.resolve(
             "models/item/warehouse_information_cabinet.json")));
         Path modelRoot = ASSETS.resolve(
             "models/block/warehouse_information_cabinet");
         assertTrue(Files.isRegularFile(modelRoot.resolve("body.json")));
         Path components = ASSETS.resolve(
             "models/block/world_ui/button/warehouse_information_cabinet");
-        assertTrue(Files.isRegularFile(components.resolve("select_input.json")));
-        assertTrue(Files.isRegularFile(components.resolve("select_output.json")));
+        assertFalse(Files.exists(components.resolve("select_input.json")));
+        assertFalse(Files.exists(components.resolve("select_output.json")));
         assertTrue(Files.isRegularFile(components.resolve("page_previous.json")));
         assertTrue(Files.isRegularFile(components.resolve("page_next.json")));
     }
@@ -120,9 +128,10 @@ class WarehouseInformationCabinetResourcesTest {
             "block/WarehouseInformationCabinetBlock.java"));
         String worldUi = Files.readString(JAVA.resolve(
             "worldui/terminal/WarehouseInformationCabinetWorldUi.java"));
+        String blocks = Files.readString(JAVA.resolve("registry/ModBlocks.java"));
         assertTrue(blockEntity.contains("implements WorldUiController"));
         assertTrue(blockEntity.contains("TradePointSnapshotFactory.create("));
-        assertTrue(blockEntity.contains("snapshot.supplyEntries()"));
+        assertTrue(blockEntity.contains("snapshot.acquisitionGoods()"));
         assertTrue(blockEntity.contains("snapshot.outputCargoUnitsEntries()"));
         assertTrue(renderer.contains("WorldUiWorldRenderer.render("));
         assertTrue(renderer.contains("DISPLAY.render(context, state)"));
@@ -140,10 +149,14 @@ class WarehouseInformationCabinetResourcesTest {
         assertTrue(updatePacket.contains("distanceToSqr"));
         assertTrue(block.contains("implements WorldUiPart"));
         assertTrue(block.contains("WorldUiInteractionService.GLOBAL.dispatch("));
-        assertTrue(worldUi.contains("SELECT_INPUT_ACTION"));
-        assertTrue(worldUi.contains("SELECT_OUTPUT_ACTION"));
+        assertFalse(worldUi.contains("SELECT_INPUT_ACTION"));
+        assertFalse(worldUi.contains("SELECT_OUTPUT_ACTION"));
         assertTrue(worldUi.contains("PAGE_PREVIOUS_ACTION"));
         assertTrue(worldUi.contains("PAGE_NEXT_ACTION"));
+        assertTrue(blocks.contains("warehouse_input_information_cabinet"));
+        assertTrue(blocks.contains("warehouse_output_information_cabinet"));
+        assertTrue(blockEntity.contains("cabinet.inventorySide()"));
+        assertFalse(blockEntity.contains("InputSelected"));
         assertTrue(worldUi.contains("WorldUiButtonSet.builder("));
         assertTrue(worldUi.contains("WorldUiButtonInstance"));
         assertFalse(worldUi.contains(".button("));
@@ -154,8 +167,8 @@ class WarehouseInformationCabinetResourcesTest {
         throws Exception {
         String display = Files.readString(JAVA.resolve(
             "client/gui/terminal/WarehouseInformationCabinetDisplay.java"));
-        assertTrue(display.contains("state.selectedModeLabel() + \" STORAGE\""));
-        assertTrue(display.contains("state.selectedEntries()"));
+        assertTrue(display.contains("state.selectedModeLabel() + \"目录\""));
+        assertTrue(display.contains("state.selectedEntryCount()"));
         assertTrue(display.contains("new SurfaceRect(x + 29, y, 219, 22)"));
         assertTrue(display.contains("new SurfaceRect(x + 29, y + 24, 96, 27)"));
         assertTrue(display.contains("new SurfaceRect(x + 133, y + 24, 115, 27)"));

@@ -66,9 +66,7 @@ final class PlayerShippingProfileCargoArchivePage {
         field(canvas, "dispatch_points",
             Component.literal(Integer.toString(container.dispatchPoints())),
             128);
-        field(canvas, "condition", Component.literal(number(
-            container.durability()) + "/" + number(container.maxDurability())),
-            133);
+        field(canvas, "condition", cargoIntegrity(container), 133);
         field(canvas, "current_load", Component.literal(
             container.cargoUnits() + "/" + container.capacity()), 138);
         field(canvas, "registered_cargo", container.cargoUnits() <= 0
@@ -85,6 +83,16 @@ final class PlayerShippingProfileCargoArchivePage {
             container.allowedCargoClasses(), canvas.screenX(VALUE_X),
             canvas.screenY(180 + TRAITS_OFFSET_Y),
             canvas.width() - VALUE_X, 8, 2);
+    }
+
+    private static Component cargoIntegrity(
+        PlayerShippingProfileCargoContainerData container) {
+        if (container.cargoUnits() <= 0
+            || container.maximumCargoIntegrity() <= 0.0D) {
+            return Component.translatable(LANG + "none");
+        }
+        return Component.literal(number(container.cargoIntegrity()) + "/"
+            + number(container.maximumCargoIntegrity()));
     }
 
     static int deleteContainerAt(double mouseX, double mouseY, int bookLeft,

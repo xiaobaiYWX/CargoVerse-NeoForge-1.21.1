@@ -27,4 +27,11 @@ class TradePointDefinitionTest {
     @Test void validatesResourceTableReference() {
         assertThrows(IllegalArgumentException.class, () -> definition().validateResourceTable(ResourceTables.EMPTY));
     }
+    @Test void rejectsRemovedStationPriceMultipliers() {
+        for (String field : new String[]{"buy_price_multiplier", "sell_price_multiplier"}) {
+            JsonObject value = config();
+            value.getAsJsonObject("pricing").addProperty(field, 1.0D);
+            assertThrows(IllegalArgumentException.class, () -> definition(value));
+        }
+    }
 }

@@ -7,9 +7,8 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 30,
+  "capacity": 150,
   "empty_mass": 96,
-  "max_durability": 220,
   "allowed_cargo_classes": [
     "weapon_armor",
     "vehicle",

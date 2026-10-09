@@ -2,35 +2,28 @@ package cn.or15.cargoverse.ship;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.world.phys.AABB;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoSpawnAreaValidatorTest {
     @Test
-    void convertsConfiguredBoundsToExactBlockVolume() {
-        var volume = CargoSpawnAreaValidator.BlockVolume.from(
-            new AABB(-8.0D, 65.0D, -8.0D, 8.0D, 73.0D, 8.0D));
+    void oddTemplateIsCenteredOnLocatorBottomFace() {
+        var volume = CargoSpawnAreaValidator.templateVolume(
+            new BlockPos(10, 65, 20), new Vec3i(5, 3, 7));
 
-        assertEquals(new BlockPos(-8, 65, -8), volume.origin());
-        assertEquals(new Vec3i(16, 8, 16), volume.size());
+        assertEquals(new BlockPos(8, 65, 17), volume.origin());
+        assertEquals(new BlockPos(12, 67, 23), volume.end());
+        assertEquals(new Vec3i(5, 3, 7), volume.size());
     }
 
     @Test
-    void templateMustFitEveryConfiguredAxis() {
-        AABB bounds = new AABB(-8.0D, 65.0D, -8.0D,
-            8.0D, 73.0D, 8.0D);
+    void evenTemplateUsesStableNegativeAxisTieBreak() {
+        var volume = CargoSpawnAreaValidator.templateVolume(
+            new BlockPos(10, 65, 20), new Vec3i(4, 2, 6));
 
-        assertTrue(CargoSpawnAreaValidator.fits(bounds,
-            new Vec3i(16, 8, 16)));
-        assertFalse(CargoSpawnAreaValidator.fits(bounds,
-            new Vec3i(17, 8, 16)));
-        assertFalse(CargoSpawnAreaValidator.fits(bounds,
-            new Vec3i(16, 9, 16)));
-        assertFalse(CargoSpawnAreaValidator.fits(bounds,
-            new Vec3i(16, 8, 17)));
+        assertEquals(new BlockPos(8, 65, 17), volume.origin());
+        assertEquals(new BlockPos(11, 66, 22), volume.end());
+        assertEquals(new Vec3i(4, 2, 6), volume.size());
     }
 }

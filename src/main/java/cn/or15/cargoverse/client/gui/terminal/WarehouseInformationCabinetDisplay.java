@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
 import java.util.Objects;
 
 /** Instrument-composed single-mode inventory display for the warehouse cabinet. */
@@ -63,11 +62,10 @@ public final class WarehouseInformationCabinetDisplay {
             return;
         }
         if (!"inventory".equals(context.surfaceId())) return;
-        context.drawText(Component.literal(state.selectedModeLabel() + " STORAGE"),
+        context.drawText(Component.literal(state.selectedModeLabel() + "目录"),
             5, 7, 0.68D,
             WorldUiRenderLayers.CONTENT, CargoUiPalette.ACCENT);
-        renderColumn(context, state.selectedEntries(), 4.0D,
-            state.selectedPage(), animation.entries);
+        renderColumn(context, state, 4.0D, animation.entries);
     }
 
     private static void renderUnbound(WorldUiRenderContext context,
@@ -83,7 +81,7 @@ public final class WarehouseInformationCabinetDisplay {
         }
         if (!"inventory".equals(context.surfaceId())) return;
         for (int row = 0; row < ENTRIES_PER_PAGE; row++) {
-            renderEntry(context, null,
+            renderEntry(context, null, null, false,
                 row == 0 ? TerminalDisplayText.unbound() : "", 4.0D,
                 ROW_Y[row], animation.entries.names[row],
                 animation.entries.capacities[row],
@@ -92,17 +90,20 @@ public final class WarehouseInformationCabinetDisplay {
     }
 
     private static void renderColumn(WorldUiRenderContext context,
-                                     List<TradePointSupplyEntry> entries,
-                                     double x, int requestedPage,
+                                     WarehouseInformationCabinetViewState state,
+                                     double x,
                                      ColumnAnimation animation) {
-        int page = page(entries.size(), requestedPage);
+        int count = state.selectedEntryCount();
+        int page = page(count, state.selectedPage());
         int first = page * ENTRIES_PER_PAGE;
         for (int row = 0; row < ENTRIES_PER_PAGE; row++) {
             int entryIndex = first + row;
-            TradePointSupplyEntry entry = entryIndex < entries.size()
-                ? entries.get(entryIndex) : null;
-            String emptyLabel = entries.isEmpty() && row == 0 ? "暂无库存" : "";
-            renderEntry(context, entry, emptyLabel, x, ROW_Y[row],
+            TradePointSupplyEntry entry = !state.inputMode() && entryIndex < count
+                ? state.outputEntries().get(entryIndex) : null;
+            String good = entryIndex >= count ? null : state.inputMode()
+                ? state.acquisitionGoods().get(entryIndex) : entry.cargoGood();
+            String emptyLabel = count == 0 && row == 0 ? "暂无货物" : "";
+            renderEntry(context, good, entry, state.inputMode(), emptyLabel, x, ROW_Y[row],
                 animation.names[row], animation.capacities[row],
                 animation.icons[row]);
         }
@@ -115,33 +116,37 @@ public final class WarehouseInformationCabinetDisplay {
             new SurfaceRect(0, 112, 128, 32), WorldUiRenderLayers.CONTENT,
             animation.mode);
         PAGE.renderAnimated(context,
-            pageLabel(state.selectedPage(), state.selectedEntries().size()),
+            pageLabel(state.selectedPage(), state.selectedEntryCount()),
             new SurfaceRect(8, 156, 112, 32), WorldUiRenderLayers.CONTENT,
             animation.page);
     }
 
     private static void renderEntry(WorldUiRenderContext context,
-                                    TradePointSupplyEntry entry,
+                                    String good, TradePointSupplyEntry entry, boolean acquisition,
                                     String emptyLabel, double x, double y,
                                     SplitFlapDisplay.AnimationState nameAnimation,
                                     SplitFlapDisplay.AnimationState capacityAnimation,
                                     IconMonitor.AnimationState iconAnimation) {
         SurfaceRect iconBounds = new SurfaceRect(x, y + 1, 27, 25);
-        if (entry == null) {
+        if (good == null) {
             ICON.renderEmpty(context, iconBounds,
                 WorldUiRenderLayers.CONTENT, iconAnimation);
         } else {
-            ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(entry.cargoGood()),
+            ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(good),
                 iconBounds, WorldUiRenderLayers.CONTENT, iconAnimation);
         }
-        String value = entry == null ? emptyLabel : entryValue(entry);
+        String value = good == null ? emptyLabel : TerminalDisplayText.fitWithSuffix(
+            CargoGoodNames.name(good).getString(), "", ENTRY_SLOTS);
         ENTRY.renderAnimated(context, value,
             new SurfaceRect(x + 29, y, 219, 22),
             WorldUiRenderLayers.CONTENT, nameAnimation);
-        FILL.render(context, normalized(entry),
-            new SurfaceRect(x + 29, y + 24, 96, 27),
-            WorldUiRenderLayers.CONTENT);
-        CAPACITY.renderAnimated(context, capacityValue(entry),
+        if (!acquisition && entry != null && !entry.unlimited()) {
+            FILL.render(context, normalized(entry),
+                new SurfaceRect(x + 29, y + 24, 96, 27),
+                WorldUiRenderLayers.CONTENT);
+        }
+        CAPACITY.renderAnimated(context, good == null ? ""
+            : acquisition ? "长期收购" : capacityValue(entry),
             new SurfaceRect(x + 133, y + 24, 115, 27),
             WorldUiRenderLayers.CONTENT, capacityAnimation);
     }
@@ -162,7 +167,7 @@ public final class WarehouseInformationCabinetDisplay {
     }
 
     static double normalized(TradePointSupplyEntry entry) {
-        if (entry == null || !Double.isFinite(entry.supply())
+        if (entry == null || entry.unlimited() || !Double.isFinite(entry.supply())
             || !Double.isFinite(entry.maxSupply()) || entry.maxSupply() <= 0.0D) {
             return 0.0D;
         }
@@ -176,6 +181,7 @@ public final class WarehouseInformationCabinetDisplay {
 
     static String capacityValue(TradePointSupplyEntry entry) {
         if (entry == null) return "";
+        if (entry.unlimited()) return "无限供应";
         String current = compactAmount(entry.supply());
         String maximum = compactAmount(entry.maxSupply());
         return TerminalDisplayText.fitWithSuffix(current,

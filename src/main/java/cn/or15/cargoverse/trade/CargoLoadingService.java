@@ -8,6 +8,7 @@ import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoLoadMutation;
+import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.CargoGoodSnapshot;
 import cn.or15.cargoverse.cargo.CargoAffixSerialization;
@@ -49,6 +50,7 @@ public final class CargoLoadingService {
                                              String requestedCargoGood,
                                              int requestedUnits) {
         if (player == null || containerId <= 0L
+            || requestedUnits <= 0
             || !(player.level() instanceof ServerLevel level)) {
             return Result.failure(Component.translatable(REASON + "not_found"));
         }
@@ -227,10 +229,11 @@ public final class CargoLoadingService {
             requestedUnits, TradePointInventoryService.outputUnits(level,
                 tradePointId, cargoGood),
             CargoLoadingRules.remainingCapacity(capacity, currentUnits));
-        if (quantity.effectiveUnits() <= 0) return Result.failure(Component.translatable(REASON + "stock_empty"));
         if (quantity.overloaded()) return Result.failure(Component.translatable(REASON + "overload"));
+        if (quantity.effectiveUnits() <= 0) return Result.failure(Component.translatable(REASON + "stock_empty"));
         int addedUnits = quantity.effectiveUnits();
-        int transactionPrice = safeRound(good.baseValue() * (double) addedUnits
+        int transactionPrice = CargoNumbers.roundedNonNegativeInt(
+            good.baseValue() * (double) addedUnits
             * TradePointPricingService.currentBuyModifier(level, tradePointId,
                 cargoGood)
             * ManufacturerTradeService.signedBuyModifier(level, tradePointId,
@@ -380,7 +383,8 @@ public final class CargoLoadingService {
                 else if (stock < 1.0D || loadAmount <= 0) reason = "stock_empty";
                 else {
                     currencyId = resolveCurrency(current, good);
-                    price = safeRound(good.baseValue() * (double) loadAmount * marketModifier);
+                    price = CargoNumbers.roundedNonNegativeInt(
+                        good.baseValue() * (double)loadAmount * marketModifier);
                     if (price > 0 && currencyId.isBlank()) reason = "missing_currency";
                     else if (price > 0 && !CurrencyService.isValid(currencyId)) reason = "invalid_currency";
                 }
@@ -432,10 +436,6 @@ public final class CargoLoadingService {
         return root;
     }
 
-    private static int safeRound(double value) {
-        return !Double.isFinite(value) || value <= 0.0D ? 0
-            : value >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.round(value);
-    }
     private static long saturatedAdd(long a, long b) {
         return b > 0L && a > Long.MAX_VALUE - b ? Long.MAX_VALUE : a + b;
     }

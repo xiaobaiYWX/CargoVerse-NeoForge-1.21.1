@@ -19,11 +19,11 @@ class WarehouseInformationCabinetWorldUiTest {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             var surfaces = WarehouseInformationCabinetSurfaces.create(
                 BlockPos.ZERO, facing);
-            assertEquals(6, surfaces.size());
+            assertEquals(4, surfaces.size());
             Set<String> ids = surfaces.stream().map(SurfaceAnchor::surfaceId)
                 .collect(Collectors.toSet());
-            assertEquals(Set.of("inventory", "page_status", "select_input",
-                "select_output", "page_previous", "page_next"), ids);
+            assertEquals(Set.of("inventory", "page_status",
+                "page_previous", "page_next"), ids);
             SurfaceAnchor surface = surfaces.stream()
                 .filter(anchor -> "inventory".equals(anchor.surfaceId()))
                 .findFirst().orElseThrow();

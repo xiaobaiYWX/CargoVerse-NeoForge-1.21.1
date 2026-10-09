@@ -48,7 +48,7 @@ class ContainerLoaderDisplayTest {
         assertEquals(snapshot, restored);
         assertEquals(0, restored.currentUnits());
         assertEquals(0.0D, restored.containerMass());
-        assertEquals(1.0D, restored.durabilityRatio());
+        assertEquals(1.0D, restored.cargoIntegrityRatio());
         assertEquals(0.0D, restored.tradePointStock());
         assertEquals(0.0D, restored.tradePointMaximumStock());
         assertEquals(0.0D, restored.cargoUnitMass());

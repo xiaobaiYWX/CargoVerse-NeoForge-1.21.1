@@ -41,9 +41,15 @@ public final class ModItems {
         registerBlockItem("trade_point_information_cabinet",
             ModBlocks.TRADE_POINT_INFORMATION_CABINET);
 
-    public static final DeferredHolder<Item, Item> WAREHOUSE_INFORMATION_CABINET =
-        registerBlockItem("warehouse_information_cabinet",
-            ModBlocks.WAREHOUSE_INFORMATION_CABINET);
+    public static final DeferredHolder<Item, Item>
+        WAREHOUSE_INPUT_INFORMATION_CABINET = registerBlockItem(
+            "warehouse_input_information_cabinet",
+            ModBlocks.WAREHOUSE_INPUT_INFORMATION_CABINET);
+
+    public static final DeferredHolder<Item, Item>
+        WAREHOUSE_OUTPUT_INFORMATION_CABINET = registerBlockItem(
+            "warehouse_output_information_cabinet",
+            ModBlocks.WAREHOUSE_OUTPUT_INFORMATION_CABINET);
 
     public static final DeferredHolder<Item, Item> CONTAINER_LOADER =
         registerBlockItem("container_loader", ModBlocks.CONTAINER_LOADER);
@@ -73,6 +79,12 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> PORTABLE_TANK =
         ITEMS.register("portable_tank", () -> new PortableTankBlockItem(
             ModBlocks.PORTABLE_TANK.get(), new Item.Properties()));
+
+    public static final DeferredHolder<Item, Item> FOUNDATION_EXTENSION_MARKER =
+        registerBlockItem("foundation_extension_marker", ModBlocks.FOUNDATION_EXTENSION_MARKER);
+
+    public static final DeferredHolder<Item, Item> FOUNDATION_FILL_MARKER =
+        registerBlockItem("foundation_fill_marker", ModBlocks.FOUNDATION_FILL_MARKER);
 
     public static final DeferredHolder<Item, Item> VOID_MIXTURE_BUCKET =
         ITEMS.register("void_mixture_bucket", () -> new BucketItem(

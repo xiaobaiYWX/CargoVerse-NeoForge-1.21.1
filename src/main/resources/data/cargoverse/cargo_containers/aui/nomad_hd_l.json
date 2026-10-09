@@ -7,9 +7,8 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 32,
+  "capacity": 176,
   "empty_mass": 112,
-  "max_durability": 160,
   "allowed_cargo_classes": [
     "prefab_structure",
     "construction_material",

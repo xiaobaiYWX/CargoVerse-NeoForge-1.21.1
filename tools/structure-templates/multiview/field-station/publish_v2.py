@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-A = '../../../../assets/images/trade_points/resource/research/field_station/integrated/'
+A = '../../../../assets/images/trade_points/resource/sky_station/field_station/integrated/'
 
 
 def main():
@@ -122,10 +122,10 @@ H 面左右各有连续旁路，后方公共前场联系登记台阶和观测外
 存档相对目录：`generated/cargoverse/structures/resource/field_station/`。完整建站使用：
 
 ```text
-cargoverse:resource/field_station/station
+cargoverse:resource/sky_station/field_station/station
 ```
 
-单独编辑同一平台时使用 `cargoverse:resource/field_station/cargo_platform`。编辑件对应整站 **X=18…56、Z=0…33**，组件原点相对整站为 **(18, 0, 0)**，地坪仍为Y=5；完整整站不再额外叠放它。
+单独编辑同一平台时使用 `cargoverse:resource/sky_station/field_station/cargo_platform`。编辑件对应整站 **X=18…56、Z=0…33**，组件原点相对整站为 **(18, 0, 0)**，地坪仍为Y=5；完整整站不再额外叠放它。
 
 本次覆盖 `station.nbt` 和同平台编辑件。旧独立单体、早期收发台保留为历史资产，不参与当前组成。结构包含包围盒内空气；NBT尚未接入自然生成、Jigsaw或业务实例，经济与货柜制造设计继续沿用已有定义。
 

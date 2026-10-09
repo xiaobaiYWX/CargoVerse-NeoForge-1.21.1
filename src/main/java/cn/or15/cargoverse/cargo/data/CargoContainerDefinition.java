@@ -1,12 +1,15 @@
 package cn.or15.cargoverse.cargo.data;
 
 import cn.or15.cargoverse.trade.CargoClass;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 public record CargoContainerDefinition(
@@ -21,8 +24,8 @@ public record CargoContainerDefinition(
     int dispatchPoints,
     int capacity,
     double emptyMass,
-    double maxDurability,
     Set<CargoClass> allowedCargoClasses,
+    Map<CargoClass, Double> cargoClassCapacityModifiers,
     Set<ResourceLocation> specialDesigns,
     List<CargoAffixSpec> designDefects,
     Set<String> tags
@@ -31,6 +34,7 @@ public record CargoContainerDefinition(
         displayName = displayName.trim();
         description = description.trim();
         allowedCargoClasses = Set.copyOf(allowedCargoClasses);
+        cargoClassCapacityModifiers = Map.copyOf(cargoClassCapacityModifiers);
         specialDesigns = Set.copyOf(specialDesigns);
         designDefects = List.copyOf(designDefects);
         tags = Set.copyOf(tags);
@@ -47,12 +51,19 @@ public record CargoContainerDefinition(
             throw new IllegalArgumentException("Removed cargo container field allowed_cargo in "
                 + context + "; use allowed_cargo_classes");
         }
+        if (json.has("max_durability")) {
+            throw new IllegalArgumentException("Removed cargo container field max_durability in "
+                + context + "; cargo containers no longer have durability");
+        }
         if (!json.has("allowed_cargo_classes")) {
             throw new IllegalArgumentException(
                 "Missing required array field allowed_cargo_classes in " + context);
         }
         Set<ResourceLocation> specialDesigns = CargoDataJson.resourceLocationSet(json, "special_designs", context);
         specialDesigns.forEach(affix -> CargoAffixSpec.requireSupported(affix, context));
+        Set<CargoClass> allowedCargoClasses = cargoClasses(json, context);
+        Map<CargoClass, Double> capacityModifiers = cargoClassCapacityModifiers(
+            json, allowedCargoClasses, context);
         return new CargoContainerDefinition(
             id,
             CargoDataJson.SCHEMA_VERSION,
@@ -65,8 +76,8 @@ public record CargoContainerDefinition(
             CargoDataJson.requiredInt(json, "dispatch_points", 1, 1_000_000, context),
             CargoDataJson.requiredInt(json, "capacity", 0, Integer.MAX_VALUE, context),
             CargoDataJson.requiredDouble(json, "empty_mass", 0.0D, 1_000_000.0D, context),
-            CargoDataJson.requiredDouble(json, "max_durability", Double.MIN_NORMAL, 1_000_000.0D, context),
-            cargoClasses(json, context),
+            allowedCargoClasses,
+            capacityModifiers,
             specialDesigns,
             CargoDataJson.affixSpecs(json, "design_defects", context),
             CargoDataJson.stringSet(json, "tags", context)
@@ -75,6 +86,11 @@ public record CargoContainerDefinition(
 
     public boolean supports(CargoClass cargoClass) {
         return cargoClass != null && this.allowedCargoClasses.contains(cargoClass);
+    }
+
+    public double capacityMultiplier(CargoClass cargoClass) {
+        return cargoClass == null ? 1.0D
+            : cargoClassCapacityModifiers.getOrDefault(cargoClass, 1.0D);
     }
 
     private static Set<CargoClass> cargoClasses(JsonObject json,
@@ -90,6 +106,38 @@ public record CargoContainerDefinition(
             result.add(cargoClass);
         }
         return Set.copyOf(result);
+    }
+
+    private static Map<CargoClass, Double> cargoClassCapacityModifiers(
+        JsonObject json, Set<CargoClass> allowedCargoClasses, String context) {
+        Map<CargoClass, Double> result = new LinkedHashMap<>();
+        JsonObject modifiers = CargoDataJson.optionalObject(json,
+            "cargo_class_capacity_modifiers", context);
+        for (Map.Entry<String, JsonElement> entry : modifiers.entrySet()) {
+            CargoClass cargoClass = CargoClass.from(entry.getKey());
+            if (cargoClass == CargoClass.NONE) {
+                throw new IllegalArgumentException("Unknown or unsupported cargo class "
+                    + entry.getKey() + " in cargo_class_capacity_modifiers of " + context);
+            }
+            if (!allowedCargoClasses.contains(cargoClass)) {
+                throw new IllegalArgumentException("cargo_class_capacity_modifiers key "
+                    + entry.getKey() + " is not listed in allowed_cargo_classes of " + context);
+            }
+            if (!entry.getValue().isJsonPrimitive()
+                || !entry.getValue().getAsJsonPrimitive().isNumber()) {
+                throw new IllegalArgumentException("Capacity multiplier for "
+                    + entry.getKey() + " must be a number in " + context);
+            }
+            double multiplier = entry.getValue().getAsDouble();
+            if (!Double.isFinite(multiplier) || multiplier <= 0.0D
+                || multiplier > CargoDataJson.MAX_MULTIPLIER) {
+                throw new IllegalArgumentException("Capacity multiplier for "
+                    + entry.getKey() + " must be finite and in (0, "
+                    + CargoDataJson.MAX_MULTIPLIER + "] in " + context);
+            }
+            result.put(cargoClass, multiplier);
+        }
+        return Map.copyOf(result);
     }
 
     private static <T extends Enum<T>> T enumValue(Class<T> type, String raw, String field, String context) {

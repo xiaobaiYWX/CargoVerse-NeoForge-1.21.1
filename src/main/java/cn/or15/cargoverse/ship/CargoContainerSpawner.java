@@ -31,11 +31,10 @@ public final class CargoContainerSpawner {
     private CargoContainerSpawner() {}
 
     public static CargoContainerSpawnResult spawn(ServerLevel level,
-                                                            CargoContainerOfferService.Offer offer,
-                                                            CargoContainerInstance asset,
-                                                            BlockPos triggerPos,
-                                                            BlockPos terminalOffset) {
-        if (level == null || offer == null || asset == null || asset.containerId() <= 0L || triggerPos == null)
+                                                   CargoContainerOfferService.Offer offer,
+                                                   CargoContainerInstance asset,
+                                                   BlockPos bottomCenter) {
+        if (level == null || offer == null || asset == null || asset.containerId() <= 0L || bottomCenter == null)
             return CargoContainerSpawnResult.failure("Invalid empty container spawn request");
         ResourceLocation templateId = offer.container().template();
         Optional<StructureTemplate> optionalTemplate = level.getStructureManager().get(templateId);
@@ -46,10 +45,11 @@ public final class CargoContainerSpawner {
         if (size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0)
             return CargoContainerSpawnResult.failure("Template has invalid size: " + templateId);
 
-        BlockPos bottomCenter = triggerPos.offset(terminalOffset == null ? BlockPos.ZERO : terminalOffset);
-        BlockPos origin = bottomCenter.offset(-size.getX() / 2, 0, -size.getZ() / 2);
-        CargoSpawnAreaValidator.Result area = CargoSpawnAreaValidator.validate(
-            level, origin, size);
+        CargoSpawnAreaValidator.BlockVolume volume =
+            CargoSpawnAreaValidator.templateVolume(bottomCenter, size);
+        BlockPos origin = volume.origin();
+        CargoSpawnAreaValidator.Result area =
+            CargoSpawnAreaValidator.validate(level, origin, volume.size());
         if (!area.clear()) {
             return CargoContainerSpawnResult.failure(area.failureCode());
         }

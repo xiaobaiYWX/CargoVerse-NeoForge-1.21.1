@@ -3,7 +3,7 @@ package cn.or15.cargoverse.cargo;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
-/** Mutation context for cargo-load affixes. Container durability is intentionally inaccessible here. */
+/** Mutation context for cargo-load affixes; all damage applies to the loaded cargo's integrity. */
 public final class CargoAffixRuntime {
     private CargoContainerInstance asset;
     private CargoLoad load;

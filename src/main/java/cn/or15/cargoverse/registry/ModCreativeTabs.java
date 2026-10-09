@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -24,7 +25,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.INSTRUMENT_TEST_BLOCK.get());
                 output.accept(ModItems.PRODUCTION_LINE_TERMINAL.get());
                 output.accept(ModItems.TRADE_POINT_INFORMATION_CABINET.get());
-                output.accept(ModItems.WAREHOUSE_INFORMATION_CABINET.get());
+                output.accept(ModItems.WAREHOUSE_INPUT_INFORMATION_CABINET.get());
+                output.accept(ModItems.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get());
                 output.accept(ModItems.CONTAINER_LOADER.get());
                 output.accept(ModItems.CARGO_UNLOADER.get());
                 output.accept(ModItems.CARGO_MANUFACTURING_PLATFORM.get());
@@ -33,8 +35,15 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CONTAINER_SPAWN_POINT.get());
                 output.accept(ModItems.ITEM_VENDING_MACHINE.get());
                 output.accept(ModItems.PORTABLE_TANK.get());
+                output.accept(ModItems.FOUNDATION_EXTENSION_MARKER.get());
+                output.accept(ModItems.FOUNDATION_FILL_MARKER.get());
                 output.accept(ModItems.VOID_MIXTURE_BUCKET.get());
                 output.accept(ModItems.VOID_SETTLEMENT_UNIT.get());
+                ItemStack fullSettlementUnit = new ItemStack(
+                    ModItems.VOID_SETTLEMENT_UNIT.get());
+                VoidSettlementUnitItem.setBalance(fullSettlementUnit,
+                    VoidSettlementUnitItem.MAX_BALANCE);
+                output.accept(fullSettlementUnit);
                 output.accept(ModItems.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get());
                 output.accept(ModItems.CARGO_MACHINERY_TERMINAL.get());
                 output.accept(ModItems.TRADE_POINT_TERMINAL.get());

@@ -7,15 +7,15 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
-  "base_value": 9000,
-  "license_experience_per_unit": 3,
-  "prosperity_experience_per_unit": 1.5,
-  "base_integrity": 100,
+  "base_value": 1800,
+  "license_experience_per_unit": 12,
+  "prosperity_experience_per_unit": 6,
+  "base_integrity": 200,
   "transport_requirements": [
     {
       "id": "cargoverse:light_sensitive",
       "light_threshold": 12,
-      "damage_per_second": 0.5
+      "damage_per_second": 1
     }
   ],
   "icon": "cargoverse:textures/gui/cargo_goods/anomalous_cargo/memory_echo_media.png"

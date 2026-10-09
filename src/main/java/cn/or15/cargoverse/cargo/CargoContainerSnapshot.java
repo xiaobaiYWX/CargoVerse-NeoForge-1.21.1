@@ -15,14 +15,13 @@ public record CargoContainerSnapshot(
     int dispatchPoints,
     int capacity,
     double emptyMass,
-    double maxDurability,
     List<String> allowedCargoClasses,
-    List<CargoGoodCapacitySnapshot> cargoCapacityProfiles,
+    List<CargoClassCapacitySnapshot> cargoClassCapacityProfiles,
     String purchaseCurrencyId,
     int purchasePrice
 ) {
     public static final CargoContainerSnapshot EMPTY = new CargoContainerSnapshot(
-        "", "", "", "", CargoLevel.DEFAULT, 1, 0, 0.0D, 0.0D,
+        "", "", "", "", CargoLevel.DEFAULT, 1, 0, 0.0D,
         List.of(), List.of(), "", 0);
 
     public CargoContainerSnapshot {
@@ -34,14 +33,13 @@ public record CargoContainerSnapshot(
         dispatchPoints = Math.max(1, dispatchPoints);
         capacity = Math.max(0, capacity);
         emptyMass = finite(emptyMass);
-        maxDurability = finite(maxDurability);
         allowedCargoClasses = (allowedCargoClasses == null ? List.<String>of()
             : allowedCargoClasses).stream().map(CargoContainerSnapshot::safe)
             .filter(value -> !value.isBlank()).map(CargoClass::from)
             .map(CargoClass::id).distinct().sorted().toList();
-        cargoCapacityProfiles = cargoCapacityProfiles == null ? List.of() : cargoCapacityProfiles.stream()
-            .filter(value -> value != null && !value.goodId().isBlank())
-            .collect(java.util.stream.Collectors.toMap(CargoGoodCapacitySnapshot::goodId, value -> value,
+        cargoClassCapacityProfiles = cargoClassCapacityProfiles == null ? List.of() : cargoClassCapacityProfiles.stream()
+            .filter(value -> value != null && !value.cargoClassId().isBlank())
+            .collect(java.util.stream.Collectors.toMap(CargoClassCapacitySnapshot::cargoClassId, value -> value,
                 (left, right) -> right, java.util.TreeMap::new)).values().stream().toList();
         purchaseCurrencyId = safe(purchaseCurrencyId);
         purchasePrice = Math.max(0, purchasePrice);
@@ -54,15 +52,17 @@ public record CargoContainerSnapshot(
     public int capacityFor(String goodId) {
         String normalized = safe(goodId);
         if (!supports(normalized)) return 0;
-        return cargoCapacityProfiles.stream().filter(value -> value.goodId().equals(normalized))
-            .mapToInt(CargoGoodCapacitySnapshot::capacity).findFirst().orElse(capacity);
+        String cargoClassId = CargoGood.cargoClass(normalized).id();
+        return cargoClassCapacityProfiles.stream()
+            .filter(value -> value.cargoClassId().equals(cargoClassId))
+            .mapToInt(CargoClassCapacitySnapshot::capacity).findFirst().orElse(capacity);
     }
 
     /** Returns the same immutable equipment snapshot with its resolved base mass. */
     public CargoContainerSnapshot withEmptyMass(double resolvedEmptyMass) {
         return new CargoContainerSnapshot(displayName, description, templateId,
             manufacturerId, sizeClass, dispatchPoints, capacity, resolvedEmptyMass,
-            maxDurability, allowedCargoClasses, cargoCapacityProfiles, purchaseCurrencyId,
+            allowedCargoClasses, cargoClassCapacityProfiles, purchaseCurrencyId,
             purchasePrice);
     }
 

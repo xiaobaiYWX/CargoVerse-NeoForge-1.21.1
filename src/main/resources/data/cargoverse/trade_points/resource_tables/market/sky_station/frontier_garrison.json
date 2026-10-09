@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 1
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "dried_organic_residue",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.dried_organic_residue"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 80,
+      "capacity_per_good": 160,
+      "daily_restock_per_good": 40,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "scrapped_electronic_components",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.scrapped_electronic_components"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 40,
+      "capacity_per_good": 80,
+      "daily_restock_per_good": 20,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "sterile_dressings",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.sterile_dressings"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "vaccine_preparations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.vaccine_preparations"
+        ]
+      },
+      "price_multiplier": 1.15
+    },
+    {
+      "id": "garrison_ammunition_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.garrison_ammunition_crates"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "guard_armor",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.guard_armor"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "service_crossbows",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.service_crossbows"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "ship_defense_gun_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.ship_defense_gun_sets"
+        ]
+      },
+      "price_multiplier": 1.15
+    },
+    {
+      "id": "perimeter_security_systems",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.perimeter_security_systems"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "prefab_defensive_positions",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.prefab_defensive_positions"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "light_patrol_boats",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.light_patrol_boats"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "kiln_dried_planks",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.kiln_dried_planks"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "aviation_fuel_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.aviation_fuel_drums"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "aviation_maintenance_toolkits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.aviation_maintenance_toolkits"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "standard_container_couplings",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.standard_container_couplings"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "structural_steel_ingots",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.structural_steel_ingots"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "containerized_water_stations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.containerized_water_stations"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    }
+  ]
+}

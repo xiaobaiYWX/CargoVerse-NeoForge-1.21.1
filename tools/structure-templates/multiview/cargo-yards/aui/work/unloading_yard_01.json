@@ -1,0 +1,164 @@
+{
+  "file": "unloading_yard_01.nbt",
+  "name": "AUI 卸载场 01",
+  "size": [
+    28,
+    22,
+    24
+  ],
+  "solid_blocks": 1665,
+  "levels": [
+    1
+  ],
+  "entry": [
+    16,
+    1,
+    23
+  ],
+  "zones": [
+    {
+      "label": "16x16露天平台",
+      "rect": [
+        8,
+        2,
+        23,
+        17
+      ]
+    },
+    {
+      "label": "设备位",
+      "rect": [
+        1,
+        8,
+        3,
+        12
+      ]
+    },
+    {
+      "label": "操作位",
+      "rect": [
+        5,
+        8,
+        7,
+        12
+      ]
+    },
+    {
+      "label": "后侧连接口",
+      "rect": [
+        13,
+        23,
+        18,
+        23
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "作业空腔",
+      "box": [
+        8,
+        2,
+        2,
+        23,
+        21,
+        17
+      ]
+    },
+    {
+      "label": "设备位",
+      "box": [
+        1,
+        2,
+        8,
+        3,
+        4,
+        12
+      ]
+    },
+    {
+      "label": "操作位",
+      "box": [
+        5,
+        2,
+        8,
+        7,
+        4,
+        12
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        25,
+        1,
+        26,
+        22
+      ],
+      1,
+      "外侧通路"
+    ],
+    [
+      [
+        5,
+        2,
+        7,
+        22
+      ],
+      1,
+      "设备侧三格通路"
+    ],
+    [
+      [
+        1,
+        19,
+        26,
+        22
+      ],
+      1,
+      "后侧通路"
+    ],
+    [
+      [
+        13,
+        23,
+        18,
+        23
+      ],
+      1,
+      "六格后接口"
+    ],
+    [
+      [
+        13,
+        0,
+        18,
+        0
+      ],
+      1,
+      "正面台阶"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "cyan_concrete",
+    "deepslate_bricks",
+    "glass",
+    "iron_bars",
+    "lantern",
+    "polished_andesite",
+    "quartz_bricks",
+    "sea_lantern",
+    "smooth_quartz",
+    "smooth_quartz_slab",
+    "smooth_stone",
+    "smooth_stone_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "white_concrete"
+  ],
+  "manufacturer": "aui",
+  "physical_height": 8,
+  "loading_id": "cargoverse:common/cargo_yards/aui/unloading_yard_01"
+}

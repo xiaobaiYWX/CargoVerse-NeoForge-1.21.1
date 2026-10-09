@@ -1,0 +1,143 @@
+{
+  "file": "building.nbt",
+  "name": "G09 路畔货运驿站 · 精细版",
+  "size": [
+    24,
+    17,
+    22
+  ],
+  "solid_blocks": 2644,
+  "levels": [
+    1,
+    3
+  ],
+  "entry": [
+    12,
+    4,
+    8
+  ],
+  "zones": [
+    {
+      "label": "主屋",
+      "rect": [
+        3,
+        8,
+        21,
+        18
+      ]
+    },
+    {
+      "label": "三开间前廊",
+      "rect": [
+        3,
+        3,
+        21,
+        7
+      ]
+    }
+  ],
+  "reserves": [],
+  "routes": [
+    [
+      [
+        11,
+        3,
+        13,
+        7
+      ],
+      3,
+      "central veranda passage"
+    ],
+    [
+      [
+        11,
+        9,
+        13,
+        12
+      ],
+      3,
+      "entry room"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "azure_bluet",
+    "barrel",
+    "brick_slab",
+    "brick_stairs",
+    "chain",
+    "coarse_dirt",
+    "cobblestone",
+    "dandelion",
+    "dirt",
+    "dirt_path",
+    "fern",
+    "glass",
+    "glass_pane",
+    "grass_block",
+    "gravel",
+    "lantern",
+    "mossy_cobblestone",
+    "oak_leaves",
+    "oak_stairs",
+    "oak_trapdoor",
+    "potted_fern",
+    "short_grass",
+    "smooth_sandstone",
+    "spruce_door",
+    "spruce_fence",
+    "spruce_log",
+    "spruce_planks",
+    "spruce_slab",
+    "spruce_stairs",
+    "spruce_trapdoor",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_brick_wall",
+    "stone_bricks",
+    "stripped_spruce_log",
+    "structure_void",
+    "vine"
+  ],
+  "id": "g09",
+  "title": "G09 路畔货运驿站",
+  "category": "market",
+  "slug": "roadside_freight_inn",
+  "version": "refined",
+  "structure_id": "cargoverse:trade_points/market/ground_station/roadside_freight_inn/building",
+  "relative_file": "trade_points/market/ground_station/roadside_freight_inn/building.nbt",
+  "clear_volumes": [
+    [
+      3,
+      4,
+      8,
+      21,
+      14,
+      18
+    ],
+    [
+      3,
+      4,
+      3,
+      21,
+      7,
+      7
+    ],
+    [
+      10,
+      2,
+      0,
+      14,
+      6,
+      2
+    ],
+    [
+      10,
+      3,
+      19,
+      14,
+      6,
+      21
+    ]
+  ]
+}

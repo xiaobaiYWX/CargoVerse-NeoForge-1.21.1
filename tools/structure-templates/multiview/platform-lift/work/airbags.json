@@ -1,0 +1,159 @@
+[
+  {
+    "file": "upper_suspension_airbag_01.nbt",
+    "name": "上方悬吊式气囊",
+    "size": [
+      25,
+      17,
+      13
+    ],
+    "solid_blocks": 1732,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [
+      {
+        "label": "bottom_mounts",
+        "box": [
+          4,
+          0,
+          2,
+          20,
+          0,
+          10
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "chain",
+      "dark_oak_planks",
+      "dark_oak_slab",
+      "deepslate_bricks",
+      "deepslate_tiles",
+      "light_gray_wool",
+      "polished_deepslate",
+      "polished_deepslate_wall",
+      "smooth_stone",
+      "spruce_planks",
+      "waxed_copper_grate",
+      "white_wool"
+    ],
+    "id": "cargoverse:common/platform_lift/upper_suspension_airbag_01",
+    "mount": {
+      "face": "-Y",
+      "contact": [
+        [
+          4,
+          0,
+          2,
+          6,
+          0,
+          4
+        ],
+        [
+          4,
+          0,
+          8,
+          6,
+          0,
+          10
+        ],
+        [
+          18,
+          0,
+          2,
+          20,
+          0,
+          4
+        ],
+        [
+          18,
+          0,
+          8,
+          20,
+          0,
+          10
+        ]
+      ],
+      "note": "四个 3×3 安装脚底面同高；平台屋面紧贴局部 Y=-1。"
+    }
+  },
+  {
+    "file": "lower_support_airbag_01.nbt",
+    "name": "下方承载式气囊",
+    "size": [
+      25,
+      14,
+      13
+    ],
+    "solid_blocks": 1691,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [
+      {
+        "label": "top_mounts",
+        "box": [
+          2,
+          13,
+          5,
+          22,
+          13,
+          7
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "dark_oak_slab",
+      "deepslate_bricks",
+      "deepslate_tiles",
+      "light_gray_wool",
+      "polished_deepslate",
+      "smooth_stone",
+      "spruce_planks",
+      "waxed_copper_grate",
+      "white_wool"
+    ],
+    "id": "cargoverse:common/platform_lift/lower_support_airbag_01",
+    "mount": {
+      "face": "+Y",
+      "contact": [
+        [
+          2,
+          13,
+          5,
+          4,
+          13,
+          7
+        ],
+        [
+          8,
+          13,
+          5,
+          10,
+          13,
+          7
+        ],
+        [
+          14,
+          13,
+          5,
+          16,
+          13,
+          7
+        ],
+        [
+          20,
+          13,
+          5,
+          22,
+          13,
+          7
+        ]
+      ],
+      "note": "四个 3×3 顶部承载座同高；平台底层位于局部 Y=14。"
+    }
+  }
+]

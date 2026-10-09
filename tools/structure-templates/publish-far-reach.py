@@ -8,7 +8,7 @@ reader=importlib.import_module('analyze-reference-nbt')
 ROOT=Path(__file__).resolve().parents[3]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 TRADE=DOCS/'10数据包定义与模板/07_贸易点'
-IMAGES=DOCS/'assets/images/trade_points/resource/anomaly/far_reach_exchange'
+IMAGES=DOCS/'assets/images/trade_points/resource/sky_station/far_reach_exchange'
 FONT='C:/Windows/Fonts/msyh.ttc'
 
 def floorplan(plan):
@@ -81,7 +81,7 @@ def main():
         if key in ('stable_trade_cabin','finite_anomaly_vaults'):
             renderer.render(root,models,t['name']+' · 内部布局',cut=3).save(IMAGES/(key+'_cutaway.png'))
     sheet(exteriors,IMAGES/'overview.png');sheet(plans,IMAGES/'floor_plans.png',row_height=850)
-    prefix='../../../../assets/images/trade_points/resource/anomaly/far_reach_exchange'
+    prefix='../../../../assets/images/trade_points/resource/sky_station/far_reach_exchange'
     rows=[]
     for t in report['templates']:
         key=t['file'][:-4];rows.append(f"| `{t['file']}` | {t['name']} | {' × '.join(map(str,t['size']))} | {t['notes']} | [平面]({prefix}/{key}_plan.png) · [外观]({prefix}/{key}_exterior.png) |")
@@ -97,7 +97,7 @@ def main():
      '<!-- generated-resource-templates:start -->',
      '## 独立建筑模板','',
      '六个独立模板分别承担营业、保管、接收、观测、航空出货与航空到货用途，仅使用 Minecraft Java 1.21.1 原版方块。主体范围包括空间布局、柱梁、楼地面、必要隔墙、门窗洞口、屋顶、楼梯及高位防护栏；室内为空房或空作业区，不放置家具、展品、货架、灯具、装饰标识和业务设备，不附带实体或实例绑定。航空平台中央的 H 地面标识属于基本停机引导设施，使用白色混凝土嵌入甲板。','',
-     '存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/resource/anomaly/far_reach_exchange/`。模板文件格式为 `.nbt`，加载名称见下表。','',
+     '存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/resource/sky_station/far_reach_exchange/`。模板文件格式为 `.nbt`，加载名称见下表。','',
      '### 平面先行','',
      '先安排接待、值守、保管、交接与停靠区域，再根据分区边界和跨度确定柱位，依次搭建柱梁、楼地面、屋顶骨架、墙窗、屋面与楼梯。主体模板保证空间布局和构件连接；细节修饰与室内布置作为后续装修阶段。平面图与模板使用一致的分区和柱位坐标。','',
      f'![六个模板的平面分区]({prefix}/floor_plans.png)','',
@@ -111,7 +111,7 @@ def main():
      '| 文件 | 建筑／构筑物 | 尺寸 X × Y × Z（格） | 内容 | 图片 |',
      '| --- | --- | --- | --- | --- |',*rows,'',
      f'[营业屋内部剖视]({prefix}/stable_trade_cabin_cutaway.png) · [保管所内部剖视]({prefix}/finite_anomaly_vaults_cutaway.png)','',
-     '结构名称前缀：`cargoverse:trade_points/resource/anomaly/far_reach_exchange/`，后接文件名并去掉 `.nbt`。','',
+     '结构名称前缀：`cargoverse:trade_points/resource/sky_station/far_reach_exchange/`，后接文件名并去掉 `.nbt`。','',
      '### 设备与航空作业预留','',
      '坐标顺序 X, Y, Z，均相对各自模板原点，边界包含。表中地面标高指地面方块的 Y 坐标，人员站在该方块上表面：房屋与接收棚为 Y=0，观测楼板为 Y=6，航空甲板为 Y=2。航空甲板下保留梁格和支点；与房屋同高拼接时，航空模板原点应相对房屋原点降低两格。两个平台各有 23×23 格起降区，棚顶均位于起降区之外。上方净空需结合载具与场地保留，NBT 不会清理包围盒之外的障碍。','',
      *reserves,'',

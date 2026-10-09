@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[5]
 DOCS = ROOT / 'CargoVerse-Docs/docs'
 SITE = DOCS / '10数据包定义与模板/07_贸易点/resource/虚空相位研究站'
-A = '../../../../assets/images/trade_points/resource/anomaly/phase_station/integrated-v2'
+A = '../../../../assets/images/trade_points/resource/sky_station/phase_station/integrated-v2'
 
 
 def main():
@@ -59,10 +59,10 @@ HRI 的蓝色以蓝色混凝土短饰带和窄边圈表现，重复分布于窗�
 完整整站加载名称沿用：
 
 ```text
-cargoverse:resource/phase_station/station
+cargoverse:resource/sky_station/phase_station/station
 ```
 
-正常放置只需要这个名称，平台已在整站中。单独编辑平台时使用 `cargoverse:resource/phase_station/cargo_platform`，组件原点相对整站为 **(14, 0, 0)**，不在整站旁额外放置第二座。
+正常放置只需要这个名称，平台已在整站中。单独编辑平台时使用 `cargoverse:resource/sky_station/phase_station/cargo_platform`，组件原点相对整站为 **(14, 0, 0)**，不在整站旁额外放置第二座。
 
 平台组件六格高指实际构件保存高度；作业区仍预留二十格连续飞行与货柜净空。平台外环境的净空需结合实际落点安排。
 
@@ -145,7 +145,7 @@ cargoverse:resource/phase_station/station
 
 ## 资产关系
 
-整站加载名称为 `cargoverse:resource/phase_station/station`，已包含一座实际共用 H 平台。`cargo_platform.nbt` 仅供同一平台单独编辑。旧 `{legacy}.nbt` 保留为历史单体，不参与当前整站组合。
+整站加载名称为 `cargoverse:resource/sky_station/phase_station/station`，已包含一座实际共用 H 平台。`cargo_platform.nbt` 仅供同一平台单独编辑。旧 `{legacy}.nbt` 保留为历史单体，不参与当前整站组合。
 ''',encoding='utf-8')
     print('Published phase-station v2 overview and four function pages.')
 

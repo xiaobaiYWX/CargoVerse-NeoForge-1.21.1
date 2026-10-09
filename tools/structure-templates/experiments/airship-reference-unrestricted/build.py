@@ -298,7 +298,7 @@ def main():
     if out.exists() and not args.overwrite:raise SystemExit('Experiment already exists; explicit --overwrite required')
     v=build(Volume(args.jar));size=write_nbt(v,out);args.work.mkdir(parents=True,exist_ok=True)
     np.savez_compressed(args.work/'volume.npz',blocks=v.a[:size[1]],palette=json.dumps([state(s) for s in v.names]))
-    report={'file':out.name,'size':size,'solid_blocks':int(np.count_nonzero(v.a)),'palette_states':len(v.names),'floorY':FLOOR,'galleryY':GALLERY,'structureId':'cargoverse:factory/airship_yard/'+NAME,'stairs':[[x1,z0,x2,z0+GALLERY-FLOOR,FLOOR,GALLERY] for x1,x2,z0,_ in STAIRS],'paths':v.routes}
+    report={'file':out.name,'size':size,'solid_blocks':int(np.count_nonzero(v.a)),'palette_states':len(v.names),'floorY':FLOOR,'galleryY':GALLERY,'structureId':'cargoverse:factory/sky_station/airship_yard/'+NAME,'stairs':[[x1,z0,x2,z0+GALLERY-FLOOR,FLOOR,GALLERY] for x1,x2,z0,_ in STAIRS],'paths':v.routes}
     (args.work/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(report,ensure_ascii=False))
 
 if __name__=='__main__':main()

@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/market/logistics/longhaul_port/integrated/'
+A='../../../../assets/images/trade_points/market/sky_station/longhaul_port/integrated/'
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
 def main():
@@ -128,8 +128,8 @@ SPL 的**橙、白、深灰**用于营业门楣、材料仓门头、航修库入
 存档相对目录：`generated/cargoverse/structures/market/longhaul_port/`。正式交付为 NBT 文件：
 
 ```text
-cargoverse:market/longhaul_port/station
-cargoverse:market/longhaul_port/cargo_platform
+cargoverse:market/sky_station/longhaul_port/station
+cargoverse:market/sky_station/longhaul_port/cargo_platform
 ```
 
 `station` 是完整运营港。`cargo_platform` 是同一前伸甲板的编辑组件，截取整站 X=16…62、Y=0…9、Z=0…32，组件原点相对整站为 **(16, 0, 0)**；整站内已经有实体平台，不再在旁边添加第二座。
@@ -177,7 +177,7 @@ cargoverse:market/longhaul_port/cargo_platform
 
 ## 交付范围
 
-本区已包含在 `cargoverse:market/longhaul_port/station` 内。主体布局、柱梁、墙窗、屋面、楼梯与外部构件已交付；内部设计、设备绑定和游戏内验收尚待完成。
+本区已包含在 `cargoverse:market/sky_station/longhaul_port/station` 内。主体布局、柱梁、墙窗、屋面、楼梯与外部构件已交付；内部设计、设备绑定和游戏内验收尚待完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 ''',encoding='utf-8')

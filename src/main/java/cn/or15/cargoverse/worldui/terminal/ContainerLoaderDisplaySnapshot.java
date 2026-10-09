@@ -11,7 +11,7 @@ public record ContainerLoaderDisplaySnapshot(
     int currentUnits,
     int maximumUnits,
     double containerMass,
-    double durabilityRatio,
+    double cargoIntegrityRatio,
     String cargoGood,
     String cargoName,
     String affixIdsRaw,
@@ -37,7 +37,7 @@ public record ContainerLoaderDisplaySnapshot(
         currentUnits = Math.max(0, currentUnits);
         maximumUnits = Math.max(0, maximumUnits);
         containerMass = finite(containerMass);
-        durabilityRatio = Math.clamp(finite(durabilityRatio), 0.0D, 1.0D);
+        cargoIntegrityRatio = Math.clamp(finite(cargoIntegrityRatio), 0.0D, 1.0D);
         cargoGood = CargoGood.normalize(cargoGood);
         cargoName = safe(cargoName);
         affixIdsRaw = safe(affixIdsRaw);
@@ -78,7 +78,7 @@ public record ContainerLoaderDisplaySnapshot(
         tag.putInt("CurrentUnits", this.currentUnits);
         tag.putInt("MaximumUnits", this.maximumUnits);
         tag.putDouble("ContainerMass", this.containerMass);
-        tag.putDouble("DurabilityRatio", this.durabilityRatio);
+        tag.putDouble("CargoIntegrityRatio", this.cargoIntegrityRatio);
         tag.putString("CargoGood", this.cargoGood);
         tag.putString("CargoName", this.cargoName);
         tag.putString("AffixIds", this.affixIdsRaw);
@@ -99,7 +99,7 @@ public record ContainerLoaderDisplaySnapshot(
             tag.getLong("ContainerId"), tag.getString("ContainerName"),
             tag.getString("LoadedCargoGood"),
             tag.getInt("CurrentUnits"), tag.getInt("MaximumUnits"),
-            tag.getDouble("ContainerMass"), tag.getDouble("DurabilityRatio"),
+            tag.getDouble("ContainerMass"), tag.getDouble("CargoIntegrityRatio"),
             tag.getString("CargoGood"), tag.getString("CargoName"),
             tag.getString("AffixIds"), tag.getDouble("TradePointStock"),
             tag.getDouble("TradePointMaximumStock"),

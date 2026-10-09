@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "structure": "cargoverse:trade_point/market/sky_station/skycity_market",
+  "trade_point_definitions": [
+    {
+      "weight": 1,
+      "definition": "cargoverse:market/sky_station/skycity_market"
+    }
+  ]
+}

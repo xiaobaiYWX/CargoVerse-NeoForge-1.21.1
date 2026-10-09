@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "chilled_river_fish",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.chilled_river_fish"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "chilled_sea_shrimp",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.chilled_sea_shrimp"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "fresh_kelp",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.fresh_kelp"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "purified_shellfish",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.purified_shellfish"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "breeding_poultry",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.breeding_poultry"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "breeding_sheep",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.breeding_sheep"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "hatchery_fry",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.hatchery_fry"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "pollinator_colonies",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.pollinator_colonies"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "dried_organic_residue",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.dried_organic_residue"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 80,
+      "capacity_per_good": 160,
+      "daily_restock_per_good": 40,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "sealed_seed_grain",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.sealed_seed_grain"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "containerized_water_stations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.containerized_water_stations"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 200,
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "kiln_dried_planks",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.kiln_dried_planks"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "industrial_pump_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.industrial_pump_sets"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "hydroponic_nutrient_solution",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.hydroponic_nutrient_solution"
+        ]
+      },
+      "price_multiplier": 1.05
+    }
+  ]
+}

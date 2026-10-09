@@ -3,13 +3,12 @@
   "template": "cargoverse:cargo/dmc/titanhaul/dmc_titanhaul_hd_xl",
   "manufacturer": "cargoverse:dmc",
   "display_name": "DMC TitanHaul 重装运输柜 XL 型",
-  "description": "§lDMC TitanHaul 重装运输柜 XL 型\n§r§7面向采矿设备、重型载具及重建材的大宗运输，以厚重结构换取高容量与耐久。\n§r§l制造商：深岩矿业集团 / Deepcore Mining Corporation\n§r§l系列：TitanHaul 重装运输柜",
+  "description": "§lDMC TitanHaul 重装运输柜 XL 型\n§r§7面向采矿设备、重型载具及重建材的大宗运输，以厚重结构换取高容量与稳定承载。\n§r§l制造商：深岩矿业集团 / Deepcore Mining Corporation\n§r§l系列：TitanHaul 重装运输柜",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 156,
+  "capacity": 780,
   "empty_mass": 324,
-  "max_durability": 180,
   "allowed_cargo_classes": [
     "raw_resource",
     "machinery",
@@ -20,5 +19,8 @@
   "design_defects": [],
   "tags": [
     "series.dmc.titanhaul"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {
+    "raw_resource": 1.3
+  }
 }

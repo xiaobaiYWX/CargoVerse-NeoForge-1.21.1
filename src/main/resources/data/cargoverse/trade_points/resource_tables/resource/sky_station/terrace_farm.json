@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "bagged_wheat",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.bagged_wheat"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 600,
+      "capacity_per_good": 1200,
+      "daily_restock_per_good": 300,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "cotton_bales",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.cotton_bales"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 800,
+      "capacity_per_good": 1600,
+      "daily_restock_per_good": 400,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "greenhouse_fruit",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.greenhouse_fruit"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "hydroponic_leafy_greens",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.hydroponic_leafy_greens"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "sealed_seed_grain",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.sealed_seed_grain"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "industrial_cotton_cloth",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.industrial_cotton_cloth"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "kiln_dried_planks",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.kiln_dried_planks"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "conifer_logs",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.conifer_logs"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 800,
+      "capacity_per_good": 1600,
+      "daily_restock_per_good": 400,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "dried_organic_residue",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.dried_organic_residue"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 80,
+      "capacity_per_good": 160,
+      "daily_restock_per_good": 40,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "tempered_glass_panels",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.construction_material.tempered_glass_panels"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "greenhouse_frame_modules",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.greenhouse_frame_modules"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "breeding_poultry",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.breeding_poultry"
+        ]
+      },
+      "price_multiplier": 1.15
+    },
+    {
+      "id": "breeding_sheep",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.breeding_sheep"
+        ]
+      },
+      "price_multiplier": 1.15
+    },
+    {
+      "id": "pollinator_colonies",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.pollinator_colonies"
+        ]
+      },
+      "price_multiplier": 1.15
+    },
+    {
+      "id": "closed_loop_hydroponic_modules",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.closed_loop_hydroponic_modules"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 200,
+      "price_multiplier": 1.15
+    },
+    {
+      "id": "hydroponic_nutrient_solution",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.hydroponic_nutrient_solution"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "compound_fertilizer",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.compound_fertilizer"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "industrial_pump_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.industrial_pump_sets"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "mining_hand_tools",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.mining_hand_tools"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "biomass_briquettes",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.biomass_briquettes"
+        ]
+      },
+      "price_multiplier": 1.05
+    }
+  ]
+}

@@ -45,9 +45,13 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             number(a, "max_daily_load", 0, 1000, context), number(a, "input_trade_weight", 0, 1000, context),
             number(a, "output_trade_weight", 0, 1000, context), number(a, "response_rate", 0, 1, context));
         JsonObject price = object(json, "pricing", context), dynamic = object(price, "dynamic_price", context);
+        for (String removed : List.of("buy_price_multiplier", "sell_price_multiplier")) {
+            if (price.has(removed)) {
+                throw new IllegalArgumentException("Removed pricing field " + removed + " in " + id);
+            }
+        }
         double priceMin = optionalNumber(dynamic, "min_modifier", 0.7, 0, 1000, context);
-        Pricing pricing = new Pricing(number(price, "buy_price_multiplier", 0, 1000, context),
-            number(price, "sell_price_multiplier", 0, 1000, context), bool(dynamic, "enabled", context),
+        Pricing pricing = new Pricing(bool(dynamic, "enabled", context),
             priceMin, optionalNumber(dynamic, "max_modifier", 1.3, priceMin, 1000, context),
             optionalNumber(dynamic, "trade_step", 0.03, 0, 1000, context),
             optionalNumber(dynamic, "daily_recovery_step", 0.05, 0, 1000, context));
@@ -67,7 +71,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         return new TradePointDefinition(id, null,
             id.toString(), "resource_site", DEFAULT_TICKS_PER_DAY, 0,
             new Prosperity(0, List.of(30,80,180,400,800)), new Activity(0,1000,2,1,1,0.25),
-            new Pricing(1,1,false,0.7,1.3,0.03,0.05),
+            new Pricing(false,0.7,1.3,0.03,0.05),
             null, Map.of());
     }
     public int initialProsperityLevel() { return prosperityConfig.initialLevel(); }
@@ -77,7 +81,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
     public record Prosperity(int initialLevel, List<Integer> upgradeExperience) { public Prosperity { upgradeExperience = List.copyOf(upgradeExperience); } }
     public record Activity(double initialActivity, double expectedDailyTradeValue, double maxDailyLoad,
         double inputTradeWeight, double outputTradeWeight, double responseRate) {}
-    public record Pricing(double buyPriceMultiplier, double sellPriceMultiplier, boolean dynamicEnabled,
+    public record Pricing(boolean dynamicEnabled,
         double minModifier, double maxModifier, double tradeStep, double dailyRecoveryStep) {}
     public record ModuleDefinition(int minProsperityLevel, List<DefinitionCandidate> definitionsPool) {
         public ModuleDefinition { definitionsPool = List.copyOf(definitionsPool); }

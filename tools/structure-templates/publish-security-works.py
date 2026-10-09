@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / 'CargoVerse-Docs/docs'
 TRADE = DOCS / '10数据包定义与模板/07_贸易点'
 STATION = TRADE / 'factory/安防/安防设施集成厂'
-ASSET = DOCS / 'assets/images/trade_points/factory/security/security_works'
+ASSET = DOCS / 'assets/images/trade_points/factory/sky_station/security_works'
 COMMON = DOCS / 'assets/images/trade_points/common'
-PREFIX = '../../../../../assets/images/trade_points/factory/security/security_works'
+PREFIX = '../../../../../assets/images/trade_points/factory/sky_station/security_works'
 COMMON_PREFIX = '../../../../../assets/images/trade_points/common'
 
 
@@ -82,14 +82,14 @@ def main():
         '| 单体 | 用途 | 相对坐标 X, Y, Z（含边界） |',
         '| --- | --- | --- |', *reserves, '',
         '仅展示墙值班屋预留唯一主信息柜，其他单体不增加注册锚点。业务设备、定位点及实例绑定另行配置；预留范围是空间设计依据，安装时仍需按实际设备形态调整。', '',
-        '专用模板存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/factory/security/security_works/`。加载名称依次为：', '',
+        '专用模板存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/factory/sky_station/security_works/`。加载名称依次为：', '',
         '```text',
-        'cargoverse:trade_points/factory/security/security_works/building_01',
-        'cargoverse:trade_points/factory/security/security_works/building_02',
-        'cargoverse:trade_points/factory/security/security_works/building_03',
-        'cargoverse:trade_points/factory/security/security_works/building_04',
+        'cargoverse:trade_points/factory/sky_station/security_works/building_01',
+        'cargoverse:trade_points/factory/sky_station/security_works/building_02',
+        'cargoverse:trade_points/factory/sky_station/security_works/building_03',
+        'cargoverse:trade_points/factory/sky_station/security_works/building_04',
         '```', '',
-        '共用平台存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/factory/security/security_works/cargo_platform.nbt`；加载名称为 `cargoverse:trade_points/factory/security/security_works/cargo_platform`。存档模板目录只存放 NBT。', '',
+        '共用平台存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/factory/sky_station/security_works/cargo_platform.nbt`；加载名称为 `cargoverse:trade_points/factory/sky_station/security_works/cargo_platform`。存档模板目录只存放 NBT。', '',
         '四个专用单体默认入口朝北（-Z），接五格人员通道；共用平台的人员接口朝南（+Z），位于 X=34…38、Z=34，地坪同为 Y=4。各模板坐标均从自身保存原点计算，旋转和拼装时对齐甲板标高，保留三至五格通道及檐口间隔。此处未布置 Jigsaw 方块，也未接入自然生成。', '',
         '模板包含包围盒内空气；加载前确认放置范围。修改后沿用对应结构名称，按实际原点和尺寸保存至磁盘。游戏内通行、设备适配和整站组合需在实际场地确认。', '',
         '<!-- generated-security-templates:end -->', ''

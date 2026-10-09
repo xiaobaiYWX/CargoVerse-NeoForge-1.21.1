@@ -29,7 +29,6 @@ public final class CargoManufacturingPlatformDisplay {
         SplitFlapDisplay.Alignment.LEFT,
         InstrumentInfo.localized("manufacturing_container_name"));
     private static final SplitFlapDisplay CAPACITY = display(11, "maximum_payload");
-    private static final SplitFlapDisplay DURABILITY = display(11, "maximum_durability");
     private static final SplitFlapDisplay MASS = display(11, "empty_container_mass");
     private static final SplitFlapDisplay DISPATCH = display(7, "occupied_dispatch_points");
     private static final SplitFlapDisplay STOCK_NAME = new SplitFlapDisplay(15,
@@ -71,8 +70,6 @@ public final class CargoManufacturingPlatformDisplay {
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.description);
         } else if (CargoManufacturingPlatformWorldUi.CAPACITY.equals(id)) {
             metric(CAPACITY, context, populated ? capacityValue(snapshot.capacity()) : "", animation.capacity);
-        } else if (CargoManufacturingPlatformWorldUi.DURABILITY.equals(id)) {
-            metric(DURABILITY, context, populated ? compact(snapshot.maxDurability()) : "", animation.durability);
         } else if (CargoManufacturingPlatformWorldUi.MASS.equals(id)) {
             metric(MASS, context, populated ? compact(snapshot.emptyMass())+"Kpg" : "", animation.mass);
         } else if (CargoManufacturingPlatformWorldUi.DISPATCH.equals(id)) {
@@ -214,7 +211,7 @@ public final class CargoManufacturingPlatformDisplay {
     private static final class AnimationState {
         final SplitFlapDisplay.AnimationState page=PAGE.createAnimationState(), name=NAME.createAnimationState();
         final MicroficheReader.AnimationState cargoClass=CARGO_CLASS.createAnimationState(), description=DESCRIPTION.createAnimationState();
-        final SplitFlapDisplay.AnimationState capacity=CAPACITY.createAnimationState(), durability=DURABILITY.createAnimationState(), mass=MASS.createAnimationState();
+        final SplitFlapDisplay.AnimationState capacity=CAPACITY.createAnimationState(), mass=MASS.createAnimationState();
         final SplitFlapDisplay.AnimationState dispatch=DISPATCH.createAnimationState(), stockPage=STOCK_PAGE.createAnimationState(), currency=CURRENCY.createAnimationState();
         final SplitFlapDisplay.AnimationState[] stockNames={STOCK_NAME.createAnimationState(),STOCK_NAME.createAnimationState(),STOCK_NAME.createAnimationState()};
         final IconMonitor.AnimationState[] transportRequirements={

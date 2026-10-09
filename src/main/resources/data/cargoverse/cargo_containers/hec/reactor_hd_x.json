@@ -3,13 +3,12 @@
   "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_x",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Reactor 屏蔽危货柜 X 型",
-  "description": "§lHEC Reactor 屏蔽危货柜 X 型\n§r§7以屏蔽与固定结构承运退役放射源等危险货物，较低容量换取高耐久与放射性防护。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：Reactor 屏蔽危货柜",
+  "description": "§lHEC Reactor 屏蔽危货柜 X 型\n§r§7以屏蔽与固定结构承运退役放射源等危险货物，较低容量换取屏蔽与放射性防护。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：Reactor 屏蔽危货柜",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,
-  "capacity": 42,
+  "capacity": 210,
   "empty_mass": 210,
-  "max_durability": 190,
   "allowed_cargo_classes": [
     "hazardous_material"
   ],

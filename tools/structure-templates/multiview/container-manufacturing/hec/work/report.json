@@ -1,0 +1,123 @@
+{
+  "file": "open_yard_01.nbt",
+  "name": "HEC 红檐防护制造场 01",
+  "size": [
+    31,
+    22,
+    31
+  ],
+  "solid_blocks": 2560,
+  "levels": [
+    1
+  ],
+  "entry": [
+    15,
+    1,
+    0
+  ],
+  "zones": [
+    {
+      "label": "露天生产面",
+      "rect": [
+        4,
+        1,
+        27,
+        24
+      ]
+    },
+    {
+      "label": "红檐防护棚",
+      "rect": [
+        0,
+        25,
+        23,
+        30
+      ]
+    },
+    {
+      "label": "排气构筑物",
+      "rect": [
+        24,
+        26,
+        30,
+        30
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "货柜生成净空",
+      "box": [
+        4,
+        2,
+        1,
+        27,
+        21,
+        24
+      ]
+    },
+    {
+      "label": "制造台设备位",
+      "box": [
+        4,
+        2,
+        25,
+        8,
+        5,
+        30
+      ]
+    },
+    {
+      "label": "操作空间",
+      "box": [
+        13,
+        2,
+        26,
+        21,
+        5,
+        28
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        1,
+        1,
+        3,
+        24
+      ],
+      1,
+      "三格侧通道"
+    ],
+    [
+      [
+        13,
+        26,
+        21,
+        28
+      ],
+      1,
+      "棚下操作位"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "chiseled_polished_blackstone",
+    "glass",
+    "iron_bars",
+    "iron_trapdoor",
+    "lantern",
+    "polished_andesite",
+    "polished_blackstone_bricks",
+    "red_terracotta",
+    "smooth_stone",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "white_concrete"
+  ],
+  "physical_height": 13,
+  "manufacturer": "hec",
+  "loading_id": "cargoverse:common/container_manufacturing/hec/open_yard_01"
+}

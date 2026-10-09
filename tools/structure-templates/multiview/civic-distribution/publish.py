@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-A = '../../../../assets/images/trade_points/market/logistics/civic_distribution/integrated/'
+A = '../../../../assets/images/trade_points/market/sky_station/civic_distribution/integrated/'
 
 
 def image(file, label):
@@ -126,8 +126,8 @@ def main():
 存档相对目录：`generated/cargoverse/structures/market/civic_distribution/`。当前正式加载名称：
 
 ```text
-cargoverse:market/civic_distribution/station
-cargoverse:market/civic_distribution/cargo_platform
+cargoverse:market/sky_station/civic_distribution/station
+cargoverse:market/sky_station/civic_distribution/cargo_platform
 ```
 
 `station` 是完整贸易点。`cargo_platform` 是同一前侧平台的编辑组件，截取整站 X=0…34、Y=0…9、Z=0…34，组件原点相对整站为 **(0, 0, 0)**；整站内已有实体平台，不在旁边追加第二座。
@@ -176,7 +176,7 @@ cargoverse:market/civic_distribution/cargo_platform
 
 ## 交付范围
 
-本区已包含在 `cargoverse:market/civic_distribution/station` 内。主体布局、柱梁、墙窗、屋面、楼梯与必要防护已交付；内部设计、设备绑定和游戏内验收尚待完成。
+本区已包含在 `cargoverse:market/sky_station/civic_distribution/station` 内。主体布局、柱梁、墙窗、屋面、楼梯与必要防护已交付；内部设计、设备绑定和游戏内验收尚待完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 ''', encoding='utf-8')

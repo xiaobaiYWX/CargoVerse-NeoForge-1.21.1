@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "compound_fertilizer",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.compound_fertilizer"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 800,
+      "capacity_per_good": 1600,
+      "daily_restock_per_good": 400,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 800,
+      "capacity_per_good": 1600,
+      "daily_restock_per_good": 400,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "sealing_resin",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.sealing_resin"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "glowstone_luminant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.glowstone_luminant"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "nether_quartz_clusters",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.nether_quartz_clusters"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "spent_acid_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_acid_drums"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 800,
+      "capacity_per_good": 1600,
+      "daily_restock_per_good": 400,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "recyclable_metal_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.recyclable_metal_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "scrapped_electronic_components",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.scrapped_electronic_components"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 40,
+      "capacity_per_good": 80,
+      "daily_restock_per_good": 20,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "industrial_pump_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.industrial_pump_sets"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_sensors",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.industrial_sensors"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "structural_steel_ingots",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.structural_steel_ingots"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "quartz_sand",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.quartz_sand"
+        ]
+      },
+      "price_multiplier": 1.05
+    }
+  ]
+}

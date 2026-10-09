@@ -1,0 +1,164 @@
+{
+  "file": "loading_yard_01.nbt",
+  "name": "AUI 装载场 01",
+  "size": [
+    28,
+    22,
+    24
+  ],
+  "solid_blocks": 1630,
+  "levels": [
+    1
+  ],
+  "entry": [
+    11,
+    1,
+    23
+  ],
+  "zones": [
+    {
+      "label": "16x16露天平台",
+      "rect": [
+        4,
+        2,
+        19,
+        17
+      ]
+    },
+    {
+      "label": "设备位",
+      "rect": [
+        24,
+        8,
+        26,
+        12
+      ]
+    },
+    {
+      "label": "操作位",
+      "rect": [
+        20,
+        8,
+        22,
+        12
+      ]
+    },
+    {
+      "label": "后侧连接口",
+      "rect": [
+        9,
+        23,
+        14,
+        23
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "作业空腔",
+      "box": [
+        4,
+        2,
+        2,
+        19,
+        21,
+        17
+      ]
+    },
+    {
+      "label": "设备位",
+      "box": [
+        24,
+        2,
+        8,
+        26,
+        4,
+        12
+      ]
+    },
+    {
+      "label": "操作位",
+      "box": [
+        20,
+        2,
+        8,
+        22,
+        4,
+        12
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        1,
+        1,
+        2,
+        22
+      ],
+      1,
+      "外侧通路"
+    ],
+    [
+      [
+        20,
+        2,
+        22,
+        22
+      ],
+      1,
+      "设备侧三格通路"
+    ],
+    [
+      [
+        1,
+        19,
+        26,
+        22
+      ],
+      1,
+      "后侧通路"
+    ],
+    [
+      [
+        9,
+        23,
+        14,
+        23
+      ],
+      1,
+      "六格后接口"
+    ],
+    [
+      [
+        9,
+        0,
+        14,
+        0
+      ],
+      1,
+      "正面台阶"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "chain",
+    "cyan_concrete",
+    "deepslate_bricks",
+    "iron_bars",
+    "lantern",
+    "polished_andesite",
+    "quartz_bricks",
+    "sea_lantern",
+    "smooth_quartz",
+    "smooth_quartz_slab",
+    "smooth_stone",
+    "smooth_stone_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "white_concrete"
+  ],
+  "manufacturer": "aui",
+  "physical_height": 9,
+  "loading_id": "cargoverse:common/cargo_yards/aui/loading_yard_01"
+}

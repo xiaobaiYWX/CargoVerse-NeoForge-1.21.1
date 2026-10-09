@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[5]
 DOCS = ROOT / 'CargoVerse-Docs/docs'
 STATION = DOCS / '10数据包定义与模板/07_贸易点/resource/深岩露天矿站'
-ASSET = '../../../../assets/images/trade_points/resource/mining/deepcore_mine/integrated'
+ASSET = '../../../../assets/images/trade_points/resource/sky_station/deepcore_mine/integrated'
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
 完整贸易点的加载名称：
 
 ```text
-cargoverse:resource/deepcore_mine/station
+cargoverse:resource/sky_station/deepcore_mine/station
 ```
 
 | 文件 | 尺寸 X × Y × Z | 用途 |

@@ -6,11 +6,11 @@
     "ingredient.energy_fuel.coke_fuel"
   ],
   "trade_currency": "cargoverse:void_byte",
-  "unit_mass": 3.5,
-  "base_value": 50,
-  "license_experience_per_unit": 1.5,
-  "prosperity_experience_per_unit": 0.75,
-  "base_integrity": 100,
+  "unit_mass": 3,
+  "base_value": 10,
+  "license_experience_per_unit": 6,
+  "prosperity_experience_per_unit": 3,
+  "base_integrity": 200,
   "transport_requirements": [],
   "icon": "cargoverse:textures/gui/cargo_goods/energy_fuel/coke_fuel.png"
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "g09",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-a067e75f-6c8c-4ab5-9b49-bf56aa683ee1.png",
+    "asset": "market/ground_station/roadside_freight_inn"
+  },
+  {
+    "id": "g10",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-23f503f9-c970-484f-be10-efe7f4375450.png",
+    "asset": "factory/ground_station/rural_repair_shop"
+  },
+  {
+    "id": "g11",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-55bbbec7-a4bf-4617-89f3-eb6096a5ed50.png",
+    "asset": "factory/ground_station/spring_water_station"
+  },
+  {
+    "id": "g12",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-7ba107cf-d108-457b-a65c-f653e2061b80.png",
+    "asset": "factory/ground_station/woodland_processing_yard"
+  },
+  {
+    "id": "g13",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-0d657b96-e0f9-471e-9133-b7de307bae0b.png",
+    "asset": "market/ground_station/field_aid_station"
+  },
+  {
+    "id": "g14",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-61fbc868-cb4e-4424-ae39-cacac04030f4.png",
+    "asset": "market/ground_station/weather_observation_post"
+  },
+  {
+    "id": "g15",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-3603ec5e-d76a-44bb-bb27-6321c601111e.png",
+    "asset": "market/ground_station/salvage_parts_shop"
+  },
+  {
+    "id": "g16",
+    "source": "C:\\Users\\OR15\\.codex\\generated_images\\01a094f7-dda7-78a1-b0cd-acbbca8c3bd1\\exec-fe286458-b4f8-45a4-bb4e-2c1a2616ce6e.png",
+    "asset": "market/ground_station/wayside_construction_camp"
+  }
+]

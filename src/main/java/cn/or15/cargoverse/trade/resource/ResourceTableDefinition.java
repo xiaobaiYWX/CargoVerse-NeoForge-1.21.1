@@ -17,6 +17,7 @@ public record ResourceTableDefinition(ResourceLocation id, List<SaleRule> sales,
                                       List<AcquisitionRule> acquisitions) {
     public static final String DIRECTORY = "trade_points/resource_tables";
     public static final int MAX_RULES_PER_SIDE = 256;
+    public static final double MAX_PRICE_MULTIPLIER = 1000.0D;
 
     public ResourceTableDefinition {
         Objects.requireNonNull(id, "id");
@@ -44,17 +45,23 @@ public record ResourceTableDefinition(ResourceLocation id, List<SaleRule> sales,
             String id = ruleId(row, ids, context);
             boolean tracked = bool(row, "create_inventory", context);
             ResourceTagSelector selector = ResourceTagSelector.fromJson(object(row, "selector", context), context + " rule " + id);
+            double priceMultiplier = optionalNumber(row, "price_multiplier", 1.0D,
+                0.0D, MAX_PRICE_MULTIPLIER, context);
             if (!tracked) {
                 reject(row, context, "initial_amount", "capacity_per_good", "daily_restock_per_good");
-                allowOnly(row, context, "id", "selector", "create_inventory");
-                result.add(new SaleRule(id, selector, false, 0, 0, 0));
+                allowOnly(row, context, "id", "selector", "create_inventory",
+                    "price_multiplier");
+                result.add(new SaleRule(id, selector, false, 0, 0, 0,
+                    priceMultiplier));
             } else {
                 allowOnly(row, context, "id", "selector", "create_inventory",
-                    "initial_amount", "capacity_per_good", "daily_restock_per_good");
+                    "initial_amount", "capacity_per_good", "daily_restock_per_good",
+                    "price_multiplier");
                 result.add(new SaleRule(id, selector, true,
                     number(row, "initial_amount", 0, 1e15, context),
                     number(row, "capacity_per_good", Double.MIN_NORMAL, 1e15, context),
-                    number(row, "daily_restock_per_good", 0, 1e15, context)));
+                    number(row, "daily_restock_per_good", 0, 1e15, context),
+                    priceMultiplier));
             }
         }
         return result;
@@ -66,22 +73,23 @@ public record ResourceTableDefinition(ResourceLocation id, List<SaleRule> sales,
         for (JsonElement element : rows) {
             JsonObject row = row(element, "acquisitions", context);
             String id = ruleId(row, ids, context);
-            boolean tracked = bool(row, "create_inventory", context);
-            ResourceTagSelector selector = ResourceTagSelector.fromJson(object(row, "selector", context), context + " rule " + id);
-            if (!tracked) {
-                reject(row, context, "initial_amount", "capacity_per_good", "daily_consumption_per_good", "accept_when_full");
-                allowOnly(row, context, "id", "selector", "create_inventory");
-                result.add(new AcquisitionRule(id, selector, false, 0, 0, 0, true));
+            boolean limited = optionalBool(row, "daily_limit_enabled", false,
+                context);
+            if (limited) {
+                allowOnly(row, context, "id", "selector",
+                    "daily_limit_enabled", "daily_limit_per_good",
+                    "price_multiplier");
             } else {
-                allowOnly(row, context, "id", "selector", "create_inventory",
-                    "initial_amount", "capacity_per_good",
-                    "daily_consumption_per_good", "accept_when_full");
-                result.add(new AcquisitionRule(id, selector, true,
-                    number(row, "initial_amount", 0, 1e15, context),
-                    number(row, "capacity_per_good", Double.MIN_NORMAL, 1e15, context),
-                    number(row, "daily_consumption_per_good", 0, 1e15, context),
-                    bool(row, "accept_when_full", context)));
+                reject(row, context, "daily_limit_per_good");
+                allowOnly(row, context, "id", "selector",
+                    "daily_limit_enabled", "price_multiplier");
             }
+            ResourceTagSelector selector = ResourceTagSelector.fromJson(object(row, "selector", context), context + " rule " + id);
+            int dailyLimit = limited ? CargoDataJson.requiredInt(row,
+                "daily_limit_per_good", 1, Integer.MAX_VALUE, context) : 0;
+            result.add(new AcquisitionRule(id, selector, limited, dailyLimit,
+                optionalNumber(row, "price_multiplier", 1.0D, 0.0D,
+                    MAX_PRICE_MULTIPLIER, context)));
         }
         return result;
     }
@@ -111,8 +119,17 @@ public record ResourceTableDefinition(ResourceLocation id, List<SaleRule> sales,
             throw new IllegalArgumentException("Expected boolean " + key + " in " + context);
         return json.get(key).getAsBoolean();
     }
+    private static boolean optionalBool(JsonObject json, String key,
+                                        boolean fallback, String context) {
+        return json.has(key) ? bool(json, key, context) : fallback;
+    }
     private static double number(JsonObject json, String key, double min, double max, String context) {
         return CargoDataJson.requiredDouble(json, key, min, max, context);
+    }
+    private static double optionalNumber(JsonObject json, String key,
+                                         double fallback, double min,
+                                         double max, String context) {
+        return json.has(key) ? number(json, key, min, max, context) : fallback;
     }
     private static void reject(JsonObject json, String context, String... fields) {
         for (String field : fields) if (json.has(field))
@@ -148,21 +165,33 @@ public record ResourceTableDefinition(ResourceLocation id, List<SaleRule> sales,
     }
 
     public record SaleRule(String id, ResourceTagSelector selector, boolean createInventory,
-                           double initialAmount, double capacityPerGood, double dailyRestockPerGood) {
+                           double initialAmount, double capacityPerGood,
+                           double dailyRestockPerGood, double priceMultiplier) {
         public SaleRule {
             validateStockPolicy(id, selector, createInventory, initialAmount,
                 capacityPerGood, dailyRestockPerGood);
+            validatePriceMultiplier(id, priceMultiplier);
         }
     }
-    public record AcquisitionRule(String id, ResourceTagSelector selector, boolean createInventory,
-                                  double initialAmount, double capacityPerGood,
-                                  double dailyConsumptionPerGood, boolean acceptWhenFull) {
+    /** Matching goods may optionally share a per-good daily acquisition policy. */
+    public record AcquisitionRule(String id, ResourceTagSelector selector,
+                                  boolean dailyLimitEnabled,
+                                  int dailyLimitPerGood,
+                                  double priceMultiplier) {
         public AcquisitionRule {
-            validateStockPolicy(id, selector, createInventory, initialAmount,
-                capacityPerGood, dailyConsumptionPerGood);
-            if (!createInventory && !acceptWhenFull) {
-                throw new IllegalArgumentException("Stockless acquisition rules always accept goods: " + id);
+            if (id == null || !id.matches("[a-z0-9_.-]+") || selector == null
+                || dailyLimitEnabled != (dailyLimitPerGood > 0)) {
+                throw new IllegalArgumentException("Invalid acquisition rule: " + id);
             }
+            validatePriceMultiplier(id, priceMultiplier);
+        }
+    }
+
+    private static void validatePriceMultiplier(String id,
+                                                double priceMultiplier) {
+        if (!Double.isFinite(priceMultiplier) || priceMultiplier < 0.0D
+            || priceMultiplier > MAX_PRICE_MULTIPLIER) {
+            throw new IllegalArgumentException("Invalid price multiplier for " + id);
         }
     }
 }

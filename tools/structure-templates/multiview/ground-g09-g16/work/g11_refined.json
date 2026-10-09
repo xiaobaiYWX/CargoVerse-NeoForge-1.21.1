@@ -1,0 +1,123 @@
+{
+  "file": "building.nbt",
+  "name": "G11 泉源净水所 · 精细版",
+  "size": [
+    24,
+    18,
+    22
+  ],
+  "solid_blocks": 2306,
+  "levels": [
+    1,
+    2
+  ],
+  "entry": [
+    15,
+    3,
+    5
+  ],
+  "zones": [
+    {
+      "label": "净水主屋",
+      "rect": [
+        3,
+        8,
+        19,
+        18
+      ]
+    },
+    {
+      "label": "前伸双门厅",
+      "rect": [
+        12,
+        5,
+        19,
+        7
+      ]
+    },
+    {
+      "label": "封闭井盖",
+      "rect": [
+        4,
+        2,
+        7,
+        4
+      ]
+    }
+  ],
+  "reserves": [],
+  "routes": [
+    [
+      [
+        14,
+        6,
+        17,
+        12
+      ],
+      2,
+      "entry vestibule to pump room"
+    ],
+    [
+      [
+        6,
+        10,
+        17,
+        16
+      ],
+      2,
+      "empty main work area"
+    ],
+    [
+      [
+        14,
+        0,
+        17,
+        3
+      ],
+      1,
+      "outdoor approach"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "calcite",
+    "chain",
+    "coarse_dirt",
+    "cobblestone",
+    "dark_oak_stairs",
+    "dirt",
+    "fern",
+    "glass_pane",
+    "grass_block",
+    "iron_trapdoor",
+    "lantern",
+    "oak_leaves",
+    "polished_andesite",
+    "polished_deepslate",
+    "short_grass",
+    "smooth_quartz",
+    "smooth_quartz_slab",
+    "smooth_stone",
+    "spruce_door",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_brick_wall",
+    "stone_bricks",
+    "stripped_dark_oak_log",
+    "stripped_spruce_log",
+    "waxed_chiseled_copper",
+    "waxed_oxidized_cut_copper_stairs",
+    "waxed_weathered_copper_trapdoor",
+    "waxed_weathered_cut_copper",
+    "waxed_weathered_cut_copper_slab",
+    "waxed_weathered_cut_copper_stairs"
+  ],
+  "id": "g11",
+  "title": "G11 泉源净水所",
+  "category": "factory",
+  "slug": "spring_water_station",
+  "version": "refined",
+  "empty_space": "air",
+  "structure_id": "cargoverse:trade_points/factory/ground_station/spring_water_station/building",
+  "relative_file": "trade_points/factory/ground_station/spring_water_station/building.nbt"
+}

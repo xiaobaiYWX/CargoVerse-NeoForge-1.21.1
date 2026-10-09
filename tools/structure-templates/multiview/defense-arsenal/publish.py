@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/factory/defense/defense_arsenal/integrated/'
+A='../../../../assets/images/trade_points/factory/sky_station/defense_arsenal/integrated/'
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
 def main():
@@ -122,8 +122,8 @@ def main():
 存档相对目录：`generated/cargoverse/structures/factory/defense_arsenal/`。本次输出两个正式 NBT；说明、图像、脚本和中间记录不放入存档结构交付目录。
 
 ```text
-cargoverse:factory/defense_arsenal/station
-cargoverse:factory/defense_arsenal/cargo_platform
+cargoverse:factory/sky_station/defense_arsenal/station
+cargoverse:factory/sky_station/defense_arsenal/cargo_platform
 ```
 
 文件包含包围盒内空气。搭建完成并成功导出后不重复校检 NBT，不进行预览驱动的反复改造；最终游戏内验收、内部设计及现场调整由后续完成。较大文件的保存方式与结构设计尺寸分别处理，见[工作流的尺寸说明](<../../结构搭建说明/结构模板工作流.md#3-尺度校准与尺寸范围>)。
@@ -166,7 +166,7 @@ cargoverse:factory/defense_arsenal/cargo_platform
 
 ## 交付范围
 
-本区包含于 `cargoverse:factory/defense_arsenal/station`，不再另输出重复独立模块。完成导出后不重复校检或按预览改造 NBT，最终游戏内调整和内部设计留待后续。
+本区包含于 `cargoverse:factory/sky_station/defense_arsenal/station`，不再另输出重复独立模块。完成导出后不重复校检或按预览改造 NBT，最终游戏内调整和内部设计留待后续。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 '''

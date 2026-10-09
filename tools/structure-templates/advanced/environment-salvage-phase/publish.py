@@ -11,7 +11,7 @@ COMMON = '../../../../../assets/images/trade_points/common'
 CONFIG = {
  'reclamation_station': {
   'name': '净水与环境处理站', 'folder': 'factory/环境处理/净水与环境处理站',
-  'asset': 'factory/environment/reclamation_station',
+  'asset': 'factory/sky_station/reclamation_station',
   'materials': '石砖与平滑石地面、磨制深板岩框架、白色／淡灰色／灰色陶瓦、青色与黄色陶瓦分区带；屋面采用磨制安山岩或深板岩砖，玻璃用于采光与高窗。',
   'translation': [
    ('宽体双罐与中央检修桥、前部过滤架和泵间', '双罐分列两侧，中央三格楼梯连接横向检修桥；前场分为过滤空框、人员主路与独立封闭泵间，保持水箱空壳。'),
@@ -28,7 +28,7 @@ CONFIG = {
  },
  'remnant_exchange': {
   'name': '遗民打捞交换所', 'folder': 'resource/遗迹打捞/遗民打捞交换所',
-  'asset': 'resource/salvage/remnant_exchange',
+  'asset': 'resource/sky_station/remnant_exchange',
   'materials': '石砖、裂纹石砖和苔石砖表现旧砌体，去皮云杉木与木板表现后加棚架；棕色、橙色及少量青色陶瓦表现修补屋面与残骸色差，吊机主体使用磨制深板岩。未用实际铜块或资源储存块。',
   'translation': [
    ('偏置残塔、厚石拱门、木构高棚与条纹小棚', '保留不对称营业庭院，重石门楼与轻木市棚分别落地；残塔不设置不可达的营业楼层。'),
@@ -45,7 +45,7 @@ CONFIG = {
  },
  'phase_station': {
   'name': '虚空相位研究站', 'folder': 'resource/异常资源/虚空相位研究站',
-  'asset': 'resource/anomaly/phase_station',
+  'asset': 'resource/sky_station/phase_station',
   'materials': '深板岩砖基座与磨制深板岩骨架，白色陶瓦墙体、方解石屋盖，青色与灰色陶瓦用于分带及静态壳片，淡蓝色玻璃用于环廊、舱体与连接廊。',
   'translation': [
    ('八角环厅、中央露天空井、径向骨架与后部冠体', '真实环形通行空间包围下沉空井；八组内外柱与径向梁承接环盖，后部高窗冠属于屋面构件。'),

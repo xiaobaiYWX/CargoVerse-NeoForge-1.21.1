@@ -1,0 +1,222 @@
+{
+  "schema_version": 2,
+  "display_name": "绿洲生物工程站 · 生态工程舱与医用封装间",
+  "recipes": [
+    {
+      "id": "vbs_eden_hd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:vbs/eden_hd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1050
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 112
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 84
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 56
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "vbs_eden_hd_xl",
+      "min_prosperity_level": 4,
+      "required_license_level": "XL",
+      "cargo_container_definition": "cargoverse:vbs/eden_hd_xl",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1800
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 192
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 144
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 96
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "vbs_biopod_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 240
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "hec_cryovault_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hec/cryovault_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:snow_block"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_cryovault_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/cryovault_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:snow_block"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "hec_apollo_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 110
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

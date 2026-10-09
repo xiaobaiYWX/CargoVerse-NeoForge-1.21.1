@@ -2,7 +2,7 @@
   "field_station": {
     "name": "地平线野外科考站",
     "folder": "resource/科研/地平线野外科考站",
-    "asset": "resource/research/field_station",
+    "asset": "resource/sky_station/field_station",
     "materials": "白色陶瓦舱壁、方解石屋盖、磨制安山岩框架与石砖基座，玻璃用于横窗和连廊；青色陶瓦作为腰线，蓝色陶瓦仅用于屋顶窄带。",
     "translation": [
       [
@@ -32,7 +32,7 @@
   "far_reach_exchange": {
     "name": "远界异常交换站",
     "folder": "resource/异常资源/远界异常交换站",
-    "asset": "resource/anomaly/far_reach_exchange",
+    "asset": "resource/sky_station/far_reach_exchange",
     "materials": "末地石砖围护、石砖基座、去皮云杉木骨架及深板岩瓦屋面，灰色陶瓦用于低饱和分带，淡灰色玻璃用于门窗与高廊采光。",
     "translation": [
       [
@@ -62,7 +62,7 @@
   "aquaculture_station": {
     "name": "云泽水产与育种站",
     "folder": "resource/生态/云泽水产与育种站",
-    "asset": "resource/ecology/aquaculture_station",
+    "asset": "resource/sky_station/aquaculture_station",
     "materials": "白色陶瓦围护、石砖和平滑石基座、去皮云杉木框架与青色陶瓦屋面，玻璃用于池壁、温室和高窗；池沿以方解石收边，护栏使用铁栏杆。",
     "translation": [
       [

@@ -1,0 +1,279 @@
+{
+  "file": "loading_yard_01.nbt",
+  "name": "SPL 装载场 01",
+  "size": [
+    32,
+    22,
+    28
+  ],
+  "solid_blocks": 2654,
+  "levels": [
+    1,
+    7
+  ],
+  "entry": [
+    10,
+    1,
+    27
+  ],
+  "zones": [
+    {
+      "label": "16x16首层作业面",
+      "rect": [
+        3,
+        4,
+        18,
+        19
+      ]
+    },
+    {
+      "label": "二层设备位",
+      "rect": [
+        27,
+        11,
+        29,
+        15
+      ]
+    },
+    {
+      "label": "二层操作位",
+      "rect": [
+        23,
+        11,
+        25,
+        15
+      ]
+    },
+    {
+      "label": "外梯",
+      "rect": [
+        26,
+        2,
+        30,
+        7
+      ]
+    },
+    {
+      "label": "首层货箱",
+      "rect": [
+        27,
+        10,
+        30,
+        23
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "露天作业空腔",
+      "box": [
+        3,
+        2,
+        4,
+        18,
+        21,
+        19
+      ]
+    },
+    {
+      "label": "二层设备位",
+      "box": [
+        27,
+        8,
+        11,
+        29,
+        10,
+        15
+      ]
+    },
+    {
+      "label": "二层操作位",
+      "box": [
+        23,
+        8,
+        11,
+        25,
+        10,
+        15
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        27,
+        2,
+        29,
+        2
+      ],
+      2,
+      "侧梯第1级"
+    ],
+    [
+      [
+        27,
+        3,
+        29,
+        3
+      ],
+      3,
+      "侧梯第2级"
+    ],
+    [
+      [
+        27,
+        4,
+        29,
+        4
+      ],
+      4,
+      "侧梯第3级"
+    ],
+    [
+      [
+        27,
+        5,
+        29,
+        5
+      ],
+      5,
+      "侧梯第4级"
+    ],
+    [
+      [
+        27,
+        6,
+        29,
+        6
+      ],
+      6,
+      "侧梯第5级"
+    ],
+    [
+      [
+        27,
+        7,
+        29,
+        7
+      ],
+      7,
+      "侧梯第6级"
+    ],
+    [
+      [
+        23,
+        1,
+        25,
+        26
+      ],
+      1,
+      "首层货箱前人员通道"
+    ],
+    [
+      [
+        1,
+        1,
+        1,
+        26
+      ],
+      1,
+      "外侧通路"
+    ],
+    [
+      [
+        6,
+        26,
+        25,
+        27
+      ],
+      1,
+      "后侧横向通路"
+    ],
+    [
+      [
+        8,
+        27,
+        13,
+        27
+      ],
+      1,
+      "后侧道路接口"
+    ],
+    [
+      [
+        8,
+        0,
+        13,
+        2
+      ],
+      1,
+      "正面接入"
+    ],
+    [
+      [
+        23,
+        1,
+        29,
+        1
+      ],
+      1,
+      "楼梯下口连接"
+    ],
+    [
+      [
+        27,
+        8,
+        29,
+        8
+      ],
+      7,
+      "梯顶入口"
+    ],
+    [
+      [
+        23,
+        9,
+        29,
+        9
+      ],
+      7,
+      "梯顶横向平台"
+    ],
+    [
+      [
+        23,
+        9,
+        25,
+        24
+      ],
+      7,
+      "二层操作通道"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "deepslate_bricks",
+    "glass",
+    "iron_bars",
+    "lantern",
+    "light_gray_terracotta",
+    "orange_concrete",
+    "orange_terracotta",
+    "polished_andesite",
+    "polished_deepslate",
+    "polished_deepslate_slab",
+    "polished_deepslate_stairs",
+    "quartz_bricks",
+    "sea_lantern",
+    "smooth_quartz",
+    "smooth_stone",
+    "smooth_stone_slab",
+    "spruce_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "white_concrete"
+  ],
+  "manufacturer": "spl",
+  "physical_height": 14,
+  "loading_id": "cargoverse:common/cargo_yards/spl/loading_yard_01"
+}

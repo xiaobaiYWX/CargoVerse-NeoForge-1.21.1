@@ -1,0 +1,94 @@
+[
+  {
+    "file": "rock_body_01.nbt",
+    "name": "硬朗主体 A",
+    "size": [
+      32,
+      22,
+      32
+    ],
+    "solid_blocks": 12669,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "dirt",
+      "stone",
+      "structure_void"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations_angular/rock_body_01",
+    "top_datum": 21,
+    "cliff_sections": 29
+  },
+  {
+    "file": "rock_body_02.nbt",
+    "name": "硬朗主体 B",
+    "size": [
+      32,
+      24,
+      30
+    ],
+    "solid_blocks": 12562,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "dirt",
+      "stone",
+      "structure_void"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations_angular/rock_body_02",
+    "top_datum": 23,
+    "cliff_sections": 28
+  },
+  {
+    "file": "rock_body_03.nbt",
+    "name": "硬朗主体 C",
+    "size": [
+      30,
+      21,
+      32
+    ],
+    "solid_blocks": 10823,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "dirt",
+      "stone",
+      "structure_void"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations_angular/rock_body_03",
+    "top_datum": 20,
+    "cliff_sections": 31
+  },
+  {
+    "file": "rock_edge_01.nbt",
+    "name": "硬朗薄边",
+    "size": [
+      32,
+      12,
+      28
+    ],
+    "solid_blocks": 6128,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "dirt",
+      "stone",
+      "structure_void"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations_angular/rock_edge_01",
+    "top_datum": 11,
+    "cliff_sections": 24
+  }
+]

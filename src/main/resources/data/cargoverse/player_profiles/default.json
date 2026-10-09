@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
   "display_name": "默认玩家档案",
-
   "radar_chart": {
     "window": {
       "mode": "recent_cargo_units",
-      "cargo_units": 3000.0,
-      "minimum_cargo_units": 100.0
+      "cargo_units": 15000,
+      "minimum_cargo_units": 500
     },
     "load_scale": {
       "size_factors": {
@@ -14,48 +13,45 @@
         "M": 0.4,
         "L": 0.6,
         "X": 0.8,
-        "XL": 1.0
+        "XL": 1
       }
     },
     "cargo_value": {
-      "reference_unit_value": 100.0
+      "reference_unit_value": 20
     },
     "richness": {
-      "target_effective_goods": 8.0
+      "target_effective_goods": 8
     },
     "coverage": {
-      "target_effective_trade_points": 6.0
+      "target_effective_trade_points": 6
     },
     "reliability": {}
   },
-
   "license": {
     "initial_level": "S",
-
     "levels": [
       {
         "level": "S",
-        "required_experience": 0.0
+        "required_experience": 0
       },
       {
         "level": "M",
-        "required_experience": 120.0
+        "required_experience": 2400
       },
       {
         "level": "L",
-        "required_experience": 420.0
+        "required_experience": 8400
       },
       {
         "level": "X",
-        "required_experience": 900.0
+        "required_experience": 18000
       },
       {
         "level": "XL",
-        "required_experience": 1800.0
+        "required_experience": 36000
       }
     ]
   },
-
   "cargo_container_points": {
     "point_budget_by_license": {
       "S": 4,

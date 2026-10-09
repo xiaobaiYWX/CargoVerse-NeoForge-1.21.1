@@ -10,18 +10,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WarehouseInformationCabinetDisplayTest {
     @Test
-    void selectedModeProvidesOneInventoryColumnAtATime() {
-        var input = new TradePointSupplyEntry("cargoverse:test/input", 1, 2);
+    void fixedCabinetSideProvidesOneInventoryColumnAtATime() {
+        var input = "cargoverse:test/input";
         var output = new TradePointSupplyEntry("cargoverse:test/output", 3, 4);
         var inputState = new WarehouseInformationCabinetViewState(
-            1, true, List.of(input), List.of(output), 2, 3, true, 42);
-        assertEquals("INPUT", inputState.selectedModeLabel());
-        assertEquals(List.of(input), inputState.selectedEntries());
+            1, true, List.of(input), List.of(), 2, true, 42);
+        assertEquals("收购", inputState.selectedModeLabel());
+        assertEquals(List.of(input), inputState.acquisitionGoods());
         assertEquals(2, inputState.selectedPage());
         var outputState = new WarehouseInformationCabinetViewState(
-            2, true, List.of(input), List.of(output), 2, 3, false, 42);
-        assertEquals("OUTPUT", outputState.selectedModeLabel());
-        assertEquals(List.of(output), outputState.selectedEntries());
+            2, true, List.of(), List.of(output), 3, false, 42);
+        assertEquals("出售", outputState.selectedModeLabel());
+        assertEquals(List.of(output), outputState.outputEntries());
         assertEquals(3, outputState.selectedPage());
         assertEquals(24, WarehouseInformationCabinetDisplay.ENTRY_SLOTS);
         assertEquals(9, WarehouseInformationCabinetDisplay.CAPACITY_SLOTS);
@@ -59,6 +59,8 @@ class WarehouseInformationCabinetDisplayTest {
         assertEquals("1.2K/2K", WarehouseInformationCabinetDisplay.capacityValue(
             new TradePointSupplyEntry("cargoverse:test/good", 1_234.0D, 2_000.0D)));
         assertEquals("", WarehouseInformationCabinetDisplay.capacityValue(null));
+        assertEquals("无限供应", WarehouseInformationCabinetDisplay.capacityValue(
+            new TradePointSupplyEntry("cargoverse:test/good", 0, 0, true)));
     }
 
 }

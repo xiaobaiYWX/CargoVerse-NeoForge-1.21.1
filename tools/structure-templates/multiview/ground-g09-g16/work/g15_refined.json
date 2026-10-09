@@ -1,0 +1,129 @@
+{
+  "file": "building.nbt",
+  "name": "G15 旧件回收铺 · 精细版",
+  "size": [
+    24,
+    15,
+    22
+  ],
+  "solid_blocks": 2523,
+  "levels": [
+    1,
+    2
+  ],
+  "entry": [
+    11,
+    3,
+    5
+  ],
+  "zones": [
+    {
+      "label": "旧件检验铺",
+      "rect": [
+        2,
+        5,
+        14,
+        18
+      ]
+    },
+    {
+      "label": "同屋顶开放分类间",
+      "rect": [
+        15,
+        5,
+        21,
+        18
+      ]
+    },
+    {
+      "label": "前侧入口与台阶",
+      "rect": [
+        10,
+        3,
+        13,
+        4
+      ]
+    }
+  ],
+  "reserves": [],
+  "routes": [
+    [
+      [
+        10,
+        6,
+        12,
+        16
+      ],
+      2,
+      "shop entry aisle"
+    ],
+    [
+      [
+        16,
+        5,
+        19,
+        9
+      ],
+      2,
+      "sorting bay front approach"
+    ],
+    [
+      [
+        13,
+        13,
+        20,
+        14
+      ],
+      2,
+      "shop to open bay connection"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "barrel",
+    "chiseled_stone_bricks",
+    "cobblestone",
+    "dirt",
+    "glass_pane",
+    "grass_block",
+    "gravel",
+    "grindstone",
+    "lantern",
+    "mossy_cobblestone",
+    "mossy_stone_bricks",
+    "oak_door",
+    "oak_leaves",
+    "oak_log",
+    "oak_stairs",
+    "oak_trapdoor",
+    "polished_andesite",
+    "polished_deepslate_wall",
+    "short_grass",
+    "spruce_planks",
+    "spruce_slab",
+    "spruce_trapdoor",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_brick_wall",
+    "stone_bricks",
+    "stripped_oak_log",
+    "stripped_spruce_log",
+    "tuff_bricks",
+    "waxed_cut_copper",
+    "waxed_cut_copper_slab",
+    "waxed_exposed_cut_copper",
+    "waxed_exposed_cut_copper_slab",
+    "waxed_oxidized_cut_copper",
+    "waxed_oxidized_cut_copper_slab",
+    "waxed_weathered_cut_copper",
+    "waxed_weathered_cut_copper_slab"
+  ],
+  "id": "g15",
+  "title": "G15 旧件回收铺",
+  "category": "market",
+  "slug": "salvage_parts_shop",
+  "version": "refined",
+  "empty_space": "air",
+  "structure_id": "cargoverse:trade_points/market/ground_station/salvage_parts_shop/building",
+  "relative_file": "trade_points/market/ground_station/salvage_parts_shop/building.nbt"
+}

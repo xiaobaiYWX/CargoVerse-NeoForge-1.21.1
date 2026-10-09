@@ -10,6 +10,7 @@ import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
 import cn.or15.cargoverse.client.screen.ProductionLineTerminalAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingPlatformAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
+import cn.or15.cargoverse.client.screen.CargoTransferOrderScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.WarehouseInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.ItemVendingMachineAdminScreen;
@@ -21,6 +22,7 @@ import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderDragController;
 import cn.or15.cargoverse.network.WorldUiButtonPressPacket;
 import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
 import cn.or15.cargoverse.network.OpenCargoManufacturingOrderPacket;
+import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
@@ -85,6 +87,17 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         OpenCargoManufacturingOrderPacket packet) {
         Minecraft.getInstance().setScreen(
             new CargoManufacturingOrderScreen(packet));
+    }
+
+    @Override
+    public void openCargoTransferOrder(CargoTransferOrderPacket packet) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof CargoTransferOrderScreen screen
+            && screen.accepts(packet)) {
+            screen.update(packet);
+            return;
+        }
+        minecraft.setScreen(new CargoTransferOrderScreen(packet));
     }
 
     @Override

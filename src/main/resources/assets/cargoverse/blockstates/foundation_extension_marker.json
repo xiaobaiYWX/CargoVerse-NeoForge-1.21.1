@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "cargoverse:block/foundation_extension_marker"
+      }
+    }
+  ]
+}

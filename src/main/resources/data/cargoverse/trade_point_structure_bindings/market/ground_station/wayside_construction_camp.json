@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "structure": "cargoverse:trade_point/market/ground_station/wayside_construction_camp",
+  "trade_point_definitions": [
+    {
+      "weight": 1,
+      "definition": "cargoverse:market/ground_station/wayside_construction_camp"
+    }
+  ]
+}

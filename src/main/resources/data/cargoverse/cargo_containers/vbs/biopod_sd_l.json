@@ -7,9 +7,8 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 32,
+  "capacity": 160,
   "empty_mass": 120,
-  "max_durability": 120,
   "allowed_cargo_classes": [
     "livestock",
     "aquatic",
@@ -23,5 +22,8 @@
   "design_defects": [],
   "tags": [
     "series.vbs.biopod"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {
+    "livestock": 1.25
+  }
 }

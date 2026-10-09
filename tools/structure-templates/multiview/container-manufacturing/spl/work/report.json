@@ -1,0 +1,260 @@
+{
+  "file": "open_yard_01.nbt",
+  "name": "SPL 双层物流制造场 01",
+  "size": [
+    32,
+    29,
+    31
+  ],
+  "solid_blocks": 4084,
+  "levels": [
+    1,
+    8
+  ],
+  "entry": [
+    17,
+    1,
+    0
+  ],
+  "zones": [
+    {
+      "label": "二层露天生产面",
+      "rect": [
+        4,
+        1,
+        27,
+        24
+      ]
+    },
+    {
+      "label": "首层设备位",
+      "rect": [
+        4,
+        25,
+        8,
+        30
+      ]
+    },
+    {
+      "label": "首层操作位",
+      "rect": [
+        15,
+        25,
+        20,
+        29
+      ]
+    },
+    {
+      "label": "右侧楼梯",
+      "rect": [
+        29,
+        17,
+        31,
+        23
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "二层生成净空",
+      "box": [
+        4,
+        9,
+        1,
+        27,
+        28,
+        24
+      ]
+    },
+    {
+      "label": "首层制造台设备位",
+      "box": [
+        4,
+        2,
+        25,
+        8,
+        5,
+        30
+      ]
+    },
+    {
+      "label": "首层操作位",
+      "box": [
+        15,
+        2,
+        25,
+        20,
+        5,
+        29
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        29,
+        17,
+        30,
+        17
+      ],
+      2,
+      "侧梯第1级"
+    ],
+    [
+      [
+        29,
+        18,
+        30,
+        18
+      ],
+      3,
+      "侧梯第2级"
+    ],
+    [
+      [
+        29,
+        19,
+        30,
+        19
+      ],
+      4,
+      "侧梯第3级"
+    ],
+    [
+      [
+        29,
+        20,
+        30,
+        20
+      ],
+      5,
+      "侧梯第4级"
+    ],
+    [
+      [
+        29,
+        21,
+        30,
+        21
+      ],
+      6,
+      "侧梯第5级"
+    ],
+    [
+      [
+        29,
+        22,
+        30,
+        22
+      ],
+      7,
+      "侧梯第6级"
+    ],
+    [
+      [
+        29,
+        23,
+        30,
+        23
+      ],
+      8,
+      "侧梯第7级"
+    ],
+    [
+      [
+        15,
+        0,
+        20,
+        29
+      ],
+      1,
+      "中央通道与操作位"
+    ],
+    [
+      [
+        2,
+        2,
+        4,
+        24
+      ],
+      1,
+      "左侧人员通道"
+    ],
+    [
+      [
+        1,
+        7,
+        4,
+        10
+      ],
+      1,
+      "左侧入口"
+    ],
+    [
+      [
+        15,
+        16,
+        30,
+        16
+      ],
+      1,
+      "中央通道至楼梯下口"
+    ],
+    [
+      [
+        29,
+        24,
+        30,
+        29
+      ],
+      8,
+      "二层梯顶平台"
+    ],
+    [
+      [
+        1,
+        25,
+        30,
+        27
+      ],
+      8,
+      "二层后侧通路"
+    ],
+    [
+      [
+        1,
+        1,
+        3,
+        27
+      ],
+      8,
+      "二层左侧通路"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "black_concrete",
+    "chain",
+    "deepslate_bricks",
+    "iron_bars",
+    "lantern",
+    "light_gray_terracotta",
+    "orange_concrete",
+    "orange_terracotta",
+    "polished_andesite",
+    "polished_deepslate",
+    "polished_deepslate_stairs",
+    "quartz_bricks",
+    "smooth_quartz",
+    "smooth_stone",
+    "spruce_planks",
+    "spruce_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "white_concrete",
+    "yellow_terracotta"
+  ],
+  "physical_height": 13,
+  "manufacturer": "spl",
+  "loading_id": "cargoverse:common/container_manufacturing/spl/open_yard_01"
+}

@@ -16,12 +16,12 @@ public final class TradePointTransactionService {
 
     public static void recordPurchase(ServerLevel level, String id, String good,
                                       int value, int units) {
-        recordTrade(level, id, good, value, 0, units, false, false);
+        recordTrade(level, id, good, value, 0, units, false);
     }
 
     public static void recordSale(ServerLevel level, String id, String good,
                                   int value, int experience, int units) {
-        recordTrade(level, id, good, value, experience, units, true, true);
+        recordTrade(level, id, good, value, experience, units, true);
     }
 
     /**
@@ -84,7 +84,8 @@ public final class TradePointTransactionService {
             level.getGameTime(), state.inactiveDays(),
             Double.isFinite(dailyValue) ? dailyValue : Double.MAX_VALUE,
             state.lastActivityDay(), state.resourceCatalog(),
-            state.inputsCargoUnits(), state.outputCargoUnits(), economy));
+            state.outputCargoUnits(), state.currentDayAcquisitionUnits(),
+            economy));
     }
 
     public static void recordEquipmentPurchase(ServerLevel level, String id,
@@ -98,8 +99,8 @@ public final class TradePointTransactionService {
             add(state.totalTradeValue(), value), state.totalCargoBought(),
             state.totalCargoSold(), level.getGameTime(), state.inactiveDays(),
             state.currentDayTradeValue(), state.lastActivityDay(),
-            state.resourceCatalog(), state.inputsCargoUnits(),
-            state.outputCargoUnits(), state.cargoGoodEconomy()));
+            state.resourceCatalog(), state.outputCargoUnits(),
+            state.currentDayAcquisitionUnits(), state.cargoGoodEconomy()));
     }
 
     private static List<ConsumedCargo> normalizeConsumption(
@@ -148,7 +149,7 @@ public final class TradePointTransactionService {
 
     private static void recordTrade(ServerLevel level, String id, String good,
                                     int value, int experience, int units,
-                                    boolean input, boolean addStock) {
+                                    boolean input) {
         if (!TradePointRegistrationService.isActive(level, id)) return;
         var data = TradePointEconomySavedData.get(level);
         if (data == null) return;
@@ -159,27 +160,20 @@ public final class TradePointTransactionService {
         if (definition == null || (input ? state.resourceCatalog().acquisition(good)
             : state.resourceCatalog().sale(good)).isEmpty()) return;
         data.put(applyCargoTrade(state, config, good, definition.baseValue(),
-            value, experience, units, input, addStock, level.getGameTime()));
+            value, experience, units, input, level.getGameTime()));
     }
 
     static TradePointState applyCargoTrade(TradePointState state,
                                            TradePointDefinition config,
                                            String good, double baseValue,
                                            int value, int experience, int units,
-                                           boolean input, boolean addStock,
+                                           boolean input,
                                            long time) {
         units = Math.max(0, units);
         value = Math.max(0, value);
         var progress = TradePointProgressionService.addProsperityExperience(
             config, state.prosperityLevel(), state.prosperityExperience(),
             input ? experience : 0);
-        Map<String, Double> inputs =
-            new LinkedHashMap<>(state.inputsCargoUnits());
-        if (addStock && input) {
-            int addedUnits = units;
-            state.resourceCatalog().acquisition(good).filter(entry -> entry.createInventory()).ifPresent(entry ->
-                inputs.put(good, Math.min(entry.capacityPerGood(), inputs.getOrDefault(good, 0D) + addedUnits)));
-        }
         Map<String, CargoGoodEconomyState> economy =
             new LinkedHashMap<>(state.cargoGoodEconomy());
         var old = economy.getOrDefault(good,
@@ -198,6 +192,9 @@ public final class TradePointTransactionService {
         double daily = state.currentDayTradeValue()
             + TradePointProgressionService.tradeActivityValue(units, baseValue,
                 input, config);
+        Map<String, Integer> dailyAcquisitions = input
+            ? TradePointAcquisitionLimit.record(state, good, units)
+            : state.currentDayAcquisitionUnits();
         return new TradePointState(state.tradePointId(), progress.level(),
             progress.experience(), state.activity(),
             add(state.totalTradeValue(), value),
@@ -205,8 +202,8 @@ public final class TradePointTransactionService {
             addInt(state.totalCargoSold(), input ? 0 : units), time,
             state.inactiveDays(),
             Double.isFinite(daily) ? daily : Double.MAX_VALUE,
-            state.lastActivityDay(), state.resourceCatalog(), inputs,
-            state.outputCargoUnits(), economy);
+            state.lastActivityDay(), state.resourceCatalog(),
+            state.outputCargoUnits(), dailyAcquisitions, economy);
     }
 
     private static int roundedUnits(double amount) {

@@ -75,10 +75,9 @@ public final class WarehouseInformationCabinetRenderer
 
         WorldUiWorldRenderer.render(target,
             new WarehouseInformationCabinetViewState(cabinet.uiRevision(),
-                cabinet.hasTradePointBinding(), cabinet.inputEntries(),
+                cabinet.hasTradePointBinding(), cabinet.acquisitionGoods(),
                 cabinet.outputEntries(),
-                cabinet.inputPage(), cabinet.outputPage(),
-                cabinet.inputSelected(),
+                cabinet.page(), cabinet.inputMode(),
                 cabinet.getBlockPos().asLong()),
             partialTick, poseStack, buffers, this.font,
             renderOrigin, packedLight, packedOverlay);

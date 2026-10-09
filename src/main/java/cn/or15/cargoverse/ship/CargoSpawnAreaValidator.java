@@ -5,17 +5,32 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
 /** Server-side obstruction check shared by every locator-backed cargo spawn. */
 public final class CargoSpawnAreaValidator {
     private CargoSpawnAreaValidator() {
     }
 
-    public static Result validate(ServerLevel level, AABB bounds) {
-        BlockVolume volume = BlockVolume.from(bounds);
+    /**
+     * Resolves the exact template volume whose bottom-face center is anchored
+     * at {@code bottomCenter}. For even template widths, the anchor belongs to
+     * the positive half and the extra block extends toward the negative axis.
+     */
+    public static BlockVolume templateVolume(BlockPos bottomCenter,
+                                             Vec3i templateSize) {
+        if (bottomCenter == null || !validSize(templateSize)) {
+            return BlockVolume.INVALID;
+        }
+        BlockPos origin = bottomCenter.offset(-templateSize.getX() / 2, 0,
+            -templateSize.getZ() / 2);
+        return new BlockVolume(origin, templateSize);
+    }
+
+    public static Result validateTemplate(ServerLevel level,
+                                          BlockPos bottomCenter,
+                                          Vec3i templateSize) {
+        BlockVolume volume = templateVolume(bottomCenter, templateSize);
         return validate(level, volume.origin(), volume.size());
     }
 
@@ -57,14 +72,6 @@ public final class CargoSpawnAreaValidator {
             }
         }
         return Result.CLEAR;
-    }
-
-    public static boolean fits(AABB bounds, Vec3i requiredSize) {
-        if (bounds == null || !validSize(requiredSize)) return false;
-        BlockVolume volume = BlockVolume.from(bounds);
-        return requiredSize.getX() <= volume.size().getX()
-            && requiredSize.getY() <= volume.size().getY()
-            && requiredSize.getZ() <= volume.size().getZ();
     }
 
     private static boolean validSize(Vec3i size) {
@@ -122,21 +129,19 @@ public final class CargoSpawnAreaValidator {
         }
     }
 
-    record BlockVolume(BlockPos origin, Vec3i size) {
-        static BlockVolume from(AABB bounds) {
-            if (bounds == null) {
-                return new BlockVolume(BlockPos.ZERO, Vec3i.ZERO);
-            }
-            int minX = Mth.floor(bounds.minX);
-            int minY = Mth.floor(bounds.minY);
-            int minZ = Mth.floor(bounds.minZ);
-            int maxX = Mth.ceil(bounds.maxX);
-            int maxY = Mth.ceil(bounds.maxY);
-            int maxZ = Mth.ceil(bounds.maxZ);
-            return new BlockVolume(new BlockPos(minX, minY, minZ),
-                new Vec3i(Math.max(0, maxX - minX),
-                    Math.max(0, maxY - minY),
-                    Math.max(0, maxZ - minZ)));
+    public record BlockVolume(BlockPos origin, Vec3i size) {
+        private static final BlockVolume INVALID = new BlockVolume(
+            BlockPos.ZERO, Vec3i.ZERO);
+
+        public BlockVolume {
+            origin = origin == null ? BlockPos.ZERO : origin.immutable();
+            size = size == null ? Vec3i.ZERO : size;
+        }
+
+        public BlockPos end() {
+            if (!validSize(size)) return origin;
+            return origin.offset(size.getX() - 1, size.getY() - 1,
+                size.getZ() - 1);
         }
     }
 }

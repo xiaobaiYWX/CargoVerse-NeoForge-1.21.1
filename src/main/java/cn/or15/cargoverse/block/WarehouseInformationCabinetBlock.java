@@ -40,7 +40,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -54,16 +53,9 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
     private static final ThreadLocal<Boolean> CLEANING_UP =
         ThreadLocal.withInitial(() -> false);
-    private static final VoxelShape HALF_NORTH = Block.box(
-        0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D);
-    private static final VoxelShape HALF_EAST = Block.box(
-        8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
-    private static final VoxelShape HALF_SOUTH = Block.box(
-        0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
-    private static final VoxelShape HALF_WEST = Block.box(
-        0.0D, 0.0D, 0.0D, 8.0D, 16.0D, 16.0D);
+    private final InventorySide inventorySide;
 
-    public WarehouseInformationCabinetBlock() {
+    public WarehouseInformationCabinetBlock(InventorySide inventorySide) {
         super(Properties.of()
             .mapColor(MapColor.METAL)
             .strength(3.0F, 12.0F)
@@ -71,6 +63,7 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
             .noOcclusion()
             .noLootTable()
             .pushReaction(PushReaction.BLOCK));
+        this.inventorySide = inventorySide;
         registerDefaultState(stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(PART, Part.CONTROLLER));
@@ -78,7 +71,12 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
 
     @Override
     protected MapCodec<? extends WarehouseInformationCabinetBlock> codec() {
-        return simpleCodec(properties -> new WarehouseInformationCabinetBlock());
+        return simpleCodec(properties -> new WarehouseInformationCabinetBlock(
+            this.inventorySide));
+    }
+
+    public InventorySide inventorySide() {
+        return this.inventorySide;
     }
 
     @Override
@@ -110,10 +108,12 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
         BlockState controller = level.getBlockState(controllerPos);
         if (!(controller.getBlock() instanceof WarehouseInformationCabinetBlock)
             || controller.getValue(PART) != Part.CONTROLLER) return false;
+        Block cabinetBlock = controller.getBlock();
         for (Part part : Part.values()) {
             if (part == Part.CONTROLLER) continue;
             BlockState current = level.getBlockState(part.position(controllerPos, facing));
-            if (!current.canBeReplaced() && !isExpectedPart(current, facing, part)) {
+            if (!current.canBeReplaced()
+                && !isExpectedPart(current, cabinetBlock, facing, part)) {
                 return false;
             }
         }
@@ -135,7 +135,8 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
             try {
                 for (Part part : Part.values()) {
                     BlockPos partPos = part.position(controllerPos, facing);
-                    if (isExpectedPart(level.getBlockState(partPos), facing, part)) {
+                    if (isExpectedPart(level.getBlockState(partPos),
+                        state.getBlock(), facing, part)) {
                         level.removeBlock(partPos, false);
                     }
                 }
@@ -154,13 +155,11 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level,
                                   BlockPos pos, CollisionContext context) {
-        return switch (state.getValue(FACING)) {
-            case NORTH -> HALF_NORTH;
-            case EAST -> HALF_EAST;
-            case SOUTH -> HALF_SOUTH;
-            case WEST -> HALF_WEST;
-            default -> Shapes.block();
-        };
+        return shapeFor(state.getValue(FACING));
+    }
+
+    static VoxelShape shapeFor(Direction facing) {
+        return WarehouseInformationCabinetCollision.shapeFor(facing);
     }
 
     @Override
@@ -220,8 +219,9 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
         }
         BlockPos controller = controllerPosition(partPos, partState);
         BlockState controllerState = level.getBlockState(controller);
-        return isExpectedPart(controllerState, partState.getValue(FACING),
-            Part.CONTROLLER) ? Optional.of(controller) : Optional.empty();
+        return isExpectedPart(controllerState, partState.getBlock(),
+            partState.getValue(FACING), Part.CONTROLLER)
+            ? Optional.of(controller) : Optional.empty();
     }
 
     @Override
@@ -264,8 +264,9 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
             .below(part.localY());
     }
 
-    private static boolean isExpectedPart(BlockState state, Direction facing, Part part) {
-        return state.getBlock() instanceof WarehouseInformationCabinetBlock
+    private static boolean isExpectedPart(BlockState state, Block cabinetBlock,
+                                          Direction facing, Part part) {
+        return state.getBlock() == cabinetBlock
             && state.getValue(FACING) == facing
             && state.getValue(PART) == part;
     }
@@ -274,12 +275,18 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
                                      BlockState controllerState) {
         if (!(controllerState.getBlock() instanceof WarehouseInformationCabinetBlock)
             || controllerState.getValue(PART) != Part.CONTROLLER) return false;
+        Block cabinetBlock = controllerState.getBlock();
         Direction facing = controllerState.getValue(FACING);
         for (Part part : Part.values()) {
-            if (!isExpectedPart(level.getBlockState(part.position(controllerPos, facing)),
-                facing, part)) return false;
+            if (!isExpectedPart(level.getBlockState(part.position(controllerPos,
+                facing)), cabinetBlock, facing, part)) return false;
         }
         return true;
+    }
+
+    public enum InventorySide {
+        INPUT,
+        OUTPUT
     }
 
     public enum Part implements StringRepresentable {

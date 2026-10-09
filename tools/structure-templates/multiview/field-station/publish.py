@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-A = '../../../../assets/images/trade_points/resource/research/field_station/integrated/'
+A = '../../../../assets/images/trade_points/resource/sky_station/field_station/integrated/'
 
 
 def image(file, label):
@@ -125,13 +125,13 @@ def main():
 存档相对目录：`generated/cargoverse/structures/resource/field_station/`。正常放置完整贸易点时只使用：
 
 ```text
-cargoverse:resource/field_station/station
+cargoverse:resource/sky_station/field_station/station
 ```
 
 需要单独编辑同一座平台时可加载：
 
 ```text
-cargoverse:resource/field_station/cargo_platform
+cargoverse:resource/sky_station/field_station/cargo_platform
 ```
 
 平台编辑件截取整站 X=0…38、Y=0…9、Z=0…34，原点相对整站为 **(0, 0, 0)**。它不是第二座平台，不与 `station` 叠加放置。
@@ -180,7 +180,7 @@ cargoverse:resource/field_station/cargo_platform
 
 ## 交付范围
 
-本区已包含在 `cargoverse:resource/field_station/station` 内。主体布局、柱梁、墙窗、屋面、楼梯及静态外部构件已交付；内部设计、设备绑定和游戏内验收尚待完成。
+本区已包含在 `cargoverse:resource/sky_station/field_station/station` 内。主体布局、柱梁、墙窗、屋面、楼梯及静态外部构件已交付；内部设计、设备绑定和游戏内验收尚待完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 ''', encoding='utf-8')

@@ -25,7 +25,6 @@ public final class CargoManufacturingPlatformSurfaces {
         out.add(vertical(controller, facing, CargoManufacturingPlatformWorldUi.CLASS, 14, 30, 14, 26));
         out.add(vertical(controller, facing, CargoManufacturingPlatformWorldUi.DESCRIPTION, -14, 13, 14, 26));
         out.add(vertical(controller, facing, CargoManufacturingPlatformWorldUi.CAPACITY, 6, 19, 4, 7));
-        out.add(vertical(controller, facing, CargoManufacturingPlatformWorldUi.DURABILITY, -14, -1, 6, 9));
         out.add(vertical(controller, facing, CargoManufacturingPlatformWorldUi.MASS, -14, -1, 10, 13));
         out.add(vertical(controller, facing, CargoManufacturingPlatformWorldUi.DISPATCH, 23, 30, 4, 7));
         double[][] special = {{26,30},{21,25},{16,20},{11,15},{6,10}};

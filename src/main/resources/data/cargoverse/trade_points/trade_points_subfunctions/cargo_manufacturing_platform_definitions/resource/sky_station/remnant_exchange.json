@@ -1,0 +1,114 @@
+{
+  "schema_version": 2,
+  "display_name": "遗民打捞交换所 · 打捞运输柜翻制棚",
+  "recipes": [
+    {
+      "id": "rex_salvage_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 70
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rex_salvage_lm_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "rex_salvage_lm_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 16
+        }
+      ]
+    }
+  ]
+}

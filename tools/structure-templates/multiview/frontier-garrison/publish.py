@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/market/defense/frontier_garrison/integrated/'
+A='../../../../assets/images/trade_points/market/sky_station/frontier_garrison/integrated/'
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
 def main():
@@ -124,8 +124,8 @@ def main():
 存档相对目录：`generated/cargoverse/structures/market/frontier_garrison/`。当前交付为 NBT 文件，加载名称：
 
 ```text
-cargoverse:market/frontier_garrison/station
-cargoverse:market/frontier_garrison/cargo_platform
+cargoverse:market/sky_station/frontier_garrison/station
+cargoverse:market/sky_station/frontier_garrison/cargo_platform
 ```
 
 `station` 是完整站点。`cargo_platform` 是同一座平台的编辑组件，截取整站 X=10…60、Y=0…9、Z=0…28；组件原点相对于整站为 **(10, 0, 0)**，并非额外配置第二座平台。
@@ -174,7 +174,7 @@ cargoverse:market/frontier_garrison/cargo_platform
 
 ## 交付范围
 
-本区包含于 `cargoverse:market/frontier_garrison/station`。主体包含空间分隔、柱梁、墙窗、屋面、楼梯与外部防护；室内设计、设备绑定及游戏内验收尚待完成。
+本区包含于 `cargoverse:market/sky_station/frontier_garrison/station`。主体包含空间分隔、柱梁、墙窗、屋面、楼梯与外部防护；室内设计、设备绑定及游戏内验收尚待完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 ''',encoding='utf-8')

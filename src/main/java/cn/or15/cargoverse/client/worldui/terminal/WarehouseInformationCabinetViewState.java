@@ -8,29 +8,27 @@ import java.util.List;
 public record WarehouseInformationCabinetViewState(
     long revision,
     boolean bound,
-    List<TradePointSupplyEntry> inputEntries,
+    List<String> acquisitionGoods,
     List<TradePointSupplyEntry> outputEntries,
-    int inputPage,
-    int outputPage,
-    boolean inputSelected,
+    int page,
+    boolean inputMode,
     long animationKey
 ) implements WorldUiViewState {
     public WarehouseInformationCabinetViewState {
-        inputEntries = inputEntries == null ? List.of() : List.copyOf(inputEntries);
+        acquisitionGoods = acquisitionGoods == null ? List.of() : List.copyOf(acquisitionGoods);
         outputEntries = outputEntries == null ? List.of() : List.copyOf(outputEntries);
-        inputPage = Math.max(0, inputPage);
-        outputPage = Math.max(0, outputPage);
+        page = Math.max(0, page);
     }
 
-    public List<TradePointSupplyEntry> selectedEntries() {
-        return inputSelected ? inputEntries : outputEntries;
+    public int selectedEntryCount() {
+        return inputMode ? acquisitionGoods.size() : outputEntries.size();
     }
 
     public int selectedPage() {
-        return inputSelected ? inputPage : outputPage;
+        return page;
     }
 
     public String selectedModeLabel() {
-        return inputSelected ? "INPUT" : "OUTPUT";
+        return inputMode ? "收购" : "出售";
     }
 }

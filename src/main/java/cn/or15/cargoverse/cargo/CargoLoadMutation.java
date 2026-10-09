@@ -13,12 +13,15 @@ public final class CargoLoadMutation {
         CargoLoad before = previous == null ? CargoLoad.EMPTY : previous;
         int added = Math.max(0, addedUnits);
         if (added <= 0 || good == null || good.isEmpty()) return before;
-        int totalUnits = saturatedAdd(before.isEmpty() ? 0 : before.units(), added);
+        int totalUnits = CargoNumbers.saturatedAdd(
+            before.isEmpty() ? 0 : before.units(), added);
         double ratio = Double.isFinite(integrityRatio)
             ? Math.max(0.0D, Math.min(1.0D, integrityRatio)) : 0.0D;
         return new CargoLoad(good, totalUnits, good.baseIntegrity() * ratio,
             affixState, currencyId,
-            saturatedAdd(before.isEmpty() ? 0 : before.acquisitionCost(), transactionPrice),
+            CargoNumbers.saturatedAdd(
+                before.isEmpty() ? 0 : before.acquisitionCost(),
+                transactionPrice),
             before.isEmpty() ? Math.max(0L, gameTime) : before.loadedGameTime(),
             "active", "", 0L);
     }
@@ -38,12 +41,6 @@ public final class CargoLoadMutation {
                                          int remainingUnits) {
         if (totalCost <= 0 || totalUnits <= 0 || remainingUnits <= 0) return 0;
         double value = totalCost * (remainingUnits / (double) totalUnits);
-        return !Double.isFinite(value) || value <= 0.0D ? 0
-            : value >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.round(value);
-    }
-
-    private static int saturatedAdd(int a, int b) {
-        long value = (long) Math.max(0, a) + Math.max(0, b);
-        return value >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) value;
+        return CargoNumbers.roundedNonNegativeInt(value);
     }
 }

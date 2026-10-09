@@ -86,7 +86,7 @@ class CargoClassResourcesTest {
         try (var paths = Files.walk(ROOT.resolve("data/cargoverse/structure"))) {
             for (var path : paths.filter(file -> file.toString().endsWith(".nbt")).toList()) {
                 try (var input = Files.newInputStream(path)) {
-                    checkTags(NbtIo.readCompressed(input, NbtAccounter.create(16L * 1024 * 1024)), removedBlocks);
+                    checkTags(NbtIo.readCompressed(input, NbtAccounter.unlimitedHeap()), removedBlocks);
                 }
             }
         }

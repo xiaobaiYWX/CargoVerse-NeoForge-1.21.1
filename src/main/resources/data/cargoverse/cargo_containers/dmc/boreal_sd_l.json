@@ -7,9 +7,8 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 48,
+  "capacity": 240,
   "empty_mass": 88,
-  "max_durability": 130,
   "allowed_cargo_classes": [
     "raw_resource",
     "processed_resource",
@@ -19,5 +18,8 @@
   "design_defects": [],
   "tags": [
     "series.dmc.boreal"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {
+    "raw_resource": 1.3
+  }
 }

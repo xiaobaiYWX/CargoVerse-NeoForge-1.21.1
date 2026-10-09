@@ -65,6 +65,11 @@ public final class ClientPacketDispatcher {
         handler.openCargoManufacturingOrder(packet);
     }
 
+    public static void openCargoTransferOrder(
+        CargoTransferOrderPacket packet) {
+        handler.openCargoTransferOrder(packet);
+    }
+
     public static void openLicenseRegistrationAdminScreen(
         BlockPos pos, String tradePointId, String spawnPointId) {
         handler.openLicenseRegistrationAdminScreen(pos, tradePointId,
@@ -158,6 +163,9 @@ public final class ClientPacketDispatcher {
 
         default void openCargoManufacturingOrder(
             OpenCargoManufacturingOrderPacket packet) {
+        }
+
+        default void openCargoTransferOrder(CargoTransferOrderPacket packet) {
         }
 
         default void openLicenseRegistrationAdminScreen(

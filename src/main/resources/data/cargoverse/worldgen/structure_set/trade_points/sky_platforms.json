@@ -1,0 +1,109 @@
+{
+  "structures": [
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/standard_assembly",
+      "weight": 16
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/modular_equipment",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/airship_yard",
+      "weight": 8
+    },
+    {
+      "structure": "cargoverse:trade_point/market/sky_station/civic_distribution",
+      "weight": 24
+    },
+    {
+      "structure": "cargoverse:trade_point/market/sky_station/longhaul_port",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/market/sky_station/skycity_market",
+      "weight": 24
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/sky_station/deepcore_mine",
+      "weight": 24
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/mineral_refinery",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/heavy_works",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/sky_station/terrace_farm",
+      "weight": 24
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/sky_station/aquaculture_station",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/biosystems_station",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/fuel_depot",
+      "weight": 24
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/chemical_works",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/reclamation_station",
+      "weight": 24
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/sky_station/field_station",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/precision_center",
+      "weight": 8
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/sky_station/phase_station",
+      "weight": 1
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/defense_arsenal",
+      "weight": 12
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/sky_station/security_works",
+      "weight": 8
+    },
+    {
+      "structure": "cargoverse:trade_point/market/sky_station/frontier_garrison",
+      "weight": 16
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/sky_station/remnant_exchange",
+      "weight": 1
+    },
+    {
+      "structure": "cargoverse:trade_point/market/sky_station/heritage_gallery",
+      "weight": 1
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/sky_station/far_reach_exchange",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spread_type": "linear",
+    "frequency_reduction_method": "default",
+    "spacing": 32,
+    "separation": 24,
+    "frequency": 1,
+    "salt": 15487102
+  }
+}

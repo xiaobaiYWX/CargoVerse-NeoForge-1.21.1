@@ -16,16 +16,6 @@ public final class TradePointInventoryService {
         return availableSaleUnits(TradePointDayProcessor.recoveredState(level, tradePointId), cargoGood);
     }
 
-    public static double inputUnits(ServerLevel level, String tradePointId, String cargoGood) {
-        return inputUnits(TradePointDayProcessor.recoveredState(level, tradePointId), cargoGood);
-    }
-
-    static double inputUnits(TradePointState state, String cargoGood) {
-        if (state == null) return 0.0D;
-        return Math.max(0.0D,
-            state.inputsCargoUnits().getOrDefault(CargoGood.normalize(cargoGood), 0.0D));
-    }
-
     static double outputUnits(TradePointState state, String cargoGood) {
         return availableSaleUnits(state, cargoGood);
     }
@@ -72,8 +62,7 @@ public final class TradePointInventoryService {
             .filter(cn.or15.cargoverse.trade.resource.TradePointResourceCatalog.SaleEntry::createInventory)
             .ifPresent(ignored -> outputs.compute(type, (key, current) ->
                 Math.max(0.0D, (current == null ? 0.0D : current) - units))));
-        data.put(copyStateWithInventories(
-            state, state.inputsCargoUnits(), Map.copyOf(outputs)));
+        data.put(state.withOutputInventory(Map.copyOf(outputs)));
         return true;
     }
 
@@ -87,7 +76,7 @@ public final class TradePointInventoryService {
     ) {
         if (level == null || !TradePointRegistrationService.isActive(
             level, tradePointId)) return OutputConsumptionResult.failure();
-        Map<String, Double> requirements = normalizeInputRequirements(
+        Map<String, Double> requirements = normalizeAmounts(
             requiredAmountsByCargoGood);
         if (requirements == null) return OutputConsumptionResult.failure();
         if (requirements.isEmpty()) {
@@ -110,62 +99,10 @@ public final class TradePointInventoryService {
             .filter(cn.or15.cargoverse.trade.resource.TradePointResourceCatalog.SaleEntry::createInventory)
             .ifPresent(ignored -> outputs.put(id,
                 Math.max(0.0D, outputs.getOrDefault(id, 0.0D) - amount))));
-        data.put(previous.withInventories(previous.inputsCargoUnits(),
+        data.put(previous.withOutputInventory(
             Map.copyOf(outputs)));
         return OutputConsumptionResult.success(
             new OutputConsumptionReceipt(data, previous));
-    }
-
-    /**
-     * Atomically consumes a precomputed manufacturing material plan from
-     * input stock and returns an exact rollback receipt.
-     */
-    public static InputConsumptionResult consumeInputUnits(
-        ServerLevel level, String tradePointId,
-        Map<String, Double> requiredUnitsByCargoGood
-    ) {
-        if (level == null || !TradePointRegistrationService.isActive(
-            level, tradePointId)) return InputConsumptionResult.failure();
-        Map<String, Double> requirements = normalizeInputRequirements(
-            requiredUnitsByCargoGood);
-        if (requirements == null) return InputConsumptionResult.failure();
-        if (requirements.isEmpty()) {
-            return InputConsumptionResult.success(InputConsumptionReceipt.EMPTY);
-        }
-        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data == null) return InputConsumptionResult.failure();
-        TradePointState previous = TradePointDayProcessor.recoveredState(
-            level, tradePointId);
-        TradePointState consumed = applyInputConsumption(previous, requirements);
-        if (consumed == null) return InputConsumptionResult.failure();
-        data.put(consumed);
-        return InputConsumptionResult.success(
-            new InputConsumptionReceipt(data, previous));
-    }
-
-    static TradePointState applyInputConsumption(
-        TradePointState state, Map<String, Double> requirements
-    ) {
-        if (state == null || requirements == null) return null;
-        if (requirements.isEmpty()) return state;
-        Map<String, Double> inputs = new LinkedHashMap<>(
-            state.inputsCargoUnits());
-        for (Map.Entry<String, Double> entry : requirements.entrySet()) {
-            String cargoGood = CargoGood.normalize(entry.getKey());
-            double required = entry.getValue() == null ? 0.0D : entry.getValue();
-            if (cargoGood.isBlank() || !Double.isFinite(required)
-                || required <= 0.0D || !inputs.containsKey(cargoGood)
-                || inputs.getOrDefault(cargoGood, 0.0D) + EPSILON < required) {
-                return null;
-            }
-        }
-        requirements.forEach((id, required) -> {
-            String cargoGood = CargoGood.normalize(id);
-            inputs.put(cargoGood, Math.max(0.0D,
-                inputs.getOrDefault(cargoGood, 0.0D) - required));
-        });
-        return state.withInventories(Map.copyOf(inputs),
-            state.outputCargoUnits());
     }
 
     /** Compensating action for a transaction that consumed stock but failed before committing. */
@@ -180,32 +117,23 @@ public final class TradePointInventoryService {
         var listing = state.resourceCatalog().sale(type).orElse(null);
         if (listing == null || !listing.createInventory()) return;
         outputs.put(type, Math.min(listing.capacityPerGood(), outputs.getOrDefault(type, 0.0D) + units));
-        data.put(copyStateWithInventories(state, state.inputsCargoUnits(), Map.copyOf(outputs)));
+        data.put(state.withOutputInventory(Map.copyOf(outputs)));
     }
 
-    /** Applies exact per-day restock and consumption. Sale and acquisition stocks never transfer between each other. */
-    static Recovery recover(TradePointState state, long days) {
-        Map<String,Double> inputs = new LinkedHashMap<>(state.inputsCargoUnits());
-        Map<String,Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
-        state.resourceCatalog().sales().stream().filter(e -> e.createInventory() && e.dailyRestockPerGood() > 0).forEach(e -> {
-            String id = e.cargoGood().toString();
-            outputs.put(id, Math.min(e.capacityPerGood(), safeChange(outputs.getOrDefault(id, 0D), e.dailyRestockPerGood(), days, true)));
-        });
-        state.resourceCatalog().acquisitions().stream().filter(e -> e.createInventory() && e.dailyConsumptionPerGood() > 0).forEach(e -> {
-            String id = e.cargoGood().toString();
-            inputs.put(id, Math.max(0, safeChange(inputs.getOrDefault(id, 0D), e.dailyConsumptionPerGood(), days, false)));
-        });
-        return new Recovery(Map.copyOf(inputs),Map.copyOf(outputs));
+    /** Restocks only finite sale listings; acquisitions have no inventory. */
+    static Map<String, Double> recover(TradePointState state, long days) {
+        Map<String, Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
+        state.resourceCatalog().sales().stream()
+            .filter(e -> e.createInventory() && e.dailyRestockPerGood() > 0)
+            .forEach(e -> {
+                String id = e.cargoGood().toString();
+                double restored = outputs.getOrDefault(id, 0D)
+                    + e.dailyRestockPerGood() * Math.max(0L, days);
+                outputs.put(id, Math.min(e.capacityPerGood(), restored));
+            });
+        return Map.copyOf(outputs);
     }
-    private static double safeChange(double current, double perDay, long days, boolean add) {
-        double delta = perDay * Math.max(0L, days);
-        if (!Double.isFinite(delta)) return add ? Double.MAX_VALUE : 0;
-        return add ? current + delta : current - delta;
-    }
-    static TradePointState copyStateWithInventories(TradePointState state,Map<String,Double> inputs,Map<String,Double> outputs) {
-        return state.withInventories(inputs,outputs);
-    }
-    record Recovery(Map<String,Double> inputs,Map<String,Double> outputs) {}
+
     private static Map<String, Long> normalizeRequirements(Map<String, Long> source) {
         Map<String, Long> normalized = new LinkedHashMap<>();
         for (Map.Entry<String, Long> entry : source.entrySet()) {
@@ -221,7 +149,7 @@ public final class TradePointInventoryService {
         return normalized;
     }
 
-    private static Map<String, Double> normalizeInputRequirements(
+    private static Map<String, Double> normalizeAmounts(
         Map<String, Double> source
     ) {
         if (source == null) return null;
@@ -237,45 +165,6 @@ public final class TradePointInventoryService {
             normalized.put(type, merged);
         }
         return normalized;
-    }
-
-    public record InputConsumptionResult(boolean success,
-                                         InputConsumptionReceipt receipt) {
-        static InputConsumptionResult success(InputConsumptionReceipt receipt) {
-            return new InputConsumptionResult(true,
-                receipt == null ? InputConsumptionReceipt.EMPTY : receipt);
-        }
-
-        static InputConsumptionResult failure() {
-            return new InputConsumptionResult(false,
-                InputConsumptionReceipt.EMPTY);
-        }
-    }
-
-    public static final class InputConsumptionReceipt {
-        private static final InputConsumptionReceipt EMPTY =
-            new InputConsumptionReceipt(null, null);
-        private final TradePointEconomySavedData data;
-        private final TradePointState previous;
-        private boolean closed;
-
-        private InputConsumptionReceipt(TradePointEconomySavedData data,
-                                        TradePointState previous) {
-            this.data = data;
-            this.previous = previous;
-        }
-
-        public void complete() {
-            this.closed = true;
-        }
-
-        public void restore() {
-            if (this.closed) return;
-            this.closed = true;
-            if (this.data != null && this.previous != null) {
-                this.data.put(this.previous);
-            }
-        }
     }
 
     public record OutputConsumptionResult(boolean success,

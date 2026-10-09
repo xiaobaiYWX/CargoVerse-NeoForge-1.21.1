@@ -1,0 +1,169 @@
+[
+  {
+    "file": "underslung_thruster_01.nbt",
+    "name": "下挂推进器",
+    "size": [
+      11,
+      12,
+      11
+    ],
+    "solid_blocks": 633,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [
+      {
+        "label": "top_mount",
+        "box": [
+          3,
+          11,
+          3,
+          7,
+          11,
+          7
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "deepslate_bricks",
+      "deepslate_tile_slab",
+      "deepslate_tile_stairs",
+      "deepslate_tiles",
+      "magma_block",
+      "polished_andesite",
+      "polished_deepslate",
+      "polished_deepslate_wall",
+      "shroomlight",
+      "smooth_stone",
+      "stone_bricks",
+      "waxed_copper_grate",
+      "waxed_copper_trapdoor"
+    ],
+    "id": "cargoverse:common/platform_lift/underslung_thruster_01",
+    "mount": {
+      "face": "+Y",
+      "contact": [
+        3,
+        11,
+        3,
+        7,
+        11,
+        7
+      ],
+      "note": "5×5 顶法兰；法兰上表面贴平台底面。"
+    }
+  },
+  {
+    "file": "side_ducted_fan_01.nbt",
+    "name": "侧挂导管风扇",
+    "size": [
+      13,
+      8,
+      18
+    ],
+    "solid_blocks": 370,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [
+      {
+        "label": "rear_mount",
+        "box": [
+          4,
+          3,
+          17,
+          8,
+          7,
+          17
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "chiseled_polished_blackstone",
+      "deepslate_bricks",
+      "deepslate_tiles",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "smooth_quartz_slab",
+      "stone_brick_slab",
+      "stone_bricks",
+      "waxed_copper_grate",
+      "waxed_copper_trapdoor"
+    ],
+    "id": "cargoverse:common/platform_lift/side_ducted_fan_01",
+    "mount": {
+      "face": "+Z",
+      "contact": [
+        4,
+        3,
+        17,
+        8,
+        7,
+        17
+      ],
+      "note": "5×5 竖法兰位于 +Z 端，平台在法兰后方；转子朝天、风道朝下。"
+    }
+  },
+  {
+    "file": "levitation_generator_01.nbt",
+    "name": "悬浮发生器",
+    "size": [
+      13,
+      10,
+      13
+    ],
+    "solid_blocks": 685,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [
+      {
+        "label": "top_mount",
+        "box": [
+          4,
+          9,
+          4,
+          8,
+          9,
+          8
+        ]
+      }
+    ],
+    "routes": [],
+    "materials": [
+      "dark_prismarine",
+      "deepslate_bricks",
+      "deepslate_tile_slab",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate",
+      "polished_deepslate_stairs",
+      "polished_deepslate_wall",
+      "sea_lantern",
+      "smooth_stone",
+      "stone_bricks",
+      "waxed_copper_grate",
+      "waxed_oxidized_cut_copper",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_weathered_copper_grate",
+      "waxed_weathered_cut_copper"
+    ],
+    "id": "cargoverse:common/platform_lift/levitation_generator_01",
+    "mount": {
+      "face": "+Y",
+      "contact": [
+        4,
+        9,
+        4,
+        8,
+        9,
+        8
+      ],
+      "note": "5×5 顶法兰上表面贴平台底面，冷色发射盘朝下。"
+    }
+  }
+]

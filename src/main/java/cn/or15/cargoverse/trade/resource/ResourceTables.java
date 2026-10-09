@@ -43,14 +43,17 @@ public final class ResourceTables {
                 List<CargoGoodDefinition> matches = candidates.stream().filter(rule.selector()::matches).toList();
                 if (matches.isEmpty()) throw new IllegalArgumentException("Sale rule " + rule.id() + " in " + definition.id() + " matches no cargo goods");
                 matches.forEach(good -> sales.add(new TradePointResourceCatalog.SaleEntry(rule.id(), good.id(), rule.createInventory(),
-                    rule.initialAmount(), rule.capacityPerGood(), rule.dailyRestockPerGood())));
+                    rule.initialAmount(), rule.capacityPerGood(), rule.dailyRestockPerGood(),
+                    rule.priceMultiplier())));
             }
             List<TradePointResourceCatalog.AcquisitionEntry> acquisitions = new ArrayList<>();
             for (var rule : definition.acquisitions()) {
                 List<CargoGoodDefinition> matches = candidates.stream().filter(rule.selector()::matches).toList();
                 if (matches.isEmpty()) throw new IllegalArgumentException("Acquisition rule " + rule.id() + " in " + definition.id() + " matches no cargo goods");
-                matches.forEach(good -> acquisitions.add(new TradePointResourceCatalog.AcquisitionEntry(rule.id(), good.id(), rule.createInventory(),
-                    rule.initialAmount(), rule.capacityPerGood(), rule.dailyConsumptionPerGood(), rule.acceptWhenFull())));
+                matches.forEach(good -> acquisitions.add(
+                    new TradePointResourceCatalog.AcquisitionEntry(rule.id(),
+                        good.id(), rule.dailyLimitEnabled(),
+                        rule.dailyLimitPerGood(), rule.priceMultiplier())));
             }
             TradePointResourceCatalog catalog = new TradePointResourceCatalog(sales, acquisitions);
             definitions.put(definition.id(), definition);

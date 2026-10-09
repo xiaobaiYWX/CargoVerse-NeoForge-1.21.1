@@ -7,9 +7,8 @@
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 16,
+  "capacity": 64,
   "empty_mass": 48,
-  "max_durability": 125,
   "allowed_cargo_classes": [
     "research_sample",
     "tools_equipment",

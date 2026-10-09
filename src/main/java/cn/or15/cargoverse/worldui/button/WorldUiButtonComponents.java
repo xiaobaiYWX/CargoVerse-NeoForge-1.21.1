@@ -65,14 +65,6 @@ public final class WorldUiButtonComponents {
             productionConsoleFrame(new Vec3(-13.0D, 15.5D, -1.5D),
                 new Vec3(-11.0D, 15.0D, -1.0D)));
 
-    public static final WorldUiButtonComponent WAREHOUSE_SELECT_INPUT =
-        embeddedComponent("warehouse_information_cabinet/select_input", 16, 16,
-            3.0D, 2.0D, new Vec3(0.0D, 0.0D, 1.0D),
-            warehouseFrame(new Vec3(-10.5D, 26.5D, 5.0D)));
-    public static final WorldUiButtonComponent WAREHOUSE_SELECT_OUTPUT =
-        embeddedComponent("warehouse_information_cabinet/select_output", 16, 16,
-            3.0D, 2.0D, new Vec3(0.0D, 0.0D, 1.0D),
-            warehouseFrame(new Vec3(-5.5D, 26.5D, 5.0D)));
     public static final WorldUiButtonComponent WAREHOUSE_PAGE_PREVIOUS =
         embeddedComponent("warehouse_information_cabinet/page_previous", 16, 16,
             3.0D, 2.0D, new Vec3(0.0D, 0.0D, 1.0D),
@@ -86,7 +78,6 @@ public final class WorldUiButtonComponents {
         NORMAL.component(),
         PRODUCTION_PREVIEW_PREVIOUS, PRODUCTION_PREVIEW_NEXT,
         PRODUCTION_SLOT_PREVIOUS, PRODUCTION_SLOT_NEXT, PRODUCTION_CONFIRM,
-        WAREHOUSE_SELECT_INPUT, WAREHOUSE_SELECT_OUTPUT,
         WAREHOUSE_PAGE_PREVIOUS, WAREHOUSE_PAGE_NEXT);
 
     public static List<ResourceLocation> modelLocations() {

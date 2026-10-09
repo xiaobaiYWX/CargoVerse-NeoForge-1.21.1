@@ -251,6 +251,8 @@ configurations {
 dependencies {
     def createDependency = "maven.modrinth:create:${create_version}"
     def aeronauticsDependency = "maven.modrinth:create-aeronautics:${create_aeronautics_version}"
+    def aeronauticsBundledVersion = create_aeronautics_version.toString()
+            .split('\\+')[0]
     def sableDependency = "maven.modrinth:sable:${sable_version}"
     def architecturyDependency = "dev.architectury:architectury-neoforge:${architectury_api_version}"
     def ftbLibraryDependency = "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
@@ -272,9 +274,9 @@ dependencies {
             "build/extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar",
             "build/extracted-create/flywheel-neoforge-1.21.1-1.0.6.jar",
             "build/extracted-create/Registrate-MC1.21-1.3.0+67.jar",
-            "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-1.2.1.jar",
-            "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-1.2.1.jar",
-            "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-1.2.1.jar",
+            "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-${aeronauticsBundledVersion}.jar",
+            "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-${aeronauticsBundledVersion}.jar",
+            "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-${aeronauticsBundledVersion}.jar",
             "build/extracted-sable/sable-companion-common-1.21.1-1.6.0.jar",
             "build/extracted-sable/veil-neoforge-1.21.1-4.1.4.jar"
     )

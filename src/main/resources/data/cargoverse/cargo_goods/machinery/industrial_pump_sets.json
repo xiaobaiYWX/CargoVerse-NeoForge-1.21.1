@@ -6,11 +6,11 @@
     "ingredient.machinery.industrial_pump_sets"
   ],
   "trade_currency": "cargoverse:void_byte",
-  "unit_mass": 4.5,
-  "base_value": 700,
-  "license_experience_per_unit": 1.5,
-  "prosperity_experience_per_unit": 0.75,
-  "base_integrity": 100,
+  "unit_mass": 5,
+  "base_value": 140,
+  "license_experience_per_unit": 6,
+  "prosperity_experience_per_unit": 3,
+  "base_integrity": 200,
   "transport_requirements": [],
   "icon": "cargoverse:textures/gui/cargo_goods/machinery/industrial_pump_sets.png"
 }

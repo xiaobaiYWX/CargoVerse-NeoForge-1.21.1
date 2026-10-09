@@ -7,9 +7,8 @@
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 144,
+  "capacity": 792,
   "empty_mass": 300,
-  "max_durability": 150,
   "allowed_cargo_classes": [
     "raw_resource",
     "processed_resource",

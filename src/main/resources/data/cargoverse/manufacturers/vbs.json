@@ -8,51 +8,76 @@
     "translate": "manufacturer.cargoverse.vbs.description"
   },
   "container_traits": {
-    "cargo_modifiers": {
-      "cargoverse:agriculture/bagged_wheat": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:agriculture/cotton_bales": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:agriculture/greenhouse_fruit": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:agriculture/sealed_seed_grain": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:agriculture/hydroponic_leafy_greens": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:livestock/breeding_sheep": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:livestock/breeding_poultry": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:livestock/pollinator_colonies": {
-        "capacity_multiplier": 1.25
-      },
-      "cargoverse:livestock/hatchery_fry": {
-        "capacity_multiplier": 1.25
-      }
-    }
+    "empty_mass_multiplier": 1,
+    "special_designs": [],
+    "design_defects": []
   },
   "reputation": {
     "levels": [
       {
         "level": 0,
         "required_points": 0,
-        "display_name": "陌生人员"
+        "display_name": {
+          "translate": "manufacturer.cargoverse.vbs.reputation.0"
+        },
+        "buy_price_modifier": 1,
+        "sell_price_modifier": 1
+      },
+      {
+        "level": 1,
+        "required_points": 100,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.vbs.reputation.1"
+        },
+        "buy_price_modifier": 0.99,
+        "sell_price_modifier": 1.01
+      },
+      {
+        "level": 2,
+        "required_points": 300,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.vbs.reputation.2"
+        },
+        "buy_price_modifier": 0.98,
+        "sell_price_modifier": 1.02
+      },
+      {
+        "level": 3,
+        "required_points": 700,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.vbs.reputation.3"
+        },
+        "buy_price_modifier": 0.97,
+        "sell_price_modifier": 1.03
+      },
+      {
+        "level": 4,
+        "required_points": 1500,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.vbs.reputation.4"
+        },
+        "buy_price_modifier": 0.95,
+        "sell_price_modifier": 1.05
+      },
+      {
+        "level": 5,
+        "required_points": 3000,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.vbs.reputation.5"
+        },
+        "buy_price_modifier": 0.92,
+        "sell_price_modifier": 1.08
       }
     ],
     "trade_contribution": {
       "value_per_point": 100,
-      "supply_preferences": []
-    },
-    "signed_courier_bonus": {
-      "buy_price_modifier": 1,
-      "sell_price_modifier": 1
+      "cargo_class_preferences": {
+        "agriculture": 1.5,
+        "chemical_material": 1.5,
+        "livestock": 1.5,
+        "prefab_structure": 1.5,
+        "processed_resource": 1.5
+      }
     }
   }
 }

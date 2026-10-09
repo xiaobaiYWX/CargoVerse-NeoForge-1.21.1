@@ -48,7 +48,7 @@ class CargoContainerDispatchPointsTest {
         UUID owner = UUID.randomUUID();
         var ordinary = withOwnerAndStatus(1L, owner, "active");
         var starter = new CargoContainerInstance(4L, owner, "starter",
-            ordinary.containerDefinitionId(), ordinary.container(), ordinary.durability(),
+            ordinary.containerDefinitionId(), ordinary.container(),
             ordinary.load(), ordinary.physical(), "active", "", 1L, 0L,
             ordinary.sourceTerminal(), true);
         var full = CargoContainerDispatchPoints.usage(java.util.List.of(
@@ -68,12 +68,12 @@ class CargoContainerDispatchPointsTest {
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(
             source.container().displayName(), source.container().description(), source.container().templateId(),
             source.container().manufacturerId(), source.container().sizeClass(), 2,
-            source.container().capacity(), source.container().emptyMass(), source.container().maxDurability(),
+            source.container().capacity(), source.container().emptyMass(),
             source.container().allowedCargoClasses(),
-            source.container().cargoCapacityProfiles(),
+            source.container().cargoClassCapacityProfiles(),
             source.container().purchaseCurrencyId(), source.container().purchasePrice());
         return new CargoContainerInstance(id, owner, source.instanceId(), "test:missing_definition",
-            equipment, source.durability(), CargoLoad.EMPTY, source.physical(), status, "", 1L, 0L,
+            equipment, CargoLoad.EMPTY, source.physical(), status, "", 1L, 0L,
             source.sourceTerminal());
     }
 }

@@ -139,7 +139,7 @@ class ContainerLoaderResourcesTest {
         assertTrue(entity.contains("changeSelectedContainer"));
         assertTrue(entity.contains("changeSelectedCargo"));
         assertTrue(entity.contains("setRequestedUnits"));
-        assertTrue(entity.contains("CargoLoadingService.tryLoadAtTradePoint"));
+        assertTrue(entity.contains("CargoTransferOrderService.openLoading"));
         assertFalse(loadingService.contains("tryLoadDirect"));
         assertTrue(loadingService.contains(
             "OptionEvaluation option = evaluateOption"));

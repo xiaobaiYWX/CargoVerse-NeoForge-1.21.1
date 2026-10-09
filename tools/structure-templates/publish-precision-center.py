@@ -10,8 +10,8 @@ ROOT=Path(__file__).resolve().parents[3]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 TRADE=DOCS/'10数据包定义与模板/07_贸易点'
 STATION=TRADE/'factory/电子/精密电子与测绘中心'
-IMAGES=DOCS/'assets/images/trade_points/factory/electronics/precision_center'
-PREFIX='../../../../../assets/images/trade_points/factory/electronics/precision_center'
+IMAGES=DOCS/'assets/images/trade_points/factory/sky_station/precision_center'
+PREFIX='../../../../../assets/images/trade_points/factory/sky_station/precision_center'
 COMMON='../../../../../assets/images/trade_points/common'
 
 
@@ -76,14 +76,14 @@ def main():
         f'本站复用现有[共用收发货平台](../../../结构搭建说明/共用收发货平台.md)，每站放置一座。[平台外观]({COMMON}/shared_cargo_platform_exterior.png) · [平台平面]({COMMON}/shared_cargo_platform_plan.png)。其保存尺寸为 **43 × 12 × 35**，甲板同为 Y=4，25×25 格作业面保留齐平的 H 标识；装载与卸载设备共用同一作业范围。','',
         '通信塔应位于飞行接近路线之外。共用平台上方的二十格连续净空需要结合整站落点保留，不能只依据模板保存高度判断；无人机工位不另设货柜作业平台。','',
         '### 文件与加载','',
-        '专用模板存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/factory/electronics/precision_center/`。结构方块加载名称为：','',
+        '专用模板存放路径：`<存档目录>/generated/cargoverse/structures/trade_points/factory/sky_station/precision_center/`。结构方块加载名称为：','',
         '```text',
-        'cargoverse:trade_points/factory/electronics/precision_center/building_01',
-        'cargoverse:trade_points/factory/electronics/precision_center/building_02',
-        'cargoverse:trade_points/factory/electronics/precision_center/building_03',
-        'cargoverse:trade_points/factory/electronics/precision_center/building_04',
+        'cargoverse:trade_points/factory/sky_station/precision_center/building_01',
+        'cargoverse:trade_points/factory/sky_station/precision_center/building_02',
+        'cargoverse:trade_points/factory/sky_station/precision_center/building_03',
+        'cargoverse:trade_points/factory/sky_station/precision_center/building_04',
         '```','',
-        '共用平台另用 `cargoverse:trade_points/factory/electronics/precision_center/cargo_platform` 加载。本站目录包含四个专用 NBT 及 `cargo_platform.nbt`，共五个模块。','',
+        '共用平台另用 `cargoverse:trade_points/factory/sky_station/precision_center/cargo_platform` 加载。本站目录包含四个专用 NBT 及 `cargo_platform.nbt`，共五个模块。','',
         '各模板独立保存，组合时对齐 Y=4 甲板，保留三至五格通道和屋檐间距。模板含包围盒内空气，放置前确认范围；调整后沿用结构名称并按实际原点和尺寸保存至磁盘。主体未布置 Jigsaw 或业务终端，也未接入自然生成；游戏内设备适配和整站拼装需结合实际场地处理。','',
         '<!-- generated-precision-templates:end -->',''
     ])

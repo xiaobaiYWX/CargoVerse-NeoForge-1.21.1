@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "minecraft.BiomeClimateAccessor",
+    "minecraft.ListPoolElementAccessor",
+    "minecraft.SinglePoolElementAccessor",
+    "minecraft.StructureTemplateAccessor",
     "minecraft.StructureStartMixin",
     "simulated.PlaceMergingGluePacketMixin",
     "sable.PhysicsBlockPropertyHelperMixin",

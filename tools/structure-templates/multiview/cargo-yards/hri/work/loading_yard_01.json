@@ -1,0 +1,247 @@
+{
+  "file": "loading_yard_01.nbt",
+  "name": "HRI 装载场 01",
+  "size": [
+    30,
+    22,
+    28
+  ],
+  "solid_blocks": 2535,
+  "levels": [
+    1,
+    3
+  ],
+  "entry": [
+    10,
+    2,
+    27
+  ],
+  "zones": [
+    {
+      "label": "16x16露天作业面",
+      "rect": [
+        3,
+        2,
+        18,
+        17
+      ]
+    },
+    {
+      "label": "高台设备位",
+      "rect": [
+        24,
+        22,
+        26,
+        26
+      ]
+    },
+    {
+      "label": "高台操作位",
+      "rect": [
+        20,
+        22,
+        22,
+        26
+      ]
+    },
+    {
+      "label": "两级前梯",
+      "rect": [
+        11,
+        19,
+        13,
+        20
+      ]
+    },
+    {
+      "label": "后侧道路阶梯",
+      "rect": [
+        8,
+        26,
+        13,
+        27
+      ]
+    },
+    {
+      "label": "监测或检查构件",
+      "rect": [
+        24,
+        3,
+        28,
+        10
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "露天作业空腔",
+      "box": [
+        3,
+        2,
+        2,
+        18,
+        21,
+        17
+      ]
+    },
+    {
+      "label": "高台设备位",
+      "box": [
+        24,
+        4,
+        22,
+        26,
+        6,
+        26
+      ]
+    },
+    {
+      "label": "高台操作位",
+      "box": [
+        20,
+        4,
+        22,
+        22,
+        6,
+        26
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        11,
+        19,
+        13,
+        19
+      ],
+      2,
+      "观察台前梯第1级"
+    ],
+    [
+      [
+        11,
+        20,
+        13,
+        20
+      ],
+      3,
+      "观察台前梯第2级"
+    ],
+    [
+      [
+        8,
+        27,
+        13,
+        27
+      ],
+      2,
+      "后侧道路阶梯"
+    ],
+    [
+      [
+        8,
+        26,
+        13,
+        26
+      ],
+      3,
+      "后侧道路阶梯"
+    ],
+    [
+      [
+        20,
+        1,
+        22,
+        18
+      ],
+      1,
+      "三格地面侧通路"
+    ],
+    [
+      [
+        1,
+        18,
+        22,
+        18
+      ],
+      1,
+      "前梯下口连接"
+    ],
+    [
+      [
+        8,
+        0,
+        13,
+        1
+      ],
+      1,
+      "六格前侧入口"
+    ],
+    [
+      [
+        11,
+        21,
+        13,
+        22
+      ],
+      3,
+      "前梯上口"
+    ],
+    [
+      [
+        8,
+        24,
+        22,
+        25
+      ],
+      3,
+      "后侧高台通路"
+    ],
+    [
+      [
+        18,
+        22,
+        22,
+        26
+      ],
+      3,
+      "设备前操作通路"
+    ],
+    [
+      [
+        24,
+        13,
+        26,
+        20
+      ],
+      3,
+      "右側观察通路"
+    ]
+  ],
+  "materials": [
+    "andesite_wall",
+    "blue_concrete",
+    "daylight_detector",
+    "end_rod",
+    "gray_stained_glass",
+    "light_gray_stained_glass_pane",
+    "pearlescent_froglight",
+    "polished_andesite",
+    "polished_basalt",
+    "polished_deepslate",
+    "polished_deepslate_wall",
+    "sea_lantern",
+    "smooth_quartz",
+    "smooth_stone",
+    "smooth_stone_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "tinted_glass",
+    "waxed_exposed_copper_grate",
+    "white_concrete"
+  ],
+  "manufacturer": "hri",
+  "physical_height": 13,
+  "loading_id": "cargoverse:common/cargo_yards/hri/loading_yard_01"
+}

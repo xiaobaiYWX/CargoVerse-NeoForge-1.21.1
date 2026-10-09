@@ -4,15 +4,13 @@ import com.google.gson.JsonParser;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ManufacturerDefinitionTest {
     @Test
-    void parsesLevelsAndUsesOnlyTheHighestMatchingSupplyPriority() {
+    void parsesLevelPriceBenefitsAndCargoClassSupplyPriority() {
         ManufacturerDefinition definition = parse("""
             {
               "schema_version": 1,
@@ -20,19 +18,12 @@ final class ManufacturerDefinitionTest {
               "display_name": "AUI",
               "reputation": {
                 "levels": [
-                  {"level": 0, "required_points": 0, "display_name": "Stranger"},
-                  {"level": 1, "required_points": 100, "display_name": "Carrier"}
+                  {"level": 0, "required_points": 0, "display_name": "Stranger", "buy_price_modifier": 1, "sell_price_modifier": 1},
+                  {"level": 1, "required_points": 100, "display_name": "Carrier", "buy_price_modifier": 0.95, "sell_price_modifier": 1.05}
                 ],
                 "trade_contribution": {
                   "value_per_point": 100,
-                  "supply_preferences": [
-                    {"match_mode": "any", "tags": ["ore", "wood"], "priority": 1.25},
-                    {"match_mode": "all", "tags": ["ore", "heavy"], "priority": 1.5}
-                  ]
-                },
-                "signed_courier_bonus": {
-                  "buy_price_modifier": 0.95,
-                  "sell_price_modifier": 1.05
+                  "cargo_class_preferences": {"raw_resource": 1.5}
                 }
               }
             }
@@ -40,15 +31,13 @@ final class ManufacturerDefinitionTest {
 
         var contribution = definition.reputation().tradeContribution();
         assertEquals(15.0D, contribution.reputationFor(100, 10,
-            Set.of("ore", "heavy")));
-        assertEquals(12.5D, contribution.reputationFor(100, 10,
-            Set.of("wood")));
+            cn.or15.cargoverse.trade.CargoClass.RAW_RESOURCE));
         assertEquals(10.0D, contribution.reputationFor(100, 10,
-            Set.of("unknown")));
+            cn.or15.cargoverse.trade.CargoClass.AGRICULTURE));
         assertEquals(1, definition.reputation().levelFor(100).level());
-        assertEquals(0.95D, definition.reputation().signedCourierBonus()
+        assertEquals(0.95D, definition.reputation().levelFor(100)
             .buyPriceModifier());
-        assertEquals(1.05D, definition.reputation().signedCourierBonus()
+        assertEquals(1.05D, definition.reputation().levelFor(100)
             .sellPriceModifier());
     }
 
@@ -67,9 +56,19 @@ final class ManufacturerDefinitionTest {
         assertThrows(IllegalArgumentException.class, () -> parse("""
             {"schema_version":1,"code":"AUI","display_name":"AUI",
              "reputation":{"levels":[
-               {"level":1,"required_points":10,"display_name":"Bad"}
-             ],"trade_contribution":{"value_per_point":100,"supply_preferences":[]},
-             "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}}}
+               {"level":1,"required_points":10,"display_name":"Bad","buy_price_modifier":1,"sell_price_modifier":1}
+             ],"trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}}}
+            """));
+    }
+
+    @Test
+    void rejectsAReputationLevelThatDoesNotImproveTradeBenefits() {
+        assertThrows(IllegalArgumentException.class, () -> parse("""
+            {"schema_version":1,"code":"AUI","display_name":"AUI",
+             "reputation":{"levels":[
+               {"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1},
+               {"level":1,"required_points":10,"display_name":"Same","buy_price_modifier":1,"sell_price_modifier":1}
+             ],"trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}}}
             """));
     }
 

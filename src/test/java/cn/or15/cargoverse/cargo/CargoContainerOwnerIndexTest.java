@@ -32,6 +32,6 @@ class CargoContainerOwnerIndexTest {
     private static CargoContainerInstance empty(long id, UUID owner, String definitionId) {
         CargoContainerInstance sample = CargoContainerSavedDataTest.loaded(id);
         return new CargoContainerInstance(id, owner, sample.instanceId(), definitionId, sample.container(),
-            sample.durability(), CargoLoad.EMPTY, sample.physical(), "active", "", 1L, 0L, sample.sourceTerminal());
+            CargoLoad.EMPTY, sample.physical(), "active", "", 1L, 0L, sample.sourceTerminal());
     }
 }

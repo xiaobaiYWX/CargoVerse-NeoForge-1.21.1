@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.cargo.data;
 
+import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
@@ -8,7 +9,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -43,15 +43,11 @@ public record ManufacturerDefinition(
     }
 
     public record ContainerTraits(
-        double capacityMultiplier,
         double emptyMassMultiplier,
-        double durabilityMultiplier,
-        Map<ResourceLocation, CargoModifier> cargoModifiers,
         Set<ResourceLocation> specialDesigns,
         List<CargoAffixSpec> designDefects
     ) {
         public ContainerTraits {
-            cargoModifiers = Map.copyOf(cargoModifiers);
             specialDesigns = Set.copyOf(specialDesigns);
             designDefects = List.copyOf(designDefects);
         }
@@ -62,38 +58,27 @@ public record ManufacturerDefinition(
                 throw new IllegalArgumentException("Removed manufacturer field value_multiplier in "
                     + context + "; manufacturing price belongs to recipe currency_cost");
             }
-            Map<ResourceLocation, CargoModifier> cargoModifiers = new LinkedHashMap<>();
-            JsonObject modifierJson = CargoDataJson.optionalObject(json, "cargo_modifiers", context);
-            for (Map.Entry<String, JsonElement> entry : modifierJson.entrySet()) {
-                ResourceLocation cargoId = ResourceLocation.tryParse(entry.getKey());
-                if (cargoId == null || !entry.getValue().isJsonObject() || cargoModifiers.containsKey(cargoId)) {
-                    throw new IllegalArgumentException("Invalid cargo modifier " + entry.getKey() + " in " + context);
-                }
-                cargoModifiers.put(cargoId, CargoModifier.fromJson(entry.getValue().getAsJsonObject(), context + "." + cargoId));
+            if (json.has("durability_multiplier")) {
+                throw new IllegalArgumentException("Removed manufacturer field durability_multiplier in "
+                    + context + "; cargo containers no longer have durability");
+            }
+            if (json.has("capacity_multiplier") || json.has("cargo_modifiers")) {
+                throw new IllegalArgumentException("Removed manufacturer capacity fields in " + context
+                    + "; move base capacity and cargo_class_capacity_modifiers to cargo container definitions");
             }
             Set<ResourceLocation> specialDesigns = CargoDataJson.resourceLocationSet(json, "special_designs", context);
             specialDesigns.forEach(affix -> CargoAffixSpec.requireSupported(affix, context));
             return new ContainerTraits(
-                CargoDataJson.optionalMultiplier(json, "capacity_multiplier", context),
                 CargoDataJson.optionalMultiplier(json, "empty_mass_multiplier", context),
-                CargoDataJson.optionalMultiplier(json, "durability_multiplier", context),
-                cargoModifiers,
                 specialDesigns,
                 CargoDataJson.affixSpecs(json, "design_defects", context)
             );
         }
     }
 
-    public record CargoModifier(double capacityMultiplier) {
-        static CargoModifier fromJson(JsonObject json, String context) {
-            return new CargoModifier(CargoDataJson.optionalMultiplier(json, "capacity_multiplier", context));
-        }
-    }
-
     public record Reputation(
         List<ReputationLevel> levels,
-        TradeContribution tradeContribution,
-        SignedCourierBonus signedCourierBonus
+        TradeContribution tradeContribution
     ) {
         public Reputation {
             levels = List.copyOf(levels);
@@ -106,6 +91,8 @@ public record ManufacturerDefinition(
             }
             List<ReputationLevel> levels = new ArrayList<>();
             double previous = -1.0D;
+            double previousBuy = Double.POSITIVE_INFINITY;
+            double previousSell = 0.0D;
             int index = 0;
             for (JsonElement element : CargoDataJson.optionalArray(json, "levels", context + ".reputation")) {
                 if (element == null || !element.isJsonObject()) {
@@ -121,19 +108,37 @@ public record ManufacturerDefinition(
                     throw new IllegalArgumentException("Reputation levels must start at level 0/0 points, be contiguous, and use strictly increasing thresholds in "
                         + context);
                 }
+                double buyPriceModifier = CargoDataJson.requiredDouble(levelJson,
+                    "buy_price_modifier", Double.MIN_NORMAL, CargoDataJson.MAX_MULTIPLIER,
+                    levelContext);
+                double sellPriceModifier = CargoDataJson.requiredDouble(levelJson,
+                    "sell_price_modifier", Double.MIN_NORMAL, CargoDataJson.MAX_MULTIPLIER,
+                    levelContext);
+                if (index > 0 && (buyPriceModifier > previousBuy
+                    || sellPriceModifier < previousSell
+                    || (buyPriceModifier == previousBuy
+                    && sellPriceModifier == previousSell))) {
+                    throw new IllegalArgumentException("Higher reputation levels must improve at least one price modifier without worsening either modifier in "
+                        + context);
+                }
                 levels.add(new ReputationLevel(level, requiredPoints,
-                    CargoDataJson.requiredText(levelJson, "display_name", levelContext)));
+                    CargoDataJson.requiredText(levelJson, "display_name", levelContext),
+                    buyPriceModifier, sellPriceModifier));
                 previous = requiredPoints;
+                previousBuy = buyPriceModifier;
+                previousSell = sellPriceModifier;
                 index++;
             }
             if (levels.isEmpty()) {
                 throw new IllegalArgumentException("reputation.levels must contain at least level 0 in " + context);
             }
+            if (json.has("signed_courier_bonus")) {
+                throw new IllegalArgumentException("Removed reputation.signed_courier_bonus in "
+                    + context + "; define price modifiers on each reputation level");
+            }
             return new Reputation(levels,
                 TradeContribution.fromJson(CargoDataJson.optionalObject(json,
-                    "trade_contribution", context + ".reputation"), context),
-                SignedCourierBonus.fromJson(CargoDataJson.optionalObject(json,
-                    "signed_courier_bonus", context + ".reputation"), context));
+                    "trade_contribution", context + ".reputation"), context));
         }
 
         public ReputationLevel levelFor(double points) {
@@ -148,13 +153,15 @@ public record ManufacturerDefinition(
     }
 
     public record ReputationLevel(int level, double requiredPoints,
-                                  CargoDataText displayName) {
+                                  CargoDataText displayName,
+                                  double buyPriceModifier,
+                                  double sellPriceModifier) {
     }
 
     public record TradeContribution(double valuePerPoint,
-                                    List<SupplyPreference> supplyPreferences) {
+                                    Map<CargoClass, Double> cargoClassPreferences) {
         public TradeContribution {
-            supplyPreferences = List.copyOf(supplyPreferences);
+            cargoClassPreferences = Map.copyOf(cargoClassPreferences);
         }
 
         static TradeContribution fromJson(JsonObject json, String context) {
@@ -164,84 +171,54 @@ public record ManufacturerDefinition(
             }
             double valuePerPoint = CargoDataJson.requiredDouble(json,
                 "value_per_point", Double.MIN_NORMAL, 1.0E15D, fieldContext);
-            List<SupplyPreference> preferences = new ArrayList<>();
-            int index = 0;
-            for (JsonElement element : CargoDataJson.optionalArray(json,
-                "supply_preferences", fieldContext)) {
-                if (element == null || !element.isJsonObject()) {
-                    throw new IllegalArgumentException("supply_preferences entries must be objects in " + fieldContext);
-                }
-                preferences.add(SupplyPreference.fromJson(element.getAsJsonObject(),
-                    fieldContext + "[" + index++ + "]"));
+            if (json.has("supply_preferences")) {
+                throw new IllegalArgumentException("Removed supply_preferences in "
+                    + fieldContext + "; use cargo_class_preferences");
             }
+            Map<CargoClass, Double> preferences = cargoClassMultipliers(
+                CargoDataJson.optionalObject(json, "cargo_class_preferences", fieldContext),
+                fieldContext + ".cargo_class_preferences");
             return new TradeContribution(valuePerPoint, preferences);
         }
 
-        public double priorityFor(Set<String> cargoTags) {
-            if (cargoTags == null || cargoTags.isEmpty()) return 1.0D;
-            return supplyPreferences.stream()
-                .filter(preference -> preference.matches(cargoTags))
-                .mapToDouble(SupplyPreference::priority)
-                .max().orElse(1.0D);
+        public double priorityFor(CargoClass cargoClass) {
+            return cargoClass == null ? 1.0D
+                : cargoClassPreferences.getOrDefault(cargoClass, 1.0D);
         }
 
         public double reputationFor(int cargoAmount, int cargoBaseValue,
-                                    Set<String> cargoTags) {
+                                    CargoClass cargoClass) {
             if (valuePerPoint <= 0.0D || cargoAmount <= 0
                 || cargoBaseValue <= 0) return 0.0D;
             double result = cargoAmount * (double) cargoBaseValue
-                / valuePerPoint * priorityFor(cargoTags);
+                / valuePerPoint * priorityFor(cargoClass);
             return Double.isFinite(result) ? Math.max(0.0D, result) : 0.0D;
         }
     }
 
-    public record SupplyPreference(MatchMode matchMode, Set<String> tags,
-                                   double priority) {
-        public SupplyPreference {
-            tags = Set.copyOf(tags);
-        }
-
-        static SupplyPreference fromJson(JsonObject json, String context) {
-            MatchMode mode;
-            try {
-                mode = MatchMode.valueOf(CargoDataJson.requiredString(json,
-                    "match_mode", context).toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException exception) {
-                throw new IllegalArgumentException("match_mode must be any or all in "
-                    + context, exception);
+    private static Map<CargoClass, Double> cargoClassMultipliers(JsonObject json,
+                                                                 String context) {
+        Map<CargoClass, Double> result = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+            CargoClass cargoClass = CargoClass.from(entry.getKey());
+            if (cargoClass == CargoClass.NONE) {
+                throw new IllegalArgumentException("Unknown or unsupported cargo class "
+                    + entry.getKey() + " in " + context);
             }
-            Set<String> tags = CargoDataJson.stringSet(json, "tags", context);
-            if (tags.isEmpty()) {
-                throw new IllegalArgumentException("tags must not be empty in " + context);
+            if (!entry.getValue().isJsonPrimitive()
+                || !entry.getValue().getAsJsonPrimitive().isNumber()) {
+                throw new IllegalArgumentException("Cargo class multiplier for "
+                    + entry.getKey() + " must be a number in " + context);
             }
-            return new SupplyPreference(mode, tags,
-                CargoDataJson.requiredDouble(json, "priority",
-                    Double.MIN_NORMAL, CargoDataJson.MAX_MULTIPLIER, context));
-        }
-
-        boolean matches(Set<String> cargoTags) {
-            return matchMode == MatchMode.ALL ? cargoTags.containsAll(tags)
-                : tags.stream().anyMatch(cargoTags::contains);
-        }
-    }
-
-    public enum MatchMode {
-        ANY,
-        ALL
-    }
-
-    public record SignedCourierBonus(double buyPriceModifier,
-                                     double sellPriceModifier) {
-        static SignedCourierBonus fromJson(JsonObject json, String context) {
-            String fieldContext = context + ".reputation.signed_courier_bonus";
-            if (json.entrySet().isEmpty()) {
-                throw new IllegalArgumentException("Missing reputation.signed_courier_bonus in " + context);
+            double multiplier = entry.getValue().getAsDouble();
+            if (!Double.isFinite(multiplier) || multiplier <= 0.0D
+                || multiplier > CargoDataJson.MAX_MULTIPLIER) {
+                throw new IllegalArgumentException("Cargo class multiplier for "
+                    + entry.getKey() + " must be finite and in (0, "
+                    + CargoDataJson.MAX_MULTIPLIER + "] in " + context);
             }
-            return new SignedCourierBonus(
-                CargoDataJson.requiredDouble(json, "buy_price_modifier", 0.0D,
-                    CargoDataJson.MAX_MULTIPLIER, fieldContext),
-                CargoDataJson.requiredDouble(json, "sell_price_modifier", 0.0D,
-                    CargoDataJson.MAX_MULTIPLIER, fieldContext));
+            result.put(cargoClass, multiplier);
         }
+        return Map.copyOf(result);
     }
 }

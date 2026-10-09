@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "perimeter_security_systems",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.perimeter_security_systems"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "prefab_defensive_positions",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.prefab_defensive_positions"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "light_patrol_boats",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.light_patrol_boats"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "contaminated_adsorbent",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.contaminated_adsorbent"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 800,
+      "capacity_per_good": 1600,
+      "daily_restock_per_good": 400,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "scrapped_electronic_components",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.scrapped_electronic_components"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 40,
+      "capacity_per_good": 80,
+      "daily_restock_per_good": 20,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "communication_relays",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.communication_relays"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "optical_glass_blanks",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.optical_glass_blanks"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "structural_steel_ingots",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.structural_steel_ingots"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "transmission_gears",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.transmission_gears"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "hydraulic_cylinders",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.hydraulic_cylinders"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_sensors",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.industrial_sensors"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "recyclable_metal_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.recyclable_metal_scrap"
+        ]
+      },
+      "price_multiplier": 1
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:river",
+    "minecraft:frozen_river",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:beach",
+    "minecraft:ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:warm_ocean",
+    "minecraft:deep_lukewarm_ocean"
+  ]
+}

@@ -8,27 +8,27 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
-  "base_value": 200,
-  "license_experience_per_unit": 2,
-  "prosperity_experience_per_unit": 1,
-  "base_integrity": 100,
+  "base_value": 40,
+  "license_experience_per_unit": 8,
+  "prosperity_experience_per_unit": 4,
+  "base_integrity": 200,
   "transport_requirements": [
     {
       "id": "cargoverse:keep_upright",
-      "damage_per_second": 0.5,
+      "damage_per_second": 1,
       "min_up_dot": 0.6
     },
     {
       "id": "cargoverse:flammable",
-      "ignition_temperature": 100,
+      "ignition_temperature": 200,
       "sunlight_threshold": 12,
-      "sunlight_heat_per_second": 1,
+      "sunlight_heat_per_second": 2,
       "hot_biome_temperature_threshold": 1.5,
-      "hot_biome_heat_per_second": 1.5,
+      "hot_biome_heat_per_second": 3,
       "cold_biome_temperature_threshold": 0.15,
-      "cold_biome_cooling_per_second": 1,
-      "shade_cooling_per_second": 0.5,
-      "burning_damage_per_second": 1
+      "cold_biome_cooling_per_second": 2,
+      "shade_cooling_per_second": 1,
+      "burning_damage_per_second": 2
     }
   ],
   "icon": "cargoverse:textures/gui/cargo_goods/energy_fuel/aviation_fuel_drums.png"

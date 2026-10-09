@@ -8,7 +8,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Maps the authored inventory screen, page labels and four physical buttons. */
+/** Maps the authored inventory screen, page labels and paging buttons. */
 public final class WarehouseInformationCabinetSurfaces {
     public static List<SurfaceAnchor> create(BlockPos controller,
                                              Direction facing) {
@@ -27,20 +27,13 @@ public final class WarehouseInformationCabinetSurfaces {
             new Vec3(0.0D, 32.0D, 5.99D), 16.0D, 32.0D,
             WarehouseInformationCabinetWorldUi.STATUS_WIDTH,
             WarehouseInformationCabinetWorldUi.STATUS_HEIGHT);
-        SurfaceAnchor selectInput = button(controller, facing,
-            WarehouseInformationCabinetWorldUi.SELECT_INPUT_BUTTON,
-            new Vec3(-10.5D, 26.5D, 5.0D));
-        SurfaceAnchor selectOutput = button(controller, facing,
-            WarehouseInformationCabinetWorldUi.SELECT_OUTPUT_BUTTON,
-            new Vec3(-5.5D, 26.5D, 5.0D));
         SurfaceAnchor pagePrevious = button(controller, facing,
             WarehouseInformationCabinetWorldUi.PAGE_PREVIOUS_BUTTON,
             new Vec3(-10.5D, 22.5D, 5.0D));
         SurfaceAnchor pageNext = button(controller, facing,
             WarehouseInformationCabinetWorldUi.PAGE_NEXT_BUTTON,
             new Vec3(-5.5D, 22.5D, 5.0D));
-        return List.of(inventory, pageStatus, selectInput, selectOutput,
-            pagePrevious, pageNext);
+        return List.of(inventory, pageStatus, pagePrevious, pageNext);
     }
 
     private static SurfaceAnchor button(BlockPos controller, Direction facing,

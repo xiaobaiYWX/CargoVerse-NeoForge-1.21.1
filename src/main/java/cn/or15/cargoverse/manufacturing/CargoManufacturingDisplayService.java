@@ -37,7 +37,6 @@ public final class CargoManufacturingDisplayService {
             recipeIndex, recipeCount, offer.container().displayName(),
             offer.container().description(), container.allowedCargoClasses().stream()
                 .map(CargoClass::id).toList(), offer.container().stats().capacity(),
-            offer.container().stats().maxDurability(),
             offer.container().stats().emptyMass(), container.dispatchPoints(),
             offer.price(), CurrencyService.displayAbbreviation(offer.currencyId()),
             materialPage, pageCount, rows,

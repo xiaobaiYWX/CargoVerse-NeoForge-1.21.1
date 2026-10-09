@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[5]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 SITE=DOCS/'10数据包定义与模板/07_贸易点/resource/遗民打捞交换所'
-A='../../../../assets/images/trade_points/resource/salvage/remnant_exchange/integrated'
+A='../../../../assets/images/trade_points/resource/sky_station/remnant_exchange/integrated'
 
 
 def main():
@@ -60,10 +60,10 @@ REX **没有固定品牌点缀色**。本版保留回收材料原色：石砖、
 完整整站加载名称：
 
 ```text
-cargoverse:resource/remnant_exchange/station
+cargoverse:resource/sky_station/remnant_exchange/station
 ```
 
-正常放置只需加载整站，平台随之出现。同平台单独编辑时使用 `cargoverse:resource/remnant_exchange/cargo_platform`，组件原点相对整站为 **(33, 0, 0)**；不在旁边另放第二座。
+正常放置只需加载整站，平台随之出现。同平台单独编辑时使用 `cargoverse:resource/sky_station/remnant_exchange/cargo_platform`，组件原点相对整站为 **(33, 0, 0)**；不在旁边另放第二座。
 
 平台组件由整站中同一套平台构件生成，不带相邻营业廊台阶和鉴定棚。这些连接构件属于整站，回填编辑组件时注意其接壤处。七格为平台实际构件保存高度，作业面上方仍需保持至少二十格净空。
 
@@ -147,7 +147,7 @@ cargoverse:resource/remnant_exchange/station
 
 ## 资产关系
 
-完整站点使用 `cargoverse:resource/remnant_exchange/station`，已含一座实际共用 H 平台。`cargo_platform.nbt` 为同平台编辑组件。旧 `{legacy}.nbt` 保留为历史单体，不参与当前整站组合。
+完整站点使用 `cargoverse:resource/sky_station/remnant_exchange/station`，已含一座实际共用 H 平台。`cargo_platform.nbt` 为同平台编辑组件。旧 `{legacy}.nbt` 保留为历史单体，不参与当前整站组合。
 ''',encoding='utf-8')
     catalog=SITE.parents[1]/'README.md'
     text=catalog.read_text(encoding='utf-8')

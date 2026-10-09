@@ -15,14 +15,15 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    static final int DATA_VERSION = 9;
+    static final int DATA_VERSION = 12;
 
     private TradePointStateCodec() {
     }
 
     static Snapshot decode(CompoundTag tag) {
         int version = tag.getInt("DataVersion");
-        if (version != DATA_VERSION) {
+        if (version != DATA_VERSION && version != 11 && version != 10
+            && version != 9) {
             return new Snapshot(Map.of(), Map.of());
         }
         return new Snapshot(decodeStates(tag), decodeRegistrations(tag));
@@ -89,9 +90,11 @@ final class TradePointStateCodec {
 
     private static TradePointState decodeState(CompoundTag tag) {
         if (!tag.contains("ResourceCatalog", Tag.TAG_COMPOUND)) throw new IllegalArgumentException("Missing resource catalog");
-        requireList(tag, "InputsCargoUnits");
         requireList(tag, "OutputCargoUnits");
         requireList(tag, "CargoGoodEconomy");
+        if (tag.contains("CurrentDayAcquisitionUnits")) {
+            requireList(tag, "CurrentDayAcquisitionUnits");
+        }
         if (!tag.contains("CurrentDayTradeValue",Tag.TAG_DOUBLE) || !tag.contains("LastActivityDay",Tag.TAG_LONG))
             throw new IllegalArgumentException("Missing daily activity state");
         Map<String, CargoGoodEconomyState> economy = new LinkedHashMap<>();
@@ -108,8 +111,11 @@ final class TradePointStateCodec {
             tag.getLong("TotalTradeValue"), tag.getInt("TotalCargoBought"), tag.getInt("TotalCargoSold"),
             tag.getLong("LastTradeGameTime"), tag.getInt("InactiveDays"), tag.getDouble("CurrentDayTradeValue"),
             tag.getLong("LastActivityDay"), TradePointResourceCatalogCodec.decode(tag.getCompound("ResourceCatalog")),
-            decodeCargoUnits(tag.getList("InputsCargoUnits", Tag.TAG_COMPOUND)),
-            decodeCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND)), economy);
+            decodeCargoUnits(tag.getList("OutputCargoUnits", Tag.TAG_COMPOUND)),
+            tag.contains("CurrentDayAcquisitionUnits", Tag.TAG_LIST)
+                ? decodeDailyAcquisitionUnits(tag.getList(
+                    "CurrentDayAcquisitionUnits", Tag.TAG_COMPOUND))
+                : Map.of(), economy);
     }
 
     private static CompoundTag encodeState(TradePointState state) {
@@ -126,8 +132,9 @@ final class TradePointStateCodec {
         tag.putDouble("CurrentDayTradeValue",state.currentDayTradeValue());
         tag.putLong("LastActivityDay",state.lastActivityDay());
         tag.put("ResourceCatalog", TradePointResourceCatalogCodec.encode(state.resourceCatalog()));
-        tag.put("InputsCargoUnits", encodeCargoUnits(state.inputsCargoUnits()));
         tag.put("OutputCargoUnits", encodeCargoUnits(state.outputCargoUnits()));
+        tag.put("CurrentDayAcquisitionUnits", encodeDailyAcquisitionUnits(
+            state.currentDayAcquisitionUnits()));
         ListTag economyRows = new ListTag();
         state.cargoGoodEconomy().values().stream().map(TradePointStateCodec::encodeCargoEconomy)
             .forEach(economyRows::add);
@@ -208,6 +215,26 @@ final class TradePointStateCodec {
         return result;
     }
 
+    static Map<String, Integer> decodeDailyAcquisitionUnits(ListTag rows) {
+        if (rows.size() > 256) {
+            throw new IllegalArgumentException(
+                "Too many saved daily acquisition entries");
+        }
+        Map<String, Integer> result = new LinkedHashMap<>();
+        for (Tag value : rows) {
+            if (!(value instanceof CompoundTag row)) continue;
+            String good = row.getString("CargoGood");
+            int units = row.getInt("Units");
+            if (good.equals("none") || !good.equals(CargoGood.normalize(good))
+                || !row.contains("Units", Tag.TAG_INT) || units <= 0
+                || result.putIfAbsent(good, units) != null) {
+                throw new IllegalArgumentException(
+                    "Invalid or duplicate daily acquisition entry");
+            }
+        }
+        return result;
+    }
+
     static void requireList(CompoundTag row,String name) {
         if (!(row.get(name) instanceof ListTag list)
             || (!list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND))
@@ -222,6 +249,19 @@ final class TradePointStateCodec {
             row.putDouble("Units", Math.max(0.0D, units));
             rows.add(row);
         });
+        return rows;
+    }
+
+    private static ListTag encodeDailyAcquisitionUnits(
+        Map<String, Integer> values) {
+        ListTag rows = new ListTag();
+        values.entrySet().stream().sorted(Map.Entry.comparingByKey())
+            .forEach(entry -> {
+                CompoundTag row = new CompoundTag();
+                row.putString("CargoGood", CargoGood.normalize(entry.getKey()));
+                row.putInt("Units", Math.max(0, entry.getValue()));
+                rows.add(row);
+            });
         return rows;
     }
 

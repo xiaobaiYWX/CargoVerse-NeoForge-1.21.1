@@ -11,7 +11,6 @@ public record CargoContainerInstance(
     String instanceId,
     String containerDefinitionId,
     CargoContainerSnapshot container,
-    double durability,
     CargoLoad load,
     CargoPhysicalState physical,
     String status,
@@ -24,10 +23,10 @@ public record CargoContainerInstance(
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     public CargoContainerInstance(long containerId, UUID ownerId, String instanceId,
-        String containerDefinitionId, CargoContainerSnapshot container, double durability,
+        String containerDefinitionId, CargoContainerSnapshot container,
         CargoLoad load, CargoPhysicalState physical, String status, String invalidReason,
         long createdGameTime, long statusSinceEpochMillis, BlockPos sourceTerminal) {
-        this(containerId, ownerId, instanceId, containerDefinitionId, container, durability,
+        this(containerId, ownerId, instanceId, containerDefinitionId, container,
             load, physical, status, invalidReason, createdGameTime, statusSinceEpochMillis,
             sourceTerminal, false);
     }
@@ -38,7 +37,6 @@ public record CargoContainerInstance(
         instanceId = safe(instanceId);
         containerDefinitionId = safe(containerDefinitionId);
         container = container == null ? CargoContainerSnapshot.EMPTY : container;
-        durability = Math.min(container.maxDurability(), finite(durability));
         load = load == null || load.isEmpty() ? CargoLoad.EMPTY : load;
         status = safe(status);
         invalidReason = safe(invalidReason);
@@ -51,40 +49,35 @@ public record CargoContainerInstance(
     public boolean isInvalid() { return "invalid".equalsIgnoreCase(status); }
     public boolean hasCargo() { return !load.isEmpty(); }
     public double totalMass() { return container.emptyMass() + (hasCargo() ? load.cargoMass() : 0.0D); }
-    public double maxDurability() { return container.maxDurability(); }
 
     public CargoContainerInstance withStatus(String status, String reason) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
-            container, durability, load, physical, status, reason, createdGameTime,
+            container, load, physical, status, reason, createdGameTime,
             statusSinceEpochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withStatusSince(long epochMillis) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
-            container, durability, load, physical, status, invalidReason,
+            container, load, physical, status, invalidReason,
             createdGameTime, epochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withLoad(CargoLoad load) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
-            container, durability, load, physical, status, invalidReason,
+            container, load, physical, status, invalidReason,
             createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withContainer(CargoContainerSnapshot container) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
-            container, durability, load, physical, status, invalidReason,
+            container, load, physical, status, invalidReason,
             createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer);
     }
 
     public CargoContainerInstance withPhysical(CargoPhysicalState physical) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
-            container, durability, load, physical, status, invalidReason,
+            container, load, physical, status, invalidReason,
             createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer);
-    }
-
-    private static double finite(double value) {
-        return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
     }
 
     private static String safe(String value) { return value == null ? "" : value.trim(); }

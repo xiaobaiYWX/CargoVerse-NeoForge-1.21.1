@@ -1,0 +1,111 @@
+{
+  "file": "building.nbt",
+  "name": "G12 林间制材所 · 精细版",
+  "size": [
+    24,
+    18,
+    22
+  ],
+  "solid_blocks": 2202,
+  "levels": [
+    1
+  ],
+  "entry": [
+    14,
+    2,
+    4
+  ],
+  "zones": [
+    {
+      "label": "开放木作厅",
+      "rect": [
+        3,
+        4,
+        19,
+        11
+      ]
+    },
+    {
+      "label": "同屋架后部料库",
+      "rect": [
+        3,
+        12,
+        19,
+        18
+      ]
+    }
+  ],
+  "reserves": [],
+  "routes": [
+    [
+      [
+        13,
+        0,
+        15,
+        10
+      ],
+      1,
+      "right bay approach"
+    ],
+    [
+      [
+        10,
+        8,
+        12,
+        16
+      ],
+      1,
+      "clear store passage"
+    ],
+    [
+      [
+        4,
+        14,
+        18,
+        16
+      ],
+      1,
+      "empty rear store"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "barrel",
+    "chain",
+    "coarse_dirt",
+    "cobblestone",
+    "dandelion",
+    "dark_oak_slab",
+    "dark_oak_stairs",
+    "dirt",
+    "dirt_path",
+    "fern",
+    "glass_pane",
+    "grass_block",
+    "gravel",
+    "lantern",
+    "mossy_cobblestone",
+    "oak_leaves",
+    "oak_planks",
+    "oak_slab",
+    "oak_stairs",
+    "short_grass",
+    "spruce_door",
+    "spruce_fence",
+    "spruce_log",
+    "spruce_planks",
+    "spruce_slab",
+    "spruce_stairs",
+    "spruce_trapdoor",
+    "stonecutter",
+    "stripped_spruce_log"
+  ],
+  "id": "g12",
+  "title": "G12 林间制材所",
+  "category": "factory",
+  "slug": "woodland_processing_yard",
+  "version": "refined",
+  "empty_space": "air",
+  "structure_id": "cargoverse:trade_points/factory/ground_station/woodland_processing_yard/building",
+  "relative_file": "trade_points/factory/ground_station/woodland_processing_yard/building.nbt"
+}

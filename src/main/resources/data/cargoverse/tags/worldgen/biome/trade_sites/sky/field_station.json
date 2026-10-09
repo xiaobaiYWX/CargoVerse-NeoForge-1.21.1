@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:grove",
+    "minecraft:mushroom_fields",
+    "minecraft:dark_forest",
+    "minecraft:deep_frozen_ocean",
+    "minecraft:ice_spikes"
+  ]
+}

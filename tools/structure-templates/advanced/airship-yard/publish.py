@@ -7,8 +7,8 @@ views=importlib.import_module('publish-far-reach')
 ROOT=Path(__file__).resolve().parents[5]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 STATION=DOCS/'10数据包定义与模板/07_贸易点/factory/航空/飞艇总装与航修港'
-ASSET=DOCS/'assets/images/trade_points/factory/aviation/airship_yard'
-PREFIX='../../../../../assets/images/trade_points/factory/aviation/airship_yard'
+ASSET=DOCS/'assets/images/trade_points/factory/sky_station/airship_yard'
+PREFIX='../../../../../assets/images/trade_points/factory/sky_station/airship_yard'
 COMMON='../../../../../assets/images/trade_points/common'
 
 def main():
@@ -68,10 +68,10 @@ def main():
         '| 单体 | 用途 | 相对坐标 X, Y, Z（含边界） |',
         '| --- | --- | --- |',*reserves,'',
         '唯一主信息柜与仓库查询终端位于总装坞左前接待间。工具、仪表、车辆及模组业务设备不写入主体；架内、基台上方与龙骨托架上方的预留从各自支承面计算，需按实际设备占地布置。','',
-        f'整站复用一座[共用收发货平台](../../../结构搭建说明/共用收发货平台.md)，加载名称为 `cargoverse:trade_points/factory/aviation/airship_yard/cargo_platform`。平台保存尺寸为 43 × 12 × 35，Y=4 甲板保留中央 H 标识；[平台外观]({COMMON}/shared_cargo_platform_exterior.png)与[平台平面]({COMMON}/shared_cargo_platform_plan.png)沿用现有资源。本站目录包含独立的 `cargo_platform.nbt`，与四个专用单体组成五个模块；每站只放置一座收发共用平台。','',
+        f'整站复用一座[共用收发货平台](../../../结构搭建说明/共用收发货平台.md)，加载名称为 `cargoverse:trade_points/factory/sky_station/airship_yard/cargo_platform`。平台保存尺寸为 43 × 12 × 35，Y=4 甲板保留中央 H 标识；[平台外观]({COMMON}/shared_cargo_platform_exterior.png)与[平台平面]({COMMON}/shared_cargo_platform_plan.png)沿用现有资源。本站目录包含独立的 `cargo_platform.nbt`，与四个专用单体组成五个模块；每站只放置一座收发共用平台。','',
         '总装坞开口朝向整备接近方向，桁架和高棚应避开共用平台的飞行路线。站内人员主路连接接待间、检查室与共用平台，各模块间保留三至五格通道及檐口间距；共用平台的连续净空结合实际整站场地处理。','',
         '### 文件与加载','',
-        '专用文件目录：`<存档目录>/generated/cargoverse/structures/trade_points/factory/aviation/airship_yard/`，包含四个专用 NBT 及 `cargo_platform.nbt`。专用结构方块加载名称：','',
+        '专用文件目录：`<存档目录>/generated/cargoverse/structures/trade_points/factory/sky_station/airship_yard/`，包含四个专用 NBT 及 `cargo_platform.nbt`。专用结构方块加载名称：','',
         '```text',*[t['structureId'] for t in report['templates']],'```','',
         '各建筑独立保存并包含包围盒内空气，组合时对齐主甲板标高。主体尚未安装实际设备、Jigsaw 或实例绑定，也未接入自然生成；现场调整后可沿用原结构名称保存。','',
         '<!-- generated-airship-advanced:end -->',''

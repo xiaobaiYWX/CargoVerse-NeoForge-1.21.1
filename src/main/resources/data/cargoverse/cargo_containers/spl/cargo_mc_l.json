@@ -7,9 +7,8 @@
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 44,
+  "capacity": 220,
   "empty_mass": 72,
-  "max_durability": 90,
   "allowed_cargo_classes": [
     "agriculture",
     "raw_resource",

@@ -9,11 +9,15 @@ import net.minecraft.nbt.Tag;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 
-/** Strict codec for the new runtime model. It deliberately has no legacy decoder. */
+/** Codec for the current runtime model with a narrow migration path from pre-removal durability data. */
 final class CargoContainerInstanceCodec {
-    static final int FORMAT_VERSION = 4;
+    static final int FORMAT_VERSION = 6;
+    private static final int LEGACY_GOOD_CAPACITY_FORMAT_VERSION = 5;
+    private static final int LEGACY_DURABILITY_FORMAT_VERSION = 4;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     private CargoContainerInstanceCodec() {}
@@ -26,7 +30,6 @@ final class CargoContainerInstanceCodec {
         tag.putString("InstanceId", value.instanceId());
         tag.putString("ContainerDefinitionId", value.containerDefinitionId());
         tag.put("Equipment", encodeEquipment(value.container()));
-        tag.putDouble("Durability", value.durability());
         if (value.hasCargo()) tag.put("Load", encodeLoad(value.load()));
         if (value.physical() != null) tag.put("Physical", encodePhysical(value.physical()));
         tag.putString("Status", value.status());
@@ -39,13 +42,17 @@ final class CargoContainerInstanceCodec {
     }
 
     static CargoContainerInstance decode(CompoundTag tag) {
-        if (tag == null || tag.getInt("FormatVersion") != FORMAT_VERSION) return null;
-        CargoContainerSnapshot equipment = decodeEquipment(compound(tag, "Equipment"));
+        if (tag == null) return null;
+        int formatVersion = tag.getInt("FormatVersion");
+        if (formatVersion != FORMAT_VERSION
+            && formatVersion != LEGACY_GOOD_CAPACITY_FORMAT_VERSION
+            && formatVersion != LEGACY_DURABILITY_FORMAT_VERSION) return null;
+        CargoContainerSnapshot equipment = decodeEquipment(compound(tag, "Equipment"),
+            formatVersion);
         return new CargoContainerInstance(
             Math.max(0L, tag.getLong("ContainerId")),
             tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : NIL_UUID,
             string(tag, "InstanceId"), string(tag, "ContainerDefinitionId"), equipment,
-            tag.contains("Durability", Tag.TAG_DOUBLE) ? tag.getDouble("Durability") : equipment.maxDurability(),
             tag.contains("Load", Tag.TAG_COMPOUND) ? decodeLoad(tag.getCompound("Load")) : CargoLoad.EMPTY,
             tag.contains("Physical", Tag.TAG_COMPOUND) ? decodePhysical(tag.getCompound("Physical")) : null,
             string(tag, "Status"), string(tag, "InvalidReason"), tag.getLong("CreatedGameTime"),
@@ -64,45 +71,73 @@ final class CargoContainerInstanceCodec {
         tag.putInt("DispatchPoints", value.dispatchPoints());
         tag.putInt("Capacity", value.capacity());
         tag.putDouble("EmptyMass", value.emptyMass());
-        tag.putDouble("MaxDurability", value.maxDurability());
         ListTag allowedClasses = new ListTag();
         value.allowedCargoClasses().forEach(valueId ->
             allowedClasses.add(StringTag.valueOf(valueId)));
         tag.put("AllowedCargoClasses", allowedClasses);
         ListTag capacities = new ListTag();
-        for (CargoGoodCapacitySnapshot profile : value.cargoCapacityProfiles()) {
+        for (CargoClassCapacitySnapshot profile : value.cargoClassCapacityProfiles()) {
             CompoundTag row = new CompoundTag();
-            row.putString("GoodId", profile.goodId());
+            row.putString("CargoClass", profile.cargoClassId());
             row.putInt("Capacity", profile.capacity());
             capacities.add(row);
         }
-        tag.put("CargoCapacityProfiles", capacities);
+        tag.put("CargoClassCapacityProfiles", capacities);
         tag.putString("PurchaseCurrencyId", value.purchaseCurrencyId());
         tag.putInt("PurchasePrice", value.purchasePrice());
         return tag;
     }
 
-    private static CargoContainerSnapshot decodeEquipment(CompoundTag tag) {
+    private static CargoContainerSnapshot decodeEquipment(CompoundTag tag,
+                                                           int formatVersion) {
         List<String> allowedClasses = new ArrayList<>();
         ListTag classList = tag.getList("AllowedCargoClasses", Tag.TAG_STRING);
         for (int i = 0; i < Math.min(classList.size(),
             cn.or15.cargoverse.trade.CargoClass.values().length); i++) {
             allowedClasses.add(classList.getString(i));
         }
-        List<CargoGoodCapacitySnapshot> capacities = new ArrayList<>();
-        ListTag list = tag.getList("CargoCapacityProfiles", Tag.TAG_COMPOUND);
-        for (int i = 0; i < Math.min(list.size(), cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS); i++) {
-            CompoundTag row = list.getCompound(i);
-            capacities.add(new CargoGoodCapacitySnapshot(string(row, "GoodId"), row.getInt("Capacity")));
-        }
+        List<CargoClassCapacitySnapshot> capacities = formatVersion >= FORMAT_VERSION
+            ? decodeClassCapacities(tag) : migrateGoodCapacities(tag);
         return new CargoContainerSnapshot(
             string(tag, "DisplayName"), string(tag, "Description"), string(tag, "TemplateId"),
             string(tag, "ManufacturerId"), string(tag, "SizeClass"),
             Math.max(1, tag.getInt("DispatchPoints")), tag.getInt("Capacity"),
             tag.getDouble("EmptyMass"),
-            tag.getDouble("MaxDurability"), List.copyOf(allowedClasses),
+            List.copyOf(allowedClasses),
             List.copyOf(capacities),
             string(tag, "PurchaseCurrencyId"), tag.getInt("PurchasePrice"));
+    }
+
+    private static List<CargoClassCapacitySnapshot> decodeClassCapacities(
+        CompoundTag tag) {
+        List<CargoClassCapacitySnapshot> capacities = new ArrayList<>();
+        ListTag list = tag.getList("CargoClassCapacityProfiles", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(list.size(),
+            cn.or15.cargoverse.trade.CargoClass.values().length); i++) {
+            CompoundTag row = list.getCompound(i);
+            capacities.add(new CargoClassCapacitySnapshot(
+                string(row, "CargoClass"), row.getInt("Capacity")));
+        }
+        return List.copyOf(capacities);
+    }
+
+    /** V4/V5 stored one row per good; the highest class value preserves old specialist bonuses. */
+    private static List<CargoClassCapacitySnapshot> migrateGoodCapacities(
+        CompoundTag tag) {
+        Map<String, Integer> byClass = new TreeMap<>();
+        ListTag list = tag.getList("CargoCapacityProfiles", Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(list.size(),
+            cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS); i++) {
+            CompoundTag row = list.getCompound(i);
+            String cargoClass = cn.or15.cargoverse.trade.CargoGood
+                .cargoClass(string(row, "GoodId")).id();
+            if (!cn.or15.cargoverse.trade.CargoClass.NONE.id().equals(cargoClass)) {
+                byClass.merge(cargoClass, Math.max(0, row.getInt("Capacity")), Math::max);
+            }
+        }
+        return byClass.entrySet().stream()
+            .map(entry -> new CargoClassCapacitySnapshot(entry.getKey(), entry.getValue()))
+            .toList();
     }
 
     private static CompoundTag encodeGood(CargoGoodSnapshot value) {

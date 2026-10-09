@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/market/settlement/skycity_market/integrated/'
+A='../../../../assets/images/trade_points/market/sky_station/skycity_market/integrated/'
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
 def main():
@@ -130,8 +130,8 @@ SPL 的**橙色、白色与深灰**在营业厅标识板、三间店铺门楣、
 存档相对目录：`generated/cargoverse/structures/market/skycity_market/`。当前交付为 NBT 文件：
 
 ```text
-cargoverse:market/skycity_market/station
-cargoverse:market/skycity_market/cargo_platform
+cargoverse:market/sky_station/skycity_market/station
+cargoverse:market/sky_station/skycity_market/cargo_platform
 ```
 
 `station` 是完整市场。`cargo_platform` 是同一侧院的编辑组件，平面截取整站 X=36…73、Z=0…39，原点相对整站为 **(36, 0, 0)**，实际高度6格。整站内已经有实际平台，不再旁放第二座。
@@ -179,7 +179,7 @@ NBT 包含包围盒内空气，加载与保存按完整边界留出空间。模�
 
 ## 交付范围
 
-本区已包含在 `cargoverse:market/skycity_market/station` 中。布局、柱梁、墙窗、屋面、楼梯及外观构件已交付；内部设计、设备绑定与游戏内验收尚待完成。
+本区已包含在 `cargoverse:market/sky_station/skycity_market/station` 中。布局、柱梁、墙窗、屋面、楼梯及外观构件已交付；内部设计、设备绑定与游戏内验收尚待完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 ''',encoding='utf-8')

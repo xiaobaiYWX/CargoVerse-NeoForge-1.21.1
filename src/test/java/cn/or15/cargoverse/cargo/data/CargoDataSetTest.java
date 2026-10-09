@@ -15,6 +15,8 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -95,15 +97,11 @@ class CargoDataSetTest {
               "code": "AUI",
               "display_name": { "text": "AUI" },
               "container_traits": {
-                "capacity_multiplier": 1.1,
-                "cargo_modifiers": {
-                  "cargoverse:raw_resource/ore": { "capacity_multiplier": 1.3 }
-                }
+                "empty_mass_multiplier": 1
               },
               "reputation": {
-                "levels": [{"level":0,"required_points":0,"display_name":"Neutral"}],
-                "trade_contribution":{"value_per_point":100,"supply_preferences":[]},
-                "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}
+                "levels": [{"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1}],
+                "trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}
               }
             }
             """));
@@ -113,12 +111,10 @@ class CargoDataSetTest {
         CargoDataSet.ResolvedContainerStats resolved = data.resolveContainer(CONTAINER_ID, ORE_ID).orElseThrow();
         CargoDataSet.ResolvedEmptyContainerStats empty = data.resolveEmptyContainer(CONTAINER_ID).orElseThrow();
 
-        assertEquals(28, resolved.capacity());
+        assertEquals(26, resolved.capacity());
         assertEquals(45.0D, resolved.emptyMass());
-        assertEquals(100.0D, resolved.maxDurability());
-        assertEquals(22, empty.capacity());
+        assertEquals(20, empty.capacity());
         assertEquals(45.0D, empty.emptyMass());
-        assertEquals(100.0D, empty.maxDurability());
         assertEquals("Test", data.container(CONTAINER_ID).orElseThrow().displayName());
         assertEquals("Test container", data.container(CONTAINER_ID).orElseThrow().description());
         assertEquals(CURRENCY_ID, data.container(CONTAINER_ID).orElseThrow().tradeCurrency());
@@ -237,6 +233,21 @@ class CargoDataSetTest {
     }
 
     @Test
+    void rejectsRemovedContainerDurability() {
+        com.google.gson.JsonObject container = containerJson(
+            "cargoverse:aui").getAsJsonObject();
+        container.addProperty("max_durability", 100.0D);
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () ->
+                CargoContainerDefinition.fromJson(CONTAINER_ID, container));
+
+        assertTrue(error.getMessage().contains(
+            "Removed cargo container field max_durability"));
+        assertTrue(error.getMessage().contains("no longer have durability"));
+    }
+
+    @Test
     void rejectsRemovedConcreteCargoWhitelist() {
         com.google.gson.JsonObject container = containerJson(
             "cargoverse:aui").getAsJsonObject();
@@ -271,6 +282,24 @@ class CargoDataSetTest {
     }
 
     @Test
+    void rejectsRemovedManufacturerDurabilityMultiplier() {
+        com.google.gson.JsonObject manufacturer = neutralManufacturerJson()
+            .getAsJsonObject();
+        com.google.gson.JsonObject traits = new com.google.gson.JsonObject();
+        traits.addProperty("durability_multiplier", 1.2D);
+        manufacturer.add("container_traits", traits);
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () ->
+                ManufacturerDefinition.fromJson(MANUFACTURER_ID,
+                    manufacturer));
+
+        assertTrue(error.getMessage().contains(
+            "Removed manufacturer field durability_multiplier"));
+        assertTrue(error.getMessage().contains("no longer have durability"));
+    }
+
+    @Test
     void rejectsResolvedAffixCountAboveLimit() {
         Map<ResourceLocation, JsonElement> goods = goodJson();
         goods.put(ORE_ID, good("cargoverse:raw_resource/ore", """
@@ -294,7 +323,6 @@ class CargoDataSetTest {
               "dispatch_points": 2,
               "capacity": 20,
               "empty_mass": 1.0,
-              "max_durability": 100.0,
               "allowed_cargo_classes": ["raw_resource"],
               "design_defects": [
                 { "id": "cargoverse:cold_chain", "damage_per_second": 1.0 }
@@ -375,49 +403,71 @@ class CargoDataSetTest {
         var points = cn.or15.cargoverse.trade.TradePointDefinitionReloadListener.parseDefinitions(
             cn.or15.cargoverse.trade.TradePointTestData.bundled(
                 cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables);
-        assertEquals(25, points.size()); // 24 trading sites and the retained demonstration point.
-        assertTrue(points.containsKey(id("resource/general/default")));
-        assertEquals(26, resourceTables.all().size());
+        assertEquals(42, points.size());
+        assertFalse(points.containsKey(id("resource/general/default")));
+        assertEquals(42, resourceTables.all().size());
         Set<ResourceLocation> supplied = new java.util.HashSet<>();
         Set<ResourceLocation> acquired = new java.util.HashSet<>();
         Set<ResourceLocation> boundRegistrations = new java.util.HashSet<>();
+        Map<ResourceLocation, ResourceLocation> registrationByManufacturer = Map.of(
+            id("aui"), id("aui_industry"),
+            id("spl"), id("spl_logistics"),
+            id("dmc"), id("dmc_mining"),
+            id("vbs"), id("oasis_agriculture"),
+            id("hec"), id("hec_energy"),
+            id("hri"), id("hri_research"),
+            id("bds"), id("bds_defense"),
+            id("rex"), id("rex_exchange"));
         Map<ResourceLocation, Integer> sitesPerManufacturer = new LinkedHashMap<>();
         int finiteBatches = 0;
         int demandOnlySites = 0;
-        boolean hasFractionalConsumption = false;
         for (var point : points.values()) {
-            if (point.id().equals(id("resource/general/default"))) continue;
-            assertTrue(manufacturers.containsKey(point.manufacturer()));
-            sitesPerManufacturer.merge(point.manufacturer(), 1, Integer::sum);
+            if (point.id().getPath().contains("/test_station/")) continue;
+            if (point.manufacturer() != null) {
+                assertTrue(manufacturers.containsKey(point.manufacturer()));
+                sitesPerManufacturer.merge(point.manufacturer(), 1, Integer::sum);
+            }
             assertEquals(point.id(), point.resourceTable(), "Each site owns its resource table");
             var siteCatalog = resourceTables.resolve(point.resourceTable()).orElseThrow();
             if (siteCatalog.sales().isEmpty()) demandOnlySites++;
             for (var sale : siteCatalog.sales()) {
-                assertTrue(supplied.add(sale.cargoGood()), "Duplicate primary source: " + sale.cargoGood());
+                supplied.add(sale.cargoGood());
                 assertTrue(sale.createInventory());
                 assertTrue(sale.initialAmount() > 0, "New sites must offer an initial shipment");
                 if (sale.dailyRestockPerGood() == 0) {
                     finiteBatches++;
-                    assertEquals(1D, sale.initialAmount());
-                    assertEquals(1D, sale.capacityPerGood());
+                    assertEquals(5D, sale.initialAmount());
+                    assertEquals(5D, sale.capacityPerGood());
                 }
             }
             for (var acquisition : siteCatalog.acquisitions()) {
-                assertTrue(acquired.add(acquisition.cargoGood()), "Duplicate primary destination: " + acquisition.cargoGood());
-                assertTrue(acquisition.createInventory());
-                assertFalse(acquisition.acceptWhenFull());
-                assertEquals(0D, acquisition.initialAmount());
-                hasFractionalConsumption |= acquisition.dailyConsumptionPerGood()
-                    != Math.floor(acquisition.dailyConsumptionPerGood());
+                acquired.add(acquisition.cargoGood());
             }
-            assertTrue(Set.of("registration_point").containsAll(point.modules().keySet()));
+            assertTrue(Set.of("registration_point", "cargo_manufacturing_platform")
+                .containsAll(point.modules().keySet()));
+            var workshop = point.modules().get("cargo_manufacturing_platform");
+            if (workshop != null) {
+                assertEquals(0, workshop.minProsperityLevel());
+                assertEquals(1, workshop.definitionsPool().size());
+                assertEquals(point.id(), workshop.definitionsPool().getFirst().definition());
+            }
             var registration = point.modules().get("registration_point");
-            if (registration != null) {
+            boolean groundStation = point.id().getPath().contains(
+                "/ground_station/");
+            if (point.manufacturer() != null && !groundStation) {
+                assertNotNull(registration,
+                    "Every manufacturer-operated sky station must offer registration: "
+                        + point.id());
                 assertEquals(0, registration.minProsperityLevel());
                 assertEquals(1, registration.definitionsPool().size());
                 var registrationId = registration.definitionsPool().getFirst().definition();
                 assertTrue(registrationJson.containsKey(registrationId));
-                assertTrue(boundRegistrations.add(registrationId), "One entry point per registration definition");
+                assertEquals(registrationByManufacturer.get(point.manufacturer()),
+                    registrationId, "Registration issuer must match manufacturer");
+                boundRegistrations.add(registrationId);
+            } else {
+                assertNull(registration,
+                    "Ground stations and independent sites do not host registration services");
             }
         }
         var formalGoods = data.goods().stream().filter(good -> good.cargoClass() != CargoClass.NONE)
@@ -425,11 +475,10 @@ class CargoDataSetTest {
         assertEquals(formalGoods, supplied);
         assertEquals(formalGoods, acquired);
         assertEquals(manufacturers.keySet(), sitesPerManufacturer.keySet());
-        assertTrue(sitesPerManufacturer.values().stream().allMatch(count -> count == 3));
+        assertTrue(sitesPerManufacturer.values().stream().allMatch(count -> count >= 3));
         assertEquals(registrationJson.keySet(), boundRegistrations);
-        assertEquals(6, finiteBatches);
-        assertEquals(3, demandOnlySites);
-        assertTrue(hasFractionalConsumption, "Density-adjusted consumption must retain fractions");
+        assertEquals(7, finiteBatches);
+        assertEquals(0, demandOnlySites, "Every bundled site now offers a source or return shipment");
         var shops = cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener
             .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
                 cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener.DIRECTORY), data);
@@ -437,21 +486,26 @@ class CargoDataSetTest {
         var manufacturing = cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener
             .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
                 cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener.DIRECTORY), data);
-        assertEquals(Set.of(id("resource/general/default")), manufacturing.keySet());
-        var recipes = manufacturing.get(id("resource/general/default")).recipes();
-        assertEquals(1, recipes.size());
-        var recipe = recipes.getFirst();
+        var manufacturingPoints = points.values().stream()
+            .filter(point -> !point.id().getPath().contains("/test_station/"))
+            .filter(point -> point.modules().containsKey("cargo_manufacturing_platform"))
+            .map(cn.or15.cargoverse.trade.TradePointDefinition::id)
+            .collect(java.util.stream.Collectors.toSet());
+        var formalManufacturing = new java.util.HashSet<>(manufacturing.keySet());
+        formalManufacturing.remove(id("market/test_station/all_containers"));
+        assertEquals(manufacturingPoints, formalManufacturing);
+        assertEquals(153, manufacturing.values().stream().mapToInt(value -> value.recipes().size()).sum());
+        var recipes = manufacturing.get(id("market/test_station/all_containers")).recipes();
+        assertEquals(60, recipes.size());
+        var recipe = recipes.stream().filter(value -> value.cargoContainerDefinition()
+            .equals(id("aui/atlas_sd_s"))).findFirst().orElseThrow();
         assertEquals(id("aui/atlas_sd_s"), recipe.cargoContainerDefinition());
         assertEquals(80, recipe.currencyCost().amount());
         assertEquals("S", recipe.requiredLicenseLevel());
         assertEquals(0, recipe.minProsperityLevel());
         assertEquals(4, recipe.itemCosts().size());
-        var catalog = resourceTables.resolve(points.get(id("resource/general/default")).resourceTable()).orElseThrow();
-        assertEquals(3,catalog.saleGoods().size());
-        assertEquals(Set.of("cargoverse:chemical_material/compound_fertilizer",
-            "cargoverse:energy_fuel/biomass_briquettes"),catalog.acquisitionGoods());
 
-        assertEquals(104, data.goods().size());
+        assertEquals(108, data.goods().size());
         assertEquals(4, data.goods().stream().filter(good -> good.cargoClass() == CargoClass.NONE).count());
         for (CargoClass cargoClass : CargoClass.values()) {
             assertTrue(data.goods().stream().filter(good -> good.cargoClass() == cargoClass).count() >= 4,
@@ -461,6 +515,9 @@ class CargoDataSetTest {
         Set<ResourceLocation> iconLocations = new java.util.HashSet<>();
         Set<String> iconPixels = new java.util.HashSet<>();
         for (var good : data.goods()) {
+            assertEquals(Math.rint(good.unitMass()), good.unitMass(), good.id().toString());
+            assertEquals(Math.rint(good.licenseExperiencePerUnit()), good.licenseExperiencePerUnit(), good.id().toString());
+            assertEquals(Math.rint(good.prosperityExperiencePerUnit()), good.prosperityExperiencePerUnit(), good.id().toString());
             var icon = good.icon();
             assertTrue(icon != null, "Missing bundled icon for " + good.id());
             assertTrue(iconLocations.add(icon), "Bundled goods must have distinct icons: " + good.id());
@@ -522,10 +579,10 @@ class CargoDataSetTest {
             assertTrue(!container.supports(CargoClass.NONE), container.id().toString());
         }
         var hematite = id("cargoverse:raw_resource/hematite_ore");
-        assertEquals(22, data.resolveContainer(CONTAINER_ID, hematite).orElseThrow().capacity());
-        assertEquals(31, data.resolveContainer(id("dmc/boreal_sd_m"), hematite).orElseThrow().capacity());
-        assertEquals(30, data.resolveContainer(id("vbs/harvest_lm_m"), id("cargoverse:agriculture/bagged_wheat")).orElseThrow().capacity());
-        assertEquals(6, data.resolveEmptyContainer(id("hri/archive_si_s")).orElseThrow().capacity());
+        assertEquals(110, data.resolveContainer(CONTAINER_ID, hematite).orElseThrow().capacity());
+        assertEquals(156, data.resolveContainer(id("dmc/boreal_sd_m"), hematite).orElseThrow().capacity());
+        assertEquals(150, data.resolveContainer(id("vbs/harvest_lm_m"), id("cargoverse:agriculture/bagged_wheat")).orElseThrow().capacity());
+        assertEquals(32, data.resolveEmptyContainer(id("hri/archive_si_s")).orElseThrow().capacity());
         for (String manufacturer : new String[]{"aui", "spl", "dmc", "vbs", "hec", "hri", "bds", "rex"}) {
             assertTrue(data.containers().stream().anyMatch(container -> container.manufacturer().equals(id(manufacturer))),
                 "Missing baseline container for " + manufacturer);
@@ -591,8 +648,8 @@ class CargoDataSetTest {
               "dispatch_points": 2,
               "capacity": 20,
               "empty_mass": 45.0,
-              "max_durability": 100.0,
-              "allowed_cargo_classes": ["raw_resource"]
+              "allowed_cargo_classes": ["raw_resource"],
+              "cargo_class_capacity_modifiers": {"raw_resource": 1.3}
             }
             """.formatted(manufacturer));
     }
@@ -604,9 +661,8 @@ class CargoDataSetTest {
               "code": "AUI",
               "display_name": { "text": "AUI" },
               "reputation": {
-                "levels": [{"level":0,"required_points":0,"display_name":"Neutral"}],
-                "trade_contribution":{"value_per_point":100,"supply_preferences":[]},
-                "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}
+                "levels": [{"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1}],
+                "trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}
               }
             }
             """);

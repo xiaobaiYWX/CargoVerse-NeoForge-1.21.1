@@ -73,7 +73,6 @@ class CargoManufacturingPlatformDefinitionTest {
                   "dispatch_points": 1,
                   "capacity": 10,
                   "empty_mass": 20.0,
-                  "max_durability": 100.0,
                   "allowed_cargo_classes": []
                 }
                 """)), Map.of(manufacturer, JsonParser.parseString("""
@@ -82,9 +81,8 @@ class CargoManufacturingPlatformDefinitionTest {
                   "code": "TEST",
                   "display_name": "Test Manufacturer",
                   "reputation": {
-                    "levels": [{"level":0,"required_points":0,"display_name":"Neutral"}],
-                    "trade_contribution":{"value_per_point":100,"supply_preferences":[]},
-                    "signed_courier_bonus":{"buy_price_modifier":1,"sell_price_modifier":1}
+                    "levels": [{"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1}],
+                    "trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}
                   }
                 }
                 """)));

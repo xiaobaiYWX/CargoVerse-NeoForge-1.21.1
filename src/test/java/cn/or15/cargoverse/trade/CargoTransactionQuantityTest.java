@@ -14,13 +14,28 @@ class CargoTransactionQuantityTest {
         assertFalse(withinCapacity.overloaded());
 
         var overloaded = CargoTransactionQuantity.loading(100, 40.0D, 30);
-        assertEquals(40, overloaded.effectiveUnits());
+        assertEquals(30, overloaded.effectiveUnits());
         assertTrue(overloaded.overloaded());
     }
 
     @Test
-    void unloadingClampsToCargoAndMarketCapacity() {
-        assertEquals(15, CargoTransactionQuantity.unloading(100, 20, 15.9D));
-        assertEquals(8, CargoTransactionQuantity.unloading(100, 8, 50.0D));
+    void loadingNeverCarriesMoreThanRemainingCapacity() {
+        var noCapacity = CargoTransactionQuantity.loading(100, 100.0D, 0);
+        assertEquals(0, noCapacity.effectiveUnits());
+        assertTrue(noCapacity.overloaded());
+
+        var extremeRequest = CargoTransactionQuantity.loading(
+            Integer.MAX_VALUE, Double.MAX_VALUE, 30);
+        assertEquals(30, extremeRequest.effectiveUnits());
+        assertTrue(extremeRequest.overloaded());
+    }
+
+    @Test
+    void unloadingClampsOnlyToRequestedAndCarriedUnits() {
+        assertEquals(20, CargoTransactionQuantity.unloading(100, 20));
+        assertEquals(5, CargoTransactionQuantity.unloading(5, 20));
+        assertEquals(0, CargoTransactionQuantity.unloading(-1, 20));
+        assertEquals(Integer.MAX_VALUE, CargoTransactionQuantity.unloading(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        assertEquals(8, CargoTransactionQuantity.unloading(100, 8));
     }
 }

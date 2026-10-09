@@ -46,7 +46,6 @@ class CargoTransferTerminalArchitectureTest {
         for (String language : List.of("zh_cn.json", "en_us.json")) {
             String source = Files.readString(assets.resolve("lang/" + language));
             assertFalse(source.contains("cargo_handling_terminal"), language);
-            assertFalse(source.contains("cargo_transfer"), language);
         }
     }
 
@@ -68,8 +67,26 @@ class CargoTransferTerminalArchitectureTest {
         assertTrue(service.contains(
             "CargoPhysicalRefreshService.scheduleAfterTransaction"));
         assertFalse(service.contains("CargoHandlingTerminal"));
-        assertTrue(blockEntity.contains("CargoUnloaderTransactionService"));
+        assertTrue(blockEntity.contains("CargoTransferOrderService"));
         assertTrue(admin.contains(
             "screen.cargoverse.cargo_unloader_admin."));
+    }
+
+    @Test
+    void transferSessionCoordinatorDelegatesPreviewCalculations()
+        throws Exception {
+        Path trade = ROOT.resolve("src/main/java/cn/or15/cargoverse/trade");
+        String coordinator = Files.readString(trade.resolve(
+            "CargoTransferOrderService.java"));
+        String previewService = Files.readString(trade.resolve(
+            "CargoTransferPreviewService.java"));
+
+        assertTrue(coordinator.contains("CargoTransferPreviewService.create"));
+        assertTrue(coordinator.contains(
+            "CargoTransferPreviewService.resultPacket"));
+        assertFalse(coordinator.contains("loadingPreview("));
+        assertFalse(coordinator.contains("unloadingPreview("));
+        assertTrue(previewService.contains("private static CargoTransferPreview loading("));
+        assertTrue(previewService.contains("private static CargoTransferPreview unloading("));
     }
 }

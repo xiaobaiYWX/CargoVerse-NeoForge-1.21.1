@@ -8,10 +8,7 @@
     "translate": "manufacturer.cargoverse.aui.description"
   },
   "container_traits": {
-    "capacity_multiplier": 1.1,
     "empty_mass_multiplier": 1,
-    "durability_multiplier": 1,
-    "cargo_modifiers": {},
     "special_designs": [],
     "design_defects": []
   },
@@ -20,51 +17,66 @@
       {
         "level": 0,
         "required_points": 0,
-        "display_name": "陌生人员"
+        "display_name": {
+          "translate": "manufacturer.cargoverse.aui.reputation.0"
+        },
+        "buy_price_modifier": 1,
+        "sell_price_modifier": 1
       },
       {
         "level": 1,
         "required_points": 100,
-        "display_name": "登记承运人"
+        "display_name": {
+          "translate": "manufacturer.cargoverse.aui.reputation.1"
+        },
+        "buy_price_modifier": 0.99,
+        "sell_price_modifier": 1.01
       },
       {
         "level": 2,
         "required_points": 300,
-        "display_name": "农业合作承运人"
+        "display_name": {
+          "translate": "manufacturer.cargoverse.aui.reputation.2"
+        },
+        "buy_price_modifier": 0.98,
+        "sell_price_modifier": 1.02
       },
       {
         "level": 3,
         "required_points": 700,
-        "display_name": "认证农业物流商"
+        "display_name": {
+          "translate": "manufacturer.cargoverse.aui.reputation.3"
+        },
+        "buy_price_modifier": 0.97,
+        "sell_price_modifier": 1.03
       },
       {
         "level": 4,
         "required_points": 1500,
-        "display_name": "优先合作方"
+        "display_name": {
+          "translate": "manufacturer.cargoverse.aui.reputation.4"
+        },
+        "buy_price_modifier": 0.95,
+        "sell_price_modifier": 1.05
       },
       {
         "level": 5,
         "required_points": 3000,
-        "display_name": "联盟核心特派员"
+        "display_name": {
+          "translate": "manufacturer.cargoverse.aui.reputation.5"
+        },
+        "buy_price_modifier": 0.92,
+        "sell_price_modifier": 1.08
       }
     ],
     "trade_contribution": {
       "value_per_point": 100,
-      "supply_preferences": [
-        {
-          "match_mode": "any",
-          "tags": [
-            "ingredient.raw_resource.hematite_ore",
-            "ingredient.raw_resource.copper_ore",
-            "ingredient.raw_resource.conifer_logs"
-          ],
-          "priority": 1.5
-        }
-      ]
-    },
-    "signed_courier_bonus": {
-      "buy_price_modifier": 0.95,
-      "sell_price_modifier": 1.05
+      "cargo_class_preferences": {
+        "chemical_material": 1.5,
+        "electronics": 1.5,
+        "mechanical_parts": 1.5,
+        "refined_resource": 1.5
+      }
     }
   }
 }

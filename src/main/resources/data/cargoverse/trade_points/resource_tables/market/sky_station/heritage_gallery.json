@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "aged_spirits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.aged_spirits"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "artisan_jewelry",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.artisan_jewelry"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "restored_old_world_art",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.restored_old_world_art"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 5,
+      "capacity_per_good": 5,
+      "daily_restock_per_good": 0,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "cut_gemstones",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.cut_gemstones"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 200,
+      "price_multiplier": 1.15
+    },
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "industrial_cotton_cloth",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.industrial_cotton_cloth"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "tempered_glass_panels",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.construction_material.tempered_glass_panels"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "perimeter_security_systems",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.perimeter_security_systems"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 50,
+      "price_multiplier": 1.05
+    }
+  ]
+}

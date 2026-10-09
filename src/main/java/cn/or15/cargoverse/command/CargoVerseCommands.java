@@ -334,14 +334,14 @@ public final class CargoVerseCommands {
             offer.displayName(), offer.description(), offer.container().template().toString(),
             offer.manufacturer().id().toString(), offer.container().sizeClass().name(),
             offer.container().dispatchPoints(), offer.stats().capacity(),
-            offer.stats().emptyMass(), offer.stats().maxDurability(),
+            offer.stats().emptyMass(),
             offer.allowedCargoClasses(), offer.capacityProfiles(), "", 0);
         CargoContainerInstance asset = new CargoContainerInstance(
             containerId, ownerId, runtimeId, containerDefinitionId.toString(), equipment,
-            equipment.maxDurability(), CargoLoad.EMPTY, null, "active", "", level.getGameTime(),
+            CargoLoad.EMPTY, null, "active", "", level.getGameTime(),
             System.currentTimeMillis(), pos);
         CargoContainerSpawnResult result = CargoContainerSpawner.spawn(
-            level, offer, asset, pos, BlockPos.ZERO);
+            level, offer, asset, pos);
         if (!result.success()) {
             source.sendFailure(Component.translatable(
                 "command.cargoverse.summon.failed",

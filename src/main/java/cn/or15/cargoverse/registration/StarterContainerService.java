@@ -12,7 +12,6 @@ import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.ship.CargoContainerSpawner;
 import cn.or15.cargoverse.ship.CargoSpawnAreaValidator;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -68,10 +67,8 @@ public final class StarterContainerService {
             .get(offer.container().template()).orElse(null);
         if (template == null) return failed("unavailable");
         var size = template.getSize();
-        if (!CargoSpawnAreaValidator.fits(point.bounds(), size)) {
-            return failed("spawn_range_small");
-        }
-        var area = CargoSpawnAreaValidator.validate(level, point.bounds());
+        var area = CargoSpawnAreaValidator.validateTemplate(level,
+            point.offsetOrigin(), size);
         if (!area.clear()) {
             return new ClaimResult(Status.FAILED, area.message());
         }
@@ -81,18 +78,18 @@ public final class StarterContainerService {
             offer.manufacturer().id().toString(),
             offer.container().sizeClass().name(),
             offer.container().dispatchPoints(), offer.stats().capacity(),
-            offer.stats().emptyMass(), offer.stats().maxDurability(),
+            offer.stats().emptyMass(),
             offer.allowedCargoClasses(), offer.capacityProfiles(), "", 0);
         long id = repository.allocateId();
         var asset = new CargoContainerInstance(id, player.getUUID(),
             UUID.randomUUID().toString(), offer.container().id().toString(),
-            equipment, equipment.maxDurability(), CargoLoad.EMPTY, null,
+            equipment, CargoLoad.EMPTY, null,
             "active", "", level.getGameTime(), System.currentTimeMillis(),
             terminal.getBlockPos(), true);
         profiles.setStarterContainerId(player.getUUID(), id);
         try {
             var spawn = CargoContainerSpawner.spawn(level, offer, asset,
-                point.offsetOrigin(), BlockPos.ZERO);
+                point.offsetOrigin());
             if (!spawn.success()) {
                 clearUncommittedEntitlement(repository, profiles,
                     player, id);

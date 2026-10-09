@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 600,
+      "capacity_per_good": 1200,
+      "daily_restock_per_good": 300,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "containerized_water_stations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.containerized_water_stations"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "recyclable_metal_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.recyclable_metal_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "industrial_pump_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.industrial_pump_sets"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "heavy_metal_filter_cake",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.heavy_metal_filter_cake"
+        ]
+      },
+      "price_multiplier": 2
+    },
+    {
+      "id": "spent_isotope_sources",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_isotope_sources"
+        ]
+      },
+      "price_multiplier": 1.2
+    },
+    {
+      "id": "spent_acid_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_acid_drums"
+        ]
+      },
+      "price_multiplier": 1.75
+    },
+    {
+      "id": "contaminated_adsorbent",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.contaminated_adsorbent"
+        ]
+      },
+      "price_multiplier": 1.5
+    },
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "kiln_dried_planks",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.kiln_dried_planks"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "industrial_sensors",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.industrial_sensors"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "hydraulic_cylinders",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.hydraulic_cylinders"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "price_multiplier": 1.1
+    }
+  ]
+}

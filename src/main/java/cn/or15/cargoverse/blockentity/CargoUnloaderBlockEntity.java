@@ -3,14 +3,16 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.CargoUnloaderBlock;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.CargoSpatialIndex;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
-import cn.or15.cargoverse.trade.CargoUnloaderTransactionService;
+import cn.or15.cargoverse.trade.CargoTransferOrderService;
 import cn.or15.cargoverse.trade.CargoTransactionQuantity;
+import cn.or15.cargoverse.trade.TradePointAcquisitionLimit;
 import cn.or15.cargoverse.trade.ManufacturerTradeService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
@@ -131,18 +133,16 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
 
     public boolean unloadSelectedCargo(ServerPlayer player) {
         if (!hasTradePointBinding() || player == null
-            || !(this.level instanceof ServerLevel serverLevel)) {
+            || !(this.level instanceof ServerLevel)) {
             return false;
         }
-        CargoContainerInstance selected = selectedContainer(serverLevel);
-        if (selected == null || selected.containerId() <= 0L) return false;
-        CargoUnloaderTransactionService.Result result =
-            CargoUnloaderTransactionService.tryUnload(
-            player, TradePointIds.effective(getTradePointId()),
-            selected.containerId(), (int) Math.round(this.requestedUnits));
-        player.displayClientMessage(result.message(), true);
         refreshDisplay();
-        return result.success();
+        return CargoTransferOrderService.openUnloading(player, this);
+    }
+
+    /** Refreshes the physical display after a confirmed private transfer. */
+    public void refreshTransferDisplay() {
+        refreshDisplay();
     }
 
     @Override public boolean isWorldUiStructureValid() {
@@ -242,22 +242,20 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         var pointState = TradePointDayProcessor.recoveredState(level, pointId);
         var acquisition = pointState.resourceCatalog().acquisition(loaded.cargoGood()).orElse(null);
         boolean demanded = acquisition != null;
-        double remaining = !demanded ? 0.0D
-            : !acquisition.createInventory() || acquisition.acceptWhenFull()
-                ? Double.MAX_VALUE
-                : Math.max(0.0D, acquisition.capacityPerGood()
-                    - TradePointInventoryService.inputUnits(level, pointId, loaded.cargoGood()));
         boolean sellable = TradePointRegistrationService.isActive(level, pointId)
-            && demanded && remaining > 0.0001D && good != null
+            && demanded && good != null
             && instance.isActive() && !instance.isInvalid()
             && !loaded.isInvalid()
             && instance.container().supports(loaded.goodId())
             && (loaded.good().baseValuePerUnit() <= 0
                 || (!loaded.currencyId().isBlank()
                     && CurrencyService.isValid(loaded.currencyId())));
-        int effectiveUnits = CargoTransactionQuantity.unloading(requested,
-            loaded.units(), sellable ? remaining : 0.0D);
-        int price = sellable ? safeRound(loaded.good().baseValuePerUnit()
+        int effectiveUnits = sellable
+            ? CargoTransactionQuantity.unloading(requested, loaded.units()) : 0;
+        sellable = sellable && TradePointAcquisitionLimit.accepts(pointState,
+            loaded.cargoGood(), effectiveUnits);
+        int price = sellable ? CargoNumbers.roundedNonNegativeInt(
+            loaded.good().baseValuePerUnit()
             * (double) effectiveUnits * marketModifier * ratio
             * signedModifier) : 0;
         return new CargoUnloaderDisplaySnapshot(instance.containerId(),
@@ -304,11 +302,6 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
             z = value.z() - center.z;
         return x * x + y * y + z * z;
     }
-    private static int safeRound(double value) {
-        if (!Double.isFinite(value) || value <= 0.0D) return 0;
-        return value >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.round(value);
-    }
-
     private void markUpdated() {
         setChanged();
         if (this.level != null) this.level.sendBlockUpdated(this.worldPosition,

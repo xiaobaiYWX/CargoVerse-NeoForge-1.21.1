@@ -19,10 +19,6 @@ public final class WarehouseInformationCabinetWorldUi {
     public static final ResourceLocation DEFINITION_ID = ResourceLocation
         .fromNamespaceAndPath(CargoVerseMod.MOD_ID,
             "warehouse_information_cabinet");
-    public static final ResourceLocation SELECT_INPUT_ACTION = id(
-        "warehouse_information_cabinet/select_input");
-    public static final ResourceLocation SELECT_OUTPUT_ACTION = id(
-        "warehouse_information_cabinet/select_output");
     public static final ResourceLocation PAGE_PREVIOUS_ACTION = id(
         "warehouse_information_cabinet/page_previous");
     public static final ResourceLocation PAGE_NEXT_ACTION = id(
@@ -31,16 +27,11 @@ public final class WarehouseInformationCabinetWorldUi {
     public static final int INVENTORY_HEIGHT = 256;
     public static final int STATUS_WIDTH = 128;
     public static final int STATUS_HEIGHT = 256;
-    public static final WorldUiButtonInstance SELECT_INPUT_BUTTON =
-        WorldUiButtonComponents.WAREHOUSE_SELECT_INPUT.instance("select_input");
-    public static final WorldUiButtonInstance SELECT_OUTPUT_BUTTON =
-        WorldUiButtonComponents.WAREHOUSE_SELECT_OUTPUT.instance("select_output");
     public static final WorldUiButtonInstance PAGE_PREVIOUS_BUTTON =
         WorldUiButtonComponents.WAREHOUSE_PAGE_PREVIOUS.instance("page_previous");
     public static final WorldUiButtonInstance PAGE_NEXT_BUTTON =
         WorldUiButtonComponents.WAREHOUSE_PAGE_NEXT.instance("page_next");
     public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(
-        SELECT_INPUT_BUTTON, SELECT_OUTPUT_BUTTON,
         PAGE_PREVIOUS_BUTTON, PAGE_NEXT_BUTTON);
     private static final WorldUiButtonSet<WarehouseInformationCabinetBlockEntity>
         BUTTONS = createButtons();
@@ -69,10 +60,6 @@ public final class WarehouseInformationCabinetWorldUi {
         createButtons() {
         var builder = WorldUiButtonSet.builder(DEFINITION_ID,
             WarehouseInformationCabinetBlockEntity.class);
-        SELECT_INPUT_BUTTON.install(builder, SELECT_INPUT_ACTION,
-            (context, cabinet) -> result(cabinet.selectInput()));
-        SELECT_OUTPUT_BUTTON.install(builder, SELECT_OUTPUT_ACTION,
-            (context, cabinet) -> result(cabinet.selectOutput()));
         PAGE_PREVIOUS_BUTTON.install(builder, PAGE_PREVIOUS_ACTION,
             (context, cabinet) -> result(cabinet.changeSelectedPage(-1)));
         PAGE_NEXT_BUTTON.install(builder, PAGE_NEXT_ACTION,

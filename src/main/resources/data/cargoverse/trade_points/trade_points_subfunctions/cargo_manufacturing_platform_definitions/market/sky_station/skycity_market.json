@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "display_name": "天空城综合市场 · 市场周转补柜台",
+  "recipes": [
+    {
+      "id": "spl_courier_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 60
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

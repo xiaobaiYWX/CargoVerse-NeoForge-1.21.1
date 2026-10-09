@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/factory/heavy/heavy_works/integrated/'
+A='../../../../assets/images/trade_points/factory/sky_station/heavy_works/integrated/'
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
 def main():
@@ -127,8 +127,8 @@ def main():
 存档相对目录：`generated/cargoverse/structures/factory/heavy_works/`。本次只输出两个正式 NBT，图片、脚本、说明和过程记录存放在结构交付目录之外。
 
 ```text
-cargoverse:factory/heavy_works/station
-cargoverse:factory/heavy_works/cargo_platform
+cargoverse:factory/sky_station/heavy_works/station
+cargoverse:factory/sky_station/heavy_works/cargo_platform
 ```
 
 文件包含包围盒内空气。搭建阶段处理必要的格式、边界与通路约束；成功导出后不再重复校检或按预览改造 NBT。最终游戏内验收、室内设计和现场修补由后续完成；较大结构的保存方式见[工作流尺寸说明](<../../结构搭建说明/结构模板工作流.md#3-尺度校准与尺寸范围>)。
@@ -171,7 +171,7 @@ cargoverse:factory/heavy_works/cargo_platform
 
 ## 交付范围
 
-本区已包含于 `cargoverse:factory/heavy_works/station`，不另输出重复独立模块。成功导出后不重复校检或按预览修改 NBT，最终游戏内验收、内部设计和现场调整由后续完成。
+本区已包含于 `cargoverse:factory/sky_station/heavy_works/station`，不另输出重复独立模块。成功导出后不重复校检或按预览修改 NBT，最终游戏内验收、内部设计和现场调整由后续完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 ''',encoding='utf-8')

@@ -1,0 +1,134 @@
+[
+  {
+    "file": "rock_body_01.nbt",
+    "name": "主体岩块 A",
+    "size": [
+      32,
+      18,
+      32
+    ],
+    "solid_blocks": 7915,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations/rock_body_01",
+    "top_datum": 17,
+    "material_counts": {
+      "stone": 6090,
+      "andesite": 665,
+      "coarse_dirt": 200,
+      "dirt": 106,
+      "tuff": 854
+    },
+    "placement": "Nonstandard overlapping masses; exterior is structure_void."
+  },
+  {
+    "file": "rock_body_02.nbt",
+    "name": "主体岩块 B",
+    "size": [
+      32,
+      20,
+      30
+    ],
+    "solid_blocks": 8648,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations/rock_body_02",
+    "top_datum": 19,
+    "material_counts": {
+      "stone": 5960,
+      "tuff": 246,
+      "andesite": 2110,
+      "dirt": 113,
+      "coarse_dirt": 219
+    },
+    "placement": "Nonstandard overlapping masses; exterior is structure_void."
+  },
+  {
+    "file": "rock_body_03.nbt",
+    "name": "主体岩块 C",
+    "size": [
+      30,
+      17,
+      32
+    ],
+    "solid_blocks": 7480,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations/rock_body_03",
+    "top_datum": 16,
+    "material_counts": {
+      "stone": 4839,
+      "dirt": 206,
+      "coarse_dirt": 306,
+      "tuff": 604,
+      "andesite": 1525
+    },
+    "placement": "Nonstandard overlapping masses; exterior is structure_void."
+  },
+  {
+    "file": "rock_edge_01.nbt",
+    "name": "薄边岩块",
+    "size": [
+      32,
+      10,
+      28
+    ],
+    "solid_blocks": 4078,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/foundations/rock_edge_01",
+    "top_datum": 9,
+    "material_counts": {
+      "andesite": 147,
+      "stone": 3184,
+      "tuff": 532,
+      "coarse_dirt": 148,
+      "dirt": 67
+    },
+    "placement": "Nonstandard overlapping masses; exterior is structure_void."
+  }
+]

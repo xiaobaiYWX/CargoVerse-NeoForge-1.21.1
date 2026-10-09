@@ -59,8 +59,8 @@ public final class ContainerLoaderDisplay {
     private static final SplitFlapDisplay STOCK = metric("trade_point_stock");
     private static final SplitFlapDisplay UNIT_MASS = metric("cargo_unit_mass");
     private static final SplitFlapDisplay PRICE = metric("loading_price");
-    private static final PercentageMeter DURABILITY = new PercentageMeter(
-        InstrumentInfo.localized("container_integrity"));
+    private static final PercentageMeter CARGO_INTEGRITY = new PercentageMeter(
+        InstrumentInfo.localized("cargo_integrity"));
     // Seven character slots fit the shortened 11 MCpx delta-meter recess.
     private static final DeltaIndicator UNIT_DELTA = new DeltaIndicator(6, 0,
         InstrumentInfo.localized("loading_amount"));
@@ -106,9 +106,8 @@ public final class ContainerLoaderDisplay {
             CAPACITY.renderAnimated(context, "",
                 new SurfaceRect(CAPACITY_X, 64, CAPACITY_WIDTH, 24),
                 WorldUiRenderLayers.CONTENT, animation.capacity);
-            DURABILITY.renderAnimated(context, 0.0D,
-                new SurfaceRect(296, 0, 56, 88),
-                WorldUiRenderLayers.CONTENT, animation.durability);
+            CARGO_INTEGRITY.renderEmpty(context,
+                new SurfaceRect(296, 0, 56, 88), WorldUiRenderLayers.CONTENT);
             MASS_DELTA.renderAnimatedMessage(context, 0.0D, "",
                 new SurfaceRect(TOP_DELTA_X, 32, TOP_DELTA_WIDTH, 24),
                 WorldUiRenderLayers.CONTENT, animation.massDelta);
@@ -155,9 +154,15 @@ public final class ContainerLoaderDisplay {
             new SurfaceRect(CAPACITY_X, 64, CAPACITY_WIDTH, 24),
             WorldUiRenderLayers.CONTENT,
             animation.capacity);
-        DURABILITY.renderAnimated(context, snapshot.durabilityRatio(),
-            new SurfaceRect(296, 0, 56, 88), WorldUiRenderLayers.CONTENT,
-            animation.durability);
+        SurfaceRect integrityBounds = new SurfaceRect(296, 0, 56, 88);
+        if (snapshot.hasLoadedCargo()) {
+            CARGO_INTEGRITY.renderAnimated(context, snapshot.cargoIntegrityRatio(),
+                integrityBounds, WorldUiRenderLayers.CONTENT,
+                animation.cargoIntegrity);
+        } else {
+            CARGO_INTEGRITY.renderEmpty(context, integrityBounds,
+                WorldUiRenderLayers.CONTENT);
+        }
         int requestedUnits = snapshot.requestedUnits();
         MASS_DELTA.renderAnimated(context,
             requestedUnits / 100.0D,
@@ -304,8 +309,8 @@ public final class ContainerLoaderDisplay {
             LOADED_CARGO_NAME.createAnimationState();
         private final SplitFlapDisplay.AnimationState containerMass =
             MASS.createAnimationState();
-        private final PercentageMeter.AnimationState durability =
-            DURABILITY.createAnimationState();
+        private final PercentageMeter.AnimationState cargoIntegrity =
+            CARGO_INTEGRITY.createAnimationState();
         private final DeltaIndicator.AnimationState unitDelta =
             UNIT_DELTA.createAnimationState();
         private final DeltaIndicator.AnimationState massDelta =

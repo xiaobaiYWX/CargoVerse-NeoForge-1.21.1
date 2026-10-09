@@ -27,14 +27,14 @@ public record PlayerProfileDefinition(
     public static final List<String> STANDARD_LEVELS = List.of("S", "M", "L", "X", "XL");
     public static final PlayerProfileDefinition DEFAULT = new PlayerProfileDefinition(
         DEFAULT_ID, 1, "默认玩家档案",
-        new RadarChart(3000.0D, 100.0D,
+        new RadarChart(15000.0D, 500.0D,
             Map.of("S", 0.2D, "M", 0.4D, "L", 0.6D,
                 "X", 0.8D, "XL", 1.0D),
-            100.0D, 8.0D, 6.0D),
+            20.0D, 8.0D, 6.0D),
         new License("S", List.of(
-            new LicenseLevel("S", 0), new LicenseLevel("M", 120),
-            new LicenseLevel("L", 420), new LicenseLevel("X", 900),
-            new LicenseLevel("XL", 1800))),
+            new LicenseLevel("S", 0), new LicenseLevel("M", 2400),
+            new LicenseLevel("L", 8400), new LicenseLevel("X", 18000),
+            new LicenseLevel("XL", 36000))),
         new CargoContainerPoints(Map.of("S", 4, "M", 8, "L", 12, "X", 18, "XL", 24)));
 
     public static PlayerProfileDefinition fromJson(ResourceLocation id, JsonObject json) {
@@ -57,12 +57,12 @@ public record PlayerProfileDefinition(
         double targetEffectiveTradePoints
     ) {
         public RadarChart {
-            windowCargoUnits = positive(windowCargoUnits, 3000.0D);
+            windowCargoUnits = positive(windowCargoUnits, 15000.0D);
             minimumCargoUnits = Math.min(windowCargoUnits,
-                positive(minimumCargoUnits, 100.0D));
+                positive(minimumCargoUnits, 500.0D));
             sizeFactors = Map.copyOf(sizeFactors == null ? Map.of()
                 : sizeFactors);
-            referenceUnitValue = positive(referenceUnitValue, 100.0D);
+            referenceUnitValue = positive(referenceUnitValue, 20.0D);
             targetEffectiveGoods = Math.max(1.000001D,
                 positive(targetEffectiveGoods, 8.0D));
             targetEffectiveTradePoints = Math.max(1.000001D,

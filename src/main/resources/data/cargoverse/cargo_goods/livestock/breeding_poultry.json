@@ -7,14 +7,14 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 2,
-  "base_value": 120,
-  "license_experience_per_unit": 1,
-  "prosperity_experience_per_unit": 0.5,
-  "base_integrity": 100,
+  "base_value": 24,
+  "license_experience_per_unit": 4,
+  "prosperity_experience_per_unit": 2,
+  "base_integrity": 200,
   "transport_requirements": [
     {
       "id": "cargoverse:keep_upright",
-      "damage_per_second": 0.5,
+      "damage_per_second": 1,
       "min_up_dot": 0.6
     }
   ],

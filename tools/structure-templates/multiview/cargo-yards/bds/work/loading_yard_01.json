@@ -1,0 +1,174 @@
+{
+  "file": "loading_yard_01.nbt",
+  "name": "BDS 装载场 01",
+  "size": [
+    30,
+    22,
+    26
+  ],
+  "solid_blocks": 2107,
+  "levels": [
+    1
+  ],
+  "entry": [
+    11,
+    1,
+    25
+  ],
+  "zones": [
+    {
+      "label": "16x16露天作业面",
+      "rect": [
+        3,
+        4,
+        18,
+        19
+      ]
+    },
+    {
+      "label": "设备位",
+      "rect": [
+        24,
+        13,
+        26,
+        17
+      ]
+    },
+    {
+      "label": "操作位",
+      "rect": [
+        20,
+        13,
+        22,
+        17
+      ]
+    },
+    {
+      "label": "后侧道路接口",
+      "rect": [
+        9,
+        25,
+        14,
+        25
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "露天作业空腔",
+      "box": [
+        3,
+        2,
+        4,
+        18,
+        21,
+        19
+      ]
+    },
+    {
+      "label": "设备位",
+      "box": [
+        24,
+        2,
+        13,
+        26,
+        4,
+        17
+      ]
+    },
+    {
+      "label": "操作位",
+      "box": [
+        20,
+        2,
+        13,
+        22,
+        4,
+        17
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        20,
+        1,
+        22,
+        24
+      ],
+      1,
+      "三格操作通路"
+    ],
+    [
+      [
+        1,
+        1,
+        1,
+        24
+      ],
+      1,
+      "外侧步道"
+    ],
+    [
+      [
+        1,
+        22,
+        28,
+        24
+      ],
+      1,
+      "后侧通路"
+    ],
+    [
+      [
+        9,
+        25,
+        14,
+        25
+      ],
+      1,
+      "后侧六格接口"
+    ],
+    [
+      [
+        9,
+        0,
+        14,
+        2
+      ],
+      1,
+      "正面接入"
+    ],
+    [
+      [
+        23,
+        13,
+        23,
+        17
+      ],
+      1,
+      "设备面板前接近带"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "deepslate_bricks",
+    "deepslate_tile_slab",
+    "glass",
+    "green_concrete",
+    "green_terracotta",
+    "iron_bars",
+    "lantern",
+    "polished_andesite",
+    "polished_deepslate",
+    "sea_lantern",
+    "smooth_stone",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "white_concrete"
+  ],
+  "manufacturer": "bds",
+  "physical_height": 9,
+  "loading_id": "cargoverse:common/cargo_yards/bds/loading_yard_01"
+}

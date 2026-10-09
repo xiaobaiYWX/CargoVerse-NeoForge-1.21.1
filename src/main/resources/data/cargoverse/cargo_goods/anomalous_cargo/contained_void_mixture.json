@@ -7,10 +7,10 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
-  "base_value": 1010,
-  "license_experience_per_unit": 4,
-  "prosperity_experience_per_unit": 2,
-  "base_integrity": 100,
+  "base_value": 202,
+  "license_experience_per_unit": 16,
+  "prosperity_experience_per_unit": 8,
+  "base_integrity": 200,
   "transport_requirements": [],
   "icon": "cargoverse:textures/gui/cargo_goods/anomalous_cargo/contained_void_mixture.png"
 }

@@ -11,8 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.List;
-
 /** Shared administrator editor for loading, unloading and spawn locator blocks. */
 public final class CargoLocatorAdminScreen extends Screen {
     private static final String LANG = "screen.cargoverse.cargo_locator_admin.";
@@ -64,9 +62,11 @@ public final class CargoLocatorAdminScreen extends Screen {
         this.offsetX = number(left + 60, top + 94, this.initial[0], true);
         this.offsetY = number(left + 186, top + 94, this.initial[1], true);
         this.offsetZ = number(left + 312, top + 94, this.initial[2], true);
-        this.widthX = number(left + 60, top + 139, this.initial[3], false);
-        this.widthY = number(left + 186, top + 139, this.initial[4], false);
-        this.widthZ = number(left + 312, top + 139, this.initial[5], false);
+        if (this.type != CargoLocatorType.SPAWN) {
+            this.widthX = number(left + 60, top + 139, this.initial[3], false);
+            this.widthY = number(left + 186, top + 139, this.initial[4], false);
+            this.widthZ = number(left + 312, top + 139, this.initial[5], false);
+        }
         addRenderableWidget(Button.builder(Component.translatable(LANG + "save"),
             button -> save()).pos(left + 152, top + 176).size(126, 20).build());
     }
@@ -84,11 +84,18 @@ public final class CargoLocatorAdminScreen extends Screen {
         graphics.drawString(this.font, Component.translatable(LANG + "id"),
             left + 18, top + 34, TEXT, false);
         axisRow(graphics, left, top + 80, Component.translatable(LANG + "offset"));
-        axisRow(graphics, left, top + 125, Component.translatable(LANG + "size"));
-        graphics.drawCenteredString(this.font,
-            Component.translatable(LANG + "range_note",
-                CargoLocatorBlockEntity.MAX_RANGE), this.width / 2,
-            top + 214, MUTED);
+        if (this.type == CargoLocatorType.SPAWN) {
+            graphics.drawCenteredString(this.font,
+                Component.translatable(LANG + "spawn_size_note"),
+                this.width / 2, top + 139, MUTED);
+        } else {
+            axisRow(graphics, left, top + 125,
+                Component.translatable(LANG + "size"));
+            graphics.drawCenteredString(this.font,
+                Component.translatable(LANG + "range_note",
+                    CargoLocatorBlockEntity.MAX_RANGE), this.width / 2,
+                top + 214, MUTED);
+        }
         renderWidgets(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -127,9 +134,12 @@ public final class CargoLocatorAdminScreen extends Screen {
         return new Config(parse(this.offsetX, this.initial[0], -64, 64),
             parse(this.offsetY, this.initial[1], -64, 64),
             parse(this.offsetZ, this.initial[2], -64, 64),
-            parse(this.widthX, this.initial[3], 1, 32),
-            parse(this.widthY, this.initial[4], 1, 32),
-            parse(this.widthZ, this.initial[5], 1, 32));
+            this.widthX == null ? this.initial[3]
+                : parse(this.widthX, this.initial[3], 1, 32),
+            this.widthY == null ? this.initial[4]
+                : parse(this.widthY, this.initial[4], 1, 32),
+            this.widthZ == null ? this.initial[5]
+                : parse(this.widthZ, this.initial[5], 1, 32));
     }
 
     private static int parse(EditBox box, int fallback, int min, int max) {
@@ -142,8 +152,7 @@ public final class CargoLocatorAdminScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (List.of(this.offsetX, this.offsetY, this.offsetZ, this.widthX,
-            this.widthY, this.widthZ).stream().anyMatch(EditBox::isFocused)
+        if (inputFocused()
             && this.minecraft != null
             && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
             return true;
@@ -153,6 +162,14 @@ public final class CargoLocatorAdminScreen extends Screen {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private boolean inputFocused() {
+        return this.offsetX.isFocused() || this.offsetY.isFocused()
+            || this.offsetZ.isFocused()
+            || this.widthX != null && this.widthX.isFocused()
+            || this.widthY != null && this.widthY.isFocused()
+            || this.widthZ != null && this.widthZ.isFocused();
     }
 
     @Override

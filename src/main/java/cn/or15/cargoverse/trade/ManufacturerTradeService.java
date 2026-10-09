@@ -17,21 +17,19 @@ public final class ManufacturerTradeService {
     public static double signedBuyModifier(ServerLevel level,
                                            String tradePointId,
                                            UUID playerId) {
-        ManufacturerDefinition manufacturer = signedManufacturer(level,
+        ManufacturerDefinition.ReputationLevel reputationLevel = signedReputationLevel(level,
             tradePointId, playerId);
-        return manufacturer == null ? 1.0D
-            : manufacturer.reputation().signedCourierBonus()
-                .buyPriceModifier();
+        return reputationLevel == null ? 1.0D
+            : reputationLevel.buyPriceModifier();
     }
 
     public static double signedSellModifier(ServerLevel level,
                                             String tradePointId,
                                             UUID playerId) {
-        ManufacturerDefinition manufacturer = signedManufacturer(level,
+        ManufacturerDefinition.ReputationLevel reputationLevel = signedReputationLevel(level,
             tradePointId, playerId);
-        return manufacturer == null ? 1.0D
-            : manufacturer.reputation().signedCourierBonus()
-                .sellPriceModifier();
+        return reputationLevel == null ? 1.0D
+            : reputationLevel.sellPriceModifier();
     }
 
     public static Contribution supplyContribution(ServerLevel level,
@@ -49,7 +47,7 @@ public final class ManufacturerTradeService {
             cargoGoodId)).orElse(null);
         if (manufacturer == null || good == null) return Contribution.NONE;
         double points = manufacturer.reputation().tradeContribution()
-            .reputationFor(cargoAmount, good.baseValue(), good.tags());
+            .reputationFor(cargoAmount, good.baseValue(), good.cargoClass());
         return points <= 0.0D ? Contribution.NONE
             : new Contribution(manufacturer.id(), points);
     }
@@ -92,9 +90,8 @@ public final class ManufacturerTradeService {
             .manufacturer(manufacturer).isPresent() ? manufacturer : null;
     }
 
-    private static ManufacturerDefinition signedManufacturer(ServerLevel level,
-                                                              String tradePointId,
-                                                              UUID playerId) {
+    private static ManufacturerDefinition.ReputationLevel signedReputationLevel(
+        ServerLevel level, String tradePointId, UUID playerId) {
         if (level == null || playerId == null) return null;
         TradePointDefinition tradePoint = TradePointDefinitionResolver.resolve(
             level, tradePointId);
@@ -103,8 +100,12 @@ public final class ManufacturerTradeService {
             PlayerShippingProfileSavedData.get(level)
                 .licenseManufacturer(playerId);
         if (!tradePoint.manufacturer().equals(licensedManufacturer)) return null;
-        return CargoDataReloadListener.INSTANCE.get().manufacturer(
-            tradePoint.manufacturer()).orElse(null);
+        ManufacturerDefinition manufacturer = CargoDataReloadListener.INSTANCE.get()
+            .manufacturer(tradePoint.manufacturer()).orElse(null);
+        if (manufacturer == null) return null;
+        double reputation = PlayerShippingProfileSavedData.get(level)
+            .manufacturerReputation(playerId, manufacturer.id());
+        return manufacturer.reputation().levelFor(reputation);
     }
 
     public record Contribution(ResourceLocation manufacturer, double points) {

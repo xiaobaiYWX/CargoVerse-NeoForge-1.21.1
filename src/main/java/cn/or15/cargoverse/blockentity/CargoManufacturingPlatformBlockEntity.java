@@ -87,10 +87,10 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
 
     public CargoContainerSpawnResult spawnEmptyContainer(
         ServerLevel level, CargoContainerOfferService.Offer offer,
-        CargoContainerInstance asset, BlockPos spawnOrigin
+        CargoContainerInstance asset, BlockPos spawnBottomCenter
     ) {
         return CargoContainerSpawner.spawn(level, offer, asset,
-            spawnOrigin, BlockPos.ZERO);
+            spawnBottomCenter);
     }
 
     public java.util.Optional<CargoLocatorService.ResolvedLocator> spawnPoint(

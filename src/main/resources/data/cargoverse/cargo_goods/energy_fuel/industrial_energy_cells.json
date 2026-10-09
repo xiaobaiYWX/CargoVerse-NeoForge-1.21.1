@@ -8,10 +8,10 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
-  "base_value": 570,
-  "license_experience_per_unit": 2,
-  "prosperity_experience_per_unit": 1,
-  "base_integrity": 100,
+  "base_value": 114,
+  "license_experience_per_unit": 8,
+  "prosperity_experience_per_unit": 4,
+  "base_integrity": 200,
   "transport_requirements": [],
   "icon": "cargoverse:textures/gui/cargo_goods/energy_fuel/industrial_energy_cells.png"
 }

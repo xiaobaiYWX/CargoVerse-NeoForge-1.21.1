@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "display_name": "旧世珍品商馆 · 珍品封装补柜台",
+  "recipes": [
+    {
+      "id": "rex_salvage_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 70
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

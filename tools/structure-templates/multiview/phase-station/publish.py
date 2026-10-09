@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[5]
 DOCS = ROOT / 'CargoVerse-Docs/docs'
 SITE = DOCS / '10数据包定义与模板/07_贸易点/resource/虚空相位研究站'
-A = '../../../../assets/images/trade_points/resource/anomaly/phase_station/integrated'
+A = '../../../../assets/images/trade_points/resource/sky_station/phase_station/integrated'
 
 
 def main():
@@ -53,13 +53,13 @@ def main():
 完整整站加载名称：
 
 ```text
-cargoverse:resource/phase_station/station
+cargoverse:resource/sky_station/phase_station/station
 ```
 
 同平台编辑组件加载名称：
 
 ```text
-cargoverse:resource/phase_station/cargo_platform
+cargoverse:resource/sky_station/phase_station/cargo_platform
 ```
 
 正常放置只加载 `station`，平台已经随整站放置。平台组件原点相对整站为 **(18, 0, 0)**，用于单独编辑后回填相同位置。旧 `observation_record_pod`、`phase_supply_vault`、`anomaly_acceptance_lab`、`research_support_store`、`anomaly_receiving_apron` 和 `phase_shipping_apron` 文件保持原状，仅作历史模板。
@@ -142,7 +142,7 @@ cargoverse:resource/phase_station/cargo_platform
 
 ## 资产关系
 
-旧独立文件 {legacy} 保留为历史模板，不参与当前整站组合。完整站点只需加载 `cargoverse:resource/phase_station/station`；`cargo_platform.nbt` 是整站内同一平台的编辑组件。
+旧独立文件 {legacy} 保留为历史模板，不参与当前整站组合。完整站点只需加载 `cargoverse:resource/sky_station/phase_station/station`；`cargo_platform.nbt` 是整站内同一平台的编辑组件。
 ''', encoding='utf-8')
 
     catalog = SITE.parents[1] / 'README.md'

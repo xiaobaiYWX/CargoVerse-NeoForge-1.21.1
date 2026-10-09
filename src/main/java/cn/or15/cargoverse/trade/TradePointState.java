@@ -7,7 +7,8 @@ import java.util.*;
 public record TradePointState(String tradePointId, int prosperityLevel, double prosperityExperience, double activity,
     long totalTradeValue, int totalCargoBought, int totalCargoSold, long lastTradeGameTime, int inactiveDays,
     double currentDayTradeValue, long lastActivityDay, TradePointResourceCatalog resourceCatalog,
-    Map<String, Double> inputsCargoUnits, Map<String, Double> outputCargoUnits,
+    Map<String, Double> outputCargoUnits,
+    Map<String, Integer> currentDayAcquisitionUnits,
     Map<String, CargoGoodEconomyState> cargoGoodEconomy) {
     public TradePointState {
         tradePointId = TradePointStateSupport.safe(tradePointId);
@@ -19,11 +20,11 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
         inactiveDays = Math.max(0,inactiveDays);
         currentDayTradeValue = finite(currentDayTradeValue); lastActivityDay = Math.max(0,lastActivityDay);
         Objects.requireNonNull(resourceCatalog);
-        inputsCargoUnits = TradePointStateSupport.immutableCargoUnits(inputsCargoUnits);
         outputCargoUnits = TradePointStateSupport.immutableCargoUnits(outputCargoUnits);
-        if (!resourceCatalog.trackedAcquisitionGoods().equals(inputsCargoUnits.keySet())
-            || !resourceCatalog.trackedSaleGoods().equals(outputCargoUnits.keySet()))
+        if (!resourceCatalog.trackedSaleGoods().equals(outputCargoUnits.keySet()))
             throw new IllegalArgumentException("Stock keys must exactly match tracked resource-table entries");
+        currentDayAcquisitionUnits = dailyAcquisitions(
+            currentDayAcquisitionUnits, resourceCatalog);
         cargoGoodEconomy = Map.copyOf(cargoGoodEconomy);
     }
     static TradePointState initial(String id, long time, TradePointDefinition definition) {
@@ -44,16 +45,42 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
     static TradePointState initial(String id,long time,TradePointDefinition config,TradePointResourceCatalog catalog) {
         return new TradePointState(id,config.initialProsperityLevel(),0,config.initialActivity(),0,0,0,0,0,0,
             TradePointStateSupport.dayIndex(time,config.ticksPerDay()),catalog,
-            catalog.initialAcquisitionInventory(), catalog.initialSaleInventory(), Map.of());
+            catalog.initialSaleInventory(), Map.of(), Map.of());
     }
     private static double finite(double value) { return !Double.isFinite(value) || value < 0 ? 0 : value; }
     public double prosperity() { return prosperityLevel; }
     public TradePointState withCargoGoodEconomy(Map<String,CargoGoodEconomyState> economy) {
         return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
-            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,resourceCatalog,inputsCargoUnits,outputCargoUnits,economy);
+            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,resourceCatalog,outputCargoUnits,currentDayAcquisitionUnits,economy);
     }
-    public TradePointState withInventories(Map<String,Double> inputs,Map<String,Double> outputs) {
+    public TradePointState withOutputInventory(Map<String,Double> outputs) {
         return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
-            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,resourceCatalog,inputs,outputs,cargoGoodEconomy);
+            lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,resourceCatalog,outputs,currentDayAcquisitionUnits,cargoGoodEconomy);
+    }
+    public TradePointState withCurrentDayAcquisitionUnits(
+        Map<String,Integer> acquisitions) {
+        return new TradePointState(tradePointId,prosperityLevel,
+            prosperityExperience,activity,totalTradeValue,totalCargoBought,
+            totalCargoSold,lastTradeGameTime,inactiveDays,currentDayTradeValue,
+            lastActivityDay,resourceCatalog,outputCargoUnits,acquisitions,
+            cargoGoodEconomy);
+    }
+    private static Map<String,Integer> dailyAcquisitions(
+        Map<String,Integer> values, TradePointResourceCatalog catalog) {
+        Map<String,Integer> result = new LinkedHashMap<>();
+        if (values != null) values.forEach((good, units) -> {
+            var acquisition = catalog.acquisition(good).orElseThrow(() ->
+                new IllegalArgumentException(
+                    "Daily acquisition key is not in the resource catalogue: "
+                        + good));
+            int safeUnits = units == null ? -1 : units;
+            if (!acquisition.dailyLimitEnabled() || safeUnits < 0
+                || safeUnits > acquisition.dailyLimitPerGood()) {
+                throw new IllegalArgumentException(
+                    "Invalid daily acquisition count for " + good);
+            }
+            if (safeUnits > 0) result.put(good, safeUnits);
+        });
+        return Collections.unmodifiableMap(result);
     }
 }

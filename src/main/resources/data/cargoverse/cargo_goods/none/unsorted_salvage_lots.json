@@ -11,7 +11,7 @@
   "base_value": 0,
   "license_experience_per_unit": 0,
   "prosperity_experience_per_unit": 0,
-  "base_integrity": 100,
+  "base_integrity": 200,
   "transport_requirements": [],
   "icon": "cargoverse:textures/gui/cargo_goods/none/unsorted_salvage_lots.png"
 }

@@ -27,6 +27,9 @@ public final class TradePointEconomySavedData extends SavedData {
         TradePointStateCodec.Snapshot snapshot = TradePointStateCodec.decode(tag);
         data.states.load(snapshot.states());
         data.registrations.load(snapshot.registrations());
+        if (tag.getInt("DataVersion") == 9
+            || tag.getInt("DataVersion") == 10
+            || tag.getInt("DataVersion") == 11) data.setDirty();
         return data;
     }
 

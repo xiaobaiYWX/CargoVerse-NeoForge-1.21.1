@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.CargoDisplaySnapshot;
-import cn.or15.cargoverse.cargo.CargoGoodCapacitySnapshot;
+import cn.or15.cargoverse.cargo.CargoClassCapacitySnapshot;
 import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
@@ -46,15 +46,12 @@ public final class CargoContainerOfferService {
         public String displayName() { return container.displayName(); }
         public String description() { return container.description(); }
 
-        public List<CargoGoodCapacitySnapshot> capacityProfiles() {
-            CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
-            return data.goods().stream()
-                .filter(good -> container.supports(good.cargoClass()))
-                .sorted(Comparator.comparing(good -> good.id().toString()))
-                .map(good -> new CargoGoodCapacitySnapshot(good.id().toString(),
-                    data.resolveContainer(container.id(), good.id())
-                        .map(CargoDataSet.ResolvedContainerStats::capacity)
-                        .orElse(stats.capacity())))
+        public List<CargoClassCapacitySnapshot> capacityProfiles() {
+            return container.allowedCargoClasses().stream()
+                .sorted(Comparator.comparing(CargoClass::id))
+                .map(cargoClass -> new CargoClassCapacitySnapshot(cargoClass.id(),
+                    (int) Math.floor(container.capacity()
+                        * container.capacityMultiplier(cargoClass))))
                 .toList();
         }
 
@@ -68,7 +65,7 @@ public final class CargoContainerOfferService {
         }
 
         public CargoDisplaySnapshot displaySnapshot() {
-            return snapshot(stats.capacity(), stats.maxDurability(), "", 0);
+            return snapshot(stats.capacity(), 0.0D, "", 0);
         }
 
         private CargoDisplaySnapshot snapshot(int cargoUnits, double maxIntegrity,

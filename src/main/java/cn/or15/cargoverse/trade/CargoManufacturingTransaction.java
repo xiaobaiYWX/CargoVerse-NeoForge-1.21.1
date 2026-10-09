@@ -44,39 +44,36 @@ final class CargoManufacturingTransaction {
         var materials = CargoManufacturingItemMatcher.assess(player,
             manufacturing.recipe());
         var spawnPoint = platform.spawnPoint(level).orElse(null);
-        BlockPos spawnOrigin = spawnPoint == null
+        BlockPos spawnBottomCenter = spawnPoint == null
             ? BlockPos.ZERO : spawnPoint.offsetOrigin();
         if (!PlayerShippingProfileSavedData.get(level)
             .isRegistered(player.getUUID())) {
             return Preview.failure(PurchaseRestriction.LICENSE,
                 Component.translatable("message.cargoverse.cargo_manufacturing_platform.license_required"),
-                tradePointId, manufacturing, materials, spawnOrigin);
+                tradePointId, manufacturing, materials, spawnBottomCenter);
         }
         if (spawnPoint == null) return Preview.failure(PurchaseRestriction.INVALID_DATA,
             Component.translatable("message.cargoverse.cargo_manufacturing_platform.missing_spawn_point"),
-            tradePointId, manufacturing, materials, spawnOrigin);
+            tradePointId, manufacturing, materials, spawnBottomCenter);
         var offer = manufacturing.container();
         var template = level.getStructureManager().get(offer.container().template()).orElse(null);
         if (template == null) return Preview.failure(PurchaseRestriction.INVALID_DATA,
             Component.translatable("message.cargoverse.cargo_spawn.template_missing"),
-            tradePointId, manufacturing, materials, spawnOrigin);
-        if (!CargoSpawnAreaValidator.fits(spawnPoint.bounds(), template.getSize())) {
-            return Preview.failure(PurchaseRestriction.SPAWN_BLOCKED,
-                Component.translatable("message.cargoverse.cargo_spawn.spawn_range_small"),
-                tradePointId, manufacturing, materials, spawnOrigin);
-        }
-        var area = CargoSpawnAreaValidator.validate(level, spawnPoint.bounds());
+            tradePointId, manufacturing, materials, spawnBottomCenter);
+        var area = CargoSpawnAreaValidator.validateTemplate(level,
+            spawnBottomCenter, template.getSize());
         if (!area.clear()) return Preview.failure(PurchaseRestriction.SPAWN_BLOCKED,
-            area.message(), tradePointId, manufacturing, materials, spawnOrigin);
+            area.message(), tradePointId, manufacturing, materials,
+            spawnBottomCenter);
 
         PurchaseResult accessFailure = validateAccess(player, level, offer,
             manufacturing, catalog.prosperityLevel());
         if (accessFailure != null) return Preview.failure(accessFailure,
-            tradePointId, manufacturing, materials, spawnOrigin);
+            tradePointId, manufacturing, materials, spawnBottomCenter);
         PurchaseResult paymentFailure = validatePayment(player,
             manufacturing.currencyId(), manufacturing.price());
         if (paymentFailure != null) return Preview.failure(paymentFailure,
-            tradePointId, manufacturing, materials, spawnOrigin);
+            tradePointId, manufacturing, materials, spawnBottomCenter);
 
         boolean ready = materials.sufficient();
         return new Preview(ready,
@@ -84,7 +81,7 @@ final class CargoManufacturingTransaction {
             Component.translatable(ready
                 ? "message.cargoverse.cargo_manufacturing_platform.ready"
                 : "message.cargoverse.cargo_manufacturing_platform.missing_materials"),
-            tradePointId, manufacturing, materials, spawnOrigin,
+            tradePointId, manufacturing, materials, spawnBottomCenter,
             CargoDataReloadListener.INSTANCE.revision());
     }
 
@@ -108,7 +105,7 @@ final class CargoManufacturingTransaction {
         MutationResult mutation = executeMutations(player, platform, level,
             preview.tradePointId(), offer, containerDefinitionId,
             manufacturing.currencyId(), manufacturing.price(), preview.materials(),
-            preview.spawnOrigin());
+            preview.spawnBottomCenter());
         if (mutation.failure() != null) return mutation.failure();
         CargoContainerSpawnResult result = mutation.spawnResult();
         if (!result.success()) return PurchaseResult.failure(spawnFailureMessage(result.message()));
@@ -163,7 +160,7 @@ final class CargoManufacturingTransaction {
                                                     String containerDefinitionId,
                                                     String currencyId, int price,
                                                     CargoManufacturingItemMatcher.Assessment materialPlan,
-                                                    BlockPos spawnOrigin) {
+                                                    BlockPos spawnBottomCenter) {
         try (CargoTradeTransaction transaction = new CargoTradeTransaction()) {
             CurrencyService.PaymentResult payment = CurrencyService.take(player, currencyId, price);
             if (!payment.success()) return MutationResult.failure(
@@ -181,7 +178,7 @@ final class CargoManufacturingTransaction {
             CargoContainerInstance asset = newAsset(player, platform, level,
                 repository.allocateId(), offer, containerDefinitionId, currencyId, price);
             CargoContainerSpawnResult result = platform.spawnEmptyContainer(level, offer, asset,
-                spawnOrigin);
+                spawnBottomCenter);
             if (!result.success()) return MutationResult.spawn(result);
             transaction.addCompensation("manufacture.container_spawned", () -> {
                 if (!CargoRemovalHelper.remove(level, result.containerId())) {
@@ -218,10 +215,10 @@ final class CargoManufacturingTransaction {
             offer.displayName(), offer.description(), offer.container().template().toString(),
             offer.manufacturer().id().toString(), offer.container().sizeClass().name(),
             offer.container().dispatchPoints(), offer.stats().capacity(),
-            offer.stats().emptyMass(), offer.stats().maxDurability(),
+            offer.stats().emptyMass(),
             offer.allowedCargoClasses(), offer.capacityProfiles(), currencyId, price);
         return new CargoContainerInstance(containerId, player.getUUID(), UUID.randomUUID().toString(),
-            containerDefinitionId, container, offer.stats().maxDurability(), CargoLoad.EMPTY,
+            containerDefinitionId, container, CargoLoad.EMPTY,
             null, "active", "", level.getGameTime(), System.currentTimeMillis(),
             platform.getBlockPos());
     }
@@ -262,7 +259,7 @@ final class CargoManufacturingTransaction {
     record Preview(boolean confirmable, PurchaseRestriction restriction, Component message,
                    String tradePointId, CargoManufacturingOfferService.Offer offer,
                    CargoManufacturingItemMatcher.Assessment materials,
-                   BlockPos spawnOrigin, long dataRevision) {
+                   BlockPos spawnBottomCenter, long dataRevision) {
         private static Preview failure(PurchaseRestriction restriction, Component message) {
             return new Preview(false, restriction, message, "", null,
                 CargoManufacturingItemMatcher.assess(List.of(), null), BlockPos.ZERO,
@@ -277,9 +274,9 @@ final class CargoManufacturingTransaction {
                                        Component message, String tradePointId,
                                        CargoManufacturingOfferService.Offer offer,
                                        CargoManufacturingItemMatcher.Assessment materials,
-                                       BlockPos spawnOrigin) {
+                                       BlockPos spawnBottomCenter) {
             return new Preview(false, restriction, message, tradePointId,
-                offer, materials, spawnOrigin,
+                offer, materials, spawnBottomCenter,
                 CargoDataReloadListener.INSTANCE.revision());
         }
 
@@ -287,9 +284,9 @@ final class CargoManufacturingTransaction {
                                        String tradePointId,
                                        CargoManufacturingOfferService.Offer offer,
                                        CargoManufacturingItemMatcher.Assessment materials,
-                                       BlockPos spawnOrigin) {
+                                       BlockPos spawnBottomCenter) {
             return failure(result.restriction(), result.message(),
-                tradePointId, offer, materials, spawnOrigin);
+                tradePointId, offer, materials, spawnBottomCenter);
         }
     }
 

@@ -1,0 +1,115 @@
+{
+  "file": "open_yard_01.nbt",
+  "name": "AUI 双锯齿顶货柜制造场 01",
+  "size": [
+    31,
+    22,
+    31
+  ],
+  "solid_blocks": 2651,
+  "levels": [
+    1
+  ],
+  "entry": [
+    15,
+    1,
+    0
+  ],
+  "zones": [
+    {
+      "label": "露天生产面",
+      "rect": [
+        4,
+        1,
+        27,
+        24
+      ]
+    },
+    {
+      "label": "双锯齿棚",
+      "rect": [
+        0,
+        25,
+        23,
+        30
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "货柜生成净空",
+      "box": [
+        4,
+        2,
+        1,
+        27,
+        21,
+        24
+      ]
+    },
+    {
+      "label": "制造台设备位",
+      "box": [
+        4,
+        2,
+        25,
+        8,
+        5,
+        30
+      ]
+    },
+    {
+      "label": "操作空间",
+      "box": [
+        14,
+        2,
+        26,
+        21,
+        5,
+        28
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        1,
+        1,
+        3,
+        24
+      ],
+      1,
+      "三格侧通道"
+    ],
+    [
+      [
+        14,
+        26,
+        21,
+        28
+      ],
+      1,
+      "操作空间"
+    ]
+  ],
+  "materials": [
+    "cyan_concrete",
+    "light_blue_stained_glass",
+    "light_blue_stained_glass_pane",
+    "polished_andesite",
+    "quartz_bricks",
+    "sea_lantern",
+    "smooth_quartz",
+    "smooth_quartz_slab",
+    "smooth_quartz_stairs",
+    "smooth_stone",
+    "smooth_stone_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "white_concrete",
+    "yellow_concrete"
+  ],
+  "physical_height": 14,
+  "manufacturer": "aui",
+  "loading_id": "cargoverse:common/container_manufacturing/aui/open_yard_01"
+}

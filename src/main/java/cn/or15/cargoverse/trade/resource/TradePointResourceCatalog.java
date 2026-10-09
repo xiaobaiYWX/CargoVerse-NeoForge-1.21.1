@@ -46,30 +46,53 @@ public record TradePointResourceCatalog(List<SaleEntry> sales, List<AcquisitionE
         sales.stream().filter(SaleEntry::createInventory).forEach(e -> result.put(e.cargoGood().toString(), e.initialAmount()));
         return result;
     }
-    public Map<String, Double> initialAcquisitionInventory() {
-        Map<String, Double> result = new LinkedHashMap<>();
-        acquisitions.stream().filter(AcquisitionEntry::createInventory).forEach(e -> result.put(e.cargoGood().toString(), e.initialAmount()));
-        return result;
-    }
     public Set<String> trackedSaleGoods() { return initialSaleInventory().keySet(); }
-    public Set<String> trackedAcquisitionGoods() { return initialAcquisitionInventory().keySet(); }
 
     public record SaleEntry(String ruleId, ResourceLocation cargoGood, boolean createInventory,
-                            double initialAmount, double capacityPerGood, double dailyRestockPerGood) {
+                            double initialAmount, double capacityPerGood,
+                            double dailyRestockPerGood, double priceMultiplier) {
+        public SaleEntry(String ruleId, ResourceLocation cargoGood,
+                         boolean createInventory, double initialAmount,
+                         double capacityPerGood, double dailyRestockPerGood) {
+            this(ruleId, cargoGood, createInventory, initialAmount,
+                capacityPerGood, dailyRestockPerGood, 1.0D);
+        }
+
         public SaleEntry {
             validateEntry(ruleId, cargoGood, createInventory, initialAmount,
                 capacityPerGood, dailyRestockPerGood);
+            validatePriceMultiplier(cargoGood, priceMultiplier);
         }
     }
-    public record AcquisitionEntry(String ruleId, ResourceLocation cargoGood, boolean createInventory,
-                                   double initialAmount, double capacityPerGood,
-                                   double dailyConsumptionPerGood, boolean acceptWhenFull) {
+    public record AcquisitionEntry(String ruleId, ResourceLocation cargoGood,
+                                   boolean dailyLimitEnabled,
+                                   int dailyLimitPerGood,
+                                   double priceMultiplier) {
+        public AcquisitionEntry(String ruleId, ResourceLocation cargoGood) {
+            this(ruleId, cargoGood, false, 0, 1.0D);
+        }
+
+        public AcquisitionEntry(String ruleId, ResourceLocation cargoGood,
+                                boolean dailyLimitEnabled,
+                                int dailyLimitPerGood) {
+            this(ruleId, cargoGood, dailyLimitEnabled, dailyLimitPerGood, 1.0D);
+        }
+
         public AcquisitionEntry {
-            validateEntry(ruleId, cargoGood, createInventory, initialAmount,
-                capacityPerGood, dailyConsumptionPerGood);
-            if (!createInventory && !acceptWhenFull) {
-                throw new IllegalArgumentException("Stockless acquisition entry must accept goods");
+            Objects.requireNonNull(cargoGood, "cargoGood");
+            if (ruleId == null || !ruleId.matches("[a-z0-9_.-]+")
+                || dailyLimitEnabled != (dailyLimitPerGood > 0)) {
+                throw new IllegalArgumentException("Invalid acquisition entry for " + cargoGood);
             }
+            validatePriceMultiplier(cargoGood, priceMultiplier);
+        }
+    }
+
+    private static void validatePriceMultiplier(ResourceLocation cargoGood,
+                                                double priceMultiplier) {
+        if (!Double.isFinite(priceMultiplier) || priceMultiplier < 0.0D
+            || priceMultiplier > ResourceTableDefinition.MAX_PRICE_MULTIPLIER) {
+            throw new IllegalArgumentException("Invalid price multiplier for " + cargoGood);
         }
     }
 

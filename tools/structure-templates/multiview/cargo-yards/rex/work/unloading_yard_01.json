@@ -1,0 +1,208 @@
+{
+  "file": "unloading_yard_01.nbt",
+  "name": "REX 卸载场 01",
+  "size": [
+    30,
+    22,
+    28
+  ],
+  "solid_blocks": 1914,
+  "levels": [
+    1
+  ],
+  "entry": [
+    11,
+    1,
+    27
+  ],
+  "zones": [
+    {
+      "label": "16x16露天作业面",
+      "rect": [
+        3,
+        3,
+        18,
+        18
+      ]
+    },
+    {
+      "label": "设备位",
+      "rect": [
+        24,
+        20,
+        26,
+        24
+      ]
+    },
+    {
+      "label": "操作位",
+      "rect": [
+        20,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "label": "后侧矮料架",
+      "rect": [
+        2,
+        23,
+        8,
+        25
+      ]
+    },
+    {
+      "label": "回收整理带",
+      "rect": [
+        23,
+        3,
+        28,
+        12
+      ]
+    },
+    {
+      "label": "后侧道路接口",
+      "rect": [
+        9,
+        27,
+        14,
+        27
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "露天作业空腔",
+      "box": [
+        3,
+        2,
+        3,
+        18,
+        21,
+        18
+      ]
+    },
+    {
+      "label": "设备位",
+      "box": [
+        24,
+        2,
+        20,
+        26,
+        4,
+        24
+      ]
+    },
+    {
+      "label": "操作位",
+      "box": [
+        20,
+        2,
+        20,
+        22,
+        4,
+        24
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        20,
+        1,
+        22,
+        26
+      ],
+      1,
+      "三格右侧人员通路"
+    ],
+    [
+      [
+        9,
+        25,
+        22,
+        26
+      ],
+      1,
+      "后侧接入通路"
+    ],
+    [
+      [
+        9,
+        27,
+        14,
+        27
+      ],
+      1,
+      "六格后侧道路接口"
+    ],
+    [
+      [
+        8,
+        0,
+        13,
+        1
+      ],
+      1,
+      "六格正面台阶接口"
+    ],
+    [
+      [
+        1,
+        20,
+        22,
+        22
+      ],
+      1,
+      "料架前三格通路"
+    ],
+    [
+      [
+        23,
+        13,
+        28,
+        14
+      ],
+      1,
+      "整理带侧向接入"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "cauldron",
+    "chain",
+    "cracked_deepslate_bricks",
+    "cracked_stone_bricks",
+    "dark_oak_fence",
+    "dark_oak_planks",
+    "deepslate_bricks",
+    "grindstone",
+    "lantern",
+    "polished_andesite",
+    "spruce_planks",
+    "spruce_slab",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_brick_wall",
+    "stone_bricks",
+    "stripped_dark_oak_log",
+    "waxed_copper_block",
+    "waxed_cut_copper",
+    "waxed_exposed_copper",
+    "waxed_exposed_cut_copper",
+    "waxed_exposed_cut_copper_slab",
+    "waxed_oxidized_copper",
+    "waxed_oxidized_copper_bulb",
+    "waxed_oxidized_cut_copper",
+    "waxed_weathered_copper",
+    "waxed_weathered_copper_grate",
+    "waxed_weathered_cut_copper",
+    "waxed_weathered_cut_copper_slab",
+    "white_concrete",
+    "yellow_terracotta"
+  ],
+  "manufacturer": "rex",
+  "physical_height": 9,
+  "loading_id": "cargoverse:common/cargo_yards/rex/unloading_yard_01"
+}

@@ -1,0 +1,268 @@
+{
+  "file": "loading_yard_01.nbt",
+  "name": "VBS 装载场 01",
+  "size": [
+    32,
+    22,
+    28
+  ],
+  "solid_blocks": 2422,
+  "levels": [
+    1,
+    6
+  ],
+  "entry": [
+    16,
+    1,
+    27
+  ],
+  "zones": [
+    {
+      "label": "16x16露天作业面",
+      "rect": [
+        3,
+        3,
+        18,
+        18
+      ]
+    },
+    {
+      "label": "二层设备位",
+      "rect": [
+        15,
+        22,
+        17,
+        26
+      ]
+    },
+    {
+      "label": "二层操作位",
+      "rect": [
+        19,
+        22,
+        21,
+        26
+      ]
+    },
+    {
+      "label": "五级直梯",
+      "rect": [
+        26,
+        16,
+        28,
+        20
+      ]
+    },
+    {
+      "label": "右侧绿植与水槽",
+      "rect": [
+        24,
+        3,
+        30,
+        14
+      ]
+    },
+    {
+      "label": "后侧道路接口",
+      "rect": [
+        14,
+        27,
+        19,
+        27
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "露天作业空腔",
+      "box": [
+        3,
+        2,
+        3,
+        18,
+        21,
+        18
+      ]
+    },
+    {
+      "label": "二层设备位",
+      "box": [
+        15,
+        7,
+        22,
+        17,
+        9,
+        26
+      ]
+    },
+    {
+      "label": "二层操作位",
+      "box": [
+        19,
+        7,
+        22,
+        21,
+        9,
+        26
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        26,
+        16,
+        28,
+        16
+      ],
+      2,
+      "右侧直梯第1级"
+    ],
+    [
+      [
+        26,
+        17,
+        28,
+        17
+      ],
+      3,
+      "右侧直梯第2级"
+    ],
+    [
+      [
+        26,
+        18,
+        28,
+        18
+      ],
+      4,
+      "右侧直梯第3级"
+    ],
+    [
+      [
+        26,
+        19,
+        28,
+        19
+      ],
+      5,
+      "右侧直梯第4级"
+    ],
+    [
+      [
+        26,
+        20,
+        28,
+        20
+      ],
+      6,
+      "右侧直梯第5级"
+    ],
+    [
+      [
+        20,
+        1,
+        22,
+        26
+      ],
+      1,
+      "三格地面通路"
+    ],
+    [
+      [
+        2,
+        20,
+        22,
+        20
+      ],
+      1,
+      "高台前横向通路"
+    ],
+    [
+      [
+        14,
+        26,
+        22,
+        26
+      ],
+      1,
+      "后侧横向接入"
+    ],
+    [
+      [
+        14,
+        27,
+        19,
+        27
+      ],
+      1,
+      "六格后侧道路接口"
+    ],
+    [
+      [
+        8,
+        0,
+        13,
+        2
+      ],
+      1,
+      "六格前侧台阶接口"
+    ],
+    [
+      [
+        20,
+        15,
+        28,
+        15
+      ],
+      1,
+      "侧梯下口接入"
+    ],
+    [
+      [
+        26,
+        21,
+        28,
+        26
+      ],
+      6,
+      "梯顶落脚平台"
+    ],
+    [
+      [
+        18,
+        22,
+        28,
+        26
+      ],
+      6,
+      "二层操作与连接通路"
+    ]
+  ],
+  "materials": [
+    "allium",
+    "andesite",
+    "cobblestone_wall",
+    "composter",
+    "dirt",
+    "fern",
+    "flowering_azalea_leaves",
+    "lime_concrete",
+    "mossy_cobblestone",
+    "mossy_cobblestone_wall",
+    "oak_leaves",
+    "oak_planks",
+    "ochre_froglight",
+    "oxeye_daisy",
+    "polished_andesite",
+    "sea_lantern",
+    "smooth_stone",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "stripped_oak_log",
+    "white_concrete"
+  ],
+  "manufacturer": "vbs",
+  "physical_height": 9,
+  "loading_id": "cargoverse:common/cargo_yards/vbs/loading_yard_01"
+}

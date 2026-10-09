@@ -7,9 +7,8 @@
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
-  "capacity": 12,
+  "capacity": 60,
   "empty_mass": 24,
-  "max_durability": 85,
   "allowed_cargo_classes": [
     "agriculture",
     "aquatic",
@@ -22,5 +21,8 @@
   "design_defects": [],
   "tags": [
     "series.vbs.harvest"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {
+    "agriculture": 1.25
+  }
 }

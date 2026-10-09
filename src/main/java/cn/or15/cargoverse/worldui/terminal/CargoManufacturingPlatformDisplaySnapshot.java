@@ -10,14 +10,14 @@ import java.util.List;
 /** Client-synchronised values shown by the large cargo manufacturing platform. */
 public record CargoManufacturingPlatformDisplaySnapshot(
     int recipeIndex, int recipeCount, String displayName, String description,
-    List<String> compatibleCargoClasses, int capacity, double maxDurability, double emptyMass,
+    List<String> compatibleCargoClasses, int capacity, double emptyMass,
     int dispatchPoints, int price, String currencyName,
     int materialPage, int materialPageCount, List<MaterialRow> materialRows,
     List<String> specialDesigns, CargoStructurePreviewSnapshot preview
 ) {
     public static final CargoManufacturingPlatformDisplaySnapshot EMPTY =
         new CargoManufacturingPlatformDisplaySnapshot(0, 0, "", "", List.of(),
-            0, 0.0D, 0.0D, 0, 0, "", 0, 0, List.of(), List.of(),
+            0, 0.0D, 0, 0, "", 0, 0, List.of(), List.of(),
             CargoStructurePreviewSnapshot.EMPTY);
 
     public CargoManufacturingPlatformDisplaySnapshot {
@@ -30,7 +30,6 @@ public record CargoManufacturingPlatformDisplaySnapshot(
             .stream().map(CargoManufacturingPlatformDisplaySnapshot::safe)
             .filter(value -> !value.isBlank()).distinct().sorted().toList();
         capacity = Math.max(0, capacity);
-        maxDurability = finite(maxDurability);
         emptyMass = finite(emptyMass);
         dispatchPoints = Math.max(0, dispatchPoints);
         price = Math.max(0, price);
@@ -58,7 +57,6 @@ public record CargoManufacturingPlatformDisplaySnapshot(
         });
         tag.put("CompatibleCargoClasses", cargoTypes);
         tag.putInt("Capacity", capacity);
-        tag.putDouble("MaxDurability", maxDurability);
         tag.putDouble("EmptyMass", emptyMass);
         tag.putInt("DispatchPoints", dispatchPoints);
         tag.putInt("Price", price);
@@ -100,7 +98,7 @@ public record CargoManufacturingPlatformDisplaySnapshot(
             tag.getInt("RecipeIndex"), tag.getInt("RecipeCount"),
             tag.getString("DisplayName"), tag.getString("Description"),
             compatibleCargoClasses, tag.getInt("Capacity"),
-            tag.getDouble("MaxDurability"), tag.getDouble("EmptyMass"),
+            tag.getDouble("EmptyMass"),
             tag.getInt("DispatchPoints"), tag.getInt("Price"),
             tag.getString("CurrencyName"), tag.getInt("MaterialPage"),
             tag.getInt("MaterialPageCount"), rows, designs,

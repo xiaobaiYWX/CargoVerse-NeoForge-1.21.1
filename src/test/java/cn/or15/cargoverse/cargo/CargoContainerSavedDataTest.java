@@ -46,8 +46,10 @@ class CargoContainerSavedDataTest {
         assertTrue(row.getCompound("Load").getCompound("Good").contains("AffixDefinitions"));
         assertFalse(row.getCompound("Equipment").contains("AffixDefinitions"));
         assertTrue(row.getCompound("Equipment").contains("AllowedCargoClasses", Tag.TAG_LIST));
-        assertTrue(row.getCompound("Equipment").contains("CargoCapacityProfiles", Tag.TAG_LIST));
+        assertTrue(row.getCompound("Equipment").contains("CargoClassCapacityProfiles", Tag.TAG_LIST));
         assertFalse(row.getCompound("Equipment").contains("CargoCompatibility"));
+        assertFalse(row.contains("Durability"));
+        assertFalse(row.getCompound("Equipment").contains("MaxDurability"));
         assertFalse(row.getCompound("Physical").contains("CargoGood"));
     }
 
@@ -109,14 +111,59 @@ class CargoContainerSavedDataTest {
     }
 
     @Test
+    void migratesLegacyDurabilityFieldsWithoutKeepingThem() {
+        CompoundTag legacy = CargoContainerInstanceCodec.encode(loaded(29L));
+        legacy.putInt("FormatVersion", 4);
+        legacy.putDouble("Durability", 37.0D);
+        legacy.getCompound("Equipment").putDouble("MaxDurability", 100.0D);
+
+        CargoContainerInstance decoded = CargoContainerInstanceCodec.decode(legacy);
+
+        assertNotNull(decoded);
+        CompoundTag migrated = CargoContainerInstanceCodec.encode(decoded);
+        assertEquals(CargoContainerInstanceCodec.FORMAT_VERSION,
+            migrated.getInt("FormatVersion"));
+        assertFalse(migrated.contains("Durability"));
+        assertFalse(migrated.getCompound("Equipment").contains("MaxDurability"));
+    }
+
+    @Test
     void classPermissionCoversNewGoodsWithoutEnumeratingThem() {
         CargoContainerSnapshot container = loaded(31L).container();
 
         assertTrue(container.supports("addon:raw_resource/new_ore"));
-        assertEquals(container.capacity(),
-            container.capacityFor("addon:raw_resource/new_ore"));
+        assertEquals(28, container.capacityFor("addon:raw_resource/new_ore"));
         assertFalse(container.supports("addon:agriculture/grain"));
         assertEquals(0, container.capacityFor("addon:agriculture/grain"));
+    }
+
+    @Test
+    void migratesLegacyPerGoodCapacityProfilesToTheHighestClassCapacity() {
+        CompoundTag legacy = CargoContainerInstanceCodec.encode(loaded(32L));
+        legacy.putInt("FormatVersion", 5);
+        CompoundTag equipment = legacy.getCompound("Equipment");
+        equipment.remove("CargoClassCapacityProfiles");
+        net.minecraft.nbt.ListTag profiles = new net.minecraft.nbt.ListTag();
+        for (var entry : java.util.Map.of(
+            "cargoverse:raw_resource/ore", 22,
+            "cargoverse:raw_resource/copper", 28).entrySet()) {
+            CompoundTag row = new CompoundTag();
+            row.putString("GoodId", entry.getKey());
+            row.putInt("Capacity", entry.getValue());
+            profiles.add(row);
+        }
+        equipment.put("CargoCapacityProfiles", profiles);
+
+        CargoContainerInstance migrated = CargoContainerInstanceCodec.decode(legacy);
+
+        assertNotNull(migrated);
+        assertEquals(28, migrated.container()
+            .capacityFor("addon:raw_resource/new_ore"));
+        CompoundTag current = CargoContainerInstanceCodec.encode(migrated);
+        assertTrue(current.getCompound("Equipment")
+            .contains("CargoClassCapacityProfiles", Tag.TAG_LIST));
+        assertFalse(current.getCompound("Equipment")
+            .contains("CargoCapacityProfiles"));
     }
 
     @Test
@@ -150,14 +197,14 @@ class CargoContainerSavedDataTest {
             240, 1200L, "active", "", 0L);
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(
             "Atlas M", "Container", "cargoverse:cargo/aui/atlas/aui_atlas_sd_m", "cargoverse:aui",
-            "M", 2, 22, 45.0D, 100.0D,
+            "M", 2, 22, 45.0D,
             List.of("raw_resource"),
-            List.of(new CargoGoodCapacitySnapshot("cargoverse:raw_resource/ore", 22)),
+            List.of(new CargoClassCapacitySnapshot("raw_resource", 28)),
             "cargoverse:void_byte", 800);
         CargoPhysicalState physical = new CargoPhysicalState(
             "minecraft:overworld", "sable", "00000000-0000-0000-0000-000000000001", 5,
             equipment.templateId(), new BlockPos(1, 2, 3), 5, 4, 7, 100);
         return new CargoContainerInstance(id, OWNER, "runtime", "cargoverse:aui/atlas_sd_m",
-            equipment, 90.0D, load, physical, "active", "", 1000L, 0L, new BlockPos(9, 9, 9));
+            equipment, load, physical, "active", "", 1000L, 0L, new BlockPos(9, 9, 9));
     }
 }

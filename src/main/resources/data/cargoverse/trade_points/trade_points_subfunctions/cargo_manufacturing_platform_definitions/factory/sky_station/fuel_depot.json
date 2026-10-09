@@ -1,0 +1,114 @@
+{
+  "schema_version": 2,
+  "display_name": "赫利俄斯燃料供应站 · 能源备柜与退役源交接棚",
+  "recipes": [
+    {
+      "id": "hec_apollo_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 110
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hec_apollo_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 220
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_reactor_hd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/reactor_hd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 400
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:obsidian"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

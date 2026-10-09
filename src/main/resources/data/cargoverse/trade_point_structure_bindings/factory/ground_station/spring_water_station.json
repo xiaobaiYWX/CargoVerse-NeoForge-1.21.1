@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "structure": "cargoverse:trade_point/factory/ground_station/spring_water_station",
+  "trade_point_definitions": [
+    {
+      "weight": 1,
+      "definition": "cargoverse:factory/ground_station/spring_water_station"
+    }
+  ]
+}

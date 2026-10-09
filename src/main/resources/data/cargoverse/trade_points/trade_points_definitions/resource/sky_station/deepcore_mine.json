@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:dmc",
+  "display_name": "深岩露天矿站",
+  "node_role": "mining_site",
+  "ticks_per_day": 24000,
+  "tech_level": 3,
+  "prosperity": {
+    "initial_level": 0,
+    "upgrade_experience": [
+      2000,
+      6000,
+      16000,
+      40000,
+      100000
+    ]
+  },
+  "activity": {
+    "initial_activity": 0,
+    "expected_daily_trade_value": 4050,
+    "max_daily_load": 2,
+    "input_trade_weight": 1,
+    "output_trade_weight": 1,
+    "response_rate": 0.25
+  },
+  "pricing": {
+    "dynamic_price": {
+      "enabled": false,
+      "min_modifier": 0.7,
+      "max_modifier": 1.3,
+      "trade_step": 0.03,
+      "daily_recovery_step": 0.05
+    }
+  },
+  "resource_table": "cargoverse:resource/sky_station/deepcore_mine",
+  "modules": {
+    "registration_point": {
+      "min_prosperity_level": 0,
+      "definitions_pool": [
+        {
+          "weight": 1,
+          "definition": "cargoverse:dmc_mining"
+        }
+      ]
+    },
+    "cargo_manufacturing_platform": {
+      "min_prosperity_level": 0,
+      "definitions_pool": [
+        {
+          "weight": 1,
+          "definition": "cargoverse:resource/sky_station/deepcore_mine"
+        }
+      ]
+    }
+  }
+}

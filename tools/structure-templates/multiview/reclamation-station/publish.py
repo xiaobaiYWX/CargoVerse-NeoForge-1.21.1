@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/factory/environment/reclamation_station/integrated/'
+A='../../../../assets/images/trade_points/factory/sky_station/reclamation_station/integrated/'
 
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
@@ -109,15 +109,15 @@ def main():
 存档相对目录：`generated/cargoverse/structures/factory/reclamation_station/`。本次写入两个正式 NBT，不在该目录附加说明、备份、清单或脚本。
 
 ```text
-cargoverse:factory/reclamation_station/station
-cargoverse:factory/reclamation_station/cargo_platform
+cargoverse:factory/sky_station/reclamation_station/station
+cargoverse:factory/sky_station/reclamation_station/cargo_platform
 ```
 
 平台组件原点对应整站 **(33,0,0)**，与整站内部为同一座平台。模板包含包围盒内空气，外部起降方向与净空按实际落点保留。整站水平尺寸超过原版结构方块单轴保存范围，后续整站导出使用适配工具或分区保存；平台组件可单独调整。
 
 ### 历史模板
 
-旧独立文件保留原状：`building_01` 为 45×20×39，`building_02` 为 45×20×31，`building_03` 为 31×21×29，`building_04` 为 45×21×35。[旧四单体参考板](<../../../../assets/images/trade_points/factory/environment/reclamation_station/reference.png>)为历史记录，不是本版搭建依据；原共用平台已替换为当前编辑组件。
+旧独立文件保留原状：`building_01` 为 45×20×39，`building_02` 为 45×20×31，`building_03` 为 31×21×29，`building_04` 为 45×21×35。[旧四单体参考板](<../../../../assets/images/trade_points/factory/sky_station/reclamation_station/reference.png>)为历史记录，不是本版搭建依据；原共用平台已替换为当前编辑组件。
 
 {tail}
 '''

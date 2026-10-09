@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "display_name": "深岩露天矿站 · 矿口备柜与岩芯封装棚",
+  "recipes": [
+    {
+      "id": "dmc_boreal_sd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:dmc/boreal_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 180
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 40
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "dmc_corevault_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:dmc/corevault_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

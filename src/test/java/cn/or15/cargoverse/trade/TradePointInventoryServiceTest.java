@@ -12,25 +12,42 @@ import static org.junit.jupiter.api.Assertions.*;
 class TradePointInventoryServiceTest {
     @Test void dailyChangesAreIndependentAndCapacityBounded() {
         var state = TradePointState.initial("port", 0, definition(), catalog())
-            .withInventories(Map.of(FOOD, 8D), Map.of(ORE, 155D));
+            .withOutputInventory(Map.of(ORE, 155D));
         var recovered = TradePointInventoryService.recover(state, 3);
-        assertEquals(160D, recovered.outputs().get(ORE));
-        assertEquals(0D, recovered.inputs().get(FOOD));
+        assertEquals(160D, recovered.get(ORE));
     }
     @Test void stocklessListingsCreateNoInventory() {
         var value = new TradePointResourceCatalog(
             List.of(new TradePointResourceCatalog.SaleEntry("wood", id(WOOD), false, 0, 0, 0)),
-            List.of(new TradePointResourceCatalog.AcquisitionEntry("food", id(FOOD), false, 0, 0, 0, true)));
+            List.of(new TradePointResourceCatalog.AcquisitionEntry("food", id(FOOD))));
         var state = TradePointState.initial("port", 0, definition(), value);
-        assertTrue(state.inputsCargoUnits().isEmpty());
+        assertEquals(java.util.Set.of(FOOD), state.resourceCatalog().acquisitionGoods());
         assertTrue(state.outputCargoUnits().isEmpty());
         assertEquals(Double.MAX_VALUE, TradePointInventoryService.availableSaleUnits(state, WOOD));
     }
-    @Test void manufacturingConsumptionRemainsAtomicForTrackedAcquisitionStock() {
+    @Test void repeatedAcquisitionsPreserveSalesAndAwardThroughput() {
         var state = TradePointState.initial("port", 0, definition(), catalog())
-            .withInventories(Map.of(FOOD, 10D), Map.of(ORE, 0D));
-        assertEquals(7.5D, TradePointInventoryService.applyInputConsumption(state, Map.of(FOOD, 2.5D))
-            .inputsCargoUnits().get(FOOD));
-        assertNull(TradePointInventoryService.applyInputConsumption(state, Map.of(FOOD, 10.1D)));
+            .withOutputInventory(Map.of(ORE, 10D));
+        for (int i = 0; i < 10; i++) {
+            state = TradePointTransactionService.applyCargoTrade(state, definition(),
+                FOOD, 10, 10_000, 100, 1_000, true, i + 1);
+        }
+        assertEquals(Map.of(ORE, 10D), state.outputCargoUnits());
+        assertEquals(10_000, state.totalCargoBought());
+        assertEquals(100_000, state.totalTradeValue());
+        assertEquals(100_000, state.currentDayTradeValue());
+        assertEquals(10_000, state.cargoGoodEconomy().get(FOOD).boughtCount());
+        assertTrue(state.prosperityLevel() > 0);
+        assertTrue(state.resourceCatalog().acquisition(FOOD).isPresent());
+        assertTrue(state.resourceCatalog().acquisition(WOOD).isEmpty());
+    }
+
+    @Test void depletedOneOffSaleNeverRestocks() {
+        var catalogue = new TradePointResourceCatalog(List.of(
+            new TradePointResourceCatalog.SaleEntry("ore", id(ORE), true, 1, 1, 0)),
+            List.of(new TradePointResourceCatalog.AcquisitionEntry("food", id(FOOD))));
+        var state = TradePointState.initial("port", 0, definition(), catalogue)
+            .withOutputInventory(Map.of(ORE, 0D));
+        assertEquals(0D, TradePointInventoryService.recover(state, 100_000).get(ORE));
     }
 }

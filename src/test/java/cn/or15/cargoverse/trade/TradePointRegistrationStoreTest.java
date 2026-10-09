@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,6 +26,23 @@ class TradePointRegistrationStoreTest {
         assertEquals(originalShop.definition(), store.get("point").modules().get("item_shop").definition());
         assertEquals(2, store.get("point").modules().get("item_shop").minProsperityLevel());
         assertEquals(manufacturing, store.get("point").modules().get("cargo_manufacturing_platform"));
+    }
+
+    @Test
+    void sameDefinitionRemovesModulesNoLongerDeclaredByTheDataPack() {
+        TradePointRegistrationStore store = new TradePointRegistrationStore();
+        store.register("point", registration("point_definition", Map.of(
+            "registration_point", binding(0, "test:registration/default"),
+            "item_shop", binding(0, "test:shop/default"))));
+
+        assertTrue(store.register("point", registration("point_definition",
+            Map.of("registration_point", binding(0,
+                "test:registration/reloaded")))).changed());
+
+        assertEquals(Set.of("registration_point"),
+            store.get("point").modules().keySet());
+        assertEquals(ResourceLocation.parse("test:registration/default"),
+            store.get("point").modules().get("registration_point").definition());
     }
 
     @Test

@@ -7,10 +7,10 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
-  "base_value": 30,
-  "license_experience_per_unit": 1,
-  "prosperity_experience_per_unit": 0.5,
-  "base_integrity": 100,
+  "base_value": 6,
+  "license_experience_per_unit": 4,
+  "prosperity_experience_per_unit": 2,
+  "base_integrity": 200,
   "transport_requirements": [],
   "icon": "cargoverse:textures/gui/cargo_goods/raw_resource/hematite_ore.png"
 }

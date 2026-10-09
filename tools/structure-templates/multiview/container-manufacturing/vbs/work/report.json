@@ -1,0 +1,258 @@
+{
+  "file": "open_yard_01.nbt",
+  "name": "VBS 绿植高台制造场 01",
+  "size": [
+    32,
+    22,
+    31
+  ],
+  "solid_blocks": 2762,
+  "levels": [
+    1,
+    7
+  ],
+  "entry": [
+    15,
+    1,
+    0
+  ],
+  "zones": [
+    {
+      "label": "平地生产面",
+      "rect": [
+        4,
+        1,
+        27,
+        24
+      ]
+    },
+    {
+      "label": "首层设备位",
+      "rect": [
+        4,
+        25,
+        8,
+        30
+      ]
+    },
+    {
+      "label": "首层绿植区",
+      "rect": [
+        15,
+        26,
+        27,
+        30
+      ]
+    },
+    {
+      "label": "二层开放平台",
+      "rect": [
+        0,
+        25,
+        31,
+        30
+      ]
+    },
+    {
+      "label": "侧梯",
+      "rect": [
+        28,
+        19,
+        31,
+        24
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "货柜生成净空",
+      "box": [
+        4,
+        2,
+        1,
+        27,
+        21,
+        24
+      ]
+    },
+    {
+      "label": "首层制造台设备位",
+      "box": [
+        4,
+        2,
+        25,
+        8,
+        5,
+        30
+      ]
+    },
+    {
+      "label": "首层操作位",
+      "box": [
+        10,
+        2,
+        26,
+        13,
+        5,
+        29
+      ]
+    },
+    {
+      "label": "二层开放操作空间",
+      "box": [
+        2,
+        8,
+        26,
+        29,
+        11,
+        29
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        29,
+        19,
+        30,
+        19
+      ],
+      2,
+      "侧梯第1级"
+    ],
+    [
+      [
+        29,
+        20,
+        30,
+        20
+      ],
+      3,
+      "侧梯第2级"
+    ],
+    [
+      [
+        29,
+        21,
+        30,
+        21
+      ],
+      4,
+      "侧梯第3级"
+    ],
+    [
+      [
+        29,
+        22,
+        30,
+        22
+      ],
+      5,
+      "侧梯第4级"
+    ],
+    [
+      [
+        29,
+        23,
+        30,
+        23
+      ],
+      6,
+      "侧梯第5级"
+    ],
+    [
+      [
+        29,
+        24,
+        30,
+        24
+      ],
+      7,
+      "侧梯第6级"
+    ],
+    [
+      [
+        1,
+        1,
+        3,
+        24
+      ],
+      1,
+      "侧面通路"
+    ],
+    [
+      [
+        13,
+        0,
+        18,
+        0
+      ],
+      1,
+      "六格正面接口"
+    ],
+    [
+      [
+        10,
+        26,
+        13,
+        29
+      ],
+      1,
+      "首层干燥操作位"
+    ],
+    [
+      [
+        29,
+        18,
+        30,
+        18
+      ],
+      1,
+      "侧梯下口"
+    ],
+    [
+      [
+        29,
+        25,
+        30,
+        29
+      ],
+      7,
+      "梯顶接合"
+    ],
+    [
+      [
+        2,
+        26,
+        29,
+        29
+      ],
+      7,
+      "二层开放操作台"
+    ]
+  ],
+  "materials": [
+    "coarse_dirt",
+    "fern",
+    "flowering_azalea_leaves",
+    "lantern",
+    "large_fern",
+    "lily_of_the_valley",
+    "lime_concrete",
+    "oak_fence",
+    "oak_leaves",
+    "oak_planks",
+    "oak_stairs",
+    "oxeye_daisy",
+    "polished_andesite",
+    "smooth_quartz",
+    "smooth_stone",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "stripped_oak_log",
+    "white_concrete"
+  ],
+  "physical_height": 11,
+  "manufacturer": "vbs",
+  "loading_id": "cargoverse:common/container_manufacturing/vbs/open_yard_01"
+}

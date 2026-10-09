@@ -11,14 +11,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 /** Consumes the nearest instrument hit and draws its information beside the crosshair. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class InstrumentHoverHud {
-    static final int MAX_TEXT_WIDTH = 180;
     private static Candidate pending;
 
     static synchronized void offer(InstrumentInfo info, double distanceSquared) {
@@ -47,17 +44,8 @@ public final class InstrumentHoverHud {
     static HudLayout layout(Font font, InstrumentInfo info) {
         Objects.requireNonNull(font, "font");
         Objects.requireNonNull(info, "info");
-        List<FormattedCharSequence> description = info.description().getString().isBlank()
-            ? List.of() : font.split(info.description(), MAX_TEXT_WIDTH);
-        List<FormattedCharSequence> lines = new ArrayList<>(description.size() + 1);
-        lines.add(info.title().getVisualOrderText());
-        lines.addAll(description);
-        int width = 0;
-        for (FormattedCharSequence line : lines) {
-            width = Math.max(width, font.width(line));
-        }
-        int height = 6 + lines.size() * (font.lineHeight + 1);
-        return new HudLayout(List.copyOf(lines), Math.min(MAX_TEXT_WIDTH, width), height);
+        FormattedCharSequence title = info.title().getVisualOrderText();
+        return new HudLayout(title, font.width(title), 6 + font.lineHeight + 1);
     }
 
     private static void draw(GuiGraphics graphics, Font font,
@@ -75,18 +63,13 @@ public final class InstrumentHoverHud {
             y + layout.height(), 0xCC101014);
         graphics.fill(x - 4, y - 4, x - 2,
             y + layout.height(), CargoUiPalette.ACCENT);
-        for (int index = 0; index < layout.lines().size(); index++) {
-            graphics.drawString(font, layout.lines().get(index), x,
-                y + index * (font.lineHeight + 1),
-                index == 0 ? CargoUiPalette.ACCENT
-                    : CargoUiPalette.DEFAULT_TEXT, false);
-        }
+        graphics.drawString(font, layout.title(), x, y, CargoUiPalette.ACCENT, false);
     }
 
     record Candidate(InstrumentInfo info, double distanceSquared) {
     }
 
-    record HudLayout(List<FormattedCharSequence> lines, int width, int height) {
+    record HudLayout(FormattedCharSequence title, int width, int height) {
     }
 
     private InstrumentHoverHud() {

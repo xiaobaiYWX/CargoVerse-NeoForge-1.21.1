@@ -6,7 +6,7 @@ HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[4]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 SITE=DOCS/'10数据包定义与模板/07_贸易点/resource/云泽水产与育种站'
-A='../../../../assets/images/trade_points/resource/ecology/aquaculture_station/master_v2'
+A='../../../../assets/images/trade_points/resource/sky_station/aquaculture_station/master_v2'
 
 def main():
     report=json.loads((HERE/'work/report.json').read_text(encoding='utf-8'))
@@ -118,10 +118,10 @@ VBS 的黄绿色与白色在温室山墙内缘、门架、营业入口、整理�
 完整贸易点使用以下加载名称：
 
 ```text
-cargoverse:resource/aquaculture_station/station
+cargoverse:resource/sky_station/aquaculture_station/station
 ```
 
-平台已在整站内实际放置。`cargoverse:resource/aquaculture_station/cargo_platform` 仅用于单独调整平台，不需要在整站旁再加载一次。
+平台已在整站内实际放置。`cargoverse:resource/sky_station/aquaculture_station/cargo_platform` 仅用于单独调整平台，不需要在整站旁再加载一次。
 
 存档相对目录为 `generated/cargoverse/structures/resource/aquaculture_station/`，本次向其中提交的产物仅为以上两个 NBT。概念图、提示词、外观和平面在文档资产中，生成脚本与中间模型不放入存档。
 

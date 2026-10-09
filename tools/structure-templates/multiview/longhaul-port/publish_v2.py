@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[5]
 DOCS = ROOT / 'CargoVerse-Docs/docs'
 SITE = DOCS / '10数据包定义与模板/07_贸易点/market/远航货运枢纽'
-A = '../../../../assets/images/trade_points/market/logistics/longhaul_port/integrated'
+A = '../../../../assets/images/trade_points/market/sky_station/longhaul_port/integrated'
 
 
 def main():
@@ -57,13 +57,13 @@ def main():
 完整贸易点加载名称：
 
 ```text
-cargoverse:market/longhaul_port/station
+cargoverse:market/sky_station/longhaul_port/station
 ```
 
 同平台编辑组件加载名称：
 
 ```text
-cargoverse:market/longhaul_port/cargo_platform
+cargoverse:market/sky_station/longhaul_port/cargo_platform
 ```
 
 整站已经包含平台，正常放置时只加载 `station`。平台组件原点相对整站为 **(18, 0, 0)**，用于单独修改后回填相同位置。旧 `building_01` 至 `building_04` 保留为历史模板，不参与当前组成。
@@ -148,7 +148,7 @@ cargoverse:market/longhaul_port/cargo_platform
 
 ## 资产关系
 
-旧独立文件 {legacy} 保留为历史模板，不参与第二版整站组合。当前交付只需要加载 `cargoverse:market/longhaul_port/station`；`cargo_platform.nbt` 是整站内同一平台的编辑组件。
+旧独立文件 {legacy} 保留为历史模板，不参与第二版整站组合。当前交付只需要加载 `cargoverse:market/sky_station/longhaul_port/station`；`cargo_platform.nbt` 是整站内同一平台的编辑组件。
 ''', encoding='utf-8')
 
     catalog = SITE.parents[1] / 'README.md'

@@ -1,0 +1,114 @@
+{
+  "schema_version": 2,
+  "display_name": "云港民生集配站 · 民生周转补柜亭",
+  "recipes": [
+    {
+      "id": "spl_courier_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 60
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "spl_courier_mc_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 120
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "spl_express_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/express_mc_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 90
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:repeater"
+          },
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

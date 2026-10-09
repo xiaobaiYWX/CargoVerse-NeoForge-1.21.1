@@ -42,7 +42,7 @@ class CargoContainerManufacturingPriceArchitectureTest {
 
         Path definition = ROOT.resolve("src/main/resources/data/cargoverse/trade_points/"
             + "trade_points_subfunctions/cargo_manufacturing_platform_definitions/"
-            + "resource/general/default.json");
+            + "market/test_station/all_containers.json");
         var recipes = JsonParser.parseString(Files.readString(definition))
             .getAsJsonObject().getAsJsonArray("recipes");
         assertTrue(recipes.size() > 0);

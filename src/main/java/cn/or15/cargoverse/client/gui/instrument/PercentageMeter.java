@@ -102,6 +102,21 @@ public final class PercentageMeter {
             bounds, outward);
     }
 
+    /** Renders the instrument housing without implying that an absent value is zero. */
+    public void renderEmpty(WorldUiRenderContext context, SurfaceRect bounds,
+                            double outward) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(bounds, "bounds");
+        InstrumentLayout layout = fit(bounds.x(), bounds.y(), bounds.width(), bounds.height());
+        context.drawTexture(FRAME, layout.bounds(
+            0, 0, NATIVE_WIDTH, NATIVE_HEIGHT), outward);
+        context.drawTexture(DIGIT_PANEL, layout.bounds(
+            DIGIT_PANEL_X, DIGIT_PANEL_Y, DIGIT_PANEL_WIDTH, DIGIT_PANEL_HEIGHT),
+            outward + PANEL_LAYER_OFFSET);
+        InstrumentHoverFeedback.render(context,
+            layout.bounds(0, 0, NATIVE_WIDTH, NATIVE_HEIGHT), this.info);
+    }
+
     public static double normalize(double value) {
         return InstrumentPercentages.normalize(value);
     }

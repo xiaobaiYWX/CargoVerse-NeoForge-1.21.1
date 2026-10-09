@@ -1,0 +1,142 @@
+{
+  "file": "building.nbt",
+  "name": "G14 气象观测哨 · 精细版",
+  "size": [
+    24,
+    23,
+    22
+  ],
+  "solid_blocks": 2475,
+  "levels": [
+    1,
+    3
+  ],
+  "entry": [
+    15,
+    4,
+    8
+  ],
+  "zones": [
+    {
+      "label": "值守木屋",
+      "rect": [
+        3,
+        8,
+        19,
+        18
+      ]
+    },
+    {
+      "label": "偏右入口门廊",
+      "rect": [
+        11,
+        3,
+        19,
+        7
+      ]
+    },
+    {
+      "label": "百叶观测箱",
+      "rect": [
+        19,
+        1,
+        21,
+        3
+      ]
+    },
+    {
+      "label": "贴墙观测桅杆",
+      "rect": [
+        20,
+        13,
+        22,
+        17
+      ]
+    }
+  ],
+  "reserves": [],
+  "routes": [
+    [
+      [
+        14,
+        3,
+        16,
+        7
+      ],
+      3,
+      "centered porch approach"
+    ],
+    [
+      [
+        13,
+        9,
+        17,
+        16
+      ],
+      3,
+      "clear cabin entry"
+    ],
+    [
+      [
+        6,
+        10,
+        17,
+        12
+      ],
+      3,
+      "unfurnished main room"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "andesite_slab",
+    "andesite_stairs",
+    "andesite_wall",
+    "birch_trapdoor",
+    "blue_concrete",
+    "chiseled_quartz_block",
+    "coarse_dirt",
+    "cobblestone",
+    "cobblestone_wall",
+    "dirt",
+    "end_rod",
+    "fern",
+    "glass_pane",
+    "grass_block",
+    "gravel",
+    "iron_bars",
+    "lantern",
+    "lightning_rod",
+    "mossy_cobblestone",
+    "oak_door",
+    "oak_leaves",
+    "oxeye_daisy",
+    "polished_andesite",
+    "polished_andesite_slab",
+    "polished_deepslate_slab",
+    "polished_deepslate_wall",
+    "red_wool",
+    "scaffolding",
+    "short_grass",
+    "smooth_quartz_slab",
+    "spruce_fence",
+    "spruce_log",
+    "spruce_planks",
+    "spruce_slab",
+    "spruce_stairs",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "stripped_oak_log",
+    "stripped_spruce_log",
+    "white_wool"
+  ],
+  "id": "g14",
+  "title": "G14 气象观测哨",
+  "category": "market",
+  "slug": "weather_observation_post",
+  "version": "refined",
+  "empty_space": "air",
+  "structure_id": "cargoverse:trade_points/market/ground_station/weather_observation_post/building",
+  "relative_file": "trade_points/market/ground_station/weather_observation_post/building.nbt"
+}

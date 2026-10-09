@@ -2,7 +2,7 @@
 import argparse,json,re
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/factory/energy/fuel_depot/integrated/'
+A='../../../../assets/images/trade_points/factory/sky_station/fuel_depot/integrated/'
 
 def pic(file,label):return f'![{label}](<{A}{file}>)'
 
@@ -107,15 +107,15 @@ def main():
 存档相对目录：`generated/cargoverse/structures/factory/fuel_depot/`。本次写入的文件只有 `station.nbt` 与 `cargo_platform.nbt`，目录中不附说明、备份、清单或脚本。
 
 ```text
-cargoverse:factory/fuel_depot/station
-cargoverse:factory/fuel_depot/cargo_platform
+cargoverse:factory/sky_station/fuel_depot/station
+cargoverse:factory/sky_station/fuel_depot/cargo_platform
 ```
 
 平台组件的原点对应整站 **(28,0,0)**；两者是同一座平台，不重复放置。模板包含包围盒内空气，作业面上方的外部环境仍需留足飞行与货柜净空。整站水平尺寸超过原版结构方块的单轴保存范围，后续整站再导出需使用支持该尺寸的工具或分区保存；独立平台可单独调整。
 
 ### 历史版本
 
-旧四件独立主体保留原文件：`building_01` 为 33×17×29、`building_02` 为 25×21×23、`building_03` 为 19×18×21、`building_04` 为 25×17×23。它们及[旧参考板](<../../../../assets/images/trade_points/factory/energy/fuel_depot/reference.png>)属于历史记录，不是本版搭建依据。原独立平台已由本版相同设计的编辑组件替换。
+旧四件独立主体保留原文件：`building_01` 为 33×17×29、`building_02` 为 25×21×23、`building_03` 为 19×18×21、`building_04` 为 25×17×23。它们及[旧参考板](<../../../../assets/images/trade_points/factory/sky_station/fuel_depot/reference.png>)属于历史记录，不是本版搭建依据。原独立平台已由本版相同设计的编辑组件替换。
 
 {tail.strip()}
 '''

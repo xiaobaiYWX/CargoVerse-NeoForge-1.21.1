@@ -1,0 +1,191 @@
+{
+  "file": "unloading_yard_01.nbt",
+  "name": "HEC 卸载场 01",
+  "size": [
+    30,
+    22,
+    30
+  ],
+  "solid_blocks": 2557,
+  "levels": [
+    1
+  ],
+  "entry": [
+    19,
+    1,
+    29
+  ],
+  "zones": [
+    {
+      "label": "16x16露天作业面",
+      "rect": [
+        12,
+        3,
+        27,
+        18
+      ]
+    },
+    {
+      "label": "管罐设备带",
+      "rect": [
+        1,
+        2,
+        7,
+        20
+      ]
+    },
+    {
+      "label": "设备位",
+      "rect": [
+        24,
+        23,
+        26,
+        27
+      ]
+    },
+    {
+      "label": "操作位",
+      "rect": [
+        20,
+        23,
+        22,
+        27
+      ]
+    },
+    {
+      "label": "后侧道路接口",
+      "rect": [
+        17,
+        29,
+        22,
+        29
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "露天作业空腔",
+      "box": [
+        12,
+        2,
+        3,
+        27,
+        21,
+        18
+      ]
+    },
+    {
+      "label": "设备位",
+      "box": [
+        24,
+        2,
+        23,
+        26,
+        4,
+        27
+      ]
+    },
+    {
+      "label": "操作位",
+      "box": [
+        20,
+        2,
+        23,
+        22,
+        4,
+        27
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        9,
+        2,
+        11,
+        20
+      ],
+      1,
+      "三格左侧维护通路"
+    ],
+    [
+      [
+        9,
+        21,
+        28,
+        21
+      ],
+      1,
+      "棚前横向通路"
+    ],
+    [
+      [
+        20,
+        20,
+        22,
+        29
+      ],
+      1,
+      "三格操作通路"
+    ],
+    [
+      [
+        17,
+        29,
+        22,
+        29
+      ],
+      1,
+      "六格后侧道路接口"
+    ],
+    [
+      [
+        17,
+        0,
+        22,
+        1
+      ],
+      1,
+      "正面台阶接入"
+    ],
+    [
+      [
+        24,
+        20,
+        26,
+        27
+      ],
+      1,
+      "设备安装接入"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "cauldron",
+    "end_rod",
+    "gray_stained_glass",
+    "lever",
+    "polished_andesite",
+    "polished_blackstone",
+    "polished_blackstone_bricks",
+    "polished_blackstone_slab",
+    "polished_blackstone_wall",
+    "red_concrete",
+    "red_terracotta",
+    "redstone_block",
+    "redstone_lamp",
+    "smooth_quartz_stairs",
+    "smooth_stone",
+    "smooth_stone_slab",
+    "stone_brick_stairs",
+    "stone_brick_wall",
+    "stone_bricks",
+    "waxed_copper_bulb",
+    "waxed_exposed_copper_grate",
+    "waxed_exposed_cut_copper",
+    "white_concrete"
+  ],
+  "manufacturer": "hec",
+  "physical_height": 10,
+  "loading_id": "cargoverse:common/cargo_yards/hec/unloading_yard_01"
+}

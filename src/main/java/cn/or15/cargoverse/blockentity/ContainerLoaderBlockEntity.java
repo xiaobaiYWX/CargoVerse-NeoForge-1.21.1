@@ -4,6 +4,7 @@ import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.CargoSpatialIndex;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
@@ -17,7 +18,7 @@ import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointPricingService;
-import cn.or15.cargoverse.trade.CargoLoadingService;
+import cn.or15.cargoverse.trade.CargoTransferOrderService;
 import cn.or15.cargoverse.trade.ManufacturerTradeService;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
@@ -176,25 +177,16 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
 
     public boolean loadSelectedCargo(ServerPlayer player) {
         if (!hasTradePointBinding() || player == null
-            || !(this.level instanceof ServerLevel serverLevel)) {
+            || !(this.level instanceof ServerLevel)) {
             return false;
         }
-        CargoContainerInstance container = selectedContainer(serverLevel);
-        List<CargoOption> options = availableOptions(serverLevel, container);
-        if (container == null || options.isEmpty()) {
-            player.displayClientMessage(net.minecraft.network.chat.Component
-                .translatable("display.cargoverse.container_loader.no_compatible_cargo"),
-                true);
-            return false;
-        }
-        int index = Math.min(this.selectedCargoIndex, options.size() - 1);
-        CargoOption selected = options.get(index);
-        CargoLoadingService.Result result = CargoLoadingService.tryLoadAtTradePoint(
-            player, tradePointId(), container.containerId(),
-            selected.cargoGood(), (int) Math.round(this.requestedUnits));
-        player.displayClientMessage(result.message(), true);
         refreshDisplay();
-        return result.success();
+        return CargoTransferOrderService.openLoading(player, this);
+    }
+
+    /** Refreshes the physical display after a confirmed private transfer. */
+    public void refreshTransferDisplay() {
+        refreshDisplay();
     }
 
     @Override
@@ -308,8 +300,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         int requested = (int) Math.round(this.requestedUnits);
         boolean capacityExceeded = selected != null
             && (long) currentUnits + requested > capacity;
-        double durability = instance.maxDurability() <= 0.0D ? 0.0D
-            : instance.durability() / instance.maxDurability();
+        double cargoIntegrity = instance.hasCargo()
+            ? Math.max(0.0D, instance.load().integrityRatio()) : 0.0D;
         double selectedMass = selected == null ? 0.0D
             : selected.unitMass() * requested;
         String containerName = instance.container().displayName().isBlank()
@@ -319,7 +311,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             instance.hasCargo() ? instance.load().cargoGood()
                 : CargoGood.NONE.id(),
             currentUnits, capacity,
-            instance.totalMass(), durability,
+            instance.totalMass(), cargoIntegrity,
             selected == null ? CargoGood.NONE.id() : selected.cargoGood(),
             selected == null ? "" : selected.displayName(),
             selected == null ? "" : selected.affixIdsRaw(),
@@ -441,9 +433,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         private int totalPrice(int units) {
             double value = Math.max(0, this.baseUnitPrice)
                 * (double) Math.max(0, units) * Math.max(0.0D, this.priceModifier);
-            return !Double.isFinite(value) || value <= 0.0D ? 0
-                : value >= Integer.MAX_VALUE ? Integer.MAX_VALUE
-                : (int) Math.round(value);
+            return CargoNumbers.roundedNonNegativeInt(value);
         }
     }
 }

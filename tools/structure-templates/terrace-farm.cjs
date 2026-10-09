@@ -323,21 +323,21 @@ function encodeBuilding(b) {
 }
 
 const station=args.includes('--station')?option('--station'):'terrace_farm';
-const stations={terrace_farm:{path:'resource/agriculture/terrace_farm'},aquaculture_station:{path:'resource/ecology/aquaculture_station',module:'./aquaculture-station.cjs'},deepcore_mine:{path:'resource/mining/deepcore_mine',module:'./deepcore-mine.cjs'}};
-for(const [id,category] of Object.entries({field_station:'research',phase_station:'anomaly',remnant_exchange:'salvage',far_reach_exchange:'anomaly',default:'general'}))stations[id]={path:`resource/${category}/${id}`,module:'./resource-remainder.cjs'};
+const stations={terrace_farm:{path:'resource/sky_station/terrace_farm'},aquaculture_station:{path:'resource/sky_station/aquaculture_station',module:'./aquaculture-station.cjs'},deepcore_mine:{path:'resource/sky_station/deepcore_mine',module:'./deepcore-mine.cjs'}};
+for(const id of ['field_station','phase_station','remnant_exchange','far_reach_exchange','default'])stations[id]={path:id==='default'?'resource/general/default':`resource/sky_station/${id}`,module:'./resource-remainder.cjs'};
 for(const id of ['field_station','phase_station','remnant_exchange','far_reach_exchange'])stations[id].module='./resource-redesign.cjs';
 stations.far_reach_exchange.module='./far-reach-floorplan.cjs';
-stations.security_works={path:'factory/security/security_works',module:'./security-works.cjs'};
-stations.precision_center={path:'factory/electronics/precision_center',module:'./precision-center.cjs'};
-stations.defense_arsenal={path:'factory/defense/defense_arsenal',module:'./experiments/defense-image-first/structures.cjs'};
-stations.airship_yard={path:'factory/aviation/airship_yard',module:'./advanced/airship-yard/structures.cjs'};
-stations.chemical_works={path:'factory/chemical/chemical_works',module:'./advanced/chemical-works/structures.cjs'};
-for(const [id,category] of Object.entries({standard_assembly:'construction',biosystems_station:'biology',fuel_depot:'energy',reclamation_station:'environment',mineral_refinery:'mineral',heavy_works:'heavy',modular_equipment:'machinery'}))stations[id]={path:`factory/${category}/${id}`,module:'./factory-remaining.cjs'};
+stations.security_works={path:'factory/sky_station/security_works',module:'./security-works.cjs'};
+stations.precision_center={path:'factory/sky_station/precision_center',module:'./precision-center.cjs'};
+stations.defense_arsenal={path:'factory/sky_station/defense_arsenal',module:'./experiments/defense-image-first/structures.cjs'};
+stations.airship_yard={path:'factory/sky_station/airship_yard',module:'./advanced/airship-yard/structures.cjs'};
+stations.chemical_works={path:'factory/sky_station/chemical_works',module:'./advanced/chemical-works/structures.cjs'};
+for(const id of ['standard_assembly','biosystems_station','fuel_depot','reclamation_station','mineral_refinery','heavy_works','modular_equipment'])stations[id]={path:`factory/sky_station/${id}`,module:'./factory-remaining.cjs'};
 for(const id of ['standard_assembly','biosystems_station','fuel_depot'])stations[id].module='./advanced/factory-trio-v2/structures.cjs';
 for(const id of ['reclamation_station','remnant_exchange','phase_station'])stations[id].module='./advanced/environment-salvage-phase/structures.cjs';
 for(const id of ['field_station','far_reach_exchange','aquaculture_station'])stations[id].module='./advanced/field-frontier-aquaculture/structures.cjs';
 stations.shared_cargo_platform={path:'common',module:'./security-works.cjs'};
-for(const [id,category] of Object.entries({civic_distribution:'logistics',longhaul_port:'logistics',heritage_gallery:'valuables',skycity_market:'settlement',frontier_garrison:'defense'}))stations[id]={path:`market/${category}/${id}`,module:'./advanced/market/structures.cjs'};
+for(const id of ['civic_distribution','longhaul_port','heritage_gallery','skycity_market','frontier_garrison'])stations[id]={path:`market/sky_station/${id}`,module:'./advanced/market/structures.cjs'};
 if(!stations[station])throw Error('Unknown station: '+station);
 const stationPath=stations[station].path;
 const platformDelivery=require('./station-platform.cjs')(output,stationPath,args.includes('--platform-template')?option('--platform-template'):undefined);

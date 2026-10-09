@@ -17,10 +17,8 @@ class InstrumentHoverFeedbackTest {
 
     @Test
     void nearestInstrumentOwnsTheCrosshairTooltip() {
-        InstrumentInfo farther = new InstrumentInfo(
-            Component.literal("far"), Component.empty());
-        InstrumentInfo nearer = new InstrumentInfo(
-            Component.literal("near"), Component.empty());
+        InstrumentInfo farther = new InstrumentInfo(Component.literal("far"));
+        InstrumentInfo nearer = new InstrumentInfo(Component.literal("near"));
 
         InstrumentHoverHud.offer(farther, 9.0D);
         InstrumentHoverHud.offer(nearer, 4.0D);

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:rex",
+  "display_name": "遗迹清理营",
+  "node_role": "salvage_site",
+  "ticks_per_day": 24000,
+  "tech_level": 3,
+  "prosperity": {
+    "initial_level": 0,
+    "upgrade_experience": [
+      2000,
+      6000,
+      16000,
+      40000,
+      100000
+    ]
+  },
+  "activity": {
+    "initial_activity": 0,
+    "expected_daily_trade_value": 950,
+    "max_daily_load": 2,
+    "input_trade_weight": 1,
+    "output_trade_weight": 1,
+    "response_rate": 0.25
+  },
+  "pricing": {
+    "dynamic_price": {
+      "enabled": false,
+      "min_modifier": 0.7,
+      "max_modifier": 1.3,
+      "trade_step": 0.03,
+      "daily_recovery_step": 0.05
+    }
+  },
+  "resource_table": "cargoverse:resource/ground_station/ruin_clearance_camp",
+  "modules": {}
+}

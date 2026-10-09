@@ -7,20 +7,20 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 2,
-  "base_value": 24000,
-  "license_experience_per_unit": 4,
-  "prosperity_experience_per_unit": 2,
-  "base_integrity": 100,
+  "base_value": 4800,
+  "license_experience_per_unit": 16,
+  "prosperity_experience_per_unit": 8,
+  "base_integrity": 200,
   "transport_requirements": [
     {
       "id": "cargoverse:fragile",
       "speed_delta_threshold": 10,
-      "damage_amount": 5
+      "damage_amount": 10
     },
     {
       "id": "cargoverse:light_sensitive",
       "light_threshold": 12,
-      "damage_per_second": 0.5
+      "damage_per_second": 1
     }
   ],
   "icon": "cargoverse:textures/gui/cargo_goods/anomalous_cargo/temporal_lag_clusters.png"

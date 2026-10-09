@@ -1,0 +1,77 @@
+{
+  "structures": [
+    {
+      "structure": "cargoverse:trade_point/resource/ground_station/shallow_mining_outpost",
+      "weight": 4
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/ground_station/woodland_logging_station",
+      "weight": 4
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/ground_station/independent_farmstead",
+      "weight": 4
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/ground_station/river_fishing_station",
+      "weight": 3
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/ground_station/ruin_clearance_camp",
+      "weight": 1
+    },
+    {
+      "structure": "cargoverse:trade_point/market/ground_station/wilderness_settlement",
+      "weight": 5
+    },
+    {
+      "structure": "cargoverse:trade_point/market/ground_station/route_watchpost",
+      "weight": 3
+    },
+    {
+      "structure": "cargoverse:trade_point/resource/ground_station/stratigraphic_sampling_station",
+      "weight": 2
+    },
+    {
+      "structure": "cargoverse:trade_point/market/ground_station/roadside_freight_inn",
+      "weight": 5
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/ground_station/rural_repair_shop",
+      "weight": 4
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/ground_station/spring_water_station",
+      "weight": 4
+    },
+    {
+      "structure": "cargoverse:trade_point/factory/ground_station/woodland_processing_yard",
+      "weight": 4
+    },
+    {
+      "structure": "cargoverse:trade_point/market/ground_station/field_aid_station",
+      "weight": 3
+    },
+    {
+      "structure": "cargoverse:trade_point/market/ground_station/weather_observation_post",
+      "weight": 2
+    },
+    {
+      "structure": "cargoverse:trade_point/market/ground_station/salvage_parts_shop",
+      "weight": 3
+    },
+    {
+      "structure": "cargoverse:trade_point/market/ground_station/wayside_construction_camp",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spread_type": "linear",
+    "frequency_reduction_method": "default",
+    "spacing": 32,
+    "separation": 16,
+    "frequency": 1,
+    "salt": 15487105
+  }
+}

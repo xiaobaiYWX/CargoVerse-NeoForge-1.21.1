@@ -17,6 +17,8 @@ final class PlayerShippingProfileStatisticsPage {
         "screen.cargoverse.player_shipping_profile.statistics.";
     private static final int COLOR = 0xFF70451F;
     private static final float LABEL_SCALE = 0.45F;
+    private static final int RECENT_DELIVERY_FIRST_ROW_Y = 91;
+    private static final int RECENT_DELIVERY_ROW_HEIGHT = 12;
     private static final DateTimeFormatter DATE_FORMAT =
         DateTimeFormatter.ofPattern("yyyy/MM/dd")
             .withZone(ZoneId.systemDefault());
@@ -91,7 +93,8 @@ final class PlayerShippingProfileStatisticsPage {
         for (int index = 0;
              index < statistics.recentDeliveries().size(); index++) {
             var delivery = statistics.recentDeliveries().get(index);
-            int y = 91 + index * 11;
+            int y = RECENT_DELIVERY_FIRST_ROW_Y
+                + index * RECENT_DELIVERY_ROW_HEIGHT;
             centeredSmallValue(canvas,
                 formatDate(delivery.completedAtEpochMillis()), 22, y, 34);
             CargoGoodIcon.render(canvas.graphics(), delivery.cargoGoodId(),

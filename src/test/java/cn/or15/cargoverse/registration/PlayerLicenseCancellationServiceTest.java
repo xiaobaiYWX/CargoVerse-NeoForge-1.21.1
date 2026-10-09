@@ -26,7 +26,7 @@ class PlayerLicenseCancellationServiceTest {
                                                     boolean starter) {
         return new CargoContainerInstance(id, UUID.randomUUID(),
             "test-" + id, "cargoverse:test",
-            CargoContainerSnapshot.EMPTY, 0.0D, CargoLoad.EMPTY,
+            CargoContainerSnapshot.EMPTY, CargoLoad.EMPTY,
             null, "active", "", 0L, 0L, BlockPos.ZERO, starter);
     }
 }

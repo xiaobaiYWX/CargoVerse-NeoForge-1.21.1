@@ -17,8 +17,8 @@ public record PlayerShippingProfileCargoContainerData(
     String dimensionId,
     BlockPos position,
     int dispatchPoints,
-    double durability,
-    double maxDurability,
+    double cargoIntegrity,
+    double maximumCargoIntegrity,
     int cargoUnits,
     int capacity,
     double emptyMass,
@@ -40,8 +40,8 @@ public record PlayerShippingProfileCargoContainerData(
         dimensionId = normalize(dimensionId);
         position = position == null ? BlockPos.ZERO : position.immutable();
         dispatchPoints = Math.max(0, dispatchPoints);
-        durability = finite(durability);
-        maxDurability = finite(maxDurability);
+        cargoIntegrity = finite(cargoIntegrity);
+        maximumCargoIntegrity = finite(maximumCargoIntegrity);
         cargoUnits = Math.max(0, cargoUnits);
         capacity = Math.max(0, capacity);
         emptyMass = finite(emptyMass);

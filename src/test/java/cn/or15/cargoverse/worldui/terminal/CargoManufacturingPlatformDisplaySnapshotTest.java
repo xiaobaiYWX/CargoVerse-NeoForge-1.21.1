@@ -13,7 +13,7 @@ class CargoManufacturingPlatformDisplaySnapshotTest {
         var snapshot = new CargoManufacturingPlatformDisplaySnapshot(
             1, 3, "Atlas", "Description",
             List.of("raw_resource", "agriculture", "raw_resource"),
-            10, 100.0D, 22.5D, 1, 80, "终币", 0, 1,
+            10, 22.5D, 1, 80, "终币", 0, 1,
             List.of(), List.of(), CargoStructurePreviewSnapshot.EMPTY);
 
         var decoded = CargoManufacturingPlatformDisplaySnapshot.read(snapshot.write());

@@ -7,8 +7,8 @@ views=importlib.import_module('publish-far-reach')
 ROOT=Path(__file__).resolve().parents[5]
 DOCS=ROOT/'CargoVerse-Docs/docs'
 STATION=DOCS/'10数据包定义与模板/07_贸易点/factory/化工/工业化学品供应站'
-ASSET=DOCS/'assets/images/trade_points/factory/chemical/chemical_works'
-PREFIX='../../../../../assets/images/trade_points/factory/chemical/chemical_works'
+ASSET=DOCS/'assets/images/trade_points/factory/sky_station/chemical_works'
+PREFIX='../../../../../assets/images/trade_points/factory/sky_station/chemical_works'
 COMMON='../../../../../assets/images/trade_points/common'
 NAMES=['化学品成品仓','特殊材料间','废酸外运仓','静态工艺设备区']
 
@@ -70,7 +70,7 @@ def main():
         '本站目录包含独立的 `cargo_platform.nbt`，与四个专用单体组成完整五件套。每站现场只放置一座[共用收发货平台](../../../结构搭建说明/共用收发货平台.md)，收货与发货共享作业面；平台 H 标识保留，装卸设备仍按平台预留布置。','',
         '营业入口与共用平台之间接三至五格公共通路，外运仓与材料间分别接入支路；人员到营业区无需穿过围堰或货柜作业面。双塔布置在站点后缘，塔体、管桥和各仓屋檐避开平台的飞行净空。','',
         '### 文件与加载','',
-        '存档相对目录：`generated/cargoverse/structures/trade_points/factory/chemical/chemical_works/`。目录仅包含五个正式 NBT，结构方块加载名称：','',
+        '存档相对目录：`generated/cargoverse/structures/trade_points/factory/sky_station/chemical_works/`。目录仅包含五个正式 NBT，结构方块加载名称：','',
         '```text',*[t['structureId'] for t in report['templates']],report['platform']['structureId'],'```','',
         '单体独立保存，组合时对齐甲板标高。包围盒包含空气，放置时为相邻建筑留出空间；当前未安装实际业务设备、Jigsaw 或实例绑定，也未接入自然生成。现场调整后可沿用相同结构名称保存。','',
         '<!-- generated-chemical-advanced:end -->',''

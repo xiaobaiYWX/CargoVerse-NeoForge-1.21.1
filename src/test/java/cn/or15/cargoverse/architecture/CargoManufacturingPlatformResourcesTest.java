@@ -51,9 +51,10 @@ class CargoManufacturingPlatformResourcesTest {
         assertEquals("cargoverse:block/cargo_manufacturing_platform",
             model.getAsJsonObject("textures").get("0").getAsString());
         JsonArray elements = model.getAsJsonArray("elements");
-        assertEquals(28, elements.size());
+        assertEquals(27, elements.size());
         assertFalse(model.toString().contains("#missing"));
         assertTrue(model.toString().contains("splitflapdisplay_stock_costs"));
+        assertFalse(model.toString().contains("max_durability"));
         assertFalse(model.toString().contains("WorldUiButtonComponents"));
 
         double minX = Double.POSITIVE_INFINITY;
@@ -135,7 +136,7 @@ class CargoManufacturingPlatformResourcesTest {
             "manufacturing_container_name", "cargo_class",
             "satisfied_transport_requirements", "occupied_dispatch_points",
             "stock_material", "stock_material_icon", "stock_availability",
-            "maximum_payload", "empty_container_mass", "maximum_durability",
+            "maximum_payload", "empty_container_mass",
             "manufacturing_price")) {
             assertTrue(display.contains("\"" + purpose + "\""),
                 () -> "Missing manufacturing instrument purpose: "

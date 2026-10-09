@@ -1,0 +1,52 @@
+{
+  "file": "underslung_lift_propeller_01.nbt",
+  "name": "下撑式升力螺旋桨",
+  "size": [
+    15,
+    9,
+    15
+  ],
+  "solid_blocks": 589,
+  "levels": [],
+  "entry": null,
+  "zones": [],
+  "reserves": [
+    {
+      "label": "top_mount",
+      "box": [
+        5,
+        8,
+        5,
+        9,
+        8,
+        9
+      ]
+    }
+  ],
+  "routes": [],
+  "materials": [
+    "chiseled_polished_blackstone",
+    "deepslate_bricks",
+    "deepslate_tile_slab",
+    "deepslate_tiles",
+    "polished_andesite_slab",
+    "polished_deepslate",
+    "polished_deepslate_slab",
+    "smooth_quartz_slab",
+    "smooth_stone",
+    "waxed_copper_grate"
+  ],
+  "id": "cargoverse:common/platform_lift/underslung_lift_propeller_01",
+  "mount": {
+    "face": "+Y",
+    "contact": [
+      5,
+      8,
+      5,
+      9,
+      8,
+      9
+    ],
+    "note": "5×5 顶部法兰贴平台底面；平台底层位于局部 Y=9。"
+  }
+}

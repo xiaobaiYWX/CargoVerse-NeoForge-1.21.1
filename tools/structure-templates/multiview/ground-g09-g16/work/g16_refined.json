@@ -1,0 +1,124 @@
+{
+  "file": "building.nbt",
+  "name": "G16 边路施工营 · 精细版",
+  "size": [
+    24,
+    10,
+    22
+  ],
+  "solid_blocks": 2176,
+  "levels": [
+    1,
+    2
+  ],
+  "entry": [
+    8,
+    3,
+    6
+  ],
+  "zones": [
+    {
+      "label": "施工值守屋",
+      "rect": [
+        2,
+        6,
+        15,
+        18
+      ]
+    },
+    {
+      "label": "同框架未封闭末开间",
+      "rect": [
+        16,
+        6,
+        21,
+        18
+      ]
+    },
+    {
+      "label": "后段遮雨与材料区",
+      "rect": [
+        16,
+        13,
+        21,
+        18
+      ]
+    }
+  ],
+  "reserves": [],
+  "routes": [
+    [
+      [
+        7,
+        7,
+        10,
+        16
+      ],
+      2,
+      "office entry aisle"
+    ],
+    [
+      [
+        16,
+        6,
+        19,
+        13
+      ],
+      2,
+      "open bay approach"
+    ],
+    [
+      [
+        14,
+        14,
+        20,
+        15
+      ],
+      2,
+      "office to unfinished bay"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "barrel",
+    "coarse_dirt",
+    "cobblestone",
+    "crafting_table",
+    "dirt",
+    "fern",
+    "glass_pane",
+    "grass_block",
+    "gravel",
+    "lantern",
+    "oak_fence",
+    "oak_leaves",
+    "oak_log",
+    "oak_planks",
+    "oak_slab",
+    "oak_stairs",
+    "oak_trapdoor",
+    "polished_andesite",
+    "polished_deepslate",
+    "polished_deepslate_slab",
+    "short_grass",
+    "smooth_sandstone",
+    "smooth_sandstone_slab",
+    "spruce_door",
+    "spruce_planks",
+    "spruce_slab",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "stripped_oak_log",
+    "stripped_spruce_log",
+    "white_concrete"
+  ],
+  "id": "g16",
+  "title": "G16 边路施工营",
+  "category": "market",
+  "slug": "wayside_construction_camp",
+  "version": "refined",
+  "empty_space": "air",
+  "structure_id": "cargoverse:trade_points/market/ground_station/wayside_construction_camp/building",
+  "relative_file": "trade_points/market/ground_station/wayside_construction_camp/building.nbt"
+}

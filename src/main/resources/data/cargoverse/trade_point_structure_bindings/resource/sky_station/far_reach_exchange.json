@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "structure": "cargoverse:trade_point/resource/sky_station/far_reach_exchange",
+  "trade_point_definitions": [
+    {
+      "weight": 1,
+      "definition": "cargoverse:resource/sky_station/far_reach_exchange"
+    }
+  ]
+}

@@ -6,16 +6,16 @@
     "ingredient.machinery.automated_cargo_handlers"
   ],
   "trade_currency": "cargoverse:void_byte",
-  "unit_mass": 4.5,
-  "base_value": 940,
-  "license_experience_per_unit": 2,
-  "prosperity_experience_per_unit": 1,
-  "base_integrity": 100,
+  "unit_mass": 4,
+  "base_value": 188,
+  "license_experience_per_unit": 8,
+  "prosperity_experience_per_unit": 4,
+  "base_integrity": 200,
   "transport_requirements": [
     {
       "id": "cargoverse:fragile",
       "speed_delta_threshold": 10,
-      "damage_amount": 5
+      "damage_amount": 10
     }
   ],
   "icon": "cargoverse:textures/gui/cargo_goods/machinery/automated_cargo_handlers.png"

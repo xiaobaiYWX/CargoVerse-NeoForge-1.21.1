@@ -1,0 +1,2166 @@
+{
+  "schema_version": 2,
+  "display_name": "测试全型号货柜制造目录",
+  "recipes": [
+    {
+      "id": "aui_atlas_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 320
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "aui_atlas_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 160
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "aui_atlas_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 80
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "aui_atlas_sd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 560
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 112
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 56
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 14
+        }
+      ]
+    },
+    {
+      "id": "aui_hermes_mc_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 400
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 40
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "aui_hermes_mc_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 200
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 20
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "aui_hermes_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 100
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 10
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "aui_nomad_hd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:aui/nomad_hd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 560
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 80
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "aui_nomad_hd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:aui/nomad_hd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 40
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "aui_nomad_hd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:aui/nomad_hd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 980
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 140
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 56
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "aui_titan_hd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 400
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 96
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "aui_titan_hd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 700
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 168
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 84
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 14
+        }
+      ]
+    },
+    {
+      "id": "aui_titan_hd_xl",
+      "min_prosperity_level": 4,
+      "required_license_level": "XL",
+      "cargo_container_definition": "cargoverse:aui/titan_hd_xl",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1200
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 288
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 144
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 24
+        }
+      ]
+    },
+    {
+      "id": "aui_vulcan_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 480
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "aui_vulcan_sd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 240
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "aui_vulcan_sd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 840
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 112
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "bds_bastion_mc_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:bds/bastion_mc_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 600
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 96
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "bds_bastion_mc_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:bds/bastion_mc_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1050
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 168
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "bds_fortress_hd_xl",
+      "min_prosperity_level": 4,
+      "required_license_level": "XL",
+      "cargo_container_definition": "cargoverse:bds/fortress_hd_xl",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 2280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 336
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:obsidian"
+          },
+          "count": 96
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 48
+        }
+      ]
+    },
+    {
+      "id": "bds_sentinel_mc_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:bds/sentinel_mc_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 40
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "bds_sentinel_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:bds/sentinel_mc_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 20
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "dmc_boreal_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:dmc/boreal_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 360
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 80
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "dmc_boreal_sd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:dmc/boreal_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 180
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 40
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "dmc_corevault_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:dmc/corevault_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "dmc_corevault_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:dmc/corevault_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "dmc_titanhaul_hd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 560
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 112
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "dmc_titanhaul_hd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 980
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 196
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 56
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "dmc_titanhaul_hd_xl",
+      "min_prosperity_level": 4,
+      "required_license_level": "XL",
+      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_xl",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1680
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 336
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 96
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "hec_apollo_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 440
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "hec_apollo_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 220
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_apollo_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 110
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hec_cryovault_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:hec/cryovault_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 560
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:snow_block"
+          },
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "hec_cryovault_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/cryovault_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:snow_block"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "hec_cryovault_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hec/cryovault_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:snow_block"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_reactor_hd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:hec/reactor_hd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 800
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 96
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:obsidian"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_reactor_hd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/reactor_hd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 400
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:obsidian"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hec_reactor_hd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:hec/reactor_hd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1400
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 168
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:obsidian"
+          },
+          "count": 56
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 28
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "hec_reclaimer_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:hec/reclaimer_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 360
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "hec_reclaimer_sd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/reclaimer_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 180
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "hri_archive_si_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hri/archive_si_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 400
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:amethyst_shard"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hri_archive_si_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hri/archive_si_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 200
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 12
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:amethyst_shard"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:comparator"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "hri_explorer_si_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 720
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "hri_explorer_si_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 360
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "hri_explorer_si_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hri/explorer_si_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 180
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 12
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rex_salvage_lm_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "rex_salvage_lm_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "rex_salvage_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 70
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:leather"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "spl_cargo_mc_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:spl/cargo_mc_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 280
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "spl_cargo_mc_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:spl/cargo_mc_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 140
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:chain"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "spl_courier_mc_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 120
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "spl_courier_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 60
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "spl_express_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/express_mc_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 90
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:repeater"
+          },
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "vbs_biopod_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 480
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "vbs_biopod_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 240
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "vbs_biopod_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 120
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 12
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 12
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:copper_ingot"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "vbs_eden_hd_x",
+      "min_prosperity_level": 3,
+      "required_license_level": "X",
+      "cargo_container_definition": "cargoverse:vbs/eden_hd_x",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1050
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 112
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 84
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 56
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "vbs_eden_hd_xl",
+      "min_prosperity_level": 4,
+      "required_license_level": "XL",
+      "cargo_container_definition": "cargoverse:vbs/eden_hd_xl",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 1800
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 192
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 144
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 96
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:piston"
+          },
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "vbs_harvest_lm_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 360
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "vbs_harvest_lm_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 180
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 24
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "vbs_harvest_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_s",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 90
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 12
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

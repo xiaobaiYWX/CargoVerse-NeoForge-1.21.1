@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-ASSET='../../../../assets/images/trade_points/factory/construction/standard_assembly/integrated/'
+ASSET='../../../../assets/images/trade_points/factory/sky_station/standard_assembly/integrated/'
 
 
 def image(file,caption):
@@ -75,7 +75,7 @@ def main():
         '营业楼只预留一个主信息柜注册锚点，AUI 注册服务及查询终端共用营业区；不在装配厅或展廊另建独立库存。实例 UUID、业务设备及绝对定位点未写入结构，预留矩形不表示设备适配已经在游戏中完成。',
         '### 文件与加载',
         '当前版本位于 `generated/cargoverse/structures/factory/standard_assembly/`，新增／更新正式文件如下：',
-        f'| 文件 | 尺寸 X × Y × Z | 结构方块加载名称 |\n| --- | --- | --- |\n| `station.nbt` | {dim(r)} | `cargoverse:factory/standard_assembly/station` |\n| `cargo_platform.nbt` | {dim(pad)} | `cargoverse:factory/standard_assembly/cargo_platform` |',
+        f'| 文件 | 尺寸 X × Y × Z | 结构方块加载名称 |\n| --- | --- | --- |\n| `station.nbt` | {dim(r)} | `cargoverse:factory/sky_station/standard_assembly/station` |\n| `cargo_platform.nbt` | {dim(pad)} | `cargoverse:factory/sky_station/standard_assembly/cargo_platform` |',
         '完整贸易点加载 `station` 即可，平台已在其中。旧四个 `building_01` 至 `building_04` 保留原文件，不再作为本版的组成部分；不要把旧单体叠加到整站中。存档目录没有新增说明、备份、清单或生成脚本。',
         '本文件的长边超过原版结构方块每轴 48 格的保存范围。后续修改整站时使用支持相应尺寸的导出方式，或分区导出后合并；平台组件可单独保存。模板包含包围盒内空气，局部退让处也在保存范围内，放置时预留完整边界。',
         '生成时完成必要的格式、方块名、坐标边界、主要通路及平台净空检查；从交付 NBT 做一次外观对照并修正蓝色屋面、山墙分段和护栏。未进行游戏内加载验收，也未修改经济、Jigsaw 或自然生成配置，现场验收和修补另行完成。',
@@ -103,7 +103,7 @@ def main():
 | 项目 | 当前方案 |
 | --- | --- |
 | 所属文件 | `station.nbt` |
-| 结构 ID | `cargoverse:factory/standard_assembly/station` |
+| 结构 ID | `cargoverse:factory/sky_station/standard_assembly/station` |
 | 分区 X 范围 | {x} |
 | 分区 Z 范围 | {z} |
 | 标高 | {levels} |

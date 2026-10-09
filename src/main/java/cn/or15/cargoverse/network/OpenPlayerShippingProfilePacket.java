@@ -156,8 +156,8 @@ public record OpenPlayerShippingProfilePacket(
             writeText(buffer, container.dimensionId());
             buffer.writeBlockPos(container.position());
             buffer.writeVarInt(container.dispatchPoints());
-            buffer.writeDouble(container.durability());
-            buffer.writeDouble(container.maxDurability());
+            buffer.writeDouble(container.cargoIntegrity());
+            buffer.writeDouble(container.maximumCargoIntegrity());
             buffer.writeVarInt(container.cargoUnits());
             buffer.writeVarInt(container.capacity());
             buffer.writeDouble(container.emptyMass());

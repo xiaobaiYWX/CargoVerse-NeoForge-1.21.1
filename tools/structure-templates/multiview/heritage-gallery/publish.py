@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/market/valuables/heritage_gallery/integrated/'
+A='../../../../assets/images/trade_points/market/sky_station/heritage_gallery/integrated/'
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
 def main():
@@ -126,8 +126,8 @@ REX **没有固定品牌配色**，本版以回收翻修商馆的材料本色表
 存档相对目录：`generated/cargoverse/structures/market/heritage_gallery/`。正式交付为 NBT 文件：
 
 ```text
-cargoverse:market/heritage_gallery/station
-cargoverse:market/heritage_gallery/cargo_platform
+cargoverse:market/sky_station/heritage_gallery/station
+cargoverse:market/sky_station/heritage_gallery/cargo_platform
 ```
 
 `station` 包含完整商馆和共用侧院。`cargo_platform` 截取整站 X=30…69、Y=0…9、Z=0…33，其原点相对于整站为 **(30, 0, 0)**；最高实际方块位于 Y=8，因此文件高度为 9。它是同一平台的编辑组件，不在整站旁另放第二座。
@@ -175,7 +175,7 @@ REX 没有固定品牌配色，采用主体材料本色与局部修补痕迹。�
 
 ## 交付范围
 
-本区包含于 `cargoverse:market/heritage_gallery/station`。主体包含空间布局、柱梁、墙窗、屋面、楼梯和外部构件；内部设计、设备绑定与游戏内验收尚待完成。
+本区包含于 `cargoverse:market/sky_station/heritage_gallery/station`。主体包含空间布局、柱梁、墙窗、屋面、楼梯和外部构件；内部设计、设备绑定与游戏内验收尚待完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 ''',encoding='utf-8')

@@ -1,7 +1,7 @@
 """Publish the simplified three-mass HEC station and its actual coordinate record."""
 import argparse,json,re
 from pathlib import Path
-A='../../../../assets/images/trade_points/factory/chemical/chemical_works/integrated/'
+A='../../../../assets/images/trade_points/factory/sky_station/chemical_works/integrated/'
 
 def image(p,t):return f'![{t}](<{A}{p}>)'
 def main():
@@ -69,7 +69,7 @@ def main():
         f'整站内已实际包含共用平台。`cargo_platform.nbt` 为从整站局部 **(33, 0, 0)** 裁出的相同组件，尺寸 **{dims(pad)}**。组件内作业面为 X=1…25、Z=3…27，地坪 Y=2；加载整站后不再另放一座。',
         '收货、发货及货柜生成分时共用 H 作业面。右缘两个带框空位用于装卸设备，前侧／后侧外圈通路连接人员，设备位暂不加棚。作业面上方至少二十格净空需由场地保证；整站和平台保存高度都不足以清除所有外部高处障碍，落点仍需保持开放。',
         '文件位于 `generated/cargoverse/structures/factory/chemical_works/`：',
-        f'| 文件 | 尺寸 X × Y × Z | 加载名称 |\n| --- | --- | --- |\n| `station.nbt` | {dims(r)} | `cargoverse:factory/chemical_works/station` |\n| `cargo_platform.nbt` | {dims(pad)} | `cargoverse:factory/chemical_works/cargo_platform` |',
+        f'| 文件 | 尺寸 X × Y × Z | 加载名称 |\n| --- | --- | --- |\n| `station.nbt` | {dims(r)} | `cargoverse:factory/sky_station/chemical_works/station` |\n| `cargo_platform.nbt` | {dims(pad)} | `cargoverse:factory/sky_station/chemical_works/cargo_platform` |',
         '本次新增／覆盖上述两个正式 NBT。旧四个单体原文件保留，不作为本版整站组成。存档目录不新增说明、备份、清单或脚本；概念图、提示词、尺度依据和预览集中在本页。',
         '整站长边超过原版结构方块每轴 48 格的保存范围，修改后用支持对应尺寸的方式导出，或分区保存后合并；平台组件可单独保存。NBT 包围盒内含空气，前侧退让处也在保存范围内。仅完成必要生成检查、主要通路与本体净空检查及一次有目的的外观对照；未进行游戏内验收，未修改经济定义、实例绑定或自然生成。',
     ]
@@ -92,7 +92,7 @@ def main():
 
 ## 文件与业务关系
 
-当前加载 `cargoverse:factory/chemical_works/station` 即包含本分区及一座带 H 的实际共用收发平台。独立 `cargo_platform.nbt` 是同一平台的编辑组件，不额外放置。室内陈设、库存、装卸设备与实例绑定留待现场完成；静态设施不提供新的生产或处理机制。
+当前加载 `cargoverse:factory/sky_station/chemical_works/station` 即包含本分区及一座带 H 的实际共用收发平台。独立 `cargo_platform.nbt` 是同一平台的编辑组件，不额外放置。室内陈设、库存、装卸设备与实例绑定留待现场完成；静态设施不提供新的生产或处理机制。
 
 旧 `building_{filename[:2]}.nbt` 保留原文件，属于历史拼接模板，不参与本版整站组合。分区与通路的具体调整以总体说明中的实际 NBT 平面为准。
 

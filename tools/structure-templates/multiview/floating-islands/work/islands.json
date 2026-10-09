@@ -1,0 +1,186 @@
+[
+  {
+    "file": "island_low_mound_01.nbt",
+    "name": "低丘空岛",
+    "size": [
+      17,
+      9,
+      15
+    ],
+    "solid_blocks": 2295,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "cobblestone",
+      "deepslate",
+      "dirt",
+      "grass_block",
+      "rooted_dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/island_low_mound_01",
+    "physical_blocks": 926,
+    "placement": "rotate, offset and overlap; exterior uses structure_void"
+  },
+  {
+    "file": "island_long_ridge_01.nbt",
+    "name": "长脊空岛",
+    "size": [
+      23,
+      11,
+      13
+    ],
+    "solid_blocks": 3289,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "cobbled_deepslate",
+      "cobblestone",
+      "deepslate",
+      "dirt",
+      "grass_block",
+      "rooted_dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/island_long_ridge_01",
+    "physical_blocks": 1002,
+    "placement": "rotate, offset and overlap; exterior uses structure_void"
+  },
+  {
+    "file": "island_crescent_01.nbt",
+    "name": "月牙空岛",
+    "size": [
+      19,
+      11,
+      17
+    ],
+    "solid_blocks": 3553,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "cobbled_deepslate",
+      "cobblestone",
+      "deepslate",
+      "dirt",
+      "grass_block",
+      "rooted_dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/island_crescent_01",
+    "physical_blocks": 654,
+    "placement": "rotate, offset and overlap; exterior uses structure_void"
+  },
+  {
+    "file": "island_forked_01.nbt",
+    "name": "分叉空岛",
+    "size": [
+      21,
+      13,
+      19
+    ],
+    "solid_blocks": 5187,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "cobbled_deepslate",
+      "cobblestone",
+      "deepslate",
+      "dirt",
+      "grass_block",
+      "rooted_dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/island_forked_01",
+    "physical_blocks": 1726,
+    "placement": "rotate, offset and overlap; exterior uses structure_void"
+  },
+  {
+    "file": "island_deep_spire_01.nbt",
+    "name": "深锥空岛",
+    "size": [
+      15,
+      17,
+      13
+    ],
+    "solid_blocks": 3315,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "cobbled_deepslate",
+      "cobblestone",
+      "deepslate",
+      "dirt",
+      "grass_block",
+      "rooted_dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/island_deep_spire_01",
+    "physical_blocks": 1378,
+    "placement": "rotate, offset and overlap; exterior uses structure_void"
+  },
+  {
+    "file": "island_rock_shelf_01.nbt",
+    "name": "岩架空岛",
+    "size": [
+      18,
+      8,
+      22
+    ],
+    "solid_blocks": 3168,
+    "levels": [],
+    "entry": null,
+    "zones": [],
+    "reserves": [],
+    "routes": [],
+    "materials": [
+      "andesite",
+      "coarse_dirt",
+      "cobblestone",
+      "deepslate",
+      "dirt",
+      "grass_block",
+      "rooted_dirt",
+      "stone",
+      "structure_void",
+      "tuff"
+    ],
+    "id": "cargoverse:common/floating_islands/island_rock_shelf_01",
+    "physical_blocks": 1182,
+    "placement": "rotate, offset and overlap; exterior uses structure_void"
+  }
+]

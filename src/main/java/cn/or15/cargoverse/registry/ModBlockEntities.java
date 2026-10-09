@@ -88,7 +88,8 @@ public final class ModBlockEntities {
             "warehouse_information_cabinet",
             () -> BlockEntityType.Builder.of(
                 WarehouseInformationCabinetBlockEntity::new,
-                ModBlocks.WAREHOUSE_INFORMATION_CABINET.get()
+                ModBlocks.WAREHOUSE_INPUT_INFORMATION_CABINET.get(),
+                ModBlocks.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get()
             ).build(null)
         );
 

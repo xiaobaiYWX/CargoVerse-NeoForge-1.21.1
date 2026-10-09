@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.TradePointResourceCatalog;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -9,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Current, deliberately non-migrating NBT format for concrete resource catalogues. */
+/** NBT format accepting the catalogue identity fields from version 9 for concrete resource catalogues. */
 final class TradePointResourceCatalogCodec {
     private TradePointResourceCatalogCodec() {}
 
@@ -19,13 +20,17 @@ final class TradePointResourceCatalogCodec {
         catalog.sales().forEach(entry -> {
             CompoundTag row = base(entry.ruleId(), entry.cargoGood(), entry.createInventory(), entry.initialAmount(), entry.capacityPerGood());
             row.putDouble("DailyRestock", entry.dailyRestockPerGood());
+            row.putDouble("PriceMultiplier", entry.priceMultiplier());
             sales.add(row);
         });
         ListTag acquisitions = new ListTag();
         catalog.acquisitions().forEach(entry -> {
-            CompoundTag row = base(entry.ruleId(), entry.cargoGood(), entry.createInventory(), entry.initialAmount(), entry.capacityPerGood());
-            row.putDouble("DailyConsumption", entry.dailyConsumptionPerGood());
-            row.putBoolean("AcceptWhenFull", entry.acceptWhenFull());
+            CompoundTag row = new CompoundTag();
+            row.putString("RuleId", entry.ruleId());
+            row.putString("CargoGood", entry.cargoGood().toString());
+            row.putBoolean("DailyLimitEnabled", entry.dailyLimitEnabled());
+            row.putInt("DailyLimitPerGood", entry.dailyLimitPerGood());
+            row.putDouble("PriceMultiplier", entry.priceMultiplier());
             acquisitions.add(row);
         });
         tag.put("Sales", sales);
@@ -41,15 +46,20 @@ final class TradePointResourceCatalogCodec {
             CompoundTag row = (CompoundTag)value;
             Base base = decodeBase(row);
             sales.add(new TradePointResourceCatalog.SaleEntry(base.ruleId, base.cargoGood, base.tracked,
-                base.initialAmount, base.capacity, requiredDouble(row, "DailyRestock")));
+                base.initialAmount, base.capacity, requiredDouble(row, "DailyRestock"),
+                priceMultiplier(row)));
         }
         List<TradePointResourceCatalog.AcquisitionEntry> acquisitions = new ArrayList<>();
         for (Tag value : tag.getList("Acquisitions", Tag.TAG_COMPOUND)) {
             CompoundTag row = (CompoundTag)value;
-            Base base = decodeBase(row);
-            if (!row.contains("AcceptWhenFull", Tag.TAG_BYTE)) throw new IllegalArgumentException("Missing AcceptWhenFull");
-            acquisitions.add(new TradePointResourceCatalog.AcquisitionEntry(base.ruleId, base.cargoGood, base.tracked,
-                base.initialAmount, base.capacity, requiredDouble(row, "DailyConsumption"), row.getBoolean("AcceptWhenFull")));
+            // Version 9 inventory fields are intentionally discarded; sales stay intact.
+            boolean limited = row.contains("DailyLimitEnabled", Tag.TAG_BYTE)
+                && row.getBoolean("DailyLimitEnabled");
+            int dailyLimit = limited ? row.getInt("DailyLimitPerGood") : 0;
+            acquisitions.add(new TradePointResourceCatalog.AcquisitionEntry(
+                row.getString("RuleId"),
+                ResourceLocation.parse(row.getString("CargoGood")), limited,
+                dailyLimit, priceMultiplier(row)));
         }
         return new TradePointResourceCatalog(sales, acquisitions);
     }
@@ -74,6 +84,14 @@ final class TradePointResourceCatalogCodec {
         if (!row.contains(name, Tag.TAG_DOUBLE)) throw new IllegalArgumentException("Missing " + name);
         double value = row.getDouble(name);
         if (!Double.isFinite(value) || value < 0) throw new IllegalArgumentException("Invalid " + name);
+        return value;
+    }
+    private static double priceMultiplier(CompoundTag row) {
+        if (!row.contains("PriceMultiplier")) return 1.0D;
+        double value = requiredDouble(row, "PriceMultiplier");
+        if (value > ResourceTableDefinition.MAX_PRICE_MULTIPLIER) {
+            throw new IllegalArgumentException("Invalid PriceMultiplier");
+        }
         return value;
     }
     private record Base(String ruleId, ResourceLocation cargoGood, boolean tracked, double initialAmount, double capacity) {}

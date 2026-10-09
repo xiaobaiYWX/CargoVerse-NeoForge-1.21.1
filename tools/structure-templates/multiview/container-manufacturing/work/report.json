@@ -1,0 +1,119 @@
+{
+  "file": "open_yard_01.nbt",
+  "name": "通用货柜生产附属结构 01 · 露天制造场",
+  "size": [
+    31,
+    22,
+    31
+  ],
+  "solid_blocks": 2428,
+  "levels": [
+    1
+  ],
+  "entry": [
+    15,
+    1,
+    0
+  ],
+  "zones": [
+    {
+      "label": "露天生产面",
+      "rect": [
+        4,
+        1,
+        27,
+        24
+      ]
+    },
+    {
+      "label": "设备棚",
+      "rect": [
+        0,
+        25,
+        20,
+        30
+      ]
+    }
+  ],
+  "reserves": [
+    {
+      "label": "户外货柜生成空间",
+      "box": [
+        4,
+        2,
+        1,
+        27,
+        21,
+        24
+      ]
+    },
+    {
+      "label": "制造台设备位",
+      "box": [
+        4,
+        2,
+        25,
+        8,
+        5,
+        30
+      ]
+    },
+    {
+      "label": "棚下操作位",
+      "box": [
+        11,
+        2,
+        26,
+        17,
+        5,
+        28
+      ]
+    }
+  ],
+  "routes": [
+    [
+      [
+        1,
+        1,
+        2,
+        29
+      ],
+      1,
+      "左侧人员通道内沿"
+    ],
+    [
+      [
+        11,
+        26,
+        17,
+        28
+      ],
+      1,
+      "棚下操作位"
+    ]
+  ],
+  "materials": [
+    "black_concrete",
+    "chain",
+    "deepslate_bricks",
+    "gray_concrete",
+    "iron_bars",
+    "lantern",
+    "orange_terracotta",
+    "polished_andesite",
+    "polished_basalt",
+    "polished_deepslate",
+    "polished_deepslate_slab",
+    "smooth_stone",
+    "stone_brick_slab",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "waxed_weathered_cut_copper",
+    "waxed_weathered_cut_copper_slab",
+    "yellow_concrete",
+    "yellow_terracotta"
+  ],
+  "physical_height": 10,
+  "loading_id": "cargoverse:common/container_manufacturing/bds/open_yard_01",
+  "manufacturer": "bds"
+}

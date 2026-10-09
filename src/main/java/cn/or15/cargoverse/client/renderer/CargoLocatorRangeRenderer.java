@@ -38,10 +38,13 @@ public final class CargoLocatorRangeRenderer {
     private static final long SCAN_INTERVAL_TICKS = 10L;
     private static final float ANIMATION_DURATION_SECONDS = 0.20F;
     private static final double SURFACE_OFFSET = 0.002D;
-    private static final int SURFACE_ALPHA = 28;
-    /** Neutral mask; replace this path when the authored white texture arrives. */
-    private static final ResourceLocation SURFACE_TEXTURE =
-        ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final int SURFACE_ALPHA = 220;
+    private static final ResourceLocation LOADING_SURFACE_TEXTURE =
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
+            "textures/misc/cargo_locator/load.png");
+    private static final ResourceLocation UNLOADING_SURFACE_TEXTURE =
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
+            "textures/misc/cargo_locator/unload.png");
 
     private static ClientLevel cachedLevel;
     private static List<CargoLocatorBlockEntity> cachedPoints = List.of();
@@ -74,7 +77,6 @@ public final class CargoLocatorRangeRenderer {
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers()
             .bufferSource();
-        RenderType surfacesType = RenderType.entityTranslucent(SURFACE_TEXTURE);
         List<VisibleRange> visibleRanges = new ArrayList<>();
 
         for (CargoLocatorBlockEntity point : cachedPoints) {
@@ -98,16 +100,17 @@ public final class CargoLocatorRangeRenderer {
             AABB relative = scaleFromCenter(bounds, scale)
                 .move(-camera.x, -camera.y, -camera.z)
                 .inflate(SURFACE_OFFSET);
-            visibleRanges.add(new VisibleRange(relative, color));
+            visibleRanges.add(new VisibleRange(relative, color,
+                textureFor(point.locatorType()),
+                textureAspectFor(point.locatorType())));
         }
 
         if (visibleRanges.isEmpty()) return;
 
-        VertexConsumer surfaces = buffers.getBuffer(surfacesType);
-        for (VisibleRange range : visibleRanges) {
-            renderSurfaces(poseStack, surfaces, range.bounds(), range.color());
-        }
-        buffers.endBatch(surfacesType);
+        renderSurfaceBatch(poseStack, buffers, visibleRanges,
+            LOADING_SURFACE_TEXTURE);
+        renderSurfaceBatch(poseStack, buffers, visibleRanges,
+            UNLOADING_SURFACE_TEXTURE);
 
         RenderType linesType = RenderType.lines();
         VertexConsumer lines = buffers.getBuffer(linesType);
@@ -132,6 +135,41 @@ public final class CargoLocatorRangeRenderer {
             case UNLOADING -> new Color(0.25F, 0.78F, 1.00F);
             case SPAWN -> new Color(1.00F, 1.00F, 1.00F);
         };
+    }
+
+    static ResourceLocation textureFor(CargoLocatorType type) {
+        return switch (type) {
+            case LOADING -> LOADING_SURFACE_TEXTURE;
+            case UNLOADING -> UNLOADING_SURFACE_TEXTURE;
+            case SPAWN -> ResourceLocation.withDefaultNamespace(
+                "textures/misc/white.png");
+        };
+    }
+
+    static float textureAspectFor(CargoLocatorType type) {
+        return switch (type) {
+            case LOADING -> 54.0F / 73.0F;
+            case UNLOADING -> 89.0F / 70.0F;
+            case SPAWN -> 1.0F;
+        };
+    }
+
+    static SurfaceRect fitSurface(double minHorizontal, double maxHorizontal,
+                                  double minY, double maxY,
+                                  float textureAspect) {
+        double availableWidth = maxHorizontal - minHorizontal;
+        double availableHeight = maxY - minY;
+        double width = availableWidth;
+        double height = width / textureAspect;
+        if (height > availableHeight) {
+            height = availableHeight;
+            width = height * textureAspect;
+        }
+        double centerHorizontal = (minHorizontal + maxHorizontal) * 0.5D;
+        double centerY = (minY + maxY) * 0.5D;
+        return new SurfaceRect(centerHorizontal - width * 0.5D,
+            centerHorizontal + width * 0.5D,
+            centerY - height * 0.5D, centerY + height * 0.5D);
     }
 
     static AABB scaleFromCenter(AABB bounds, float scale) {
@@ -212,30 +250,59 @@ public final class CargoLocatorRangeRenderer {
         return Math.clamp(elapsed, 0.0F, 0.05F);
     }
 
+    private static void renderSurfaceBatch(PoseStack poseStack,
+                                           MultiBufferSource.BufferSource buffers,
+                                           List<VisibleRange> ranges,
+                                           ResourceLocation texture) {
+        if (ranges.stream().noneMatch(range -> range.texture().equals(texture))) {
+            return;
+        }
+        RenderType type = RenderType.entityTranslucentEmissive(texture);
+        VertexConsumer consumer = buffers.getBuffer(type);
+        for (VisibleRange range : ranges) {
+            if (range.texture().equals(texture)) {
+                renderSurfaces(poseStack, consumer, range.bounds(),
+                    range.textureAspect());
+            }
+        }
+        buffers.endBatch(type);
+    }
+
     private static void renderSurfaces(PoseStack poseStack,
                                        VertexConsumer consumer, AABB box,
-                                       Color color) {
+                                       float textureAspect) {
         PoseStack.Pose pose = poseStack.last();
+        SurfaceRect zFace = fitSurface(box.minZ, box.maxZ, box.minY,
+            box.maxY, textureAspect);
+        SurfaceRect xFace = fitSurface(box.minX, box.maxX, box.minY,
+            box.maxY, textureAspect);
+
+        // U is deliberately reversed from the inward view so text and symbols
+        // read correctly when the range is viewed from outside.
         quad(consumer, pose,
-            vertex(box.minX, box.minY, box.maxZ, 0, 1),
-            vertex(box.minX, box.maxY, box.maxZ, 0, 0),
-            vertex(box.minX, box.maxY, box.minZ, 1, 0),
-            vertex(box.minX, box.minY, box.minZ, 1, 1), color, -1, 0, 0);
+            vertex(box.minX, zFace.minY(), zFace.maxHorizontal(), 1, 1),
+            vertex(box.minX, zFace.maxY(), zFace.maxHorizontal(), 1, 0),
+            vertex(box.minX, zFace.maxY(), zFace.minHorizontal(), 0, 0),
+            vertex(box.minX, zFace.minY(), zFace.minHorizontal(), 0, 1),
+            -1, 0, 0);
         quad(consumer, pose,
-            vertex(box.maxX, box.minY, box.minZ, 0, 1),
-            vertex(box.maxX, box.maxY, box.minZ, 0, 0),
-            vertex(box.maxX, box.maxY, box.maxZ, 1, 0),
-            vertex(box.maxX, box.minY, box.maxZ, 1, 1), color, 1, 0, 0);
+            vertex(box.maxX, zFace.minY(), zFace.minHorizontal(), 1, 1),
+            vertex(box.maxX, zFace.maxY(), zFace.minHorizontal(), 1, 0),
+            vertex(box.maxX, zFace.maxY(), zFace.maxHorizontal(), 0, 0),
+            vertex(box.maxX, zFace.minY(), zFace.maxHorizontal(), 0, 1),
+            1, 0, 0);
         quad(consumer, pose,
-            vertex(box.minX, box.minY, box.minZ, 0, 1),
-            vertex(box.minX, box.maxY, box.minZ, 0, 0),
-            vertex(box.maxX, box.maxY, box.minZ, 1, 0),
-            vertex(box.maxX, box.minY, box.minZ, 1, 1), color, 0, 0, -1);
+            vertex(xFace.minHorizontal(), xFace.minY(), box.minZ, 1, 1),
+            vertex(xFace.minHorizontal(), xFace.maxY(), box.minZ, 1, 0),
+            vertex(xFace.maxHorizontal(), xFace.maxY(), box.minZ, 0, 0),
+            vertex(xFace.maxHorizontal(), xFace.minY(), box.minZ, 0, 1),
+            0, 0, -1);
         quad(consumer, pose,
-            vertex(box.maxX, box.minY, box.maxZ, 0, 1),
-            vertex(box.maxX, box.maxY, box.maxZ, 0, 0),
-            vertex(box.minX, box.maxY, box.maxZ, 1, 0),
-            vertex(box.minX, box.minY, box.maxZ, 1, 1), color, 0, 0, 1);
+            vertex(xFace.maxHorizontal(), xFace.minY(), box.maxZ, 1, 1),
+            vertex(xFace.maxHorizontal(), xFace.maxY(), box.maxZ, 1, 0),
+            vertex(xFace.minHorizontal(), xFace.maxY(), box.maxZ, 0, 0),
+            vertex(xFace.minHorizontal(), xFace.minY(), box.maxZ, 0, 1),
+            0, 0, 1);
     }
 
     private static Vertex vertex(double x, double y, double z,
@@ -245,21 +312,19 @@ public final class CargoLocatorRangeRenderer {
 
     private static void quad(VertexConsumer consumer, PoseStack.Pose pose,
                              Vertex a, Vertex b, Vertex c, Vertex d,
-                             Color color, float normalX, float normalY,
-                             float normalZ) {
-        surfaceVertex(consumer, pose, a, color, normalX, normalY, normalZ);
-        surfaceVertex(consumer, pose, b, color, normalX, normalY, normalZ);
-        surfaceVertex(consumer, pose, c, color, normalX, normalY, normalZ);
-        surfaceVertex(consumer, pose, d, color, normalX, normalY, normalZ);
+                             float normalX, float normalY, float normalZ) {
+        surfaceVertex(consumer, pose, a, normalX, normalY, normalZ);
+        surfaceVertex(consumer, pose, b, normalX, normalY, normalZ);
+        surfaceVertex(consumer, pose, c, normalX, normalY, normalZ);
+        surfaceVertex(consumer, pose, d, normalX, normalY, normalZ);
     }
 
     private static void surfaceVertex(VertexConsumer consumer,
                                       PoseStack.Pose pose, Vertex vertex,
-                                      Color color, float normalX,
-                                      float normalY, float normalZ) {
+                                      float normalX, float normalY,
+                                      float normalZ) {
         consumer.addVertex(pose.pose(), vertex.x(), vertex.y(), vertex.z())
-            .setColor(color.red(), color.green(), color.blue(),
-                SURFACE_ALPHA / 255.0F)
+            .setColor(1.0F, 1.0F, 1.0F, SURFACE_ALPHA / 255.0F)
             .setUv(vertex.u(), vertex.v())
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(LightTexture.FULL_BRIGHT)
@@ -269,7 +334,13 @@ public final class CargoLocatorRangeRenderer {
     record Color(float red, float green, float blue) {
     }
 
-    private record VisibleRange(AABB bounds, Color color) {
+    record SurfaceRect(double minHorizontal, double maxHorizontal,
+                       double minY, double maxY) {
+    }
+
+    private record VisibleRange(AABB bounds, Color color,
+                                ResourceLocation texture,
+                                float textureAspect) {
     }
 
     private static final class VisibilityAnimation {

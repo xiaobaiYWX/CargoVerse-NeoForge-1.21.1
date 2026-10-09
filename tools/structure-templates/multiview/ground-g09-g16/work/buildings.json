@@ -1,0 +1,1023 @@
+[
+  {
+    "file": "building.nbt",
+    "name": "G09 路畔货运驿站 · 精细版",
+    "size": [
+      24,
+      17,
+      22
+    ],
+    "solid_blocks": 2644,
+    "levels": [
+      1,
+      3
+    ],
+    "entry": [
+      12,
+      4,
+      8
+    ],
+    "zones": [
+      {
+        "label": "主屋",
+        "rect": [
+          3,
+          8,
+          21,
+          18
+        ]
+      },
+      {
+        "label": "三开间前廊",
+        "rect": [
+          3,
+          3,
+          21,
+          7
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          11,
+          3,
+          13,
+          7
+        ],
+        3,
+        "central veranda passage"
+      ],
+      [
+        [
+          11,
+          9,
+          13,
+          12
+        ],
+        3,
+        "entry room"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "azure_bluet",
+      "barrel",
+      "brick_slab",
+      "brick_stairs",
+      "chain",
+      "coarse_dirt",
+      "cobblestone",
+      "dandelion",
+      "dirt",
+      "dirt_path",
+      "fern",
+      "glass",
+      "glass_pane",
+      "grass_block",
+      "gravel",
+      "lantern",
+      "mossy_cobblestone",
+      "oak_leaves",
+      "oak_stairs",
+      "oak_trapdoor",
+      "potted_fern",
+      "short_grass",
+      "smooth_sandstone",
+      "spruce_door",
+      "spruce_fence",
+      "spruce_log",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "spruce_trapdoor",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_brick_wall",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "structure_void",
+      "vine"
+    ],
+    "id": "g09",
+    "title": "G09 路畔货运驿站",
+    "category": "market",
+    "slug": "roadside_freight_inn",
+    "version": "refined",
+    "structure_id": "cargoverse:trade_points/market/ground_station/roadside_freight_inn/building",
+    "relative_file": "trade_points/market/ground_station/roadside_freight_inn/building.nbt",
+    "clear_volumes": [
+      [
+        3,
+        4,
+        8,
+        21,
+        14,
+        18
+      ],
+      [
+        3,
+        4,
+        3,
+        21,
+        7,
+        7
+      ],
+      [
+        10,
+        2,
+        0,
+        14,
+        6,
+        2
+      ],
+      [
+        10,
+        3,
+        19,
+        14,
+        6,
+        21
+      ]
+    ]
+  },
+  {
+    "file": "building.nbt",
+    "name": "G10 乡野机修所 · 精细版",
+    "size": [
+      24,
+      15,
+      22
+    ],
+    "solid_blocks": 2005,
+    "levels": [
+      1
+    ],
+    "entry": [
+      8,
+      2,
+      7
+    ],
+    "zones": [
+      {
+        "label": "双开间维修主屋",
+        "rect": [
+          3,
+          7,
+          21,
+          17
+        ]
+      },
+      {
+        "label": "平地前场",
+        "rect": [
+          3,
+          1,
+          21,
+          6
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          6,
+          3,
+          9,
+          13
+        ],
+        1,
+        "left repair entrance"
+      ],
+      [
+        [
+          15,
+          3,
+          18,
+          13
+        ],
+        1,
+        "right repair entrance"
+      ],
+      [
+        [
+          10,
+          10,
+          18,
+          14
+        ],
+        1,
+        "shared workshop circulation"
+      ],
+      [
+        [
+          20,
+          14,
+          20,
+          16
+        ],
+        1,
+        "side-door approach"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "barrel",
+      "chain",
+      "coarse_dirt",
+      "cobblestone",
+      "cracked_stone_bricks",
+      "deepslate_brick_slab",
+      "deepslate_brick_stairs",
+      "dirt",
+      "fern",
+      "flower_pot",
+      "furnace",
+      "glass_pane",
+      "grass_block",
+      "gravel",
+      "grindstone",
+      "lantern",
+      "mossy_stone_bricks",
+      "oak_door",
+      "oak_fence",
+      "oak_leaves",
+      "oak_log",
+      "oak_slab",
+      "oak_stairs",
+      "polished_andesite",
+      "potted_fern",
+      "short_grass",
+      "smithing_table",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_oak_log"
+    ],
+    "id": "g10",
+    "title": "G10 乡野机修所",
+    "category": "factory",
+    "slug": "rural_repair_shop",
+    "version": "refined",
+    "empty_space": "air",
+    "structure_id": "cargoverse:trade_points/factory/ground_station/rural_repair_shop/building",
+    "relative_file": "trade_points/factory/ground_station/rural_repair_shop/building.nbt"
+  },
+  {
+    "file": "building.nbt",
+    "name": "G11 泉源净水所 · 精细版",
+    "size": [
+      24,
+      18,
+      22
+    ],
+    "solid_blocks": 2306,
+    "levels": [
+      1,
+      2
+    ],
+    "entry": [
+      15,
+      3,
+      5
+    ],
+    "zones": [
+      {
+        "label": "净水主屋",
+        "rect": [
+          3,
+          8,
+          19,
+          18
+        ]
+      },
+      {
+        "label": "前伸双门厅",
+        "rect": [
+          12,
+          5,
+          19,
+          7
+        ]
+      },
+      {
+        "label": "封闭井盖",
+        "rect": [
+          4,
+          2,
+          7,
+          4
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          14,
+          6,
+          17,
+          12
+        ],
+        2,
+        "entry vestibule to pump room"
+      ],
+      [
+        [
+          6,
+          10,
+          17,
+          16
+        ],
+        2,
+        "empty main work area"
+      ],
+      [
+        [
+          14,
+          0,
+          17,
+          3
+        ],
+        1,
+        "outdoor approach"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "calcite",
+      "chain",
+      "coarse_dirt",
+      "cobblestone",
+      "dark_oak_stairs",
+      "dirt",
+      "fern",
+      "glass_pane",
+      "grass_block",
+      "iron_trapdoor",
+      "lantern",
+      "oak_leaves",
+      "polished_andesite",
+      "polished_deepslate",
+      "short_grass",
+      "smooth_quartz",
+      "smooth_quartz_slab",
+      "smooth_stone",
+      "spruce_door",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_brick_wall",
+      "stone_bricks",
+      "stripped_dark_oak_log",
+      "stripped_spruce_log",
+      "waxed_chiseled_copper",
+      "waxed_oxidized_cut_copper_stairs",
+      "waxed_weathered_copper_trapdoor",
+      "waxed_weathered_cut_copper",
+      "waxed_weathered_cut_copper_slab",
+      "waxed_weathered_cut_copper_stairs"
+    ],
+    "id": "g11",
+    "title": "G11 泉源净水所",
+    "category": "factory",
+    "slug": "spring_water_station",
+    "version": "refined",
+    "empty_space": "air",
+    "structure_id": "cargoverse:trade_points/factory/ground_station/spring_water_station/building",
+    "relative_file": "trade_points/factory/ground_station/spring_water_station/building.nbt"
+  },
+  {
+    "file": "building.nbt",
+    "name": "G12 林间制材所 · 精细版",
+    "size": [
+      24,
+      18,
+      22
+    ],
+    "solid_blocks": 2202,
+    "levels": [
+      1
+    ],
+    "entry": [
+      14,
+      2,
+      4
+    ],
+    "zones": [
+      {
+        "label": "开放木作厅",
+        "rect": [
+          3,
+          4,
+          19,
+          11
+        ]
+      },
+      {
+        "label": "同屋架后部料库",
+        "rect": [
+          3,
+          12,
+          19,
+          18
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          13,
+          0,
+          15,
+          10
+        ],
+        1,
+        "right bay approach"
+      ],
+      [
+        [
+          10,
+          8,
+          12,
+          16
+        ],
+        1,
+        "clear store passage"
+      ],
+      [
+        [
+          4,
+          14,
+          18,
+          16
+        ],
+        1,
+        "empty rear store"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "barrel",
+      "chain",
+      "coarse_dirt",
+      "cobblestone",
+      "dandelion",
+      "dark_oak_slab",
+      "dark_oak_stairs",
+      "dirt",
+      "dirt_path",
+      "fern",
+      "glass_pane",
+      "grass_block",
+      "gravel",
+      "lantern",
+      "mossy_cobblestone",
+      "oak_leaves",
+      "oak_planks",
+      "oak_slab",
+      "oak_stairs",
+      "short_grass",
+      "spruce_door",
+      "spruce_fence",
+      "spruce_log",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "spruce_trapdoor",
+      "stonecutter",
+      "stripped_spruce_log"
+    ],
+    "id": "g12",
+    "title": "G12 林间制材所",
+    "category": "factory",
+    "slug": "woodland_processing_yard",
+    "version": "refined",
+    "empty_space": "air",
+    "structure_id": "cargoverse:trade_points/factory/ground_station/woodland_processing_yard/building",
+    "relative_file": "trade_points/factory/ground_station/woodland_processing_yard/building.nbt"
+  },
+  {
+    "file": "building.nbt",
+    "name": "G13 野外救护所 · 精细版",
+    "size": [
+      24,
+      16,
+      22
+    ],
+    "solid_blocks": 2594,
+    "levels": [
+      1,
+      2
+    ],
+    "entry": [
+      11,
+      3,
+      7
+    ],
+    "zones": [
+      {
+        "label": "救护主屋",
+        "rect": [
+          2,
+          7,
+          21,
+          18
+        ]
+      },
+      {
+        "label": "居中候诊门廊",
+        "rect": [
+          8,
+          3,
+          15,
+          6
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          10,
+          0,
+          13,
+          1
+        ],
+        1,
+        "outdoor approach"
+      ],
+      [
+        [
+          10,
+          3,
+          13,
+          6
+        ],
+        2,
+        "clear central porch"
+      ],
+      [
+        [
+          9,
+          8,
+          14,
+          16
+        ],
+        2,
+        "unfurnished central room"
+      ],
+      [
+        [
+          4,
+          10,
+          19,
+          12
+        ],
+        2,
+        "cross-room circulation"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "barrel",
+      "birch_planks",
+      "coarse_dirt",
+      "cobblestone",
+      "dirt",
+      "fern",
+      "glass_pane",
+      "grass_block",
+      "gravel",
+      "green_concrete",
+      "lantern",
+      "oak_leaves",
+      "polished_andesite",
+      "polished_deepslate_slab",
+      "polished_deepslate_wall",
+      "potted_fern",
+      "short_grass",
+      "smooth_sandstone",
+      "spruce_door",
+      "spruce_log",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "spruce_trapdoor",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_spruce_log",
+      "waxed_oxidized_cut_copper",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_weathered_cut_copper",
+      "waxed_weathered_cut_copper_slab",
+      "waxed_weathered_cut_copper_stairs",
+      "white_concrete"
+    ],
+    "id": "g13",
+    "title": "G13 野外救护所",
+    "category": "market",
+    "slug": "field_aid_station",
+    "version": "refined",
+    "empty_space": "air",
+    "structure_id": "cargoverse:trade_points/market/ground_station/field_aid_station/building",
+    "relative_file": "trade_points/market/ground_station/field_aid_station/building.nbt"
+  },
+  {
+    "file": "building.nbt",
+    "name": "G14 气象观测哨 · 精细版",
+    "size": [
+      24,
+      23,
+      22
+    ],
+    "solid_blocks": 2475,
+    "levels": [
+      1,
+      3
+    ],
+    "entry": [
+      15,
+      4,
+      8
+    ],
+    "zones": [
+      {
+        "label": "值守木屋",
+        "rect": [
+          3,
+          8,
+          19,
+          18
+        ]
+      },
+      {
+        "label": "偏右入口门廊",
+        "rect": [
+          11,
+          3,
+          19,
+          7
+        ]
+      },
+      {
+        "label": "百叶观测箱",
+        "rect": [
+          19,
+          1,
+          21,
+          3
+        ]
+      },
+      {
+        "label": "贴墙观测桅杆",
+        "rect": [
+          20,
+          13,
+          22,
+          17
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          14,
+          3,
+          16,
+          7
+        ],
+        3,
+        "centered porch approach"
+      ],
+      [
+        [
+          13,
+          9,
+          17,
+          16
+        ],
+        3,
+        "clear cabin entry"
+      ],
+      [
+        [
+          6,
+          10,
+          17,
+          12
+        ],
+        3,
+        "unfurnished main room"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "andesite_slab",
+      "andesite_stairs",
+      "andesite_wall",
+      "birch_trapdoor",
+      "blue_concrete",
+      "chiseled_quartz_block",
+      "coarse_dirt",
+      "cobblestone",
+      "cobblestone_wall",
+      "dirt",
+      "end_rod",
+      "fern",
+      "glass_pane",
+      "grass_block",
+      "gravel",
+      "iron_bars",
+      "lantern",
+      "lightning_rod",
+      "mossy_cobblestone",
+      "oak_door",
+      "oak_leaves",
+      "oxeye_daisy",
+      "polished_andesite",
+      "polished_andesite_slab",
+      "polished_deepslate_slab",
+      "polished_deepslate_wall",
+      "red_wool",
+      "scaffolding",
+      "short_grass",
+      "smooth_quartz_slab",
+      "spruce_fence",
+      "spruce_log",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_stairs",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_oak_log",
+      "stripped_spruce_log",
+      "white_wool"
+    ],
+    "id": "g14",
+    "title": "G14 气象观测哨",
+    "category": "market",
+    "slug": "weather_observation_post",
+    "version": "refined",
+    "empty_space": "air",
+    "structure_id": "cargoverse:trade_points/market/ground_station/weather_observation_post/building",
+    "relative_file": "trade_points/market/ground_station/weather_observation_post/building.nbt"
+  },
+  {
+    "file": "building.nbt",
+    "name": "G15 旧件回收铺 · 精细版",
+    "size": [
+      24,
+      15,
+      22
+    ],
+    "solid_blocks": 2523,
+    "levels": [
+      1,
+      2
+    ],
+    "entry": [
+      11,
+      3,
+      5
+    ],
+    "zones": [
+      {
+        "label": "旧件检验铺",
+        "rect": [
+          2,
+          5,
+          14,
+          18
+        ]
+      },
+      {
+        "label": "同屋顶开放分类间",
+        "rect": [
+          15,
+          5,
+          21,
+          18
+        ]
+      },
+      {
+        "label": "前侧入口与台阶",
+        "rect": [
+          10,
+          3,
+          13,
+          4
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          10,
+          6,
+          12,
+          16
+        ],
+        2,
+        "shop entry aisle"
+      ],
+      [
+        [
+          16,
+          5,
+          19,
+          9
+        ],
+        2,
+        "sorting bay front approach"
+      ],
+      [
+        [
+          13,
+          13,
+          20,
+          14
+        ],
+        2,
+        "shop to open bay connection"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "barrel",
+      "chiseled_stone_bricks",
+      "cobblestone",
+      "dirt",
+      "glass_pane",
+      "grass_block",
+      "gravel",
+      "grindstone",
+      "lantern",
+      "mossy_cobblestone",
+      "mossy_stone_bricks",
+      "oak_door",
+      "oak_leaves",
+      "oak_log",
+      "oak_stairs",
+      "oak_trapdoor",
+      "polished_andesite",
+      "polished_deepslate_wall",
+      "short_grass",
+      "spruce_planks",
+      "spruce_slab",
+      "spruce_trapdoor",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_brick_wall",
+      "stone_bricks",
+      "stripped_oak_log",
+      "stripped_spruce_log",
+      "tuff_bricks",
+      "waxed_cut_copper",
+      "waxed_cut_copper_slab",
+      "waxed_exposed_cut_copper",
+      "waxed_exposed_cut_copper_slab",
+      "waxed_oxidized_cut_copper",
+      "waxed_oxidized_cut_copper_slab",
+      "waxed_weathered_cut_copper",
+      "waxed_weathered_cut_copper_slab"
+    ],
+    "id": "g15",
+    "title": "G15 旧件回收铺",
+    "category": "market",
+    "slug": "salvage_parts_shop",
+    "version": "refined",
+    "empty_space": "air",
+    "structure_id": "cargoverse:trade_points/market/ground_station/salvage_parts_shop/building",
+    "relative_file": "trade_points/market/ground_station/salvage_parts_shop/building.nbt"
+  },
+  {
+    "file": "building.nbt",
+    "name": "G16 边路施工营 · 精细版",
+    "size": [
+      24,
+      10,
+      22
+    ],
+    "solid_blocks": 2176,
+    "levels": [
+      1,
+      2
+    ],
+    "entry": [
+      8,
+      3,
+      6
+    ],
+    "zones": [
+      {
+        "label": "施工值守屋",
+        "rect": [
+          2,
+          6,
+          15,
+          18
+        ]
+      },
+      {
+        "label": "同框架未封闭末开间",
+        "rect": [
+          16,
+          6,
+          21,
+          18
+        ]
+      },
+      {
+        "label": "后段遮雨与材料区",
+        "rect": [
+          16,
+          13,
+          21,
+          18
+        ]
+      }
+    ],
+    "reserves": [],
+    "routes": [
+      [
+        [
+          7,
+          7,
+          10,
+          16
+        ],
+        2,
+        "office entry aisle"
+      ],
+      [
+        [
+          16,
+          6,
+          19,
+          13
+        ],
+        2,
+        "open bay approach"
+      ],
+      [
+        [
+          14,
+          14,
+          20,
+          15
+        ],
+        2,
+        "office to unfinished bay"
+      ]
+    ],
+    "materials": [
+      "andesite",
+      "barrel",
+      "coarse_dirt",
+      "cobblestone",
+      "crafting_table",
+      "dirt",
+      "fern",
+      "glass_pane",
+      "grass_block",
+      "gravel",
+      "lantern",
+      "oak_fence",
+      "oak_leaves",
+      "oak_log",
+      "oak_planks",
+      "oak_slab",
+      "oak_stairs",
+      "oak_trapdoor",
+      "polished_andesite",
+      "polished_deepslate",
+      "polished_deepslate_slab",
+      "short_grass",
+      "smooth_sandstone",
+      "smooth_sandstone_slab",
+      "spruce_door",
+      "spruce_planks",
+      "spruce_slab",
+      "stone_brick_slab",
+      "stone_brick_stairs",
+      "stone_bricks",
+      "stripped_oak_log",
+      "stripped_spruce_log",
+      "white_concrete"
+    ],
+    "id": "g16",
+    "title": "G16 边路施工营",
+    "category": "market",
+    "slug": "wayside_construction_camp",
+    "version": "refined",
+    "empty_space": "air",
+    "structure_id": "cargoverse:trade_points/market/ground_station/wayside_construction_camp/building",
+    "relative_file": "trade_points/market/ground_station/wayside_construction_camp/building.nbt"
+  }
+]

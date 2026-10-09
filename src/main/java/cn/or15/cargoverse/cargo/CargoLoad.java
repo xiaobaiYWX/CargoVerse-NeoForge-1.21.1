@@ -39,10 +39,10 @@ public record CargoLoad(
     public String cargoGood() { return good.cargoGood(); }
     public double maxIntegrity() { return good.baseIntegrity(); }
     public double cargoMass() { return good.unitMass() * units; }
-    public int baseBuyPrice() { return safeRound(good.baseValuePerUnit() * (double) units); }
+    public int baseBuyPrice() { return CargoNumbers.roundedNonNegativeInt(good.baseValuePerUnit() * (double) units); }
     public int baseSellPrice() { return baseBuyPrice(); }
-    public int licenseExperience() { return safeRound(good.licenseExperiencePerUnit() * units); }
-    public int tradePointExperience() { return safeRound(good.prosperityExperiencePerUnit() * units); }
+    public int licenseExperience() { return CargoNumbers.roundedNonNegativeInt(good.licenseExperiencePerUnit() * units); }
+    public int tradePointExperience() { return CargoNumbers.roundedNonNegativeInt(good.prosperityExperiencePerUnit() * units); }
     public String currencyId() { return settlementCurrencyId; }
     public String affixIdsRaw() { return good.affixIdsRaw(); }
     public String affixDefinitionsJson() { return good.affixDefinitionsJson(); }
@@ -82,8 +82,4 @@ public record CargoLoad(
     }
 
     private static String safe(String value) { return value == null ? "" : value.trim(); }
-    private static int safeRound(double value) {
-        return !Double.isFinite(value) || value <= 0.0D ? 0
-            : value >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.round(value);
-    }
 }

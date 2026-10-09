@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.trade.resource.TradePointResourceCatalog;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.LinkedHashMap;
@@ -12,20 +13,39 @@ public final class TradePointPricingService {
     }
 
     public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoGood) {
-        CargoGoodEconomyState stats = recoveredStats(level, tradePointId, cargoGood);
+        TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
-        return (definition.pricing().dynamicEnabled() ? clamp(stats.buyModifier(), definition) : 1) * definition.pricing().sellPriceMultiplier();
+        return buyModifier(state, definition, cargoGood);
+    }
+
+    static double buyModifier(TradePointState state,
+                              TradePointDefinition definition,
+                              String cargoGood) {
+        CargoGoodEconomyState stats = stats(state, cargoGood);
+        double resourceMultiplier = state.resourceCatalog()
+            .sale(CargoGood.normalize(cargoGood))
+            .map(TradePointResourceCatalog.SaleEntry::priceMultiplier)
+            .orElse(1.0D);
+        return (definition.pricing().dynamicEnabled()
+            ? clamp(stats.buyModifier(), definition) : 1.0D) * resourceMultiplier;
     }
 
     public static double currentSellModifier(ServerLevel level, String tradePointId, String cargoGood) {
-        CargoGoodEconomyState stats = recoveredStats(level, tradePointId, cargoGood);
+        TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
-        return (definition.pricing().dynamicEnabled() ? clamp(stats.sellModifier(), definition) : 1) * definition.pricing().buyPriceMultiplier();
+        return sellModifier(state, definition, cargoGood);
     }
 
-    public static double shopPriceModifier(ServerLevel level, String tradePointId, String cargoGood) {
-        return TradePointDefinitionResolver.resolve(level, tradePointId)
-            .pricing().sellPriceMultiplier();
+    static double sellModifier(TradePointState state,
+                               TradePointDefinition definition,
+                               String cargoGood) {
+        CargoGoodEconomyState stats = stats(state, cargoGood);
+        double resourceMultiplier = state.resourceCatalog()
+            .acquisition(CargoGood.normalize(cargoGood))
+            .map(TradePointResourceCatalog.AcquisitionEntry::priceMultiplier)
+            .orElse(1.0D);
+        return (definition.pricing().dynamicEnabled()
+            ? clamp(stats.sellModifier(), definition) : 1.0D) * resourceMultiplier;
     }
 
     public static int deltaPercent(double current, double previous) {
@@ -76,12 +96,8 @@ public final class TradePointPricingService {
         return updated;
     }
 
-    private static CargoGoodEconomyState recoveredStats(
-        ServerLevel level,
-        String tradePointId,
-        String cargoGood
-    ) {
-        TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
+    private static CargoGoodEconomyState stats(TradePointState state,
+                                                String cargoGood) {
         String type = CargoGood.normalize(cargoGood);
         return state.cargoGoodEconomy().getOrDefault(type, CargoGoodEconomyState.empty(type));
     }

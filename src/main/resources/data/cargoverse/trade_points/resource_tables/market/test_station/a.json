@@ -1,0 +1,1263 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "agriculture.bagged_wheat",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.bagged_wheat"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "agriculture.greenhouse_fruit",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.greenhouse_fruit"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "agriculture.sealed_seed_grain",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.sealed_seed_grain"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "anomalous_cargo.contained_void_mixture",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.anomalous_cargo.contained_void_mixture"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "anomalous_cargo.non_euclidean_components",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.anomalous_cargo.non_euclidean_components"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "aquatic.chilled_river_fish",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.chilled_river_fish"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "aquatic.fresh_kelp",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.fresh_kelp"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "chemical_material.compound_fertilizer",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.compound_fertilizer"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "chemical_material.hydroponic_nutrient_solution",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.hydroponic_nutrient_solution"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "chemical_material.sealing_resin",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.sealing_resin"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "construction_material.bagged_cement",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.construction_material.bagged_cement"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "construction_material.structural_steel_beams",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.construction_material.structural_steel_beams"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "electronics.avionics_controllers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.avionics_controllers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "electronics.data_storage_arrays",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.data_storage_arrays"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "electronics.perimeter_security_systems",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.perimeter_security_systems"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "energy_fuel.aviation_fuel_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.aviation_fuel_drums"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "energy_fuel.coke_fuel",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.coke_fuel"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "general_supplies.civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "general_supplies.potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "hazardous_material.contaminated_adsorbent",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.contaminated_adsorbent"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "hazardous_material.spent_acid_drums",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_acid_drums"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "livestock.breeding_poultry",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.breeding_poultry"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "livestock.hatchery_fry",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.hatchery_fry"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "machinery.automated_cargo_handlers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.automated_cargo_handlers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "machinery.ore_crushers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.ore_crushers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "mechanical_parts.hydraulic_cylinders",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.hydraulic_cylinders"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "mechanical_parts.propulsion_impellers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.propulsion_impellers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "mechanical_parts.standard_container_couplings",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.standard_container_couplings"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "medical_supply.first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "medical_supply.sterile_dressings",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.sterile_dressings"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "prefab_structure.airship_keel_modules",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.airship_keel_modules"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "prefab_structure.containerized_water_stations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.containerized_water_stations"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "prefab_structure.prefab_defensive_positions",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.prefab_defensive_positions"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "processed_resource.copper_concentrate",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.copper_concentrate"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "processed_resource.industrial_cotton_cloth",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.industrial_cotton_cloth"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "processed_resource.kiln_dried_planks",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.kiln_dried_planks"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "processed_resource.sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "raw_resource.conifer_logs",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.conifer_logs"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "raw_resource.hematite_ore",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.hematite_ore"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "refined_resource.high_purity_silicon_wafers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.high_purity_silicon_wafers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "refined_resource.precision_copper_wire",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.precision_copper_wire"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "research_sample.end_environment_samples",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.end_environment_samples"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "research_sample.stratigraphic_core_samples",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.stratigraphic_core_samples"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "special_resource.amethyst_resonator_plates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.amethyst_resonator_plates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "special_resource.nether_quartz_clusters",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.nether_quartz_clusters"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "special_resource.stabilized_ender_grains",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.stabilized_ender_grains"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "tools_equipment.aviation_maintenance_toolkits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.aviation_maintenance_toolkits"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "tools_equipment.mining_hand_tools",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.mining_hand_tools"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "valuables.aged_spirits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.aged_spirits"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "valuables.cut_gemstones",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.cut_gemstones"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "vehicle.light_patrol_boats",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.light_patrol_boats"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "vehicle.port_tractors",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.port_tractors"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "weapon_armor.garrison_ammunition_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.garrison_ammunition_crates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    },
+    {
+      "id": "weapon_armor.service_crossbows",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.service_crossbows"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 10000,
+      "capacity_per_good": 20000,
+      "daily_restock_per_good": 10000,
+      "price_multiplier": 0.9
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "agriculture.cotton_bales",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.cotton_bales"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "agriculture.hydroponic_leafy_greens",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.agriculture.hydroponic_leafy_greens"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "anomalous_cargo.memory_echo_media",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.anomalous_cargo.memory_echo_media"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "anomalous_cargo.temporal_lag_clusters",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.anomalous_cargo.temporal_lag_clusters"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "aquatic.chilled_sea_shrimp",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.chilled_sea_shrimp"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "aquatic.purified_shellfish",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.aquatic.purified_shellfish"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "chemical_material.culture_medium",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.culture_medium"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "chemical_material.industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "construction_material.insulation_panels",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.construction_material.insulation_panels"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "construction_material.tempered_glass_panels",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.construction_material.tempered_glass_panels"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "electronics.communication_relays",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.communication_relays"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "electronics.industrial_sensors",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.industrial_sensors"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "electronics.precursor_navigation_cores",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.electronics.precursor_navigation_cores"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "energy_fuel.biomass_briquettes",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.biomass_briquettes"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "energy_fuel.industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "general_supplies.durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "general_supplies.shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "hazardous_material.heavy_metal_filter_cake",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.heavy_metal_filter_cake"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "hazardous_material.spent_isotope_sources",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.hazardous_material.spent_isotope_sources"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "livestock.breeding_sheep",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.breeding_sheep"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "livestock.pollinator_colonies",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.livestock.pollinator_colonies"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "machinery.industrial_pump_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.industrial_pump_sets"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "machinery.precision_machine_tools",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.precision_machine_tools"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "mechanical_parts.precision_bearings",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.precision_bearings"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "mechanical_parts.scrapped_electronic_components",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.scrapped_electronic_components"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "mechanical_parts.transmission_gears",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.transmission_gears"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "medical_supply.regenerative_culture_fluid",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.regenerative_culture_fluid"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "medical_supply.vaccine_preparations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.vaccine_preparations"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "prefab_structure.closed_loop_hydroponic_modules",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.closed_loop_hydroponic_modules"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "prefab_structure.greenhouse_frame_modules",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.greenhouse_frame_modules"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "prefab_structure.prefab_habitat_pods",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.prefab_structure.prefab_habitat_pods"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "processed_resource.dried_organic_residue",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.dried_organic_residue"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "processed_resource.iron_concentrate",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.iron_concentrate"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "processed_resource.recyclable_metal_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.recyclable_metal_scrap"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "raw_resource.copper_ore",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.copper_ore"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "raw_resource.quartz_sand",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.quartz_sand"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "refined_resource.optical_glass_blanks",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.optical_glass_blanks"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "refined_resource.structural_steel_ingots",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.structural_steel_ingots"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "research_sample.ruin_material_sections",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.ruin_material_sections"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "research_sample.upper_air_microbe_samples",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.research_sample.upper_air_microbe_samples"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "special_resource.glowstone_luminant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.glowstone_luminant"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "special_resource.old_world_alloy_fragments",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.old_world_alloy_fragments"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "tools_equipment.field_sampling_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.field_sampling_kits"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "tools_equipment.precision_measuring_instruments",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.precision_measuring_instruments"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "valuables.artisan_jewelry",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.artisan_jewelry"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "valuables.restored_old_world_art",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.restored_old_world_art"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "vehicle.mining_haulers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.mining_haulers"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "vehicle.survey_drones",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.survey_drones"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "weapon_armor.guard_armor",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.guard_armor"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "weapon_armor.ship_defense_gun_sets",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.weapon_armor.ship_defense_gun_sets"
+        ]
+      },
+      "price_multiplier": 1.1
+    }
+  ]
+}

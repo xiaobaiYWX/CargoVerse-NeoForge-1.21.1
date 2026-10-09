@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#cargoverse:trade_sites/sky/aquaculture_station",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "start_pool": "cargoverse:trade_point/resource/sky_station/aquaculture_station/start",
+  "size": 1,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": 192
+    },
+    "max_inclusive": {
+      "absolute": 208
+    }
+  },
+  "max_distance_from_center": 78,
+  "use_expansion_hack": false
+}

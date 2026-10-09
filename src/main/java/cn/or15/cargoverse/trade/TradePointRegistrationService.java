@@ -45,8 +45,30 @@ public final class TradePointRegistrationService {
     public static TradePointModuleBinding moduleBinding(ServerLevel level, String tradePointId, String moduleId) {
         TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
         if (data == null || moduleId == null || !isActive(level, tradePointId)) return null;
-        TradePointRegistration registration = data.registrationFor(TradePointIds.effective(tradePointId));
+        String effectiveId = TradePointIds.effective(tradePointId);
+        TradePointRegistration registration = synchronizeModules(data, effectiveId);
         return registration == null ? null : registration.modules().get(moduleId);
+    }
+
+    /**
+     * Applies module additions/removals from a reloaded definition while the
+     * registration store preserves selections for modules that already exist.
+     */
+    private static TradePointRegistration synchronizeModules(
+        TradePointEconomySavedData data, String tradePointId) {
+        TradePointRegistration registration = data.registrationFor(tradePointId);
+        if (registration == null) return null;
+        ResourceLocation definitionId = ResourceLocation.tryParse(
+            registration.definitionId());
+        TradePointDefinition definition = definitionId == null ? null
+            : TradePointDefinitionReloadListener.INSTANCE.get(
+                definitionId.toString());
+        if (definition == null) return registration;
+        data.registerTradePoint(tradePointId, new TradePointRegistration(
+            registration.definitionId(), registration.dimensionId(),
+            registration.pos(), TradePointModuleSelector.select(
+                tradePointId, definition)));
+        return data.registrationFor(tradePointId);
     }
 
     public static boolean isActive(ServerLevel level, String tradePointId) {

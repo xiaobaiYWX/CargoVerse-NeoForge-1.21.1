@@ -5,6 +5,7 @@ import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoLoadMutation;
+import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
@@ -74,15 +75,16 @@ public final class CargoUnloaderTransactionService {
         if (acquisition == null) {
             return failure("not_demanded");
         }
-        double marketRemaining = !acquisition.createInventory() || acquisition.acceptWhenFull()
-            ? Double.MAX_VALUE : Math.max(0.0D, acquisition.capacityPerGood()
-                - TradePointInventoryService.inputUnits(state, loaded.cargoGood()));
-        int units = CargoTransactionQuantity.unloading(requestedUnits,
-            loaded.units(), marketRemaining);
-        if (units <= 0) return failure("inventory_full");
+        int units = CargoTransactionQuantity.unloading(requestedUnits, loaded.units());
+        if (units <= 0) return failure("invalid_amount");
+        if (!TradePointAcquisitionLimit.accepts(state, loaded.cargoGood(),
+            units)) {
+            return failure("daily_limit_exceeded");
+        }
         double integrityRatio = loaded.maxIntegrity() <= 0.0D
             ? 1.0D : loaded.integrityRatio();
-        int payout = safeRound(loaded.good().baseValuePerUnit()
+        int payout = CargoNumbers.roundedNonNegativeInt(
+            loaded.good().baseValuePerUnit()
             * (double) units * sellModifier(level, pointId,
                 loaded.cargoGood()) * integrityRatio
             * ManufacturerTradeService.signedSellModifier(level, pointId,
@@ -93,10 +95,10 @@ public final class CargoUnloaderTransactionService {
         if (payout > 0 && !CurrencyService.isValid(loaded.currencyId())) {
             return failure("invalid_currency");
         }
-        int prosperityExperience = safeRound(
+        int prosperityExperience = CargoNumbers.roundedNonNegativeInt(
             loaded.good().prosperityExperiencePerUnit() * units
                 * integrityRatio);
-        int licenseExperience = safeRound(
+        int licenseExperience = CargoNumbers.roundedNonNegativeInt(
             loaded.good().licenseExperiencePerUnit() * units
                 * integrityRatio);
         CargoLoad remaining = CargoLoadMutation.remove(loaded, units);
@@ -185,12 +187,6 @@ public final class CargoUnloaderTransactionService {
             .resourceCatalog().acquisition(cargoGood).isPresent()
             ? TradePointPricingService.currentSellModifier(level,
                 tradePointId, cargoGood) : 1.0D;
-    }
-
-    private static int safeRound(double value) {
-        if (!Double.isFinite(value) || value <= 0.0D) return 0;
-        return value >= Integer.MAX_VALUE ? Integer.MAX_VALUE
-            : (int) Math.round(value);
     }
 
     public record Result(boolean success, Component message) {

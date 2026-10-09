@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "structural_steel_ingots",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.structural_steel_ingots"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "precision_copper_wire",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.refined_resource.precision_copper_wire"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "ore_crushers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.ore_crushers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "mining_haulers",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.vehicle.mining_haulers"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "mining_hand_tools",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.mining_hand_tools"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 400,
+      "capacity_per_good": 800,
+      "daily_restock_per_good": 200,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "amethyst_resonator_plates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.special_resource.amethyst_resonator_plates"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 200,
+      "capacity_per_good": 400,
+      "daily_restock_per_good": 100,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "cut_gemstones",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.valuables.cut_gemstones"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 100,
+      "capacity_per_good": 200,
+      "daily_restock_per_good": 50,
+      "price_multiplier": 1
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 60,
+      "capacity_per_good": 120,
+      "daily_restock_per_good": 30,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "precision_machine_tools",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.machinery.precision_machine_tools"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 200,
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "hydraulic_cylinders",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.hydraulic_cylinders"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "transmission_gears",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.mechanical_parts.transmission_gears"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "iron_concentrate",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.iron_concentrate"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "copper_concentrate",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.copper_concentrate"
+        ]
+      },
+      "price_multiplier": 1.1
+    },
+    {
+      "id": "shelf_stable_rations",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.shelf_stable_rations"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "first_aid_medicines",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.medical_supply.first_aid_medicines"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "civilian_lighting_kits",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.civilian_lighting_kits"
+        ]
+      },
+      "price_multiplier": 1
+    },
+    {
+      "id": "industrial_energy_cells",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.energy_fuel.industrial_energy_cells"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "precision_measuring_instruments",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.precision_measuring_instruments"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 100,
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "sealing_resin",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.sealing_resin"
+        ]
+      },
+      "price_multiplier": 1.05
+    },
+    {
+      "id": "recyclable_metal_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.recyclable_metal_scrap"
+        ]
+      },
+      "price_multiplier": 1.1
+    }
+  ]
+}

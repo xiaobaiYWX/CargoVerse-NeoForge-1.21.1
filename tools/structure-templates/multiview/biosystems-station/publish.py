@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/factory/biology/biosystems_station/integrated/'
+A='../../../../assets/images/trade_points/factory/sky_station/biosystems_station/integrated/'
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
 def main():
@@ -120,8 +120,8 @@ def main():
 存档相对目录：`generated/cargoverse/structures/factory/biosystems_station/`。本次正式输出仅为两个 NBT，图片和说明保存在文档资产中。
 
 ```text
-cargoverse:factory/biosystems_station/station
-cargoverse:factory/biosystems_station/cargo_platform
+cargoverse:factory/sky_station/biosystems_station/station
+cargoverse:factory/sky_station/biosystems_station/cargo_platform
 ```
 
 整站包含包围盒内空气。拼接、内部陈设、设备绑定和最终游戏内验收由后续配置完成；成功导出后不重复校检 NBT，不进行预览驱动的反复改造。较大模板的保存能力与设计尺度分别处理，见[工作流的尺寸说明](<../../结构搭建说明/结构模板工作流.md#3-尺度校准与尺寸范围>)。
@@ -164,7 +164,7 @@ cargoverse:factory/biosystems_station/cargo_platform
 
 ## 交付范围
 
-本区已包含在 `cargoverse:factory/biosystems_station/station` 中，不另输出重复模块。主体完成后不重复校检或按预览改造 NBT，内部设计与游戏内调整留待后续完成。
+本区已包含在 `cargoverse:factory/sky_station/biosystems_station/station` 中，不另输出重复模块。主体完成后不重复校检或按预览改造 NBT，内部设计与游戏内调整留待后续完成。
 
 [返回总体说明](<00_总体说明.md>) · [结构模板工作流](<../../结构搭建说明/结构模板工作流.md>)
 '''

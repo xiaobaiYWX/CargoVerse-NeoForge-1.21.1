@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:foundation_extension_marker",
+  "properties": {
+    "sable:mass": 0.0
+  }
+}

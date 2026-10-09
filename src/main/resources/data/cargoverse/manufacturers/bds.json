@@ -1,20 +1,82 @@
 {
   "schema_version": 1,
   "code": "BDS",
-  "display_name": { "translate": "manufacturer.cargoverse.bds" },
-  "description": { "translate": "manufacturer.cargoverse.bds.description" },
-  "container_traits": {},
+  "display_name": {
+    "translate": "manufacturer.cargoverse.bds"
+  },
+  "description": {
+    "translate": "manufacturer.cargoverse.bds.description"
+  },
+  "container_traits": {
+    "empty_mass_multiplier": 1,
+    "special_designs": [],
+    "design_defects": []
+  },
   "reputation": {
     "levels": [
-      { "level": 0, "required_points": 0, "display_name": "陌生人员" }
+      {
+        "level": 0,
+        "required_points": 0,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.bds.reputation.0"
+        },
+        "buy_price_modifier": 1,
+        "sell_price_modifier": 1
+      },
+      {
+        "level": 1,
+        "required_points": 100,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.bds.reputation.1"
+        },
+        "buy_price_modifier": 0.99,
+        "sell_price_modifier": 1.01
+      },
+      {
+        "level": 2,
+        "required_points": 300,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.bds.reputation.2"
+        },
+        "buy_price_modifier": 0.98,
+        "sell_price_modifier": 1.02
+      },
+      {
+        "level": 3,
+        "required_points": 700,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.bds.reputation.3"
+        },
+        "buy_price_modifier": 0.97,
+        "sell_price_modifier": 1.03
+      },
+      {
+        "level": 4,
+        "required_points": 1500,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.bds.reputation.4"
+        },
+        "buy_price_modifier": 0.95,
+        "sell_price_modifier": 1.05
+      },
+      {
+        "level": 5,
+        "required_points": 3000,
+        "display_name": {
+          "translate": "manufacturer.cargoverse.bds.reputation.5"
+        },
+        "buy_price_modifier": 0.92,
+        "sell_price_modifier": 1.08
+      }
     ],
     "trade_contribution": {
-      "value_per_point": 100.0,
-      "supply_preferences": []
-    },
-    "signed_courier_bonus": {
-      "buy_price_modifier": 1.0,
-      "sell_price_modifier": 1.0
+      "value_per_point": 100,
+      "cargo_class_preferences": {
+        "electronics": 1.5,
+        "prefab_structure": 1.5,
+        "vehicle": 1.5,
+        "weapon_armor": 1.5
+      }
     }
   }
 }

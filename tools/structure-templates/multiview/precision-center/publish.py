@@ -2,7 +2,7 @@
 import argparse,json
 from pathlib import Path
 
-A='../../../../assets/images/trade_points/factory/electronics/precision_center/integrated/'
+A='../../../../assets/images/trade_points/factory/sky_station/precision_center/integrated/'
 
 def image(file,label):return f'![{label}](<{A}{file}>)'
 
@@ -114,15 +114,15 @@ def main():
 存档相对目录：`generated/cargoverse/structures/factory/precision_center/`。本次只写入两个正式 NBT，说明和图像集中在本文，存档目录不附备份、清单或脚本。
 
 ```text
-cargoverse:factory/precision_center/station
-cargoverse:factory/precision_center/cargo_platform
+cargoverse:factory/sky_station/precision_center/station
+cargoverse:factory/sky_station/precision_center/cargo_platform
 ```
 
 平台组件的原点对应整站 **(0,0,0)**，与整站内平台完全同源。模板含包围盒内空气；外部飞行通道与上方货柜净空由实际落点保留。整站水平尺寸超过原版结构方块单轴保存范围，后续整站导出需使用支持相应尺寸的工具或分区保存，平台组件可单独调整。
 
 ### 历史模板
 
-旧独立文件保留原状：`building_01` 为 29×17×25，`building_02` 为 25×14×21，`building_03` 为 25×14×21，`building_04` 为 25×27×21。[旧版离线外观总览](<../../../../assets/images/trade_points/factory/electronics/precision_center/overview.png>)属于历史记录，不是本版生图参考；原共用平台已替换为本版的编辑组件。
+旧独立文件保留原状：`building_01` 为 29×17×25，`building_02` 为 25×14×21，`building_03` 为 25×14×21，`building_04` 为 25×27×21。[旧版离线外观总览](<../../../../assets/images/trade_points/factory/sky_station/precision_center/overview.png>)属于历史记录，不是本版生图参考；原共用平台已替换为本版的编辑组件。
 
 {tail}
 '''

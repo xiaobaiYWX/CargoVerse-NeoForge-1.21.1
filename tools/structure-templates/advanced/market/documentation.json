@@ -2,7 +2,7 @@
   "civic_distribution": {
     "name": "云港民生集配站",
     "folder": "market/物流/云港民生集配站",
-    "asset": "market/logistics/civic_distribution",
+    "asset": "market/sky_station/civic_distribution",
     "materials": "石砖基础、平滑石地面、磨制深板岩框架、白色陶瓦墙体与青色陶瓦屋面，淡灰色玻璃用于高侧窗和候办前厅。",
     "translation": [
       [
@@ -32,7 +32,7 @@
   "longhaul_port": {
     "name": "远航货运枢纽",
     "folder": "market/物流/远航货运枢纽",
-    "asset": "market/logistics/longhaul_port",
+    "asset": "market/sky_station/longhaul_port",
     "materials": "石砖屋盖与基础、磨制深板岩框架、平滑石地面，白色陶瓦配青色竖向分带；黄色陶瓦仅用于门架强调线，玻璃用于调度观察面。",
     "translation": [
       [
@@ -62,7 +62,7 @@
   "heritage_gallery": {
     "name": "旧世珍品商馆",
     "folder": "market/珍品/旧世珍品商馆",
-    "asset": "market/valuables/heritage_gallery",
+    "asset": "market/sky_station/heritage_gallery",
     "materials": "石砖基础、磨制安山岩地面、去皮深色橡木柱梁、白色和原色陶瓦墙体；深板岩瓦与深色橡木板分别形成石色、木色屋盖。",
     "translation": [
       [
@@ -92,7 +92,7 @@
   "skycity_market": {
     "name": "天空城综合市场",
     "folder": "market/聚居地/天空城综合市场",
-    "asset": "market/settlement/skycity_market",
+    "asset": "market/sky_station/skycity_market",
     "materials": "石砖步行地面与基础、去皮云杉木框架，白色、红色、绿色及原色陶瓦用于屋顶和分户墙面；少量黄色陶瓦用于空摊位雨篷。",
     "translation": [
       [
@@ -122,7 +122,7 @@
   "frontier_garrison": {
     "name": "边境驻防补给港",
     "folder": "market/驻防补给/边境驻防补给港",
-    "asset": "market/defense/frontier_garrison",
+    "asset": "market/sky_station/frontier_garrison",
     "materials": "深板岩砖框架、石砖基础与屋面，棕色和绿色陶瓦形成驻防墙面；医疗小楼用白色陶瓦，口粮间和棚廊使用去皮云杉木及木板。",
     "translation": [
       [

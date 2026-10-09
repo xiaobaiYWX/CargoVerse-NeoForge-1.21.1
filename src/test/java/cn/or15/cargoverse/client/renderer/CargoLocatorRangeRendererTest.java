@@ -45,6 +45,41 @@ class CargoLocatorRangeRendererTest {
     }
 
     @Test
+    void transferDirectionsUseTheirOwnSurfaceTextures() {
+        assertEquals("cargoverse:textures/misc/cargo_locator/load.png",
+            CargoLocatorRangeRenderer.textureFor(CargoLocatorType.LOADING)
+                .toString());
+        assertEquals("cargoverse:textures/misc/cargo_locator/unload.png",
+            CargoLocatorRangeRenderer.textureFor(CargoLocatorType.UNLOADING)
+                .toString());
+    }
+
+    @Test
+    void transferSurfaceTexturesKeepTheirSourceAspectRatios() {
+        assertEquals(54.0F / 73.0F,
+            CargoLocatorRangeRenderer.textureAspectFor(
+                CargoLocatorType.LOADING));
+        assertEquals(89.0F / 70.0F,
+            CargoLocatorRangeRenderer.textureAspectFor(
+                CargoLocatorType.UNLOADING));
+
+        CargoLocatorRangeRenderer.SurfaceRect portrait =
+            CargoLocatorRangeRenderer.fitSurface(0, 16, 0, 8,
+                54.0F / 73.0F);
+        assertEquals(8.0D, portrait.maxY() - portrait.minY(), 0.0001D);
+        assertEquals(8.0D * 54.0D / 73.0D,
+            portrait.maxHorizontal() - portrait.minHorizontal(), 0.0001D);
+
+        CargoLocatorRangeRenderer.SurfaceRect landscape =
+            CargoLocatorRangeRenderer.fitSurface(0, 4, 0, 8,
+                89.0F / 70.0F);
+        assertEquals(4.0D,
+            landscape.maxHorizontal() - landscape.minHorizontal(), 0.0001D);
+        assertEquals(4.0D * 70.0D / 89.0D,
+            landscape.maxY() - landscape.minY(), 0.0001D);
+    }
+
+    @Test
     void animationScalesEveryAxisAroundTheRangeCenter() {
         AABB half = CargoLocatorRangeRenderer.scaleFromCenter(AREA, 0.5F);
         assertEquals(new AABB(4, 2, 4, 12, 6, 12), half);

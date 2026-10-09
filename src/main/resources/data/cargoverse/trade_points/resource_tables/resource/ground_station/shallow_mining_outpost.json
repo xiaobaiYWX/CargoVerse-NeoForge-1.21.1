@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "sales": [
+    {
+      "id": "hematite_ore",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.hematite_ore"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 120,
+      "capacity_per_good": 240,
+      "daily_restock_per_good": 60,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "copper_ore",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.raw_resource.copper_ore"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 120,
+      "capacity_per_good": 240,
+      "daily_restock_per_good": 60,
+      "price_multiplier": 0.95
+    },
+    {
+      "id": "sorted_packaging_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.sorted_packaging_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 20,
+      "capacity_per_good": 40,
+      "daily_restock_per_good": 10,
+      "price_multiplier": 0.5
+    },
+    {
+      "id": "recyclable_metal_scrap",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.processed_resource.recyclable_metal_scrap"
+        ]
+      },
+      "create_inventory": true,
+      "initial_amount": 20,
+      "capacity_per_good": 40,
+      "daily_restock_per_good": 10,
+      "price_multiplier": 0.5
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "mining_hand_tools",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.tools_equipment.mining_hand_tools"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 60,
+      "price_multiplier": 1
+    },
+    {
+      "id": "durable_workwear",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.durable_workwear"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 40,
+      "price_multiplier": 1
+    },
+    {
+      "id": "potable_water_crates",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.general_supplies.potable_water_crates"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 150,
+      "price_multiplier": 1
+    },
+    {
+      "id": "industrial_lubricant",
+      "selector": {
+        "match_mode": "all",
+        "tags": [
+          "ingredient.chemical_material.industrial_lubricant"
+        ]
+      },
+      "daily_limit_enabled": true,
+      "daily_limit_per_good": 40,
+      "price_multiplier": 1
+    }
+  ]
+}

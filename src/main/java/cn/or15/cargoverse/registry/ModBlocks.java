@@ -36,6 +36,8 @@ import cn.or15.cargoverse.block.ItemVendingMachineBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.block.CargoLocatorBlock;
 import cn.or15.cargoverse.block.PortableTankBlock;
+import cn.or15.cargoverse.block.FoundationExtensionBlock;
+import cn.or15.cargoverse.block.FoundationFillBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -118,9 +120,17 @@ public final class ModBlocks {
         BLOCKS.register("trade_point_information_cabinet",
             TradePointInformationCabinetBlock::new);
 
-    public static final DeferredHolder<Block, Block> WAREHOUSE_INFORMATION_CABINET =
-        BLOCKS.register("warehouse_information_cabinet",
-            WarehouseInformationCabinetBlock::new);
+    public static final DeferredHolder<Block, Block>
+        WAREHOUSE_INPUT_INFORMATION_CABINET = BLOCKS.register(
+            "warehouse_input_information_cabinet", () ->
+                new WarehouseInformationCabinetBlock(
+                    WarehouseInformationCabinetBlock.InventorySide.INPUT));
+
+    public static final DeferredHolder<Block, Block>
+        WAREHOUSE_OUTPUT_INFORMATION_CABINET = BLOCKS.register(
+            "warehouse_output_information_cabinet", () ->
+                new WarehouseInformationCabinetBlock(
+                    WarehouseInformationCabinetBlock.InventorySide.OUTPUT));
 
     public static final DeferredHolder<Block, Block> CONTAINER_LOADER =
         BLOCKS.register("container_loader", ContainerLoaderBlock::new);
@@ -149,6 +159,12 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> PORTABLE_TANK =
         BLOCKS.register("portable_tank", PortableTankBlock::new);
+
+    public static final DeferredHolder<Block, Block> FOUNDATION_EXTENSION_MARKER =
+        BLOCKS.register("foundation_extension_marker", FoundationExtensionBlock::new);
+
+    public static final DeferredHolder<Block, Block> FOUNDATION_FILL_MARKER =
+        BLOCKS.register("foundation_fill_marker", FoundationFillBlock::new);
 
     public static final DeferredHolder<Block, LiquidBlock> VOID_MIXTURE =
         BLOCKS.register("void_mixture", () -> new LiquidBlock(

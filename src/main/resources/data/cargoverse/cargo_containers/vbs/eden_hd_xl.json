@@ -7,9 +7,8 @@
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 96,
+  "capacity": 480,
   "empty_mass": 288,
-  "max_durability": 180,
   "allowed_cargo_classes": [
     "prefab_structure",
     "livestock",
@@ -23,5 +22,8 @@
   "design_defects": [],
   "tags": [
     "series.vbs.eden"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {
+    "livestock": 1.25
+  }
 }

@@ -21,7 +21,6 @@ public final class CargoManufacturingPlatformWorldUi {
     public static final String CLASS = "cargo_class";
     public static final String DESCRIPTION = "description";
     public static final String CAPACITY = "capacity";
-    public static final String DURABILITY = "max_durability";
     public static final String MASS = "empty_mass";
     public static final String DISPATCH = "dispatch_points";
     public static final String STOCK_PAGE = "stock_page";
@@ -45,7 +44,7 @@ public final class CargoManufacturingPlatformWorldUi {
         List<WorldUiSurfaceDefinition> surfaces = new ArrayList<>();
         add(surfaces, PAGE, 80, 24); add(surfaces, NAME, 264, 24);
         add(surfaces, CLASS, 128, 96); add(surfaces, DESCRIPTION, 216, 96);
-        add(surfaces, CAPACITY, 104, 24); add(surfaces, DURABILITY, 104, 24);
+        add(surfaces, CAPACITY, 104, 24);
         add(surfaces, MASS, 104, 24); add(surfaces, DISPATCH, 56, 24);
         add(surfaces, STOCK_PAGE, 72, 24); add(surfaces, CURRENCY, 144, 24);
         STOCK_NAMES.forEach(name -> add(surfaces, name, 136, 24));

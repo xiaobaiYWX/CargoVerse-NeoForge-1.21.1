@@ -72,22 +72,48 @@ public final class CurrencyService {
         return true;
     }
 
-    /** Credits the first Void Settlement Unit carried by the player. */
+    /** Whether the carried wallets can hold the entire income amount. */
+    public static boolean canCredit(Player player, String currencyId,
+                                    long amount) {
+        if (player == null || !isValid(currencyId) || amount < 0L) {
+            return false;
+        }
+        if (amount == 0L) return true;
+        long remaining = amount;
+        for (ItemStack wallet : carriedWallets(player)) {
+            long capacity = VoidSettlementUnitItem.MAX_BALANCE
+                - VoidSettlementUnitItem.balance(wallet);
+            remaining -= Math.min(remaining, capacity);
+            if (remaining == 0L) return true;
+        }
+        return false;
+    }
+
+    /** Credits carried settlement units in inventory order. */
     public static CreditResult credit(ServerPlayer player, String currencyId,
                                       long amount) {
         if (player == null || !isValid(currencyId) || amount < 0L) {
             return CreditResult.failure();
         }
         if (amount == 0L) return CreditResult.success(CreditReceipt.EMPTY);
+        if (!canCredit(player, currencyId, amount)) {
+            return CreditResult.failure();
+        }
 
-        List<ItemStack> wallets = carriedWallets(player);
-        if (wallets.isEmpty()) return CreditResult.failure();
-        ItemStack wallet = wallets.getFirst();
-        long oldBalance = VoidSettlementUnitItem.balance(wallet);
-        VoidSettlementUnitItem.setBalance(wallet, oldBalance + amount);
+        List<WalletDelta> credited = new ArrayList<>();
+        long remaining = amount;
+        for (ItemStack wallet : carriedWallets(player)) {
+            if (remaining <= 0L) break;
+            long oldBalance = VoidSettlementUnitItem.balance(wallet);
+            long credit = Math.min(remaining,
+                VoidSettlementUnitItem.MAX_BALANCE - oldBalance);
+            if (credit <= 0L) continue;
+            VoidSettlementUnitItem.setBalance(wallet, oldBalance + credit);
+            credited.add(new WalletDelta(wallet, credit));
+            remaining -= credit;
+        }
         player.getInventory().setChanged();
-        return CreditResult.success(new CreditReceipt(player,
-            new WalletDelta(wallet, amount)));
+        return CreditResult.success(new CreditReceipt(player, credited));
     }
 
     public static String displayName(String currencyId) {
@@ -128,9 +154,12 @@ public final class CurrencyService {
         }
     }
 
-    private static void removeCredit(WalletDelta delta) {
-        VoidSettlementUnitItem.setBalance(delta.stack(),
-            VoidSettlementUnitItem.balance(delta.stack()) - delta.amount());
+    private static void removeCredits(List<WalletDelta> deltas) {
+        for (int i = deltas.size() - 1; i >= 0; i--) {
+            WalletDelta delta = deltas.get(i);
+            VoidSettlementUnitItem.setBalance(delta.stack(),
+                VoidSettlementUnitItem.balance(delta.stack()) - delta.amount());
+        }
     }
 
     private record WalletDelta(ItemStack stack, long amount) {
@@ -170,14 +199,14 @@ public final class CurrencyService {
 
     public static final class CreditReceipt {
         private static final CreditReceipt EMPTY = new CreditReceipt(null,
-            null);
+            List.of());
         private final ServerPlayer player;
-        private final WalletDelta credit;
+        private final List<WalletDelta> credited;
         private boolean closed;
 
-        private CreditReceipt(ServerPlayer player, WalletDelta credit) {
+        private CreditReceipt(ServerPlayer player, List<WalletDelta> credited) {
             this.player = player;
-            this.credit = credit;
+            this.credited = List.copyOf(credited);
         }
 
         public void complete() {
@@ -187,7 +216,7 @@ public final class CurrencyService {
         public void refund() {
             if (this.closed) return;
             this.closed = true;
-            if (this.credit != null) removeCredit(this.credit);
+            removeCredits(this.credited);
             if (this.player != null) this.player.getInventory().setChanged();
         }
     }

@@ -7,10 +7,10 @@
   ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
-  "base_value": 420,
-  "license_experience_per_unit": 1.5,
-  "prosperity_experience_per_unit": 0.75,
-  "base_integrity": 100,
+  "base_value": 84,
+  "license_experience_per_unit": 6,
+  "prosperity_experience_per_unit": 3,
+  "base_integrity": 200,
   "transport_requirements": [],
   "icon": "cargoverse:textures/gui/cargo_goods/weapon_armor/service_crossbows.png"
 }

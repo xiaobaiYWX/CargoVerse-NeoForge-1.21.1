@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-ASSET = '../../../../assets/images/trade_points/factory/security/security_works/multiview/'
+ASSET = '../../../../assets/images/trade_points/factory/sky_station/security_works/multiview/'
 DESIGNS = [
     {
         'key': 'building_01', 'page': '01_安防系统展示墙.md',
@@ -130,7 +130,7 @@ def main():
         '平台后接口为 X=27…31、Z=31，其余模块从前侧接入。主街建议五格宽，建筑间保留三至五格步道及檐口间距；对齐 Y=4 主甲板，营业屋首层一格台阶已包含在模板内。没有写入 Jigsaw，也没有修改自然生成配置。',
         '### 文件交付',
         '五个正式文件位于 `generated/cargoverse/structures/factory/security_works/`，仅交付 NBT，不在存档目录附带说明、备份、清单或脚本。结构方块加载名称如下：',
-        '```text\n' + '\n'.join('cargoverse:factory/security_works/' + d['key'] for d in DESIGNS) + '\n```',
+        '```text\n' + '\n'.join('cargoverse:factory/sky_station/security_works/' + d['key'] for d in DESIGNS) + '\n```',
         '本次覆盖四个专用单体与本站共用平台。模板保存了包围盒内的空气，加载范围需留空；修改后可沿用对应结构名称保存。已完成生成过程的格式、方块状态、尺寸边界及关键通路检查，并进行一次实际 NBT 外观对照；未在游戏中加载验收。游戏内通行、设备适配与最终组合由现场调整。',
     ])
     section = '\n\n'.join(sections)
@@ -145,7 +145,7 @@ def main():
             '## 作用与结构形象', design['purpose'], design['form'],
             '## 实际尺寸与尺度依据',
             '| 项目 | 当前模板 |\n| --- | --- |\n' +
-            f"| 模板文件 | `{r['file']}` |\n| 结构 ID | `cargoverse:factory/security_works/{design['key']}` |\n| 包围盒 X × Y × Z | {dimensions(r)} 格，含檐口、支点与外梯 |\n| 主入口 | 北侧 -Z；接口中心 {xyz(r['entry'])} |\n| 地坪／楼板方块层 | {design['levels']} |",
+            f"| 模板文件 | `{r['file']}` |\n| 结构 ID | `cargoverse:factory/sky_station/security_works/{design['key']}` |\n| 包围盒 X × Y × Z | {dimensions(r)} 格，含檐口、支点与外梯 |\n| 主入口 | 北侧 -Z；接口中心 {xyz(r['entry'])} |\n| 地坪／楼板方块层 | {design['levels']} |",
             design['scale'],
             '尺寸在概念图生成阶段确定，正常门扇、台阶和柱跨用于读取空间尺度；不通过缩放整栋方块数组适配 32 格边界。',
             '## 平面与柱网', design['layout'],

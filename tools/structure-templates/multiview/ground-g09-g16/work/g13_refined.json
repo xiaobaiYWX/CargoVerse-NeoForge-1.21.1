@@ -1,0 +1,126 @@
+{
+  "file": "building.nbt",
+  "name": "G13 野外救护所 · 精细版",
+  "size": [
+    24,
+    16,
+    22
+  ],
+  "solid_blocks": 2594,
+  "levels": [
+    1,
+    2
+  ],
+  "entry": [
+    11,
+    3,
+    7
+  ],
+  "zones": [
+    {
+      "label": "救护主屋",
+      "rect": [
+        2,
+        7,
+        21,
+        18
+      ]
+    },
+    {
+      "label": "居中候诊门廊",
+      "rect": [
+        8,
+        3,
+        15,
+        6
+      ]
+    }
+  ],
+  "reserves": [],
+  "routes": [
+    [
+      [
+        10,
+        0,
+        13,
+        1
+      ],
+      1,
+      "outdoor approach"
+    ],
+    [
+      [
+        10,
+        3,
+        13,
+        6
+      ],
+      2,
+      "clear central porch"
+    ],
+    [
+      [
+        9,
+        8,
+        14,
+        16
+      ],
+      2,
+      "unfurnished central room"
+    ],
+    [
+      [
+        4,
+        10,
+        19,
+        12
+      ],
+      2,
+      "cross-room circulation"
+    ]
+  ],
+  "materials": [
+    "andesite",
+    "barrel",
+    "birch_planks",
+    "coarse_dirt",
+    "cobblestone",
+    "dirt",
+    "fern",
+    "glass_pane",
+    "grass_block",
+    "gravel",
+    "green_concrete",
+    "lantern",
+    "oak_leaves",
+    "polished_andesite",
+    "polished_deepslate_slab",
+    "polished_deepslate_wall",
+    "potted_fern",
+    "short_grass",
+    "smooth_sandstone",
+    "spruce_door",
+    "spruce_log",
+    "spruce_planks",
+    "spruce_slab",
+    "spruce_stairs",
+    "spruce_trapdoor",
+    "stone_brick_stairs",
+    "stone_bricks",
+    "stripped_spruce_log",
+    "waxed_oxidized_cut_copper",
+    "waxed_oxidized_cut_copper_slab",
+    "waxed_weathered_cut_copper",
+    "waxed_weathered_cut_copper_slab",
+    "waxed_weathered_cut_copper_stairs",
+    "white_concrete"
+  ],
+  "id": "g13",
+  "title": "G13 野外救护所",
+  "category": "market",
+  "slug": "field_aid_station",
+  "version": "refined",
+  "empty_space": "air",
+  "structure_id": "cargoverse:trade_points/market/ground_station/field_aid_station/building",
+  "relative_file": "trade_points/market/ground_station/field_aid_station/building.nbt"
+}

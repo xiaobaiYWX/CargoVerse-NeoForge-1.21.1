@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.trade;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import net.minecraft.server.level.ServerLevel;
-/** The sole lazy settlement entrypoint; work is bounded by selected recipes, not idle days. */
+import java.util.Map;
+/** The sole lazy settlement entrypoint; work is bounded by catalogue entries, not idle days. */
 public final class TradePointDayProcessor {
     private TradePointDayProcessor() {}
     public static TradePointState recoveredState(ServerLevel level,String id) {
@@ -44,11 +44,13 @@ public final class TradePointDayProcessor {
         var prices = TradePointPricingService.recoverPrices(state.cargoGoodEconomy(),definition,days);
         return new TradePointState(state.tradePointId(),state.prosperityLevel(),state.prosperityExperience(),activity.activity(),
             state.totalTradeValue(),state.totalCargoBought(),state.totalCargoSold(),state.lastTradeGameTime(),
-            (int)Math.min(Integer.MAX_VALUE,idle),0,day,state.resourceCatalog(),stocks.inputs(),stocks.outputs(),prices);
+            (int)Math.min(Integer.MAX_VALUE,idle),0,day,state.resourceCatalog(),
+            stocks,Map.of(),prices);
     }
     private static TradePointState withDay(TradePointState s,long day) {
         return new TradePointState(s.tradePointId(),s.prosperityLevel(),s.prosperityExperience(),s.activity(),s.totalTradeValue(),
             s.totalCargoBought(),s.totalCargoSold(),s.lastTradeGameTime(),s.inactiveDays(),s.currentDayTradeValue(),day,
-            s.resourceCatalog(),s.inputsCargoUnits(),s.outputCargoUnits(),s.cargoGoodEconomy());
+            s.resourceCatalog(),s.outputCargoUnits(),
+            s.currentDayAcquisitionUnits(),s.cargoGoodEconomy());
     }
 }
