@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "分拣包装废料",
   "tech_level": 1,
-  "tags": [
-    "ingredient.processed_resource.sorted_packaging_scrap"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 4,

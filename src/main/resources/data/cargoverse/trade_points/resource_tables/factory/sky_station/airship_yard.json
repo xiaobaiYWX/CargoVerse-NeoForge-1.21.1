@@ -1,303 +1,160 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "airship_keel_modules",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.airship_keel_modules"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:prefab_structure/airship_keel_modules",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "propulsion_impellers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.propulsion_impellers"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:mechanical_parts/propulsion_impellers",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "avionics_controllers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.avionics_controllers"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:electronics/avionics_controllers",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "port_tractors",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.vehicle.port_tractors"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:vehicle/port_tractors",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "aviation_maintenance_toolkits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.aviation_maintenance_toolkits"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:tools_equipment/aviation_maintenance_toolkits",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "industrial_lubricant",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.industrial_lubricant"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:chemical_material/industrial_lubricant",
+      "price_multiplier": 1.0,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "transmission_gears",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.transmission_gears"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:mechanical_parts/transmission_gears",
+      "price_multiplier": 1.0,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 60,
-      "capacity_per_good": 120,
-      "daily_restock_per_good": 30,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 60.0,
+        "capacity": 120.0,
+        "daily_restock": 30.0
+      }
     },
     {
-      "id": "recyclable_metal_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.recyclable_metal_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 60,
-      "capacity_per_good": 120,
-      "daily_restock_per_good": 30,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/recyclable_metal_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 60.0,
+        "capacity": 120.0,
+        "daily_restock": 30.0
+      }
     },
     {
-      "id": "scrapped_electronic_components",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.scrapped_electronic_components"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 40,
-      "capacity_per_good": 80,
-      "daily_restock_per_good": 20,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:mechanical_parts/scrapped_electronic_components",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 40.0,
+        "capacity": 80.0,
+        "daily_restock": 20.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "precision_bearings",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.precision_bearings"
-        ]
-      },
+      "cargo_good": "cargoverse:mechanical_parts/precision_bearings",
       "price_multiplier": 1.1
     },
     {
-      "id": "standard_container_couplings",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.standard_container_couplings"
-        ]
-      },
+      "cargo_good": "cargoverse:mechanical_parts/standard_container_couplings",
       "price_multiplier": 1.1
     },
     {
-      "id": "aviation_fuel_drums",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.aviation_fuel_drums"
-        ]
-      },
+      "cargo_good": "cargoverse:energy_fuel/aviation_fuel_drums",
       "price_multiplier": 1.1
     },
     {
-      "id": "high_purity_silicon_wafers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.high_purity_silicon_wafers"
-        ]
-      },
+      "cargo_good": "cargoverse:refined_resource/high_purity_silicon_wafers",
       "price_multiplier": 1.1
     },
     {
-      "id": "precursor_navigation_cores",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.precursor_navigation_cores"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 5,
-      "price_multiplier": 1.2
+      "cargo_good": "cargoverse:electronics/precursor_navigation_cores",
+      "price_multiplier": 1.2,
+      "daily_limit": 5
     },
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0
     },
     {
-      "id": "first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
+      "price_multiplier": 1.0
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0
     },
     {
-      "id": "civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
+      "price_multiplier": 1.0
     },
     {
-      "id": "kiln_dried_planks",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.kiln_dried_planks"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
+      "price_multiplier": 1.0
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:refined_resource/structural_steel_ingots",
       "price_multiplier": 1.05
     },
     {
-      "id": "structural_steel_ingots",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.structural_steel_ingots"
-        ]
-      },
+      "cargo_good": "cargoverse:construction_material/tempered_glass_panels",
       "price_multiplier": 1.05
     },
     {
-      "id": "tempered_glass_panels",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.construction_material.tempered_glass_panels"
-        ]
-      },
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "precision_measuring_instruments",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.precision_measuring_instruments"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
+      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
     }
   ]
 }

@@ -4,11 +4,9 @@ import cn.or15.cargoverse.currency.CurrencyIds;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -75,24 +73,20 @@ public final class CargoDataSet {
             || !container.supports(good.cargoClass())) {
             return Optional.empty();
         }
-        ManufacturerDefinition manufacturer = this.manufacturers.get(container.manufacturer());
-        if (manufacturer == null) return Optional.empty();
-        return Optional.of(resolve(container, good, manufacturer));
+        if (!this.manufacturers.containsKey(container.manufacturer())) return Optional.empty();
+        return Optional.of(resolve(container, good));
     }
 
     /** Resolves the equipment-only values used before a container has any cargo loaded. */
     public Optional<ResolvedEmptyContainerStats> resolveEmptyContainer(ResourceLocation containerId) {
         CargoContainerDefinition container = this.containers.get(containerId);
         if (container == null) return Optional.empty();
-        ManufacturerDefinition manufacturer = this.manufacturers.get(container.manufacturer());
-        if (manufacturer == null) return Optional.empty();
-        ManufacturerDefinition.ContainerTraits traits = manufacturer.containerTraits();
+        if (!this.manufacturers.containsKey(container.manufacturer())) return Optional.empty();
         return Optional.of(new ResolvedEmptyContainerStats(
             container.id(),
-            manufacturer.id(),
+            container.manufacturer(),
             container.capacity(),
-            checkedProduct(container.emptyMass(), traits.emptyMassMultiplier(), 1_000_000_000.0D,
-                "empty mass", container.id())
+            container.emptyMass()
         ));
     }
 
@@ -117,28 +111,24 @@ public final class CargoDataSet {
                 throw new IllegalArgumentException("Unsupported currency " + container.tradeCurrency()
                     + " referenced by cargo container " + container.id());
             }
-            ManufacturerDefinition manufacturer = this.manufacturers.get(container.manufacturer());
-            if (manufacturer == null) {
+            if (!this.manufacturers.containsKey(container.manufacturer())) {
                 throw new IllegalArgumentException("Unknown manufacturer " + container.manufacturer()
                     + " referenced by cargo container " + container.id());
             }
             for (CargoGoodDefinition good : this.goods.values()) {
                 if (!container.supports(good.cargoClass())) continue;
-                validateResolvedAffixes(container, good, manufacturer);
-                resolve(container, good, manufacturer);
+                validateResolvedAffixes(container, good);
+                resolve(container, good);
             }
-            validateBaseResolvedValues(container, manufacturer);
+            validateBaseResolvedValues(container);
         }
     }
 
     private static void validateResolvedAffixes(CargoContainerDefinition container,
-                                                CargoGoodDefinition good,
-                                                ManufacturerDefinition manufacturer) {
+                                                CargoGoodDefinition good) {
         Set<ResourceLocation> ids = new LinkedHashSet<>();
         good.transportRequirements().forEach(spec -> ids.add(spec.id()));
-        ids.removeAll(manufacturer.containerTraits().specialDesigns());
         ids.removeAll(container.specialDesigns());
-        manufacturer.containerTraits().designDefects().forEach(spec -> ids.add(spec.id()));
         container.designDefects().forEach(spec -> ids.add(spec.id()));
         if (ids.size() > CargoAffixSpec.MAX_AFFIXES) {
             throw new IllegalArgumentException("Resolved affix count exceeds " + CargoAffixSpec.MAX_AFFIXES
@@ -146,11 +136,7 @@ public final class CargoDataSet {
         }
     }
 
-    private static void validateBaseResolvedValues(CargoContainerDefinition container,
-                                                   ManufacturerDefinition manufacturer) {
-        ManufacturerDefinition.ContainerTraits traits = manufacturer.containerTraits();
-        checkedProduct(container.emptyMass(), traits.emptyMassMultiplier(), 1_000_000_000.0D,
-            "empty mass", container.id());
+    private static void validateBaseResolvedValues(CargoContainerDefinition container) {
         for (var entry : container.cargoClassCapacityModifiers().entrySet()) {
             checkedProduct(container.capacity(), entry.getValue(), Integer.MAX_VALUE,
                 "cargo class capacity", container.id());
@@ -158,22 +144,18 @@ public final class CargoDataSet {
     }
 
     private static ResolvedContainerStats resolve(CargoContainerDefinition container,
-                                                   CargoGoodDefinition good,
-                                                   ManufacturerDefinition manufacturer) {
-        ManufacturerDefinition.ContainerTraits traits = manufacturer.containerTraits();
+                                                   CargoGoodDefinition good) {
         double capacity = checkedProduct(
             container.capacity(),
             container.capacityMultiplier(good.cargoClass()),
             Integer.MAX_VALUE,
             "cargo capacity", container.id());
-        double emptyMass = checkedProduct(container.emptyMass(), traits.emptyMassMultiplier(), 1_000_000_000.0D,
-            "empty mass", container.id());
         return new ResolvedContainerStats(
             container.id(),
             good.id(),
-            manufacturer.id(),
+            container.manufacturer(),
             (int) Math.floor(capacity),
-            emptyMass
+            container.emptyMass()
         );
     }
 

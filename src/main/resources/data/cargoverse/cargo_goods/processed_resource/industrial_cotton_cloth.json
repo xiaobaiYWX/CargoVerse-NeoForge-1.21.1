@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "工业棉布",
   "tech_level": 2,
-  "tags": [
-    "ingredient.processed_resource.industrial_cotton_cloth",
-    "textile_input"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 38,

@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "温室骨架模块",
   "tech_level": 2,
-  "tags": [
-    "ingredient.prefab_structure.greenhouse_frame_modules"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 138,

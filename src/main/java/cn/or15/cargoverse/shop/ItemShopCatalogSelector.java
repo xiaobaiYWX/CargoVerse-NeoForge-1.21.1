@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.shop;
 
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.charset.StandardCharsets;
@@ -15,11 +14,9 @@ public final class ItemShopCatalogSelector {
 
     public static List<String> select(String tradePointId,
                                       ResourceLocation definitionId,
-                                      ItemShopDefinition definition,
-                                      List<CargoGoodDefinition> outputGoods) {
+                                      ItemShopDefinition definition) {
         List<ItemShopDefinition.Offer> eligible = definition.offers().stream()
             .filter(offer -> offer.weight() > 0.0D)
-            .filter(offer -> offer.isEligibleForOutputs(outputGoods))
             .toList();
         if (eligible.isEmpty() || definition.catalog().drawCount() == 0) {
             return List.of();

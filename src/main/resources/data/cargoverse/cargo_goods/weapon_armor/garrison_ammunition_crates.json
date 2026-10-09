@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "驻防弹药箱",
   "tech_level": 3,
-  "tags": [
-    "ingredient.weapon_armor.garrison_ammunition_crates"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
   "base_value": 76,

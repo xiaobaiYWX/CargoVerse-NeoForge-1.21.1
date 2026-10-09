@@ -77,33 +77,36 @@ class TradePointStructureResourcesTest {
                 assertFalse(table.getAsJsonArray("acquisitions").isEmpty());
                 for (var value : table.getAsJsonArray("acquisitions")) {
                     var acquisition = value.getAsJsonObject();
-                    assertEquals(Set.of("id", "selector", "daily_limit_enabled",
-                            "daily_limit_per_good", "price_multiplier"),
+                    assertEquals(Set.of("cargo_good", "daily_limit",
+                            "price_multiplier"),
                         acquisition.keySet(), "Ground station acquisitions use explicit daily quotas without inventory");
-                    assertTrue(acquisition.get("daily_limit_enabled").getAsBoolean());
-                    assertTrue(acquisition.get("daily_limit_per_good").getAsInt() > 0);
+                    assertTrue(acquisition.get("daily_limit").getAsInt() > 0);
                 }
                 var sales = table.getAsJsonArray("sales");
                 assertFalse(sales.isEmpty(), "Ground settlements also provide recyclable return cargo");
                 for (var value : sales) {
                     var sale = value.getAsJsonObject();
-                    assertTrue(sale.get("create_inventory").getAsBoolean());
-                    assertTrue(sale.get("initial_amount").getAsDouble() <= sale.get("capacity_per_good").getAsDouble());
-                    for (String field : new String[]{"initial_amount", "capacity_per_good", "daily_restock_per_good"}) {
-                        assertEquals(sale.get(field).getAsInt(), sale.get(field).getAsDouble(), "Integer cargo quantities");
+                    var inventory = sale.getAsJsonObject("inventory");
+                    assertNotNull(inventory);
+                    assertTrue(inventory.get("initial").getAsDouble() <= inventory.get("capacity").getAsDouble());
+                    for (String field : new String[]{"initial", "capacity", "daily_restock"}) {
+                        assertEquals(inventory.get(field).getAsInt(), inventory.get(field).getAsDouble(), "Integer cargo quantities");
                     }
                 }
                 if (point.id().getPath().endsWith("ruin_clearance_camp")) {
                     var relic = java.util.stream.StreamSupport.stream(sales.spliterator(), false)
                         .map(com.google.gson.JsonElement::getAsJsonObject)
-                        .filter(sale -> sale.get("id").getAsString().equals("ruin_material_sections"))
+                        .filter(sale -> sale.get("cargo_good").getAsString()
+                            .equals("cargoverse:research_sample/ruin_material_sections"))
                         .findFirst().orElseThrow();
-                    assertEquals(5, relic.get("initial_amount").getAsInt());
-                    assertEquals(5, relic.get("capacity_per_good").getAsInt());
-                    assertEquals(0, relic.get("daily_restock_per_good").getAsInt());
+                    var relicInventory = relic.getAsJsonObject("inventory");
+                    assertEquals(5, relicInventory.get("initial").getAsInt());
+                    assertEquals(5, relicInventory.get("capacity").getAsInt());
+                    assertEquals(0, relicInventory.get("daily_restock").getAsInt());
                     assertTrue(java.util.stream.StreamSupport.stream(sales.spliterator(), false)
                         .map(com.google.gson.JsonElement::getAsJsonObject)
-                        .anyMatch(sale -> sale.get("daily_restock_per_good").getAsInt() > 0),
+                        .anyMatch(sale -> sale.getAsJsonObject("inventory")
+                            .get("daily_restock").getAsInt() > 0),
                         "Routine return cargo must not turn the relic shipment into renewable stock");
                 }
                 String affiliation = switch (point.id().getPath().substring(point.id().getPath().lastIndexOf('/') + 1)) {

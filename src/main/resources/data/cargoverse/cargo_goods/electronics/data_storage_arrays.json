@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "封装数据存储阵列",
   "tech_level": 4,
-  "tags": [
-    "ingredient.electronics.data_storage_arrays"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 2,
   "base_value": 146,

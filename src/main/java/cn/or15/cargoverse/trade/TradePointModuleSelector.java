@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.shop.ItemShopCatalogSelector;
 import cn.or15.cargoverse.shop.ItemShopDefinition;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
@@ -19,22 +18,13 @@ final class TradePointModuleSelector {
 
     static Map<String, TradePointModuleBinding> select(String tradePointId, TradePointDefinition definition) {
         var data = CargoDataReloadListener.INSTANCE.snapshot();
-        List<CargoGoodDefinition> outputGoods = definition.modules()
-            .containsKey(ItemShopRuntimeCatalog.MODULE_ID)
-            ? (definition.resourceTable() == null ? java.util.stream.Stream.<String>empty()
-                : data.resourceTables().resolve(definition.resourceTable()).stream()
-                    .flatMap(catalog -> catalog.saleGoods().stream()))
-                .map(ResourceLocation::tryParse)
-                .map(data.cargo()::good).flatMap(java.util.Optional::stream)
-                .toList()
-            : List.of();
         Map<String, TradePointModuleBinding> selected = new LinkedHashMap<>();
         definition.modules().forEach((moduleId, module) -> {
             var candidate = selectCandidate(tradePointId, definition, moduleId, module);
             List<String> selectedOffers = ItemShopRuntimeCatalog.MODULE_ID
                 .equals(moduleId)
                 ? selectItemShopOffers(tradePointId, candidate.definition(),
-                    data.shopDefinitions().get(candidate.definition()), outputGoods)
+                    data.shopDefinitions().get(candidate.definition()))
                 : List.of();
             selected.put(moduleId, new TradePointModuleBinding(
                 module.minProsperityLevel(), candidate.definition(),
@@ -45,13 +35,11 @@ final class TradePointModuleSelector {
 
     private static List<String> selectItemShopOffers(String tradePointId,
                                                       ResourceLocation id,
-                                                      ItemShopDefinition shop,
-                                                      List<CargoGoodDefinition> outputGoods) {
+                                                      ItemShopDefinition shop) {
         if (shop == null) {
             throw new IllegalStateException("Missing selected item shop " + id);
         }
-        return ItemShopCatalogSelector.select(tradePointId, id, shop,
-            outputGoods);
+        return ItemShopCatalogSelector.select(tradePointId, id, shop);
     }
 
     private static TradePointDefinition.DefinitionCandidate selectCandidate(String tradePointId,

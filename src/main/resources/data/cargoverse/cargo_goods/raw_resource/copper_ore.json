@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "含铜原矿",
   "tech_level": 1,
-  "tags": [
-    "ingredient.raw_resource.copper_ore"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 9,

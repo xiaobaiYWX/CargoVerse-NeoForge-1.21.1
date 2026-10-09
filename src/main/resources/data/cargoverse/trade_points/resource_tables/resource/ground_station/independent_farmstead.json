@@ -1,111 +1,63 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "bagged_wheat",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.bagged_wheat"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 120,
-      "capacity_per_good": 240,
-      "daily_restock_per_good": 60,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:agriculture/bagged_wheat",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 120.0,
+        "capacity": 240.0,
+        "daily_restock": 60.0
+      }
     },
     {
-      "id": "greenhouse_fruit",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.greenhouse_fruit"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 60,
-      "capacity_per_good": 120,
-      "daily_restock_per_good": 30,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:agriculture/greenhouse_fruit",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 60.0,
+        "capacity": 120.0,
+        "daily_restock": 30.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     },
     {
-      "id": "dried_organic_residue",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.dried_organic_residue"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/dried_organic_residue",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "compound_fertilizer",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.compound_fertilizer"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:chemical_material/compound_fertilizer",
+      "price_multiplier": 1.0,
+      "daily_limit": 100
     },
     {
-      "id": "sealed_seed_grain",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.sealed_seed_grain"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 60,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:agriculture/sealed_seed_grain",
+      "price_multiplier": 1.0,
+      "daily_limit": 60
     },
     {
-      "id": "civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 40,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
+      "price_multiplier": 1.0,
+      "daily_limit": 40
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 80,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0,
+      "daily_limit": 80
     }
   ]
 }

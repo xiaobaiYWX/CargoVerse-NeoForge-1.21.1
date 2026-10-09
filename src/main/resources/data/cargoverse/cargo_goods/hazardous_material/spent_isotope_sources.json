@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "失效同位素源",
   "tech_level": 4,
-  "tags": [
-    "ingredient.hazardous_material.spent_isotope_sources"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
   "base_value": 80,

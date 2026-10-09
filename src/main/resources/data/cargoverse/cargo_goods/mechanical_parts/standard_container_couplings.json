@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "标准货柜接口总成",
   "tech_level": 2,
-  "tags": [
-    "ingredient.mechanical_parts.standard_container_couplings"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 128,

@@ -8,7 +8,7 @@
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
   "capacity": 80,
-  "empty_mass": 60,
+  "empty_mass": 78,
   "allowed_cargo_classes": [
     "special_resource",
     "refined_resource",

@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "压制生物燃料",
   "tech_level": 1,
-  "tags": [
-    "ingredient.energy_fuel.biomass_briquettes"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 2,
   "base_value": 5,

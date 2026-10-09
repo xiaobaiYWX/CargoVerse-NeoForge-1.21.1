@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "自动装卸机",
   "tech_level": 3,
-  "tags": [
-    "ingredient.machinery.automated_cargo_handlers"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
   "base_value": 188,

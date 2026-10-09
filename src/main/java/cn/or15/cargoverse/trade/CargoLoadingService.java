@@ -17,7 +17,6 @@ import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
-import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
@@ -148,7 +147,7 @@ public final class CargoLoadingService {
             data.resolveContainer(container.id(), good.id()).orElseThrow(
                 () -> new IllegalStateException(
                     "Missing resolved container stats"));
-            List<CargoAffixDefinition> affixes = resolveAffixes(data, container,
+            List<CargoAffixDefinition> affixes = resolveAffixes(container,
                 good);
             String affixIds = CargoAffixHelper.serializeAffixIds(affixes.stream()
                 .map(value -> value.id().getPath()).toList());
@@ -262,7 +261,7 @@ public final class CargoLoadingService {
             CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
             data.resolveContainer(container.id(), good.id()).orElseThrow(
                 () -> new IllegalStateException("Missing resolved container stats"));
-            List<CargoAffixDefinition> affixes = resolveAffixes(data, container,
+            List<CargoAffixDefinition> affixes = resolveAffixes(container,
                 good);
             String affixIds = CargoAffixHelper.serializeAffixIds(affixes.stream().map(value -> value.id().getPath()).toList());
             double previousRatio = asset.hasCargo()
@@ -406,16 +405,11 @@ public final class CargoLoadingService {
         return good.tradeCurrency().toString();
     }
 
-    private static List<CargoAffixDefinition> resolveAffixes(CargoDataSet data,
-                                                             CargoContainerDefinition container,
+    private static List<CargoAffixDefinition> resolveAffixes(CargoContainerDefinition container,
                                                              CargoGoodDefinition good) {
-        ManufacturerDefinition manufacturer = data.manufacturer(container.manufacturer())
-            .orElseThrow(() -> new IllegalStateException("Missing manufacturer"));
         Map<ResourceLocation, CargoAffixSpec> specs = new LinkedHashMap<>();
         good.transportRequirements().forEach(value -> specs.put(value.id(), value));
-        manufacturer.containerTraits().specialDesigns().forEach(specs::remove);
         container.specialDesigns().forEach(specs::remove);
-        manufacturer.containerTraits().designDefects().forEach(value -> specs.put(value.id(), value));
         container.designDefects().forEach(value -> specs.put(value.id(), value));
         List<CargoAffixDefinition> definitions = new ArrayList<>();
         for (CargoAffixSpec spec : specs.values()) {

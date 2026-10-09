@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "液压执行缸",
   "tech_level": 3,
-  "tags": [
-    "ingredient.mechanical_parts.hydraulic_cylinders"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 136,

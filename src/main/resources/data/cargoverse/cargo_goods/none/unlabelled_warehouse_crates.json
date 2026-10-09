@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "失标仓储货箱",
   "tech_level": 1,
-  "tags": [
-    "ingredient.none.unlabelled_warehouse_crates",
-    "reserved_unidentified"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 0,

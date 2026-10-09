@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "预制居住舱",
   "tech_level": 2,
-  "tags": [
-    "ingredient.prefab_structure.prefab_habitat_pods"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 8,
   "base_value": 116,

@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "无菌敷料",
   "tech_level": 2,
-  "tags": [
-    "ingredient.medical_supply.sterile_dressings"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 80,

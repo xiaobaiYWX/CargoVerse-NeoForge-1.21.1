@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "工业水泵机组",
   "tech_level": 2,
-  "tags": [
-    "ingredient.machinery.industrial_pump_sets"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 140,

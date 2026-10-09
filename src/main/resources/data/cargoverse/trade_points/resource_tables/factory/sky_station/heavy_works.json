@@ -1,282 +1,151 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "structural_steel_ingots",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.structural_steel_ingots"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:refined_resource/structural_steel_ingots",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "precision_copper_wire",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.precision_copper_wire"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:refined_resource/precision_copper_wire",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "ore_crushers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.machinery.ore_crushers"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:machinery/ore_crushers",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "mining_haulers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.vehicle.mining_haulers"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:vehicle/mining_haulers",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "mining_hand_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.mining_hand_tools"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 400,
-      "capacity_per_good": 800,
-      "daily_restock_per_good": 200,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 400.0,
+        "capacity": 800.0,
+        "daily_restock": 200.0
+      }
     },
     {
-      "id": "amethyst_resonator_plates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.amethyst_resonator_plates"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:special_resource/amethyst_resonator_plates",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "cut_gemstones",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.valuables.cut_gemstones"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:valuables/cut_gemstones",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "industrial_lubricant",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.industrial_lubricant"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:chemical_material/industrial_lubricant",
+      "price_multiplier": 1.0,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 60,
-      "capacity_per_good": 120,
-      "daily_restock_per_good": 30,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 60.0,
+        "capacity": 120.0,
+        "daily_restock": 30.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "precision_machine_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.machinery.precision_machine_tools"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 200,
+      "cargo_good": "cargoverse:machinery/precision_machine_tools",
+      "price_multiplier": 1.1,
+      "daily_limit": 200
+    },
+    {
+      "cargo_good": "cargoverse:mechanical_parts/hydraulic_cylinders",
       "price_multiplier": 1.1
     },
     {
-      "id": "hydraulic_cylinders",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.hydraulic_cylinders"
-        ]
-      },
+      "cargo_good": "cargoverse:mechanical_parts/transmission_gears",
       "price_multiplier": 1.1
     },
     {
-      "id": "transmission_gears",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.transmission_gears"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/iron_concentrate",
       "price_multiplier": 1.1
     },
     {
-      "id": "iron_concentrate",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.iron_concentrate"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/copper_concentrate",
       "price_multiplier": 1.1
     },
     {
-      "id": "copper_concentrate",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.copper_concentrate"
-        ]
-      },
-      "price_multiplier": 1.1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0
     },
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
+      "price_multiplier": 1.0
     },
     {
-      "id": "first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
+      "price_multiplier": 1.0
     },
     {
-      "id": "civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
+      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:chemical_material/sealing_resin",
       "price_multiplier": 1.05
     },
     {
-      "id": "precision_measuring_instruments",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.precision_measuring_instruments"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "sealing_resin",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.sealing_resin"
-        ]
-      },
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "recyclable_metal_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.recyclable_metal_scrap"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/recyclable_metal_scrap",
       "price_multiplier": 1.1
     }
   ]

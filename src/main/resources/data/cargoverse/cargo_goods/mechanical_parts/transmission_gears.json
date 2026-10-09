@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "标准传动齿轮",
   "tech_level": 2,
-  "tags": [
-    "ingredient.mechanical_parts.transmission_gears",
-    "mechanical_drive_part"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 134,

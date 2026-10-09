@@ -7,11 +7,6 @@
   "description": {
     "translate": "manufacturer.cargoverse.bds.description"
   },
-  "container_traits": {
-    "empty_mass_multiplier": 1,
-    "special_designs": [],
-    "design_defects": []
-  },
   "reputation": {
     "levels": [
       {

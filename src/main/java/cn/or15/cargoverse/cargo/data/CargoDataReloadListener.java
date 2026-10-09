@@ -80,7 +80,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 loadDirectory(resourceManager, ResourceTableDefinition.DIRECTORY), prepared);
             var shops = ItemShopDefinitionReloadListener.parseDefinitions(
                 loadDirectory(resourceManager,
-                    ItemShopDefinitionReloadListener.DIRECTORY), prepared);
+                    ItemShopDefinitionReloadListener.DIRECTORY));
             shops.values().forEach(definition ->
                 definition.displayName().toComponent());
             validateShopResultItems(shops);

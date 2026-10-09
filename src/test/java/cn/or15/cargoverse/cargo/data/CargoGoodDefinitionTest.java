@@ -6,20 +6,17 @@ import com.google.gson.JsonParser;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class CargoGoodDefinitionTest {
     private static final ResourceLocation ID = ResourceLocation.parse("cargoverse:mechanical_parts/create_mechanism");
 
     @Test
-    void parsesProductionMetadataWithoutChangingTradeOrTransportFields() {
+    void parsesTradeAndTransportFields() {
         var good = CargoGoodDefinition.fromJson(ID, validJson());
         assertEquals(ID, good.id());
         assertEquals(CargoClass.MECHANICAL_PARTS, good.cargoClass());
         assertEquals(2, good.techLevel());
-        assertEquals(Set.of("mechanical_part", "create_component", "precision_component", "industrial_component"), good.tags());
         assertEquals("精密构件", good.displayName());
         assertNull(good.icon());
         assertEquals(ResourceLocation.parse("cargoverse:void_byte"), good.tradeCurrency());
@@ -29,7 +26,6 @@ class CargoGoodDefinitionTest {
         assertEquals(0.5D, good.prosperityExperiencePerUnit());
         assertEquals(100.0D, good.baseIntegrity());
         assertEquals(ResourceLocation.parse("cargoverse:time_limit"), good.transportRequirements().getFirst().id());
-        assertThrows(UnsupportedOperationException.class, () -> good.tags().add("changed"));
     }
 
     @Test
@@ -48,18 +44,11 @@ class CargoGoodDefinitionTest {
     }
 
     @Test
-    void allowsEmptyOrOmittedTagsButRejectsMalformedAndDuplicateTags() {
-        for (String invalid : new String[]{"{}", "null", "\"create_component\"", "[1]", "[true]", "[null]",
-            "[\"\"]", "[\"   \"]", "[\"create_component\", \" create_component \"]"}) {
-            var json = validJson();
-            json.add("tags", JsonParser.parseString(invalid));
-            assertThrows(IllegalArgumentException.class, () -> CargoGoodDefinition.fromJson(ID, json), invalid);
-        }
+    void rejectsRemovedTagsField() {
         var json = validJson();
-        json.add("tags", JsonParser.parseString("[]"));
-        assertTrue(CargoGoodDefinition.fromJson(ID, json).tags().isEmpty());
-        json.remove("tags");
-        assertTrue(CargoGoodDefinition.fromJson(ID, json).tags().isEmpty());
+        json.add("tags", JsonParser.parseString("[\"legacy\"]"));
+        assertThrows(IllegalArgumentException.class,
+            () -> CargoGoodDefinition.fromJson(ID, json));
     }
 
     @Test
@@ -83,7 +72,6 @@ class CargoGoodDefinitionTest {
             assertEquals(CargoClass.NONE, good.cargoClass());
             assertEquals(CargoClass.NONE.decalTexturePath(), good.cargoClass().decalTexturePath());
             assertEquals(2, good.techLevel());
-            assertTrue(good.tags().contains("create_component"));
             assertEquals(10, good.baseValue());
             assertEquals("精密构件", good.displayName());
         }
@@ -94,9 +82,7 @@ class CargoGoodDefinitionTest {
         var json = validJson();
         var good = CargoGoodDefinition.fromJson(ID, json);
         json.addProperty("tech_level", 9);
-        json.getAsJsonArray("tags").add("new_tag");
         assertEquals(2, good.techLevel());
-        assertFalse(good.tags().contains("new_tag"));
     }
 
     @Test
@@ -135,7 +121,6 @@ class CargoGoodDefinitionTest {
               "schema_version": 1,
               "display_name": "精密构件",
               "tech_level": 2,
-              "tags": ["mechanical_part", "create_component", "precision_component", "industrial_component"],
               "trade_currency": "cargoverse:void_byte",
               "unit_mass": 2.0,
               "base_value": 10,

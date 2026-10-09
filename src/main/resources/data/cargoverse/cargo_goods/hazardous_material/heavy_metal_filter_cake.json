@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "重金属滤渣",
   "tech_level": 2,
-  "tags": [
-    "ingredient.hazardous_material.heavy_metal_filter_cake"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 3,

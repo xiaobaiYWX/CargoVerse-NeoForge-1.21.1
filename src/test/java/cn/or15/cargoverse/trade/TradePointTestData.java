@@ -40,22 +40,21 @@ public final class TradePointTestData {
             java.util.List.of(new TradePointResourceCatalog.SaleEntry("ore", id(ORE), true, 0, 160, 4)),
             java.util.List.of(new TradePointResourceCatalog.AcquisitionEntry("food", id(FOOD))));
     }
-    public static JsonObject good(int tech, int value, String... tags) {
+    public static JsonObject good(int tech, int value) {
         var result = json("""
-            {"schema_version":1,"display_name":"测试货物","tech_level":0,"tags":[],
+            {"schema_version":1,"display_name":"测试货物","tech_level":0,
              "trade_currency":"cargoverse:void_byte","unit_mass":2,"base_value":10,
              "license_experience_per_unit":1,"prosperity_experience_per_unit":0.5,
              "base_integrity":100,"transport_requirements":[]}
             """);
         result.addProperty("tech_level", tech); result.addProperty("base_value", value);
-        for (var tag : tags) result.getAsJsonArray("tags").add(tag);
         return result;
     }
     public static CargoDataSet data(Map<ResourceLocation, JsonElement> goods) {
         return CargoDataSet.fromJson(goods, Map.of(), Map.of());
     }
     public static CargoDataSet goods() {
-        return data(Map.of(id(ORE), good(1,10,"ore"), id(WOOD), good(1,10,"wood"), id(FOOD), good(1,10,"food")));
+        return data(Map.of(id(ORE), good(1,10), id(WOOD), good(1,10), id(FOOD), good(1,10)));
     }
     public static Map<ResourceLocation,JsonElement> bundled(String directory) throws Exception {
         var root = Path.of("src/main/resources/data/cargoverse", directory);

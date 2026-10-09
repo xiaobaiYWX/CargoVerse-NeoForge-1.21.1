@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Set;
 
 public record CargoGoodDefinition(
     ResourceLocation id,
@@ -15,7 +14,6 @@ public record CargoGoodDefinition(
     String displayName,
     @Nullable ResourceLocation icon,
     int techLevel,
-    Set<String> tags,
     ResourceLocation tradeCurrency,
     double unitMass,
     int baseValue,
@@ -33,20 +31,21 @@ public record CargoGoodDefinition(
             throw new IllegalArgumentException("Cargo good ID or display_name exceeds text limit: " + id);
         }
         transportRequirements = List.copyOf(transportRequirements);
-        tags = Set.copyOf(tags);
     }
 
     public static CargoGoodDefinition fromJson(ResourceLocation id, JsonObject json) {
         String context = "cargo good " + id;
         CargoDataJson.requireSchemaVersion(json, context);
         validateDefinitionId(id);
+        if (json.has("tags")) {
+            throw new IllegalArgumentException("Removed cargo good field tags in " + id);
+        }
         return new CargoGoodDefinition(
             id,
             CargoDataJson.SCHEMA_VERSION,
             CargoDataJson.requiredString(json, "display_name", context),
             json.has("icon") ? CargoDataJson.requiredResourceLocation(json, "icon", context) : null,
             CargoDataJson.requiredInt(json, "tech_level", 0, Integer.MAX_VALUE, context),
-            CargoDataJson.stringSet(json, "tags", context),
             CargoDataJson.requiredResourceLocation(json, "trade_currency", context),
             CargoDataJson.requiredDouble(json, "unit_mass", 0.0D, 1_000_000.0D, context),
             CargoDataJson.requiredInt(json, "base_value", 0, Integer.MAX_VALUE, context),

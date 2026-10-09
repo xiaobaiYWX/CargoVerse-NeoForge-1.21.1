@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "修复旧世艺术品",
   "tech_level": 3,
-  "tags": [
-    "ingredient.valuables.restored_old_world_art"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 1200,

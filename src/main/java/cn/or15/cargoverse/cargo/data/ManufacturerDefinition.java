@@ -7,10 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 public record ManufacturerDefinition(
@@ -19,7 +17,6 @@ public record ManufacturerDefinition(
     String code,
     CargoDataText displayName,
     CargoDataText description,
-    ContainerTraits containerTraits,
     Reputation reputation
 ) {
     private static final Pattern CODE_PATTERN = Pattern.compile("[A-Z0-9]{2,8}");
@@ -31,49 +28,19 @@ public record ManufacturerDefinition(
         if (!CODE_PATTERN.matcher(code).matches()) {
             throw new IllegalArgumentException("code must match [A-Z0-9]{2,8} in " + context);
         }
+        if (json.has("container_traits")) {
+            throw new IllegalArgumentException("Removed manufacturer field container_traits in "
+                + context + "; define empty_mass, special_designs, design_defects, and "
+                + "cargo_class_capacity_modifiers on cargo container definitions");
+        }
         return new ManufacturerDefinition(
             id,
             CargoDataJson.SCHEMA_VERSION,
             code,
             CargoDataJson.requiredText(json, "display_name", context),
             CargoDataJson.optionalText(json, "description", context),
-            ContainerTraits.fromJson(CargoDataJson.optionalObject(json, "container_traits", context), context),
             Reputation.fromJson(CargoDataJson.optionalObject(json, "reputation", context), context)
         );
-    }
-
-    public record ContainerTraits(
-        double emptyMassMultiplier,
-        Set<ResourceLocation> specialDesigns,
-        List<CargoAffixSpec> designDefects
-    ) {
-        public ContainerTraits {
-            specialDesigns = Set.copyOf(specialDesigns);
-            designDefects = List.copyOf(designDefects);
-        }
-
-        static ContainerTraits fromJson(JsonObject json, String parentContext) {
-            String context = parentContext + ".container_traits";
-            if (json.has("value_multiplier")) {
-                throw new IllegalArgumentException("Removed manufacturer field value_multiplier in "
-                    + context + "; manufacturing price belongs to recipe currency_cost");
-            }
-            if (json.has("durability_multiplier")) {
-                throw new IllegalArgumentException("Removed manufacturer field durability_multiplier in "
-                    + context + "; cargo containers no longer have durability");
-            }
-            if (json.has("capacity_multiplier") || json.has("cargo_modifiers")) {
-                throw new IllegalArgumentException("Removed manufacturer capacity fields in " + context
-                    + "; move base capacity and cargo_class_capacity_modifiers to cargo container definitions");
-            }
-            Set<ResourceLocation> specialDesigns = CargoDataJson.resourceLocationSet(json, "special_designs", context);
-            specialDesigns.forEach(affix -> CargoAffixSpec.requireSupported(affix, context));
-            return new ContainerTraits(
-                CargoDataJson.optionalMultiplier(json, "empty_mass_multiplier", context),
-                specialDesigns,
-                CargoDataJson.affixSpecs(json, "design_defects", context)
-            );
-        }
     }
 
     public record Reputation(

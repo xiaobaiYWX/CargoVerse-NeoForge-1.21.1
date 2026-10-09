@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "未分拣打捞包",
   "tech_level": 1,
-  "tags": [
-    "ingredient.none.unsorted_salvage_lots",
-    "reserved_unidentified"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 0,

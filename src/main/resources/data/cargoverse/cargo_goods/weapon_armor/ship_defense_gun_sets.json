@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "舰载防御炮组",
   "tech_level": 3,
-  "tags": [
-    "ingredient.weapon_armor.ship_defense_gun_sets"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 6,
   "base_value": 140,

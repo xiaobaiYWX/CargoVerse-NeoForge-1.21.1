@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "预制防御工事",
   "tech_level": 3,
-  "tags": [
-    "ingredient.prefab_structure.prefab_defensive_positions"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 8,
   "base_value": 122,

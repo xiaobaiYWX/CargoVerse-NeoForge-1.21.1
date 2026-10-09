@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "纤维棉包",
   "tech_level": 1,
-  "tags": [
-    "ingredient.agriculture.cotton_bales"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 12,

@@ -1,107 +1,55 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "scrapped_electronic_components",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.scrapped_electronic_components"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:mechanical_parts/scrapped_electronic_components",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "industrial_sensors",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.industrial_sensors"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 8,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:electronics/industrial_sensors",
+      "price_multiplier": 1.0,
+      "daily_limit": 8
     },
     {
-      "id": "communication_relays",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.communication_relays"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 8,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:electronics/communication_relays",
+      "price_multiplier": 1.0,
+      "daily_limit": 8
     },
     {
-      "id": "precision_measuring_instruments",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.precision_measuring_instruments"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 5,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
+      "price_multiplier": 1.0,
+      "daily_limit": 5
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 15,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.0,
+      "daily_limit": 15
     },
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 50,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0,
+      "daily_limit": 50
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 60,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0,
+      "daily_limit": 60
     }
   ]
 }

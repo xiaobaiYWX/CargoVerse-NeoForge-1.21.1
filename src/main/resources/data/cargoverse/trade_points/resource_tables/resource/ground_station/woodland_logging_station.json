@@ -1,85 +1,49 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "conifer_logs",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.raw_resource.conifer_logs"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 120,
-      "capacity_per_good": 240,
-      "daily_restock_per_good": 60,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:raw_resource/conifer_logs",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 120.0,
+        "capacity": 240.0,
+        "daily_restock": 60.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     },
     {
-      "id": "recyclable_metal_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.recyclable_metal_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/recyclable_metal_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0,
+      "daily_limit": 100
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 40,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0,
+      "daily_limit": 40
     },
     {
-      "id": "mining_hand_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.mining_hand_tools"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 40,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
+      "price_multiplier": 1.0,
+      "daily_limit": 40
     }
   ]
 }

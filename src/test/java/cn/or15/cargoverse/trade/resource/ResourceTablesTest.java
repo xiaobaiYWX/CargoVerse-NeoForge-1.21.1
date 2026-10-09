@@ -12,33 +12,32 @@ import static org.junit.jupiter.api.Assertions.*;
 class ResourceTablesTest {
     private static final ResourceLocation ID = id("test:resource/general/table");
 
-    @Test void acquisitionRulesRemainUnlimitedWhenDailyLimitIsAbsent() {
+    @Test void acquisitionRemainsUnlimitedWhenDailyLimitIsAbsent() {
         var json = JsonParser.parseString("""
-            {"schema_version":1,"sales":[],"acquisitions":[
-              {"id":"food","selector":{"match_mode":"all","tags":["food"]}}]}
+            {"schema_version":2,"sales":[],"acquisitions":[
+              {"cargo_good":"cargoverse:agriculture/agriculture"}]}
             """).getAsJsonObject();
-        assertEquals(java.util.Set.of(FOOD), ResourceTables.fromJson(Map.of(ID, json), goods())
-            .resolve(ID).orElseThrow().acquisitionGoods());
-        for (String field : java.util.List.of("create_inventory", "initial_amount", "capacity_per_good",
-            "daily_consumption_per_good", "accept_when_full")) {
+        var entry = ResourceTables.fromJson(Map.of(ID, json), goods())
+            .resolve(ID).orElseThrow().acquisition(FOOD).orElseThrow();
+        assertFalse(entry.dailyLimitEnabled());
+        assertEquals(0, entry.dailyLimitPerGood());
+
+        for (String field : java.util.List.of("selector", "id",
+            "daily_limit_enabled", "daily_limit_per_good", "tags")) {
             var invalid = json.deepCopy();
-            invalid.getAsJsonArray("acquisitions").get(0).getAsJsonObject().addProperty(field, 0);
+            invalid.getAsJsonArray("acquisitions").get(0).getAsJsonObject()
+                .addProperty(field, 0);
             assertThrows(IllegalArgumentException.class,
-                () -> ResourceTables.fromJson(Map.of(ID, invalid), goods()), field);
+                () -> ResourceTables.fromJson(Map.of(ID, invalid), goods()),
+                field);
         }
-        var overlap = json.deepCopy();
-        var sale = json.getAsJsonArray("acquisitions").get(0).getAsJsonObject().deepCopy();
-        sale.addProperty("create_inventory", false);
-        overlap.getAsJsonArray("sales").add(sale);
-        assertThrows(IllegalArgumentException.class, () -> ResourceTables.fromJson(Map.of(ID, overlap), goods()));
     }
 
     @Test void acquisitionDailyLimitIsOptionalStrictAndPerGood() {
         var limited = JsonParser.parseString("""
-            {"schema_version":1,"sales":[],"acquisitions":[
-              {"id":"food","selector":{"match_mode":"all","tags":["food"]},
-               "daily_limit_enabled":true,"daily_limit_per_good":80,
-               "price_multiplier":1.25}]}
+            {"schema_version":2,"sales":[],"acquisitions":[
+              {"cargo_good":"cargoverse:agriculture/agriculture",
+               "daily_limit":80,"price_multiplier":1.25}]}
             """).getAsJsonObject();
         var entry = ResourceTables.fromJson(Map.of(ID, limited), goods())
             .resolve(ID).orElseThrow().acquisition(FOOD).orElseThrow();
@@ -46,93 +45,94 @@ class ResourceTablesTest {
         assertEquals(80, entry.dailyLimitPerGood());
         assertEquals(1.25D, entry.priceMultiplier());
 
-        var disabledWithValue = limited.deepCopy();
-        disabledWithValue.getAsJsonArray("acquisitions").get(0)
-            .getAsJsonObject().addProperty("daily_limit_enabled", false);
-        assertThrows(IllegalArgumentException.class, () ->
-            ResourceTables.fromJson(Map.of(ID, disabledWithValue), goods()));
-
-        var enabledWithoutValue = limited.deepCopy();
-        enabledWithoutValue.getAsJsonArray("acquisitions").get(0)
-            .getAsJsonObject().remove("daily_limit_per_good");
-        assertThrows(IllegalArgumentException.class, () ->
-            ResourceTables.fromJson(Map.of(ID, enabledWithoutValue), goods()));
+        for (int invalid : new int[]{0, -1}) {
+            var copy = limited.deepCopy();
+            copy.getAsJsonArray("acquisitions").get(0).getAsJsonObject()
+                .addProperty("daily_limit", invalid);
+            assertThrows(IllegalArgumentException.class,
+                () -> ResourceTables.fromJson(Map.of(ID, copy), goods()));
+        }
     }
 
-    @Test void compilesConcreteGoodsAndSeparatesStockPolicy() {
+    @Test void compilesExplicitGoodsAndSeparatesStockPolicy() {
         var definition = JsonParser.parseString("""
-            {"schema_version":1,
+            {"schema_version":2,
              "sales":[
-               {"id":"tracked_ore","selector":{"match_mode":"all","tags":["ore"]},
-                "create_inventory":true,"initial_amount":2,"capacity_per_good":20,"daily_restock_per_good":3,
+               {"cargo_good":"cargoverse:raw_resource/ore",
+                "inventory":{"initial":2,"capacity":20,"daily_restock":3},
                 "price_multiplier":0.75},
-               {"id":"stockless_wood","selector":{"match_mode":"any","tags":["wood"]},"create_inventory":false}],
+               {"cargo_good":"cargoverse:raw_resource/wood"}],
              "acquisitions":[
-               {"id":"food","selector":{"match_mode":"all","tags":["food"]}}]}
+               {"cargo_good":"cargoverse:agriculture/agriculture"}]}
             """);
-        var catalog = ResourceTables.fromJson(Map.of(ID, definition), goods()).resolve(ID).orElseThrow();
+        var catalog = ResourceTables.fromJson(Map.of(ID, definition), goods())
+            .resolve(ID).orElseThrow();
         assertEquals(java.util.Set.of(ORE, WOOD), catalog.saleGoods());
         assertEquals(Map.of(ORE, 2D), catalog.initialSaleInventory());
         assertEquals(0.75D, catalog.sale(ORE).orElseThrow().priceMultiplier());
         assertEquals(1.0D, catalog.sale(WOOD).orElseThrow().priceMultiplier());
         assertEquals(java.util.Set.of(FOOD), catalog.acquisitionGoods());
-        assertEquals("food", catalog.acquisition(FOOD).orElseThrow().ruleId());
         assertEquals(1.0D, catalog.acquisition(FOOD).orElseThrow().priceMultiplier());
     }
 
-    @Test void rejectsOverlapsAndFieldsForbiddenForStocklessRules() {
+    @Test void rejectsDuplicatesOverlapAndMalformedInventory() {
+        var duplicate = JsonParser.parseString("""
+            {"schema_version":2,
+             "sales":[{"cargo_good":"cargoverse:raw_resource/ore"},
+                      {"cargo_good":"cargoverse:raw_resource/ore"}],
+             "acquisitions":[]}
+            """);
+        assertThrows(IllegalArgumentException.class,
+            () -> ResourceTables.fromJson(Map.of(ID, duplicate), goods()));
+
         var overlap = JsonParser.parseString("""
-            {"schema_version":1,
-             "sales":[{"id":"one","selector":{"match_mode":"any","tags":["ore","wood"]},"create_inventory":false},
-                      {"id":"two","selector":{"match_mode":"all","tags":["ore"]},"create_inventory":false}],
-             "acquisitions":[]}
+            {"schema_version":2,
+             "sales":[{"cargo_good":"cargoverse:raw_resource/ore"}],
+             "acquisitions":[{"cargo_good":"cargoverse:raw_resource/ore"}]}
             """);
-        assertThrows(IllegalArgumentException.class, () -> ResourceTables.fromJson(Map.of(ID, overlap), goods()));
+        assertThrows(IllegalArgumentException.class,
+            () -> ResourceTables.fromJson(Map.of(ID, overlap), goods()));
 
-        var stocklessWithCapacity = JsonParser.parseString("""
-            {"schema_version":1,
-             "sales":[{"id":"bad","selector":{"match_mode":"all","tags":["ore"]},
-                       "create_inventory":false,"capacity_per_good":20}],"acquisitions":[]}
-            """);
-        assertThrows(IllegalArgumentException.class, () -> ResourceTables.fromJson(Map.of(ID, stocklessWithCapacity), goods()));
-    }
-
-    @Test void allModeMeansContainsAllTagsRatherThanExactTagEquality() {
-        var definition = JsonParser.parseString("""
-            {"schema_version":1,
-             "sales":[{"id":"food","selector":{"match_mode":"all","tags":["food"]},"create_inventory":false}],
-             "acquisitions":[]}
-            """);
-        assertEquals(java.util.Set.of(FOOD), ResourceTables.fromJson(Map.of(ID, definition), goods())
-            .resolve(ID).orElseThrow().saleGoods());
-    }
-
-    @Test void rejectsUnknownFieldsInsteadOfSilentlyIgnoringTypos() {
-        var unknownRuleField = JsonParser.parseString("""
-            {"schema_version":1,
-             "sales":[{"id":"ore","selector":{"match_mode":"all","tags":["ore"]},
-                       "create_inventory":false,"daily_restcok_per_good":3}],
+        var badInventory = JsonParser.parseString("""
+            {"schema_version":2,
+             "sales":[{"cargo_good":"cargoverse:raw_resource/ore",
+                        "inventory":{"initial":21,"capacity":20,"daily_restock":3}}],
              "acquisitions":[]}
             """);
         assertThrows(IllegalArgumentException.class,
-            () -> ResourceTables.fromJson(Map.of(ID, unknownRuleField), goods()));
+            () -> ResourceTables.fromJson(Map.of(ID, badInventory), goods()));
+    }
 
-        var unknownSelectorField = JsonParser.parseString("""
-            {"schema_version":1,
-             "sales":[{"id":"ore","selector":{"match_mode":"all","tags":["ore"],"tagz":[]},
-                       "create_inventory":false}],
+    @Test void rejectsUnknownReservedAndLegacySelectors() {
+        var unknown = JsonParser.parseString("""
+            {"schema_version":2,
+             "sales":[{"cargo_good":"cargoverse:raw_resource/missing"}],
              "acquisitions":[]}
             """);
         assertThrows(IllegalArgumentException.class,
-            () -> ResourceTables.fromJson(Map.of(ID, unknownSelectorField), goods()));
+            () -> ResourceTables.fromJson(Map.of(ID, unknown), goods()));
+
+        var legacy = JsonParser.parseString("""
+            {"schema_version":2,
+             "sales":[{"cargo_good":"cargoverse:raw_resource/ore",
+                        "selector":{"match_mode":"all","tags":["ore"]}}],
+             "acquisitions":[]}
+            """);
+        assertThrows(IllegalArgumentException.class,
+            () -> ResourceTables.fromJson(Map.of(ID, legacy), goods()));
     }
 
-    @Test void rejectsPriceMultipliersOutsideSupportedRange() {
+    @Test void rejectsWrongSchemaAndPriceMultipliersOutsideRange() {
+        var old = JsonParser.parseString("""
+            {"schema_version":1,"sales":[],"acquisitions":[]}
+            """);
+        assertThrows(IllegalArgumentException.class,
+            () -> ResourceTables.fromJson(Map.of(ID, old), goods()));
+
         for (double multiplier : new double[]{-0.01D, 1000.01D}) {
             var invalid = JsonParser.parseString("""
-                {"schema_version":1,
-                 "sales":[{"id":"ore","selector":{"match_mode":"all","tags":["ore"]},
-                           "create_inventory":false}],
+                {"schema_version":2,
+                 "sales":[{"cargo_good":"cargoverse:raw_resource/ore"}],
                  "acquisitions":[]}
                 """).getAsJsonObject();
             invalid.getAsJsonArray("sales").get(0).getAsJsonObject()

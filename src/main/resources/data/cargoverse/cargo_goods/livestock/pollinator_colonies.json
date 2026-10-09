@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "授粉蜂群",
   "tech_level": 2,
-  "tags": [
-    "ingredient.livestock.pollinator_colonies"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 48,

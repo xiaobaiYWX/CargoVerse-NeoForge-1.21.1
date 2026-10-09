@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "耐用工装",
   "tech_level": 2,
-  "tags": [
-    "ingredient.general_supplies.durable_workwear"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 72,

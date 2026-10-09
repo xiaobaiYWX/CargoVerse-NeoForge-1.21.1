@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "未鉴定残件",
   "tech_level": 2,
-  "tags": [
-    "ingredient.none.unidentified_fragments",
-    "reserved_unidentified"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 0,

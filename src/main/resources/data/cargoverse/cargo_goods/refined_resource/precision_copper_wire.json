@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "精密铜线",
   "tech_level": 3,
-  "tags": [
-    "ingredient.refined_resource.precision_copper_wire",
-    "electrical_conductor"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
   "base_value": 102,

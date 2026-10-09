@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "制式弩机",
   "tech_level": 2,
-  "tags": [
-    "ingredient.weapon_armor.service_crossbows"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
   "base_value": 84,

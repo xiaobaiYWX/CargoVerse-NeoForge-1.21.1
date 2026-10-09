@@ -96,9 +96,6 @@ class CargoDataSetTest {
               "schema_version": 1,
               "code": "AUI",
               "display_name": { "text": "AUI" },
-              "container_traits": {
-                "empty_mass_multiplier": 1
-              },
               "reputation": {
                 "levels": [{"level":0,"required_points":0,"display_name":"Neutral","buy_price_modifier":1,"sell_price_modifier":1}],
                 "trade_contribution":{"value_per_point":100,"cargo_class_preferences":{}}
@@ -265,28 +262,11 @@ class CargoDataSetTest {
     }
 
     @Test
-    void rejectsRemovedManufacturerValueMultiplier() {
+    void rejectsRemovedManufacturerContainerTraits() {
         com.google.gson.JsonObject manufacturer = neutralManufacturerJson()
             .getAsJsonObject();
         com.google.gson.JsonObject traits = new com.google.gson.JsonObject();
-        traits.addProperty("value_multiplier", 1.2D);
-        manufacturer.add("container_traits", traits);
-
-        IllegalArgumentException error = assertThrows(
-            IllegalArgumentException.class, () ->
-                ManufacturerDefinition.fromJson(MANUFACTURER_ID,
-                    manufacturer));
-
-        assertTrue(error.getMessage().contains("Removed manufacturer field value_multiplier"));
-        assertTrue(error.getMessage().contains("currency_cost"));
-    }
-
-    @Test
-    void rejectsRemovedManufacturerDurabilityMultiplier() {
-        com.google.gson.JsonObject manufacturer = neutralManufacturerJson()
-            .getAsJsonObject();
-        com.google.gson.JsonObject traits = new com.google.gson.JsonObject();
-        traits.addProperty("durability_multiplier", 1.2D);
+        traits.addProperty("empty_mass_multiplier", 1.2D);
         manufacturer.add("container_traits", traits);
 
         IllegalArgumentException error = assertThrows(
@@ -295,8 +275,8 @@ class CargoDataSetTest {
                     manufacturer));
 
         assertTrue(error.getMessage().contains(
-            "Removed manufacturer field durability_multiplier"));
-        assertTrue(error.getMessage().contains("no longer have durability"));
+            "Removed manufacturer field container_traits"));
+        assertTrue(error.getMessage().contains("cargo container definitions"));
     }
 
     @Test
@@ -481,7 +461,7 @@ class CargoDataSetTest {
         assertEquals(0, demandOnlySites, "Every bundled site now offers a source or return shipment");
         var shops = cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener
             .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
-                cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener.DIRECTORY), data);
+                cn.or15.cargoverse.shop.ItemShopDefinitionReloadListener.DIRECTORY));
         assertEquals(Set.of(id("resource/general/default_shop")), shops.keySet());
         var manufacturing = cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinitionReloadListener
             .parseDefinitions(cn.or15.cargoverse.trade.TradePointTestData.bundled(
@@ -537,10 +517,6 @@ class CargoDataSetTest {
                 assertTrue(iconPixels.add(java.util.Arrays.toString(pixels)),
                     "Duplicate sprite content for " + good.id());
             }
-            String exactTag = "ingredient." + good.id().getPath().replace('/', '.');
-            assertTrue(good.tags().contains(exactTag), "Missing exact ingredient tag for " + good.id());
-            assertEquals(1, data.goods().stream().filter(candidate -> candidate.tags().contains(exactTag)).count(),
-                "Ingredient tag must identify exactly one good: " + exactTag);
             assertTrue(good.transportRequirements().size() <= 2, "Too many transport requirements for " + good.id());
             if (good.cargoClass() == CargoClass.NONE) {
                 assertEquals(0, good.baseValue());
@@ -583,6 +559,8 @@ class CargoDataSetTest {
         assertEquals(156, data.resolveContainer(id("dmc/boreal_sd_m"), hematite).orElseThrow().capacity());
         assertEquals(150, data.resolveContainer(id("vbs/harvest_lm_m"), id("cargoverse:agriculture/bagged_wheat")).orElseThrow().capacity());
         assertEquals(32, data.resolveEmptyContainer(id("hri/archive_si_s")).orElseThrow().capacity());
+        assertEquals(114.4D, data.resolveEmptyContainer(id("dmc/boreal_sd_l")).orElseThrow().emptyMass());
+        assertEquals(33.0D, data.resolveEmptyContainer(id("hri/archive_si_s")).orElseThrow().emptyMass());
         for (String manufacturer : new String[]{"aui", "spl", "dmc", "vbs", "hec", "hri", "bds", "rex"}) {
             assertTrue(data.containers().stream().anyMatch(container -> container.manufacturer().equals(id(manufacturer))),
                 "Missing baseline container for " + manufacturer);
@@ -623,7 +601,6 @@ class CargoDataSetTest {
               "schema_version": 1,
               "display_name": "%s",
               "tech_level": 2,
-              "tags": [],
               "trade_currency": "cargoverse:void_byte",
               "unit_mass": 1.0,
               "base_value": 10,

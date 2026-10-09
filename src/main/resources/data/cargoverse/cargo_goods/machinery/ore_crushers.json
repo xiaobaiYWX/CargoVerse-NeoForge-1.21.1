@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "矿石破碎机",
   "tech_level": 2,
-  "tags": [
-    "ingredient.machinery.ore_crushers"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 6,
   "base_value": 204,

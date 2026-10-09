@@ -2,23 +2,19 @@ package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.currency.CurrencyIds;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import cn.or15.cargoverse.shop.ItemShopDefinition;
-import cn.or15.cargoverse.shop.ItemShopOutputMatcher;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
+import cn.or15.cargoverse.shop.ItemShopStockService;
 import cn.or15.cargoverse.shop.ItemVendingMachinePurchaseService;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import static cn.or15.cargoverse.shop.ItemVendingMachinePurchaseService.Result;
 
@@ -67,19 +63,20 @@ public final class ItemVendingMachineTransaction {
         Item item = BuiltInRegistries.ITEM.get(offer.result().item());
         long itemCount = multiply(offer.result().count(), quantity,
             MAX_ITEMS_PER_PURCHASE);
+        double manufacturerModifier = ManufacturerTradeService.signedBuyModifier(
+            level, tradePointId, player.getUUID());
         long totalPrice = ItemVendingMachinePurchaseService.roundedPrice(
-            offer.price().amount(), quantity);
-        String currencyId = offer.price().currency().toString();
+            offer.price(), quantity, manufacturerModifier);
+        String currencyId = CurrencyIds.VOID_BYTE.toString();
         if (item == null || item == Items.AIR || itemCount < 0L
             || totalPrice < 0L || !CurrencyService.isValid(currencyId)) {
             return failure("message.cargoverse.item_vending_machine.invalid_item");
         }
 
-        Map<ResourceLocation, Double> output = outputStock(state);
-        var assessment = ItemShopOutputMatcher.assess(offer,
-            CargoDataReloadListener.INSTANCE.get(), output, quantity);
-        if (!assessment.sufficient()) return failure(
+        if (!ItemShopStockService.canPurchase(state, offer, quantity)) {
+            return failure(
             "message.cargoverse.item_vending_machine.purchase_limit");
+        }
         if (CurrencyService.availableValue(player, currencyId) < totalPrice) {
             return Result.failure(Component.translatable(
                 "message.cargoverse.item_vending_machine.not_enough_payment",
@@ -94,8 +91,8 @@ public final class ItemVendingMachineTransaction {
             transaction.addCompensation("vending.payment_taken",
                 payment.receipt()::refund);
 
-            var stock = TradePointInventoryService.consumeOutputAmounts(level,
-                tradePointId, assessment.persistentConsumption());
+            var stock = ItemShopStockService.consume(level, tradePointId,
+                offer, quantity);
             if (!stock.success()) return failure(
                 "message.cargoverse.item_vending_machine.purchase_limit");
             transaction.addCompensation("vending.stock_consumed",
@@ -118,8 +115,7 @@ public final class ItemVendingMachineTransaction {
                 TradePointDayProcessor.recoveredState(level, tradePointId);
             transaction.apply("vending.trade_recorded",
                 () -> TradePointTransactionService.recordShopSale(level,
-                    tradePointId, assessment.persistentConsumption(),
-                    totalPrice),
+                    tradePointId, totalPrice),
                 () -> pointData.put(beforeAccounting));
 
             payment.receipt().complete();
@@ -142,16 +138,6 @@ public final class ItemVendingMachineTransaction {
         }
         return Result.success(Component.translatable(
             "message.cargoverse.item_vending_machine.purchase_stored"));
-    }
-
-    private static Map<ResourceLocation, Double> outputStock(
-        TradePointState state) {
-        Map<ResourceLocation, Double> output = new LinkedHashMap<>();
-        state.outputCargoUnits().forEach((id, amount) -> {
-            ResourceLocation parsed = ResourceLocation.tryParse(id);
-            if (parsed != null) output.put(parsed, amount);
-        });
-        return output;
     }
 
     private static long multiply(long left, long right, long maximum) {

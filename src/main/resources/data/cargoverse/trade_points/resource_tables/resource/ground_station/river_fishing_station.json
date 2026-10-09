@@ -1,85 +1,49 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "chilled_river_fish",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.aquatic.chilled_river_fish"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 80,
-      "capacity_per_good": 160,
-      "daily_restock_per_good": 40,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:aquatic/chilled_river_fish",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 80.0,
+        "capacity": 160.0,
+        "daily_restock": 40.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     },
     {
-      "id": "dried_organic_residue",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.dried_organic_residue"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/dried_organic_residue",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 60,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0,
+      "daily_limit": 60
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 30,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0,
+      "daily_limit": 30
     },
     {
-      "id": "civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 30,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
+      "price_multiplier": 1.0,
+      "daily_limit": 30
     }
   ]
 }

@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "切磨宝石",
   "tech_level": 2,
-  "tags": [
-    "ingredient.valuables.cut_gemstones"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 180,

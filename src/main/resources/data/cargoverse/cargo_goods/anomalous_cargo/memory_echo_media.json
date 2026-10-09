@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "记忆回声介质",
   "tech_level": 4,
-  "tags": [
-    "ingredient.anomalous_cargo.memory_echo_media"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 1800,

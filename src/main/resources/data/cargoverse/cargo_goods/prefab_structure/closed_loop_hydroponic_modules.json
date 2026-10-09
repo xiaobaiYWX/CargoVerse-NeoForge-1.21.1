@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "循环水培舱",
   "tech_level": 3,
-  "tags": [
-    "ingredient.prefab_structure.closed_loop_hydroponic_modules"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 8,
   "base_value": 200,

@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "保温板材",
   "tech_level": 2,
-  "tags": [
-    "ingredient.construction_material.insulation_panels"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 52,

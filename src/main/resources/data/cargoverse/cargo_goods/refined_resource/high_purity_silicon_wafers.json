@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "高纯硅片",
   "tech_level": 3,
-  "tags": [
-    "ingredient.refined_resource.high_purity_silicon_wafers"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 54,

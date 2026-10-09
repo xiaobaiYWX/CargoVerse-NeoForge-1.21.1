@@ -16,7 +16,12 @@ public final class ItemVendingMachinePurchaseService {
     }
 
     public static long roundedPrice(double unitPrice, int quantity) {
-        double total = unitPrice * quantity;
+        return roundedPrice(unitPrice, quantity, 1.0D);
+    }
+
+    public static long roundedPrice(double unitPrice, int quantity,
+                                    double priceModifier) {
+        double total = unitPrice * quantity * priceModifier;
         if (!Double.isFinite(total) || total < 0.0D
             || total > Long.MAX_VALUE) return -1L;
         return Math.round(total);

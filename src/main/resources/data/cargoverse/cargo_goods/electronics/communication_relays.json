@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "通信中继器",
   "tech_level": 3,
-  "tags": [
-    "ingredient.electronics.communication_relays"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 124,

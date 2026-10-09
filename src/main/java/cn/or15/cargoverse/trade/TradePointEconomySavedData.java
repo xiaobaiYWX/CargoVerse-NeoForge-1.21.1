@@ -29,7 +29,8 @@ public final class TradePointEconomySavedData extends SavedData {
         data.registrations.load(snapshot.registrations());
         if (tag.getInt("DataVersion") == 9
             || tag.getInt("DataVersion") == 10
-            || tag.getInt("DataVersion") == 11) data.setDirty();
+            || tag.getInt("DataVersion") == 11
+            || tag.getInt("DataVersion") == 12) data.setDirty();
         return data;
     }
 

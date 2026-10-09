@@ -31,6 +31,14 @@ class TradePointStateCodecTest {
         assertEquals(state,
             TradePointStateCodec.decode(encoded).states().get("port"));
     }
+    @Test void dailyShopSalesRoundTrip() {
+        var state = TradePointState.initial("port", 0, definition(), catalog())
+            .withCurrentDayShopSales(Map.of("iron_pack", 7));
+        CompoundTag encoded = TradePointStateCodec.encode(new CompoundTag(),
+            Map.of("port", state), Map.of());
+        assertEquals(state,
+            TradePointStateCodec.decode(encoded).states().get("port"));
+    }
     @Test void oldVersionsAreRejectedInsteadOfMigrated() {
         CompoundTag root = new CompoundTag(); root.putInt("DataVersion", 8);
         assertTrue(TradePointStateCodec.decode(root).states().isEmpty());
@@ -70,7 +78,7 @@ class TradePointStateCodecTest {
         assertTrue(data.isDirty(), "Migrated state must be rewritten even without a transaction");
         CompoundTag saved = data.save(new CompoundTag(), null);
         var decoded = TradePointStateCodec.decode(saved);
-        assertEquals(12, saved.getInt("DataVersion"));
+        assertEquals(13, saved.getInt("DataVersion"));
         assertEquals(state, decoded.states().get("port"));
         assertEquals(registration, decoded.registrations().get("port"));
         assertEquals(0D, TradePointInventoryService.recover(decoded.states().get("port"), 100).get(ORE));

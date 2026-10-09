@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "废酸回收桶",
   "tech_level": 2,
-  "tags": [
-    "ingredient.hazardous_material.spent_acid_drums"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 4,

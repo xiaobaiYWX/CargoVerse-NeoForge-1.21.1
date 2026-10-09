@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "净水补给箱",
   "tech_level": 1,
-  "tags": [
-    "ingredient.general_supplies.potable_water_crates"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 5,

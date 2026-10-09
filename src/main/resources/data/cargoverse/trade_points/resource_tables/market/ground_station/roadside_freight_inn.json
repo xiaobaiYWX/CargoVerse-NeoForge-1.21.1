@@ -1,97 +1,54 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 160,
-      "capacity_per_good": 320,
-      "daily_restock_per_good": 80,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 160.0,
+        "capacity": 320.0,
+        "daily_restock": 80.0
+      }
     },
     {
-      "id": "civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 30,
-      "capacity_per_good": 60,
-      "daily_restock_per_good": 15,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 30.0,
+        "capacity": 60.0,
+        "daily_restock": 15.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 40,
-      "capacity_per_good": 80,
-      "daily_restock_per_good": 20,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 40.0,
+        "capacity": 80.0,
+        "daily_restock": 20.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "bagged_wheat",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.bagged_wheat"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 70,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:agriculture/bagged_wheat",
+      "price_multiplier": 1.0,
+      "daily_limit": 70
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0,
+      "daily_limit": 100
     },
     {
-      "id": "kiln_dried_planks",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.kiln_dried_planks"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 50,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
+      "price_multiplier": 1.0,
+      "daily_limit": 50
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 20,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0,
+      "daily_limit": 20
     }
   ]
 }

@@ -1,97 +1,54 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "kiln_dried_planks",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.kiln_dried_planks"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 120,
-      "capacity_per_good": 240,
-      "daily_restock_per_good": 60,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 120.0,
+        "capacity": 240.0,
+        "daily_restock": 60.0
+      }
     },
     {
-      "id": "biomass_briquettes",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.biomass_briquettes"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 160,
-      "capacity_per_good": 320,
-      "daily_restock_per_good": 80,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:energy_fuel/biomass_briquettes",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 160.0,
+        "capacity": 320.0,
+        "daily_restock": 80.0
+      }
     },
     {
-      "id": "dried_organic_residue",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.dried_organic_residue"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 30,
-      "capacity_per_good": 60,
-      "daily_restock_per_good": 15,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/dried_organic_residue",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 30.0,
+        "capacity": 60.0,
+        "daily_restock": 15.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "conifer_logs",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.raw_resource.conifer_logs"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:raw_resource/conifer_logs",
+      "price_multiplier": 1.0,
+      "daily_limit": 100
     },
     {
-      "id": "mining_hand_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.mining_hand_tools"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 30,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
+      "price_multiplier": 1.0,
+      "daily_limit": 30
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 25,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0,
+      "daily_limit": 25
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 80,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0,
+      "daily_limit": 80
     }
   ]
 }

@@ -1,11 +1,11 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.ItemVendingMachineBlock;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
+import cn.or15.cargoverse.currency.CurrencyIds;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.shop.ItemShopOutputMatcher;
 import cn.or15.cargoverse.shop.ItemShopRuntimeCatalog;
+import cn.or15.cargoverse.shop.ItemShopStockService;
 import cn.or15.cargoverse.shop.ItemVendingMachinePurchaseService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointIds;
@@ -359,42 +359,35 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
         int last = Math.min(offers.size(), first + ROWS_PER_PAGE);
         var state = TradePointDayProcessor.recoveredState(serverLevel,
             tradePointId());
-        Map<ResourceLocation, Double> output = new LinkedHashMap<>();
-        state.outputCargoUnits().forEach((id, amount) -> {
-            ResourceLocation parsed = ResourceLocation.tryParse(id);
-            if (parsed != null) output.put(parsed, amount);
-        });
         List<ItemVendingMachineDisplaySnapshot.Row> rows = new ArrayList<>();
         for (int index = first; index < last; index++) {
             var offer = offers.get(index);
             var item = BuiltInRegistries.ITEM.get(offer.result().item());
-            var assessment = ItemShopOutputMatcher.assess(offer,
-                CargoDataReloadListener.INSTANCE.get(), output,
-                this.purchaseQuantity);
             rows.add(new ItemVendingMachineDisplaySnapshot.Row(offer.id(),
                 offer.result().item().toString(),
                 item.getDescription().getString()
                     + (offer.result().count() > 1
                         ? "x" + offer.result().count() : ""),
-                remainingStock(offer, output),
-                index == this.selectedOfferIndex, assessment.sufficient()));
+                remainingStock(state, offer),
+                index == this.selectedOfferIndex,
+                ItemShopStockService.canPurchase(state, offer,
+                    this.purchaseQuantity)));
         }
         var selected = offers.get(this.selectedOfferIndex);
         long totalPrice = ItemVendingMachinePurchaseService.roundedPrice(
-            selected.price().amount(), this.purchaseQuantity);
+            selected.price(), this.purchaseQuantity);
         updateDisplay(new ItemVendingMachineDisplaySnapshot(
             this.selectedOfferIndex, offers.size(), page, pageCount,
             this.purchaseQuantity, Math.max(0L, totalPrice),
             CurrencyService.displayAbbreviation(
-                selected.price().currency().toString()),
+                CurrencyIds.VOID_BYTE.toString()),
             rows));
     }
 
     private static String remainingStock(
-        cn.or15.cargoverse.shop.ItemShopDefinition.Offer offer,
-        Map<ResourceLocation, Double> output) {
-        int count = ItemShopOutputMatcher.purchasableCount(offer,
-            CargoDataReloadListener.INSTANCE.get(), output);
+        cn.or15.cargoverse.trade.TradePointState state,
+        cn.or15.cargoverse.shop.ItemShopDefinition.Offer offer) {
+        int count = ItemShopStockService.remaining(state, offer);
         return count == Integer.MAX_VALUE ? "MAX" : Integer.toString(count);
     }
 

@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "钢化玻璃板",
   "tech_level": 2,
-  "tags": [
-    "ingredient.construction_material.tempered_glass_panels"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 24,

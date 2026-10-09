@@ -77,10 +77,6 @@ public final class CargoDataJson {
         return parsed;
     }
 
-    static double optionalMultiplier(JsonObject json, String field, String context) {
-        return json.has(field) ? requiredDouble(json, field, 0.0D, MAX_MULTIPLIER, context) : 1.0D;
-    }
-
     static CargoDataText requiredText(JsonObject json, String field, String context) {
         return CargoDataText.fromJson(json.get(field), field, context);
     }

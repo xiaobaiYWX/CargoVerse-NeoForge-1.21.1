@@ -1,97 +1,54 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "mining_hand_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.mining_hand_tools"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 50,
-      "capacity_per_good": 100,
-      "daily_restock_per_good": 25,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 50.0,
+        "capacity": 100.0,
+        "daily_restock": 25.0
+      }
     },
     {
-      "id": "transmission_gears",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.transmission_gears"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:mechanical_parts/transmission_gears",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     },
     {
-      "id": "recyclable_metal_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.recyclable_metal_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 30,
-      "capacity_per_good": 60,
-      "daily_restock_per_good": 15,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/recyclable_metal_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 30.0,
+        "capacity": 60.0,
+        "daily_restock": 15.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "structural_steel_ingots",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.structural_steel_ingots"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 30,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:refined_resource/structural_steel_ingots",
+      "price_multiplier": 1.0,
+      "daily_limit": 30
     },
     {
-      "id": "industrial_lubricant",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.industrial_lubricant"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 30,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:chemical_material/industrial_lubricant",
+      "price_multiplier": 1.0,
+      "daily_limit": 30
     },
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 60,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0,
+      "daily_limit": 60
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 10,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.0,
+      "daily_limit": 10
     }
   ]
 }

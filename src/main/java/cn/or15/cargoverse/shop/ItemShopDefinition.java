@@ -1,10 +1,7 @@
 package cn.or15.cargoverse.shop;
 
 import cn.or15.cargoverse.cargo.data.CargoDataJson;
-import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.cargo.data.CargoDataText;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
-import cn.or15.cargoverse.currency.CurrencyIds;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -29,8 +26,9 @@ public record ItemShopDefinition(
 ) {
     public static final String DIRECTORY =
         "trade_points/trade_points_subfunctions/shop_definitions";
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 3;
     public static final int MAX_OFFERS = 256;
+    public static final int MAX_STOCK = 1_000_000_000;
 
     private static final Set<String> TOP_LEVEL_FIELDS = Set.of(
         "schema_version", "display_name", "catalog", "offers");
@@ -38,13 +36,11 @@ public record ItemShopDefinition(
         "draw_count", "allow_duplicates");
     private static final Set<String> OFFER_FIELDS = Set.of(
         "id", "weight", "unlock_prosperity_level", "result", "price",
-        "output_costs");
+        "stock");
     private static final Set<String> RESULT_FIELDS = Set.of(
         "type", "item", "count");
-    private static final Set<String> PRICE_FIELDS = Set.of(
-        "currency", "amount");
-    private static final Set<String> OUTPUT_COST_FIELDS = Set.of(
-        "match_mode", "tags", "amount");
+    private static final Set<String> STOCK_FIELDS = Set.of(
+        "type", "maximum");
 
     public ItemShopDefinition {
         Objects.requireNonNull(id, "id");
@@ -54,13 +50,16 @@ public record ItemShopDefinition(
     }
 
     public static ItemShopDefinition fromJson(ResourceLocation id,
-                                              JsonObject json,
-                                              CargoDataSet cargo) {
+                                               JsonObject json) {
         String context = "item shop " + id;
         Objects.requireNonNull(json, "json");
-        Objects.requireNonNull(cargo, "cargo");
         requireOnlyFields(json, TOP_LEVEL_FIELDS, context);
-        CargoDataJson.requireSchemaVersion(json, context);
+        int version = CargoDataJson.requiredInt(json, "schema_version", 1,
+            Integer.MAX_VALUE, context);
+        if (version != SCHEMA_VERSION) {
+            throw new IllegalArgumentException("Unsupported schema_version "
+                + version + " in " + context + "; expected " + SCHEMA_VERSION);
+        }
         CargoDataText displayName = CargoDataText.fromJson(
             json.get("display_name"), "display_name", context);
         Catalog catalog = parseCatalog(requiredObject(json, "catalog", context),
@@ -77,7 +76,7 @@ public record ItemShopDefinition(
                 throw new IllegalArgumentException(
                     "offers entries must be objects in " + context);
             }
-            Offer offer = parseOffer(element.getAsJsonObject(), cargo, context);
+            Offer offer = parseOffer(element.getAsJsonObject(), context);
             if (!offerIds.add(offer.id())) {
                 throw new IllegalArgumentException("Duplicate offer ID "
                     + offer.id() + " in " + context);
@@ -112,8 +111,7 @@ public record ItemShopDefinition(
         return new Catalog(drawCount, duplicates.getAsBoolean());
     }
 
-    private static Offer parseOffer(JsonObject json, CargoDataSet cargo,
-                                    String parentContext) {
+    private static Offer parseOffer(JsonObject json, String parentContext) {
         requireOnlyFields(json, OFFER_FIELDS, parentContext + " offer");
         String offerId = CargoDataJson.requiredString(json, "id",
             parentContext + " offer");
@@ -128,23 +126,11 @@ public record ItemShopDefinition(
             "unlock_prosperity_level", 0, Integer.MAX_VALUE, context);
         Result result = parseResult(requiredObject(json, "result", context),
             context);
-        Price price = parsePrice(requiredObject(json, "price", context), cargo,
+        double price = CargoDataJson.requiredDouble(json, "price", 0.0D,
+            1_000_000_000_000.0D, context);
+        Stock stock = parseStock(requiredObject(json, "stock", context),
             context);
-        JsonArray costs = requiredArray(json, "output_costs", context);
-        if (costs.size() > 64) {
-            throw new IllegalArgumentException(
-                "output_costs exceeds 64 entries in " + context);
-        }
-        List<OutputCost> outputCosts = new ArrayList<>();
-        for (JsonElement element : costs) {
-            if (element == null || !element.isJsonObject()) {
-                throw new IllegalArgumentException(
-                    "output_costs entries must be objects in " + context);
-            }
-            outputCosts.add(parseOutputCost(element.getAsJsonObject(), context));
-        }
-        return new Offer(offerId, weight, prosperity, result, price,
-            outputCosts);
+        return new Offer(offerId, weight, prosperity, result, price, stock);
     }
 
     private static Result parseResult(JsonObject json, String context) {
@@ -162,47 +148,23 @@ public record ItemShopDefinition(
         return new Result(item, count);
     }
 
-    private static Price parsePrice(JsonObject json, CargoDataSet cargo,
-                                    String context) {
-        String nested = context + " price";
-        requireOnlyFields(json, PRICE_FIELDS, nested);
-        ResourceLocation currency = CargoDataJson.requiredResourceLocation(json,
-            "currency", nested);
-        if (!CurrencyIds.VOID_BYTE.equals(currency)) {
-            throw new IllegalArgumentException("Unsupported currency " + currency
+    private static Stock parseStock(JsonObject json, String context) {
+        String nested = context + " stock";
+        requireOnlyFields(json, STOCK_FIELDS, nested);
+        String type = CargoDataJson.requiredString(json, "type", nested);
+        if ("unlimited".equals(type)) {
+            if (json.has("maximum")) {
+                throw new IllegalArgumentException(
+                    "Unlimited stock must not define maximum in " + nested);
+            }
+            return Stock.unlimitedStock();
+        }
+        if (!"limited".equals(type)) {
+            throw new IllegalArgumentException("Unsupported stock type " + type
                 + " in " + nested);
         }
-        double amount = CargoDataJson.requiredDouble(json, "amount", 0.0D,
-            1_000_000_000_000.0D, nested);
-        return new Price(currency, amount);
-    }
-
-    private static OutputCost parseOutputCost(JsonObject json,
-                                              String context) {
-        String nested = context + " output_cost";
-        requireOnlyFields(json, OUTPUT_COST_FIELDS, nested);
-        String rawMode = CargoDataJson.requiredString(json, "match_mode",
-            nested);
-        MatchMode mode = switch (rawMode) {
-            case "any" -> MatchMode.ANY;
-            case "all" -> MatchMode.ALL;
-            default -> throw new IllegalArgumentException(
-                "Unknown match_mode " + rawMode + " in " + nested);
-        };
-        Set<String> tags = CargoDataJson.stringSet(json, "tags", nested);
-        if (tags.isEmpty()) {
-            throw new IllegalArgumentException(
-                "tags must contain at least one entry in " + nested);
-        }
-        for (String tag : tags) {
-            if (!tag.matches("[a-z0-9_.-]+")) {
-                throw new IllegalArgumentException("Invalid cargo tag " + tag
-                    + " in " + nested);
-            }
-        }
-        double amount = CargoDataJson.requiredDouble(json, "amount",
-            Double.MIN_NORMAL, 1_000_000_000.0D, nested);
-        return new OutputCost(mode, tags, amount);
+        return Stock.limitedStock(CargoDataJson.requiredInt(json, "maximum", 1,
+            MAX_STOCK, nested));
     }
 
     private static JsonObject requiredObject(JsonObject json, String field,
@@ -239,41 +201,38 @@ public record ItemShopDefinition(
     }
 
     public record Offer(String id, double weight,
-                        int unlockProsperityLevel, Result result, Price price,
-                        List<OutputCost> outputCosts) {
+                        int unlockProsperityLevel, Result result, double price,
+                        Stock stock) {
         public Offer {
-            outputCosts = List.copyOf(outputCosts);
-        }
-
-        public boolean isEligibleForOutputs(
-            List<CargoGoodDefinition> outputGoods) {
-            return outputCosts.stream().allMatch(cost -> outputGoods.stream()
-                .anyMatch(cost::matches));
+            Objects.requireNonNull(result, "result");
+            Objects.requireNonNull(stock, "stock");
         }
     }
 
     public record Result(ResourceLocation item, int count) {
     }
 
-    public record Price(ResourceLocation currency, double amount) {
-    }
-
-    public record OutputCost(MatchMode matchMode, Set<String> tags,
-                             double amount) {
-        public OutputCost {
-            tags = Set.copyOf(tags);
+    public record Stock(boolean unlimited, int maximum) {
+        public Stock {
+            if (unlimited) {
+                maximum = 0;
+            } else if (maximum <= 0 || maximum > MAX_STOCK) {
+                throw new IllegalArgumentException("Invalid finite shop stock "
+                    + maximum);
+            }
         }
 
-        public boolean matches(CargoGoodDefinition good) {
-            if (good == null) return false;
-            return matchMode == MatchMode.ALL
-                ? good.tags().containsAll(tags)
-                : tags.stream().anyMatch(good.tags()::contains);
+        public static Stock unlimitedStock() {
+            return new Stock(true, 0);
         }
-    }
 
-    public enum MatchMode {
-        ANY,
-        ALL
+        public static Stock limitedStock(int maximum) {
+            return new Stock(false, maximum);
+        }
+
+        public int remaining(int soldToday) {
+            return unlimited ? Integer.MAX_VALUE
+                : Math.max(0, maximum - Math.max(0, soldToday));
+        }
     }
 }

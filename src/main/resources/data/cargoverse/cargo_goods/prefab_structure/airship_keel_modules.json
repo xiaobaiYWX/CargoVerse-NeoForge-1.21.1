@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "飞艇龙骨模块",
   "tech_level": 3,
-  "tags": [
-    "ingredient.prefab_structure.airship_keel_modules"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 10,
   "base_value": 208,

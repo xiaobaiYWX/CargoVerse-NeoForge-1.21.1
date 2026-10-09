@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.shop;
 
-import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.ResourceLocation;
 
@@ -21,7 +20,7 @@ public final class ItemShopDefinitionReloadListener {
     }
 
     public static Map<ResourceLocation, ItemShopDefinition> parseDefinitions(
-        Map<ResourceLocation, JsonElement> objects, CargoDataSet cargo) {
+        Map<ResourceLocation, JsonElement> objects) {
         Map<ResourceLocation, ItemShopDefinition> loaded =
             new LinkedHashMap<>();
         for (Map.Entry<ResourceLocation, JsonElement> entry
@@ -32,7 +31,7 @@ public final class ItemShopDefinitionReloadListener {
                     + entry.getKey() + " must be a JSON object");
             }
             ItemShopDefinition definition = ItemShopDefinition.fromJson(
-                entry.getKey(), entry.getValue().getAsJsonObject(), cargo);
+                entry.getKey(), entry.getValue().getAsJsonObject());
             loaded.put(entry.getKey(), definition);
         }
         return Collections.unmodifiableMap(loaded);

@@ -147,7 +147,7 @@ public final class PlayerShippingProfileViewService {
                 int capacity = instance.hasCargo()
                     ? instance.container().capacityFor(instance.load().goodId())
                     : instance.container().capacity();
-                var traits = resolvedTraits(definitions,
+                var affixes = resolvedAffixes(definitions,
                     instance.containerDefinitionId());
                 return new PlayerShippingProfileCargoContainerData(
                     instance.containerId(), instance.container().displayName(),
@@ -161,40 +161,31 @@ public final class PlayerShippingProfileViewService {
                     instance.hasCargo() ? instance.load().maxIntegrity() : 0.0D,
                     instance.hasCargo() ? instance.load().units() : 0,
                     capacity, instance.container().emptyMass(),
-                    instance.totalMass(), traits.specialDesigns(),
-                    traits.designDefects(),
+                    instance.totalMass(), affixes.specialDesigns(),
+                    affixes.designDefects(),
                     instance.container().allowedCargoClasses(),
                     CargoStructurePreviewSnapshot.read(level, instance));
     }
 
-    private static ContainerTraits resolvedTraits(CargoDataSet definitions,
-                                                   String definitionId) {
+    private static ContainerAffixes resolvedAffixes(CargoDataSet definitions,
+                                                    String definitionId) {
         var id = net.minecraft.resources.ResourceLocation.tryParse(
             definitionId);
         var container = definitions.container(id).orElse(null);
-        if (container == null) return ContainerTraits.EMPTY;
-        var manufacturer = definitions.manufacturer(container.manufacturer())
-            .orElse(null);
+        if (container == null) return ContainerAffixes.EMPTY;
         TreeSet<String> specialDesigns = new TreeSet<>();
         LinkedHashSet<String> designDefects = new LinkedHashSet<>();
-        if (manufacturer != null) {
-            manufacturer.containerTraits().specialDesigns().stream()
-                .map(Object::toString).forEach(specialDesigns::add);
-            manufacturer.containerTraits().designDefects().stream()
-                .map(CargoAffixSpec::id).map(Object::toString)
-                .forEach(designDefects::add);
-        }
         container.specialDesigns().stream().map(Object::toString)
             .forEach(specialDesigns::add);
         container.designDefects().stream().map(CargoAffixSpec::id)
             .map(Object::toString).forEach(designDefects::add);
-        return new ContainerTraits(List.copyOf(specialDesigns),
+        return new ContainerAffixes(List.copyOf(specialDesigns),
             List.copyOf(designDefects));
     }
 
-    private record ContainerTraits(List<String> specialDesigns,
-                                   List<String> designDefects) {
-        private static final ContainerTraits EMPTY =
-            new ContainerTraits(List.of(), List.of());
+    private record ContainerAffixes(List<String> specialDesigns,
+                                    List<String> designDefects) {
+        private static final ContainerAffixes EMPTY =
+            new ContainerAffixes(List.of(), List.of());
     }
 }

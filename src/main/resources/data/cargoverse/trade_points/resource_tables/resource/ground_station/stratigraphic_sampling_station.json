@@ -1,83 +1,45 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "stratigraphic_core_samples",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.stratigraphic_core_samples"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 40,
-      "capacity_per_good": 80,
-      "daily_restock_per_good": 20,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:research_sample/stratigraphic_core_samples",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 40.0,
+        "capacity": 80.0,
+        "daily_restock": 20.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "field_sampling_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.field_sampling_kits"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 30,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:tools_equipment/field_sampling_kits",
+      "price_multiplier": 1.0,
+      "daily_limit": 30
     },
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 60,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0,
+      "daily_limit": 60
     },
     {
-      "id": "first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 40,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
+      "price_multiplier": 1.0,
+      "daily_limit": 40
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 20,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.0,
+      "daily_limit": 20
     }
   ]
 }

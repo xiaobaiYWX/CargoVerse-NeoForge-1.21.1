@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "桶装虚空混合物",
   "tech_level": 5,
-  "tags": [
-    "ingredient.anomalous_cargo.contained_void_mixture"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 4,
   "base_value": 202,

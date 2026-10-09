@@ -1,12 +1,10 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /** Activity counts base-value cargo throughput, never payment prices or click counts. */
@@ -24,72 +22,14 @@ public final class TradePointTransactionService {
         recordTrade(level, id, good, value, experience, units, true);
     }
 
-    /**
-     * Records one vending-machine purchase after its output stock was consumed.
-     * The consumed cargo map is authoritative: every concrete CargoGood receives
-     * its actual throughput and a proportional share of the player's payment.
-     */
+    /** Records a direct-VB item-shop purchase without CargoGood throughput. */
     public static void recordShopSale(ServerLevel level, String id,
-                                      Map<String, Double> consumedCargo,
                                       long paymentValue) {
-        if (!TradePointRegistrationService.isActive(level, id)) {
-            throw new IllegalStateException("Trade point is not active: " + id);
-        }
-        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data == null) {
-            throw new IllegalStateException("Trade point economy storage is unavailable");
-        }
-
-        TradePointDefinition config = TradePointDefinitionResolver.resolve(level, id);
-        TradePointState state = TradePointDayProcessor.recoveredState(level, id);
-        List<ConsumedCargo> consumed = normalizeConsumption(consumedCargo, state);
-        Map<String, CargoGoodEconomyState> economy =
-            new LinkedHashMap<>(state.cargoGoodEconomy());
-        long normalizedPayment = Math.max(0L, paymentValue);
-        long remainingPayment = normalizedPayment;
-        double totalWeight = consumed.stream().mapToDouble(ConsumedCargo::valueWeight).sum();
-        double dailyValue = state.currentDayTradeValue();
-        double totalAmount = 0.0D;
-
-        for (int index = 0; index < consumed.size(); index++) {
-            ConsumedCargo cargo = consumed.get(index);
-            boolean last = index == consumed.size() - 1;
-            long allocatedPayment = last
-                ? remainingPayment
-                : allocatedPayment(normalizedPayment, remainingPayment,
-                    cargo.valueWeight(), totalWeight);
-            remainingPayment -= allocatedPayment;
-            totalAmount += cargo.amount();
-            dailyValue += TradePointProgressionService.tradeActivityValue(
-                cargo.amount(), cargo.definition().baseValue(), false, config);
-
-            CargoGoodEconomyState old = economy.getOrDefault(cargo.id(),
-                CargoGoodEconomyState.empty(cargo.id()));
-            boolean dynamic = config.pricing().dynamicEnabled();
-            economy.put(cargo.id(), new CargoGoodEconomyState(cargo.id(),
-                old.buyModifier(), old.sellModifier(),
-                old.previousBuyModifier(), old.previousSellModifier(),
-                dynamic ? addInt(old.pendingBuyTrades(), 1)
-                    : old.pendingBuyTrades(),
-                old.pendingSellTrades(), old.boughtCount(),
-                addInt(old.soldCount(), roundedUnits(cargo.amount())),
-                add(old.tradeValue(), allocatedPayment), level.getGameTime()));
-        }
-
-        data.put(new TradePointState(state.tradePointId(),
-            state.prosperityLevel(), state.prosperityExperience(),
-            state.activity(), add(state.totalTradeValue(), normalizedPayment),
-            state.totalCargoBought(),
-            addInt(state.totalCargoSold(), roundedUnits(totalAmount)),
-            level.getGameTime(), state.inactiveDays(),
-            Double.isFinite(dailyValue) ? dailyValue : Double.MAX_VALUE,
-            state.lastActivityDay(), state.resourceCatalog(),
-            state.outputCargoUnits(), state.currentDayAcquisitionUnits(),
-            economy));
+        recordEquipmentPurchase(level, id, paymentValue);
     }
 
     public static void recordEquipmentPurchase(ServerLevel level, String id,
-                                               int value) {
+                                               long value) {
         if (!TradePointRegistrationService.isActive(level, id)) return;
         var data = TradePointEconomySavedData.get(level);
         if (data == null) return;
@@ -100,52 +40,10 @@ public final class TradePointTransactionService {
             state.totalCargoSold(), level.getGameTime(), state.inactiveDays(),
             state.currentDayTradeValue(), state.lastActivityDay(),
             state.resourceCatalog(), state.outputCargoUnits(),
-            state.currentDayAcquisitionUnits(), state.cargoGoodEconomy()));
+            state.currentDayAcquisitionUnits(), state.currentDayShopSales(),
+            state.cargoGoodEconomy()));
     }
 
-    private static List<ConsumedCargo> normalizeConsumption(
-        Map<String, Double> consumption, TradePointState state) {
-        Map<String, Double> merged = new LinkedHashMap<>();
-        if (consumption != null) {
-            consumption.forEach((rawId, rawAmount) -> {
-                ResourceLocation parsed = rawId == null
-                    ? null : ResourceLocation.tryParse(rawId);
-                if (parsed == null || rawAmount == null
-                    || !Double.isFinite(rawAmount) || rawAmount <= 0.0D) {
-                    throw new IllegalArgumentException(
-                        "Invalid vending cargo consumption: " + rawId + "=" + rawAmount);
-                }
-                String cargoId = parsed.toString();
-                if (state.resourceCatalog().sale(cargoId).isEmpty()) {
-                    throw new IllegalStateException(
-                        "Vending consumed cargo outside the trade point output stock: "
-                            + cargoId);
-                }
-                merged.merge(cargoId, rawAmount, Double::sum);
-            });
-        }
-        return merged.entrySet().stream()
-            .sorted(Map.Entry.comparingByKey())
-            .map(entry -> {
-                ResourceLocation cargoId = ResourceLocation.tryParse(entry.getKey());
-                CargoGoodDefinition definition = CargoDataReloadListener.INSTANCE
-                    .get().good(cargoId).orElseThrow(() ->
-                        new IllegalStateException(
-                            "Unknown CargoGood consumed by vending: " + entry.getKey()));
-                return new ConsumedCargo(entry.getKey(), entry.getValue(),
-                    definition);
-            })
-            .toList();
-    }
-
-    private static long allocatedPayment(long totalPayment, long remainingPayment,
-                                         double weight, double totalWeight) {
-        if (remainingPayment <= 0L || totalWeight <= 0.0D
-            || weight <= 0.0D) return 0L;
-        double share = totalPayment * (weight / totalWeight);
-        if (!Double.isFinite(share)) return remainingPayment;
-        return Math.min(remainingPayment, Math.max(0L, Math.round(share)));
-    }
 
     private static void recordTrade(ServerLevel level, String id, String good,
                                     int value, int experience, int units,
@@ -203,7 +101,8 @@ public final class TradePointTransactionService {
             state.inactiveDays(),
             Double.isFinite(daily) ? daily : Double.MAX_VALUE,
             state.lastActivityDay(), state.resourceCatalog(),
-            state.outputCargoUnits(), dailyAcquisitions, economy);
+            state.outputCargoUnits(), dailyAcquisitions,
+            state.currentDayShopSales(), economy);
     }
 
     private static int roundedUnits(double amount) {
@@ -222,11 +121,4 @@ public final class TradePointTransactionService {
         return (int)Math.min(Integer.MAX_VALUE, add(left, right));
     }
 
-    private record ConsumedCargo(String id, double amount,
-                                 CargoGoodDefinition definition) {
-        private double valueWeight() {
-            double result = amount * Math.max(0, definition.baseValue());
-            return Double.isFinite(result) ? result : Double.MAX_VALUE;
-        }
-    }
 }

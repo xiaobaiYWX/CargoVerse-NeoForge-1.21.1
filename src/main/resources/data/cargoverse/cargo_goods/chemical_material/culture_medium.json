@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "培养基原液",
   "tech_level": 3,
-  "tags": [
-    "ingredient.chemical_material.culture_medium"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 40,

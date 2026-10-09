@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "结构钢锭",
   "tech_level": 2,
-  "tags": [
-    "ingredient.refined_resource.structural_steel_ingots",
-    "structural_metal"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 66,

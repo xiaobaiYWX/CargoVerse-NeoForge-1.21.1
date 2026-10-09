@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "精密机床",
   "tech_level": 3,
-  "tags": [
-    "ingredient.machinery.precision_machine_tools"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 196,

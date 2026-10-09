@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "袋装水泥",
   "tech_level": 1,
-  "tags": [
-    "ingredient.construction_material.bagged_cement"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 6,

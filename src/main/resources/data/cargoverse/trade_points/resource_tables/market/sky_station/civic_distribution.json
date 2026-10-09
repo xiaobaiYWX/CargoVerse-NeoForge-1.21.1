@@ -1,177 +1,89 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 800,
-      "capacity_per_good": 1600,
-      "daily_restock_per_good": 400,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 800.0,
+        "capacity": 1600.0,
+        "daily_restock": 400.0
+      }
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "mining_hand_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.mining_hand_tools"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
+      "price_multiplier": 1.0,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "prefab_habitat_pods",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.prefab_habitat_pods"
-        ]
-      },
+      "cargo_good": "cargoverse:prefab_structure/prefab_habitat_pods",
       "price_multiplier": 1.1
     },
     {
-      "id": "bagged_wheat",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.bagged_wheat"
-        ]
-      },
+      "cargo_good": "cargoverse:agriculture/bagged_wheat",
       "price_multiplier": 1.1
     },
     {
-      "id": "industrial_cotton_cloth",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.industrial_cotton_cloth"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/industrial_cotton_cloth",
       "price_multiplier": 1.1
     },
     {
-      "id": "biomass_briquettes",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.biomass_briquettes"
-        ]
-      },
+      "cargo_good": "cargoverse:energy_fuel/biomass_briquettes",
       "price_multiplier": 1.1
     },
     {
-      "id": "glowstone_luminant",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.glowstone_luminant"
-        ]
-      },
+      "cargo_good": "cargoverse:special_resource/glowstone_luminant",
       "price_multiplier": 1.1
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0
     },
     {
-      "id": "first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
+      "price_multiplier": 1.0
     },
     {
-      "id": "kiln_dried_planks",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.kiln_dried_planks"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
+      "price_multiplier": 1.0
     },
     {
-      "id": "standard_container_couplings",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.standard_container_couplings"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
+      "cargo_good": "cargoverse:mechanical_parts/standard_container_couplings",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 1.0
     }
   ]
 }

@@ -15,15 +15,15 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    static final int DATA_VERSION = 12;
+    static final int DATA_VERSION = 13;
 
     private TradePointStateCodec() {
     }
 
     static Snapshot decode(CompoundTag tag) {
         int version = tag.getInt("DataVersion");
-        if (version != DATA_VERSION && version != 11 && version != 10
-            && version != 9) {
+        if (version != DATA_VERSION && version != 12 && version != 11
+            && version != 10 && version != 9) {
             return new Snapshot(Map.of(), Map.of());
         }
         return new Snapshot(decodeStates(tag), decodeRegistrations(tag));
@@ -95,6 +95,9 @@ final class TradePointStateCodec {
         if (tag.contains("CurrentDayAcquisitionUnits")) {
             requireList(tag, "CurrentDayAcquisitionUnits");
         }
+        if (tag.contains("CurrentDayShopSales")) {
+            requireList(tag, "CurrentDayShopSales");
+        }
         if (!tag.contains("CurrentDayTradeValue",Tag.TAG_DOUBLE) || !tag.contains("LastActivityDay",Tag.TAG_LONG))
             throw new IllegalArgumentException("Missing daily activity state");
         Map<String, CargoGoodEconomyState> economy = new LinkedHashMap<>();
@@ -115,6 +118,10 @@ final class TradePointStateCodec {
             tag.contains("CurrentDayAcquisitionUnits", Tag.TAG_LIST)
                 ? decodeDailyAcquisitionUnits(tag.getList(
                     "CurrentDayAcquisitionUnits", Tag.TAG_COMPOUND))
+                : Map.of(),
+            tag.contains("CurrentDayShopSales", Tag.TAG_LIST)
+                ? decodeDailyShopSales(tag.getList(
+                    "CurrentDayShopSales", Tag.TAG_COMPOUND))
                 : Map.of(), economy);
     }
 
@@ -135,6 +142,8 @@ final class TradePointStateCodec {
         tag.put("OutputCargoUnits", encodeCargoUnits(state.outputCargoUnits()));
         tag.put("CurrentDayAcquisitionUnits", encodeDailyAcquisitionUnits(
             state.currentDayAcquisitionUnits()));
+        tag.put("CurrentDayShopSales", encodeDailyShopSales(
+            state.currentDayShopSales()));
         ListTag economyRows = new ListTag();
         state.cargoGoodEconomy().values().stream().map(TradePointStateCodec::encodeCargoEconomy)
             .forEach(economyRows::add);
@@ -235,6 +244,25 @@ final class TradePointStateCodec {
         return result;
     }
 
+    static Map<String, Integer> decodeDailyShopSales(ListTag rows) {
+        if (rows.size() > 256) {
+            throw new IllegalArgumentException("Too many saved daily shop sales");
+        }
+        Map<String, Integer> result = new LinkedHashMap<>();
+        for (Tag value : rows) {
+            if (!(value instanceof CompoundTag row)) continue;
+            String offer = row.getString("Offer");
+            int units = row.getInt("Units");
+            if (!offer.matches("[a-z0-9_.-]+")
+                || !row.contains("Units", Tag.TAG_INT) || units <= 0
+                || result.putIfAbsent(offer, units) != null) {
+                throw new IllegalArgumentException(
+                    "Invalid or duplicate daily shop sale");
+            }
+        }
+        return result;
+    }
+
     static void requireList(CompoundTag row,String name) {
         if (!(row.get(name) instanceof ListTag list)
             || (!list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND))
@@ -259,6 +287,18 @@ final class TradePointStateCodec {
             .forEach(entry -> {
                 CompoundTag row = new CompoundTag();
                 row.putString("CargoGood", CargoGood.normalize(entry.getKey()));
+                row.putInt("Units", Math.max(0, entry.getValue()));
+                rows.add(row);
+            });
+        return rows;
+    }
+
+    private static ListTag encodeDailyShopSales(Map<String, Integer> values) {
+        ListTag rows = new ListTag();
+        values.entrySet().stream().sorted(Map.Entry.comparingByKey())
+            .forEach(entry -> {
+                CompoundTag row = new CompoundTag();
+                row.putString("Offer", entry.getKey());
                 row.putInt("Units", Math.max(0, entry.getValue()));
                 rows.add(row);
             });

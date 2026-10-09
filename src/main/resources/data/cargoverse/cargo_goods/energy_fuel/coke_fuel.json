@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "煤焦燃料",
   "tech_level": 2,
-  "tags": [
-    "ingredient.energy_fuel.coke_fuel"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 10,

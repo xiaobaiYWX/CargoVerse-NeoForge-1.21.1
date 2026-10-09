@@ -1,187 +1,100 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "garrison_ammunition_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.garrison_ammunition_crates"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:weapon_armor/garrison_ammunition_crates",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "guard_armor",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.guard_armor"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:weapon_armor/guard_armor",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "service_crossbows",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.service_crossbows"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:weapon_armor/service_crossbows",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "ship_defense_gun_sets",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.ship_defense_gun_sets"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:weapon_armor/ship_defense_gun_sets",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 60,
-      "capacity_per_good": 120,
-      "daily_restock_per_good": 30,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 60.0,
+        "capacity": 120.0,
+        "daily_restock": 30.0
+      }
     },
     {
-      "id": "recyclable_metal_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.recyclable_metal_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 60,
-      "capacity_per_good": 120,
-      "daily_restock_per_good": 30,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/recyclable_metal_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 60.0,
+        "capacity": 120.0,
+        "daily_restock": 30.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 1.0
     },
     {
-      "id": "first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
+      "price_multiplier": 1.0
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0
     },
     {
-      "id": "structural_steel_ingots",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.structural_steel_ingots"
-        ]
-      },
+      "cargo_good": "cargoverse:refined_resource/structural_steel_ingots",
       "price_multiplier": 1.05
     },
     {
-      "id": "transmission_gears",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.transmission_gears"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
+      "cargo_good": "cargoverse:mechanical_parts/transmission_gears",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:chemical_material/industrial_lubricant",
       "price_multiplier": 1.05
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "industrial_lubricant",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.industrial_lubricant"
-        ]
-      },
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "precision_measuring_instruments",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.precision_measuring_instruments"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
+      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
     }
   ]
 }

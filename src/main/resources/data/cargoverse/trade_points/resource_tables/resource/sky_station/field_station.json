@@ -1,275 +1,146 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "upper_air_microbe_samples",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.upper_air_microbe_samples"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:research_sample/upper_air_microbe_samples",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "end_environment_samples",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.end_environment_samples"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:research_sample/end_environment_samples",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "ruin_material_sections",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.ruin_material_sections"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:research_sample/ruin_material_sections",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "field_sampling_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.field_sampling_kits"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:tools_equipment/field_sampling_kits",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "precision_measuring_instruments",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.precision_measuring_instruments"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 200,
-      "capacity_per_good": 400,
-      "daily_restock_per_good": 100,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 200.0,
+        "capacity": 400.0,
+        "daily_restock": 100.0
+      }
     },
     {
-      "id": "first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 100,
-      "capacity_per_good": 200,
-      "daily_restock_per_good": 50,
-      "price_multiplier": 0.95
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
+      "price_multiplier": 0.95,
+      "inventory": {
+        "initial": 100.0,
+        "capacity": 200.0,
+        "daily_restock": 50.0
+      }
     },
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 60,
-      "capacity_per_good": 120,
-      "daily_restock_per_good": 30,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 60.0,
+        "capacity": 120.0,
+        "daily_restock": 30.0
+      }
     },
     {
-      "id": "scrapped_electronic_components",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.scrapped_electronic_components"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 40,
-      "capacity_per_good": 80,
-      "daily_restock_per_good": 20,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:mechanical_parts/scrapped_electronic_components",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 40.0,
+        "capacity": 80.0,
+        "daily_restock": 20.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "stratigraphic_core_samples",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.stratigraphic_core_samples"
-        ]
-      },
+      "cargo_good": "cargoverse:research_sample/stratigraphic_core_samples",
       "price_multiplier": 1.15
     },
     {
-      "id": "culture_medium",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.culture_medium"
-        ]
-      },
+      "cargo_good": "cargoverse:chemical_material/culture_medium",
       "price_multiplier": 1.1
     },
     {
-      "id": "survey_drones",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.vehicle.survey_drones"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 200,
-      "price_multiplier": 1.15
+      "cargo_good": "cargoverse:vehicle/survey_drones",
+      "price_multiplier": 1.15,
+      "daily_limit": 200
     },
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0
     },
     {
-      "id": "civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
+      "price_multiplier": 1.0
     },
     {
-      "id": "kiln_dried_planks",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.kiln_dried_planks"
-        ]
-      },
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
+      "price_multiplier": 1.0
     },
     {
-      "id": "industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:electronics/communication_relays",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:electronics/data_storage_arrays",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:prefab_structure/containerized_water_stations",
+      "price_multiplier": 1.05,
+      "daily_limit": 100
+    },
+    {
+      "cargo_good": "cargoverse:medical_supply/sterile_dressings",
       "price_multiplier": 1.05
     },
     {
-      "id": "communication_relays",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.communication_relays"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "data_storage_arrays",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.data_storage_arrays"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "containerized_water_stations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.containerized_water_stations"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "sterile_dressings",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.sterile_dressings"
-        ]
-      },
-      "price_multiplier": 1.05
-    },
-    {
-      "id": "stabilized_ender_grains",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.stabilized_ender_grains"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 50,
-      "price_multiplier": 1.05
+      "cargo_good": "cargoverse:special_resource/stabilized_ender_grains",
+      "price_multiplier": 1.05,
+      "daily_limit": 50
     }
   ]
 }

@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "温室鲜果",
   "tech_level": 2,
-  "tags": [
-    "ingredient.agriculture.greenhouse_fruit",
-    "fresh_fruit"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 2,
   "base_value": 14,

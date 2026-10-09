@@ -1,81 +1,41 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 20,
-      "capacity_per_good": 40,
-      "daily_restock_per_good": 10,
-      "price_multiplier": 0.5
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
+      "price_multiplier": 0.5,
+      "inventory": {
+        "initial": 20.0,
+        "capacity": 40.0,
+        "daily_restock": 10.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "garrison_ammunition_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.garrison_ammunition_crates"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 80,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:weapon_armor/garrison_ammunition_crates",
+      "price_multiplier": 1.0,
+      "daily_limit": 80
     },
     {
-      "id": "shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 100,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 1.0,
+      "daily_limit": 100
     },
     {
-      "id": "first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 40,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
+      "price_multiplier": 1.0,
+      "daily_limit": 40
     },
     {
-      "id": "communication_relays",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.communication_relays"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 20,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:electronics/communication_relays",
+      "price_multiplier": 1.0,
+      "daily_limit": 20
     },
     {
-      "id": "durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "daily_limit_enabled": true,
-      "daily_limit_per_good": 30,
-      "price_multiplier": 1
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 1.0,
+      "daily_limit": 30
     }
   ]
 }

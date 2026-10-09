@@ -1,1246 +1,672 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sales": [
     {
-      "id": "agriculture.cotton_bales",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.cotton_bales"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:agriculture/cotton_bales",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "agriculture.hydroponic_leafy_greens",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.hydroponic_leafy_greens"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:agriculture/hydroponic_leafy_greens",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "anomalous_cargo.memory_echo_media",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.anomalous_cargo.memory_echo_media"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:anomalous_cargo/memory_echo_media",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "anomalous_cargo.temporal_lag_clusters",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.anomalous_cargo.temporal_lag_clusters"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:anomalous_cargo/temporal_lag_clusters",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "aquatic.chilled_sea_shrimp",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.aquatic.chilled_sea_shrimp"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:aquatic/chilled_sea_shrimp",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "aquatic.purified_shellfish",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.aquatic.purified_shellfish"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:aquatic/purified_shellfish",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "chemical_material.culture_medium",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.culture_medium"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:chemical_material/culture_medium",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "chemical_material.industrial_lubricant",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.industrial_lubricant"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:chemical_material/industrial_lubricant",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "construction_material.insulation_panels",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.construction_material.insulation_panels"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:construction_material/insulation_panels",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "construction_material.tempered_glass_panels",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.construction_material.tempered_glass_panels"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:construction_material/tempered_glass_panels",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "electronics.communication_relays",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.communication_relays"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:electronics/communication_relays",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "electronics.industrial_sensors",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.industrial_sensors"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:electronics/industrial_sensors",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "electronics.precursor_navigation_cores",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.precursor_navigation_cores"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:electronics/precursor_navigation_cores",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "energy_fuel.biomass_briquettes",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.biomass_briquettes"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:energy_fuel/biomass_briquettes",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "energy_fuel.industrial_energy_cells",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.industrial_energy_cells"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "general_supplies.durable_workwear",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.durable_workwear"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:general_supplies/durable_workwear",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "general_supplies.shelf_stable_rations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.shelf_stable_rations"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "hazardous_material.heavy_metal_filter_cake",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.hazardous_material.heavy_metal_filter_cake"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:hazardous_material/heavy_metal_filter_cake",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "hazardous_material.spent_isotope_sources",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.hazardous_material.spent_isotope_sources"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:hazardous_material/spent_isotope_sources",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "livestock.breeding_sheep",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.livestock.breeding_sheep"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:livestock/breeding_sheep",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "livestock.pollinator_colonies",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.livestock.pollinator_colonies"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:livestock/pollinator_colonies",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "machinery.industrial_pump_sets",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.machinery.industrial_pump_sets"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:machinery/industrial_pump_sets",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "machinery.precision_machine_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.machinery.precision_machine_tools"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:machinery/precision_machine_tools",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "mechanical_parts.precision_bearings",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.precision_bearings"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:mechanical_parts/precision_bearings",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "mechanical_parts.scrapped_electronic_components",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.scrapped_electronic_components"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:mechanical_parts/scrapped_electronic_components",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "mechanical_parts.transmission_gears",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.transmission_gears"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:mechanical_parts/transmission_gears",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "medical_supply.regenerative_culture_fluid",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.regenerative_culture_fluid"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:medical_supply/regenerative_culture_fluid",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "medical_supply.vaccine_preparations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.vaccine_preparations"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:medical_supply/vaccine_preparations",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "prefab_structure.closed_loop_hydroponic_modules",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.closed_loop_hydroponic_modules"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:prefab_structure/closed_loop_hydroponic_modules",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "prefab_structure.greenhouse_frame_modules",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.greenhouse_frame_modules"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:prefab_structure/greenhouse_frame_modules",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "prefab_structure.prefab_habitat_pods",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.prefab_habitat_pods"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:prefab_structure/prefab_habitat_pods",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "processed_resource.dried_organic_residue",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.dried_organic_residue"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:processed_resource/dried_organic_residue",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "processed_resource.iron_concentrate",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.iron_concentrate"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:processed_resource/iron_concentrate",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "processed_resource.recyclable_metal_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.recyclable_metal_scrap"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:processed_resource/recyclable_metal_scrap",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "raw_resource.copper_ore",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.raw_resource.copper_ore"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:raw_resource/copper_ore",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "raw_resource.quartz_sand",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.raw_resource.quartz_sand"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:raw_resource/quartz_sand",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "refined_resource.optical_glass_blanks",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.optical_glass_blanks"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:refined_resource/optical_glass_blanks",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "refined_resource.structural_steel_ingots",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.structural_steel_ingots"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:refined_resource/structural_steel_ingots",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "research_sample.ruin_material_sections",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.ruin_material_sections"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:research_sample/ruin_material_sections",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "research_sample.upper_air_microbe_samples",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.upper_air_microbe_samples"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:research_sample/upper_air_microbe_samples",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "special_resource.glowstone_luminant",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.glowstone_luminant"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:special_resource/glowstone_luminant",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "special_resource.old_world_alloy_fragments",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.old_world_alloy_fragments"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:special_resource/old_world_alloy_fragments",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "tools_equipment.field_sampling_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.field_sampling_kits"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:tools_equipment/field_sampling_kits",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "tools_equipment.precision_measuring_instruments",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.precision_measuring_instruments"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "valuables.artisan_jewelry",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.valuables.artisan_jewelry"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:valuables/artisan_jewelry",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "valuables.restored_old_world_art",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.valuables.restored_old_world_art"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:valuables/restored_old_world_art",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "vehicle.mining_haulers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.vehicle.mining_haulers"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:vehicle/mining_haulers",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "vehicle.survey_drones",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.vehicle.survey_drones"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:vehicle/survey_drones",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "weapon_armor.guard_armor",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.guard_armor"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:weapon_armor/guard_armor",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     },
     {
-      "id": "weapon_armor.ship_defense_gun_sets",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.ship_defense_gun_sets"
-        ]
-      },
-      "create_inventory": true,
-      "initial_amount": 10000,
-      "capacity_per_good": 20000,
-      "daily_restock_per_good": 10000,
-      "price_multiplier": 0.9
+      "cargo_good": "cargoverse:weapon_armor/ship_defense_gun_sets",
+      "price_multiplier": 0.9,
+      "inventory": {
+        "initial": 10000.0,
+        "capacity": 20000.0,
+        "daily_restock": 10000.0
+      }
     }
   ],
   "acquisitions": [
     {
-      "id": "agriculture.bagged_wheat",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.bagged_wheat"
-        ]
-      },
+      "cargo_good": "cargoverse:agriculture/bagged_wheat",
       "price_multiplier": 1.1
     },
     {
-      "id": "agriculture.greenhouse_fruit",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.greenhouse_fruit"
-        ]
-      },
+      "cargo_good": "cargoverse:agriculture/greenhouse_fruit",
       "price_multiplier": 1.1
     },
     {
-      "id": "agriculture.sealed_seed_grain",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.agriculture.sealed_seed_grain"
-        ]
-      },
+      "cargo_good": "cargoverse:agriculture/sealed_seed_grain",
       "price_multiplier": 1.1
     },
     {
-      "id": "anomalous_cargo.contained_void_mixture",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.anomalous_cargo.contained_void_mixture"
-        ]
-      },
+      "cargo_good": "cargoverse:anomalous_cargo/contained_void_mixture",
       "price_multiplier": 1.1
     },
     {
-      "id": "anomalous_cargo.non_euclidean_components",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.anomalous_cargo.non_euclidean_components"
-        ]
-      },
+      "cargo_good": "cargoverse:anomalous_cargo/non_euclidean_components",
       "price_multiplier": 1.1
     },
     {
-      "id": "aquatic.chilled_river_fish",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.aquatic.chilled_river_fish"
-        ]
-      },
+      "cargo_good": "cargoverse:aquatic/chilled_river_fish",
       "price_multiplier": 1.1
     },
     {
-      "id": "aquatic.fresh_kelp",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.aquatic.fresh_kelp"
-        ]
-      },
+      "cargo_good": "cargoverse:aquatic/fresh_kelp",
       "price_multiplier": 1.1
     },
     {
-      "id": "chemical_material.compound_fertilizer",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.compound_fertilizer"
-        ]
-      },
+      "cargo_good": "cargoverse:chemical_material/compound_fertilizer",
       "price_multiplier": 1.1
     },
     {
-      "id": "chemical_material.hydroponic_nutrient_solution",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.hydroponic_nutrient_solution"
-        ]
-      },
+      "cargo_good": "cargoverse:chemical_material/hydroponic_nutrient_solution",
       "price_multiplier": 1.1
     },
     {
-      "id": "chemical_material.sealing_resin",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.chemical_material.sealing_resin"
-        ]
-      },
+      "cargo_good": "cargoverse:chemical_material/sealing_resin",
       "price_multiplier": 1.1
     },
     {
-      "id": "construction_material.bagged_cement",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.construction_material.bagged_cement"
-        ]
-      },
+      "cargo_good": "cargoverse:construction_material/bagged_cement",
       "price_multiplier": 1.1
     },
     {
-      "id": "construction_material.structural_steel_beams",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.construction_material.structural_steel_beams"
-        ]
-      },
+      "cargo_good": "cargoverse:construction_material/structural_steel_beams",
       "price_multiplier": 1.1
     },
     {
-      "id": "electronics.avionics_controllers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.avionics_controllers"
-        ]
-      },
+      "cargo_good": "cargoverse:electronics/avionics_controllers",
       "price_multiplier": 1.1
     },
     {
-      "id": "electronics.data_storage_arrays",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.data_storage_arrays"
-        ]
-      },
+      "cargo_good": "cargoverse:electronics/data_storage_arrays",
       "price_multiplier": 1.1
     },
     {
-      "id": "electronics.perimeter_security_systems",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.electronics.perimeter_security_systems"
-        ]
-      },
+      "cargo_good": "cargoverse:electronics/perimeter_security_systems",
       "price_multiplier": 1.1
     },
     {
-      "id": "energy_fuel.aviation_fuel_drums",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.aviation_fuel_drums"
-        ]
-      },
+      "cargo_good": "cargoverse:energy_fuel/aviation_fuel_drums",
       "price_multiplier": 1.1
     },
     {
-      "id": "energy_fuel.coke_fuel",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.energy_fuel.coke_fuel"
-        ]
-      },
+      "cargo_good": "cargoverse:energy_fuel/coke_fuel",
       "price_multiplier": 1.1
     },
     {
-      "id": "general_supplies.civilian_lighting_kits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.civilian_lighting_kits"
-        ]
-      },
+      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
       "price_multiplier": 1.1
     },
     {
-      "id": "general_supplies.potable_water_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.general_supplies.potable_water_crates"
-        ]
-      },
+      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
       "price_multiplier": 1.1
     },
     {
-      "id": "hazardous_material.contaminated_adsorbent",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.hazardous_material.contaminated_adsorbent"
-        ]
-      },
+      "cargo_good": "cargoverse:hazardous_material/contaminated_adsorbent",
       "price_multiplier": 1.1
     },
     {
-      "id": "hazardous_material.spent_acid_drums",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.hazardous_material.spent_acid_drums"
-        ]
-      },
+      "cargo_good": "cargoverse:hazardous_material/spent_acid_drums",
       "price_multiplier": 1.1
     },
     {
-      "id": "livestock.breeding_poultry",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.livestock.breeding_poultry"
-        ]
-      },
+      "cargo_good": "cargoverse:livestock/breeding_poultry",
       "price_multiplier": 1.1
     },
     {
-      "id": "livestock.hatchery_fry",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.livestock.hatchery_fry"
-        ]
-      },
+      "cargo_good": "cargoverse:livestock/hatchery_fry",
       "price_multiplier": 1.1
     },
     {
-      "id": "machinery.automated_cargo_handlers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.machinery.automated_cargo_handlers"
-        ]
-      },
+      "cargo_good": "cargoverse:machinery/automated_cargo_handlers",
       "price_multiplier": 1.1
     },
     {
-      "id": "machinery.ore_crushers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.machinery.ore_crushers"
-        ]
-      },
+      "cargo_good": "cargoverse:machinery/ore_crushers",
       "price_multiplier": 1.1
     },
     {
-      "id": "mechanical_parts.hydraulic_cylinders",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.hydraulic_cylinders"
-        ]
-      },
+      "cargo_good": "cargoverse:mechanical_parts/hydraulic_cylinders",
       "price_multiplier": 1.1
     },
     {
-      "id": "mechanical_parts.propulsion_impellers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.propulsion_impellers"
-        ]
-      },
+      "cargo_good": "cargoverse:mechanical_parts/propulsion_impellers",
       "price_multiplier": 1.1
     },
     {
-      "id": "mechanical_parts.standard_container_couplings",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.mechanical_parts.standard_container_couplings"
-        ]
-      },
+      "cargo_good": "cargoverse:mechanical_parts/standard_container_couplings",
       "price_multiplier": 1.1
     },
     {
-      "id": "medical_supply.first_aid_medicines",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.first_aid_medicines"
-        ]
-      },
+      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
       "price_multiplier": 1.1
     },
     {
-      "id": "medical_supply.sterile_dressings",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.medical_supply.sterile_dressings"
-        ]
-      },
+      "cargo_good": "cargoverse:medical_supply/sterile_dressings",
       "price_multiplier": 1.1
     },
     {
-      "id": "prefab_structure.airship_keel_modules",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.airship_keel_modules"
-        ]
-      },
+      "cargo_good": "cargoverse:prefab_structure/airship_keel_modules",
       "price_multiplier": 1.1
     },
     {
-      "id": "prefab_structure.containerized_water_stations",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.containerized_water_stations"
-        ]
-      },
+      "cargo_good": "cargoverse:prefab_structure/containerized_water_stations",
       "price_multiplier": 1.1
     },
     {
-      "id": "prefab_structure.prefab_defensive_positions",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.prefab_structure.prefab_defensive_positions"
-        ]
-      },
+      "cargo_good": "cargoverse:prefab_structure/prefab_defensive_positions",
       "price_multiplier": 1.1
     },
     {
-      "id": "processed_resource.copper_concentrate",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.copper_concentrate"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/copper_concentrate",
       "price_multiplier": 1.1
     },
     {
-      "id": "processed_resource.industrial_cotton_cloth",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.industrial_cotton_cloth"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/industrial_cotton_cloth",
       "price_multiplier": 1.1
     },
     {
-      "id": "processed_resource.kiln_dried_planks",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.kiln_dried_planks"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
       "price_multiplier": 1.1
     },
     {
-      "id": "processed_resource.sorted_packaging_scrap",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.processed_resource.sorted_packaging_scrap"
-        ]
-      },
+      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
       "price_multiplier": 1.1
     },
     {
-      "id": "raw_resource.conifer_logs",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.raw_resource.conifer_logs"
-        ]
-      },
+      "cargo_good": "cargoverse:raw_resource/conifer_logs",
       "price_multiplier": 1.1
     },
     {
-      "id": "raw_resource.hematite_ore",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.raw_resource.hematite_ore"
-        ]
-      },
+      "cargo_good": "cargoverse:raw_resource/hematite_ore",
       "price_multiplier": 1.1
     },
     {
-      "id": "refined_resource.high_purity_silicon_wafers",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.high_purity_silicon_wafers"
-        ]
-      },
+      "cargo_good": "cargoverse:refined_resource/high_purity_silicon_wafers",
       "price_multiplier": 1.1
     },
     {
-      "id": "refined_resource.precision_copper_wire",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.refined_resource.precision_copper_wire"
-        ]
-      },
+      "cargo_good": "cargoverse:refined_resource/precision_copper_wire",
       "price_multiplier": 1.1
     },
     {
-      "id": "research_sample.end_environment_samples",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.end_environment_samples"
-        ]
-      },
+      "cargo_good": "cargoverse:research_sample/end_environment_samples",
       "price_multiplier": 1.1
     },
     {
-      "id": "research_sample.stratigraphic_core_samples",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.research_sample.stratigraphic_core_samples"
-        ]
-      },
+      "cargo_good": "cargoverse:research_sample/stratigraphic_core_samples",
       "price_multiplier": 1.1
     },
     {
-      "id": "special_resource.amethyst_resonator_plates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.amethyst_resonator_plates"
-        ]
-      },
+      "cargo_good": "cargoverse:special_resource/amethyst_resonator_plates",
       "price_multiplier": 1.1
     },
     {
-      "id": "special_resource.nether_quartz_clusters",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.nether_quartz_clusters"
-        ]
-      },
+      "cargo_good": "cargoverse:special_resource/nether_quartz_clusters",
       "price_multiplier": 1.1
     },
     {
-      "id": "special_resource.stabilized_ender_grains",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.special_resource.stabilized_ender_grains"
-        ]
-      },
+      "cargo_good": "cargoverse:special_resource/stabilized_ender_grains",
       "price_multiplier": 1.1
     },
     {
-      "id": "tools_equipment.aviation_maintenance_toolkits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.aviation_maintenance_toolkits"
-        ]
-      },
+      "cargo_good": "cargoverse:tools_equipment/aviation_maintenance_toolkits",
       "price_multiplier": 1.1
     },
     {
-      "id": "tools_equipment.mining_hand_tools",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.tools_equipment.mining_hand_tools"
-        ]
-      },
+      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
       "price_multiplier": 1.1
     },
     {
-      "id": "valuables.aged_spirits",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.valuables.aged_spirits"
-        ]
-      },
+      "cargo_good": "cargoverse:valuables/aged_spirits",
       "price_multiplier": 1.1
     },
     {
-      "id": "valuables.cut_gemstones",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.valuables.cut_gemstones"
-        ]
-      },
+      "cargo_good": "cargoverse:valuables/cut_gemstones",
       "price_multiplier": 1.1
     },
     {
-      "id": "vehicle.light_patrol_boats",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.vehicle.light_patrol_boats"
-        ]
-      },
+      "cargo_good": "cargoverse:vehicle/light_patrol_boats",
       "price_multiplier": 1.1
     },
     {
-      "id": "vehicle.port_tractors",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.vehicle.port_tractors"
-        ]
-      },
+      "cargo_good": "cargoverse:vehicle/port_tractors",
       "price_multiplier": 1.1
     },
     {
-      "id": "weapon_armor.garrison_ammunition_crates",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.garrison_ammunition_crates"
-        ]
-      },
+      "cargo_good": "cargoverse:weapon_armor/garrison_ammunition_crates",
       "price_multiplier": 1.1
     },
     {
-      "id": "weapon_armor.service_crossbows",
-      "selector": {
-        "match_mode": "all",
-        "tags": [
-          "ingredient.weapon_armor.service_crossbows"
-        ]
-      },
+      "cargo_good": "cargoverse:weapon_armor/service_crossbows",
       "price_multiplier": 1.1
     }
   ]

@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "针叶原木",
   "tech_level": 1,
-  "tags": [
-    "ingredient.raw_resource.conifer_logs"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 8,

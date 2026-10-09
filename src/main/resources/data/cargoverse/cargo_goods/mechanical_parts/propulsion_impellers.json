@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "推进器叶轮",
   "tech_level": 3,
-  "tags": [
-    "ingredient.mechanical_parts.propulsion_impellers"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 152,

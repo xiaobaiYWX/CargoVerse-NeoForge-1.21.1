@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "航电控制器",
   "tech_level": 3,
-  "tags": [
-    "ingredient.electronics.avionics_controllers"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 90,

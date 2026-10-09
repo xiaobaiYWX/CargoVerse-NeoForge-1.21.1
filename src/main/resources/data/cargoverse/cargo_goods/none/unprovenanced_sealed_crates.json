@@ -2,10 +2,6 @@
   "schema_version": 1,
   "display_name": "来源不明封存箱",
   "tech_level": 2,
-  "tags": [
-    "ingredient.none.unprovenanced_sealed_crates",
-    "reserved_unidentified"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 3,
   "base_value": 0,

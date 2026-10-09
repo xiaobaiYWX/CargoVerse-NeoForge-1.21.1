@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "冰鲜海虾",
   "tech_level": 2,
-  "tags": [
-    "ingredient.aquatic.chilled_sea_shrimp"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 2,
   "base_value": 32,

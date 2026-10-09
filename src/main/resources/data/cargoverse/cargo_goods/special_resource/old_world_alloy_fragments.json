@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "旧世合金残片",
   "tech_level": 4,
-  "tags": [
-    "ingredient.special_resource.old_world_alloy_fragments"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 5,
   "base_value": 800,

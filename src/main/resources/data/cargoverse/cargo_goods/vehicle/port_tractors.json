@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "港区牵引车",
   "tech_level": 2,
-  "tags": [
-    "ingredient.vehicle.port_tractors"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 6,
   "base_value": 134,

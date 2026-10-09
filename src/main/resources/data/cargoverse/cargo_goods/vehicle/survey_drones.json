@@ -2,9 +2,6 @@
   "schema_version": 1,
   "display_name": "测绘无人机",
   "tech_level": 4,
-  "tags": [
-    "ingredient.vehicle.survey_drones"
-  ],
   "trade_currency": "cargoverse:void_byte",
   "unit_mass": 1,
   "base_value": 204,
