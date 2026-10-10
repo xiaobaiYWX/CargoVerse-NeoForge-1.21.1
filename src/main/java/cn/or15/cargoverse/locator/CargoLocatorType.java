@@ -6,8 +6,7 @@ import java.util.Locale;
 public enum CargoLocatorType {
     LOADING("load", "container_loading_point"),
     UNLOADING("unload", "container_unloading_point"),
-    SPAWN("spawn", "container_spawn_point"),
-    SPECIAL_ORDER("special_order", "special_order_checkpoint");
+    SPAWN("spawn", "container_spawn_point");
 
     private final String idPrefix;
     private final String blockId;

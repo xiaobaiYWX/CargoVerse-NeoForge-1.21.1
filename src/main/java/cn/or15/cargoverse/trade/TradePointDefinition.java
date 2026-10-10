@@ -10,10 +10,8 @@ import java.util.*;
 public record TradePointDefinition(ResourceLocation id, ResourceLocation manufacturer, String displayName,
     String nodeRole, long ticksPerDay,
     int techLevel, Prosperity prosperityConfig, Activity activityConfig, Pricing pricing,
-    ResourceLocation resourceTable, Map<String, ModuleDefinition> modules,
-    SpecialOrdersModule specialOrders) {
+    ResourceLocation resourceTable, Map<String, ModuleDefinition> modules) {
     public static final String DIRECTORY = "trade_points/trade_points_definitions";
-    public static final String SPECIAL_ORDERS_MODULE = "special_orders";
     public static final long DEFAULT_TICKS_PER_DAY = 24000;
     public TradePointDefinition {
         modules = Collections.unmodifiableMap(new LinkedHashMap<>(modules));
@@ -58,17 +56,12 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             optionalNumber(dynamic, "trade_step", 0.03, 0, 1000, context),
             optionalNumber(dynamic, "daily_recovery_step", 0.05, 0, 1000, context));
         ResourceLocation resourceTable = CargoDataJson.requiredResourceLocation(json, "resource_table", context);
-        JsonObject moduleDefinitions = object(json, "modules", context);
-        Map<String, ModuleDefinition> modules = modules(moduleDefinitions,
-            prosperity, context);
-        SpecialOrdersModule specialOrders = specialOrders(moduleDefinitions,
-            prosperity, context);
+        Map<String, ModuleDefinition> modules = modules(object(json, "modules", context), prosperity, context);
         return new TradePointDefinition(id,
             manufacturer(json, context),
             CargoDataJson.requiredString(json, "display_name", context),
             CargoDataJson.requiredString(json, "node_role", context), integer(json, "ticks_per_day", 1, Integer.MAX_VALUE, context),
-            integer(json, "tech_level", 0, Integer.MAX_VALUE, context), prosperity,
-            activity, pricing, resourceTable, modules, specialOrders);
+            integer(json, "tech_level", 0, Integer.MAX_VALUE, context), prosperity, activity, pricing, resourceTable, modules);
     }
     public void validateResourceTable(ResourceTables tables) {
         if (resourceTable != null && tables.get(resourceTable).isEmpty())
@@ -79,7 +72,7 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             id.toString(), "resource_site", DEFAULT_TICKS_PER_DAY, 0,
             new Prosperity(0, List.of(30,80,180,400,800)), new Activity(0,1000,2,1,1,0.25),
             new Pricing(false,0.7,1.3,0.03,0.05),
-            null, Map.of(), null);
+            null, Map.of());
     }
     public int initialProsperityLevel() { return prosperityConfig.initialLevel(); }
     public double initialActivity() { return activityConfig.initialActivity(); }
@@ -94,18 +87,6 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
         public ModuleDefinition { definitionsPool = List.copyOf(definitionsPool); }
     }
     public record DefinitionCandidate(int weight, ResourceLocation definition) {}
-    public record SpecialOrdersModule(int offerSlots,
-                                      List<SpecialOrderCandidate> orders) {
-        public SpecialOrdersModule {
-            orders = List.copyOf(orders);
-        }
-    }
-    public record SpecialOrderCandidate(int weight, ResourceLocation order,
-                                        int minProsperityLevel) {
-        public boolean availableAt(int prosperityLevel) {
-            return prosperityLevel >= minProsperityLevel;
-        }
-    }
     private static Map<String, ModuleDefinition> modules(JsonObject json, Prosperity prosperity, String context) {
         if (json.size() > 64) throw new IllegalArgumentException("Too many modules in " + context);
         Map<String, ModuleDefinition> result = new LinkedHashMap<>();
@@ -117,7 +98,6 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             if (!entry.getValue().isJsonObject()) {
                 throw new IllegalArgumentException("Module " + moduleId + " must be an object in " + context);
             }
-            if (SPECIAL_ORDERS_MODULE.equals(moduleId)) continue;
             JsonObject module = entry.getValue().getAsJsonObject();
             int minLevel = integer(module, "min_prosperity_level", 0, prosperity.upgradeExperience().size(), context);
             List<DefinitionCandidate> candidates = new ArrayList<>();
@@ -145,52 +125,6 @@ public record TradePointDefinition(ResourceLocation id, ResourceLocation manufac
             result.put(moduleId, new ModuleDefinition(minLevel, candidates));
         }
         return result;
-    }
-    private static SpecialOrdersModule specialOrders(JsonObject modules,
-                                                      Prosperity prosperity,
-                                                      String context) {
-        if (!modules.has(SPECIAL_ORDERS_MODULE)) return null;
-        JsonElement value = modules.get(SPECIAL_ORDERS_MODULE);
-        if (!value.isJsonObject()) {
-            throw new IllegalArgumentException("Module " + SPECIAL_ORDERS_MODULE
-                + " must be an object in " + context);
-        }
-        JsonObject module = value.getAsJsonObject();
-        if (module.has("definitions_pool")) {
-            throw new IllegalArgumentException("Removed definitions_pool from module "
-                + SPECIAL_ORDERS_MODULE + " in " + context);
-        }
-        if (module.has("min_prosperity_level")) {
-            throw new IllegalArgumentException("min_prosperity_level belongs to each order in module "
-                + SPECIAL_ORDERS_MODULE + " of " + context);
-        }
-        int offerSlots = integer(module, "offer_slots", 1, 5, context);
-        List<SpecialOrderCandidate> orders = new ArrayList<>();
-        Set<ResourceLocation> seen = new HashSet<>();
-        long totalWeight = 0L;
-        for (JsonElement element : array(module, "orders", context)) {
-            if (!element.isJsonObject()) {
-                throw new IllegalArgumentException("orders entries must be objects for module "
-                    + SPECIAL_ORDERS_MODULE + " in " + context);
-            }
-            JsonObject row = element.getAsJsonObject();
-            ResourceLocation order = CargoDataJson.requiredResourceLocation(row,
-                "order", context);
-            int minLevel = integer(row, "min_prosperity_level", 0,
-                prosperity.upgradeExperience().size(), context);
-            int weight = integer(row, "weight", 1, 1_000_000, context);
-            if (!seen.add(order)) {
-                throw new IllegalArgumentException("Duplicate order " + order
-                    + " in module " + SPECIAL_ORDERS_MODULE + " of " + context);
-            }
-            orders.add(new SpecialOrderCandidate(weight, order, minLevel));
-            totalWeight += weight;
-        }
-        if (orders.isEmpty() || orders.size() > 256 || totalWeight <= 0L) {
-            throw new IllegalArgumentException("Module " + SPECIAL_ORDERS_MODULE
-                + " requires 1..256 orders and positive weights in " + context);
-        }
-        return new SpecialOrdersModule(offerSlots, orders);
     }
     private static int integer(JsonObject j,String k,int min,int max,String c) { return CargoDataJson.requiredInt(j,k,min,max,c); }
     private static double number(JsonObject j,String k,double min,double max,String c) { return CargoDataJson.requiredDouble(j,k,min,max,c); }

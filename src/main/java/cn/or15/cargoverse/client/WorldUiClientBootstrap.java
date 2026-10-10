@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.client.renderer.ProductionLineTerminalRenderer;
-import cn.or15.cargoverse.client.renderer.SpecialOrderDeliveryTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
 import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
@@ -20,7 +19,6 @@ public final class WorldUiClientBootstrap {
         if (registered) return;
         WorldUiBootstrap.bootstrap();
         ProductionLineTerminalRenderer.registerWorldUiRenderer();
-        SpecialOrderDeliveryTerminalRenderer.registerWorldUiRenderer();
         TradePointInformationCabinetRenderer.registerWorldUiRenderer();
         WarehouseInformationCabinetRenderer.registerWorldUiRenderer();
         ContainerLoaderRenderer.registerWorldUiRenderer();

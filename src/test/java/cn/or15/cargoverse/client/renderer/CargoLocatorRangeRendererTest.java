@@ -13,15 +13,13 @@ class CargoLocatorRangeRendererTest {
     private static final AABB AREA = new AABB(0, 0, 0, 16, 8, 16);
 
     @Test
-    void operationalAreasAppearNearTheirActualBounds() {
+    void loadingAndUnloadingAreasAppearNearTheirActualBounds() {
         Vec3 near = new Vec3(16 + CargoLocatorRangeRenderer.VISIBILITY_DISTANCE,
             4, 8);
         assertTrue(CargoLocatorRangeRenderer.isVisible(
             CargoLocatorType.LOADING, AREA, near));
         assertTrue(CargoLocatorRangeRenderer.isVisible(
             CargoLocatorType.UNLOADING, AREA, near));
-        assertTrue(CargoLocatorRangeRenderer.isVisible(
-            CargoLocatorType.SPECIAL_ORDER, AREA, near));
     }
 
     @Test
@@ -44,8 +42,6 @@ class CargoLocatorRangeRendererTest {
             CargoLocatorRangeRenderer.colorFor(CargoLocatorType.LOADING));
         assertEquals(new CargoLocatorRangeRenderer.Color(0.25F, 0.78F, 1.00F),
             CargoLocatorRangeRenderer.colorFor(CargoLocatorType.UNLOADING));
-        assertEquals(new CargoLocatorRangeRenderer.Color(0.30F, 1.00F, 0.45F),
-            CargoLocatorRangeRenderer.colorFor(CargoLocatorType.SPECIAL_ORDER));
     }
 
     @Test

@@ -1,39 +1,49 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SpecialOrderView;
-import cn.or15.cargoverse.client.worldui.terminal.ProductionLineTerminalViewState;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ProductionLineTerminalMainDisplayTest {
     @Test
-    void selectedOrderIsPresentedAsOneDenseMicrofichePage() {
-        SpecialOrderView order = order("科研样本转运");
-        var state = new ProductionLineTerminalViewState(1, true,
-            List.of(order), 0, 0, 1);
+    void titleKeepsPageNumberWhenTheDisplayNameMustBeShortened() {
+        String title = ProductionLineTerminalMainDisplay.titleValue(
+            "这是一条名称非常非常长的高科技精密机械零件生产线", 11, 24);
 
-        var content = ProductionLineTerminalMainDisplay.content(state);
-        List<String> lines = content.textLines().stream()
-            .map(line -> line.text().getString()).toList();
-
-        assertEquals("科研样本转运", lines.getFirst());
-        assertEquals(16, lines.size());
+        assertTrue(title.endsWith(" 12/24"));
+        assertTrue(title.contains("…"));
+        assertTrue(title.codePointCount(0, title.length())
+            <= ProductionLineTerminalMainDisplay.TITLE_SLOTS);
     }
 
     @Test
-    void timeLimitUsesCompactMinutesAndSeconds() {
-        assertEquals("29:00", ProductionLineTerminalMainDisplay.formatTime(34_800));
+    void suffixFittingCountsUnicodeCodePointsInsteadOfUtf16Units() {
+        String value = ProductionLineTerminalMainDisplay.fitWithSuffix(
+            "矿物😀运输组件", " ×12", 10);
+
+        assertEquals("矿物😀运输… ×12", value);
+        assertEquals(10, value.codePointCount(0, value.length()));
     }
 
-    private static SpecialOrderView order(String name) {
-        return new SpecialOrderView(UUID.randomUUID(), name, "深层地质样本",
-            "SP 科研货柜", "research", "高级研究站", "station-2",
-            2800.0D, 34_800, 12.0D, 100.0D, 1800, 62, 27,
-            List.of(), List.of("cargoverse:minimum_integrity"));
+    @Test
+    void inputsAdvanceThreeAtATimeEveryThreeSeconds() {
+        var cycle = new ProductionLineTerminalMainDisplay.InputPageCycle();
+
+        assertEquals(0, cycle.page("line_a", 7, 100));
+        assertEquals(0, cycle.page("line_a", 7, 102));
+        assertEquals(1, cycle.page("line_a", 7, 103));
+        assertEquals(2, cycle.page("line_a", 7, 106));
+        assertEquals(0, cycle.page("line_a", 7, 109));
+    }
+
+    @Test
+    void selectingAnotherLineRestartsItsInputCycle() {
+        var cycle = new ProductionLineTerminalMainDisplay.InputPageCycle();
+
+        assertEquals(0, cycle.page("line_a", 6, 10));
+        assertEquals(1, cycle.page("line_a", 6, 13));
+        assertEquals(0, cycle.page("line_b", 6, 14));
+        assertEquals(1, cycle.page("line_b", 6, 17));
     }
 }

@@ -36,37 +36,7 @@ public final class CargoContainerSpawner {
                                                    BlockPos bottomCenter) {
         if (level == null || offer == null || asset == null || asset.containerId() <= 0L || bottomCenter == null)
             return CargoContainerSpawnResult.failure("Invalid empty container spawn request");
-        return spawnResolved(level, asset, bottomCenter, offer.container().template(),
-            CargoGood.NONE.id(), List.of(), offer.container().id().toString(),
-            offer.displayName(), offer.cargoLevel());
-    }
-
-    public static CargoContainerSpawnResult spawnSpecial(ServerLevel level,
-                                                          CargoContainerInstance asset,
-                                                          BlockPos bottomCenter,
-                                                          ResourceLocation templateId,
-                                                          String cargoClassId,
-                                                          List<String> affixIds) {
-        String goodId = "cargoverse:" + safe(cargoClassId)
-            + "/special_order";
-        return spawnResolved(level, asset, bottomCenter, templateId, goodId,
-            affixIds, asset.containerDefinitionId(),
-            asset.container().displayName(), "SP");
-    }
-
-    private static CargoContainerSpawnResult spawnResolved(ServerLevel level,
-                                                             CargoContainerInstance asset,
-                                                             BlockPos bottomCenter,
-                                                             ResourceLocation templateId,
-                                                             String cargoGoodId,
-                                                             List<String> affixIds,
-                                                             String definitionId,
-                                                             String displayName,
-                                                             String sizeClass) {
-        if (level == null || asset == null || asset.containerId() <= 0L
-            || bottomCenter == null || templateId == null) {
-            return CargoContainerSpawnResult.failure("Invalid container spawn request");
-        }
+        ResourceLocation templateId = offer.container().template();
         Optional<StructureTemplate> optionalTemplate = level.getStructureManager().get(templateId);
         if (optionalTemplate.isEmpty())
             return CargoContainerSpawnResult.failure("Template not found: " + templateId);
@@ -88,12 +58,12 @@ public final class CargoContainerSpawner {
             return CargoContainerSpawnResult.failure("Template placement failed: " + templateId);
 
         sanitizeTemplatePlacedBlocks(level, origin, size);
-        resolveDecals(level, origin, size, cargoGoodId, affixIds);
+        resolveEmptyDecals(level, origin, size);
         List<BlockPos> placedBlocks = collectPlacedBlocks(level, origin, size);
         if (placedBlocks.isEmpty())
             return CargoContainerSpawnResult.failure("No cargo blocks found after placement: " + templateId);
         CargoMassPlaceholderHelper.MassAssignment mass = CargoMassPlaceholderHelper.assign(
-            level, placedBlocks, asset.container().emptyMass(), 0.0D);
+            level, placedBlocks, offer.stats().emptyMass(), 0.0D);
         CargoContainerInstance resolvedAsset = asset.withContainer(
             asset.container().withEmptyMass(mass.containerMass()));
 
@@ -107,8 +77,8 @@ public final class CargoContainerSpawner {
         if (physics.assembled()) entry = entry.withPhysics(physics.provider(), physics.physicsId(), physics.runtimeId());
         repository.save(resolvedAsset.withPhysical(entry));
 
-        return CargoContainerSpawnResult.success(definitionId, templateId.toString(), origin,
-            cargoBoxId, placedBlocks.size(), displayName, sizeClass, mass.effectiveMass());
+        return CargoContainerSpawnResult.success(offer.container().id().toString(), templateId.toString(), origin,
+            cargoBoxId, placedBlocks.size(), offer.displayName(), offer.cargoLevel(), mass.effectiveMass());
     }
 
     private static List<BlockPos> collectPlacedBlocks(ServerLevel level, BlockPos origin, Vec3i size) {
@@ -133,14 +103,12 @@ public final class CargoContainerSpawner {
             }
     }
 
-    private static void resolveDecals(ServerLevel level, BlockPos origin, Vec3i size,
-                                      String cargoGoodId, List<String> affixIds) {
+    private static void resolveEmptyDecals(ServerLevel level, BlockPos origin, Vec3i size) {
         for (int x = 0; x < size.getX(); x++) for (int y = 0; y < size.getY(); y++)
             for (int z = 0; z < size.getZ(); z++) {
                 BlockPos pos = origin.offset(x, y, z);
                 BlockState current = level.getBlockState(pos);
-                BlockState resolved = CargoDecalMarkerResolver.resolve(current,
-                    cargoGoodId, affixIds);
+                BlockState resolved = CargoDecalMarkerResolver.resolve(current, CargoGood.NONE.id(), List.of());
                 if (resolved != current) level.setBlock(pos, resolved, Block.UPDATE_ALL);
             }
     }

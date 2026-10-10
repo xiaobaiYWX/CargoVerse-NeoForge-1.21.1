@@ -33,8 +33,6 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CONTAINER_LOADING_POINT.get());
                 output.accept(ModItems.CONTAINER_UNLOADING_POINT.get());
                 output.accept(ModItems.CONTAINER_SPAWN_POINT.get());
-                output.accept(ModItems.SPECIAL_ORDER_CHECKPOINT.get());
-                output.accept(ModItems.SPECIAL_ORDER_DELIVERY_TERMINAL.get());
                 output.accept(ModItems.ITEM_VENDING_MACHINE.get());
                 output.accept(ModItems.PORTABLE_TANK.get());
                 output.accept(ModItems.FOUNDATION_EXTENSION_MARKER.get());

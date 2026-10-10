@@ -8,7 +8,6 @@ import cn.or15.cargoverse.trade.TradePointStructureBindingReloadListener;
 import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
-import cn.or15.cargoverse.specialorder.SpecialOrderDefinition;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,8 +33,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
     private static final String MANUFACTURER_DIRECTORY = "manufacturers";
 
     private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
-        ResourceTables.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
-        Map.of());
+        ResourceTables.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     private volatile long revision;
 
     private CargoDataReloadListener() {
@@ -85,11 +83,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             });
             var tradePoints = TradePointDefinitionReloadListener.parseDefinitions(loadDirectory(resourceManager,
                 cn.or15.cargoverse.trade.TradePointDefinition.DIRECTORY), resourceTables);
-            Map<ResourceLocation, SpecialOrderDefinition> specialOrders =
-                parseSpecialOrders(loadDirectory(resourceManager,
-                    SpecialOrderDefinition.DIRECTORY));
-            validateSpecialOrderTemplates(resourceManager, specialOrders);
-            validateSpecialOrderDestinations(specialOrders, tradePoints);
             for (var definition : tradePoints.values()) {
                 if (definition.manufacturer() != null
                     && prepared.manufacturer(definition.manufacturer()).isEmpty()) {
@@ -101,14 +94,12 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 validateModuleDefinitions(definition,
                     "cargo_manufacturing_platform", manufacturing);
                 validateModuleDefinitions(definition, RegistrationPointDefinition.MODULE, registrations);
-                validateSpecialOrderModule(definition, specialOrders);
             }
             var structureBindings = TradePointStructureBindingReloadListener.parseDefinitions(
                 loadDirectory(resourceManager, TradePointStructureBindingReloadListener.DIRECTORY),
                 tradePoints);
             return new Definitions(prepared, resourceTables, tradePoints, shops,
-                manufacturing, structureBindings, registrations,
-                specialOrders);
+                manufacturing, structureBindings, registrations);
         } finally {
             profiler.pop();
         }
@@ -122,11 +113,11 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.replace(
             prepared.manufacturingDefinitions());
         this.revision++;
-        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo goods, {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} resource tables, {} trade points, {} special orders and {} structure bindings",
+        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo goods, {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} resource tables, {} trade points and {} structure bindings",
             prepared.cargo().goods().size(), prepared.cargo().containers().size(), prepared.cargo().manufacturers().size(),
             prepared.shopDefinitions().size(), prepared.manufacturingDefinitions().size(),
             prepared.resourceTables().all().size(), prepared.tradePoints().size(),
-            prepared.specialOrders().size(), prepared.structureBindings().size());
+            prepared.structureBindings().size());
     }
 
     public CargoDataSet get() {
@@ -143,15 +134,13 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         Map<ResourceLocation, cn.or15.cargoverse.shop.ItemShopDefinition> shopDefinitions,
         Map<ResourceLocation, cn.or15.cargoverse.manufacturing.CargoManufacturingPlatformDefinition> manufacturingDefinitions,
         Map<ResourceLocation, TradePointStructureBindingReloadListener.Binding> structureBindings,
-        Map<ResourceLocation, RegistrationPointDefinition> registrationPoints,
-        Map<ResourceLocation, SpecialOrderDefinition> specialOrders) {
+        Map<ResourceLocation, RegistrationPointDefinition> registrationPoints) {
         public Definitions {
             tradePoints = Map.copyOf(tradePoints);
             shopDefinitions = Map.copyOf(shopDefinitions);
             manufacturingDefinitions = Map.copyOf(manufacturingDefinitions);
             structureBindings = Map.copyOf(structureBindings);
             registrationPoints = Map.copyOf(registrationPoints);
-            specialOrders = Map.copyOf(specialOrders);
         }
     }
 
@@ -230,48 +219,6 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         }
     }
 
-    private static Map<ResourceLocation, SpecialOrderDefinition> parseSpecialOrders(
-        Map<ResourceLocation, JsonElement> source) {
-        Map<ResourceLocation, SpecialOrderDefinition> result = new LinkedHashMap<>();
-        source.forEach((id, value) -> {
-            if (value == null || !value.isJsonObject()) {
-                throw new IllegalArgumentException("Special order " + id
-                    + " must be a JSON object");
-            }
-            result.put(id, SpecialOrderDefinition.fromJson(id,
-                value.getAsJsonObject()));
-        });
-        return Map.copyOf(result);
-    }
-
-    private static void validateSpecialOrderTemplates(
-        ResourceManager resources,
-        Map<ResourceLocation, SpecialOrderDefinition> orders) {
-        orders.values().forEach(order -> {
-            ResourceLocation template = order.shipment().template();
-            ResourceLocation file = ResourceLocation.fromNamespaceAndPath(
-                template.getNamespace(), "structure/" + template.getPath()
-                    + ".nbt");
-            if (resources.getResource(file).isEmpty()) {
-                throw new IllegalArgumentException("Missing structure template "
-                    + template + " referenced by special order " + order.id());
-            }
-        });
-    }
-
-    private static void validateSpecialOrderDestinations(
-        Map<ResourceLocation, SpecialOrderDefinition> orders,
-        Map<ResourceLocation, cn.or15.cargoverse.trade.TradePointDefinition> tradePoints) {
-        orders.values().forEach(order -> order.destination()
-            .tradePointDefinitions().forEach(destination -> {
-                if (!tradePoints.containsKey(destination)) {
-                    throw new IllegalArgumentException(
-                        "Unknown destination trade point " + destination
-                            + " in special order " + order.id());
-                }
-            }));
-    }
-
     private static void validateComponents(CargoDataSet data) {
         data.manufacturers().forEach(manufacturer -> {
             manufacturer.displayName().toComponent();
@@ -281,16 +228,4 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         });
     }
 
-    private static void validateSpecialOrderModule(
-        cn.or15.cargoverse.trade.TradePointDefinition tradePoint,
-        Map<ResourceLocation, SpecialOrderDefinition> orders) {
-        var module = tradePoint.specialOrders();
-        if (module == null) return;
-        module.orders().forEach(entry -> {
-            if (!orders.containsKey(entry.order())) {
-                throw new IllegalArgumentException("Unknown special order "
-                    + entry.order() + " in trade point " + tradePoint.id());
-            }
-        });
-    }
 }

@@ -31,14 +31,10 @@ public final class ProductionLineTerminalSurfaces {
             ProductionLineTerminalWorldUi.SLOTS_HEIGHT,
             Vec3.ZERO, 0.0D);
 
-        java.util.ArrayList<SurfaceAnchor> result = new java.util.ArrayList<>();
-        result.add(main);
-        result.add(slots);
-        result.addAll(createDecorativeButtons(controller, facing));
-        return List.copyOf(result);
+        return List.of(main, slots);
     }
 
-    /** Model-authored physical button poses, also used as registered hit surfaces. */
+    /** Decorative button poses retained by the model; these are not registered hit surfaces. */
     public static List<SurfaceAnchor> createDecorativeButtons(
         BlockPos controller, Direction facing) {
         Vec3 previewPivot = modelPoint(30.0D, 16.0D, -1.0D);
@@ -122,9 +118,9 @@ public final class ProductionLineTerminalSurfaces {
     /** Matches the controller renderer's Y rotation around its block center. */
     private static Vec3 rotateFacing(Vec3 vector, Direction facing) {
         double angle = Math.toRadians(switch (facing) {
-            case EAST -> 270.0D;
+            case EAST -> 90.0D;
             case SOUTH -> 180.0D;
-            case WEST -> 90.0D;
+            case WEST -> 270.0D;
             default -> 0.0D;
         });
         Vec3 pivot = new Vec3(0.5D, 0.0D, 0.5D);
@@ -136,9 +132,9 @@ public final class ProductionLineTerminalSurfaces {
 
     private static Vec3 rotateFacingVector(Vec3 vector, Direction facing) {
         double angle = Math.toRadians(switch (facing) {
-            case EAST -> 270.0D;
+            case EAST -> 90.0D;
             case SOUTH -> 180.0D;
-            case WEST -> 90.0D;
+            case WEST -> 270.0D;
             default -> 0.0D;
         });
         double cosine = Math.cos(angle), sine = Math.sin(angle);

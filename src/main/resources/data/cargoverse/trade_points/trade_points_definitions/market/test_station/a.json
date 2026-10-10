@@ -51,16 +51,6 @@
           "definition": "cargoverse:market/test_station/all_containers"
         }
       ]
-    },
-    "special_orders": {
-      "offer_slots": 1,
-      "orders": [
-        {
-          "order": "cargoverse:market/test_station/a_to_b",
-          "min_prosperity_level": 0,
-          "weight": 1
-        }
-      ]
     }
   }
 }

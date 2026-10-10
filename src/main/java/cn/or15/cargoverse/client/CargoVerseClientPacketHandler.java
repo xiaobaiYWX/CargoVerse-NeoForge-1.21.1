@@ -8,7 +8,6 @@ import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
 import cn.or15.cargoverse.client.screen.ProductionLineTerminalAdminScreen;
-import cn.or15.cargoverse.client.screen.SpecialOrderDeliveryTerminalAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingPlatformAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
 import cn.or15.cargoverse.client.screen.CargoTransferOrderScreen;
@@ -70,19 +69,9 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
 
     @Override
     public void openProductionLineTerminalAdminScreen(BlockPos pos,
-                                                       String tradePointId,
-                                                       String locatorBindings) {
+                                                       String tradePointId) {
         Minecraft.getInstance().setScreen(
-            new ProductionLineTerminalAdminScreen(pos, tradePointId,
-                locatorBindings));
-    }
-
-    @Override
-    public void openSpecialOrderDeliveryTerminalAdminScreen(
-        BlockPos pos, String tradePointId, String locatorBindings) {
-        Minecraft.getInstance().setScreen(
-            new SpecialOrderDeliveryTerminalAdminScreen(pos, tradePointId,
-                locatorBindings));
+            new ProductionLineTerminalAdminScreen(pos, tradePointId));
     }
 
     @Override

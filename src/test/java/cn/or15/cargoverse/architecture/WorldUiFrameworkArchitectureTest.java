@@ -130,7 +130,7 @@ class WorldUiFrameworkArchitectureTest {
                     path.toString());
             }
         }
-        assertTrue(Files.readString(terminalRoot.resolve(
+        assertFalse(Files.readString(terminalRoot.resolve(
             "ProductionLineTerminalWorldUi.java")).contains("WorldUiButtonSet.builder("));
         assertTrue(Files.readString(terminalRoot.resolve(
             "WarehouseInformationCabinetWorldUi.java")).contains("WorldUiButtonSet.builder("));
@@ -202,7 +202,7 @@ class WorldUiFrameworkArchitectureTest {
         assertTrue(client.contains("WorldUiClientBootstrap.bootstrap()"));
         assertFalse(block.contains("ProductionLineTerminalWorldUi.bootstrap()"));
         assertFalse(block.contains("new WorldUiInteractionService("));
-        assertTrue(block.contains("WorldUiInteractionService.GLOBAL.dispatch("));
+        assertFalse(block.contains("WorldUiInteractionService.GLOBAL.dispatch("));
         assertFalse(blockEntity.contains("ProductionLineTerminalWorldUi.bootstrap()"));
     }
 

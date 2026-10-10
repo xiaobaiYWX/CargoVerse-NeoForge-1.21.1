@@ -185,11 +185,12 @@ class InstrumentComponentArchitectureTest {
     @Test
     void productionLineMainDisplayComposesSharedInstruments() throws Exception {
         String source = Files.readString(PRODUCTION_LINE_DISPLAY);
-        assertTrue(source.contains("new MicroficheReader("));
-        assertTrue(source.contains("MicroficheReader.Content"));
+        assertTrue(source.contains("new SplitFlapDisplay("));
+        assertTrue(source.contains("new IconMonitor("));
         assertTrue(source.contains("InstrumentInfo.localized("));
         assertTrue(source.contains("InstrumentStateCache<"));
-        assertFalse(source.contains("new SplitFlapDisplay("));
+        assertTrue(source.contains("INPUT_PAGE_SECONDS = 3L"));
+        assertTrue(source.contains("INPUTS_PER_PAGE = 3"));
     }
 
     @Test

@@ -30,42 +30,6 @@ public final class CargoAffixScheduler {
         }
     }
 
-    /**
-     * Evaluates affix-compatible behavior owned by another system.
-     *
-     * <p>Special orders use this entry point so their task restrictions remain
-     * independent from CargoGood affix definitions while sharing the actual
-     * environment and physics implementation.</p>
-     */
-    public static void runExternalAffixes(ServerLevel level, long containerId,
-                                          List<CargoAffixDefinition> definitions,
-                                          CargoAffixCategory category,
-                                          int elapsedTicks) {
-        if (level == null || definitions == null || definitions.isEmpty()
-            || category == null || elapsedTicks <= 0) return;
-        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        CargoContainerInstance entry = repository.findById(containerId);
-        if (entry == null || !entry.isActive() || !entry.hasCargo()
-            || !entry.load().isActive() || entry.physical() == null) return;
-        CargoPhysicalState cargoBox = entry.physical();
-        CargoPhysicsAdapter.CargoPhysicsState physicsState =
-            CargoPhysicsSnapshotCache.get(level, entry.containerId(), cargoBox)
-                .orElse(null);
-        if (physicsState == null) return;
-
-        CargoAffixRuntime runtime = new CargoAffixRuntime(entry);
-        for (CargoAffixDefinition definition : definitions) {
-            if (definition == null) continue;
-            CargoAffixHandler handler = CargoAffixHandlers.get(definition.type());
-            if (handler == null || handler.category() != category) continue;
-            runAffix(level, cargoBox, runtime,
-                new CompiledAffix(definition, handler), physicsState,
-                elapsedTicks);
-            if (runtime.load().isInvalid()) break;
-        }
-        persist(level, repository, cargoBox, entry.load().integrity(), runtime);
-    }
-
     private static void tickLevel(ServerLevel level) {
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         LevelSchedule schedule = LEVEL_SCHEDULES.computeIfAbsent(level, ignored -> new LevelSchedule());

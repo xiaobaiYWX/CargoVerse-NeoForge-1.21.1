@@ -1,129 +1,151 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SpecialOrderView;
-import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
+import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.CargoAmountView;
+import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.ProductionLineView;
+import cn.or15.cargoverse.client.CargoGoodNames;
+import cn.or15.cargoverse.client.gui.CargoGoodIcon;
+import cn.or15.cargoverse.client.gui.CargoUiPalette;
+import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
-import cn.or15.cargoverse.client.gui.instrument.MicroficheReader;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
+import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
 import cn.or15.cargoverse.client.worldui.terminal.ProductionLineTerminalViewState;
-import cn.or15.cargoverse.specialorder.SpecialOrderDefinition;
 import cn.or15.cargoverse.worldui.SurfaceRect;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** A single large microfiche page for the selected special order. */
+/** Instrument-composed main display for the production-line terminal. */
 public final class ProductionLineTerminalMainDisplay {
-    private static final MicroficheReader DETAILS = new MicroficheReader(
-        InstrumentInfo.localized("special_order_details"));
-    private static final SurfaceRect BOUNDS = new SurfaceRect(2, 2, 252, 156);
-    private final InstrumentStateCache<MicroficheReader.AnimationState> animations =
-        new InstrumentStateCache<>(ignored -> DETAILS.createAnimationState());
+    static final int INPUTS_PER_PAGE = 3;
+    static final long INPUT_PAGE_SECONDS = 3L;
+    static final int TITLE_SLOTS = 28;
+    static final int CARGO_SLOTS = 27;
+
+    private static final SplitFlapDisplay TITLE = new SplitFlapDisplay(
+        TITLE_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("production_line"));
+    private static final SplitFlapDisplay INPUT_CARGO = new SplitFlapDisplay(
+        CARGO_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("production_input"));
+    private static final SplitFlapDisplay OUTPUT_CARGO = new SplitFlapDisplay(
+        CARGO_SLOTS, SplitFlapDisplay.Alignment.LEFT,
+        InstrumentInfo.localized("production_output"));
+    private static final IconMonitor INPUT_ICON = new IconMonitor(
+        InstrumentInfo.localized("production_input_icon"));
+    private static final IconMonitor OUTPUT_ICON = new IconMonitor(
+        InstrumentInfo.localized("production_output_icon"));
+    private static final SurfaceRect TITLE_BOUNDS = new SurfaceRect(6, 4, 244, 24);
+    private static final double[] INPUT_ROW_Y = {41, 69, 97};
+    private static final double OUTPUT_ROW_Y = 134;
+
+    private final InstrumentStateCache<AnimationState> animations =
+        new InstrumentStateCache<>(ignored -> new AnimationState());
 
     public void render(WorldUiRenderContext context,
                        ProductionLineTerminalViewState state) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
-        DETAILS.renderAnimated(context, content(state), BOUNDS,
-            WorldUiRenderLayers.CONTENT,
-            this.animations.stateFor(state.animationKey()));
+        AnimationState animation = this.animations.stateFor(state.animationKey());
+        renderEmpty(context, animation);
     }
 
-    static MicroficheReader.Content content(ProductionLineTerminalViewState state) {
-        if (!state.bound()) return lines(Component.translatable(
-            "display.cargoverse.special_order.unbound").getString());
-        SpecialOrderView order = state.selected();
-        if (order == null) return lines(Component.translatable(
-            "display.cargoverse.special_order.none").getString());
-        List<MicroficheReader.TextLine> rows = new ArrayList<>();
-        add(rows, order.displayName());
-        add(rows, "");
-        add(rows, tr("display.cargoverse.special_order.cargo",
-            order.cargoDisplayName()));
-        add(rows, tr("display.cargoverse.special_order.container",
-            order.containerDisplayName()));
-        add(rows, tr("display.cargoverse.special_order.class",
-            cargoClassName(order.cargoClass())));
-        add(rows, tr("display.cargoverse.special_order.destination",
-            order.destinationName()));
-        add(rows, tr("display.cargoverse.special_order.distance",
-            Math.round(order.distance())));
-        add(rows, tr("display.cargoverse.special_order.time",
-            order.timeLimitTicks() <= 0
-                ? tr("display.cargoverse.special_order.unlimited")
-                : formatTime(order.timeLimitTicks())));
-        add(rows, tr("display.cargoverse.special_order.mass",
-            number(order.totalMass())));
-        add(rows, tr("display.cargoverse.special_order.integrity",
-            number(order.initialIntegrity())));
-        add(rows, "");
-        add(rows, tr("display.cargoverse.special_order.reward_vb",
-            order.voidBytes()));
-        add(rows, tr("display.cargoverse.special_order.reward_xp",
-            order.licenseExperience()));
-        add(rows, tr("display.cargoverse.special_order.reward_reputation",
-            order.manufacturerReputation()));
-        if (!order.itemRewards().isEmpty()) {
-            add(rows, tr("display.cargoverse.special_order.reward_items",
-                String.join(", ", order.itemRewards().stream()
-                    .map(ProductionLineTerminalMainDisplay::itemRewardName)
-                    .toList())));
+    private static void renderEmpty(WorldUiRenderContext context,
+                                    AnimationState animation) {
+        TITLE.renderAnimated(context, titleValue("功能已停用", -1, 0),
+            TITLE_BOUNDS, WorldUiRenderLayers.CONTENT, animation.title);
+        drawSectionLabels(context);
+        for (int row = 0; row < INPUTS_PER_PAGE; row++) {
+            renderCargoRow(context, INPUT_CARGO, INPUT_ICON, null, "",
+                INPUT_ROW_Y[row],
+                animation.inputNames[row], animation.inputIcons[row]);
         }
-        if (!order.constraints().isEmpty()) {
-            add(rows, "");
-            add(rows, tr("display.cargoverse.special_order.constraints",
-                String.join(", ", order.constraints().stream()
-                    .map(ProductionLineTerminalMainDisplay::constraintName).toList())));
+        renderCargoRow(context, OUTPUT_CARGO, OUTPUT_ICON, null, "", OUTPUT_ROW_Y,
+            animation.outputName, animation.outputIcon);
+    }
+
+    private static void drawSectionLabels(WorldUiRenderContext context) {
+        context.drawText(Component.literal("INPUT RESOURCES"),
+            7, 30, 0.72D, WorldUiRenderLayers.CONTENT, CargoUiPalette.ACCENT);
+        context.drawText(Component.literal("OUTPUT RESOURCES"),
+            7, 122, 0.72D, WorldUiRenderLayers.CONTENT, CargoUiPalette.ACCENT);
+    }
+
+    private static void renderCargoRow(WorldUiRenderContext context,
+                                       SplitFlapDisplay cargoInstrument,
+                                       IconMonitor iconInstrument,
+                                       CargoAmountView cargo,
+                                       String emptyLabel,
+                                       double y,
+                                       SplitFlapDisplay.AnimationState nameAnimation,
+                                       IconMonitor.AnimationState iconAnimation) {
+        SurfaceRect iconBounds = new SurfaceRect(6, y, 25, 24);
+        if (cargo == null) {
+            iconInstrument.renderEmpty(context, iconBounds,
+                WorldUiRenderLayers.CONTENT, iconAnimation);
+        } else {
+            iconInstrument.renderAnimated(context,
+                CargoGoodIcon.monitorIcon(cargo.cargoGood()), iconBounds,
+                WorldUiRenderLayers.CONTENT, iconAnimation);
         }
-        return new MicroficheReader.Content(rows, List.of());
+        String value = cargo == null ? emptyLabel : cargoValue(cargo);
+        cargoInstrument.renderAnimated(context, value,
+            new SurfaceRect(34, y + 1, 216, 22),
+            WorldUiRenderLayers.CONTENT, nameAnimation);
     }
 
-    private static MicroficheReader.Content lines(String value) {
-        return new MicroficheReader.Content(List.of(
-            new MicroficheReader.TextLine(value)), List.of());
+    static String titleValue(String displayName, int selectedLine, int lineCount) {
+        String page = lineCount <= 0 ? "0/0" : (selectedLine + 1) + "/" + lineCount;
+        return fitWithSuffix(displayName, " " + page, TITLE_SLOTS);
     }
 
-    private static void add(List<MicroficheReader.TextLine> rows, String value) {
-        rows.add(new MicroficheReader.TextLine(value));
+    static String cargoValue(CargoAmountView cargo) {
+        String name = CargoGoodNames.name(cargo.cargoGood()).getString();
+        String amount = BigDecimal.valueOf(cargo.amount())
+            .stripTrailingZeros().toPlainString();
+        return fitWithSuffix(name, " ×" + amount, CARGO_SLOTS);
     }
 
-    private static String tr(String key, Object... args) {
-        return Component.translatable(key, args).getString();
+    static String fitWithSuffix(String label, String suffix, int slots) {
+        return TerminalDisplayText.fitWithSuffix(label, suffix, slots);
     }
 
-    private static String cargoClassName(String id) {
-        return Component.translatable("cargo_class.cargoverse." + id).getString();
-    }
+    static final class InputPageCycle {
+        private String lineKey;
+        private long startedSecond;
 
-    private static String constraintName(String id) {
-        int separator = id.indexOf(':');
-        String namespace = separator < 0 ? "cargoverse" : id.substring(0, separator);
-        String path = separator < 0 ? id : id.substring(separator + 1);
-        return Component.translatable("constraint." + namespace + '.' + path + ".name")
-            .getString();
-    }
-
-    private static String itemRewardName(
-        SpecialOrderDefinition.ResolvedItemReward reward) {
-        if (!BuiltInRegistries.ITEM.containsKey(reward.item())) {
-            return reward.item() + " x" + reward.count();
+        int page(String requestedLineKey, int inputCount, long seconds) {
+            Objects.requireNonNull(requestedLineKey, "lineKey");
+            if (!requestedLineKey.equals(this.lineKey) || seconds < this.startedSecond) {
+                this.lineKey = requestedLineKey;
+                this.startedSecond = seconds;
+            }
+            int pageCount = Math.max(1,
+                (inputCount + INPUTS_PER_PAGE - 1) / INPUTS_PER_PAGE);
+            long elapsed = Math.max(0L, seconds - this.startedSecond);
+            return (int) Math.floorMod(elapsed / INPUT_PAGE_SECONDS, pageCount);
         }
-        return new ItemStack(BuiltInRegistries.ITEM.get(reward.item()))
-            .getHoverName().getString() + " x" + reward.count();
     }
 
-    static String formatTime(int ticks) {
-        long seconds = Math.max(0L, ticks / 20L);
-        return "%02d:%02d".formatted(seconds / 60L, seconds % 60L);
-    }
-
-    static String number(double value) {
-        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+    private static final class AnimationState {
+        private final SplitFlapDisplay.AnimationState title =
+            TITLE.createAnimationState();
+        private final SplitFlapDisplay.AnimationState[] inputNames = {
+            INPUT_CARGO.createAnimationState(), INPUT_CARGO.createAnimationState(),
+            INPUT_CARGO.createAnimationState()
+        };
+        private final IconMonitor.AnimationState[] inputIcons = {
+            INPUT_ICON.createAnimationState(), INPUT_ICON.createAnimationState(),
+            INPUT_ICON.createAnimationState()
+        };
+        private final SplitFlapDisplay.AnimationState outputName =
+            OUTPUT_CARGO.createAnimationState();
+        private final IconMonitor.AnimationState outputIcon =
+            OUTPUT_ICON.createAnimationState();
+        private final InputPageCycle inputPages = new InputPageCycle();
     }
 }

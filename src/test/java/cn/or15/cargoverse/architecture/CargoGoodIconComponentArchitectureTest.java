@@ -41,13 +41,12 @@ class CargoGoodIconComponentArchitectureTest {
     }
 
     @Test
-    void specialOrderDisplayDoesNotDependOnMutableCargoGoodIcons() throws Exception {
+    void productionLineInstrumentDisplayUsesTheCargoGoodIconAdapter() throws Exception {
         String component = Files.readString(CLIENT.resolve("gui/CargoGoodIcon.java"));
         String display = Files.readString(CLIENT.resolve(
             "gui/terminal/ProductionLineTerminalMainDisplay.java"));
         assertTrue(component.contains("IconMonitor.Icon monitorIcon("));
-        assertTrue(display.contains("new MicroficheReader("));
-        assertFalse(display.contains("CargoGoodIcon.monitorIcon("));
+        assertTrue(display.contains("CargoGoodIcon.monitorIcon("));
         assertFalse(display.contains("CargoGoodNames.icon("));
     }
 }
