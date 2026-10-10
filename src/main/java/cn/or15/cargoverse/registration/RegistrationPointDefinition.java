@@ -7,7 +7,7 @@ import java.util.*;
 
 /** Registration contract and its one-time starter rewards. */
 public record RegistrationPointDefinition(ResourceLocation id, String displayName,
-    String licenseType, String initialLicenseLevel, ResourceLocation starterContainer,
+    String licenseType, String initialLicenseLevel,
     List<ItemReward> items, int reputationReward) {
     public static final String DIRECTORY =
         "trade_points/trade_points_subfunctions/registration_point_definitions";
@@ -28,9 +28,10 @@ public record RegistrationPointDefinition(ResourceLocation id, String displayNam
         if (!Set.of("S", "M", "L", "X", "XL").contains(level))
             throw new IllegalArgumentException("Unknown initial license level in " + id);
         JsonObject rewards = json.getAsJsonObject("registration_rewards");
-        ResourceLocation starter = rewards.has("starter_container")
-            ? CargoDataJson.requiredResourceLocation(rewards.getAsJsonObject("starter_container"), "definition", context)
-            : null;
+        if (rewards.has("starter_container")) {
+            throw new IllegalArgumentException("Removed registration_rewards.starter_container in "
+                + context + "; configure starter_container on the manufacturer definition");
+        }
         List<ItemReward> items = new ArrayList<>();
         if (rewards.has("items")) for (var element : rewards.getAsJsonArray("items")) {
             var item = element.getAsJsonObject();
@@ -48,7 +49,7 @@ public record RegistrationPointDefinition(ResourceLocation id, String displayNam
             "reputation_rewards", 0, 1_000_000,
             context + ".reputation_rewards");
         return new RegistrationPointDefinition(id, name, licenseType, level,
-            starter, items, reputationReward);
+            items, reputationReward);
     }
 
     public record ItemReward(ResourceLocation item, int count) {}

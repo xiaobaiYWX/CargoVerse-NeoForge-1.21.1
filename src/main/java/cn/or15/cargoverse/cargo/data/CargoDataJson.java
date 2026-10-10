@@ -85,7 +85,7 @@ public final class CargoDataJson {
         return json.has(field) ? CargoDataText.fromJson(json.get(field), field, context) : CargoDataText.EMPTY;
     }
 
-    static JsonObject optionalObject(JsonObject json, String field, String context) {
+    public static JsonObject optionalObject(JsonObject json, String field, String context) {
         if (!json.has(field)) return new JsonObject();
         JsonElement value = json.get(field);
         if (value == null || !value.isJsonObject()) {
@@ -94,7 +94,7 @@ public final class CargoDataJson {
         return value.getAsJsonObject();
     }
 
-    static JsonArray optionalArray(JsonObject json, String field, String context) {
+    public static JsonArray optionalArray(JsonObject json, String field, String context) {
         if (!json.has(field)) return new JsonArray();
         JsonElement value = json.get(field);
         if (value == null || !value.isJsonArray()) {
@@ -103,7 +103,7 @@ public final class CargoDataJson {
         return value.getAsJsonArray();
     }
 
-    static List<CargoAffixSpec> affixSpecs(JsonObject json, String field, String context) {
+    public static List<CargoAffixSpec> affixSpecs(JsonObject json, String field, String context) {
         JsonArray array = optionalArray(json, field, context);
         if (array.size() > CargoAffixSpec.MAX_AFFIXES) {
             throw new IllegalArgumentException(field + " exceeds " + CargoAffixSpec.MAX_AFFIXES + " entries in " + context);
@@ -123,7 +123,7 @@ public final class CargoDataJson {
         return List.copyOf(values);
     }
 
-    static Set<ResourceLocation> resourceLocationSet(JsonObject json, String field, String context) {
+    public static Set<ResourceLocation> resourceLocationSet(JsonObject json, String field, String context) {
         JsonArray array = optionalArray(json, field, context);
         Set<ResourceLocation> values = new LinkedHashSet<>();
         for (JsonElement element : array) {

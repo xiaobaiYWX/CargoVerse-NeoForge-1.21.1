@@ -94,6 +94,10 @@ public class CargoVerseMod {
         CargoInstanceRepository.tickSpatialIndexes(event.getServer());
         CargoPhysicalRefreshService.tick(event.getServer());
         CargoAffixScheduler.tick(event.getServer());
+        cn.or15.cargoverse.specialorder.SpecialOrderConstraintScheduler.tick(
+            event.getServer());
+        cn.or15.cargoverse.specialorder.SpecialOrderTransactionService.tick(
+            event.getServer());
         CargoVisualEffects.tick(event.getServer());
         SavedDataCleanupManager.tick(event.getServer());
         WorldUiSliderSessionService.tick(event.getServer());

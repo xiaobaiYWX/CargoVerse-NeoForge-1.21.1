@@ -49,7 +49,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             data.entries.put(playerId, Entry.fromTag(profileTag));
             data.starterEntitlements.put(playerId, new StarterEntitlement(
                 profileTag.getString("RegistrationDefinition"),
-                profileTag.getString("StarterDefinition"),
                 Math.max(0L, profileTag.getLong("StarterContainerId"))));
         }
         ListTag manufacturerProfiles = tag.getList("ManufacturerProfiles",
@@ -82,8 +81,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
         addManufacturerReputation(playerId, manufacturer,
             definition.reputationReward());
         starterEntitlements.put(playerId, new StarterEntitlement(
-            definition.id().toString(), definition.starterContainer() == null
-                ? "" : definition.starterContainer().toString(), 0L));
+            definition.id().toString(), 0L));
         setDirty();
         return new Registration(created.licenseId(), true);
     }
@@ -242,11 +240,11 @@ public final class PlayerShippingProfileSavedData extends SavedData {
         StarterEntitlement old = starterEntitlements.get(playerId);
         if (old == null) throw new IllegalStateException("Missing registration entitlement");
         starterEntitlements.put(playerId, new StarterEntitlement(old.registrationDefinition(),
-            old.starterDefinition(), Math.max(0L, id)));
+            Math.max(0L, id)));
         setDirty();
     }
 
-    public record StarterEntitlement(String registrationDefinition, String starterDefinition,
+    public record StarterEntitlement(String registrationDefinition,
                                      long containerId) {}
 
     @Override
@@ -262,8 +260,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
                 "Registered profile has no starter entitlement");
             profileTag.putString("RegistrationDefinition",
                 entitlement.registrationDefinition());
-            profileTag.putString("StarterDefinition",
-                entitlement.starterDefinition());
             profileTag.putLong("StarterContainerId", entitlement.containerId());
             list.add(profileTag);
         }

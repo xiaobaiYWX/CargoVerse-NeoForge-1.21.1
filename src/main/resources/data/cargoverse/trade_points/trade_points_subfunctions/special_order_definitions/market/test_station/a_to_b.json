@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "display_name": "A 至 B 测试物资转运",
+  "shipment": {
+    "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
+    "container_display_name": "SP 测试货柜 A-B",
+    "cargo_display_name": "终端联调物资 A-B",
+    "cargo_class": "general_supplies",
+    "total_mass": 40,
+    "initial_integrity": 100
+  },
+  "destination": {
+    "trade_point_definitions": [
+      "cargoverse:market/test_station/b"
+    ],
+    "min_distance": 0,
+    "max_distance": 30000000
+  },
+  "difficulty": {
+    "base": 1,
+    "distance_per_1000_blocks": 1
+  },
+  "constraints": [
+    {
+      "type": "cargoverse:time_limit",
+      "difficulty_bonus": 1,
+      "parameters": {
+        "base_ticks": 12000,
+        "ticks_per_1000_blocks": 4000
+      }
+    },
+    {
+      "type": "cargoverse:minimum_integrity",
+      "difficulty_bonus": 1,
+      "parameters": {
+        "minimum": 75
+      }
+    }
+  ],
+  "rewards": {
+    "void_bytes": 200,
+    "license_experience": 20,
+    "manufacturer_reputation": 5,
+    "items": [
+      {
+        "item": "minecraft:iron_ingot",
+        "base_count": 1,
+        "scale_with_difficulty": true
+      }
+    ],
+    "reward_curve": [
+      {"difficulty": 0, "multiplier": 1},
+      {"difficulty": 5, "multiplier": 1.5},
+      {"difficulty": 10, "multiplier": 2}
+    ]
+  }
+}

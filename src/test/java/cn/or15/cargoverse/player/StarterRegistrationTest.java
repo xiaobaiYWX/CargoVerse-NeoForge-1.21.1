@@ -15,8 +15,7 @@ class StarterRegistrationTest {
         return RegistrationPointDefinition.fromJson(ResourceLocation.parse("test:" + name),
             JsonParser.parseString("""
                 {"schema_version":1,"display_name":"Contract","license_type":"Contract Agent","initial_license_level":"S",
-                 "registration_rewards":{"starter_container":{"definition":"test:starter_containers/basic"},
-                 "items":[{"item":"minecraft:wheat_seeds","count":32}]},
+                 "registration_rewards":{"items":[{"item":"minecraft:wheat_seeds","count":32}]},
                  "reputation_rewards":{"reputation_rewards":50}}
                 """).getAsJsonObject());
     }
@@ -77,7 +76,7 @@ class StarterRegistrationTest {
             MANUFACTURER));
         restored.setStarterContainerId(player, 0L);
         assertTrue(restored.isRegistered(player));
-        assertEquals("test:starter_containers/basic", restored.starterEntitlement(player).starterDefinition());
+        assertEquals(MANUFACTURER, restored.licenseManufacturer(player));
         assertFalse(restored.register(player, "Driver", 300L, "Port", MANUFACTURER, definition("first")).newlyRegistered());
     }
 
@@ -121,5 +120,37 @@ class StarterRegistrationTest {
             restored.discoveredManufacturers(player));
         assertEquals(25.0D,
             restored.manufacturerReputation(player, otherManufacturer));
+    }
+
+    @Test void legacyStarterMappingIsIgnoredWithoutLosingClaimedAssetOrManufacturer() {
+        UUID player = UUID.randomUUID();
+        var data = new PlayerShippingProfileSavedData();
+        data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first"));
+        for (long containerId : new long[]{0L, 42L}) {
+            data.setStarterContainerId(player, containerId);
+            var saved = data.save(new CompoundTag(), null);
+            saved.getList("Profiles", net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0)
+                .putString("StarterDefinition", "removed_pack:starter_containers/old_model");
+            var restored = PlayerShippingProfileSavedData.load(saved, null);
+            assertEquals(MANUFACTURER, restored.licenseManufacturer(player));
+            assertEquals(containerId, restored.starterEntitlement(player).containerId());
+            assertFalse(restored.register(player, "Driver", 200L, "Other", MANUFACTURER,
+                definition("second")).newlyRegistered());
+            assertFalse(restored.save(new CompoundTag(), null)
+                .getList("Profiles", net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0)
+                .contains("StarterDefinition"));
+        }
+    }
+
+    @Test void rejectsStarterMappingInRegistrationRewards() {
+        var json = JsonParser.parseString("""
+            {"schema_version":1,"display_name":"Terminal","license_type":"Agent",
+             "initial_license_level":"S","registration_rewards":{
+               "starter_container":{"definition":"test:old"},"items":[]},
+             "reputation_rewards":{"reputation_rewards":0}}
+            """).getAsJsonObject();
+        assertTrue(assertThrows(IllegalArgumentException.class, () ->
+            RegistrationPointDefinition.fromJson(ResourceLocation.parse("test:legacy"), json))
+            .getMessage().contains("configure starter_container on the manufacturer"));
     }
 }

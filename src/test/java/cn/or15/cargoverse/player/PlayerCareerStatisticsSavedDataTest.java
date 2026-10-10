@@ -106,7 +106,7 @@ final class PlayerCareerStatisticsSavedDataTest {
         RegistrationPointDefinition definition =
             new RegistrationPointDefinition(
                 ResourceLocation.parse("test:registration"), "Terminal",
-                "Contract Agent", "S", null, List.of(), 0);
+                "Contract Agent", "S", List.of(), 0);
 
         profile.register(playerId, "Driver", 100L, "Issuer",
             ResourceLocation.parse("test:manufacturer"), definition);

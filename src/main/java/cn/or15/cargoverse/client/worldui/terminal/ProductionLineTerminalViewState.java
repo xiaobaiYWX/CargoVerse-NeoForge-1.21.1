@@ -1,25 +1,24 @@
 package cn.or15.cargoverse.client.worldui.terminal;
 
-import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.ProductionLineView;
+import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SpecialOrderView;
 import cn.or15.cargoverse.client.worldui.WorldUiViewState;
 
 import java.util.List;
 
 public record ProductionLineTerminalViewState(long revision,
                                                boolean bound,
-                                               List<ProductionLineView> lines,
-                                               int selectedLine,
-                                               List<String> lineSlots,
-                                               int selectedSlot,
+                                               List<SpecialOrderView> orders,
+                                               int selectedOrder,
                                                long seconds,
                                                long animationKey)
     implements WorldUiViewState {
     public ProductionLineTerminalViewState {
-        lines = List.copyOf(lines);
-        selectedLine = lines.isEmpty() ? 0
-            : Math.max(0, Math.min(selectedLine, lines.size() - 1));
-        lineSlots = lineSlots == null ? List.of() : List.copyOf(lineSlots);
-        selectedSlot = Math.max(0, Math.min(selectedSlot,
-            cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SLOT_COUNT - 1));
+        orders = List.copyOf(orders == null ? List.of() : orders);
+        selectedOrder = orders.isEmpty() ? 0
+            : Math.max(0, Math.min(selectedOrder, orders.size() - 1));
+    }
+
+    public SpecialOrderView selected() {
+        return orders.isEmpty() ? null : orders.get(selectedOrder);
     }
 }

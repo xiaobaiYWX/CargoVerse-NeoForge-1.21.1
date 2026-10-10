@@ -4,6 +4,7 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity;
 import cn.or15.cargoverse.trade.TradePointIds;
+import cn.or15.cargoverse.locator.CargoLocatorId;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -16,7 +17,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Applies one admin-authorized production terminal UUID binding. */
 public record UpdateProductionLineTerminalTradePointPacket(BlockPos pos,
-                                                            String tradePointId)
+                                                            String tradePointId,
+                                                            String locatorBindings)
     implements CustomPacketPayload {
     public static final Type<UpdateProductionLineTerminalTradePointPacket> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
@@ -28,6 +30,7 @@ public record UpdateProductionLineTerminalTradePointPacket(BlockPos pos,
 
     public UpdateProductionLineTerminalTradePointPacket {
         tradePointId = TradePointIds.normalize(tradePointId);
+        locatorBindings = locatorBindings == null ? "" : locatorBindings;
     }
 
     @Override
@@ -39,11 +42,13 @@ public record UpdateProductionLineTerminalTradePointPacket(BlockPos pos,
                                FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.pos);
         buffer.writeUtf(packet.tradePointId, TradePointIds.MAX_LENGTH);
+        buffer.writeUtf(packet.locatorBindings, CargoLocatorId.MAX_BINDING_TEXT_LENGTH);
     }
 
     private static UpdateProductionLineTerminalTradePointPacket decode(FriendlyByteBuf buffer) {
         return new UpdateProductionLineTerminalTradePointPacket(buffer.readBlockPos(),
-            buffer.readUtf(TradePointIds.MAX_LENGTH));
+            buffer.readUtf(TradePointIds.MAX_LENGTH),
+            buffer.readUtf(CargoLocatorId.MAX_BINDING_TEXT_LENGTH));
     }
 
     public static void handle(UpdateProductionLineTerminalTradePointPacket packet,
@@ -55,7 +60,8 @@ public record UpdateProductionLineTerminalTradePointPacket(BlockPos pos,
                 || player.distanceToSqr(Vec3.atCenterOf(packet.pos)) > 64.0D) return;
             if (player.serverLevel().getBlockEntity(packet.pos)
                 instanceof ProductionLineTerminalBlockEntity terminal) {
-                terminal.setTradePointId(packet.tradePointId);
+                terminal.setConfiguration(packet.tradePointId,
+                    packet.locatorBindings);
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                     "message.cargoverse.production_line_terminal.bound",
                     terminal.tradePointId()), true);

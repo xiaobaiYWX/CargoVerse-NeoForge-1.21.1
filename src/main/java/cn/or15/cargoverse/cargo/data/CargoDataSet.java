@@ -101,6 +101,18 @@ public final class CargoDataSet {
 
         Set<String> manufacturerCodes = new LinkedHashSet<>();
         for (ManufacturerDefinition manufacturer : this.manufacturers.values()) {
+            ResourceLocation starterId = manufacturer.starterContainer();
+            if (starterId != null) {
+                CargoContainerDefinition starter = this.containers.get(starterId);
+                if (starter == null) {
+                    throw new IllegalArgumentException("Unknown starter container " + starterId
+                        + " referenced by manufacturer " + manufacturer.id());
+                }
+                if (!manufacturer.id().equals(starter.manufacturer())) {
+                    throw new IllegalArgumentException("Starter container " + starterId
+                        + " must belong to manufacturer " + manufacturer.id());
+                }
+            }
             if (!manufacturerCodes.add(manufacturer.code())) {
                 throw new IllegalArgumentException("Duplicate manufacturer code " + manufacturer.code());
             }

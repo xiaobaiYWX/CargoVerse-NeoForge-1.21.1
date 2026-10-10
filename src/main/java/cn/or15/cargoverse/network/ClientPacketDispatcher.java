@@ -50,8 +50,16 @@ public final class ClientPacketDispatcher {
     }
 
     public static void openProductionLineTerminalAdminScreen(BlockPos pos,
-                                                              String tradePointId) {
-        handler.openProductionLineTerminalAdminScreen(pos, tradePointId);
+                                                              String tradePointId,
+                                                              String locatorBindings) {
+        handler.openProductionLineTerminalAdminScreen(pos, tradePointId,
+            locatorBindings);
+    }
+
+    public static void openSpecialOrderDeliveryTerminalAdminScreen(
+        BlockPos pos, String tradePointId, String locatorBindings) {
+        handler.openSpecialOrderDeliveryTerminalAdminScreen(pos, tradePointId,
+            locatorBindings);
     }
 
     public static void openCargoManufacturingPlatformAdminScreen(
@@ -154,7 +162,12 @@ public final class ClientPacketDispatcher {
         }
 
         default void openProductionLineTerminalAdminScreen(BlockPos pos,
-                                                            String tradePointId) {
+                                                            String tradePointId,
+                                                            String locatorBindings) {
+        }
+
+        default void openSpecialOrderDeliveryTerminalAdminScreen(
+            BlockPos pos, String tradePointId, String locatorBindings) {
         }
 
         default void openCargoManufacturingPlatformAdminScreen(

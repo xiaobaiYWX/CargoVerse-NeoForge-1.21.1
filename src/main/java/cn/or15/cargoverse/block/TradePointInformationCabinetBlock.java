@@ -52,11 +52,11 @@ public final class TradePointInformationCabinetBlock extends BaseEntityBlock {
     private static final VoxelShape HALF_NORTH = Block.box(
         0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape HALF_EAST = Block.box(
-        8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+        0.0D, 0.0D, 0.0D, 8.0D, 16.0D, 16.0D);
     private static final VoxelShape HALF_SOUTH = Block.box(
         0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
     private static final VoxelShape HALF_WEST = Block.box(
-        0.0D, 0.0D, 0.0D, 8.0D, 16.0D, 16.0D);
+        8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
 
     public TradePointInformationCabinetBlock() {
         super(Properties.of()

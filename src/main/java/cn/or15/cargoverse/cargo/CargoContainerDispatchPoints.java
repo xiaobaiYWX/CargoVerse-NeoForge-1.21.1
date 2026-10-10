@@ -26,6 +26,7 @@ public final class CargoContainerDispatchPoints {
     public static int pointsFor(CargoContainerInstance instance) {
         // The entitlement belongs to the asset, not the model: purchased copies still cost points.
         if (instance == null || instance.starterContainer()) return 0;
+        if (instance.containerDefinitionId().startsWith("cargoverse:special_order/")) return 0;
         ResourceLocation id = ResourceLocation.tryParse(instance.containerDefinitionId());
         if (id != null) {
             var definition = CargoDataReloadListener.INSTANCE.get().container(id).orElse(null);

@@ -342,22 +342,19 @@ class CargoDataSetTest {
         CargoDataSet data = CargoDataSet.fromJson(goods, containers, manufacturers);
 
         Map<String, String> starterModels = Map.of(
-            "aui_basic", "aui/atlas_sd_s", "spl_basic", "spl/courier_mc_s",
-            "dmc_basic", "dmc/boreal_sd_m", "oasis_basic", "vbs/harvest_lm_s",
-            "hec_basic", "hec/apollo_sd_s", "hri_basic", "hri/explorer_si_s",
-            "bds_basic", "bds/sentinel_mc_s", "rex_basic", "rex/salvage_lm_s");
-        var starterJson = cn.or15.cargoverse.trade.TradePointTestData.bundled(
-            cn.or15.cargoverse.registration.StarterContainerDefinition.DIRECTORY);
+            "aui", "aui/atlas_sd_s", "spl", "spl/courier_mc_s",
+            "dmc", "dmc/boreal_sd_m", "vbs", "vbs/harvest_lm_s",
+            "hec", "hec/apollo_sd_s", "hri", "hri/explorer_si_s",
+            "bds", "bds/sentinel_mc_s", "rex", "rex/salvage_lm_s");
         assertEquals(starterModels.keySet().stream().map(CargoDataSetTest::id)
-            .collect(java.util.stream.Collectors.toSet()), starterJson.keySet());
+            .collect(java.util.stream.Collectors.toSet()), manufacturers.keySet());
         Set<ResourceLocation> starterManufacturers = new java.util.HashSet<>();
         for (var entry : starterModels.entrySet()) {
-            var starter = cn.or15.cargoverse.registration.StarterContainerDefinition.fromJson(
-                id("starter_containers/" + entry.getKey()), starterJson.get(id(entry.getKey())).getAsJsonObject());
-            assertEquals(id(entry.getValue()), starter.containerDefinition());
-            var model = data.container(starter.containerDefinition()).orElseThrow();
+            var starter = data.manufacturer(id(entry.getKey())).orElseThrow().starterContainer();
+            assertEquals(id(entry.getValue()), starter);
+            var model = data.container(starter).orElseThrow();
             assertTrue(starterManufacturers.add(model.manufacturer()), "One starter per manufacturer");
-            assertEquals(entry.getKey().equals("dmc_basic") ? "M" : "S", model.sizeClass().name());
+            assertEquals(entry.getKey().equals("dmc") ? "M" : "S", model.sizeClass().name());
             assertTrue(model.dispatchPoints() > 0, "Ordinary copies must retain their model cost");
         }
         assertEquals(manufacturers.keySet(), starterManufacturers);
@@ -373,7 +370,6 @@ class CargoDataSetTest {
         for (var entry : registrations.entrySet()) {
             var registration = cn.or15.cargoverse.registration.RegistrationPointDefinition.fromJson(
                 id(entry.getKey()), registrationJson.get(id(entry.getKey())).getAsJsonObject());
-            assertEquals(id("starter_containers/" + entry.getValue()), registration.starterContainer());
             assertEquals("S", registration.initialLicenseLevel());
         }
 
@@ -593,6 +589,26 @@ class CargoDataSetTest {
         Map<ResourceLocation, JsonElement> values = new LinkedHashMap<>();
         values.put(ORE_ID, good("Ore", "[]"));
         return values;
+    }
+
+    @Test
+    void validatesManufacturerStarterAgainstActualContainerOwnership() {
+        var manufacturer = neutralManufacturerJson().getAsJsonObject();
+        manufacturer.addProperty("starter_container", CONTAINER_ID.toString());
+        var valid = CargoDataSet.fromJson(goodJson(),
+            Map.of(CONTAINER_ID, containerJson(MANUFACTURER_ID.toString())),
+            Map.of(MANUFACTURER_ID, manufacturer));
+        assertEquals(CONTAINER_ID, valid.manufacturer(MANUFACTURER_ID).orElseThrow().starterContainer());
+        assertTrue(assertThrows(IllegalArgumentException.class, () ->
+            CargoDataSet.fromJson(goodJson(), Map.of(), Map.of(MANUFACTURER_ID, manufacturer)))
+            .getMessage().contains("Unknown starter container"));
+        var other = neutralManufacturerJson().getAsJsonObject();
+        other.addProperty("code", "OTHER");
+        var otherId = id("other");
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> CargoDataSet.fromJson(
+            goodJson(), Map.of(CONTAINER_ID, containerJson(otherId.toString())),
+            Map.of(MANUFACTURER_ID, manufacturer, otherId, other)))
+            .getMessage().contains("must belong to manufacturer"));
     }
 
     private static JsonElement good(String id, String requirements) {

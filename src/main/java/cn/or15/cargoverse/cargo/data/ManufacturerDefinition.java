@@ -17,6 +17,7 @@ public record ManufacturerDefinition(
     String code,
     CargoDataText displayName,
     CargoDataText description,
+    ResourceLocation starterContainer,
     Reputation reputation
 ) {
     private static final Pattern CODE_PATTERN = Pattern.compile("[A-Z0-9]{2,8}");
@@ -39,6 +40,8 @@ public record ManufacturerDefinition(
             code,
             CargoDataJson.requiredText(json, "display_name", context),
             CargoDataJson.optionalText(json, "description", context),
+            json.has("starter_container")
+                ? CargoDataJson.requiredResourceLocation(json, "starter_container", context) : null,
             Reputation.fromJson(CargoDataJson.optionalObject(json, "reputation", context), context)
         );
     }

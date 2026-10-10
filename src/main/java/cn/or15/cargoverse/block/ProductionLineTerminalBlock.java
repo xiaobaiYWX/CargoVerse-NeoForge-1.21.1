@@ -1,13 +1,17 @@
 package cn.or15.cargoverse.block;
 
 import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity;
+import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
+import cn.or15.cargoverse.network.OpenProductionLineTerminalAdminScreenPacket;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
+import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -25,6 +29,8 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -37,6 +43,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Optional;
 
@@ -126,6 +133,10 @@ public final class ProductionLineTerminalBlock extends BaseEntityBlock implement
                             BlockState newState, boolean movedByPiston) {
         if (!level.isClientSide && !state.is(newState.getBlock()) && !CLEANING_UP.get()) {
             BlockPos controllerPos = controllerPosition(pos, state);
+            if (level.getBlockEntity(controllerPos)
+                instanceof ProductionLineTerminalBlockEntity terminal) {
+                terminal.unregister();
+            }
             Direction facing = state.getValue(FACING);
             CLEANING_UP.set(true);
             try {
@@ -197,7 +208,30 @@ public final class ProductionLineTerminalBlock extends BaseEntityBlock implement
 
     private static WorldUiDispatchResult interact(Player player, BlockState state,
                                                    BlockPos pos, BlockHitResult hit) {
-        return WorldUiDispatchResult.pass();
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return WorldUiDispatchResult.pass();
+        }
+        WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
+            serverPlayer, pos, hit);
+        if (result.kind() != WorldUiDispatchResult.Kind.PASS
+            || !CargoVerseAdminModeSavedData.get(serverPlayer.serverLevel())
+                .isEnabled(serverPlayer.getUUID())) return result;
+        BlockPos controllerPos = controllerPosition(pos, state);
+        if (!(serverPlayer.serverLevel().getBlockEntity(controllerPos)
+            instanceof ProductionLineTerminalBlockEntity terminal)) return result;
+        PacketDistributor.sendToPlayer(serverPlayer,
+            new OpenProductionLineTerminalAdminScreenPacket(controllerPos,
+                terminal.tradePointId(), terminal.checkpointBindings()));
+        return WorldUiDispatchResult.handled();
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+        Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide || state.getValue(PART) != Part.CONTROLLER
+            ? null : createTickerHelper(type,
+                ModBlockEntities.PRODUCTION_LINE_TERMINAL.get(),
+                ProductionLineTerminalBlockEntity::serverTick);
     }
 
     @Override

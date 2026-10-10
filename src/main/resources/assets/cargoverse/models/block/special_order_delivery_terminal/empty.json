@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cargoverse:block/order_delivery_terminal"
+  }
+}

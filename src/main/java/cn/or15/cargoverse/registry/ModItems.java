@@ -73,6 +73,14 @@ public final class ModItems {
         registerBlockItem("container_spawn_point",
             ModBlocks.CONTAINER_SPAWN_POINT);
 
+    public static final DeferredHolder<Item, Item> SPECIAL_ORDER_CHECKPOINT =
+        registerBlockItem("special_order_checkpoint",
+            ModBlocks.SPECIAL_ORDER_CHECKPOINT);
+
+    public static final DeferredHolder<Item, Item> SPECIAL_ORDER_DELIVERY_TERMINAL =
+        registerBlockItem("special_order_delivery_terminal",
+            ModBlocks.SPECIAL_ORDER_DELIVERY_TERMINAL);
+
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
 

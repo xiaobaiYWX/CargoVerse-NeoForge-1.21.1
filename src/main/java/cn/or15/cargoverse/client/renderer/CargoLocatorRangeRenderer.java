@@ -33,7 +33,7 @@ import java.util.Set;
 /** Proximity-visible operation-volume surfaces for cargo transfer points. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoLocatorRangeRenderer {
-    static final double VISIBILITY_DISTANCE = 24.0D;
+    static final double VISIBILITY_DISTANCE = 16.0D;
     private static final int SCAN_CHUNK_RADIUS = 8;
     private static final long SCAN_INTERVAL_TICKS = 10L;
     private static final float ANIMATION_DURATION_SECONDS = 0.20F;
@@ -134,6 +134,7 @@ public final class CargoLocatorRangeRenderer {
             case LOADING -> new Color(1.00F, 0.55F, 0.20F);
             case UNLOADING -> new Color(0.25F, 0.78F, 1.00F);
             case SPAWN -> new Color(1.00F, 1.00F, 1.00F);
+            case SPECIAL_ORDER -> new Color(0.30F, 1.00F, 0.45F);
         };
     }
 
@@ -143,6 +144,8 @@ public final class CargoLocatorRangeRenderer {
             case UNLOADING -> UNLOADING_SURFACE_TEXTURE;
             case SPAWN -> ResourceLocation.withDefaultNamespace(
                 "textures/misc/white.png");
+            case SPECIAL_ORDER -> ResourceLocation.withDefaultNamespace(
+                "textures/misc/white.png");
         };
     }
 
@@ -151,6 +154,7 @@ public final class CargoLocatorRangeRenderer {
             case LOADING -> 54.0F / 73.0F;
             case UNLOADING -> 89.0F / 70.0F;
             case SPAWN -> 1.0F;
+            case SPECIAL_ORDER -> 1.0F;
         };
     }
 

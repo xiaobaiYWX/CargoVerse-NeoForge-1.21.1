@@ -81,9 +81,8 @@ public final class ProductionLineTerminalRenderer
         WorldUiWorldRenderer.render(
             target,
             new ProductionLineTerminalViewState(terminal.revision(),
-                terminal.hasTradePointBinding(), terminal.productionLines(),
-                terminal.selectedLine(), terminal.lineSlots(),
-                terminal.selectedSlot(),
+                terminal.hasTradePointBinding(), terminal.orders(),
+                terminal.selectedOrder(),
                 terminal.getLevel() == null ? 0L
                     : terminal.getLevel().getGameTime() / 20L,
                 terminal.getBlockPos().asLong()),
@@ -138,9 +137,9 @@ public final class ProductionLineTerminalRenderer
     private static float rotationDegrees(Direction facing) {
         return switch (facing) {
             case NORTH -> 0.0F;
-            case EAST -> 90.0F;
+            case EAST -> 270.0F;
             case SOUTH -> 180.0F;
-            case WEST -> 270.0F;
+            case WEST -> 90.0F;
             default -> 0.0F;
         };
     }

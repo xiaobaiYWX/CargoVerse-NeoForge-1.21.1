@@ -130,8 +130,16 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(CargoLocatorBlockEntity::new,
                 ModBlocks.CONTAINER_LOADING_POINT.get(),
                 ModBlocks.CONTAINER_UNLOADING_POINT.get(),
-                ModBlocks.CONTAINER_SPAWN_POINT.get()).build(null)
+                ModBlocks.CONTAINER_SPAWN_POINT.get(),
+                ModBlocks.SPECIAL_ORDER_CHECKPOINT.get()).build(null)
         );
+
+    public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<cn.or15.cargoverse.blockentity.SpecialOrderTerminalBlockEntity>>
+        SPECIAL_ORDER_TERMINAL = BLOCK_ENTITY_TYPES.register(
+            "special_order_terminal", () -> BlockEntityType.Builder.of(
+                cn.or15.cargoverse.blockentity.SpecialOrderTerminalBlockEntity::new,
+                ModBlocks.SPECIAL_ORDER_DELIVERY_TERMINAL.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<ItemVendingMachineBlockEntity>> ITEM_VENDING_MACHINE =

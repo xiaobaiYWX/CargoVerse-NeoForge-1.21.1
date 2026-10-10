@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.Map;
+
 /** SavedData lifecycle adapter over dedicated trade-point persistence stores. */
 public final class TradePointEconomySavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_trade_point_economy";
@@ -52,6 +54,11 @@ public final class TradePointEconomySavedData extends SavedData {
 
     public TradePointRegistration registrationFor(String tradePointId) {
         return this.registrations.get(tradePointId);
+    }
+
+    /** Read-only world directory used by systems that select an existing instance. */
+    public Map<String, TradePointRegistration> registrations() {
+        return this.registrations.snapshot();
     }
 
     public void registerTradePoint(String tradePointId, TradePointRegistration registration) {

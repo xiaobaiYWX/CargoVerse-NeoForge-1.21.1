@@ -278,7 +278,8 @@ public final class CargoContainerSavedData extends SavedData {
     }
 
     private static boolean burning(CargoContainerInstance value) {
-        if (!scheduled(value)) return false;
+        if (value == null || !value.isActive() || !value.hasCargo()
+            || !value.load().isActive()) return false;
         CompoundTag state = value.load().affixState();
         return state.contains("cargoverse:flammable", Tag.TAG_COMPOUND)
             && state.getCompound("cargoverse:flammable").getBoolean("burning");

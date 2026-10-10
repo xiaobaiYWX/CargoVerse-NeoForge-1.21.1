@@ -34,4 +34,48 @@ class TradePointDefinitionTest {
             assertThrows(IllegalArgumentException.class, () -> definition(value));
         }
     }
+
+    @Test void readsInlineSpecialOrderPoolAndProsperityRequirement() {
+        JsonObject value = config();
+        value.getAsJsonObject("modules").add("special_orders", json("""
+            {"offer_slots":3,"orders":[
+              {"order":"test:first","min_prosperity_level":2,"weight":2},
+              {"order":"test:second","min_prosperity_level":0,"weight":1}
+            ]}
+            """));
+
+        var specialOrders = definition(value).specialOrders();
+        assertNotNull(specialOrders);
+        assertEquals(3, specialOrders.offerSlots());
+        assertEquals(2, specialOrders.orders().size());
+        assertFalse(specialOrders.orders().getFirst().availableAt(1));
+        assertTrue(specialOrders.orders().getFirst().availableAt(2));
+        assertTrue(specialOrders.orders().get(1).availableAt(0));
+    }
+
+    @Test void rejectsLegacyOrDuplicateSpecialOrderPools() {
+        JsonObject legacy = config();
+        legacy.getAsJsonObject("modules").add("special_orders", json("""
+            {"min_prosperity_level":0,"definitions_pool":[]}
+            """));
+        assertThrows(IllegalArgumentException.class, () -> definition(legacy));
+
+        JsonObject duplicate = config();
+        duplicate.getAsJsonObject("modules").add("special_orders", json("""
+            {"offer_slots":1,"orders":[
+              {"order":"test:first","min_prosperity_level":0,"weight":1},
+              {"order":"test:first","min_prosperity_level":1,"weight":2}
+            ]}
+            """));
+        assertThrows(IllegalArgumentException.class, () -> definition(duplicate));
+
+        JsonObject moduleLevel = config();
+        moduleLevel.getAsJsonObject("modules").add("special_orders", json("""
+            {"min_prosperity_level":1,"offer_slots":1,"orders":[
+              {"order":"test:first","min_prosperity_level":0,"weight":1}
+            ]}
+            """));
+        assertThrows(IllegalArgumentException.class,
+            () -> definition(moduleLevel));
+    }
 }

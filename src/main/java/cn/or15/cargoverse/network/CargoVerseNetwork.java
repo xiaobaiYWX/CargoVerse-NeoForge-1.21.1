@@ -4,7 +4,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CargoVerseNetwork {
-    private static final String PROTOCOL_VERSION = "37";
+    private static final String PROTOCOL_VERSION = "38";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -25,6 +25,9 @@ public final class CargoVerseNetwork {
         registrar.playToServer(UpdateProductionLineTerminalTradePointPacket.TYPE,
             UpdateProductionLineTerminalTradePointPacket.STREAM_CODEC,
             UpdateProductionLineTerminalTradePointPacket::handle);
+        registrar.playToServer(UpdateSpecialOrderDeliveryTerminalTradePointPacket.TYPE,
+            UpdateSpecialOrderDeliveryTerminalTradePointPacket.STREAM_CODEC,
+            UpdateSpecialOrderDeliveryTerminalTradePointPacket::handle);
         registrar.playToServer(UpdateCargoManufacturingPlatformConfigPacket.TYPE,
             UpdateCargoManufacturingPlatformConfigPacket.STREAM_CODEC,
             UpdateCargoManufacturingPlatformConfigPacket::handle);
@@ -60,6 +63,9 @@ public final class CargoVerseNetwork {
         registrar.playToClient(OpenProductionLineTerminalAdminScreenPacket.TYPE,
             OpenProductionLineTerminalAdminScreenPacket.STREAM_CODEC,
             OpenProductionLineTerminalAdminScreenPacket::handle);
+        registrar.playToClient(OpenSpecialOrderDeliveryTerminalAdminScreenPacket.TYPE,
+            OpenSpecialOrderDeliveryTerminalAdminScreenPacket.STREAM_CODEC,
+            OpenSpecialOrderDeliveryTerminalAdminScreenPacket::handle);
         registrar.playToClient(OpenCargoManufacturingPlatformAdminScreenPacket.TYPE,
             OpenCargoManufacturingPlatformAdminScreenPacket.STREAM_CODEC,
             OpenCargoManufacturingPlatformAdminScreenPacket::handle);

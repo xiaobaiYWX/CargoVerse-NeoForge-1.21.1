@@ -62,7 +62,7 @@ public final class CargoLocatorAdminScreen extends Screen {
         this.offsetX = number(left + 60, top + 94, this.initial[0], true);
         this.offsetY = number(left + 186, top + 94, this.initial[1], true);
         this.offsetZ = number(left + 312, top + 94, this.initial[2], true);
-        if (this.type != CargoLocatorType.SPAWN) {
+        if (hasRange()) {
             this.widthX = number(left + 60, top + 139, this.initial[3], false);
             this.widthY = number(left + 186, top + 139, this.initial[4], false);
             this.widthZ = number(left + 312, top + 139, this.initial[5], false);
@@ -84,7 +84,7 @@ public final class CargoLocatorAdminScreen extends Screen {
         graphics.drawString(this.font, Component.translatable(LANG + "id"),
             left + 18, top + 34, TEXT, false);
         axisRow(graphics, left, top + 80, Component.translatable(LANG + "offset"));
-        if (this.type == CargoLocatorType.SPAWN) {
+        if (!hasRange()) {
             graphics.drawCenteredString(this.font,
                 Component.translatable(LANG + "spawn_size_note"),
                 this.width / 2, top + 139, MUTED);
@@ -97,6 +97,10 @@ public final class CargoLocatorAdminScreen extends Screen {
                 top + 214, MUTED);
         }
         renderWidgets(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private boolean hasRange() {
+        return this.type != CargoLocatorType.SPAWN;
     }
 
     private void axisRow(GuiGraphics graphics, int left, int y, Component label) {

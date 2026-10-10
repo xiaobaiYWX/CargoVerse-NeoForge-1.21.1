@@ -69,6 +69,19 @@ public final class CargoLocatorSavedData extends SavedData {
             .map(Entry::id).sorted().toList();
     }
 
+    public synchronized List<Entry> entriesFor(CargoLocatorType type,
+                                                String dimensionId,
+                                                String tradePointId) {
+        String safeDimension = safe(dimensionId);
+        String safeTradePoint = safe(tradePointId);
+        if (safeTradePoint.isBlank()) return List.of();
+        return this.entries.values().stream()
+            .filter(entry -> entry.type() == type)
+            .filter(entry -> safeDimension.equals(entry.dimensionId()))
+            .filter(entry -> safeTradePoint.equals(entry.tradePointId()))
+            .sorted(Comparator.comparing(Entry::id)).toList();
+    }
+
     @Override
     public synchronized CompoundTag save(CompoundTag tag,
                                          HolderLookup.Provider registries) {

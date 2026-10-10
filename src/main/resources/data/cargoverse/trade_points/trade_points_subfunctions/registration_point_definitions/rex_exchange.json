@@ -4,9 +4,6 @@
   "license_type": "遗民贸易协会合约特派员",
   "initial_license_level": "S",
   "registration_rewards": {
-    "starter_container": {
-      "definition": "cargoverse:starter_containers/rex_basic"
-    },
     "items": []
   },
   "reputation_rewards": {

@@ -89,6 +89,6 @@ class TradePointRegistrationStoreTest {
         return new TradePointDefinition(source.id(), source.manufacturer(),
             source.displayName(), source.nodeRole(), source.ticksPerDay(),
             source.techLevel(), source.prosperityConfig(), source.activityConfig(),
-            source.pricing(), null, source.modules());
+            source.pricing(), null, source.modules(), source.specialOrders());
     }
 }

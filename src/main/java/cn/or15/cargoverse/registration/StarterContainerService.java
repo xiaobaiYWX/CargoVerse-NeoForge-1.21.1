@@ -18,14 +18,14 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
-/** Resolves, validates and issues the starter container stored in a player's profile. */
+/** Resolves the signing manufacturer's starter model and enforces the player's claim record. */
 public final class StarterContainerService {
     private StarterContainerService() {}
 
     public static Info info(ServerPlayer player) {
         var profiles = PlayerShippingProfileSavedData.get(player.serverLevel());
         if (!profiles.isRegistered(player.getUUID())) return null;
-        var offer = resolveOffer(profiles.starterEntitlement(player.getUUID()));
+        var offer = resolveOffer(profiles.licenseManufacturer(player.getUUID()));
         return offer == null ? null : new Info(offer.displayName(),
             offer.stats().capacity(), offer.stats().emptyMass());
     }
@@ -38,7 +38,7 @@ public final class StarterContainerService {
             return result(Status.NOT_REGISTERED, "not_registered");
         }
         var entitlement = profiles.starterEntitlement(player.getUUID());
-        if (entitlement == null || entitlement.starterDefinition().isBlank()) {
+        if (entitlement == null) {
             return failed("unavailable");
         }
         if (entitlement.containerId() > 0L) {
@@ -55,7 +55,7 @@ public final class StarterContainerService {
             return result(Status.ALREADY_OWNED, "already_owned");
         }
 
-        var offer = resolveOffer(entitlement);
+        var offer = resolveOffer(profiles.licenseManufacturer(player.getUUID()));
         if (offer == null) return failed("unavailable");
         // Initial transport is guaranteed even if ordinary containers fill or exceed the budget.
         // The one-starter entitlement above still prevents repeated issuance.
@@ -106,17 +106,13 @@ public final class StarterContainerService {
     }
 
     private static CargoContainerOfferService.Offer resolveOffer(
-        PlayerShippingProfileSavedData.StarterEntitlement entitlement) {
-        if (entitlement == null || entitlement.starterDefinition().isBlank()) {
-            return null;
-        }
-        ResourceLocation id = ResourceLocation.tryParse(
-            entitlement.starterDefinition());
-        if (id == null) return null;
-        var starter = CargoDataReloadListener.INSTANCE.snapshot()
-            .starterContainers().get(id);
-        return starter == null ? null : CargoContainerOfferService.resolve(
-            starter.containerDefinition().toString()).orElse(null);
+        ResourceLocation manufacturerId) {
+        if (manufacturerId == null) return null;
+        var manufacturer = CargoDataReloadListener.INSTANCE.get()
+            .manufacturer(manufacturerId).orElse(null);
+        return manufacturer == null || manufacturer.starterContainer() == null
+            ? null : CargoContainerOfferService.resolve(
+                manufacturer.starterContainer().toString()).orElse(null);
     }
 
     private static void clearUncommittedEntitlement(

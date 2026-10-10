@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.ProductionLineView;
+import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SpecialOrderView;
 import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
@@ -12,12 +12,10 @@ import cn.or15.cargoverse.client.worldui.terminal.ProductionLineTerminalViewStat
 import cn.or15.cargoverse.worldui.SurfaceRect;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
-/** Five priority-ordered split-flap rows used to configure active production lines. */
+/** Five daily special-order rows; the green lamp marks the selected order. */
 public final class ProductionLineTerminalSlotDisplay {
     static final int NAME_SLOTS = 7;
     static final int ROW_COUNT = cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity.SLOT_COUNT;
@@ -25,9 +23,9 @@ public final class ProductionLineTerminalSlotDisplay {
 
     private static final SplitFlapDisplay NAME = new SplitFlapDisplay(
         NAME_SLOTS, SplitFlapDisplay.Alignment.LEFT,
-        InstrumentInfo.localized("production_slot"));
+        InstrumentInfo.localized("special_order_entry"));
     private static final StatusLight SELECTED_LIGHT = new StatusLight(
-        InstrumentInfo.localized("production_slot_status"));
+        InstrumentInfo.localized("special_order_selection_status"));
     private static final double ROW_X = 3.0D;
     private static final double ROW_WIDTH = 65.0D;
     private static final double FLAP_Y_OFFSET = 1.0D;
@@ -43,8 +41,10 @@ public final class ProductionLineTerminalSlotDisplay {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = this.animations.stateFor(state.animationKey());
+        List<String> names = slotNames(state.orders());
         for (int slot = 0; slot < ROW_COUNT; slot++) {
-            renderRow(context, "", slot, false,
+            renderRow(context, names.get(slot), slot,
+                !names.get(slot).isBlank() && slot == state.selectedOrder(),
                 animation.names[slot]);
         }
     }
@@ -73,16 +73,11 @@ public final class ProductionLineTerminalSlotDisplay {
             : StatusLight.State.YELLOW;
     }
 
-    static List<String> slotNames(List<ProductionLineView> lines,
-                                  List<String> lineSlots) {
-        Objects.requireNonNull(lines, "lines");
-        Objects.requireNonNull(lineSlots, "lineSlots");
-        Map<String, String> indexed = new HashMap<>();
-        lines.forEach(line -> indexed.put(line.lineKey(), line.displayName()));
+    static List<String> slotNames(List<SpecialOrderView> orders) {
+        Objects.requireNonNull(orders, "orders");
         List<String> result = new ArrayList<>(ROW_COUNT);
         for (int slot = 0; slot < ROW_COUNT; slot++) {
-            String key = slot < lineSlots.size() ? lineSlots.get(slot) : "";
-            result.add(indexed.getOrDefault(key, ""));
+            result.add(slot < orders.size() ? orders.get(slot).displayName() : "");
         }
         return List.copyOf(result);
     }

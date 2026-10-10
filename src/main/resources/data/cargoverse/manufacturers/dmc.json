@@ -7,6 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.dmc.description"
   },
+  "starter_container": "cargoverse:dmc/boreal_sd_m",
   "reputation": {
     "levels": [
       {

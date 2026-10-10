@@ -154,6 +154,15 @@ public final class ModBlocks {
         BLOCKS.register("container_spawn_point",
             () -> new CargoLocatorBlock(CargoLocatorType.SPAWN));
 
+    public static final DeferredHolder<Block, Block> SPECIAL_ORDER_CHECKPOINT =
+        BLOCKS.register("special_order_checkpoint",
+            () -> new CargoLocatorBlock(CargoLocatorType.SPECIAL_ORDER));
+
+    public static final DeferredHolder<Block, Block> SPECIAL_ORDER_DELIVERY_TERMINAL =
+        BLOCKS.register("special_order_delivery_terminal", () ->
+            new cn.or15.cargoverse.block.SpecialOrderTerminalBlock(
+                cn.or15.cargoverse.specialorder.SpecialOrderEndpointType.DELIVERY));
+
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);
 

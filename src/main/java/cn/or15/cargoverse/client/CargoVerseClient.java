@@ -12,6 +12,7 @@ import cn.or15.cargoverse.client.renderer.HeavyConnectionPointRenderer;
 import cn.or15.cargoverse.client.renderer.NavigationMarkRenderer;
 import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
 import cn.or15.cargoverse.client.renderer.ProductionLineTerminalRenderer;
+import cn.or15.cargoverse.client.renderer.SpecialOrderDeliveryTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
@@ -104,6 +105,8 @@ public final class CargoVerseClient {
     public static final ModelResourceLocation NAVIGATION_MARK_ROTOR = standaloneBlockModel("navigation_mark/rotor");
     public static final ModelResourceLocation PRODUCTION_LINE_TERMINAL_BODY =
         standaloneBlockModel("production_line_terminal/body");
+    public static final ModelResourceLocation SPECIAL_ORDER_DELIVERY_TERMINAL_BODY =
+        standaloneBlockModel("special_order_delivery_terminal/body");
     public static final ModelResourceLocation TRADE_POINT_INFORMATION_CABINET =
         standaloneBlockModel("trade_point_information_cabinet/complete");
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET =
@@ -148,6 +151,7 @@ public final class CargoVerseClient {
         event.register(NAVIGATION_MARK_BASE);
         event.register(NAVIGATION_MARK_ROTOR);
         event.register(PRODUCTION_LINE_TERMINAL_BODY);
+        event.register(SPECIAL_ORDER_DELIVERY_TERMINAL_BODY);
         event.register(TRADE_POINT_INFORMATION_CABINET);
         event.register(WAREHOUSE_INFORMATION_CABINET);
         event.register(CONTAINER_LOADER);
@@ -225,6 +229,8 @@ public final class CargoVerseClient {
             InstrumentTestRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PRODUCTION_LINE_TERMINAL.get(),
             ProductionLineTerminalRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SPECIAL_ORDER_TERMINAL.get(),
+            SpecialOrderDeliveryTerminalRenderer::new);
         event.registerBlockEntityRenderer(
             ModBlockEntities.TRADE_POINT_INFORMATION_CABINET.get(),
             TradePointInformationCabinetRenderer::new);
