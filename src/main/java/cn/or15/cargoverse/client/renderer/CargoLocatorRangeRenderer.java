@@ -1,8 +1,8 @@
 package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import cn.or15.cargoverse.locator.CargoLocatorType;
+import cn.or15.cargoverse.locator.CargoOperationArea;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -47,7 +48,7 @@ public final class CargoLocatorRangeRenderer {
             "textures/misc/cargo_locator/unload.png");
 
     private static ClientLevel cachedLevel;
-    private static List<CargoLocatorBlockEntity> cachedPoints = List.of();
+    private static List<CachedArea> cachedPoints = List.of();
     private static long lastScanTick = Long.MIN_VALUE;
     private static int lastScanChunkX = Integer.MIN_VALUE;
     private static int lastScanChunkZ = Integer.MIN_VALUE;
@@ -79,12 +80,13 @@ public final class CargoLocatorRangeRenderer {
             .bufferSource();
         List<VisibleRange> visibleRanges = new ArrayList<>();
 
-        for (CargoLocatorBlockEntity point : cachedPoints) {
-            if (point.isRemoved() || point.getLevel() != level) continue;
-            AABB bounds = point.areaBounds();
-            boolean targetVisible = isVisible(point.locatorType(), bounds,
+        for (CachedArea point : cachedPoints) {
+            if (point.blockEntity().isRemoved()
+                || point.blockEntity().getLevel() != level) continue;
+            AABB bounds = point.area().areaBounds();
+            boolean targetVisible = isVisible(point.area().locatorType(), bounds,
                 viewer);
-            BlockPos key = point.getBlockPos().immutable();
+            BlockPos key = point.blockEntity().getBlockPos().immutable();
             VisibilityAnimation animation = animations.get(key);
             if (animation == null) {
                 if (!targetVisible) continue;
@@ -96,13 +98,13 @@ public final class CargoLocatorRangeRenderer {
                 if (!targetVisible) animations.remove(key);
                 continue;
             }
-            Color color = colorFor(point.locatorType());
+            Color color = colorFor(point.area().locatorType());
             AABB relative = scaleFromCenter(bounds, scale)
                 .move(-camera.x, -camera.y, -camera.z)
                 .inflate(SURFACE_OFFSET);
             visibleRanges.add(new VisibleRange(relative, color,
-                textureFor(point.locatorType()),
-                textureAspectFor(point.locatorType())));
+                textureFor(point.area().locatorType()),
+                textureAspectFor(point.area().locatorType())));
         }
 
         if (visibleRanges.isEmpty()) return;
@@ -204,7 +206,7 @@ public final class CargoLocatorRangeRenderer {
             lastFrameNanos = 0L;
         }
 
-        List<CargoLocatorBlockEntity> points = new ArrayList<>();
+        List<CachedArea> points = new ArrayList<>();
         Set<BlockPos> pointPositions = new HashSet<>();
         for (int x = chunkX - SCAN_CHUNK_RADIUS;
              x <= chunkX + SCAN_CHUNK_RADIUS; x++) {
@@ -214,9 +216,9 @@ public final class CargoLocatorRangeRenderer {
                     ChunkStatus.FULL, false);
                 if (chunk == null) continue;
                 chunk.getBlockEntities().values().forEach(blockEntity -> {
-                    if (blockEntity instanceof CargoLocatorBlockEntity point) {
-                        points.add(point);
-                        pointPositions.add(point.getBlockPos().immutable());
+                    if (blockEntity instanceof CargoOperationArea area) {
+                        points.add(new CachedArea(blockEntity, area));
+                        pointPositions.add(blockEntity.getBlockPos().immutable());
                     }
                 });
             }
@@ -341,6 +343,10 @@ public final class CargoLocatorRangeRenderer {
     private record VisibleRange(AABB bounds, Color color,
                                 ResourceLocation texture,
                                 float textureAspect) {
+    }
+
+    private record CachedArea(BlockEntity blockEntity,
+                              CargoOperationArea area) {
     }
 
     private static final class VisibilityAnimation {

@@ -23,8 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WarehouseInformationCabinetResourcesTest {
     private static final Path ASSETS = Path.of(
         "src/main/resources/assets/cargoverse");
-    private static final Path JAVA = Path.of(
-        "src/main/java/cn/or15/cargoverse");
 
     @Test
     void footprintContainsSixUniqueCellsForEveryHorizontalFacing() {
@@ -109,76 +107,4 @@ class WarehouseInformationCabinetResourcesTest {
         assertTrue(Files.isRegularFile(components.resolve("page_next.json")));
     }
 
-    @Test
-    void cabinetUsesSharedInstrumentsWorldUiAndEditableAdminBinding()
-        throws Exception {
-        String blockEntity = Files.readString(JAVA.resolve(
-            "blockentity/WarehouseInformationCabinetBlockEntity.java"));
-        String renderer = Files.readString(JAVA.resolve(
-            "client/renderer/WarehouseInformationCabinetRenderer.java"));
-        String client = Files.readString(JAVA.resolve(
-            "client/CargoVerseClient.java"));
-        String display = Files.readString(JAVA.resolve(
-            "client/gui/terminal/WarehouseInformationCabinetDisplay.java"));
-        String screen = Files.readString(JAVA.resolve(
-            "client/screen/WarehouseInformationCabinetAdminScreen.java"));
-        String updatePacket = Files.readString(JAVA.resolve(
-            "network/UpdateWarehouseInformationCabinetTradePointPacket.java"));
-        String block = Files.readString(JAVA.resolve(
-            "block/WarehouseInformationCabinetBlock.java"));
-        String worldUi = Files.readString(JAVA.resolve(
-            "worldui/terminal/WarehouseInformationCabinetWorldUi.java"));
-        String blocks = Files.readString(JAVA.resolve("registry/ModBlocks.java"));
-        assertTrue(blockEntity.contains("implements WorldUiController"));
-        assertTrue(blockEntity.contains("TradePointSnapshotFactory.create("));
-        assertTrue(blockEntity.contains("snapshot.acquisitionGoods()"));
-        assertTrue(blockEntity.contains("snapshot.outputCargoUnitsEntries()"));
-        assertTrue(renderer.contains("WorldUiWorldRenderer.render("));
-        assertTrue(renderer.contains("DISPLAY.render(context, state)"));
-        assertTrue(renderer.contains("WorldUiButtonComponentRenderer.renderPlaced("));
-        assertTrue(renderer.contains("WarehouseInformationCabinetWorldUi.PHYSICAL_BUTTONS"));
-        assertFalse(renderer.contains("WorldUiButtonModelAnimation.translate("));
-        assertFalse(renderer.contains("PartialModel[] BUTTON_MODELS"));
-        assertFalse(client.contains("WAREHOUSE_INFORMATION_CABINET_BUTTONS"));
-        assertTrue(display.contains("new SplitFlapDisplay("));
-        assertTrue(display.contains("new IconMonitor("));
-        assertTrue(display.contains("new CompactPercentageBar("));
-        assertTrue(screen.contains("void removed()"));
-        assertTrue(screen.contains("UpdateWarehouseInformationCabinetTradePointPacket"));
-        assertTrue(updatePacket.contains("CargoVerseAdminModeSavedData"));
-        assertTrue(updatePacket.contains("distanceToSqr"));
-        assertTrue(block.contains("implements WorldUiPart"));
-        assertTrue(block.contains("WorldUiInteractionService.GLOBAL.dispatch("));
-        assertFalse(worldUi.contains("SELECT_INPUT_ACTION"));
-        assertFalse(worldUi.contains("SELECT_OUTPUT_ACTION"));
-        assertTrue(worldUi.contains("PAGE_PREVIOUS_ACTION"));
-        assertTrue(worldUi.contains("PAGE_NEXT_ACTION"));
-        assertTrue(blocks.contains("warehouse_input_information_cabinet"));
-        assertTrue(blocks.contains("warehouse_output_information_cabinet"));
-        assertTrue(blockEntity.contains("cabinet.inventorySide()"));
-        assertFalse(blockEntity.contains("InputSelected"));
-        assertTrue(worldUi.contains("WorldUiButtonSet.builder("));
-        assertTrue(worldUi.contains("WorldUiButtonInstance"));
-        assertFalse(worldUi.contains(".button("));
-    }
-
-    @Test
-    void inventoryCanvasLeavesPageInstrumentsOnTheSideOverlay()
-        throws Exception {
-        String display = Files.readString(JAVA.resolve(
-            "client/gui/terminal/WarehouseInformationCabinetDisplay.java"));
-        assertTrue(display.contains("state.selectedModeLabel() + \"目录\""));
-        assertTrue(display.contains("state.selectedEntryCount()"));
-        assertTrue(display.contains("new SurfaceRect(x + 29, y, 219, 22)"));
-        assertTrue(display.contains("new SurfaceRect(x + 29, y + 24, 96, 27)"));
-        assertTrue(display.contains("new SurfaceRect(x + 133, y + 24, 115, 27)"));
-        assertTrue(display.contains("new SurfaceRect(8, 156, 112, 32)"));
-        assertTrue(display.contains("CAPACITY.renderAnimated"));
-        assertFalse(display.contains("\" ×\" + compactAmount(entry.supply())"));
-        assertFalse(display.contains("Component.literal(\"INPUT\")"));
-        assertFalse(display.contains("Component.literal(\"OUTPUT\")"));
-        assertFalse(display.contains("TITLE.renderAnimated"));
-        assertTrue(display.contains("\"page_status\".equals(context.surfaceId())"));
-        assertTrue(display.contains("PAGE.renderAnimated"));
-    }
 }

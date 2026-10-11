@@ -7,6 +7,7 @@ import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
+import cn.or15.cargoverse.client.screen.PlayerTradeBeaconSettingsScreen;
 import cn.or15.cargoverse.client.screen.ProductionLineTerminalAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingPlatformAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
@@ -65,6 +66,12 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
                                          boolean shared, boolean editable) {
         Minecraft.getInstance().setScreen(new NavigationMarkScreen(pos, name,
             shared, editable));
+    }
+
+    @Override
+    public void openPlayerTradeBeaconSettings(BlockPos pos, String name) {
+        Minecraft.getInstance().setScreen(
+            new PlayerTradeBeaconSettingsScreen(pos, name));
     }
 
     @Override

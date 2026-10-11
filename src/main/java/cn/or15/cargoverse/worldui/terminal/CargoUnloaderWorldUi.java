@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /** Named instrument surfaces and packaged controls for the cargo unloader. */
 public final class CargoUnloaderWorldUi {
@@ -35,6 +36,8 @@ public final class CargoUnloaderWorldUi {
     public static final WorldUiButtonInstance NEXT_CONTAINER_BUTTON =
         WorldUiButtonComponents.NORMAL.instance("next_container",
             WorldUiButtonDirection.DOWN);
+    public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(
+        PREVIOUS_CONTAINER_BUTTON, NEXT_CONTAINER_BUTTON);
     private static final ResourceLocation AMOUNT_ACTION = id("cargo_unloader/amount");
     private static final ResourceLocation UNLOAD_ACTION = id("cargo_unloader/unload");
     private static final ResourceLocation PREVIOUS_CONTAINER_ACTION =

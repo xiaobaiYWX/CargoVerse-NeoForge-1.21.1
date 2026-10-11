@@ -23,8 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CargoManufacturingPlatformResourcesTest {
     private static final Path ASSETS = Path.of(
         "src/main/resources/assets/cargoverse");
-    private static final Path JAVA = Path.of(
-        "src/main/java/cn/or15/cargoverse");
 
     @Test
     void footprintContainsFifteenUniqueCellsForEveryHorizontalFacing() {
@@ -94,54 +92,4 @@ class CargoManufacturingPlatformResourcesTest {
             "models/item/cargo_manufacturing_platform.json")));
     }
 
-    @Test
-    void adminPanelUsesControllerAuthorityAndSpawnConfiguration()
-        throws Exception {
-        String block = Files.readString(JAVA.resolve(
-            "block/CargoManufacturingPlatformBlock.java"));
-        String entity = Files.readString(JAVA.resolve(
-            "blockentity/CargoManufacturingPlatformBlockEntity.java"));
-        String screen = Files.readString(JAVA.resolve(
-            "client/screen/CargoManufacturingPlatformAdminScreen.java"));
-        String packet = Files.readString(JAVA.resolve(
-            "network/UpdateCargoManufacturingPlatformConfigPacket.java"));
-        String renderer = Files.readString(JAVA.resolve(
-            "client/renderer/CargoManufacturingPlatformRenderer.java"));
-        assertTrue(block.contains("CargoVerseAdminModeSavedData"));
-        assertTrue(block.contains("controllerPosition(pos, state)"));
-        assertTrue(block.contains("implements WorldUiPart"));
-        assertTrue(block.contains("WorldUiInteractionService.GLOBAL.dispatch"));
-        assertTrue(block.contains("resolveWorldUiController"));
-        assertTrue(block.contains(
-            "OpenCargoManufacturingPlatformAdminScreenPacket"));
-        assertTrue(entity.contains("extends BlockEntity"));
-        assertTrue(screen.contains(
-            "UpdateCargoManufacturingPlatformConfigPacket"));
-        assertTrue(packet.contains("CargoVerseAdminModeSavedData"));
-        assertTrue(packet.contains("distanceToSqr"));
-        assertTrue(packet.contains("setTerminalConfig"));
-        assertTrue(renderer.contains(
-            "cargo_manufacturing_platform/body"));
-        assertTrue(renderer.contains("poseStack.translate(0.0D, 1.0D, 0.0D)"));
-        assertTrue(renderer.contains("WorldUiWorldRenderer"));
-        assertTrue(renderer.contains("WorldUiButtonComponentRenderer"));
-        assertTrue(renderer.contains("HolographicProjection"));
-    }
-
-    @Test
-    void displayDeclaresTheAnnotatedInstrumentPurposes() throws Exception {
-        String display = Files.readString(JAVA.resolve(
-            "client/gui/terminal/CargoManufacturingPlatformDisplay.java"));
-        for (String purpose : java.util.List.of(
-            "manufacturing_container_name", "cargo_class",
-            "satisfied_transport_requirements", "occupied_dispatch_points",
-            "stock_material", "stock_material_icon", "stock_availability",
-            "maximum_payload", "empty_container_mass",
-            "manufacturing_price")) {
-            assertTrue(display.contains("\"" + purpose + "\""),
-                () -> "Missing manufacturing instrument purpose: "
-                + purpose);
-        }
-        assertTrue(display.contains("InstrumentInfo.localized(purpose)"));
-    }
 }

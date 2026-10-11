@@ -8,6 +8,10 @@ import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetWorldUi;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ItemVendingMachineWorldUi;
 import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
 import cn.or15.cargoverse.worldui.test.InstrumentTestWorldUi;
 
 /** Single common-side registration point for every gameplay World UI definition and action. */
@@ -21,6 +25,10 @@ public final class WorldUiBootstrap {
         WarehouseInformationCabinetWorldUi.bootstrap();
         ContainerLoaderWorldUi.bootstrap();
         CargoUnloaderWorldUi.bootstrap();
+        PlayerCargoTerminalWorldUi.bootstrap();
+        PlayerTradePointWorldUi.bootstrap();
+        PlayerWarehouseTerminalWorldUi.bootstrap();
+        PlayerTradeBeaconWorldUi.bootstrap();
         CargoManufacturingPlatformWorldUi.bootstrap();
         ItemVendingMachineWorldUi.bootstrap();
         LicenseRegistrationTerminalWorldUi.bootstrap();

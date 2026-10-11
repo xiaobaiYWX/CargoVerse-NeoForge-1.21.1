@@ -27,14 +27,4 @@ class CargoDataAccessArchitectureTest {
         assertTrue(violations.isEmpty(), "Direct cargo SavedData access outside repository: " + violations);
     }
 
-    @Test
-    void legacyJavaPackageDoesNotReturn() throws Exception {
-        List<String> violations = new ArrayList<>();
-        for (Path source : CargoVerseTestKit.javaSources(path -> true)) {
-            if (CargoVerseTestKit.read(source).contains("cn.or15.vstrade")) {
-                violations.add(CargoVerseTestKit.projectRoot().relativize(source).toString());
-            }
-        }
-        assertTrue(violations.isEmpty(), "Legacy package references: " + violations);
-    }
 }

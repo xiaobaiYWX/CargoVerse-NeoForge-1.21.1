@@ -1,0 +1,46 @@
+package cn.or15.cargoverse.blockentity;
+
+import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
+import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
+import cn.or15.cargoverse.worldui.WorldUiController;
+import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.terminal.CargoUnloaderSurfaces;
+import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** World-UI-only integration layer kept independent from container menus. */
+public abstract class PlayerCargoTerminalSurfaceController extends BlockEntity
+    implements WorldUiController {
+    protected PlayerCargoTerminalSurfaceController(BlockEntityType<?> type,
+                                                   BlockPos pos,
+                                                   BlockState state) {
+        super(type, pos, state);
+    }
+
+    public abstract PlayerCargoTerminalType terminalType();
+    public abstract long uiRevision();
+    public abstract double requestedUnits();
+
+    @Override public boolean isWorldUiStructureValid() {
+        return level != null && PlayerCargoTerminalBlock.isComplete(level,
+            worldPosition, getBlockState());
+    }
+
+    @Override public WorldUiTargetSnapshot worldUiTargetSnapshot() {
+        BlockState state = getBlockState();
+        Direction facing = state.hasProperty(PlayerCargoTerminalBlock.FACING)
+            ? state.getValue(PlayerCargoTerminalBlock.FACING) : Direction.NORTH;
+        return new WorldUiTargetSnapshot(worldPosition,
+            PlayerCargoTerminalWorldUi.definitionId(terminalType()), uiRevision(),
+            terminalType() == PlayerCargoTerminalType.LOADER
+                ? ContainerLoaderSurfaces.create(worldPosition, facing,
+                    requestedUnits())
+                : CargoUnloaderSurfaces.create(worldPosition, facing,
+                    requestedUnits()));
+    }
+}

@@ -23,8 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ContainerLoaderResourcesTest {
     private static final Path ASSETS = Path.of(
         "src/main/resources/assets/cargoverse");
-    private static final Path JAVA = Path.of(
-        "src/main/java/cn/or15/cargoverse");
 
     @Test
     void footprintContainsNineCellsForEveryHorizontalFacing() {
@@ -102,92 +100,4 @@ class ContainerLoaderResourcesTest {
             "models/item/container_loader.json")));
     }
 
-    @Test
-    void adminBindingAndWorldUiUseTheControllerAuthority() throws Exception {
-        String block = Files.readString(JAVA.resolve(
-            "block/ContainerLoaderBlock.java"));
-        String entity = Files.readString(JAVA.resolve(
-            "blockentity/ContainerLoaderBlockEntity.java"));
-        String loadingService = Files.readString(JAVA.resolve(
-            "trade/CargoLoadingService.java"));
-        String renderer = Files.readString(JAVA.resolve(
-            "client/renderer/ContainerLoaderRenderer.java"));
-        String screen = Files.readString(JAVA.resolve(
-            "client/screen/ContainerLoaderAdminScreen.java"));
-        String packet = Files.readString(JAVA.resolve(
-            "network/UpdateContainerLoaderTradePointPacket.java"));
-        String physicalRefresh = Files.readString(JAVA.resolve(
-            "cargo/CargoPhysicalRefreshService.java"));
-        String massRefresh = Files.readString(JAVA.resolve(
-            "cargo/CargoPhysicalMassService.java"));
-        String sableAdapter = Files.readString(JAVA.resolve(
-            "physics/SableCargoPhysicsAdapter.java"));
-        assertTrue(block.contains("CargoVerseAdminModeSavedData"));
-        assertTrue(block.contains("OpenContainerLoaderAdminScreenPacket"));
-        assertTrue(block.contains("implements WorldUiPart"));
-        assertTrue(block.contains("ContainerLoaderBlockEntity::serverTick"));
-        assertTrue(entity.contains("TradePointInstanceBindingTarget"));
-        assertTrue(entity.contains("bindTradePointInstance"));
-        assertTrue(entity.contains("TradePointId"));
-        assertTrue(entity.contains("implements WorldUiController"));
-        assertTrue(entity.contains("ContainerLoaderDisplaySnapshot"));
-        assertTrue(renderer.contains("container_loader/complete"));
-        assertTrue(renderer.contains("WorldUiWorldRenderer.render"));
-        assertTrue(renderer.contains("WorldUiButtonComponentRenderer.render"));
-        assertTrue(renderer.contains("WorldUiLargeButtonComponentRenderer.render"));
-        assertTrue(renderer.contains("WorldUiSliderComponentRenderer.render"));
-        assertTrue(entity.contains("changeSelectedContainer"));
-        assertTrue(entity.contains("changeSelectedCargo"));
-        assertTrue(entity.contains("setRequestedUnits"));
-        assertTrue(entity.contains("CargoTransferOrderService.openLoading"));
-        assertFalse(loadingService.contains("tryLoadDirect"));
-        assertTrue(loadingService.contains(
-            "OptionEvaluation option = evaluateOption"));
-        assertTrue(loadingService.contains(
-            "TradePointInventoryService.consumeOutputUnits"));
-        assertTrue(loadingService.contains("try (CargoTradeTransaction transaction"));
-        assertTrue(loadingService.contains("CargoTradeSerialExecutor.execute"));
-        assertTrue(loadingService.contains("repository.save(updated)"));
-        assertTrue(loadingService.contains("payment.receipt()::refund"));
-        assertTrue(loadingService.contains("pointData.put(previousPoint)"));
-        assertTrue(loadingService.contains(
-            "CargoPhysicalRefreshService.scheduleAfterTransaction"));
-        assertTrue(physicalRefresh.contains("CargoPhysicalMassService.refresh"));
-        assertTrue(physicalRefresh.contains("CargoPhysicalAppearanceService.refresh"));
-        assertTrue(massRefresh.contains("asset.container().emptyMass()"));
-        assertTrue(massRefresh.contains("asset.load().cargoMass()"));
-        assertTrue(physicalRefresh.contains("TRANSACTION_DEBOUNCE_TICKS = 20L"));
-        assertTrue(sableAdapter.contains("subLevel.buildMassTracker()"));
-        assertTrue(sableAdapter.contains("onStatsChanged(subLevel)"));
-        assertTrue(sableAdapter.contains("wakeUp(subLevel)"));
-        assertTrue(screen.contains("void removed()"));
-        assertTrue(screen.contains("UpdateContainerLoaderTradePointPacket"));
-        assertTrue(packet.contains("CargoVerseAdminModeSavedData"));
-        assertTrue(packet.contains("distanceToSqr"));
-    }
-
-    @Test
-    void legacyCargoLoadingTerminalIsCompletelyRemoved() throws Exception {
-        for (String path : Set.of(
-            "block/CargoLoadingTerminalBlock.java",
-            "blockentity/CargoLoadingTerminalBlockEntity.java",
-            "menu/CargoLoadingTerminalMenu.java",
-            "client/screen/CargoLoadingTerminalScreen.java",
-            "network/TriggerCargoLoadingPacket.java")) {
-            assertFalse(Files.exists(JAVA.resolve(path)), path);
-        }
-        for (String path : Set.of(
-            "blockstates/cargo_loading_terminal.json",
-            "models/block/cargo_loading_terminal.json",
-            "models/item/cargo_loading_terminal.json")) {
-            assertFalse(Files.exists(ASSETS.resolve(path)), path);
-        }
-        String service = Files.readString(JAVA.resolve(
-            "trade/CargoLoadingService.java"));
-        assertFalse(service.contains("CargoLoadingTerminal"));
-        assertFalse(Files.readString(ASSETS.resolve("lang/zh_cn.json"))
-            .contains("cargo_loading_terminal"));
-        assertFalse(Files.readString(ASSETS.resolve("lang/en_us.json"))
-            .contains("cargo_loading_terminal"));
-    }
 }

@@ -34,8 +34,22 @@ public final class CargoUnloaderDisplay {
         SplitFlapDisplay.Alignment.RIGHT, "container_capacity");
     private static final PercentageMeter INTEGRITY = new PercentageMeter(
         InstrumentInfo.localized("cargo_integrity"));
-    private final InstrumentStateCache<Animation> animations =
-        new InstrumentStateCache<>(ignored -> new Animation());
+    private static final PercentageMeter WAREHOUSE_INTEGRITY =
+        new PercentageMeter(InstrumentInfo.localized(
+            "warehouse_cargo_integrity"));
+    private final PercentageMeter integrityMeter;
+    private final InstrumentStateCache<Animation> animations;
+
+    public CargoUnloaderDisplay() {
+        this(false);
+    }
+
+    public CargoUnloaderDisplay(boolean warehouseIntegrity) {
+        this.integrityMeter = warehouseIntegrity
+            ? WAREHOUSE_INTEGRITY : INTEGRITY;
+        this.animations = new InstrumentStateCache<>(
+            ignored -> new Animation(this.integrityMeter));
+    }
 
     public void render(WorldUiRenderContext context, CargoUnloaderViewState state) {
         Objects.requireNonNull(context, "context");
@@ -88,16 +102,16 @@ public final class CargoUnloaderDisplay {
                         state.snapshot().currentUnits()),
                         "/" + state.snapshot().maximumUnits(), 15) : "",
                 full, WorldUiRenderLayers.CONTENT, animation.capacity);
-            case "integrity" -> INTEGRITY.renderAnimated(context,
+            case "integrity" -> this.integrityMeter.renderAnimated(context,
                 state.snapshot().integrityRatio(), full,
                 WorldUiRenderLayers.CONTENT, animation.integrity);
             default -> { }
         }
     }
 
-    private static void renderUnbound(WorldUiRenderContext context,
-                                      Animation animation,
-                                      SurfaceRect full) {
+    private void renderUnbound(WorldUiRenderContext context,
+                               Animation animation,
+                               SurfaceRect full) {
         switch (context.surfaceId()) {
             case "cargo_icon" -> ICON.renderEmpty(context, full,
                 WorldUiRenderLayers.CONTENT, animation.icon);
@@ -116,7 +130,8 @@ public final class CargoUnloaderDisplay {
                 WorldUiRenderLayers.CONTENT, animation.cargoName);
             case "capacity" -> CAPACITY.renderAnimated(context, "", full,
                 WorldUiRenderLayers.CONTENT, animation.capacity);
-            case "integrity" -> INTEGRITY.renderAnimated(context, 0.0D, full,
+            case "integrity" -> this.integrityMeter.renderAnimated(context,
+                0.0D, full,
                 WorldUiRenderLayers.CONTENT, animation.integrity);
             default -> { }
         }
@@ -156,6 +171,10 @@ public final class CargoUnloaderDisplay {
         private final SplitFlapDisplay.AnimationState containerName = CONTAINER_NAME.createAnimationState();
         private final SplitFlapDisplay.AnimationState cargoName = CARGO_NAME.createAnimationState();
         private final SplitFlapDisplay.AnimationState capacity = CAPACITY.createAnimationState();
-        private final PercentageMeter.AnimationState integrity = INTEGRITY.createAnimationState();
+        private final PercentageMeter.AnimationState integrity;
+
+        private Animation(PercentageMeter integrityMeter) {
+            this.integrity = integrityMeter.createAnimationState();
+        }
     }
 }

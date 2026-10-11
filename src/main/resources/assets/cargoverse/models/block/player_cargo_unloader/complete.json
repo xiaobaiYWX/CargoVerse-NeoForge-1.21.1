@@ -1,0 +1,219 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Made with Blockbench",
+	"texture_size": [128, 128],
+	"textures": {
+		"0": "cargoverse:block/player_cargo_unloader",
+		"particle": "cargoverse:block/player_cargo_unloader"
+	},
+	"elements": [
+		{
+			"from": [16, 0, 0],
+			"to": [32, 32, 32],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-16, 0, 0]},
+			"faces": {
+				"north": {"uv": [0, 4.125, 2, 8.125], "texture": "#0"},
+				"east": {"uv": [0, 0, 4, 4], "texture": "#0"},
+				"south": {"uv": [0, 4.125, 2, 8.125], "texture": "#0"},
+				"west": {"uv": [0, 0, 4, 4], "texture": "#0"},
+				"up": {"uv": [2, 8.125, 0, 4.125], "texture": "#0"},
+				"down": {"uv": [2, 8.125, 0, 4.125], "texture": "#0"}
+			}
+		},
+		{
+			"from": [-16, 0, 16],
+			"to": [16, 32, 32],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-32, 0, 0]},
+			"faces": {
+				"north": {"uv": [4, 4, 8, 8], "texture": "#0"},
+				"east": {"uv": [4, 4, 6, 8], "texture": "#0"},
+				"south": {"uv": [4, 4, 8, 8], "texture": "#0"},
+				"west": {"uv": [4, 4, 6, 8], "texture": "#0"},
+				"up": {"uv": [8, 4, 4, 2], "texture": "#0"},
+				"down": {"uv": [10, 10, 6, 8], "texture": "#0"}
+			}
+		},
+		{
+			"from": [-16, 0, 0],
+			"to": [16, 11, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [0, 7.875, 8]},
+			"faces": {
+				"north": {"uv": [10, 8, 14, 9.75], "texture": "#0"},
+				"east": {"uv": [12, 3.875, 14, 5.625], "texture": "#0"},
+				"south": {"uv": [10, 8, 14, 9.75], "texture": "#0"},
+				"west": {"uv": [12, 3.875, 14, 5.625], "texture": "#0"},
+				"up": {"uv": [10, 8, 6, 10], "texture": "#0"},
+				"down": {"uv": [10, 8, 6, 10], "texture": "#0"}
+			}
+		},
+		{
+			"from": [-16, 11, 0],
+			"to": [-14, 18, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-15, 14.375, 7]},
+			"faces": {
+				"north": {"uv": [11, 12.375, 11.25, 13.25], "texture": "#0"},
+				"east": {"uv": [12, 9.75, 14, 10.625], "texture": "#0"},
+				"south": {"uv": [11, 12.375, 11.25, 13.25], "texture": "#0"},
+				"west": {"uv": [12, 9.75, 14, 10.625], "texture": "#0"},
+				"up": {"uv": [10.25, 14.375, 10, 12.375], "texture": "#0"},
+				"down": {"uv": [10.25, 14.375, 10, 12.375], "texture": "#0"}
+			}
+		},
+		{
+			"from": [-14, 11.78631, -0.63155],
+			"to": [16, 14.78631, 16.36845],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [3, 14.59541, 9.74476]},
+			"faces": {
+				"north": {"uv": [10, 9, 13.5, 9.375], "texture": "#0"},
+				"east": {"uv": [10, 9.375, 12.125, 9.75], "texture": "#0"},
+				"south": {"uv": [10, 9, 13.5, 9.375], "texture": "#0"},
+				"west": {"uv": [10, 9.375, 12.125, 9.75], "texture": "#0"},
+				"up": {"uv": [3.5, 14.125, 0, 12], "texture": "#0"},
+				"down": {"uv": [3.5, 14.125, 0, 12], "texture": "#0"}
+			}
+		},
+		{
+			"name": "Iconmonitor_trade_point_cargogood_icon",
+			"from": [10, 25, 15.5],
+			"to": [14, 29, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [12, 27, 15]},
+			"faces": {
+				"north": {"uv": [6.375, 8.5, 9.625, 8.875], "texture": "#0"},
+				"east": {"uv": [6.125, 8.5, 6.375, 8.875], "texture": "#0"},
+				"south": {"uv": [6.125, 8.5, 9.375, 8.875], "texture": "#0"},
+				"west": {"uv": [6.125, 8.5, 6.375, 8.875], "texture": "#0"},
+				"up": {"uv": [6.5, 8.625, 9.75, 8.875], "texture": "#0"},
+				"down": {"uv": [6.125, 8.5, 9.375, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "splitflapdisplay_trade_point_cargogood_name",
+			"from": [-14, 26, 15.5],
+			"to": [9, 29, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [9, 24, 15]},
+			"faces": {
+				"north": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"east": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"south": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"west": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"up": {"uv": [6.375, 8.625, 9.625, 8.875], "texture": "#0"},
+				"down": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "splitflapdisplay_total_acquisition_price",
+			"from": [-14, 20, 15.5],
+			"to": [2, 23, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [9, 24, 15]},
+			"faces": {
+				"north": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"east": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"south": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"west": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"up": {"uv": [6.375, 8.625, 9.625, 8.875], "texture": "#0"},
+				"down": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "deltaIndicator_trade_point_cargogood_price_fluctuations",
+			"from": [3, 20, 15.5],
+			"to": [14, 23, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [9, 24, 15]},
+			"faces": {
+				"north": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"east": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"south": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"west": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"up": {"uv": [6.375, 8.625, 9.625, 8.875], "texture": "#0"},
+				"down": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "splitflapdisplay_container_name",
+			"from": [-13, 14.71196, 12.39659],
+			"to": [15, 15.21196, 15.39659],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [3, 14.59541, 9.74476]},
+			"faces": {
+				"north": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"east": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"south": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"west": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"up": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"},
+				"down": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "splitflapdisplay_cargo_capacity",
+			"from": [-13, 14.71196, 4.39659],
+			"to": [2, 15.21196, 7.39659],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [3, 14.59541, 9.74476]},
+			"faces": {
+				"north": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"east": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"south": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"west": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"up": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"},
+				"down": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "splitflapdisplay_cargo_goods_name",
+			"from": [-13, 14.71196, 8.39659],
+			"to": [2, 15.21196, 11.39659],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [3, 14.59541, 9.74476]},
+			"faces": {
+				"north": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"east": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"south": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"west": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"up": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"},
+				"down": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"}
+			}
+		},
+		{
+			"name": "percentagemeter_goods_integrity",
+			"from": [8, 14.71196, 0.39659],
+			"to": [15, 15.21196, 11.39659],
+			"rotation": {"angle": -22.5, "axis": "x", "origin": [3, 14.59541, 9.74476]},
+			"faces": {
+				"north": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"east": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"south": {"uv": [6.25, 8.5, 9.5, 8.875], "texture": "#0"},
+				"west": {"uv": [6.25, 8.5, 6.5, 8.875], "texture": "#0"},
+				"up": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"},
+				"down": {"uv": [6.25, 8.5, 9.5, 8.75], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"scale": [0.3, 0.3, 0.3]
+		},
+		"thirdperson_lefthand": {
+			"scale": [0.3, 0.3, 0.3]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 137, 0],
+			"scale": [0.3, 0.3, 0.3]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, -180, 0],
+			"scale": [0.3, 0.3, 0.3]
+		},
+		"ground": {
+			"translation": [0, 1, 0],
+			"scale": [0.3, 0.3, 0.3]
+		},
+		"gui": {
+			"rotation": [25, 145, 0],
+			"translation": [-1, -2, 0],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"fixed": {
+			"scale": [0.3, 0.3, 0.3]
+		},
+		"on_shelf": {
+			"scale": [0.3, 0.3, 0.3]
+		}
+	}
+}

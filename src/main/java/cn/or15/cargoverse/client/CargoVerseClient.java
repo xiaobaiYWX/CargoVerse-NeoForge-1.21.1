@@ -3,6 +3,7 @@ package cn.or15.cargoverse.client;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.screen.ShipSensorScreen;
 import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
+import cn.or15.cargoverse.client.screen.PlayerTradeInventoryScreen;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
@@ -19,6 +20,9 @@ import cn.or15.cargoverse.client.renderer.CargoUnloaderRenderer;
 import cn.or15.cargoverse.client.renderer.CargoManufacturingPlatformRenderer;
 import cn.or15.cargoverse.client.renderer.ItemVendingMachineRenderer;
 import cn.or15.cargoverse.client.renderer.LicenseRegistrationTerminalRenderer;
+import cn.or15.cargoverse.client.renderer.PlayerCargoTerminalRenderer;
+import cn.or15.cargoverse.client.renderer.PlayerTradePointRenderer;
+import cn.or15.cargoverse.client.renderer.PlayerTradePointAuxiliaryRenderer;
 import cn.or15.cargoverse.client.renderer.PortableTankItemClientExtensions;
 import cn.or15.cargoverse.client.renderer.PortableTankRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
@@ -116,6 +120,12 @@ public final class CargoVerseClient {
         standaloneBlockModel("cargo_manufacturing_platform/body");
     public static final ModelResourceLocation ITEM_VENDING_MACHINE_BODY =
         standaloneBlockModel("item_vending_machine/body");
+    public static final ModelResourceLocation PLAYER_WAREHOUSE_TERMINAL_BODY =
+        standaloneBlockModel("player_trade_inventory_terminal/body");
+    public static final ModelResourceLocation PLAYER_TRADE_BEACON_BODY =
+        standaloneBlockModel("player_trade_beacon/body");
+    public static final ModelResourceLocation PLAYER_TRADE_BEACON_ROTOR =
+        standaloneBlockModel("player_trade_beacon/rotor");
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET_BODY =
         standaloneBlockModel("warehouse_information_cabinet/body");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
@@ -154,6 +164,9 @@ public final class CargoVerseClient {
         event.register(CARGO_UNLOADER);
         event.register(CARGO_MANUFACTURING_PLATFORM_BODY);
         event.register(ITEM_VENDING_MACHINE_BODY);
+        event.register(PLAYER_WAREHOUSE_TERMINAL_BODY);
+        event.register(PLAYER_TRADE_BEACON_BODY);
+        event.register(PLAYER_TRADE_BEACON_ROTOR);
         for (var model : WorldUiControlComponents.modelLocations()) {
             event.register(ModelResourceLocation.standalone(model));
         }
@@ -188,6 +201,8 @@ public final class CargoVerseClient {
                 }
             });
         event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
+        event.register(ModMenus.PLAYER_TRADE_INVENTORY.get(),
+            PlayerTradeInventoryScreen::new);
     }
 
     @SubscribeEvent
@@ -235,6 +250,15 @@ public final class CargoVerseClient {
             ContainerLoaderRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_UNLOADER.get(),
             CargoUnloaderRenderer::new);
+        event.registerBlockEntityRenderer(
+            ModBlockEntities.PLAYER_CARGO_TERMINAL.get(),
+            PlayerCargoTerminalRenderer::new);
+        event.registerBlockEntityRenderer(
+            ModBlockEntities.PLAYER_TRADE_POINT.get(),
+            PlayerTradePointRenderer::new);
+        event.registerBlockEntityRenderer(
+            ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get(),
+            PlayerTradePointAuxiliaryRenderer::new);
         event.registerBlockEntityRenderer(
             ModBlockEntities.CARGO_MANUFACTURING_PLATFORM.get(),
             CargoManufacturingPlatformRenderer::new);

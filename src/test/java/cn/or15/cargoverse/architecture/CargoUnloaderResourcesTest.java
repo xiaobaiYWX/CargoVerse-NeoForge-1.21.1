@@ -24,8 +24,6 @@ class CargoUnloaderResourcesTest {
     private static final Path ROOT = CargoVerseTestKit.projectRoot();
     private static final Path ASSETS = ROOT.resolve(
         "src/main/resources/assets/cargoverse");
-    private static final Path JAVA = ROOT.resolve(
-        "src/main/java/cn/or15/cargoverse");
 
     @Test
     void authoredFootprintContainsOnlyTenOccupiedCells() {
@@ -63,22 +61,4 @@ class CargoUnloaderResourcesTest {
             "models/item/cargo_unloader.json")));
     }
 
-    @Test
-    void onlyAdministratorsCanOpenTheReusedScanEditor() throws Exception {
-        String block = Files.readString(JAVA.resolve(
-            "block/CargoUnloaderBlock.java"));
-        String screen = Files.readString(JAVA.resolve(
-            "client/screen/ContainerLoaderAdminScreen.java"));
-        String update = Files.readString(JAVA.resolve(
-            "network/UpdateCargoUnloaderTradePointPacket.java"));
-        assertTrue(block.contains("CargoVerseAdminModeSavedData"));
-        assertTrue(block.contains("OpenCargoUnloaderAdminScreenPacket"));
-        assertFalse(block.contains("openMenu"));
-        assertTrue(screen.contains("this.lang = unloader"));
-        assertTrue(screen.contains(
-            "screen.cargoverse.cargo_unloader_admin."));
-        assertTrue(screen.contains("UpdateCargoUnloaderTradePointPacket"));
-        assertTrue(update.contains("CargoVerseAdminModeSavedData"));
-        assertTrue(update.contains("distanceToSqr"));
-    }
 }

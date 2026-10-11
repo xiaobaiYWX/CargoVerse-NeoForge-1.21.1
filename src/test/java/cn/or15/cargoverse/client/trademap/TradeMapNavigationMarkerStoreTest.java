@@ -54,7 +54,7 @@ final class TradeMapNavigationMarkerStoreTest {
     }
 
     @Test
-    void fullSnapshotRemovesMarkersNoLongerPresentOnTheServer() {
+    void fullSnapshotPreservesPreviouslyLearnedMarkers() {
         ResourceLocation dimension = ResourceLocation.withDefaultNamespace("overworld");
         TradeMapNavigationMarkerStore store =
             new TradeMapNavigationMarkerStore(this.temporaryDirectory);
@@ -63,7 +63,10 @@ final class TradeMapNavigationMarkerStoreTest {
         store.apply(List.of(new TradeMapNavigationMarkersPacket.Entry("new", dimension,
             "New Beacon", BlockPos.ZERO)), List.of(), true);
 
-        assertEquals(1, store.markers().size());
-        assertEquals("new", store.markers().iterator().next().markerId());
+        assertEquals(2, store.markers().size());
+        assertTrue(store.markers().stream()
+            .anyMatch(marker -> marker.markerId().equals("old")));
+        assertTrue(store.markers().stream()
+            .anyMatch(marker -> marker.markerId().equals("new")));
     }
 }

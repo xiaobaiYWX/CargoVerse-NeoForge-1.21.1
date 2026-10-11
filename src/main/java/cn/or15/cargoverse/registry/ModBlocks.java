@@ -38,7 +38,12 @@ import cn.or15.cargoverse.block.CargoLocatorBlock;
 import cn.or15.cargoverse.block.PortableTankBlock;
 import cn.or15.cargoverse.block.FoundationExtensionBlock;
 import cn.or15.cargoverse.block.FoundationFillBlock;
+import cn.or15.cargoverse.block.PlayerTradePointBlock;
+import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
+import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
+import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
+import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -153,6 +158,25 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CONTAINER_SPAWN_POINT =
         BLOCKS.register("container_spawn_point",
             () -> new CargoLocatorBlock(CargoLocatorType.SPAWN));
+
+    public static final DeferredHolder<Block, Block> PLAYER_TRADE_POINT =
+        BLOCKS.register("player_trade_point", PlayerTradePointBlock::new);
+
+    public static final DeferredHolder<Block, Block> PLAYER_CONTAINER_LOADER =
+        BLOCKS.register("player_container_loader", () ->
+            new PlayerCargoTerminalBlock(PlayerCargoTerminalType.LOADER));
+
+    public static final DeferredHolder<Block, Block> PLAYER_CARGO_UNLOADER =
+        BLOCKS.register("player_cargo_unloader", () ->
+            new PlayerCargoTerminalBlock(PlayerCargoTerminalType.UNLOADER));
+
+    public static final DeferredHolder<Block, Block>
+        PLAYER_TRADE_INVENTORY_TERMINAL = BLOCKS.register(
+            "player_trade_inventory_terminal",
+            PlayerWarehouseTerminalBlock::new);
+
+    public static final DeferredHolder<Block, Block> PLAYER_TRADE_BEACON =
+        BLOCKS.register("player_trade_beacon", PlayerTradeBeaconBlock::new);
 
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);

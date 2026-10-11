@@ -20,6 +20,9 @@ import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import cn.or15.cargoverse.blockentity.PortableTankBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -132,6 +135,28 @@ public final class ModBlockEntities {
                 ModBlocks.CONTAINER_UNLOADING_POINT.get(),
                 ModBlocks.CONTAINER_SPAWN_POINT.get()).build(null)
         );
+
+    public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<PlayerTradePointBlockEntity>> PLAYER_TRADE_POINT =
+        BLOCK_ENTITY_TYPES.register("player_trade_point", () ->
+            BlockEntityType.Builder.of(PlayerTradePointBlockEntity::new,
+                ModBlocks.PLAYER_TRADE_POINT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<PlayerCargoTerminalBlockEntity>> PLAYER_CARGO_TERMINAL =
+        BLOCK_ENTITY_TYPES.register("player_cargo_terminal", () ->
+            BlockEntityType.Builder.of(PlayerCargoTerminalBlockEntity::new,
+                ModBlocks.PLAYER_CONTAINER_LOADER.get(),
+                ModBlocks.PLAYER_CARGO_UNLOADER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<PlayerTradePointAuxiliaryBlockEntity>>
+        PLAYER_TRADE_POINT_AUXILIARY = BLOCK_ENTITY_TYPES.register(
+            "player_trade_point_auxiliary", () ->
+                BlockEntityType.Builder.of(
+                    PlayerTradePointAuxiliaryBlockEntity::new,
+                    ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get(),
+                    ModBlocks.PLAYER_TRADE_BEACON.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<ItemVendingMachineBlockEntity>> ITEM_VENDING_MACHINE =

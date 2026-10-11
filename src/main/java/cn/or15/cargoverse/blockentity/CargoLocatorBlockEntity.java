@@ -4,6 +4,7 @@ import cn.or15.cargoverse.block.CargoLocatorBlock;
 import cn.or15.cargoverse.locator.CargoLocatorId;
 import cn.or15.cargoverse.locator.CargoLocatorSavedData;
 import cn.or15.cargoverse.locator.CargoLocatorType;
+import cn.or15.cargoverse.locator.CargoOperationArea;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Configurable origin and bounded operation volume owned by a locator block. */
 public final class CargoLocatorBlockEntity extends BlockEntity
-    implements TradePointInstanceBindingTarget {
+    implements TradePointInstanceBindingTarget, CargoOperationArea {
     public static final int MAX_RANGE = 32;
     public static final int MAX_OFFSET = 64;
     public static final int DEFAULT_OFFSET_X = 0;
@@ -42,7 +43,7 @@ public final class CargoLocatorBlockEntity extends BlockEntity
         super(ModBlockEntities.CARGO_LOCATOR.get(), pos, state);
     }
 
-    public CargoLocatorType locatorType() {
+    @Override public CargoLocatorType locatorType() {
         return getBlockState().getBlock() instanceof CargoLocatorBlock block
             ? block.locatorType() : CargoLocatorType.LOADING;
     }
@@ -85,7 +86,7 @@ public final class CargoLocatorBlockEntity extends BlockEntity
         return this.worldPosition.offset(this.offsetX, this.offsetY, this.offsetZ);
     }
 
-    public AABB areaBounds() {
+    @Override public AABB areaBounds() {
         return configuredAreaBounds(this.worldPosition, this.offsetX,
             this.offsetY, this.offsetZ, this.widthX, this.widthY,
             this.widthZ);

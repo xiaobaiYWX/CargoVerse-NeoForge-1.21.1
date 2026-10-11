@@ -1,0 +1,5 @@
+{
+  "multipart": [
+    { "when": { "part":"controller" }, "apply": { "model":"cargoverse:block/player_cargo_unloader/empty" } }
+  ]
+}

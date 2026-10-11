@@ -39,11 +39,10 @@ final class TradeMapNavigationMarkerStore {
 
     void apply(Collection<TradeMapNavigationMarkersPacket.Entry> entries,
                Collection<String> removedMarkerIds, boolean fullSnapshot) {
-        if (fullSnapshot && !this.markers.isEmpty()) {
-            this.markers.clear();
-            this.spatialIndex.clear();
-            this.dirty = true;
-        }
+        // A navigation marker is learned map data. A full server snapshot only
+        // advertises currently broadcasting beacons; it must not erase a
+        // beacon that this client learned before its owner stopped broadcasting.
+        // Physical removal is carried explicitly through removedMarkerIds.
         if (removedMarkerIds != null) {
             for (String markerId : removedMarkerIds) {
                 if (markerId != null && this.markers.remove(markerId) != null) {

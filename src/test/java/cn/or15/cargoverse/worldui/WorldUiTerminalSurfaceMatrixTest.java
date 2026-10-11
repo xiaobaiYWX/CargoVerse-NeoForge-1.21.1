@@ -10,6 +10,13 @@ import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradePointSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetSurfaces;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetWorldUi;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetSurfaces;
@@ -93,6 +100,24 @@ class WorldUiTerminalSurfaceMatrixTest {
                 facing -> ContainerLoaderSurfaces.create(CONTROLLER, facing, 61.0D)),
             new Terminal("cargo_unloader", CargoUnloaderWorldUi.DEFINITION_ID,
                 facing -> CargoUnloaderSurfaces.create(CONTROLLER, facing, 61.0D)),
+            new Terminal("player_container_loader",
+                PlayerCargoTerminalWorldUi.LOADER_DEFINITION_ID,
+                facing -> ContainerLoaderSurfaces.create(CONTROLLER, facing,
+                    61.0D)),
+            new Terminal("player_cargo_unloader",
+                PlayerCargoTerminalWorldUi.UNLOADER_DEFINITION_ID,
+                facing -> CargoUnloaderSurfaces.create(CONTROLLER, facing,
+                    61.0D)),
+            new Terminal("player_trade_point",
+                PlayerTradePointWorldUi.DEFINITION_ID,
+                facing -> PlayerTradePointSurfaces.create(CONTROLLER, facing)),
+            new Terminal("player_warehouse_terminal",
+                PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
+                facing -> PlayerWarehouseTerminalSurfaces.create(CONTROLLER,
+                    facing)),
+            new Terminal("player_trade_beacon",
+                PlayerTradeBeaconWorldUi.DEFINITION_ID,
+                facing -> PlayerTradeBeaconSurfaces.create(CONTROLLER, facing)),
             new Terminal("cargo_manufacturing_platform",
                 CargoManufacturingPlatformWorldUi.DEFINITION_ID,
                 facing -> CargoManufacturingPlatformSurfaces.create(CONTROLLER, facing)),

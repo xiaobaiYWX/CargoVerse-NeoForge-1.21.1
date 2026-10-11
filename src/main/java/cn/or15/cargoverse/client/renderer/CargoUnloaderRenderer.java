@@ -94,12 +94,10 @@ public final class CargoUnloaderRenderer
             CargoUnloaderWorldUi.AMOUNT_SLIDER, unloader.requestedUnits(),
             target.requireSurface(CargoUnloaderWorldUi.AMOUNT_SLIDER.sliderId()),
             renderOrigin, state, poseStack, buffers, this.font, packedLight);
-        renderSmallButton(unloader, level, state, target, poseStack, buffers,
-            packedLight, CargoUnloaderWorldUi.PREVIOUS_CONTAINER_BUTTON,
-            renderOrigin);
-        renderSmallButton(unloader, level, state, target, poseStack, buffers,
-            packedLight, CargoUnloaderWorldUi.NEXT_CONTAINER_BUTTON,
-            renderOrigin);
+        for (var button : CargoUnloaderWorldUi.PHYSICAL_BUTTONS) {
+            renderSmallButton(unloader, level, state, target, poseStack,
+                buffers, packedLight, button, renderOrigin);
+        }
         WorldUiLargeButtonComponentRenderer.renderPlaced(
             CargoUnloaderWorldUi.UNLOAD_BUTTON,
             target.requireSurface(CargoUnloaderWorldUi.UNLOAD_BUTTON.buttonId()),

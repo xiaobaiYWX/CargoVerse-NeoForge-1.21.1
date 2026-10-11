@@ -73,6 +73,21 @@ public final class ModItems {
         registerBlockItem("container_spawn_point",
             ModBlocks.CONTAINER_SPAWN_POINT);
 
+    public static final DeferredHolder<Item, Item> PLAYER_TRADE_POINT =
+        registerBlockItem("player_trade_point", ModBlocks.PLAYER_TRADE_POINT);
+    public static final DeferredHolder<Item, Item> PLAYER_CONTAINER_LOADER =
+        registerBlockItem("player_container_loader",
+            ModBlocks.PLAYER_CONTAINER_LOADER);
+    public static final DeferredHolder<Item, Item> PLAYER_CARGO_UNLOADER =
+        registerBlockItem("player_cargo_unloader",
+            ModBlocks.PLAYER_CARGO_UNLOADER);
+    public static final DeferredHolder<Item, Item>
+        PLAYER_TRADE_INVENTORY_TERMINAL = registerBlockItem(
+            "player_trade_inventory_terminal",
+            ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL);
+    public static final DeferredHolder<Item, Item> PLAYER_TRADE_BEACON =
+        registerBlockItem("player_trade_beacon",
+            ModBlocks.PLAYER_TRADE_BEACON);
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
 

@@ -49,6 +49,11 @@ public final class ClientPacketDispatcher {
         handler.openNavigationMarkScreen(pos, name, shared, editable);
     }
 
+    public static void openPlayerTradeBeaconSettings(BlockPos pos,
+                                                     String name) {
+        handler.openPlayerTradeBeaconSettings(pos, name);
+    }
+
     public static void openProductionLineTerminalAdminScreen(BlockPos pos,
                                                               String tradePointId) {
         handler.openProductionLineTerminalAdminScreen(pos, tradePointId);
@@ -151,6 +156,10 @@ public final class ClientPacketDispatcher {
 
         default void openNavigationMarkScreen(BlockPos pos, String name,
                                               boolean shared, boolean editable) {
+        }
+
+        default void openPlayerTradeBeaconSettings(BlockPos pos,
+                                                   String name) {
         }
 
         default void openProductionLineTerminalAdminScreen(BlockPos pos,

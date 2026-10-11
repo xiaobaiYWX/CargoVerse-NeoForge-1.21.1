@@ -42,6 +42,25 @@ final class CargoLoadAssembler {
             throw new IllegalArgumentException("addedUnits must be positive");
         }
 
+        return appendWithIntegrity(asset, container, good, addedUnits, 1.0D,
+            currencyId, acquisitionCost, gameTime);
+    }
+
+    static CargoContainerInstance appendWithIntegrity(
+                                         CargoContainerInstance asset,
+                                         CargoContainerDefinition container,
+                                         CargoGoodDefinition good,
+                                         int addedUnits,
+                                         double addedIntegrityRatio,
+                                         String currencyId,
+                                         int acquisitionCost,
+                                         long gameTime) {
+        Objects.requireNonNull(asset, "asset");
+        Objects.requireNonNull(container, "container");
+        Objects.requireNonNull(good, "good");
+        if (addedUnits <= 0) {
+            throw new IllegalArgumentException("addedUnits must be positive");
+        }
         CargoLoad previous = asset.load();
         int currentUnits = asset.hasCargo() ? previous.units() : 0;
         List<CargoAffixDefinition> affixes = resolveAffixes(container, good);
@@ -56,8 +75,10 @@ final class CargoLoadAssembler {
             affixIds, CargoAffixSerialization.encode(affixes));
         double previousRatio = asset.hasCargo()
             ? previous.integrityRatio() : 1.0D;
-        double integrityRatio = CargoLoadingRules.blendedIntegrityRatio(
-            currentUnits, previousRatio, addedUnits);
+        double safeAddedRatio = Double.isFinite(addedIntegrityRatio)
+            ? Math.clamp(addedIntegrityRatio, 0.0D, 1.0D) : 0.0D;
+        double integrityRatio = (currentUnits * previousRatio
+            + addedUnits * safeAddedRatio) / (currentUnits + (double) addedUnits);
         CargoLoad loaded = CargoLoadMutation.append(previous, snapshot,
             addedUnits, integrityRatio, affixState, currencyId,
             acquisitionCost, gameTime);
