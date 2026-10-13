@@ -60,9 +60,9 @@ public final class PlayerTradePointRenderer
         }
         WorldUiWorldRenderer.render(target, new PlayerTradePointViewState(
             core.uiRevision(), core.ownerDisplayName(), core.walletBalance(),
-            core.totalTradeValue(),
+            core.totalCargoThroughput(), core.totalTradeValue(),
             core.netProfit(), core.readinessMask(), core.isOpen(),
-            core.isOperational(), core.handlesCargo(), core.getBlockPos().asLong()),
+            core.isOperational(), core.getBlockPos().asLong()),
             partialTick, poseStack, buffers, font, origin, packedLight,
             packedOverlay);
     }

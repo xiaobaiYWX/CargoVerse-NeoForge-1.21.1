@@ -290,7 +290,7 @@ public final class PlayerTradeTransactionService {
             core.putListing(previousListing.withdraw(units));
             CargoInstanceRepository.get(level).save(updated);
             if (payment != null) payment.receipt().complete();
-            core.recordTrade(price, price);
+            core.recordTrade(price, price, units);
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             return success("loaded", units, price);
         } catch (RuntimeException exception) {
@@ -336,7 +336,7 @@ public final class PlayerTradeTransactionService {
                 loaded.integrityRatio()));
             CargoInstanceRepository.get(level).save(updated);
             if (credit != null) credit.receipt().complete();
-            core.recordTrade(price, -price);
+            core.recordTrade(price, -price, units);
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             return success("unloaded", units, price);
         } catch (RuntimeException exception) {

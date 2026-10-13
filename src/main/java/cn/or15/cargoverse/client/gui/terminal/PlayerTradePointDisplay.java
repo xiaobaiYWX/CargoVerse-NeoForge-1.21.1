@@ -21,8 +21,14 @@ import java.util.Locale;
 public final class PlayerTradePointDisplay {
     private static final SplitFlapDisplay STATUS = flap(16,
         "player_trade_point_status");
-    private static final SplitFlapDisplay METRIC = flap(19,
-        "player_trade_point_metric");
+    private static final SplitFlapDisplay THROUGHPUT = flap(19,
+        "player_trade_point_throughput");
+    private static final SplitFlapDisplay TOTAL_TRADE = flap(19,
+        "player_trade_point_total_trade");
+    private static final SplitFlapDisplay OWNER = flap(19,
+        "player_trade_point_owner");
+    private static final SplitFlapDisplay BALANCE = flap(19,
+        "player_trade_point_balance");
     private static final StatusLight COMPONENT = new StatusLight(
         InstrumentInfo.localized("player_trade_point_component"));
     private static final CompactPercentageBar BALANCE_PERCENT =
@@ -56,25 +62,26 @@ public final class PlayerTradePointDisplay {
             return;
         }
         if (PlayerTradePointWorldUi.THROUGHPUT.equals(surface)) {
-            METRIC.renderAnimated(context, state.handlesCargo() ? "FLOW" : "STOP",
+            THROUGHPUT.renderAnimated(context,
+                throughputValue(state.totalCargoThroughput()),
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT,
                 animation.throughput);
             return;
         }
         if (PlayerTradePointWorldUi.TOTAL_TRADE.equals(surface)) {
-            METRIC.renderAnimated(context, value(state.totalTradeValue()),
+            TOTAL_TRADE.renderAnimated(context, value(state.totalTradeValue()),
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT,
                 animation.totalTrade);
             return;
         }
         if (PlayerTradePointWorldUi.OWNER.equals(surface)) {
-            METRIC.renderAnimated(context, state.ownerName().isBlank()
+            OWNER.renderAnimated(context, state.ownerName().isBlank()
                     ? "---" : state.ownerName(), context.canvasBounds(),
                 WorldUiRenderLayers.CONTENT, animation.owner);
             return;
         }
         if (PlayerTradePointWorldUi.BALANCE.equals(surface)) {
-            METRIC.renderAnimated(context, value(state.walletBalance()),
+            BALANCE.renderAnimated(context, value(state.walletBalance()),
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT,
                 animation.balance);
             return;
@@ -104,6 +111,10 @@ public final class PlayerTradePointDisplay {
         return String.format(Locale.ROOT, "%d VB", value);
     }
 
+    private static String throughputValue(long value) {
+        return String.format(Locale.ROOT, "%d", Math.max(0L, value));
+    }
+
     private static Component componentLabel(PlayerTradePointComponentType type) {
         return Component.translatable(
             "instrument.cargoverse.player_trade_point.component."
@@ -120,10 +131,12 @@ public final class PlayerTradePointDisplay {
 
     private static final class AnimationState {
         final SplitFlapDisplay.AnimationState status = STATUS.createAnimationState();
-        final SplitFlapDisplay.AnimationState throughput = METRIC.createAnimationState();
-        final SplitFlapDisplay.AnimationState totalTrade = METRIC.createAnimationState();
-        final SplitFlapDisplay.AnimationState owner = METRIC.createAnimationState();
-        final SplitFlapDisplay.AnimationState balance = METRIC.createAnimationState();
+        final SplitFlapDisplay.AnimationState throughput =
+            THROUGHPUT.createAnimationState();
+        final SplitFlapDisplay.AnimationState totalTrade =
+            TOTAL_TRADE.createAnimationState();
+        final SplitFlapDisplay.AnimationState owner = OWNER.createAnimationState();
+        final SplitFlapDisplay.AnimationState balance = BALANCE.createAnimationState();
         final DeltaIndicator.AnimationState profit = PROFIT.createAnimationState();
     }
 }

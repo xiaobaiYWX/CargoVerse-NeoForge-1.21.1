@@ -39,6 +39,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     private String tradePointDisplayName = "";
     private boolean open;
     private int cachedReadinessMask;
+    private long totalCargoThroughput;
     private long totalTradeValue;
     private long netProfit;
     private long uiRevision;
@@ -57,6 +58,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     public String ownerDisplayName() { return ownerDisplayName; }
     public String tradePointDisplayName() { return tradePointDisplayName; }
     @Override public long uiRevision() { return uiRevision; }
+    public long totalCargoThroughput() { return totalCargoThroughput; }
     public long totalTradeValue() { return totalTradeValue; }
     public long netProfit() { return netProfit; }
     public boolean isOwner(Player player) {
@@ -130,8 +132,10 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return pauseTrading();
     }
 
-    public void recordTrade(long value, long profitDelta) {
-        if (value <= 0L && profitDelta == 0L) return;
+    public void recordTrade(long value, long profitDelta, int cargoUnits) {
+        if (value <= 0L && profitDelta == 0L && cargoUnits <= 0) return;
+        totalCargoThroughput = saturatingAdd(totalCargoThroughput,
+            Math.max(0, cargoUnits));
         totalTradeValue = saturatingAdd(totalTradeValue, Math.max(0L, value));
         netProfit = saturatingAdd(netProfit, profitDelta);
         markUpdated();
@@ -408,6 +412,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         tag.putBoolean("Open", open);
         tag.putInt("ReadinessMask", level instanceof ServerLevel
             ? readinessMask() : cachedReadinessMask);
+        tag.putLong("TotalCargoThroughput", totalCargoThroughput);
         tag.putLong("TotalTradeValue", totalTradeValue);
         tag.putLong("NetProfit", netProfit);
         tag.putLong("UiRevision", uiRevision);
@@ -451,6 +456,8 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             tag.getString("TradePointDisplayName"));
         open = tag.getBoolean("Open");
         cachedReadinessMask = Math.max(0, tag.getInt("ReadinessMask"));
+        totalCargoThroughput = Math.max(0L,
+            tag.getLong("TotalCargoThroughput"));
         totalTradeValue = Math.max(0L, tag.getLong("TotalTradeValue"));
         netProfit = tag.getLong("NetProfit");
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
