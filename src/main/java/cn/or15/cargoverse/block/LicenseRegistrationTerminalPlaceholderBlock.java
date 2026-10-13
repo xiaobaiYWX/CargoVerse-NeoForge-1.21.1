@@ -1,8 +1,6 @@
 package cn.or15.cargoverse.block;
 
-import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity;
-import cn.or15.cargoverse.network.OpenLicenseRegistrationAdminScreenPacket;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
@@ -41,7 +39,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -181,22 +178,7 @@ public final class LicenseRegistrationTerminalPlaceholderBlock
         }
         WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
             serverPlayer, pos, hit);
-        if (result.kind() != WorldUiDispatchResult.Kind.PASS) return result;
-        return openAdmin(state, pos, player)
-            ? WorldUiDispatchResult.handled() : result;
-    }
-
-    private static boolean openAdmin(BlockState state, BlockPos pos, Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)
-            || !CargoVerseAdminModeSavedData.get(serverPlayer.serverLevel())
-                .isEnabled(player.getUUID())) return false;
-        BlockPos controller = controllerPosition(pos, state);
-        if (!(serverPlayer.serverLevel().getBlockEntity(controller)
-            instanceof LicenseRegistrationTerminalBlockEntity terminal)) return false;
-        PacketDistributor.sendToPlayer(serverPlayer,
-            new OpenLicenseRegistrationAdminScreenPacket(controller,
-                terminal.getTradePointId(), terminal.getSpawnPointId()));
-        return true;
+        return result;
     }
 
     @Override public Optional<BlockPos> resolveWorldUiController(ServerLevel level,

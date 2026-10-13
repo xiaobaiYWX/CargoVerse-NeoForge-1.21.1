@@ -60,27 +60,21 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         platform.refreshDisplay();
     }
 
-    public void setTerminalConfig(String tradePointId, String spawnPointId) {
-        this.tradePointId = TradePointIds.normalize(tradePointId);
-        this.spawnPointId = CargoLocatorService.parseBindings(spawnPointId,
-            CargoLocatorType.SPAWN).stream().findFirst().orElse("");
-        resetSelection();
-        refreshDisplay();
-        markUpdated();
-    }
-
     @Override
     public void bindTradePointInstance(String tradePointId) {
         String normalized = TradePointIds.normalize(tradePointId);
-        if (normalized.isBlank() || normalized.equals(this.tradePointId)) return;
+        if (normalized.equals(this.tradePointId)) return;
         this.tradePointId = normalized;
         resetSelection();
         refreshDisplay();
         markUpdated();
     }
 
+    @Override public String boundTradePointInstanceId() {
+        return TradePointIds.normalize(this.tradePointId);
+    }
+
     public String getTradePointId() { return this.tradePointId; }
-    public String getSpawnPointId() { return this.spawnPointId; }
     public CargoManufacturingPlatformDisplaySnapshot display() { return display; }
     public long uiRevision() { return uiRevision; }
     public boolean isBound() { return !this.tradePointId.isBlank(); }

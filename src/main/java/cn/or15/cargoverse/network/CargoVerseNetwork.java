@@ -4,14 +4,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CargoVerseNetwork {
-    private static final String PROTOCOL_VERSION = "42";
+    private static final String PROTOCOL_VERSION = "43";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
-        registrar.playToClient(OpenLicenseRegistrationAdminScreenPacket.TYPE,
-            OpenLicenseRegistrationAdminScreenPacket.STREAM_CODEC, OpenLicenseRegistrationAdminScreenPacket::handle);
-        registrar.playToServer(UpdateLicenseRegistrationConfigPacket.TYPE,
-            UpdateLicenseRegistrationConfigPacket.STREAM_CODEC, UpdateLicenseRegistrationConfigPacket::handle);
         registrar.playToClient(CargoGoodCatalogPacket.TYPE, CargoGoodCatalogPacket.STREAM_CODEC, CargoGoodCatalogPacket::handle);
         registrar.playToServer(UpdateShipSensorRadiusPacket.TYPE, UpdateShipSensorRadiusPacket.STREAM_CODEC, UpdateShipSensorRadiusPacket::handle);
         registrar.playToServer(DeletePlayerShippingProfileCargoPacket.TYPE,
@@ -28,30 +24,12 @@ public final class CargoVerseNetwork {
         registrar.playToServer(UpdatePlayerTradeListingPacket.TYPE,
             UpdatePlayerTradeListingPacket.STREAM_CODEC,
             UpdatePlayerTradeListingPacket::handle);
-        registrar.playToServer(UpdateProductionLineTerminalTradePointPacket.TYPE,
-            UpdateProductionLineTerminalTradePointPacket.STREAM_CODEC,
-            UpdateProductionLineTerminalTradePointPacket::handle);
-        registrar.playToServer(UpdateCargoManufacturingPlatformConfigPacket.TYPE,
-            UpdateCargoManufacturingPlatformConfigPacket.STREAM_CODEC,
-            UpdateCargoManufacturingPlatformConfigPacket::handle);
         registrar.playToServer(UpdateCargoLocatorConfigPacket.TYPE,
             UpdateCargoLocatorConfigPacket.STREAM_CODEC,
             UpdateCargoLocatorConfigPacket::handle);
-        registrar.playToServer(UpdateWarehouseInformationCabinetTradePointPacket.TYPE,
-            UpdateWarehouseInformationCabinetTradePointPacket.STREAM_CODEC,
-            UpdateWarehouseInformationCabinetTradePointPacket::handle);
         registrar.playToServer(UpdateTradePointInformationCabinetDefinitionPacket.TYPE,
             UpdateTradePointInformationCabinetDefinitionPacket.STREAM_CODEC,
             UpdateTradePointInformationCabinetDefinitionPacket::handle);
-        registrar.playToServer(UpdateContainerLoaderTradePointPacket.TYPE,
-            UpdateContainerLoaderTradePointPacket.STREAM_CODEC,
-            UpdateContainerLoaderTradePointPacket::handle);
-        registrar.playToServer(UpdateCargoUnloaderTradePointPacket.TYPE,
-            UpdateCargoUnloaderTradePointPacket.STREAM_CODEC,
-            UpdateCargoUnloaderTradePointPacket::handle);
-        registrar.playToServer(UpdateItemVendingMachineTradePointPacket.TYPE,
-            UpdateItemVendingMachineTradePointPacket.STREAM_CODEC,
-            UpdateItemVendingMachineTradePointPacket::handle);
         registrar.playToClient(CargoInfoResponsePacket.TYPE, CargoInfoResponsePacket.STREAM_CODEC, CargoInfoResponsePacket::handle);
         registrar.playToClient(CargoDamageFlashPacket.TYPE, CargoDamageFlashPacket.STREAM_CODEC, CargoDamageFlashPacket::handle);
         registrar.playToClient(TradeMapStructureMarkersPacket.TYPE,
@@ -66,12 +44,6 @@ public final class CargoVerseNetwork {
         registrar.playToClient(OpenPlayerTradeBeaconSettingsPacket.TYPE,
             OpenPlayerTradeBeaconSettingsPacket.STREAM_CODEC,
             OpenPlayerTradeBeaconSettingsPacket::handle);
-        registrar.playToClient(OpenProductionLineTerminalAdminScreenPacket.TYPE,
-            OpenProductionLineTerminalAdminScreenPacket.STREAM_CODEC,
-            OpenProductionLineTerminalAdminScreenPacket::handle);
-        registrar.playToClient(OpenCargoManufacturingPlatformAdminScreenPacket.TYPE,
-            OpenCargoManufacturingPlatformAdminScreenPacket.STREAM_CODEC,
-            OpenCargoManufacturingPlatformAdminScreenPacket::handle);
         registrar.playToClient(OpenCargoManufacturingOrderPacket.TYPE,
             OpenCargoManufacturingOrderPacket.STREAM_CODEC,
             OpenCargoManufacturingOrderPacket::handle);
@@ -93,18 +65,6 @@ public final class CargoVerseNetwork {
         registrar.playToClient(OpenTradePointInformationCabinetAdminScreenPacket.TYPE,
             OpenTradePointInformationCabinetAdminScreenPacket.STREAM_CODEC,
             OpenTradePointInformationCabinetAdminScreenPacket::handle);
-        registrar.playToClient(OpenWarehouseInformationCabinetAdminScreenPacket.TYPE,
-            OpenWarehouseInformationCabinetAdminScreenPacket.STREAM_CODEC,
-            OpenWarehouseInformationCabinetAdminScreenPacket::handle);
-        registrar.playToClient(OpenContainerLoaderAdminScreenPacket.TYPE,
-            OpenContainerLoaderAdminScreenPacket.STREAM_CODEC,
-            OpenContainerLoaderAdminScreenPacket::handle);
-        registrar.playToClient(OpenCargoUnloaderAdminScreenPacket.TYPE,
-            OpenCargoUnloaderAdminScreenPacket.STREAM_CODEC,
-            OpenCargoUnloaderAdminScreenPacket::handle);
-        registrar.playToClient(OpenItemVendingMachineAdminScreenPacket.TYPE,
-            OpenItemVendingMachineAdminScreenPacket.STREAM_CODEC,
-            OpenItemVendingMachineAdminScreenPacket::handle);
         registrar.playToClient(WorldUiButtonPressPacket.TYPE,
             WorldUiButtonPressPacket.STREAM_CODEC,
             WorldUiButtonPressPacket::handle);
@@ -123,9 +83,9 @@ public final class CargoVerseNetwork {
         registrar.playToClient(OpenPlayerShippingProfilePacket.TYPE,
             OpenPlayerShippingProfilePacket.STREAM_CODEC,
             OpenPlayerShippingProfilePacket::handle);
-        registrar.playToClient(PlayerTradePointConnectorSelectionPacket.TYPE,
-            PlayerTradePointConnectorSelectionPacket.STREAM_CODEC,
-            PlayerTradePointConnectorSelectionPacket::handle);
+        registrar.playToClient(TerminalConnectionSelectionPacket.TYPE,
+            TerminalConnectionSelectionPacket.STREAM_CODEC,
+            TerminalConnectionSelectionPacket::handle);
     }
 
     private CargoVerseNetwork() {

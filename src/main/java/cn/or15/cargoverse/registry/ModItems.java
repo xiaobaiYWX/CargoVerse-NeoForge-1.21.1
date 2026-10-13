@@ -2,7 +2,7 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.item.PlayerShippingProfileItem;
-import cn.or15.cargoverse.item.PlayerTradePointConnectorItem;
+import cn.or15.cargoverse.item.TerminalConnectionToolItem;
 import cn.or15.cargoverse.item.PortableTankBlockItem;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import net.minecraft.core.registries.Registries;
@@ -26,9 +26,9 @@ public final class ModItems {
             () -> new PlayerShippingProfileItem(new Item.Properties()
                 .stacksTo(1)));
 
-    public static final DeferredHolder<Item, Item> PLAYER_TRADE_POINT_CONNECTOR =
+    public static final DeferredHolder<Item, Item> TERMINAL_CONNECTION_TOOL =
         ITEMS.register("player_trade_point_connector",
-            () -> new PlayerTradePointConnectorItem(new Item.Properties()));
+            () -> new TerminalConnectionToolItem(new Item.Properties()));
 
     public static final DeferredHolder<Item, Item> TRADE_MAP_TABLE =
         registerBlockItem("trade_map_table", ModBlocks.TRADE_MAP_TABLE);

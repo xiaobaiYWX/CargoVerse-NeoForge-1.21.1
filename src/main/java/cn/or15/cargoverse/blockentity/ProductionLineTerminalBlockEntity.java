@@ -43,13 +43,17 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
     @Override
     public void bindTradePointInstance(String id) {
         String normalized = TradePointIds.normalize(id);
-        if (normalized.isBlank() || normalized.equals(this.tradePointId)) return;
+        if (normalized.equals(this.tradePointId)) return;
         this.tradePointId = normalized;
         this.lines = List.of();
         this.lineSlots = emptySlots();
         this.selectedLine = 0;
         this.selectedSlot = 0;
         markUpdated();
+    }
+
+    @Override public String boundTradePointInstanceId() {
+        return effectiveTradePointId();
     }
 
     public String effectiveTradePointId() {
@@ -82,20 +86,6 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
 
     public String tradePointId() {
         return effectiveTradePointId();
-    }
-
-    public boolean setTradePointId(String id) {
-        String normalized = TradePointIds.normalize(id);
-        if (normalized.equals(effectiveTradePointId())) return false;
-        this.tradePointId = normalized;
-        this.lines = List.of();
-        this.lineSlots = emptySlots();
-        this.selectedLine = 0;
-        this.selectedSlot = 0;
-        this.revision++;
-        refreshLines();
-        markUpdated();
-        return true;
     }
 
     private void refreshLines() {

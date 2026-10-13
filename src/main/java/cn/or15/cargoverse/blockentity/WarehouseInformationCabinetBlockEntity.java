@@ -63,6 +63,10 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         setTradePointId(id);
     }
 
+    @Override public String boundTradePointInstanceId() {
+        return tradePointId();
+    }
+
     public String tradePointId() {
         return TradePointIds.normalize(this.tradePointId);
     }
@@ -71,7 +75,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         return !tradePointId().isBlank();
     }
 
-    public boolean setTradePointId(String id) {
+    private boolean setTradePointId(String id) {
         String normalized = TradePointIds.normalize(id);
         if (normalized.equals(tradePointId())) return false;
         this.tradePointId = normalized;

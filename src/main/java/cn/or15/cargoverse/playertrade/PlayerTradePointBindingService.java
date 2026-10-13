@@ -10,6 +10,7 @@ import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
 import java.util.Arrays;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -60,14 +61,14 @@ public final class PlayerTradePointBindingService {
             message(player, "all_unbound");
             return;
         }
-        PlayerTradePointConnectorSessionService.select(player, core);
+        TerminalConnectionSessionService.selectPlayer(player, core);
         message(player, "core_selected", core.tradePointDisplayName().isBlank()
             ? core.ownerDisplayName() : core.tradePointDisplayName());
     }
 
     private static void bind(ServerPlayer player, BlockEntity target) {
         PlayerTradePointBlockEntity core =
-            PlayerTradePointConnectorSessionService.selectedCore(player);
+            TerminalConnectionSessionService.selectedPlayerCore(player);
         if (core == null) {
             message(player, "no_core_selected");
             return;
@@ -135,11 +136,11 @@ public final class PlayerTradePointBindingService {
         if (target instanceof PlayerTradeAreaMarkerBlockEntity area) {
             return Arrays.stream(area.cornerSnapshot()).anyMatch(corner ->
                 corner.distSqr(core.getBlockPos())
-                    <= PlayerTradePointConnectorSessionService
-                        .BINDING_RANGE_SQUARED);
+                    <= TerminalConnectionSessionService
+                        .PLAYER_BINDING_RANGE_SQUARED);
         }
         return target.getBlockPos().distSqr(core.getBlockPos())
-            <= PlayerTradePointConnectorSessionService.BINDING_RANGE_SQUARED;
+            <= TerminalConnectionSessionService.PLAYER_BINDING_RANGE_SQUARED;
     }
 
     private static PlayerTradePointBlockEntity resolveCore(ServerLevel level,

@@ -9,4 +9,12 @@ package cn.or15.cargoverse.trade;
  */
 public interface TradePointInstanceBindingTarget {
     void bindTradePointInstance(String tradePointId);
+
+    /** Current runtime trade-point instance, or an empty string when unbound. */
+    String boundTradePointInstanceId();
+
+    /** Clears a manual binding without changing terminal-specific settings. */
+    default void unbindTradePointInstance() {
+        bindTradePointInstance("");
+    }
 }

@@ -20,7 +20,7 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.CARGO_MANUFACTURING_PLATFORM.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.PLAYER_SHIPPING_PROFILE.get());
-                output.accept(ModItems.PLAYER_TRADE_POINT_CONNECTOR.get());
+                output.accept(ModItems.TERMINAL_CONNECTION_TOOL.get());
                 output.accept(ModItems.TRADE_MAP_TABLE.get());
                 output.accept(ModItems.NAVIGATION_MARK.get());
                 output.accept(ModItems.INSTRUMENT_TEST_BLOCK.get());

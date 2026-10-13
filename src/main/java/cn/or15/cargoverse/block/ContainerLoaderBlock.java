@@ -1,8 +1,6 @@
 package cn.or15.cargoverse.block;
 
-import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
-import cn.or15.cargoverse.network.OpenContainerLoaderAdminScreenPacket;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
@@ -42,7 +40,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -186,17 +183,7 @@ public final class ContainerLoaderBlock extends BaseEntityBlock
         }
         WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
             serverPlayer, pos, hit);
-        if (result.kind() != WorldUiDispatchResult.Kind.PASS
-            || !CargoVerseAdminModeSavedData.get(serverPlayer.serverLevel())
-                .isEnabled(serverPlayer.getUUID())) return result;
-        BlockPos controllerPos = controllerPosition(pos, state);
-        if (!(serverPlayer.serverLevel().getBlockEntity(controllerPos)
-            instanceof ContainerLoaderBlockEntity loader)) return result;
-        PacketDistributor.sendToPlayer(serverPlayer,
-            new OpenContainerLoaderAdminScreenPacket(
-                controllerPos, loader.tradePointId(),
-                loader.loadingPointBindings()));
-        return WorldUiDispatchResult.handled();
+        return result;
     }
 
     @Override

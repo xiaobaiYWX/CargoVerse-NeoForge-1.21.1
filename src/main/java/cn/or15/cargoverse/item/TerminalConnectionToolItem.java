@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.item;
 
-import cn.or15.cargoverse.playertrade.PlayerTradePointConnectorSessionService;
+import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -9,9 +9,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Selects and links the components of a player-operated trade point. */
-public final class PlayerTradePointConnectorItem extends Item {
-    public PlayerTradePointConnectorItem(Properties properties) {
+/** Selects and links player-operated and regular trade-point terminals. */
+public final class TerminalConnectionToolItem extends Item {
+    public TerminalConnectionToolItem(Properties properties) {
         super(properties.stacksTo(1));
     }
 
@@ -20,7 +20,7 @@ public final class PlayerTradePointConnectorItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (hand == InteractionHand.MAIN_HAND
             && player instanceof ServerPlayer serverPlayer) {
-            PlayerTradePointConnectorSessionService.clear(serverPlayer);
+            TerminalConnectionSessionService.clear(serverPlayer);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

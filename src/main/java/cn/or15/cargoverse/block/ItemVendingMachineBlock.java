@@ -1,8 +1,6 @@
 package cn.or15.cargoverse.block;
 
-import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
-import cn.or15.cargoverse.network.OpenItemVendingMachineAdminScreenPacket;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
@@ -43,7 +41,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -238,14 +235,7 @@ public final class ItemVendingMachineBlock extends BaseEntityBlock
         }
         WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
             serverPlayer, pos, hit);
-        if (result.kind() != WorldUiDispatchResult.Kind.PASS
-            || !CargoVerseAdminModeSavedData.get(serverPlayer.serverLevel())
-                .isEnabled(serverPlayer.getUUID())) return result;
-        if (machine == null) return result;
-        PacketDistributor.sendToPlayer(serverPlayer,
-            new OpenItemVendingMachineAdminScreenPacket(controllerPos,
-                machine.tradePointId()));
-        return WorldUiDispatchResult.handled();
+        return result;
     }
 
     @Override

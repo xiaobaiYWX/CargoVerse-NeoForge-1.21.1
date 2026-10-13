@@ -63,6 +63,10 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
         setTradePointId(id);
     }
 
+    @Override public String boundTradePointInstanceId() {
+        return tradePointId();
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   ItemVendingMachineBlockEntity machine) {
         if (!(level instanceof ServerLevel)
@@ -76,7 +80,7 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
         return TradePointIds.normalize(this.tradePointId);
     }
 
-    public boolean setTradePointId(String id) {
+    private boolean setTradePointId(String id) {
         String normalized = TradePointIds.normalize(id);
         if (normalized.equals(tradePointId())) return false;
         this.tradePointId = normalized;

@@ -59,6 +59,12 @@ public record UpdateTradePointInformationCabinetDefinitionPacket(
                 || player.distanceToSqr(Vec3.atCenterOf(packet.pos)) > 64.0D) return;
             if (!(player.serverLevel().getBlockEntity(packet.pos)
                 instanceof TradePointInformationCabinetBlockEntity cabinet)) return;
+            if (cabinet.isStructureLocked()) {
+                player.displayClientMessage(Component.translatable(
+                    "message.cargoverse.terminal_connector.structure_locked"),
+                    true);
+                return;
+            }
             if (!cabinet.setTradePointDefinitionId(
                 packet.tradePointDefinitionId)) {
                 player.displayClientMessage(Component.translatable(

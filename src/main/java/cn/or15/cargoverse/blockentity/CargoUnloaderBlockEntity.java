@@ -70,13 +70,8 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         markUpdated();
     }
 
-    public void setTerminalConfig(String tradePointId, String locatorBindings) {
-        this.tradePointId = TradePointIds.normalize(tradePointId);
-        this.unloadingPointIds = CargoLocatorService.parseBindings(locatorBindings,
-            CargoLocatorType.UNLOADING);
-        this.uiRevision++;
-        refreshDisplay();
-        markUpdated();
+    @Override public String boundTradePointInstanceId() {
+        return TradePointIds.normalize(this.tradePointId);
     }
 
     public CargoUnloaderDisplaySnapshot display() { return this.display; }
@@ -84,8 +79,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
     public double requestedUnits() { return this.requestedUnits; }
     public String getTradePointId() { return this.tradePointId; }
     public boolean hasTradePointBinding() { return !this.tradePointId.isBlank(); }
-    public List<String> unloadingPointIds() { return this.unloadingPointIds; }
-    public String unloadingPointBindings() {
+    private String unloadingPointBindings() {
         return CargoLocatorService.serializeBindings(this.unloadingPointIds,
             CargoLocatorType.UNLOADING);
     }

@@ -237,7 +237,10 @@ public final class CargoLocatorRangeRenderer {
 
     private static void renderGradientSides(PoseStack poseStack,
         MultiBufferSource.BufferSource buffers, List<VisibleRange> ranges) {
-        RenderType type = RenderType.debugQuads();
+        // Structure quads keep normal depth testing but only write color.
+        // Transparent pixels therefore cannot occlude later particles,
+        // shader clouds, or the area's own floor icon through the depth buffer.
+        RenderType type = RenderType.debugStructureQuads();
         VertexConsumer consumer = buffers.getBuffer(type);
         PoseStack.Pose pose = poseStack.last();
         for (VisibleRange range : ranges) {

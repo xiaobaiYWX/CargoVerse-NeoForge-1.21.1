@@ -6,6 +6,7 @@ import cn.or15.cargoverse.trade.TradePointDefinitionReloadListener;
 import cn.or15.cargoverse.trade.TradePointRegistrationAnchor;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
+import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.trade.TradePointStructureInstanceSavedData;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
@@ -25,12 +26,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 
 import java.util.UUID;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /** Registration controller for the scene-sized trade-point information cabinet. */
 public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     implements TradePointRegistrationAnchor, WorldUiController {
     private static final String CARRY_ON_LOCK = "cargoverse:trade_point_information_cabinet";
     private static final int REFRESH_INTERVAL = 20;
+    private static final int MAX_MANUALLY_BOUND_TERMINALS = 512;
     private String instanceId = "";
     private String tradePointId = "";
     private String tradePointDefinitionId = "";
@@ -41,6 +45,7 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
     private double activityDelta;
     private double currentDayTradeValue;
     private long ticksPerDay = 24_000L;
+    private final Set<BlockPos> manuallyBoundTerminals = new LinkedHashSet<>();
 
     public TradePointInformationCabinetBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRADE_POINT_INFORMATION_CABINET.get(), pos, state);
@@ -50,6 +55,7 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
                                   TradePointInformationCabinetBlockEntity cabinet) {
         if (!(level instanceof ServerLevel serverLevel)
             || (serverLevel.getGameTime() + pos.asLong()) % REFRESH_INTERVAL != 0L) return;
+        cabinet.pruneManualBindings(serverLevel);
         cabinet.refreshDisplay();
     }
 
@@ -61,6 +67,65 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
 
     public String tradePointId() {
         return effectiveTradePointId();
+    }
+
+    public boolean isStructureLocked() {
+        return this.level instanceof ServerLevel serverLevel
+            && TradePointStructureInstanceSavedData.get(serverLevel)
+                .isGeneratedStructureInstance(effectiveTradePointId());
+    }
+
+    public Set<BlockPos> manuallyBoundTerminalPositions() {
+        return Set.copyOf(this.manuallyBoundTerminals);
+    }
+
+    public boolean addManuallyBoundTerminal(BlockPos pos) {
+        if (pos == null || this.manuallyBoundTerminals.size()
+            >= MAX_MANUALLY_BOUND_TERMINALS
+            || !this.manuallyBoundTerminals.add(pos.immutable())) {
+            return false;
+        }
+        markUpdated();
+        return true;
+    }
+
+    public void removeManuallyBoundTerminal(BlockPos pos) {
+        if (pos != null && this.manuallyBoundTerminals.remove(pos)) markUpdated();
+    }
+
+    public int unbindAllManualTerminals() {
+        if (!(this.level instanceof ServerLevel serverLevel)) return 0;
+        int count = 0;
+        for (BlockPos pos : Set.copyOf(this.manuallyBoundTerminals)) {
+            // Explicit bulk unbinding and cabinet removal are rare operations.
+            // Load the recorded chunks so an unloaded terminal cannot retain a
+            // binding after the cabinet has discarded its reverse reference.
+            serverLevel.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+            if (serverLevel.getBlockEntity(pos)
+                instanceof TradePointInstanceBindingTarget target
+                && effectiveTradePointId().equals(
+                    target.boundTradePointInstanceId())) {
+                target.unbindTradePointInstance();
+                count++;
+            }
+        }
+        if (!this.manuallyBoundTerminals.isEmpty()) {
+            this.manuallyBoundTerminals.clear();
+            markUpdated();
+        }
+        return count;
+    }
+
+    private void pruneManualBindings(ServerLevel serverLevel) {
+        boolean changed = this.manuallyBoundTerminals.removeIf(pos -> {
+            if (!serverLevel.getChunkSource().hasChunk(pos.getX() >> 4,
+                pos.getZ() >> 4)) return false;
+            return !(serverLevel.getBlockEntity(pos)
+                instanceof TradePointInstanceBindingTarget target)
+                || !effectiveTradePointId().equals(
+                    target.boundTradePointInstanceId());
+        });
+        if (changed) markUpdated();
     }
 
     public String tradePointDefinitionId() {
@@ -79,6 +144,7 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
      * registration service.</p>
      */
     public boolean setTradePointDefinitionId(String definitionId) {
+        if (isStructureLocked()) return false;
         ResourceLocation parsed = ResourceLocation.tryParse(
             normalizeDefinition(definitionId));
         if (parsed == null
@@ -202,6 +268,8 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
         tag.putDouble("UiActivityDelta", this.activityDelta);
         tag.putDouble("UiCurrentDayTradeValue", this.currentDayTradeValue);
         tag.putLong("UiTicksPerDay", this.ticksPerDay);
+        tag.putLongArray("ManuallyBoundTerminals", this.manuallyBoundTerminals
+            .stream().mapToLong(BlockPos::asLong).toArray());
     }
 
     @Override
@@ -223,6 +291,12 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
             tag.getDouble("UiCurrentDayTradeValue"));
         this.ticksPerDay = tag.contains("UiTicksPerDay")
             ? Math.max(1L, tag.getLong("UiTicksPerDay")) : 24_000L;
+        this.manuallyBoundTerminals.clear();
+        long[] positions = tag.getLongArray("ManuallyBoundTerminals");
+        for (int index = 0; index < positions.length
+            && index < MAX_MANUALLY_BOUND_TERMINALS; index++) {
+            this.manuallyBoundTerminals.add(BlockPos.of(positions[index]));
+        }
         ensureIds();
     }
 

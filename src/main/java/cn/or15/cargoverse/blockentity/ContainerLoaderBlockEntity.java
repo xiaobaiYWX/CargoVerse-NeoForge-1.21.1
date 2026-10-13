@@ -70,6 +70,10 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         setTradePointId(id);
     }
 
+    @Override public String boundTradePointInstanceId() {
+        return tradePointId();
+    }
+
     public String tradePointId() {
         return TradePointIds.normalize(this.tradePointId);
     }
@@ -78,7 +82,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         return !tradePointId().isBlank();
     }
 
-    public boolean setTradePointId(String id) {
+    private boolean setTradePointId(String id) {
         String normalized = TradePointIds.normalize(id);
         if (normalized.equals(tradePointId())) return false;
         this.tradePointId = normalized;
@@ -89,18 +93,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         return true;
     }
 
-    public void setTerminalConfig(String id, String locatorBindings) {
-        this.tradePointId = TradePointIds.normalize(id);
-        this.loadingPointIds = CargoLocatorService.parseBindings(locatorBindings,
-            CargoLocatorType.LOADING);
-        this.selectedCargoIndex = 0;
-        this.uiRevision++;
-        refreshDisplay();
-        markUpdated();
-    }
-
-    public List<String> loadingPointIds() { return this.loadingPointIds; }
-    public String loadingPointBindings() {
+    private String loadingPointBindings() {
         return CargoLocatorService.serializeBindings(this.loadingPointIds,
             CargoLocatorType.LOADING);
     }

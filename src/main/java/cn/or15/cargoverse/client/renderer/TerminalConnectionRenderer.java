@@ -2,12 +2,13 @@ package cn.or15.cargoverse.client.renderer;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
-import cn.or15.cargoverse.network.PlayerTradePointConnectorSelectionPacket;
-import cn.or15.cargoverse.playertrade.PlayerTradePointConnectorSessionService;
+import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
+import cn.or15.cargoverse.network.TerminalConnectionSelectionPacket;
 import cn.or15.cargoverse.registry.ModItems;
+import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.Map;
+import java.util.Collection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -20,13 +21,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
-/** Renders the selected core tether and its component links. */
+/** Renders the selected controller tether and its bound terminal links. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
-public final class PlayerTradePointConnectionRenderer {
+public final class TerminalConnectionRenderer {
     private static Selection selection;
 
-    public static void receive(
-        PlayerTradePointConnectorSelectionPacket packet) {
+    public static void receive(TerminalConnectionSelectionPacket packet) {
         selection = packet.selected() ? new Selection(packet.dimension(),
             packet.corePos()) : null;
     }
@@ -39,36 +39,44 @@ public final class PlayerTradePointConnectionRenderer {
         ClientLevel level = minecraft.level;
         if (selection == null || level == null || minecraft.player == null
             || !minecraft.player.getMainHandItem().is(
-                ModItems.PLAYER_TRADE_POINT_CONNECTOR.get())
+                ModItems.TERMINAL_CONNECTION_TOOL.get())
             || !level.dimension().location().equals(selection.dimension())) {
             return;
         }
-        if (!(level.getBlockEntity(selection.corePos())
-            instanceof PlayerTradePointBlockEntity core)) return;
+        var controller = level.getBlockEntity(selection.corePos());
+        Collection<BlockPos> targets;
+        double bindingRange;
+        if (controller instanceof PlayerTradePointBlockEntity playerCore) {
+            targets = playerCore.componentPositions().values();
+            bindingRange = TerminalConnectionSessionService.PLAYER_BINDING_RANGE;
+        } else if (controller
+            instanceof TradePointInformationCabinetBlockEntity regularCore) {
+            targets = regularCore.manuallyBoundTerminalPositions();
+            bindingRange = TerminalConnectionSessionService.REGULAR_BINDING_RANGE;
+        } else {
+            return;
+        }
 
         Vec3 camera = event.getCamera().getPosition();
-        Vec3 coreAnchor = Vec3.atCenterOf(core.getBlockPos()).add(0.0D,
+        Vec3 coreAnchor = Vec3.atCenterOf(controller.getBlockPos()).add(0.0D,
             0.75D, 0.0D);
         Vec3 handAnchor = handAnchor(minecraft, event.getPartialTick()
             .getGameTimeDeltaPartialTick(true));
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = minecraft.renderBuffers()
             .bufferSource();
-        RenderType renderType = RenderType.lines();
-        VertexConsumer consumer = buffers.getBuffer(renderType);
+        VertexConsumer consumer = buffers.getBuffer(RenderType.lines());
 
         renderLine(poseStack, consumer, coreAnchor.subtract(camera),
             handAnchor.subtract(camera), color(coreAnchor.distanceTo(
-                minecraft.player.position())), 1.0F);
-        for (Map.Entry<?, BlockPos> component
-            : core.componentPositions().entrySet()) {
-            Vec3 target = Vec3.atCenterOf(component.getValue()).add(0.0D,
-                0.5D, 0.0D);
+                minecraft.player.position()), bindingRange), 1.0F);
+        for (BlockPos targetPos : targets) {
+            Vec3 target = Vec3.atCenterOf(targetPos).add(0.0D, 0.5D, 0.0D);
             renderLine(poseStack, consumer, coreAnchor.subtract(camera),
-                target.subtract(camera), color(coreAnchor.distanceTo(target)),
-                0.85F);
+                target.subtract(camera), color(coreAnchor.distanceTo(target),
+                    bindingRange), 0.85F);
         }
-        buffers.endBatch(renderType);
+        buffers.endBatch(RenderType.lines());
     }
 
     private static Vec3 handAnchor(Minecraft minecraft, float partialTick) {
@@ -79,10 +87,8 @@ public final class PlayerTradePointConnectionRenderer {
             .add(0.0D, -0.28D, 0.0D);
     }
 
-    private static Color color(double distance) {
-        float ratio = (float)Math.clamp(distance
-            / PlayerTradePointConnectorSessionService.BINDING_RANGE,
-            0.0D, 1.0D);
+    private static Color color(double distance, double bindingRange) {
+        float ratio = (float)Math.clamp(distance / bindingRange, 0.0D, 1.0D);
         if (ratio <= 0.5F) {
             float local = ratio * 2.0F;
             return new Color(local, 1.0F, 0.12F);
@@ -111,5 +117,5 @@ public final class PlayerTradePointConnectionRenderer {
     private record Selection(ResourceLocation dimension, BlockPos corePos) {}
     private record Color(float red, float green, float blue) {}
 
-    private PlayerTradePointConnectionRenderer() {}
+    private TerminalConnectionRenderer() {}
 }

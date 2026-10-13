@@ -177,10 +177,10 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         markWorldUiChanged();
         return true;
     }
-    public void setTerminalConfig(String tradePoint, String spawnPoint) {
-        tradePointId = TradePointIds.normalize(tradePoint);
-        spawnPointId = CargoLocatorService.parseBindings(spawnPoint, CargoLocatorType.SPAWN)
-            .stream().findFirst().orElse("");
+    @Override public void bindTradePointInstance(String id) {
+        String normalized = TradePointIds.normalize(id);
+        if (normalized.equals(this.tradePointId)) return;
+        this.tradePointId = normalized;
         insideSelectedFunction = false;
         selectedTopLevelFunction = 0;
         functionPage = 0;
@@ -190,8 +190,9 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         setChanged();
         refreshDisplay(true);
     }
-    @Override public void bindTradePointInstance(String id) {
-        setTerminalConfig(id, spawnPointId);
+
+    @Override public String boundTradePointInstanceId() {
+        return TradePointIds.normalize(this.tradePointId);
     }
 
     @Override public boolean isWorldUiStructureValid() {

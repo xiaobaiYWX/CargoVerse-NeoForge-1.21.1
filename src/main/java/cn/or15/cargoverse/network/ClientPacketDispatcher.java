@@ -4,7 +4,6 @@ import cn.or15.cargoverse.locator.CargoLocatorType;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -55,17 +54,6 @@ public final class ClientPacketDispatcher {
         handler.openPlayerTradeBeaconSettings(pos, name);
     }
 
-    public static void openProductionLineTerminalAdminScreen(BlockPos pos,
-                                                              String tradePointId) {
-        handler.openProductionLineTerminalAdminScreen(pos, tradePointId);
-    }
-
-    public static void openCargoManufacturingPlatformAdminScreen(
-        BlockPos pos, String tradePointId, String spawnPointId) {
-        handler.openCargoManufacturingPlatformAdminScreen(pos, tradePointId,
-            spawnPointId);
-    }
-
     public static void openCargoManufacturingOrder(
         OpenCargoManufacturingOrderPacket packet) {
         handler.openCargoManufacturingOrder(packet);
@@ -74,12 +62,6 @@ public final class ClientPacketDispatcher {
     public static void openCargoTransferOrder(
         CargoTransferOrderPacket packet) {
         handler.openCargoTransferOrder(packet);
-    }
-
-    public static void openLicenseRegistrationAdminScreen(
-        BlockPos pos, String tradePointId, String spawnPointId) {
-        handler.openLicenseRegistrationAdminScreen(pos, tradePointId,
-            spawnPointId);
     }
 
     public static void openCargoLocatorAdminScreen(
@@ -94,28 +76,6 @@ public final class ClientPacketDispatcher {
         BlockPos pos, String tradePointId, String tradePointDefinitionId) {
         handler.openTradePointInformationCabinetAdminScreen(pos, tradePointId,
             tradePointDefinitionId);
-    }
-
-    public static void openWarehouseInformationCabinetAdminScreen(
-        BlockPos pos, String tradePointId) {
-        handler.openWarehouseInformationCabinetAdminScreen(pos, tradePointId);
-    }
-
-    public static void openItemVendingMachineAdminScreen(
-        BlockPos pos, String tradePointId) {
-        handler.openItemVendingMachineAdminScreen(pos, tradePointId);
-    }
-
-    public static void openContainerLoaderAdminScreen(
-        BlockPos pos, String tradePointId, String locatorBindings) {
-        handler.openContainerLoaderAdminScreen(pos, tradePointId,
-            locatorBindings);
-    }
-
-    public static void openCargoUnloaderAdminScreen(
-        BlockPos pos, String tradePointId, String locatorBindings) {
-        handler.openCargoUnloaderAdminScreen(pos, tradePointId,
-            locatorBindings);
     }
 
     public static void pressWorldUiButton(WorldUiButtonPressPacket packet) {
@@ -138,9 +98,9 @@ public final class ClientPacketDispatcher {
         handler.syncTradeMapWorldIdentity(fingerprint);
     }
 
-    public static void syncPlayerTradePointConnectorSelection(
-        PlayerTradePointConnectorSelectionPacket packet) {
-        handler.syncPlayerTradePointConnectorSelection(packet);
+    public static void syncTerminalConnectionSelection(
+        TerminalConnectionSelectionPacket packet) {
+        handler.syncTerminalConnectionSelection(packet);
     }
 
     public interface Handler {
@@ -169,23 +129,12 @@ public final class ClientPacketDispatcher {
                                                    String name) {
         }
 
-        default void openProductionLineTerminalAdminScreen(BlockPos pos,
-                                                            String tradePointId) {
-        }
-
-        default void openCargoManufacturingPlatformAdminScreen(
-            BlockPos pos, String tradePointId, String spawnPointId) {
-        }
-
         default void openCargoManufacturingOrder(
             OpenCargoManufacturingOrderPacket packet) {
         }
 
         default void openCargoTransferOrder(CargoTransferOrderPacket packet) {
         }
-
-        default void openLicenseRegistrationAdminScreen(
-            BlockPos pos, String tradePointId, String spawnPointId) {}
 
         default void openCargoLocatorAdminScreen(
             BlockPos pos, CargoLocatorType type, String locatorId,
@@ -195,22 +144,6 @@ public final class ClientPacketDispatcher {
 
         default void openTradePointInformationCabinetAdminScreen(
             BlockPos pos, String tradePointId, String tradePointDefinitionId) {
-        }
-
-        default void openWarehouseInformationCabinetAdminScreen(
-            BlockPos pos, String tradePointId) {
-        }
-
-        default void openItemVendingMachineAdminScreen(
-            BlockPos pos, String tradePointId) {
-        }
-
-        default void openContainerLoaderAdminScreen(
-            BlockPos pos, String tradePointId, String locatorBindings) {
-        }
-
-        default void openCargoUnloaderAdminScreen(
-            BlockPos pos, String tradePointId, String locatorBindings) {
         }
 
         default void pressWorldUiButton(WorldUiButtonPressPacket packet) {
@@ -228,8 +161,8 @@ public final class ClientPacketDispatcher {
         default void syncTradeMapWorldIdentity(String fingerprint) {
         }
 
-        default void syncPlayerTradePointConnectorSelection(
-            PlayerTradePointConnectorSelectionPacket packet) {
+        default void syncTerminalConnectionSelection(
+            TerminalConnectionSelectionPacket packet) {
         }
     }
 

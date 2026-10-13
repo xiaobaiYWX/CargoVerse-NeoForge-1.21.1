@@ -128,6 +128,9 @@ public final class TradePointInformationCabinetBlock extends BaseEntityBlock {
             Direction facing = state.getValue(FACING);
             if (level.getBlockEntity(controllerPos)
                 instanceof TradePointInformationCabinetBlockEntity terminal) {
+                if (!terminal.isStructureLocked()) {
+                    terminal.unbindAllManualTerminals();
+                }
                 terminal.unregisterDefinition();
             }
             CLEANING_UP.set(true);
@@ -195,6 +198,7 @@ public final class TradePointInformationCabinetBlock extends BaseEntityBlock {
         BlockPos controllerPos = controllerPosition(pos, state);
         if (!(serverPlayer.serverLevel().getBlockEntity(controllerPos)
             instanceof TradePointInformationCabinetBlockEntity terminal)) return false;
+        if (terminal.isStructureLocked()) return false;
         PacketDistributor.sendToPlayer(serverPlayer,
             new OpenTradePointInformationCabinetAdminScreenPacket(
                 controllerPos, terminal.tradePointId(),

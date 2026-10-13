@@ -30,8 +30,8 @@ import cn.or15.cargoverse.trademap.marker.TradeMapStructureMarkerRules;
 import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSync;
 import cn.or15.cargoverse.worldui.WorldUiBootstrap;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService;
-import cn.or15.cargoverse.playertrade.PlayerTradePointConnectorInteractionHandler;
-import cn.or15.cargoverse.playertrade.PlayerTradePointConnectorSessionService;
+import cn.or15.cargoverse.terminalconnection.TerminalConnectionInteractionHandler;
+import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -78,11 +78,11 @@ public class CargoVerseMod {
         NeoForge.EVENT_BUS.register(CargoRailPlacementInteractionHandler.class);
         NeoForge.EVENT_BUS.register(CargoProtectionHandler.class);
         NeoForge.EVENT_BUS.register(
-            PlayerTradePointConnectorInteractionHandler.class);
+            TerminalConnectionInteractionHandler.class);
         NeoForge.EVENT_BUS.addListener(
-            PlayerTradePointConnectorSessionService::onPlayerLoggedOut);
+            TerminalConnectionSessionService::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(
-            PlayerTradePointConnectorSessionService::onPlayerChangedDimension);
+            TerminalConnectionSessionService::onPlayerChangedDimension);
         if (FtbQuestCompat.initialize()) {
             LOGGER.info("[CargoVerse] FTB Quests integration enabled");
         }
@@ -105,7 +105,7 @@ public class CargoVerseMod {
         CargoVisualEffects.tick(event.getServer());
         SavedDataCleanupManager.tick(event.getServer());
         WorldUiSliderSessionService.tick(event.getServer());
-        PlayerTradePointConnectorSessionService.tick(event.getServer());
+        TerminalConnectionSessionService.tick(event.getServer());
     }
 }
 

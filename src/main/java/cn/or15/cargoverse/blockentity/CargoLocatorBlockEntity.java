@@ -9,6 +9,7 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -82,6 +83,10 @@ public final class CargoLocatorBlockEntity extends BlockEntity
         register();
     }
 
+    @Override public String boundTradePointInstanceId() {
+        return TradePointIds.normalize(this.generatedTradePointId);
+    }
+
     public BlockPos offsetOrigin() {
         return this.worldPosition.offset(this.offsetX, this.offsetY, this.offsetZ);
     }
@@ -89,17 +94,43 @@ public final class CargoLocatorBlockEntity extends BlockEntity
     @Override public AABB areaBounds() {
         return configuredAreaBounds(this.worldPosition, this.offsetX,
             this.offsetY, this.offsetZ, this.widthX, this.widthY,
-            this.widthZ);
+            this.widthZ, facing());
     }
 
     static AABB configuredAreaBounds(BlockPos pointPos, int offsetX,
                                      int offsetY, int offsetZ, int widthX,
-                                     int widthY, int widthZ) {
+                                     int widthY, int widthZ,
+                                     Direction facing) {
         BlockPos center = pointPos.offset(offsetX, offsetY, offsetZ);
-        BlockPos minimum = center.offset(-widthX / 2, 0, -widthZ / 2);
+        BlockPos minimum = center.offset(
+            -widthX / 2 + evenAxisShift(widthX, facing, Direction.Axis.X),
+            0,
+            -widthZ / 2 + evenAxisShift(widthZ, facing, Direction.Axis.Z));
         return new AABB(minimum.getX(), minimum.getY(), minimum.getZ(),
             minimum.getX() + widthX, minimum.getY() + widthY,
             minimum.getZ() + widthZ);
+    }
+
+    private Direction facing() {
+        BlockState state = getBlockState();
+        return state.hasProperty(CargoLocatorBlock.FACING)
+            ? state.getValue(CargoLocatorBlock.FACING) : Direction.NORTH;
+    }
+
+    /**
+     * The authored north state keeps the historical north-west bias. Rotating
+     * the block rotates that half-block choice around the locator as well.
+     */
+    private static int evenAxisShift(int width, Direction facing,
+                                     Direction.Axis axis) {
+        if ((width & 1) != 0) return 0;
+        return switch (axis) {
+            case X -> facing == Direction.EAST || facing == Direction.SOUTH
+                ? 1 : 0;
+            case Z -> facing == Direction.SOUTH || facing == Direction.WEST
+                ? 1 : 0;
+            case Y -> 0;
+        };
     }
 
     public Vec3 areaCenter() {
