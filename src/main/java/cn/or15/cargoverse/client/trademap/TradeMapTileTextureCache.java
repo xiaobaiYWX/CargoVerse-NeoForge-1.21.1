@@ -20,7 +20,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * FTB-style asynchronous tile pipeline: snapshot on the client thread, raster on one
+ * Asynchronous tile pipeline: snapshot on the client thread, raster on one
  * dedicated worker, then upload completed images on the render thread.
  */
 final class TradeMapTileTextureCache implements AutoCloseable {

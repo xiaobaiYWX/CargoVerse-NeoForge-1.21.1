@@ -72,7 +72,7 @@ public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
             ResourceLocation id = ResourceLocation.tryParse(packet.cargoGoodId);
             var good = id == null ? null : CargoDataReloadListener.INSTANCE
                 .get().good(id).orElse(null);
-            if (core == null || !core.isOwner(player) || good == null) return;
+            if (core == null || !core.canManage(player) || good == null) return;
             core.configureListingOffer(id.toString(), good.baseValue(),
                 packet.saleMode, packet.unitPrice, packet.thresholdUnits,
                 packet.minimumIntegrity);

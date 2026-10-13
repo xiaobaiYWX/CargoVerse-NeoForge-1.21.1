@@ -24,6 +24,7 @@ public abstract class PlayerTradePointSurfaceController extends BlockEntity
     public abstract long uiRevision();
     public abstract boolean enableFromWorldUi(ServerPlayer player);
     public abstract boolean pauseFromWorldUi(ServerPlayer player);
+    public abstract boolean openPermissionsFromWorldUi(ServerPlayer player);
 
     @Override public boolean isWorldUiStructureValid() {
         return level != null && PlayerTradePointBlock.isComplete(level,

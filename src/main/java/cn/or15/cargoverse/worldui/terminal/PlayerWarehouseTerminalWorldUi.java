@@ -21,7 +21,7 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** Owner-only warehouse loading and unloading console. */
+/** Management-authorized warehouse loading and unloading console. */
 public final class PlayerWarehouseTerminalWorldUi {
     public static final ResourceLocation DEFINITION_ID = id(
         "player_warehouse_terminal");

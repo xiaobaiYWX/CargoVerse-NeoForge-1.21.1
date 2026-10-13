@@ -174,13 +174,13 @@ public final class PlayerTradeTransactionService {
             Preview preview = preview(player, core, terminal, goodId, units);
             if (!preview.allowed()) return failure(preview.reason());
             return locatorType == CargoLocatorType.LOADING
-                ? load(player, level, core, preview, units)
-                : unload(player, level, core, preview, units);
+                ? load(player, level, core, preview, units, false)
+                : unload(player, level, core, preview, units, false);
         });
     }
 
     /**
-     * Previews the owner's free warehouse transfer through the trade point's
+     * Previews a free management transfer through the trade point's
      * bound loading or unloading area. Public offer switches, target/reserve
      * amounts and the settlement unit deliberately do not participate.
      */
@@ -238,22 +238,22 @@ public final class PlayerTradeTransactionService {
             reason == null ? "" : reason);
     }
 
-    /** Executes an owner-only, zero-currency warehouse transfer. */
+    /** Executes a management-authorized, zero-currency warehouse transfer. */
     public static Result transactOwnerWarehouse(ServerPlayer player,
         PlayerTradePointBlockEntity core, PlayerCargoTerminalBlockEntity terminal,
         boolean unloading, String goodId, int units) {
-        if (player == null || core == null || !core.isOwner(player)
+        if (player == null || core == null || !core.canManage(player)
             || !(player.level() instanceof ServerLevel level)) {
             return new Result(false, Component.translatable(
-                "message.cargoverse.player_trade_point.owner_only"));
+                "message.cargoverse.player_trade_point.manager_only"));
         }
         return CargoTradeSerialExecutor.execute(level, () -> {
             Preview preview = previewOwnerWarehouse(level, core, terminal,
                 unloading, goodId, units);
             if (!preview.allowed()) return failure(preview.reason());
             Result mutation = unloading
-                ? unload(player, level, core, preview, units)
-                : load(player, level, core, preview, units);
+                ? unload(player, level, core, preview, units, true)
+                : load(player, level, core, preview, units, true);
             if (!mutation.success()) return mutation;
             return new Result(true, Component.translatable(unloading
                 ? "message.cargoverse.player_trade_point.owner_unloaded"
@@ -263,7 +263,8 @@ public final class PlayerTradeTransactionService {
 
     private static Result load(ServerPlayer player, ServerLevel level,
                                PlayerTradePointBlockEntity core,
-                               Preview preview, int units) {
+                               Preview preview, int units,
+                               boolean managementTransfer) {
         CargoContainerInstance asset = preview.container();
         ResourceLocation goodId = ResourceLocation.tryParse(preview.goodId());
         var data = CargoDataReloadListener.INSTANCE.get();
@@ -273,14 +274,15 @@ public final class PlayerTradeTransactionService {
         CargoContainerDefinition container = data.container(containerId).orElse(null);
         if (good == null || container == null) return failure("unknown_good");
         int price = preview.price();
-        CurrencyService.PaymentResult payment = core.isOwner(player) ? null
+        boolean freeTransfer = managementTransfer || core.isOwner(player);
+        CurrencyService.PaymentResult payment = freeTransfer ? null
             : CurrencyService.take(player, CurrencyService.DEFAULT_CURRENCY_ID,
                 price);
         if (payment != null && !payment.success()) return failure("insufficient_funds");
         long previousBalance = core.walletBalance();
         PlayerTradeListing previousListing = core.listing(preview.goodId());
         try {
-            if (!core.isOwner(player) && !core.creditWallet(price)) {
+            if (!freeTransfer && !core.creditWallet(price)) {
                 if (payment != null) payment.receipt().refund();
                 return failure("point_wallet_full");
             }
@@ -294,7 +296,7 @@ public final class PlayerTradeTransactionService {
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             return success("loaded", units, price);
         } catch (RuntimeException exception) {
-            if (!core.isOwner(player)) {
+            if (!freeTransfer) {
                 core.debitWallet(core.walletBalance() - previousBalance);
                 if (payment != null) payment.receipt().refund();
             }
@@ -306,7 +308,8 @@ public final class PlayerTradeTransactionService {
 
     private static Result unload(ServerPlayer player, ServerLevel level,
                                  PlayerTradePointBlockEntity core,
-                                 Preview preview, int units) {
+                                 Preview preview, int units,
+                                 boolean managementTransfer) {
         CargoContainerInstance asset = preview.container();
         CargoLoad loaded = asset.load();
         int price = preview.price();
@@ -321,12 +324,13 @@ public final class PlayerTradeTransactionService {
             previousListing = PlayerTradeListing.defaults(preview.goodId(),
                 good.baseValue());
         }
-        CurrencyService.CreditResult credit = core.isOwner(player) ? null
+        boolean freeTransfer = managementTransfer || core.isOwner(player);
+        CurrencyService.CreditResult credit = freeTransfer ? null
             : CurrencyService.credit(player, CurrencyService.DEFAULT_CURRENCY_ID,
                 price);
         if (credit != null && !credit.success()) return failure("wallet_full");
         try {
-            if (!core.isOwner(player) && !core.debitWallet(price)) {
+            if (!freeTransfer && !core.debitWallet(price)) {
                 if (credit != null) credit.receipt().refund();
                 return failure("point_funds_low");
             }
@@ -340,7 +344,7 @@ public final class PlayerTradeTransactionService {
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             return success("unloaded", units, price);
         } catch (RuntimeException exception) {
-            if (!core.isOwner(player)) {
+            if (!freeTransfer) {
                 core.creditWallet(previousBalance - core.walletBalance());
                 if (credit != null) credit.receipt().refund();
             }

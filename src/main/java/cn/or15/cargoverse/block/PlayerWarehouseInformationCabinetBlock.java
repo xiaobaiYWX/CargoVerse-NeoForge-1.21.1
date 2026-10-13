@@ -51,7 +51,7 @@ public final class PlayerWarehouseInformationCabinetBlock extends BaseEntityBloc
         ThreadLocal.withInitial(() -> false);
 
     public PlayerWarehouseInformationCabinetBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 9.0F)
+        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 1200.0F)
             .sound(SoundType.COPPER).noOcclusion());
         registerDefaultState(stateDefinition.any().setValue(FACING,
             Direction.NORTH).setValue(PART, Part.CONTROLLER));

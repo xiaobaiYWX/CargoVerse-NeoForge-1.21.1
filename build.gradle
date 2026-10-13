@@ -139,7 +139,6 @@ repositories {
     mavenCentral()
     maven { url = 'https://api.modrinth.com/maven' }
     maven { url = 'https://maven.architectury.dev/' }
-    maven { url = 'https://maven.ftb.dev/releases/' }
 }
 
 base {
@@ -255,17 +254,11 @@ dependencies {
             .split('\\+')[0]
     def sableDependency = "maven.modrinth:sable:${sable_version}"
     def architecturyDependency = "dev.architectury:architectury-neoforge:${architectury_api_version}"
-    def ftbLibraryDependency = "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
-    def ftbTeamsDependency = "dev.ftb.mods:ftb-teams-neoforge:${ftb_teams_version}"
-    def ftbQuestsDependency = "dev.ftb.mods:ftb-quests-neoforge:${ftb_quests_version}"
 
     compileOnly createDependency
     compileOnly aeronauticsDependency
     compileOnly sableDependency
     compileOnly architecturyDependency
-    compileOnly ftbLibraryDependency
-    compileOnly ftbTeamsDependency
-    compileOnly ftbQuestsDependency
 
     createJarJarSource createDependency
     createAeronauticsJarJarSource aeronauticsDependency
@@ -285,9 +278,6 @@ dependencies {
     localRuntime aeronauticsDependency
     localRuntime sableDependency
     localRuntime architecturyDependency
-    localRuntime ftbLibraryDependency
-    localRuntime ftbTeamsDependency
-    localRuntime ftbQuestsDependency
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"

@@ -3,6 +3,7 @@ package cn.or15.cargoverse;
 import cn.or15.cargoverse.cargo.CargoAffixScheduler;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoProtectionHandler;
+import cn.or15.cargoverse.playertrade.PlayerTradeTerminalProtectionHandler;
 import cn.or15.cargoverse.cargo.CargoVisualEffects;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
@@ -11,7 +12,6 @@ import cn.or15.cargoverse.block.CargoDockingConnectorInteractionHandler;
 import cn.or15.cargoverse.block.CargoRailPlacementInteractionHandler;
 import cn.or15.cargoverse.command.CargoVerseCommands;
 import cn.or15.cargoverse.config.CargoVerseConfig;
-import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.maintenance.SavedDataCleanupManager;
 import cn.or15.cargoverse.maintenance.CargoAssetMaintenance;
 import cn.or15.cargoverse.network.CargoVerseNetwork;
@@ -77,15 +77,13 @@ public class CargoVerseMod {
         NeoForge.EVENT_BUS.register(CargoDockingConnectorInteractionHandler.class);
         NeoForge.EVENT_BUS.register(CargoRailPlacementInteractionHandler.class);
         NeoForge.EVENT_BUS.register(CargoProtectionHandler.class);
+        NeoForge.EVENT_BUS.register(PlayerTradeTerminalProtectionHandler.class);
         NeoForge.EVENT_BUS.register(
             TerminalConnectionInteractionHandler.class);
         NeoForge.EVENT_BUS.addListener(
             TerminalConnectionSessionService::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(
             TerminalConnectionSessionService::onPlayerChangedDimension);
-        if (FtbQuestCompat.initialize()) {
-            LOGGER.info("[CargoVerse] FTB Quests integration enabled");
-        }
         LOGGER.info("[CargoVerse] Cargo trading module bootstrap");
     }
 

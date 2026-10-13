@@ -46,8 +46,11 @@ public final class PlayerTradePointWorldUi {
     public static final WorldUiLargeButtonInstance PAUSE =
         WorldUiButtonComponents.LARGE_BUTTON.instance("pause",
             WorldUiLargeButtonColor.RED, Component.literal("STOP"));
+    public static final WorldUiLargeButtonInstance PERMISSIONS =
+        WorldUiButtonComponents.LARGE_BUTTON.instance("permissions",
+            WorldUiLargeButtonColor.YELLOW, Component.literal("AUTH"));
     public static final List<WorldUiLargeButtonInstance> LARGE_BUTTONS = List.of(
-        ENABLE, PAUSE);
+        ENABLE, PERMISSIONS, PAUSE);
     private static final WorldUiButtonSet<PlayerTradePointSurfaceController>
         BUTTONS = buttons();
     private static boolean registered;
@@ -79,6 +82,9 @@ public final class PlayerTradePointWorldUi {
                 ? WorldUiActionResult.success() : WorldUiActionResult.rejected());
         PAUSE.install(builder, id("player_trade_point/pause"),
             (context, core) -> core.pauseFromWorldUi(context.player())
+                ? WorldUiActionResult.success() : WorldUiActionResult.rejected());
+        PERMISSIONS.install(builder, id("player_trade_point/permissions"),
+            (context, core) -> core.openPermissionsFromWorldUi(context.player())
                 ? WorldUiActionResult.success() : WorldUiActionResult.rejected());
         return builder.build();
     }

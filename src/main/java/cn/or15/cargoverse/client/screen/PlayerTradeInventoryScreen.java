@@ -1,13 +1,16 @@
 package cn.or15.cargoverse.client.screen;
 
+import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.CargoGoodNames;
 import cn.or15.cargoverse.client.gui.CargoGoodIcon;
 import cn.or15.cargoverse.client.gui.SegmentedTextureProgressBar;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
+import cn.or15.cargoverse.network.ClearPlayerWarehousePacket;
 import cn.or15.cargoverse.network.UpdatePlayerTradeListingPacket;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /** Paginated owner editor for warehouse purchase and sale offers. */
 public final class PlayerTradeInventoryScreen
@@ -45,6 +49,14 @@ public final class PlayerTradeInventoryScreen
             "textures/gui/elements/player_trade_purchase.png");
     private static final SegmentedTextureProgressBar STOCK_BAR =
         new SegmentedTextureProgressBar(10, 6, 9, 1);
+    private static final ResourceLocation DELETE_BUTTON = ResourceLocation
+        .fromNamespaceAndPath(CargoVerseMod.MOD_ID,
+            "textures/gui/player_shipping_profile/delete_button.png");
+    private static final int DELETE_X = 9;
+    private static final int DELETE_Y = 3;
+    private static final int DELETE_WIDTH = 17;
+    private static final int DELETE_HEIGHT = 20;
+    private static final long DELETE_HOLD_MILLIS = 5_000L;
 
     private EditBox priceBox;
     private EditBox thresholdBox;
@@ -60,6 +72,8 @@ public final class PlayerTradeInventoryScreen
     private List<PlayerWarehouseRow> cachedSourceRows = List.of();
     private List<PlayerWarehouseRow> cachedVisibleRows = List.of();
     private boolean cachedSaleMode;
+    private boolean clearingWarehouse;
+    private long clearStartedAt;
 
     public PlayerTradeInventoryScreen(PlayerTradeInventoryMenu menu,
                                       Inventory inventory, Component title) {
@@ -113,6 +127,7 @@ public final class PlayerTradeInventoryScreen
                                       int mouseX, int mouseY) {
         UiSkin.drawCargoVersePanel(graphics, leftPos, topPos, imageWidth,
             imageHeight);
+        drawWarehouseClearButton(graphics, mouseX, mouseY);
         drawHeader(graphics);
         List<PlayerWarehouseRow> rows = visibleRows();
         int first = page * ROWS_PER_PAGE;
@@ -124,6 +139,29 @@ public final class PlayerTradeInventoryScreen
             drawRow(graphics, row, y);
         }
         drawEditorLabels(graphics);
+    }
+
+    private void drawWarehouseClearButton(GuiGraphics graphics, int mouseX,
+                                          int mouseY) {
+        int x = leftPos + DELETE_X;
+        int y = topPos + DELETE_Y;
+        graphics.blit(DELETE_BUTTON, x, y, DELETE_WIDTH, DELETE_HEIGHT,
+            0.0F, 0.0F, 21, 25, 21, 25);
+        if (!isOwner()) {
+            graphics.fill(x, y, x + DELETE_WIDTH, y + DELETE_HEIGHT,
+                0x80000000);
+        }
+        if (clearingWarehouse) {
+            double progress = Math.clamp((Util.getMillis() - clearStartedAt)
+                / (double)DELETE_HOLD_MILLIS, 0.0D, 1.0D);
+            int filled = (int)Math.ceil(DELETE_HEIGHT * progress);
+            graphics.fill(x, y + DELETE_HEIGHT - filled,
+                x + DELETE_WIDTH, y + DELETE_HEIGHT, 0xA0C9382F);
+        }
+        if (isOverClearButton(mouseX, mouseY)) {
+            graphics.renderOutline(x, y, DELETE_WIDTH, DELETE_HEIGHT,
+                clearingWarehouse ? 0xFFFFC14D : 0xFFE05A4F);
+        }
     }
 
     private void drawHeader(GuiGraphics graphics) {
@@ -240,14 +278,31 @@ public final class PlayerTradeInventoryScreen
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY,
                                  float partialTick) {
         graphics.fill(0, 0, width, height, 0xB0000000);
+        boolean completeClear = updateWarehouseClearHold(mouseX, mouseY);
         ensureSelection();
         updateButtonState();
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        if (isOverClearButton(mouseX, mouseY)) {
+            graphics.renderComponentTooltip(font, List.of(
+                Component.translatable(
+                    "screen.cargoverse.player_trade_inventory.destroy.title"),
+                Component.translatable(isOwner()
+                    ? "screen.cargoverse.player_trade_inventory.destroy.hold"
+                    : "screen.cargoverse.player_trade_inventory.destroy.owner_only"),
+                Component.translatable(
+                    "screen.cargoverse.player_trade_inventory.destroy.warning")),
+                mouseX, mouseY);
+        }
+        if (completeClear) completeWarehouseClear();
     }
 
     @Override public boolean mouseClicked(double mouseX, double mouseY,
                                           int button) {
+        if (button == 0 && isOverClearButton(mouseX, mouseY)) {
+            if (isOwner()) beginWarehouseClear();
+            return true;
+        }
         if (button == 0 && mouseX >= leftPos + TABLE_LEFT
             && mouseX < leftPos + TABLE_RIGHT && mouseY >= topPos + ROW_TOP
             && mouseY < topPos + ROW_TOP + ROWS_PER_PAGE * ROW_HEIGHT) {
@@ -260,6 +315,15 @@ public final class PlayerTradeInventoryScreen
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override public boolean mouseReleased(double mouseX, double mouseY,
+                                           int button) {
+        if (button == 0 && clearingWarehouse) {
+            cancelWarehouseClear(true);
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY,
@@ -284,8 +348,58 @@ public final class PlayerTradeInventoryScreen
     }
 
     @Override public void removed() {
+        cancelWarehouseClear(true);
         submitCurrent();
         super.removed();
+    }
+
+    private boolean isOverClearButton(double mouseX, double mouseY) {
+        int x = leftPos + DELETE_X;
+        int y = topPos + DELETE_Y;
+        return mouseX >= x && mouseX < x + DELETE_WIDTH
+            && mouseY >= y && mouseY < y + DELETE_HEIGHT;
+    }
+
+    private boolean isOwner() {
+        return minecraft != null && minecraft.player != null
+            && menu.terminal() != null && menu.terminal().ownerId() != null
+            && menu.terminal().ownerId().equals(minecraft.player.getUUID());
+    }
+
+    private void beginWarehouseClear() {
+        submitCurrent();
+        clearingWarehouse = true;
+        clearStartedAt = Util.getMillis();
+        PacketDistributor.sendToServer(new ClearPlayerWarehousePacket(
+            menu.blockPos(), ClearPlayerWarehousePacket.Action.START));
+    }
+
+    private boolean updateWarehouseClearHold(int mouseX, int mouseY) {
+        if (!clearingWarehouse) return false;
+        if (!isOverClearButton(mouseX, mouseY) || minecraft == null
+            || GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(),
+                GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) {
+            cancelWarehouseClear(true);
+            return false;
+        }
+        return Util.getMillis() - clearStartedAt >= DELETE_HOLD_MILLIS;
+    }
+
+    private void completeWarehouseClear() {
+        clearingWarehouse = false;
+        selectedGoodId = "";
+        loadedDraft = OfferDraft.EMPTY;
+        PacketDistributor.sendToServer(new ClearPlayerWarehousePacket(
+            menu.blockPos(), ClearPlayerWarehousePacket.Action.CONFIRM));
+        onClose();
+    }
+
+    private void cancelWarehouseClear(boolean notifyServer) {
+        if (!clearingWarehouse) return;
+        clearingWarehouse = false;
+        if (notifyServer) PacketDistributor.sendToServer(
+            new ClearPlayerWarehousePacket(menu.blockPos(),
+                ClearPlayerWarehousePacket.Action.CANCEL));
     }
 
     private List<PlayerWarehouseRow> visibleRows() {

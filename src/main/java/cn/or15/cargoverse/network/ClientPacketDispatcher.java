@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.locator.CargoLocatorType;
+import cn.or15.cargoverse.playertrade.PlayerTradeManager;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -52,6 +53,11 @@ public final class ClientPacketDispatcher {
     public static void openPlayerTradeBeaconSettings(BlockPos pos,
                                                      String name) {
         handler.openPlayerTradeBeaconSettings(pos, name);
+    }
+
+    public static void openPlayerTradePermissions(BlockPos pos,
+        List<PlayerTradeManager> managers) {
+        handler.openPlayerTradePermissions(pos, managers);
     }
 
     public static void openCargoManufacturingOrder(
@@ -127,6 +133,10 @@ public final class ClientPacketDispatcher {
 
         default void openPlayerTradeBeaconSettings(BlockPos pos,
                                                    String name) {
+        }
+
+        default void openPlayerTradePermissions(BlockPos pos,
+            List<PlayerTradeManager> managers) {
         }
 
         default void openCargoManufacturingOrder(

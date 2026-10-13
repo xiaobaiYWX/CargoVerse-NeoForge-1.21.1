@@ -1,0 +1,100 @@
+package cn.or15.cargoverse.playertrade;
+
+import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
+import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
+import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
+import cn.or15.cargoverse.block.PlayerTradePointBlock;
+import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
+import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
+import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+
+/** Enforces player-terminal ownership even for instant creative breaking. */
+public final class PlayerTradeTerminalProtectionHandler {
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        BlockEntity target = resolve(level, event.getPos(),
+            level.getBlockState(event.getPos()));
+        if (target == null) return;
+
+        String denial = denialReason(target, event.getPlayer().getUUID());
+        if (denial == null) return;
+        event.setCanceled(true);
+        deny(event.getPlayer(), denial);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        BlockEntity target = resolve(level, event.getPos(),
+            level.getBlockState(event.getPos()));
+        if (target == null) return;
+        String denial = denialReason(target, event.getEntity().getUUID());
+        if (denial == null) return;
+        event.setCanceled(true);
+        deny(event.getEntity(), denial);
+    }
+
+    private static void deny(net.minecraft.world.entity.player.Player player,
+                             String reason) {
+        player.displayClientMessage(Component.translatable(
+            "message.cargoverse.player_trade_terminal." + reason), true);
+    }
+
+    private static String denialReason(BlockEntity target, UUID playerId) {
+        if (target instanceof PlayerTradePointBlockEntity core) {
+            if (!core.ownerId().equals(playerId)) return "owner_only";
+            return core.hasPendingLegacyWarehouse()
+                ? "warehouse_migration_pending" : null;
+        }
+        if (!(target instanceof PlayerTradePointBoundComponent component)) {
+            return null;
+        }
+        if (target instanceof PlayerTradePointAuxiliaryBlockEntity warehouse
+            && warehouse.componentType()
+                == PlayerTradePointComponentType.INVENTORY_TERMINAL
+            && warehouse.hasWarehouseStock()) return "warehouse_not_empty";
+        UUID ownerId = component.ownerId();
+        return ownerId != null && !ownerId.equals(playerId)
+            ? "owner_only" : null;
+    }
+
+    private static BlockEntity resolve(ServerLevel level, BlockPos pos,
+                                       BlockState state) {
+        BlockPos controller;
+        if (state.getBlock() instanceof PlayerTradePointBlock) {
+            controller = PlayerTradePointBlock.controllerPosition(pos, state);
+        } else if (state.getBlock() instanceof PlayerCargoTerminalBlock) {
+            controller = PlayerCargoTerminalBlock.controllerPosition(pos,
+                state);
+        } else if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
+            controller = PlayerWarehouseTerminalBlock.controllerPosition(pos,
+                state);
+        } else if (state.getBlock()
+            instanceof PlayerWarehouseInformationCabinetBlock) {
+            controller = PlayerWarehouseInformationCabinetBlock
+                .controllerPosition(pos, state);
+        } else if (state.getBlock() instanceof PlayerTradeBeaconBlock) {
+            controller = PlayerTradeBeaconBlock.controllerPosition(pos,
+                state);
+        } else if (state.getBlock() instanceof PlayerTradeAreaMarkerBlock) {
+            controller = pos;
+        } else {
+            return null;
+        }
+        return level.getBlockEntity(controller);
+    }
+
+    private PlayerTradeTerminalProtectionHandler() {}
+}

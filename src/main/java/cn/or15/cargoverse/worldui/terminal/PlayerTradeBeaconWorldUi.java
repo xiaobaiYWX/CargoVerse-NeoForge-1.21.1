@@ -16,7 +16,7 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** Broadcast instruments and owner-only controls for a player beacon. */
+/** Broadcast instruments and management-authorized controls. */
 public final class PlayerTradeBeaconWorldUi {
     public static final ResourceLocation DEFINITION_ID = id(
         "player_trade_beacon");

@@ -17,7 +17,7 @@ node tools/structure-templates/sync-trade-point-runtime.cjs
 地面预览直接读取发布 NBT，使用本地游戏、模组模型和纹理：
 
 ```text
-python tools/structure-templates/render-ground-stations.py <minecraft-client.jar> --asset-jar <create.jar> --asset-jar <ftb-quests.jar>
+python tools/structure-templates/render-ground-stations.py <minecraft-client.jar> --asset-jar <create.jar>
 ```
 
 结果写入各站 `结构设计/assets/structure_preview.png`，总体说明与结构总览引用同一张双视角图。预览为离线渲染，方块实体动态界面与实体不模拟，不能代替实机地形或交易验收。新导出同步完成后应重新生成对应预览。

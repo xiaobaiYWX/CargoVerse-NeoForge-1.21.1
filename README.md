@@ -29,7 +29,6 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 - 组件化世界表面仪表、四向按钮、大按钮、钮子开关和有界数值滑轨；
 - 静态贴花、CargoClass 占位贴花和 Affixes 警示槽位；
 - 原版 Jigsaw 贸易点结构生成及运行时终端绑定；
-- 可选 FTB Quests 兼容。
 
 ## 技术栈
 
@@ -139,7 +138,7 @@ Windows：
 build/libs/
 ```
 
-Create、Create Aeronautics、Sable、Architectury API 与 FTB 系列开发依赖均由 Gradle 从公开 Maven 仓库解析。构建不依赖开发者本机的游戏实例或 `.minecraft/mods` 目录。
+Create、Create Aeronautics、Sable 与 Architectury API 开发依赖均由 Gradle 从公开 Maven 仓库解析。构建不依赖开发者本机的游戏实例或 `.minecraft/mods` 目录。
 
 ### 外部模组依赖
 
@@ -149,9 +148,6 @@ Create、Create Aeronautics、Sable、Architectury API 与 FTB 系列开发依�
 | Create Aeronautics | `1.2.1+mc1.21.1` | Modrinth Maven |
 | Sable | `1.2.2+mc1.21.1` | Modrinth Maven |
 | Architectury API | `13.0.8` | Architectury Maven |
-| FTB Library | `2101.1.32` | FTB Maven |
-| FTB Teams | `2101.1.10` | FTB Maven |
-| FTB Quests | `2101.1.26` | FTB Maven |
 
 这些依赖是独立模组或开发 API，不会合并进 CargoVerse 成品 JAR。实际运行实例仍需安装对应模组；Gradle 的 `localRuntime` 只负责为开发客户端和测试服务器自动准备它们。
 

@@ -60,7 +60,7 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
         8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
 
     public PlayerWarehouseTerminalBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 9.0F)
+        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 1200.0F)
             .sound(SoundType.COPPER).noOcclusion());
         registerDefaultState(stateDefinition.any().setValue(FACING,
             Direction.NORTH).setValue(PART, Part.CONTROLLER));
@@ -224,8 +224,11 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
         BlockPos controller = controllerPosition(pos, state);
         if (level.getBlockEntity(controller)
             instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
-            if (terminal.ownerId() != null
-                && !terminal.ownerId().equals(player.getUUID())) return 0.0F;
+            if (terminal.hasWarehouseStock()
+                || terminal.ownerId() != null
+                    && !terminal.ownerId().equals(player.getUUID())) {
+                return 0.0F;
+            }
         }
         return super.getDestroyProgress(state, player, level, pos);
     }

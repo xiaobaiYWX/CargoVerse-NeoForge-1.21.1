@@ -81,7 +81,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
         5.0D, 0.0D, 0.0D, 16.0D, 6.0D, 16.0D);
 
     public PlayerTradePointBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 9.0F)
+        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 1200.0F)
             .sound(SoundType.COPPER).noOcclusion()
             .pushReaction(PushReaction.BLOCK));
         registerDefaultState(stateDefinition.any()
@@ -297,7 +297,8 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
         BlockPos controller = controllerPosition(pos, state);
         if (level.getBlockEntity(controller)
             instanceof PlayerTradePointBlockEntity core
-            && (!core.isOwner(player) || core.hasStock())) return 0.0F;
+            && (!core.isOwner(player)
+                || core.hasPendingLegacyWarehouse())) return 0.0F;
         return super.getDestroyProgress(state, player, level, pos);
     }
 

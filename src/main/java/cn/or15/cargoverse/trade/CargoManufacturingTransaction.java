@@ -8,7 +8,6 @@ import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoRemovalHelper;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.compat.FtbQuestCompat;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingItemMatcher;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingOfferService;
@@ -109,7 +108,6 @@ final class CargoManufacturingTransaction {
         if (mutation.failure() != null) return mutation.failure();
         CargoContainerSpawnResult result = mutation.spawnResult();
         if (!result.success()) return PurchaseResult.failure(spawnFailureMessage(result.message()));
-        FtbQuestCompat.recordPurchase(player, containerDefinitionId);
         return PurchaseResult.success(Component.translatable(
             "message.cargoverse.cargo_spawn.purchased", result.displayName(), result.containerId()));
     }

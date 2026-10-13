@@ -56,7 +56,7 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
     private final PlayerCargoTerminalType terminalType;
 
     public PlayerCargoTerminalBlock(PlayerCargoTerminalType terminalType) {
-        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 9.0F)
+        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 1200.0F)
             .sound(SoundType.COPPER).noOcclusion());
         this.terminalType = terminalType;
         registerDefaultState(stateDefinition.any().setValue(FACING,

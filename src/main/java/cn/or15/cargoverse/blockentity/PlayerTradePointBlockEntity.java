@@ -2,11 +2,14 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
+import cn.or15.cargoverse.playertrade.PlayerTradeManager;
+import cn.or15.cargoverse.playertrade.PlayerTradePermissionService;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
 import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData;
+import cn.or15.cargoverse.playertrade.PlayerTradeWarehouseInventory;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
@@ -46,7 +49,10 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     private ItemStack settlementUnit = ItemStack.EMPTY;
     private final Map<PlayerTradePointComponentType, BlockPos> components =
         new EnumMap<>(PlayerTradePointComponentType.class);
-    private final Map<String, PlayerTradeListing> listings =
+    /** Old-save inventory waiting to move into the bound warehouse terminal. */
+    private final PlayerTradeWarehouseInventory legacyWarehouse =
+        new PlayerTradeWarehouseInventory();
+    private final Map<UUID, PlayerTradeManager> managers =
         new LinkedHashMap<>();
 
     public PlayerTradePointBlockEntity(BlockPos pos, BlockState state) {
@@ -64,15 +70,50 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     public boolean isOwner(Player player) {
         return player != null && ownerId.equals(player.getUUID());
     }
+    /** Management terminals accept the owner and explicitly delegated players. */
+    public boolean canManage(Player player) {
+        return player != null && (isOwner(player)
+            || managers.containsKey(player.getUUID()));
+    }
+    public boolean requireManagementAccess(ServerPlayer player) {
+        if (canManage(player)) return true;
+        if (player != null) player.displayClientMessage(Component.translatable(
+            "message.cargoverse.player_trade_point.manager_only"), true);
+        return false;
+    }
+    public List<PlayerTradeManager> managerSnapshot() {
+        return List.copyOf(managers.values());
+    }
+    public boolean addManager(UUID playerId, String playerName) {
+        if (playerId == null || playerId.equals(ownerId)
+            || managers.size() >= 64 && !managers.containsKey(playerId)) {
+            return false;
+        }
+        PlayerTradeManager manager = new PlayerTradeManager(playerId,
+            playerName);
+        if (manager.equals(managers.get(playerId))) return true;
+        managers.put(playerId, manager);
+        markUpdated();
+        return true;
+    }
+    public boolean removeManager(UUID playerId) {
+        if (playerId == null || managers.remove(playerId) == null) return false;
+        markUpdated();
+        return true;
+    }
     public boolean isOpen() { return open; }
     public boolean isOperational() {
-        return open && hasRequiredComponents(readinessMask());
+        if (!open || !hasRequiredComponents(readinessMask())) return false;
+        return !(level instanceof ServerLevel)
+            || warehouseTerminal() != null && migrateLegacyWarehouse();
     }
     public boolean hasStock() {
-        return listings.values().stream().anyMatch(value -> value.units() > 0);
+        PlayerTradePointAuxiliaryBlockEntity warehouse = warehouseTerminal();
+        return warehouse != null ? warehouse.hasWarehouseStock()
+            : legacyWarehouse.hasStock();
     }
     public boolean handlesCargo() {
-        return isOperational() && listings.values().stream().anyMatch(value ->
+        return isOperational() && listingSnapshot().stream().anyMatch(value ->
             value.purchasesEnabled() || value.salesEnabled());
     }
     public boolean componentReady(PlayerTradePointComponentType type) {
@@ -87,6 +128,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         if (owner.equals(ownerId) && normalizedName.equals(ownerDisplayName)) return;
         ownerId = owner;
         ownerDisplayName = normalizedName;
+        managers.remove(owner);
         register();
         markUpdated();
     }
@@ -130,6 +172,10 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             return false;
         }
         return pauseTrading();
+    }
+
+    @Override public boolean openPermissionsFromWorldUi(ServerPlayer player) {
+        return PlayerTradePermissionService.open(player, this);
     }
 
     public void recordTrade(long value, long profitDelta, int cargoUnits) {
@@ -262,6 +308,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
                                   BlockState state,
                                   PlayerTradePointBlockEntity core) {
         if (level.getGameTime() % 20L != 0L) return;
+        core.migrateLegacyWarehouse();
         int previousMask = core.cachedReadinessMask;
         int currentMask = core.readinessMask();
         if (core.open && !hasRequiredComponents(currentMask)) {
@@ -273,18 +320,26 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     }
 
     public PlayerTradeListing listing(String goodId) {
-        return listings.get(goodId);
+        PlayerTradePointAuxiliaryBlockEntity warehouse = warehouseTerminal();
+        if (warehouse != null && migrateLegacyWarehouse()) {
+            return warehouse.warehouseListing(goodId);
+        }
+        return legacyWarehouse.listing(goodId);
     }
 
     public List<PlayerTradeListing> listingSnapshot() {
-        return List.copyOf(listings.values());
+        PlayerTradePointAuxiliaryBlockEntity warehouse = warehouseTerminal();
+        if (warehouse != null && migrateLegacyWarehouse()) {
+            return warehouse.warehouseListingSnapshot();
+        }
+        return legacyWarehouse.snapshot();
     }
 
     public void configureListingOffer(String goodId, int basePrice,
                                       boolean saleMode, int unitPrice,
                                       int thresholdUnits,
                                       int minimumIntegrity) {
-        PlayerTradeListing current = listings.get(goodId);
+        PlayerTradeListing current = listing(goodId);
         if (current == null) {
             current = PlayerTradeListing.defaults(goodId, basePrice);
         }
@@ -296,14 +351,65 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
 
     public void putListing(PlayerTradeListing listing) {
         if (listing == null || listing.cargoGoodId().isBlank()) return;
-        PlayerTradeListing previous = listings.put(listing.cargoGoodId(),
-            listing);
+        PlayerTradePointAuxiliaryBlockEntity warehouse = warehouseTerminal();
+        if (warehouse != null && migrateLegacyWarehouse()) {
+            warehouse.putWarehouseListing(listing);
+            return;
+        }
+        PlayerTradeListing previous = legacyWarehouse.put(listing);
         markUpdated();
         if (previous == null
             || previous.purchasesEnabled() != listing.purchasesEnabled()
             || previous.salesEnabled() != listing.salesEnabled()) {
             syncBeaconMarker();
         }
+    }
+
+    /** Called by the warehouse after its authoritative inventory changes. */
+    public void onWarehouseListingChanged(PlayerTradeListing previous,
+                                          PlayerTradeListing current) {
+        markUpdated();
+        if (previous == null
+            || previous.purchasesEnabled() != current.purchasesEnabled()
+            || previous.salesEnabled() != current.salesEnabled()) {
+            syncBeaconMarker();
+        }
+    }
+
+    /** Warehouse offers disappeared together with their destroyed cargo. */
+    public void onWarehouseInventoryDestroyed() {
+        markUpdated();
+        syncBeaconMarker();
+    }
+
+    public boolean hasPendingLegacyWarehouse() {
+        return !legacyWarehouse.isEmpty();
+    }
+
+    private boolean migrateLegacyWarehouse() {
+        if (legacyWarehouse.isEmpty()) return true;
+        PlayerTradePointAuxiliaryBlockEntity warehouse = warehouseTerminal();
+        if (warehouse == null) return false;
+        List<PlayerTradeListing> legacy = legacyWarehouse.snapshot();
+        if (!warehouse.importLegacyWarehouse(legacy)
+            && !warehouse.warehouseContentEquals(legacy)) return false;
+        legacyWarehouse.clear();
+        markUpdated();
+        return true;
+    }
+
+    private PlayerTradePointAuxiliaryBlockEntity warehouseTerminal() {
+        if (!(level instanceof ServerLevel serverLevel)) return null;
+        BlockPos pos = components.get(
+            PlayerTradePointComponentType.INVENTORY_TERMINAL);
+        if (pos == null || !serverLevel.getChunkSource().hasChunk(
+            pos.getX() >> 4, pos.getZ() >> 4)) return null;
+        return serverLevel.getBlockEntity(pos)
+            instanceof PlayerTradePointAuxiliaryBlockEntity warehouse
+            && warehouse.componentType()
+                == PlayerTradePointComponentType.INVENTORY_TERMINAL
+            && tradePointId.equals(warehouse.tradePointId())
+            ? warehouse : null;
     }
 
     private void syncBeaconMarker() {
@@ -423,25 +529,17 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         if (!settlementUnit.isEmpty()) {
             tag.put("SettlementUnit", settlementUnit.save(registries));
         }
-        ListTag rows = new ListTag();
-        for (PlayerTradeListing listing : listings.values()) {
-            CompoundTag row = new CompoundTag();
-            row.putString("Good", listing.cargoGoodId());
-            row.putInt("Units", listing.units());
-            row.putInt("Capacity", listing.capacity());
-            row.putDouble("Integrity", listing.averageIntegrity());
-            row.putInt("PurchasePrice", listing.purchasePrice());
-            row.putInt("SalePrice", listing.salePrice());
-            row.putInt("SaleReserveUnits", listing.saleReserveUnits());
-            row.putInt("PurchaseTargetUnits",
-                listing.purchaseTargetUnits());
-            row.putInt("MinimumPurchaseIntegrity",
-                listing.minimumPurchaseIntegrity());
-            row.putBoolean("PurchasesEnabled", listing.purchasesEnabled());
-            row.putBoolean("SalesEnabled", listing.salesEnabled());
-            rows.add(row);
+        if (!legacyWarehouse.isEmpty()) {
+            tag.put("Listings", legacyWarehouse.write());
         }
-        tag.put("Listings", rows);
+        ListTag managerRows = new ListTag();
+        for (PlayerTradeManager manager : managers.values()) {
+            CompoundTag row = new CompoundTag();
+            row.putUUID("PlayerId", manager.playerId());
+            row.putString("PlayerName", manager.playerName());
+            managerRows.add(row);
+        }
+        tag.put("Managers", managerRows);
     }
 
     @Override protected void loadAdditional(CompoundTag tag,
@@ -473,28 +571,17 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         settlementUnit = tag.contains("SettlementUnit", Tag.TAG_COMPOUND)
             ? ItemStack.parseOptional(registries,
                 tag.getCompound("SettlementUnit")) : ItemStack.EMPTY;
-        listings.clear();
-        ListTag rows = tag.getList("Listings", Tag.TAG_COMPOUND);
-        for (int i = 0; i < rows.size(); i++) {
-            CompoundTag row = rows.getCompound(i);
-            PlayerTradeListing listing = new PlayerTradeListing(
-                row.getString("Good"), row.getInt("Units"),
-                PlayerTradeListing.MAX_CAPACITY,
-                row.getDouble("Integrity"),
-                row.getInt("PurchasePrice"), row.getInt("SalePrice"),
-                row.contains("SaleReserveUnits", Tag.TAG_INT)
-                    ? row.getInt("SaleReserveUnits") : 0,
-                row.contains("PurchaseTargetUnits", Tag.TAG_INT)
-                    ? row.getInt("PurchaseTargetUnits")
-                    : row.getBoolean("PurchasesEnabled")
-                        ? row.getInt("Capacity") : 0,
-                row.contains("MinimumPurchaseIntegrity", Tag.TAG_INT)
-                    ? row.getInt("MinimumPurchaseIntegrity") : 0,
-                row.getBoolean("PurchasesEnabled"),
-                row.getBoolean("SalesEnabled"));
-            if (!listing.cargoGoodId().isBlank()) {
-                listings.put(listing.cargoGoodId(), listing);
-            }
+        legacyWarehouse.read(tag, "Listings");
+        managers.clear();
+        ListTag managerRows = tag.getList("Managers", Tag.TAG_COMPOUND);
+        for (int index = 0; index < managerRows.size() && index < 64; index++) {
+            CompoundTag row = managerRows.getCompound(index);
+            if (!row.hasUUID("PlayerId")) continue;
+            UUID playerId = row.getUUID("PlayerId");
+            if (playerId.equals(ownerId)) continue;
+            PlayerTradeManager manager = new PlayerTradeManager(playerId,
+                row.getString("PlayerName"));
+            managers.put(playerId, manager);
         }
     }
 

@@ -8,6 +8,7 @@ import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
 import cn.or15.cargoverse.client.screen.PlayerTradeBeaconSettingsScreen;
+import cn.or15.cargoverse.client.screen.PlayerTradePermissionsScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
 import cn.or15.cargoverse.client.screen.CargoTransferOrderScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
@@ -113,6 +114,18 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void beginWorldUiSliderSession(WorldUiSliderSessionPacket packet) {
         WorldUiSliderValueScreen.open(packet);
+    }
+
+    @Override
+    public void openPlayerTradePermissions(BlockPos pos,
+        List<cn.or15.cargoverse.playertrade.PlayerTradeManager> managers) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof PlayerTradePermissionsScreen screen
+            && screen.accepts(pos)) {
+            screen.update(managers);
+            return;
+        }
+        minecraft.setScreen(new PlayerTradePermissionsScreen(pos, managers));
     }
 
     @Override

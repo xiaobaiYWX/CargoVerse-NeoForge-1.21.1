@@ -56,7 +56,7 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
         Block.box(1.0D, 2.0D, 1.0D, 15.0D, 16.0D, 15.0D));
 
     public PlayerTradeBeaconBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 9.0F)
+        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 1200.0F)
             .sound(SoundType.COPPER).noOcclusion());
         registerDefaultState(stateDefinition.any().setValue(FACING,
             Direction.NORTH).setValue(PART, Part.CONTROLLER));

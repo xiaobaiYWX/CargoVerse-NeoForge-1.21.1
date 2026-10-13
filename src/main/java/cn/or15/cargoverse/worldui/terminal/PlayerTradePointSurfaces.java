@@ -48,6 +48,8 @@ public final class PlayerTradePointSurfaces {
 
         out.add(button(controller, facing, PlayerTradePointWorldUi.ENABLE,
             new Vec3(-11.5D, 16.01D, -1.5D)));
+        out.add(button(controller, facing, PlayerTradePointWorldUi.PERMISSIONS,
+            new Vec3(-4.5D, 16.01D, -1.5D)));
         out.add(button(controller, facing, PlayerTradePointWorldUi.PAUSE,
             new Vec3(10.5D, 16.01D, -1.5D)));
         return List.copyOf(out);
