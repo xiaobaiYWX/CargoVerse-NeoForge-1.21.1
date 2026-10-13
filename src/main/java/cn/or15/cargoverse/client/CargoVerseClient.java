@@ -126,6 +126,9 @@ public final class CargoVerseClient {
         standaloneBlockModel("player_trade_beacon/body");
     public static final ModelResourceLocation PLAYER_TRADE_BEACON_ROTOR =
         standaloneBlockModel("player_trade_beacon/rotor");
+    public static final ModelResourceLocation
+        PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY = standaloneBlockModel(
+            "player_warehouse_information_cabinet/body");
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET_BODY =
         standaloneBlockModel("warehouse_information_cabinet/body");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
@@ -167,6 +170,7 @@ public final class CargoVerseClient {
         event.register(PLAYER_WAREHOUSE_TERMINAL_BODY);
         event.register(PLAYER_TRADE_BEACON_BODY);
         event.register(PLAYER_TRADE_BEACON_ROTOR);
+        event.register(PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY);
         for (var model : WorldUiControlComponents.modelLocations()) {
             event.register(ModelResourceLocation.standalone(model));
         }

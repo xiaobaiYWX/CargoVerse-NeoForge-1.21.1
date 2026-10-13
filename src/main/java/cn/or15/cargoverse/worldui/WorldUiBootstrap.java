@@ -12,6 +12,7 @@ import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseInformationCabinetWorldUi;
 import cn.or15.cargoverse.worldui.test.InstrumentTestWorldUi;
 
 /** Single common-side registration point for every gameplay World UI definition and action. */
@@ -29,6 +30,7 @@ public final class WorldUiBootstrap {
         PlayerTradePointWorldUi.bootstrap();
         PlayerWarehouseTerminalWorldUi.bootstrap();
         PlayerTradeBeaconWorldUi.bootstrap();
+        PlayerWarehouseInformationCabinetWorldUi.bootstrap();
         CargoManufacturingPlatformWorldUi.bootstrap();
         ItemVendingMachineWorldUi.bootstrap();
         LicenseRegistrationTerminalWorldUi.bootstrap();

@@ -44,6 +44,10 @@ public record WorldUiSliderInstance(String sliderId,
             throw new IllegalArgumentException(
                 "slider range must contain a whole number of steps");
         }
+        if (stepCount > 256.0D) {
+            throw new IllegalArgumentException(
+                "slider value board supports at most 256 steps");
+        }
     }
 
     public <C extends cn.or15.cargoverse.worldui.WorldUiController>

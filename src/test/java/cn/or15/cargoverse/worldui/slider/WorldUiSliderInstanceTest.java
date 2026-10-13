@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class WorldUiSliderInstanceTest {
     private static final WorldUiSliderComponent COMPONENT =
         new WorldUiSliderComponent(id("track"), id("thumb"),
-            1.0D, 1.0D, 2.5D, 120.0D);
+            1.0D, 1.0D, 2.5D);
 
     @Test
     void normalizesAndQuantizesConfiguredRange() {

@@ -30,14 +30,14 @@ public final class PlayerTradePointSurfaces {
         for (int index = 0; index < PlayerTradePointWorldUi.COMPONENTS.size(); index++) {
             out.add(main(controller, facing,
                 PlayerTradePointWorldUi.COMPONENTS.get(index).surfaceId(),
-                14.1D, 26.0D - index * 2.0D, 10.0D, 1.5D, 80, 12));
+                -3.9D, 28.5D - index * 2.0D, 10.0D, 1.5D, 80, 12));
         }
         out.add(main(controller, facing, PlayerTradePointWorldUi.THROUGHPUT,
-            0.1D, 25.0D, 14.0D, 2.0D, 112, 16));
+            14.1D, 25.0D, 14.0D, 2.0D, 112, 16));
         out.add(main(controller, facing, PlayerTradePointWorldUi.TOTAL_TRADE,
-            0.1D, 22.0D, 14.0D, 2.0D, 112, 16));
+            14.1D, 22.0D, 14.0D, 2.0D, 112, 16));
         out.add(main(controller, facing, PlayerTradePointWorldUi.OWNER,
-            0.1D, 19.0D, 14.0D, 2.0D, 112, 16));
+            14.1D, 19.0D, 14.0D, 2.0D, 112, 16));
 
         out.add(finance(controller, facing, PlayerTradePointWorldUi.BALANCE,
             30.9D, 1.5D, 13.9D, 2.0D, 112, 16));

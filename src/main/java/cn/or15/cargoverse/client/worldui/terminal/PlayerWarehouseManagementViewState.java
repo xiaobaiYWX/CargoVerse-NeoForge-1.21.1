@@ -1,0 +1,17 @@
+package cn.or15.cargoverse.client.worldui.terminal;
+
+import cn.or15.cargoverse.client.worldui.WorldUiViewState;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTransferSnapshot;
+
+/** Client view state for the owner-only warehouse transfer console. */
+public record PlayerWarehouseManagementViewState(
+    long revision,
+    boolean bound,
+    PlayerWarehouseTransferSnapshot snapshot,
+    long animationKey
+) implements WorldUiViewState {
+    public PlayerWarehouseManagementViewState {
+        snapshot = snapshot == null
+            ? PlayerWarehouseTransferSnapshot.EMPTY : snapshot;
+    }
+}

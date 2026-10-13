@@ -111,8 +111,8 @@ public final class PlayerTradePointDisplay {
     }
 
     private static String tradePointStatus(PlayerTradePointViewState state) {
-        String key = state.readinessMask()
-            != PlayerTradePointBlockEntity.requiredReadinessMask()
+        String key = !PlayerTradePointBlockEntity.hasRequiredComponents(
+            state.readinessMask())
             ? "construction" : state.open() ? "trading" : "paused";
         return Component.translatable(
             "instrument.cargoverse.player_trade_point.status." + key).getString();

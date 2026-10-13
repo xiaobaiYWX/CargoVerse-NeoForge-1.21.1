@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
+import java.util.UUID;
 
 /** One generated trade point discovered by the current player. */
 record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
@@ -19,7 +20,10 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
                                 long lastVisitedAt) {
     TradeMapTradePointMarker {
         displayName = displayName == null ? "" : displayName.trim();
-        prosperityLevel = Math.max(0, Math.min(5, prosperityLevel));
+        prosperityLevel = Math.max(
+            cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket
+                .PLAYER_TRADE_POINT_LEVEL,
+            Math.min(5, prosperityLevel));
         consumedCargoGoods = consumedCargoGoods == null
             ? List.of() : List.copyOf(consumedCargoGoods);
         outputCargoGoods = outputCargoGoods == null
@@ -29,6 +33,24 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
     Component mapName() {
         return Component.literal(this.displayName.isBlank()
             ? this.instanceId : this.displayName);
+    }
+
+    boolean playerTradePoint() {
+        return prosperityLevel
+            == cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket
+                .PLAYER_TRADE_POINT_LEVEL;
+    }
+
+    UUID ownerId() {
+        if (!playerTradePoint()) return null;
+        String path = this.structureId.getPath();
+        String prefix = "player_trade_point/";
+        if (!path.startsWith(prefix)) return null;
+        try {
+            return UUID.fromString(path.substring(prefix.length()));
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
 }

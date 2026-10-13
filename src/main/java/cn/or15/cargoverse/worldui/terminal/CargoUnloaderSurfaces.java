@@ -25,14 +25,6 @@ public final class CargoUnloaderSurfaces {
     public static final Vec3 UNLOAD_BUTTON_CENTER =
         new Vec3(5.0D, CONTROL_PANEL_SURFACE_Y,
             0.5D + FRONT_CONTROL_Z_OFFSET);
-    /** Raises both container selectors along the authored sloped panel. */
-    public static final double CONTAINER_SELECTOR_UP_OFFSET_MCPX = 2.5D;
-    public static final Vec3 PREVIOUS_CONTAINER_BUTTON_CENTER =
-        new Vec3(5.0D, CONTROL_PANEL_SURFACE_Y,
-            8.5D + CONTAINER_SELECTOR_UP_OFFSET_MCPX);
-    public static final Vec3 NEXT_CONTAINER_BUTTON_CENTER =
-        new Vec3(5.0D, CONTROL_PANEL_SURFACE_Y,
-            4.5D + CONTAINER_SELECTOR_UP_OFFSET_MCPX);
 
     public static List<SurfaceAnchor> create(BlockPos controller,
                                              Direction facing,
@@ -78,32 +70,8 @@ public final class CargoUnloaderSurfaces {
             controller, world(controller, facing, buttonCenter),
             vector(facing, new Vec3(-1.0D, 0.0D, 0.0D)),
             vector(facing, down), vector(facing, normal), facing);
-        SurfaceAnchor previousContainer = controlButton(controller, facing,
-            CargoUnloaderWorldUi.PREVIOUS_CONTAINER_BUTTON,
-            PREVIOUS_CONTAINER_BUTTON_CENTER);
-        SurfaceAnchor nextContainer = controlButton(controller, facing,
-            CargoUnloaderWorldUi.NEXT_CONTAINER_BUTTON,
-            NEXT_CONTAINER_BUTTON_CENTER);
         return List.of(icon, goodName, totalPrice, priceDelta, containerName,
-            cargoName, capacity, integrity, slider, unload,
-            previousContainer, nextContainer);
-    }
-
-    private static SurfaceAnchor controlButton(
-        BlockPos controller, Direction facing,
-        cn.or15.cargoverse.worldui.button.WorldUiButtonInstance button,
-        Vec3 center) {
-        Vec3 modelCenter = rotateAroundX(center, CONTROL_PANEL_PIVOT,
-            LOWER_PANEL_ANGLE);
-        Vec3 right = rotateAroundXVector(new Vec3(1.0D, 0.0D, 0.0D),
-            LOWER_PANEL_ANGLE);
-        Vec3 down = rotateAroundXVector(new Vec3(0.0D, 0.0D, 1.0D),
-            LOWER_PANEL_ANGLE);
-        Vec3 normal = rotateAroundXVector(new Vec3(0.0D, 1.0D, 0.0D),
-            LOWER_PANEL_ANGLE);
-        return button.place(controller, world(controller, facing, modelCenter),
-            vector(facing, right), vector(facing, down),
-            vector(facing, normal), facing);
+            cargoName, capacity, integrity, slider, unload);
     }
 
     private static SurfaceAnchor vertical(BlockPos controller,

@@ -58,8 +58,9 @@ public final class TradeMapClient {
     }
 
     public static void receiveTradePointMarkers(
-        List<TradeMapTradePointMarkersPacket.Entry> entries) {
-        CONTROLLER.receiveTradePointMarkers(entries);
+        List<TradeMapTradePointMarkersPacket.Entry> entries,
+        List<String> removedMarkerIds) {
+        CONTROLLER.receiveTradePointMarkers(entries, removedMarkerIds);
     }
 
     public static void receiveNavigationMarkers(

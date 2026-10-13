@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Server-authoritative lifetime and validation for held slider drags. */
+/** Server-authoritative lifetime and validation for slider value boards. */
 public final class WorldUiSliderSessionService {
     private static final double MAX_DISTANCE_SQUARED = 64.0D;
     private static final long TIMEOUT_TICKS = 40L;
@@ -43,7 +43,7 @@ public final class WorldUiSliderSessionService {
         SESSIONS.put(context.player().getUUID(), session);
         PacketDistributor.sendToPlayer(context.player(),
             new WorldUiSliderSessionPacket(token, instance.normalize(value),
-                instance.component().dragPixelsForFullRange()));
+                instance.minimum(), instance.maximum(), instance.step()));
         return true;
     }
 
@@ -62,17 +62,20 @@ public final class WorldUiSliderSessionService {
         if (!target.controllerPos().equals(session.controllerPos())
             || !target.definitionId().equals(session.definitionId())
             || target.surfaces().stream().noneMatch(surface ->
-                surface.surfaceId().equals(session.instance().sliderId()))
-            || !session.binding().apply(player, controller,
-                session.instance().valueAt(normalized))) {
+                surface.surfaceId().equals(session.instance().sliderId()))) {
             end(player);
             return;
         }
-        if (finished) {
-            end(player);
-        } else {
+        if (!finished) {
             SESSIONS.put(player.getUUID(), session.withLastUpdateTick(now));
+            return;
         }
+        if (!session.binding().apply(player, controller,
+            session.instance().valueAt(normalized))) {
+            end(player);
+            return;
+        }
+        end(player);
     }
 
     /** Clears dropped releases, disconnected players and dimension changes. */

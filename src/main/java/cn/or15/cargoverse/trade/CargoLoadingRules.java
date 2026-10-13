@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
+
 /** Pure arithmetic and compatibility rules shared by loading previews and transactions. */
 public final class CargoLoadingRules {
     private CargoLoadingRules() {}
@@ -7,6 +9,18 @@ public final class CargoLoadingRules {
     public static boolean acceptsCurrentLoad(String currentCargoGood, int currentUnits, String requestedCargoGood) {
         return currentUnits <= 0 || CargoGood.NONE.id().equals(CargoGood.normalize(currentCargoGood))
             || CargoGood.normalize(currentCargoGood).equals(CargoGood.normalize(requestedCargoGood));
+    }
+
+    /** Shared candidate filter used by every loading terminal. */
+    public static boolean acceptsContainer(CargoContainerInstance container,
+                                           String requestedCargoGood) {
+        if (container == null) return true;
+        String good = CargoGood.normalize(requestedCargoGood);
+        String current = container.hasCargo()
+            ? container.load().cargoGood() : CargoGood.NONE.id();
+        int currentUnits = container.hasCargo() ? container.load().units() : 0;
+        return container.container().supports(good)
+            && acceptsCurrentLoad(current, currentUnits, good);
     }
 
     public static int remainingCapacity(int capacity, int currentUnits) {

@@ -10,12 +10,15 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
+import java.util.List;
 
 import static cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSavedData.*;
 
 /** Versioned NBT codec for shared trade-map metadata. */
 final class TradeMapSharedMarkerCodec {
-    private static final int DATA_VERSION = 2;
+    private static final int DATA_VERSION = 3;
+    private static final String PLAYER_TRADE_POINT_PREFIX =
+        "player_trade_point|";
 
     private TradeMapSharedMarkerCodec() {
     }
@@ -23,8 +26,10 @@ final class TradeMapSharedMarkerCodec {
     static void read(CompoundTag tag,
                      Map<String, StructureMarker> structuresById,
                      Map<String, NavigationMarker> navigationById,
+                     Map<String, PlayerTradePointMarker> playerTradePointsById,
                      Map<String, TradeMapDiscoveryInfo> discoveriesById) {
-        if (tag.getInt("DataVersion") != DATA_VERSION) return;
+        int version = tag.getInt("DataVersion");
+        if (version < 2 || version > DATA_VERSION) return;
         ListTag structures = tag.getList("Structures", Tag.TAG_COMPOUND);
         for (int index = 0;
              index < Math.min(structures.size(), SavedDataLimits.MAX_ENTRIES);
@@ -37,7 +42,28 @@ final class TradeMapSharedMarkerCodec {
              index < Math.min(navigation.size(), SavedDataLimits.MAX_ENTRIES);
              index++) {
             NavigationMarker marker = readNavigation(navigation.getCompound(index));
-            if (marker != null) navigationById.put(marker.markerId(), marker);
+            if (marker == null) continue;
+            if (marker.markerId().startsWith(PLAYER_TRADE_POINT_PREFIX)) {
+                PlayerTradePointMarker migrated = new PlayerTradePointMarker(
+                    marker.markerId(), marker.dimension(), marker.displayName(),
+                    marker.position(), marker.ownerId(), marker.shared(),
+                    List.of(), List.of());
+                playerTradePointsById.put(migrated.markerId(), migrated);
+            } else {
+                navigationById.put(marker.markerId(), marker);
+            }
+        }
+        if (version >= 3) {
+            ListTag playerTradePoints = tag.getList("PlayerTradePoints",
+                Tag.TAG_COMPOUND);
+            for (int index = 0; index < Math.min(playerTradePoints.size(),
+                SavedDataLimits.MAX_ENTRIES); index++) {
+                PlayerTradePointMarker marker = readPlayerTradePoint(
+                    playerTradePoints.getCompound(index));
+                if (marker != null) {
+                    playerTradePointsById.put(marker.markerId(), marker);
+                }
+            }
         }
         ListTag tradePoints = tag.getList("TradePointDiscoveries", Tag.TAG_COMPOUND);
         for (int index = 0;
@@ -54,6 +80,7 @@ final class TradeMapSharedMarkerCodec {
     static CompoundTag write(CompoundTag tag,
                              Iterable<StructureMarker> structureMarkers,
                              Iterable<NavigationMarker> navigationMarkers,
+                             Iterable<PlayerTradePointMarker> playerTradePoints,
                              Map<String, TradeMapDiscoveryInfo> discoveriesById) {
         tag.putInt("DataVersion", DATA_VERSION);
         ListTag structures = new ListTag();
@@ -69,6 +96,13 @@ final class TradeMapSharedMarkerCodec {
             navigation.add(writeNavigation(marker));
         }
         tag.put("NavigationMarkers", navigation);
+
+        ListTag playerMarkers = new ListTag();
+        for (PlayerTradePointMarker marker : playerTradePoints) {
+            if (playerMarkers.size() >= SavedDataLimits.MAX_ENTRIES) break;
+            playerMarkers.add(writePlayerTradePoint(marker));
+        }
+        tag.put("PlayerTradePoints", playerMarkers);
 
         ListTag tradePoints = new ListTag();
         for (Map.Entry<String, TradeMapDiscoveryInfo> entry
@@ -139,6 +173,55 @@ final class TradeMapSharedMarkerCodec {
             BlockPos.of(tag.getLong("Position")),
             tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null,
             tag.getBoolean("Shared"));
+    }
+
+    private static CompoundTag writePlayerTradePoint(
+        PlayerTradePointMarker marker) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("MarkerId", marker.markerId());
+        tag.putString("Dimension", marker.dimension().toString());
+        tag.putString("DisplayName", marker.displayName());
+        tag.putLong("Position", marker.position().asLong());
+        if (marker.ownerId() != null) tag.putUUID("OwnerId", marker.ownerId());
+        tag.putBoolean("Shared", marker.shared());
+        tag.put("ConsumedCargoGoods", writeStrings(marker.consumedCargoGoods()));
+        tag.put("OutputCargoGoods", writeStrings(marker.outputCargoGoods()));
+        return tag;
+    }
+
+    private static PlayerTradePointMarker readPlayerTradePoint(
+        CompoundTag tag) {
+        String markerId = safe(tag.getString("MarkerId"), 256);
+        ResourceLocation dimension = ResourceLocation.tryParse(
+            safe(tag.getString("Dimension"), 256));
+        String displayName = cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity
+            .normalizeName(tag.getString("DisplayName"));
+        if (markerId.isBlank() || dimension == null || displayName.isBlank()) {
+            return null;
+        }
+        return new PlayerTradePointMarker(markerId, dimension, displayName,
+            BlockPos.of(tag.getLong("Position")),
+            tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null,
+            tag.getBoolean("Shared"),
+            readStrings(tag.getList("ConsumedCargoGoods", Tag.TAG_STRING)),
+            readStrings(tag.getList("OutputCargoGoods", Tag.TAG_STRING)));
+    }
+
+    private static ListTag writeStrings(List<String> values) {
+        ListTag list = new ListTag();
+        for (String value : values) {
+            list.add(net.minecraft.nbt.StringTag.valueOf(value));
+        }
+        return list;
+    }
+
+    private static List<String> readStrings(ListTag values) {
+        java.util.ArrayList<String> result = new java.util.ArrayList<>();
+        for (int index = 0; index < Math.min(values.size(),
+            cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS); index++) {
+            result.add(values.getString(index));
+        }
+        return List.copyOf(result);
     }
 
     private static CompoundTag writeDiscovery(TradeMapDiscoveryInfo discovery) {

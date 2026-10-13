@@ -153,7 +153,8 @@ public final class ContainerLoaderDisplay {
     private void renderTop(WorldUiRenderContext context,
                            ContainerLoaderDisplaySnapshot snapshot,
                            AnimationState animation) {
-        CONTAINER_NAME.renderAnimated(context, snapshot.containerName(),
+        CONTAINER_NAME.renderAnimated(context, snapshot.hasContainer()
+                ? snapshot.containerName() : TerminalDisplayText.noContainer(),
             new SurfaceRect(32, 0, 256, 24), WorldUiRenderLayers.CONTENT,
             animation.containerName);
         MASS.renderAnimated(context, massValue(snapshot.containerMass()),
@@ -262,7 +263,7 @@ public final class ContainerLoaderDisplay {
     }
 
     static String cargoName(ContainerLoaderDisplaySnapshot snapshot) {
-        if (snapshot == null || !snapshot.hasContainer()) return "";
+        if (snapshot == null) return "";
         if (!snapshot.hasCargo()) {
             return TerminalDisplayText.fitWithSuffix(Component.translatable(
                 "display.cargoverse.container_loader.no_compatible_cargo")

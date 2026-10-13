@@ -87,13 +87,17 @@ final class TradeMapClientController {
             .filter(entry -> dimension.equals(entry.dimension())).toList());
     }
 
-    void receiveTradePointMarkers(List<TradeMapTradePointMarkersPacket.Entry> entries) {
+    void receiveTradePointMarkers(
+        List<TradeMapTradePointMarkersPacket.Entry> entries,
+        List<String> removedMarkerIds) {
         ClientLevel level = this.minecraft.level;
-        if (level == null || entries == null || entries.isEmpty()) return;
+        if (level == null) return;
         if (!ensureSession(level)) return;
         var dimension = level.dimension().location();
-        this.tradePointMarkers.putAll(entries.stream()
-            .filter(entry -> dimension.equals(entry.dimension())).toList());
+        List<TradeMapTradePointMarkersPacket.Entry> localEntries =
+            entries == null ? List.of() : entries.stream()
+                .filter(entry -> dimension.equals(entry.dimension())).toList();
+        this.tradePointMarkers.apply(localEntries, removedMarkerIds);
     }
 
     void receiveNavigationMarkers(List<TradeMapNavigationMarkersPacket.Entry> entries,

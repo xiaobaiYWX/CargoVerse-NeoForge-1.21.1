@@ -96,11 +96,6 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
                     state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        if (placer instanceof Player player
-            && level.getBlockEntity(pos)
-                instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
-            terminal.bindNearest(player);
-        }
     }
 
     @Override protected RenderShape getRenderShape(BlockState state) {
@@ -170,13 +165,6 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
             instanceof PlayerTradePointAuxiliaryBlockEntity terminal)) {
             return InteractionResult.PASS;
         }
-        if (player.isShiftKeyDown()) {
-            boolean bound = terminal.bindNearest(player);
-            player.displayClientMessage(Component.translatable(bound
-                ? "message.cargoverse.player_trade_point.bound"
-                : "message.cargoverse.player_trade_point.no_core"), true);
-            return InteractionResult.CONSUME;
-        }
         return dispatch(player, pos, hit).kind()
             == WorldUiDispatchResult.Kind.PASS
             ? InteractionResult.PASS : InteractionResult.SUCCESS;
@@ -236,8 +224,8 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
         BlockPos controller = controllerPosition(pos, state);
         if (level.getBlockEntity(controller)
             instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
-            var core = terminal.core();
-            if (core != null && !core.isOwner(player)) return 0.0F;
+            if (terminal.ownerId() != null
+                && !terminal.ownerId().equals(player.getUUID())) return 0.0F;
         }
         return super.getDestroyProgress(state, player, level, pos);
     }

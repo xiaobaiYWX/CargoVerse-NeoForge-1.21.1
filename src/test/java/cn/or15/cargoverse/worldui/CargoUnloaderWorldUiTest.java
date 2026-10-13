@@ -2,7 +2,6 @@ package cn.or15.cargoverse.worldui;
 
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
-import cn.or15.cargoverse.worldui.button.WorldUiButtonInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -21,8 +20,7 @@ class CargoUnloaderWorldUiTest {
             var surfaces = CargoUnloaderSurfaces.create(BlockPos.ZERO, facing, 42);
             assertEquals(Set.of("cargo_icon", "good_name", "total_price",
                     "price_delta", "container_name", "cargo_name",
-                    "capacity", "integrity", "amount", "unload",
-                    "previous_container", "next_container"),
+                    "capacity", "integrity", "amount", "unload"),
                 surfaces.stream().map(SurfaceAnchor::surfaceId)
                     .collect(Collectors.toSet()));
             SurfaceAnchor top = surfaces.stream()
@@ -95,45 +93,6 @@ class CargoUnloaderWorldUiTest {
             slider.worldWidth(), 1.0E-8D);
         assertEquals(instance.component().thumbDepthMcpx() / 16.0D,
             slider.worldHeight(), 1.0E-8D);
-    }
-
-    @Test
-    void containerSelectorHitPlanesMatchTheirRenderedCenters() {
-        var surfaces = CargoUnloaderSurfaces.create(BlockPos.ZERO,
-            Direction.NORTH, 1);
-        assertButtonCenter(surfaces, "previous_container",
-            CargoUnloaderSurfaces.PREVIOUS_CONTAINER_BUTTON_CENTER,
-            CargoUnloaderWorldUi.PREVIOUS_CONTAINER_BUTTON);
-        assertButtonCenter(surfaces, "next_container",
-            CargoUnloaderSurfaces.NEXT_CONTAINER_BUTTON_CENTER,
-            CargoUnloaderWorldUi.NEXT_CONTAINER_BUTTON);
-        assertEquals(2.5D,
-            CargoUnloaderSurfaces.CONTAINER_SELECTOR_UP_OFFSET_MCPX,
-            1.0E-8D);
-        assertEquals(11.0D,
-            CargoUnloaderSurfaces.PREVIOUS_CONTAINER_BUTTON_CENTER.z,
-            1.0E-8D);
-        assertEquals(7.0D,
-            CargoUnloaderSurfaces.NEXT_CONTAINER_BUTTON_CENTER.z,
-            1.0E-8D);
-    }
-
-    private static void assertButtonCenter(java.util.List<SurfaceAnchor> surfaces,
-                                           String id, Vec3 rawCenter,
-                                           WorldUiButtonInstance instance) {
-        SurfaceAnchor button = surfaces.stream()
-            .filter(value -> id.equals(value.surfaceId()))
-            .findFirst().orElseThrow();
-        Vec3 modelCenter = CargoUnloaderSurfaces.rotateAroundX(rawCenter,
-            CargoUnloaderSurfaces.CONTROL_PANEL_PIVOT,
-            CargoUnloaderSurfaces.LOWER_PANEL_ANGLE).scale(1.0D / 16.0D);
-        double offset = instance.component().modelFrame()
-            .interactionOffsetMcpx() / 16.0D;
-        Vec3 interactionCenter = center(button);
-        assertVec(modelCenter.add(button.normal().scale(offset)),
-            interactionCenter);
-        assertVec(modelCenter, interactionCenter.subtract(
-            button.normal().scale(offset)));
     }
 
     private static Vec3 center(SurfaceAnchor anchor) {

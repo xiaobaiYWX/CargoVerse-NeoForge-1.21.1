@@ -15,9 +15,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 /** Small per-player discovery payload for generated trade-point structures. */
-public record TradeMapTradePointMarkersPacket(List<Entry> entries)
+public record TradeMapTradePointMarkersPacket(List<Entry> entries,
+                                              List<String> removedMarkerIds)
     implements CustomPacketPayload {
     private static final int MAX_ENTRIES = 128;
+    public static final int PLAYER_TRADE_POINT_LEVEL = -1;
     public static final Type<TradeMapTradePointMarkersPacket> TYPE = new Type<>(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
             "trade_map_trade_point_markers"));
@@ -29,6 +31,14 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
     public TradeMapTradePointMarkersPacket {
         entries = entries == null ? List.of()
             : List.copyOf(entries.stream().limit(MAX_ENTRIES).toList());
+        removedMarkerIds = removedMarkerIds == null ? List.of()
+            : List.copyOf(removedMarkerIds.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .limit(MAX_ENTRIES).toList());
+    }
+
+    public TradeMapTradePointMarkersPacket(List<Entry> entries) {
+        this(entries, List.of());
     }
 
     @Override
@@ -53,6 +63,10 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
             writeCargoGoods(buffer, entry.consumedCargoGoods);
             writeCargoGoods(buffer, entry.outputCargoGoods);
             entry.discovery.write(buffer);
+        }
+        buffer.writeVarInt(packet.removedMarkerIds.size());
+        for (String markerId : packet.removedMarkerIds) {
+            buffer.writeUtf(markerId, 256);
         }
     }
 
@@ -80,13 +94,20 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
                     discovery));
             }
         }
-        return new TradeMapTradePointMarkersPacket(entries);
+        int removedCount = Math.min(MAX_ENTRIES,
+            Math.max(0, buffer.readVarInt()));
+        List<String> removed = new ArrayList<>(removedCount);
+        for (int index = 0; index < removedCount; index++) {
+            String markerId = buffer.readUtf(256);
+            if (!markerId.isBlank()) removed.add(markerId);
+        }
+        return new TradeMapTradePointMarkersPacket(entries, removed);
     }
 
     public static void handle(TradeMapTradePointMarkersPacket packet,
                               IPayloadContext context) {
         context.enqueueWork(() -> ClientPacketDispatcher.syncTradeMapTradePointMarkers(
-            packet.entries));
+            packet.entries, packet.removedMarkerIds));
     }
 
     public record Entry(String instanceId, ResourceLocation dimension,
@@ -102,7 +123,8 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
             if (displayName.length() > 256) {
                 displayName = displayName.substring(0, 256);
             }
-            prosperityLevel = Math.max(0, Math.min(5, prosperityLevel));
+            prosperityLevel = Math.max(PLAYER_TRADE_POINT_LEVEL,
+                Math.min(5, prosperityLevel));
             discovery = discovery == null
                 ? new TradeMapDiscoveryInfo("", 0L) : discovery;
             if (minX > maxX) {
@@ -117,6 +139,10 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries)
             }
             consumedCargoGoods = sanitizeCargoGoods(consumedCargoGoods);
             outputCargoGoods = sanitizeCargoGoods(outputCargoGoods);
+        }
+
+        public boolean playerTradePoint() {
+            return prosperityLevel == PLAYER_TRADE_POINT_LEVEL;
         }
 
     }

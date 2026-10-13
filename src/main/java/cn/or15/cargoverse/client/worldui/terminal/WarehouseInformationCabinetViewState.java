@@ -1,27 +1,25 @@
 package cn.or15.cargoverse.client.worldui.terminal;
 
 import cn.or15.cargoverse.client.worldui.WorldUiViewState;
-import cn.or15.cargoverse.network.dto.TradePointSupplyEntry;
+import cn.or15.cargoverse.worldui.terminal.WarehouseInformationEntry;
 
 import java.util.List;
 
 public record WarehouseInformationCabinetViewState(
     long revision,
     boolean bound,
-    List<String> acquisitionGoods,
-    List<TradePointSupplyEntry> outputEntries,
+    List<WarehouseInformationEntry> entries,
     int page,
     boolean inputMode,
     long animationKey
 ) implements WorldUiViewState {
     public WarehouseInformationCabinetViewState {
-        acquisitionGoods = acquisitionGoods == null ? List.of() : List.copyOf(acquisitionGoods);
-        outputEntries = outputEntries == null ? List.of() : List.copyOf(outputEntries);
+        entries = entries == null ? List.of() : List.copyOf(entries);
         page = Math.max(0, page);
     }
 
     public int selectedEntryCount() {
-        return inputMode ? acquisitionGoods.size() : outputEntries.size();
+        return entries.size();
     }
 
     public int selectedPage() {
@@ -29,6 +27,6 @@ public record WarehouseInformationCabinetViewState(
     }
 
     public String selectedModeLabel() {
-        return inputMode ? "收购" : "出售";
+        return inputMode ? "收购" : "销售商品";
     }
 }

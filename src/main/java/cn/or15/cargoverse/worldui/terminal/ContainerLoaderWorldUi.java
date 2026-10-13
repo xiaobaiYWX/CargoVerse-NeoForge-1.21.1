@@ -29,27 +29,14 @@ public final class ContainerLoaderWorldUi {
     public static final int TOP_HEIGHT = 88;
     public static final int CONSOLE_WIDTH = 320;
     public static final int CONSOLE_HEIGHT = 88;
-    /** The vertical-panel button body is recessed, leaving a 0.25 MCpx cap. */
-    public static final double TOP_BUTTON_BASE_Z_MCPX = 16.24D;
-    public static final double TOP_BUTTON_FACE_Z_MCPX = 15.24D;
     public static final ResourceLocation PREVIOUS_CARGO_ACTION = id(
         "container_loader/previous_cargo");
     public static final ResourceLocation NEXT_CARGO_ACTION = id(
         "container_loader/next_cargo");
     public static final ResourceLocation AMOUNT_ACTION = id(
         "container_loader/amount");
-    public static final ResourceLocation PREVIOUS_CONTAINER_ACTION = id(
-        "container_loader/previous_container");
-    public static final ResourceLocation NEXT_CONTAINER_ACTION = id(
-        "container_loader/next_container");
     public static final ResourceLocation LOAD_ACTION = id(
         "container_loader/load");
-    public static final WorldUiButtonInstance PREVIOUS_CONTAINER_BUTTON =
-        WorldUiButtonComponents.NORMAL.instance("previous_container",
-            WorldUiButtonDirection.UP);
-    public static final WorldUiButtonInstance NEXT_CONTAINER_BUTTON =
-        WorldUiButtonComponents.NORMAL.instance("next_container",
-            WorldUiButtonDirection.DOWN);
     public static final WorldUiButtonInstance PREVIOUS_CARGO_BUTTON =
         WorldUiButtonComponents.NORMAL.instance("previous_cargo",
             WorldUiButtonDirection.LEFT);
@@ -57,7 +44,6 @@ public final class ContainerLoaderWorldUi {
         WorldUiButtonComponents.NORMAL.instance("next_cargo",
             WorldUiButtonDirection.RIGHT);
     public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(
-        PREVIOUS_CONTAINER_BUTTON, NEXT_CONTAINER_BUTTON,
         PREVIOUS_CARGO_BUTTON, NEXT_CARGO_BUTTON);
     public static final WorldUiLargeButtonInstance LOAD_BUTTON =
         WorldUiButtonComponents.LARGE_BUTTON.instance("load",
@@ -90,10 +76,6 @@ public final class ContainerLoaderWorldUi {
     private static WorldUiButtonSet<ContainerLoaderBlockEntity> createButtons() {
         var builder = WorldUiButtonSet.builder(DEFINITION_ID,
             ContainerLoaderBlockEntity.class);
-        PREVIOUS_CONTAINER_BUTTON.install(builder, PREVIOUS_CONTAINER_ACTION,
-            (context, loader) -> result(loader.changeSelectedContainer(-1)));
-        NEXT_CONTAINER_BUTTON.install(builder, NEXT_CONTAINER_ACTION,
-            (context, loader) -> result(loader.changeSelectedContainer(1)));
         PREVIOUS_CARGO_BUTTON.install(builder, PREVIOUS_CARGO_ACTION,
             (context, loader) -> result(loader.changeSelectedCargo(-1)));
         NEXT_CARGO_BUTTON.install(builder, NEXT_CARGO_ACTION,

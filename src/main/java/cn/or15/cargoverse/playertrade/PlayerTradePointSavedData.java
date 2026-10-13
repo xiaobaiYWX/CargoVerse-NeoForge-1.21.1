@@ -2,7 +2,6 @@ package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +59,11 @@ public final class PlayerTradePointSavedData extends SavedData {
         return id != null && entries.containsKey(id);
     }
 
+    public synchronized UUID ownerOf(UUID id) {
+        Entry entry = id == null ? null : entries.get(id);
+        return entry == null ? null : entry.ownerId();
+    }
+
     public synchronized PlayerTradePointBlockEntity resolve(ServerLevel level,
                                                              UUID id) {
         Entry entry = id == null ? null : entries.get(id);
@@ -71,21 +75,6 @@ public final class PlayerTradePointSavedData extends SavedData {
             instanceof PlayerTradePointBlockEntity core
             && id.equals(core.tradePointId())) return core;
         return null;
-    }
-
-    public synchronized PlayerTradePointBlockEntity nearest(ServerLevel level,
-                                                             BlockPos origin,
-                                                             UUID owner,
-                                                             double maximumDistance) {
-        double maximumSquared = maximumDistance * maximumDistance;
-        return entries.values().stream()
-            .filter(entry -> entry.dimensionId().equals(
-                level.dimension().location().toString()))
-            .filter(entry -> owner == null || owner.equals(entry.ownerId()))
-            .filter(entry -> entry.pos().distSqr(origin) <= maximumSquared)
-            .sorted(Comparator.comparingDouble(entry -> entry.pos().distSqr(origin)))
-            .map(entry -> resolve(level, entry.id()))
-            .filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     public synchronized List<Entry> entries() {

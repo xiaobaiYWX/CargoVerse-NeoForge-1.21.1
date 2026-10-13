@@ -5,8 +5,12 @@ import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
+import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
+import cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModItems;
+import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.EnumMap;
 import java.util.Map;
@@ -60,7 +64,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     }
     public boolean isOpen() { return open; }
     public boolean isOperational() {
-        return open && readinessMask() == requiredReadinessMask();
+        return open && hasRequiredComponents(readinessMask());
     }
     public boolean hasStock() {
         return listings.values().stream().anyMatch(value -> value.units() > 0);
@@ -92,7 +96,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     }
     public boolean enableTrading() {
         if (open) return true;
-        if (readinessMask() != requiredReadinessMask()) return false;
+        if (!hasRequiredComponents(readinessMask())) return false;
         open = true;
         markUpdated();
         return true;
@@ -133,15 +137,15 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         markUpdated();
     }
 
-    public void bindComponent(PlayerTradePointComponentType type,
-                              BlockPos pos) {
-        if (type == null || pos == null) return;
-        BlockPos previous = components.put(type, pos.immutable());
-        if (!pos.equals(previous)) {
-            clearComponentBinding(type, previous);
-            open = false;
-            markUpdated();
-        }
+    public boolean bindComponent(PlayerTradePointComponentType type,
+                                 BlockPos pos) {
+        if (type == null || pos == null) return false;
+        BlockPos previous = components.get(type);
+        if (previous != null) return previous.equals(pos);
+        components.put(type, pos.immutable());
+        if (type.required()) open = false;
+        markUpdated();
+        return true;
     }
 
     public void unbindComponent(PlayerTradePointComponentType type,
@@ -150,13 +154,52 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             return;
         }
         components.remove(type);
-        open = false;
+        if (type.required()) open = false;
         markUpdated();
     }
 
     public boolean isBoundComponent(PlayerTradePointComponentType type,
                                     BlockPos pos) {
         return type != null && pos != null && pos.equals(components.get(type));
+    }
+
+    /** Returns the registered controller position for a bound component. */
+    public BlockPos componentPosition(PlayerTradePointComponentType type) {
+        BlockPos pos = type == null ? null : components.get(type);
+        return pos == null ? null : pos.immutable();
+    }
+
+    public Map<PlayerTradePointComponentType, BlockPos> componentPositions() {
+        return Map.copyOf(components);
+    }
+
+    public void unbindAllComponents() {
+        boolean changed = open || !components.isEmpty();
+        open = false;
+        if (level instanceof ServerLevel serverLevel) {
+            // Area membership is persistent even when one or more marker
+            // chunks are not currently loaded.
+            PlayerTradeAreaSavedData.get(serverLevel).unbindByCore(tradePointId);
+        }
+        Map.copyOf(components).forEach(this::clearComponentBinding);
+        components.clear();
+        if (changed) markUpdated();
+    }
+
+    /** Resolves the collectively bound four-marker operation area. */
+    public PlayerTradeAreaMarkerBlockEntity operationArea(
+        PlayerTradeAreaType type) {
+        if (type == null || !(level instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        BlockPos pos = components.get(type.componentType());
+        if (pos == null || !serverLevel.getChunkSource().hasChunk(
+            pos.getX() >> 4, pos.getZ() >> 4)) return null;
+        return serverLevel.getBlockEntity(pos)
+            instanceof PlayerTradeAreaMarkerBlockEntity marker
+            && marker.areaType() == type
+            && tradePointId.equals(marker.tradePointId())
+            && marker.isFormed() ? marker : null;
     }
 
     public int readinessMask() {
@@ -179,7 +222,9 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             if (serverLevel.getBlockEntity(pos)
                 instanceof PlayerTradePointBoundComponent component
                 && type == component.componentType()
-                && tradePointId.equals(component.tradePointId())) {
+                && tradePointId.equals(component.tradePointId())
+                && (!(component instanceof PlayerTradeAreaMarkerBlockEntity area)
+                    || area.isFormed() && area.isController())) {
                 mask |= componentBit(type);
             }
         }
@@ -196,7 +241,17 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     }
 
     public static int requiredReadinessMask() {
-        return (1 << (PlayerTradePointComponentType.values().length + 1)) - 1;
+        int mask = walletReadinessBit();
+        for (PlayerTradePointComponentType type
+            : PlayerTradePointComponentType.values()) {
+            if (type.required()) mask |= componentBit(type);
+        }
+        return mask;
+    }
+
+    public static boolean hasRequiredComponents(int mask) {
+        int required = requiredReadinessMask();
+        return (mask & required) == required;
     }
 
     public static void serverTick(ServerLevel level, BlockPos pos,
@@ -205,7 +260,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         if (level.getGameTime() % 20L != 0L) return;
         int previousMask = core.cachedReadinessMask;
         int currentMask = core.readinessMask();
-        if (core.open && currentMask != requiredReadinessMask()) {
+        if (core.open && !hasRequiredComponents(currentMask)) {
             core.open = false;
             core.markUpdated();
         } else if (previousMask != currentMask) {
@@ -217,20 +272,45 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return listings.get(goodId);
     }
 
-    public PlayerTradeListing listingOrCreate(String goodId, int basePrice) {
+    public List<PlayerTradeListing> listingSnapshot() {
+        return List.copyOf(listings.values());
+    }
+
+    public void configureListingOffer(String goodId, int basePrice,
+                                      boolean saleMode, int unitPrice,
+                                      int thresholdUnits,
+                                      int minimumIntegrity) {
         PlayerTradeListing current = listings.get(goodId);
-        if (current != null) return current;
-        PlayerTradeListing created = PlayerTradeListing.defaults(goodId,
-            basePrice);
-        listings.put(goodId, created);
-        markUpdated();
-        return created;
+        if (current == null) {
+            current = PlayerTradeListing.defaults(goodId, basePrice);
+        }
+        putListing(saleMode
+            ? current.withSaleOffer(unitPrice, thresholdUnits)
+            : current.withPurchaseOffer(unitPrice, thresholdUnits,
+                minimumIntegrity));
     }
 
     public void putListing(PlayerTradeListing listing) {
         if (listing == null || listing.cargoGoodId().isBlank()) return;
-        listings.put(listing.cargoGoodId(), listing);
+        PlayerTradeListing previous = listings.put(listing.cargoGoodId(),
+            listing);
         markUpdated();
+        if (previous == null
+            || previous.purchasesEnabled() != listing.purchasesEnabled()
+            || previous.salesEnabled() != listing.salesEnabled()) {
+            syncBeaconMarker();
+        }
+    }
+
+    private void syncBeaconMarker() {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        BlockPos beaconPos = components.get(PlayerTradePointComponentType.BEACON);
+        if (beaconPos == null || !serverLevel.getChunkSource().hasChunk(
+            beaconPos.getX() >> 4, beaconPos.getZ() >> 4)) return;
+        if (serverLevel.getBlockEntity(beaconPos)
+            instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
+            PlayerTradePointBeaconSync.update(serverLevel, beacon);
+        }
     }
 
     public long walletBalance() {
@@ -285,10 +365,8 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     @Override public void onLoad() { super.onLoad(); register(); }
     public void unregister() {
         if (level instanceof ServerLevel serverLevel) {
+            unbindAllComponents();
             PlayerTradePointSavedData.get(serverLevel).remove(tradePointId);
-            Map.copyOf(components).forEach(this::clearComponentBinding);
-            components.clear();
-            open = false;
         }
     }
 
@@ -304,6 +382,9 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         if (serverLevel.getBlockEntity(pos)
             instanceof PlayerCargoTerminalBlockEntity cargoTerminal) {
             cargoTerminal.clearBindingFromCore(tradePointId);
+        } else if (serverLevel.getBlockEntity(pos)
+            instanceof PlayerTradeAreaMarkerBlockEntity marker) {
+            marker.clearBindingFromCore(tradePointId);
         } else if (serverLevel.getBlockEntity(pos)
             instanceof PlayerTradePointAuxiliaryBlockEntity auxiliary) {
             auxiliary.clearBindingFromCore(tradePointId);
@@ -346,6 +427,11 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             row.putDouble("Integrity", listing.averageIntegrity());
             row.putInt("PurchasePrice", listing.purchasePrice());
             row.putInt("SalePrice", listing.salePrice());
+            row.putInt("SaleReserveUnits", listing.saleReserveUnits());
+            row.putInt("PurchaseTargetUnits",
+                listing.purchaseTargetUnits());
+            row.putInt("MinimumPurchaseIntegrity",
+                listing.minimumPurchaseIntegrity());
             row.putBoolean("PurchasesEnabled", listing.purchasesEnabled());
             row.putBoolean("SalesEnabled", listing.salesEnabled());
             rows.add(row);
@@ -386,8 +472,17 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             CompoundTag row = rows.getCompound(i);
             PlayerTradeListing listing = new PlayerTradeListing(
                 row.getString("Good"), row.getInt("Units"),
-                row.getInt("Capacity"), row.getDouble("Integrity"),
+                PlayerTradeListing.MAX_CAPACITY,
+                row.getDouble("Integrity"),
                 row.getInt("PurchasePrice"), row.getInt("SalePrice"),
+                row.contains("SaleReserveUnits", Tag.TAG_INT)
+                    ? row.getInt("SaleReserveUnits") : 0,
+                row.contains("PurchaseTargetUnits", Tag.TAG_INT)
+                    ? row.getInt("PurchaseTargetUnits")
+                    : row.getBoolean("PurchasesEnabled")
+                        ? row.getInt("Capacity") : 0,
+                row.contains("MinimumPurchaseIntegrity", Tag.TAG_INT)
+                    ? row.getInt("MinimumPurchaseIntegrity") : 0,
                 row.getBoolean("PurchasesEnabled"),
                 row.getBoolean("SalesEnabled"));
             if (!listing.cargoGoodId().isBlank()) {

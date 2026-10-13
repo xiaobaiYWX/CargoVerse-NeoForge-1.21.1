@@ -15,6 +15,12 @@ public final class TradePointPricingService {
     public static double currentBuyModifier(ServerLevel level, String tradePointId, String cargoGood) {
         TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
+        return currentBuyModifier(state, definition, cargoGood);
+    }
+
+    public static double currentBuyModifier(TradePointState state,
+                                            TradePointDefinition definition,
+                                            String cargoGood) {
         return buyModifier(state, definition, cargoGood);
     }
 
@@ -33,6 +39,12 @@ public final class TradePointPricingService {
     public static double currentSellModifier(ServerLevel level, String tradePointId, String cargoGood) {
         TradePointState state = TradePointDayProcessor.recoveredState(level, tradePointId);
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(level, tradePointId);
+        return currentSellModifier(state, definition, cargoGood);
+    }
+
+    public static double currentSellModifier(TradePointState state,
+                                             TradePointDefinition definition,
+                                             String cargoGood) {
         return sellModifier(state, definition, cargoGood);
     }
 

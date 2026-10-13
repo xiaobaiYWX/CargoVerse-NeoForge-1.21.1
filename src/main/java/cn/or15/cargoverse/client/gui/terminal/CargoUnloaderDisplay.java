@@ -91,7 +91,9 @@ public final class CargoUnloaderDisplay {
                 }
             }
             case "container_name" -> CONTAINER_NAME.renderAnimated(context,
-                state.snapshot().containerName(), full,
+                state.snapshot().hasContainer()
+                    ? state.snapshot().containerName()
+                        : TerminalDisplayText.noContainer(), full,
                 WorldUiRenderLayers.CONTENT, animation.containerName);
             case "cargo_name" -> CARGO_NAME.renderAnimated(context,
                 cargoName(state.snapshot()), full, WorldUiRenderLayers.CONTENT,
@@ -102,9 +104,16 @@ public final class CargoUnloaderDisplay {
                         state.snapshot().currentUnits()),
                         "/" + state.snapshot().maximumUnits(), 15) : "",
                 full, WorldUiRenderLayers.CONTENT, animation.capacity);
-            case "integrity" -> this.integrityMeter.renderAnimated(context,
-                state.snapshot().integrityRatio(), full,
-                WorldUiRenderLayers.CONTENT, animation.integrity);
+            case "integrity" -> {
+                if (state.snapshot().hasCargo()) {
+                    this.integrityMeter.renderAnimated(context,
+                        state.snapshot().integrityRatio(), full,
+                        WorldUiRenderLayers.CONTENT, animation.integrity);
+                } else {
+                    this.integrityMeter.renderEmpty(context, full,
+                        WorldUiRenderLayers.CONTENT);
+                }
+            }
             default -> { }
         }
     }
@@ -143,6 +152,7 @@ public final class CargoUnloaderDisplay {
             ? CargoGoodNames.name(snapshot.cargoGood()).getString()
             : snapshot.cargoName();
     }
+
     static String acquisitionName(CargoUnloaderDisplaySnapshot snapshot) {
         if (snapshot == null || !snapshot.hasContainer()) return "";
         if (!snapshot.sellable()) {

@@ -19,21 +19,20 @@ class WarehouseInformationCabinetWorldUiTest {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             var surfaces = WarehouseInformationCabinetSurfaces.create(
                 BlockPos.ZERO, facing);
-            assertEquals(4, surfaces.size());
+            assertEquals(24, surfaces.size());
             Set<String> ids = surfaces.stream().map(SurfaceAnchor::surfaceId)
                 .collect(Collectors.toSet());
-            assertEquals(Set.of("inventory", "page_status",
-                "page_previous", "page_next"), ids);
+            assertTrue(ids.containsAll(Set.of("mode", "page", "entry_0_name",
+                "entry_0_capacity", "entry_0_price", "entry_0_trend",
+                "entry_0_icon", "page_previous", "page_next")));
             SurfaceAnchor surface = surfaces.stream()
-                .filter(anchor -> "inventory".equals(anchor.surfaceId()))
+                .filter(anchor -> "entry_0_name".equals(anchor.surfaceId()))
                 .findFirst().orElseThrow();
-            assertEquals("inventory", surface.surfaceId());
-            assertEquals(WarehouseInformationCabinetWorldUi.INVENTORY_WIDTH,
-                surface.canvasWidth());
-            assertEquals(WarehouseInformationCabinetWorldUi.INVENTORY_HEIGHT,
-                surface.canvasHeight());
-            assertEquals(2.0D, surface.worldWidth());
-            assertEquals(2.0D, surface.worldHeight());
+            assertEquals("entry_0_name", surface.surfaceId());
+            assertEquals(160, surface.canvasWidth());
+            assertEquals(48, surface.canvasHeight());
+            assertEquals(10.0D / 16.0D, surface.worldWidth());
+            assertEquals(3.0D / 16.0D, surface.worldHeight());
             Vec3 expectedNormal = Vec3.atLowerCornerOf(facing.getNormal());
             assertEquals(expectedNormal.x, surface.normal().x, 1.0E-8D);
             assertEquals(expectedNormal.y, surface.normal().y, 1.0E-8D);
@@ -45,14 +44,12 @@ class WarehouseInformationCabinetWorldUiTest {
                 surface.normal().scale(-1.0D), 3.0D).isPresent());
 
             SurfaceAnchor status = surfaces.stream()
-                .filter(anchor -> "page_status".equals(anchor.surfaceId()))
+                .filter(anchor -> "page".equals(anchor.surfaceId()))
                 .findFirst().orElseThrow();
-            assertEquals(WarehouseInformationCabinetWorldUi.STATUS_WIDTH,
-                status.canvasWidth());
-            assertEquals(WarehouseInformationCabinetWorldUi.STATUS_HEIGHT,
-                status.canvasHeight());
-            assertEquals(1.0D, status.worldWidth());
-            assertEquals(2.0D, status.worldHeight());
+            assertEquals(160, status.canvasWidth());
+            assertEquals(48, status.canvasHeight());
+            assertEquals(10.0D / 16.0D, status.worldWidth());
+            assertEquals(3.0D / 16.0D, status.worldHeight());
         }
     }
 }

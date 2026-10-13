@@ -2,6 +2,7 @@ package cn.or15.cargoverse.trademap.marker;
 
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
+import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapWorldIdentityPacket;
 import cn.or15.cargoverse.trademap.TradeMapWorldIdentity;
 import cn.or15.cargoverse.trademap.TradeMapWorldIdentitySavedData;
@@ -39,7 +40,19 @@ public final class TradeMapSharedMarkerSync {
             .filter(marker -> marker.visibleTo(player.getUUID()))
             .map(TradeMapSharedMarkerSync::navigationEntry)
             .toList();
+        List<String> legacyPlayerMarkerIds = data.playerTradePoints().stream()
+            .map(TradeMapSharedMarkerSavedData.PlayerTradePointMarker::markerId)
+            .toList();
         sendNavigationSnapshot(player, navigation);
+        sendNavigationRemovals(player, legacyPlayerMarkerIds);
+        List<TradeMapTradePointMarkersPacket.Entry> playerTradePoints =
+            data.playerTradePoints().stream()
+                .filter(marker -> player.serverLevel().dimension().location()
+                    .equals(marker.dimension()))
+                .filter(marker -> marker.visibleTo(player.getUUID()))
+                .map(PlayerTradePointBeaconSync::entry)
+                .toList();
+        sendPlayerTradePointSnapshot(player, playerTradePoints);
     }
 
     public static TradeMapStructureMarkersPacket.Entry structureEntry(
@@ -72,6 +85,28 @@ public final class TradeMapSharedMarkerSync {
                 new TradeMapNavigationMarkersPacket(
                     entries.subList(start, end), List.of(), first));
             first = false;
+        }
+    }
+
+    private static void sendNavigationRemovals(ServerPlayer player,
+                                                List<String> markerIds) {
+        for (int start = 0; start < markerIds.size();
+             start += PACKET_BATCH_SIZE) {
+            int end = Math.min(markerIds.size(), start + PACKET_BATCH_SIZE);
+            PacketDistributor.sendToPlayer(player,
+                new TradeMapNavigationMarkersPacket(List.of(),
+                    markerIds.subList(start, end)));
+        }
+    }
+
+    private static void sendPlayerTradePointSnapshot(ServerPlayer player,
+        List<TradeMapTradePointMarkersPacket.Entry> entries) {
+        for (int start = 0; start < entries.size();
+             start += PACKET_BATCH_SIZE) {
+            int end = Math.min(entries.size(), start + PACKET_BATCH_SIZE);
+            PacketDistributor.sendToPlayer(player,
+                new TradeMapTradePointMarkersPacket(
+                    entries.subList(start, end), List.of()));
         }
     }
 

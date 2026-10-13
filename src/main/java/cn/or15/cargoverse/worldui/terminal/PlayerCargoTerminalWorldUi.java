@@ -68,12 +68,6 @@ public final class PlayerCargoTerminalWorldUi {
     loaderButtons() {
         var builder = WorldUiButtonSet.builder(LOADER_DEFINITION_ID,
             PlayerCargoTerminalBlockEntity.class);
-        ContainerLoaderWorldUi.PREVIOUS_CONTAINER_BUTTON.install(builder,
-            id("player_container_loader/previous_container"),
-            (context, terminal) -> result(terminal.changeSelectedContainer(-1)));
-        ContainerLoaderWorldUi.NEXT_CONTAINER_BUTTON.install(builder,
-            id("player_container_loader/next_container"),
-            (context, terminal) -> result(terminal.changeSelectedContainer(1)));
         ContainerLoaderWorldUi.PREVIOUS_CARGO_BUTTON.install(builder,
             id("player_container_loader/previous_cargo"),
             (context, terminal) -> result(terminal.changeSelectedCargo(-1)));
@@ -102,12 +96,6 @@ public final class PlayerCargoTerminalWorldUi {
     unloaderButtons() {
         var builder = WorldUiButtonSet.builder(UNLOADER_DEFINITION_ID,
             PlayerCargoTerminalBlockEntity.class);
-        CargoUnloaderWorldUi.PREVIOUS_CONTAINER_BUTTON.install(builder,
-            id("player_cargo_unloader/previous_container"),
-            (context, terminal) -> result(terminal.changeSelectedContainer(-1)));
-        CargoUnloaderWorldUi.NEXT_CONTAINER_BUTTON.install(builder,
-            id("player_cargo_unloader/next_container"),
-            (context, terminal) -> result(terminal.changeSelectedContainer(1)));
         CargoUnloaderWorldUi.UNLOAD_BUTTON.install(builder,
             id("player_cargo_unloader/unload"),
             (context, terminal) -> result(terminal.executeTransaction(

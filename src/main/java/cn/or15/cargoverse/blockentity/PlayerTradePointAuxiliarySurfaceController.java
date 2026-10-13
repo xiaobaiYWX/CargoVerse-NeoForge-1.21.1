@@ -2,12 +2,15 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
+import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseInformationCabinetSurfaces;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseInformationCabinetWorldUi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,6 +34,10 @@ public abstract class PlayerTradePointAuxiliarySurfaceController
             return PlayerTradeBeaconBlock.isComplete(level, worldPosition,
                 state);
         }
+        if (state.getBlock() instanceof PlayerWarehouseInformationCabinetBlock) {
+            return PlayerWarehouseInformationCabinetBlock.isComplete(level,
+                worldPosition, state);
+        }
         return state.getBlock() instanceof PlayerWarehouseTerminalBlock
             && PlayerWarehouseTerminalBlock.isComplete(level, worldPosition,
                 state);
@@ -44,11 +51,21 @@ public abstract class PlayerTradePointAuxiliarySurfaceController
                 PlayerTradeBeaconWorldUi.DEFINITION_ID, uiRevision(),
                 PlayerTradeBeaconSurfaces.create(worldPosition, facing));
         }
+        if (state.getBlock() instanceof PlayerWarehouseInformationCabinetBlock) {
+            Direction facing = state.getValue(
+                PlayerWarehouseInformationCabinetBlock.FACING);
+            return new WorldUiTargetSnapshot(worldPosition,
+                PlayerWarehouseInformationCabinetWorldUi.DEFINITION_ID,
+                uiRevision(), PlayerWarehouseInformationCabinetSurfaces.create(
+                    worldPosition, facing));
+        }
         Direction facing = state.hasProperty(PlayerWarehouseTerminalBlock.FACING)
             ? state.getValue(PlayerWarehouseTerminalBlock.FACING)
             : Direction.NORTH;
         return new WorldUiTargetSnapshot(worldPosition,
             PlayerWarehouseTerminalWorldUi.DEFINITION_ID, uiRevision(),
-            PlayerWarehouseTerminalSurfaces.create(worldPosition, facing));
+            PlayerWarehouseTerminalSurfaces.create(worldPosition, facing,
+                this instanceof PlayerTradePointAuxiliaryBlockEntity terminal
+                    ? terminal.warehouseRequestedUnits() : 1.0D));
     }
 }

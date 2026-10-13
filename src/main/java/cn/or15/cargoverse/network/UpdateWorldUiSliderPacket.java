@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Client drag sample; accepted only while a matching server session exists. */
+/** Value-board heartbeat or final choice for a validated slider session. */
 public record UpdateWorldUiSliderPacket(long token, double normalized,
                                         boolean finished)
     implements CustomPacketPayload {

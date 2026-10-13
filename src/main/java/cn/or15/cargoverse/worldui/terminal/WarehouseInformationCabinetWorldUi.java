@@ -7,6 +7,7 @@ import cn.or15.cargoverse.worldui.WorldUiDefinitionRegistry;
 import cn.or15.cargoverse.worldui.WorldUiSurfaceDefinition;
 import cn.or15.cargoverse.worldui.action.WorldUiActionResult;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonComponents;
+import cn.or15.cargoverse.worldui.button.WorldUiButtonDirection;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonInstance;
 import cn.or15.cargoverse.worldui.button.WorldUiButtonSet;
 import net.minecraft.resources.ResourceLocation;
@@ -23,14 +24,12 @@ public final class WarehouseInformationCabinetWorldUi {
         "warehouse_information_cabinet/page_previous");
     public static final ResourceLocation PAGE_NEXT_ACTION = id(
         "warehouse_information_cabinet/page_next");
-    public static final int INVENTORY_WIDTH = 256;
-    public static final int INVENTORY_HEIGHT = 256;
-    public static final int STATUS_WIDTH = 128;
-    public static final int STATUS_HEIGHT = 256;
     public static final WorldUiButtonInstance PAGE_PREVIOUS_BUTTON =
-        WorldUiButtonComponents.WAREHOUSE_PAGE_PREVIOUS.instance("page_previous");
+        WorldUiButtonComponents.NORMAL.instance("page_previous",
+            WorldUiButtonDirection.LEFT);
     public static final WorldUiButtonInstance PAGE_NEXT_BUTTON =
-        WorldUiButtonComponents.WAREHOUSE_PAGE_NEXT.instance("page_next");
+        WorldUiButtonComponents.NORMAL.instance("page_next",
+            WorldUiButtonDirection.RIGHT);
     public static final List<WorldUiButtonInstance> PHYSICAL_BUTTONS = List.of(
         PAGE_PREVIOUS_BUTTON, PAGE_NEXT_BUTTON);
     private static final WorldUiButtonSet<WarehouseInformationCabinetBlockEntity>
@@ -40,15 +39,28 @@ public final class WarehouseInformationCabinetWorldUi {
     public static synchronized void bootstrap() {
         if (registered) return;
         List<WorldUiSurfaceDefinition> surfaces = new ArrayList<>();
-        surfaces.add(WorldUiSurfaceDefinition.display("inventory",
-            INVENTORY_WIDTH, INVENTORY_HEIGHT));
-        surfaces.add(WorldUiSurfaceDefinition.overlay("page_status",
-            STATUS_WIDTH, STATUS_HEIGHT));
+        surfaces.add(instrument("mode", 10, 3));
+        surfaces.add(instrument("page", 10, 3));
+        for (int row = 0; row < 4; row++) {
+            String prefix = "entry_" + row + "_";
+            surfaces.add(instrument(prefix + "name", 10, 3));
+            surfaces.add(instrument(prefix + "capacity", 14, 3));
+            surfaces.add(instrument(prefix + "icon", 4, 4));
+            surfaces.add(instrument(prefix + "price", 10, 2));
+            surfaces.add(instrument(prefix + "trend", 8, 2));
+        }
         surfaces.addAll(BUTTONS.surfaces());
         WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(
             DEFINITION_ID, surfaces));
         BUTTONS.register();
         registered = true;
+    }
+
+    private static WorldUiSurfaceDefinition instrument(String id,
+                                                        int widthMcpx,
+                                                        int heightMcpx) {
+        return WorldUiSurfaceDefinition.overlay(id, widthMcpx * 16,
+            heightMcpx * 16);
     }
 
     private static WorldUiActionResult result(boolean changed) {

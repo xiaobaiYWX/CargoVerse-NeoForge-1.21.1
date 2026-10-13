@@ -40,8 +40,9 @@ public final class ClientPacketDispatcher {
     }
 
     public static void syncTradeMapTradePointMarkers(
-        List<TradeMapTradePointMarkersPacket.Entry> entries) {
-        handler.syncTradeMapTradePointMarkers(entries);
+        List<TradeMapTradePointMarkersPacket.Entry> entries,
+        List<String> removedMarkerIds) {
+        handler.syncTradeMapTradePointMarkers(entries, removedMarkerIds);
     }
 
     public static void openNavigationMarkScreen(BlockPos pos, String name,
@@ -137,6 +138,11 @@ public final class ClientPacketDispatcher {
         handler.syncTradeMapWorldIdentity(fingerprint);
     }
 
+    public static void syncPlayerTradePointConnectorSelection(
+        PlayerTradePointConnectorSelectionPacket packet) {
+        handler.syncPlayerTradePointConnectorSelection(packet);
+    }
+
     public interface Handler {
         default void syncCargoGoodCatalog(CargoGoodCatalogPacket packet) {
         }
@@ -151,7 +157,8 @@ public final class ClientPacketDispatcher {
         }
 
         default void syncTradeMapTradePointMarkers(
-            List<TradeMapTradePointMarkersPacket.Entry> entries) {
+            List<TradeMapTradePointMarkersPacket.Entry> entries,
+            List<String> removedMarkerIds) {
         }
 
         default void openNavigationMarkScreen(BlockPos pos, String name,
@@ -219,6 +226,10 @@ public final class ClientPacketDispatcher {
         }
 
         default void syncTradeMapWorldIdentity(String fingerprint) {
+        }
+
+        default void syncPlayerTradePointConnectorSelection(
+            PlayerTradePointConnectorSelectionPacket packet) {
         }
     }
 

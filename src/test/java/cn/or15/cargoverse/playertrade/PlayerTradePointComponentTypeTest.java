@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 class PlayerTradePointComponentTypeTest {
     @Test
-    void everyRequiredComponentUsesItsOwnReadinessBit() {
+    void componentBitsAreUniqueAndBeaconIsOptional() {
         int combined = PlayerTradePointBlockEntity.walletReadinessBit();
         for (PlayerTradePointComponentType type
             : PlayerTradePointComponentType.values()) {
@@ -15,7 +15,9 @@ class PlayerTradePointComponentTypeTest {
             assertEquals(0, combined & bit);
             combined |= bit;
         }
+        int optional = PlayerTradePointBlockEntity.componentBit(
+            PlayerTradePointComponentType.BEACON);
         assertEquals(PlayerTradePointBlockEntity.requiredReadinessMask(),
-            combined);
+            combined & ~optional);
     }
 }

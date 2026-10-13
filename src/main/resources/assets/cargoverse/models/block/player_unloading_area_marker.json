@@ -1,0 +1,4 @@
+{
+  "parent": "cargoverse:block/player_loading_area_marker",
+  "textures": { "signal": "minecraft:block/orange_concrete" }
+}

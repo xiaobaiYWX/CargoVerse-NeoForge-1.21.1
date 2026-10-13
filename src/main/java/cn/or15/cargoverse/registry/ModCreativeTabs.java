@@ -20,6 +20,7 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack(ModItems.CARGO_MANUFACTURING_PLATFORM.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.PLAYER_SHIPPING_PROFILE.get());
+                output.accept(ModItems.PLAYER_TRADE_POINT_CONNECTOR.get());
                 output.accept(ModItems.TRADE_MAP_TABLE.get());
                 output.accept(ModItems.NAVIGATION_MARK.get());
                 output.accept(ModItems.INSTRUMENT_TEST_BLOCK.get());
@@ -37,6 +38,9 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.PLAYER_CONTAINER_LOADER.get());
                 output.accept(ModItems.PLAYER_CARGO_UNLOADER.get());
                 output.accept(ModItems.PLAYER_TRADE_INVENTORY_TERMINAL.get());
+                output.accept(ModItems.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
+                output.accept(ModItems.PLAYER_LOADING_AREA_MARKER.get());
+                output.accept(ModItems.PLAYER_UNLOADING_AREA_MARKER.get());
                 output.accept(ModItems.PLAYER_TRADE_BEACON.get());
                 output.accept(ModItems.ITEM_VENDING_MACHINE.get());
                 output.accept(ModItems.PORTABLE_TANK.get());

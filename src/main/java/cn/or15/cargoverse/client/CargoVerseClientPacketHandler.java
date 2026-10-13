@@ -19,7 +19,7 @@ import cn.or15.cargoverse.client.screen.ContainerLoaderAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoLocatorAdminScreen;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonAnimations;
-import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderDragController;
+import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderValueScreen;
 import cn.or15.cargoverse.network.WorldUiButtonPressPacket;
 import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
 import cn.or15.cargoverse.network.OpenCargoManufacturingOrderPacket;
@@ -57,8 +57,9 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
 
     @Override
     public void syncTradeMapTradePointMarkers(
-        List<TradeMapTradePointMarkersPacket.Entry> entries) {
-        TradeMapClient.receiveTradePointMarkers(entries);
+        List<TradeMapTradePointMarkersPacket.Entry> entries,
+        List<String> removedMarkerIds) {
+        TradeMapClient.receiveTradePointMarkers(entries, removedMarkerIds);
     }
 
     @Override
@@ -169,7 +170,14 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
 
     @Override
     public void beginWorldUiSliderSession(WorldUiSliderSessionPacket packet) {
-        WorldUiSliderDragController.begin(packet);
+        WorldUiSliderValueScreen.open(packet);
+    }
+
+    @Override
+    public void syncPlayerTradePointConnectorSelection(
+        cn.or15.cargoverse.network.PlayerTradePointConnectorSelectionPacket packet) {
+        cn.or15.cargoverse.client.renderer.PlayerTradePointConnectionRenderer
+            .receive(packet);
     }
 
     @Override

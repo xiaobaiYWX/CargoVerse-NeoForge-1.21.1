@@ -54,7 +54,7 @@ final class ShipSensorScanService {
         double dy = posY - centerY;
         double dz = posZ - centerZ;
         String definitionId = asset.containerDefinitionId();
-        String displayName = asset.container().displayName().isBlank() ? definitionId : asset.container().displayName();
+        String displayName = asset.displayName();
         return new ShipSensorScanResult(
             asset.containerId(), displayName, definitionId, asset.instanceId(), String.valueOf(asset.ownerId()),
             definitionId, asset.hasCargo() ? asset.load().cargoGood() : "none", asset.container().sizeClass(),

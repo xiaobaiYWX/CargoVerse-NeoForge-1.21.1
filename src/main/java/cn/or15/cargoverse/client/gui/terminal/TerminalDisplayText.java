@@ -25,6 +25,11 @@ final class TerminalDisplayText {
             "display.cargoverse.trade_point.unbound").getString();
     }
 
+    static String noContainer() {
+        return Component.translatable(
+            "display.cargoverse.terminal.no_container").getString();
+    }
+
     private static int codePointLength(String value) {
         return value.codePointCount(0, value.length());
     }

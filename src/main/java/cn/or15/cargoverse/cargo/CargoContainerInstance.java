@@ -48,6 +48,11 @@ public record CargoContainerInstance(
     public boolean isActive() { return status.isBlank() || "active".equalsIgnoreCase(status); }
     public boolean isInvalid() { return "invalid".equalsIgnoreCase(status); }
     public boolean hasCargo() { return !load.isEmpty(); }
+    /** Stable UI label shared by scanners and cargo terminals. */
+    public String displayName() {
+        return container.displayName().isBlank()
+            ? containerDefinitionId : container.displayName();
+    }
     public double totalMass() { return container.emptyMass() + (hasCargo() ? load.cargoMass() : 0.0D); }
 
     public CargoContainerInstance withStatus(String status, String reason) {

@@ -3,9 +3,7 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
-import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoNumbers;
-import cn.or15.cargoverse.cargo.CargoSpatialIndex;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
@@ -13,6 +11,8 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.CargoLoadingRules;
+import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointIds;
@@ -40,12 +40,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /** Trade-point-bound container scanner and packaged instrument controller. */
 public final class ContainerLoaderBlockEntity extends BlockEntity
@@ -54,7 +49,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     private String tradePointId = "";
     private List<String> loadingPointIds = List.of();
     private long uiRevision;
-    private long selectedContainerId = -1L;
     private int selectedCargoIndex;
     private double requestedUnits = 1.0D;
     private ContainerLoaderDisplaySnapshot display =
@@ -99,7 +93,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         this.tradePointId = TradePointIds.normalize(id);
         this.loadingPointIds = CargoLocatorService.parseBindings(locatorBindings,
             CargoLocatorType.LOADING);
-        this.selectedContainerId = -1L;
         this.selectedCargoIndex = 0;
         this.uiRevision++;
         refreshDisplay();
@@ -151,30 +144,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         return true;
     }
 
-    public boolean changeSelectedContainer(int delta) {
-        if (!hasTradePointBinding() || delta == 0
-            || !(this.level instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-        List<CargoContainerInstance> containers = nearbyContainers(serverLevel);
-        if (containers.size() <= 1) return false;
-        int currentIndex = 0;
-        for (int index = 0; index < containers.size(); index++) {
-            if (containers.get(index).containerId() == this.selectedContainerId) {
-                currentIndex = index;
-                break;
-            }
-        }
-        CargoContainerInstance selected = containers.get(Math.floorMod(
-            currentIndex + Integer.signum(delta), containers.size()));
-        this.selectedContainerId = selected.containerId();
-        this.selectedCargoIndex = 0;
-        this.uiRevision++;
-        refreshDisplay();
-        markUpdated();
-        return true;
-    }
-
     public boolean loadSelectedCargo(ServerPlayer player) {
         if (!hasTradePointBinding() || player == null
             || !(this.level instanceof ServerLevel)) {
@@ -219,7 +188,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         tag.putString("TradePointId", this.tradePointId);
         tag.putString("LoadingPointIds", loadingPointBindings());
         tag.putLong("UiRevision", this.uiRevision);
-        tag.putLong("SelectedContainerId", this.selectedContainerId);
         tag.putInt("SelectedCargoIndex", this.selectedCargoIndex);
         tag.putDouble("RequestedUnits", this.requestedUnits);
     }
@@ -232,8 +200,6 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         this.loadingPointIds = CargoLocatorService.parseBindings(
             tag.getString("LoadingPointIds"), CargoLocatorType.LOADING);
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
-        this.selectedContainerId = tag.contains("SelectedContainerId")
-            ? tag.getLong("SelectedContainerId") : -1L;
         this.selectedCargoIndex = Math.max(0, tag.getInt("SelectedCargoIndex"));
         if (tag.contains("RequestedUnits")) {
             this.requestedUnits = ContainerLoaderWorldUi.AMOUNT_SLIDER.quantize(
@@ -269,20 +235,19 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     private ContainerLoaderDisplaySnapshot scanDisplay(ServerLevel serverLevel) {
         if (!cn.or15.cargoverse.trade.TradePointRegistrationService.isActive(
             serverLevel, tradePointId())) {
-            this.selectedContainerId = -1L;
             this.selectedCargoIndex = 0;
             return ContainerLoaderDisplaySnapshot.EMPTY;
         }
         CargoContainerInstance instance = selectedContainer(serverLevel);
         if (instance == null) {
-            this.selectedContainerId = -1L;
-            this.selectedCargoIndex = 0;
-            return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(
-                (int) Math.round(this.requestedUnits));
-        }
-        if (this.selectedContainerId != instance.containerId()) {
-            this.selectedContainerId = instance.containerId();
-            this.selectedCargoIndex = 0;
+            List<CargoOption> options = availableOptions(serverLevel, null);
+            if (options.isEmpty()) this.selectedCargoIndex = 0;
+            else this.selectedCargoIndex = Math.floorMod(
+                this.selectedCargoIndex, options.size());
+            CargoOption selected = options.isEmpty() ? null
+                : options.get(this.selectedCargoIndex);
+            return withoutContainer(selected,
+                (int)Math.round(this.requestedUnits));
         }
         List<CargoOption> options = availableOptions(serverLevel, instance);
         if (options.isEmpty()) this.selectedCargoIndex = 0;
@@ -304,8 +269,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             ? Math.max(0.0D, instance.load().integrityRatio()) : 0.0D;
         double selectedMass = selected == null ? 0.0D
             : selected.unitMass() * requested;
-        String containerName = instance.container().displayName().isBlank()
-            ? instance.containerDefinitionId() : instance.container().displayName();
+        String containerName = instance.displayName();
         return new ContainerLoaderDisplaySnapshot(
             instance.containerId(), containerName,
             instance.hasCargo() ? instance.load().cargoGood()
@@ -324,54 +288,22 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     }
 
     private CargoContainerInstance selectedContainer(ServerLevel serverLevel) {
-        List<CargoContainerInstance> containers = nearbyContainers(serverLevel);
-        if (containers.isEmpty()) return null;
-        return containers.stream()
-            .filter(value -> value.containerId() == this.selectedContainerId)
-            .findFirst().orElse(containers.getFirst());
-    }
-
-    private List<CargoContainerInstance> nearbyContainers(
-        ServerLevel serverLevel) {
         List<CargoLocatorService.ResolvedLocator> points =
             CargoLocatorService.resolveAll(serverLevel, CargoLocatorType.LOADING,
                 this.loadingPointIds, tradePointId());
-        if (points.isEmpty()) return List.of();
-        CargoInstanceRepository repository = CargoInstanceRepository.get(serverLevel);
-        Map<Long, CargoSpatialIndex.IndexedCargo> found = new LinkedHashMap<>();
-        for (CargoLocatorService.ResolvedLocator point : points) {
-            var box = point.bounds();
-            for (CargoSpatialIndex.IndexedCargo cargo : repository.queryPhysicalBounds(
-                box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) {
-                found.putIfAbsent(cargo.containerId(), cargo);
-            }
-        }
-        return found.values().stream()
-            .sorted(Comparator.comparingDouble(
-                    (CargoSpatialIndex.IndexedCargo indexed) ->
-                        points.stream().mapToDouble(point ->
-                            distanceSquared(indexed, point.center())).min()
-                            .orElse(Double.MAX_VALUE))
-                .thenComparingLong(CargoSpatialIndex.IndexedCargo::containerId))
-            .map(indexed -> repository.findById(indexed.containerId()))
-            .filter(java.util.Objects::nonNull)
-            .toList();
+        return CargoTerminalDetectionService.detect(serverLevel, points);
     }
 
     private List<CargoOption> availableOptions(ServerLevel level,
                                                CargoContainerInstance container) {
-        if (container == null) return List.of();
         try {
             var data = CargoDataReloadListener.INSTANCE.get();
-            String loadedGood = container.hasCargo()
-                ? container.load().cargoGood() : CargoGood.NONE.id();
             return TradePointDayProcessor.recoveredState(level, tradePointId())
                 .resourceCatalog().saleGoods().stream()
                 .sorted()
                 .filter(id -> TradePointInventoryService.outputUnits(
                     level, tradePointId(), id) >= 1.0D)
-                .filter(container.container()::supports)
-                .filter(id -> !container.hasCargo() || loadedGood.equals(id))
+                .filter(id -> CargoLoadingRules.acceptsContainer(container, id))
                 .map(ResourceLocation::tryParse)
                 .filter(java.util.Objects::nonNull)
                 .map(data::good)
@@ -395,9 +327,10 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             ? listing.capacityPerGood() : Double.MAX_VALUE;
         double priceModifier = TradePointPricingService.currentBuyModifier(
             level, tradePointId(), id)
-            * ManufacturerTradeService.signedBuyModifier(level,
-                tradePointId(), container.ownerId());
-        String currencyId = container.hasCargo()
+            * (container == null ? 1.0D
+                : ManufacturerTradeService.signedBuyModifier(level,
+                    tradePointId(), container.ownerId()));
+        String currencyId = container != null && container.hasCargo()
             && !container.load().settlementCurrencyId().isBlank()
             ? container.load().settlementCurrencyId()
             : good.tradeCurrency().toString();
@@ -409,12 +342,20 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             CurrencyService.displayAbbreviation(currencyId));
     }
 
-    private static double distanceSquared(CargoSpatialIndex.IndexedCargo cargo,
-                                          Vec3 point) {
-        double dx = cargo.x() - point.x;
-        double dy = cargo.y() - point.y;
-        double dz = cargo.z() - point.z;
-        return dx * dx + dy * dy + dz * dz;
+    private static ContainerLoaderDisplaySnapshot withoutContainer(
+        CargoOption selected, int requested) {
+        return new ContainerLoaderDisplaySnapshot(-1L, "",
+            CargoGood.NONE.id(), 0, 0, 0.0D, 0.0D,
+            selected == null ? CargoGood.NONE.id() : selected.cargoGood(),
+            selected == null ? "" : selected.displayName(),
+            selected == null ? "" : selected.affixIdsRaw(),
+            selected == null ? 0.0D : selected.stock(),
+            selected == null ? 0.0D : selected.maximumStock(),
+            selected == null ? 0.0D : selected.unitMass(),
+            selected == null ? 0 : selected.totalPrice(requested),
+            selected == null ? "" : selected.currencyName(), requested,
+            selected == null ? 0.0D : selected.unitMass() * requested,
+            false);
     }
 
     private void markUpdated() {

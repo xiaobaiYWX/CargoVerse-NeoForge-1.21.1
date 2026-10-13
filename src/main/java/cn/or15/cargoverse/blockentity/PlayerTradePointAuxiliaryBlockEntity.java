@@ -2,17 +2,25 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
+import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
+import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
 import cn.or15.cargoverse.network.OpenPlayerTradeBeaconSettingsPacket;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
+import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.playertrade.PlayerTradeGoodCatalog;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerWarehousePaging;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.trade.PlayerTradeTransactionService;
+import cn.or15.cargoverse.trade.PlayerTradeTransferSelector;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTransferSnapshot;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -35,13 +43,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Bound inventory-management terminal or trade-map beacon. */
+/** Bound auxiliary terminal for one player-operated trade point. */
 public final class PlayerTradePointAuxiliaryBlockEntity
     extends PlayerTradePointAuxiliarySurfaceController
     implements MenuProvider, PlayerTradePointBoundComponent {
     private static final int MAX_SYNCED_ROWS = 128;
     private static final float BEACON_ROTATION_DEGREES_PER_TICK = 1.5F;
     private UUID tradePointId;
+    private UUID ownerId;
     private String ownerName = "";
     private long uiRevision;
     private int page;
@@ -51,12 +60,21 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     private float beaconRotorPausedAngle;
     private long beaconRotorStartedAt;
     private List<PlayerWarehouseRow> warehouseRows = List.of();
+    private boolean warehouseUnloading;
+    private int warehouseCargoIndex;
+    private double warehouseRequestedUnits = 1.0D;
+    private PlayerWarehouseTransferSnapshot warehouseTransfer =
+        PlayerWarehouseTransferSnapshot.EMPTY;
 
     public PlayerTradePointAuxiliaryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get(), pos, state);
     }
 
     @Override public PlayerTradePointComponentType componentType() {
+        if (getBlockState().getBlock()
+            instanceof PlayerWarehouseInformationCabinetBlock) {
+            return PlayerTradePointComponentType.INFORMATION_CABINET;
+        }
         if (getBlockState().getBlock() instanceof PlayerWarehouseTerminalBlock) {
             return PlayerTradePointComponentType.INVENTORY_TERMINAL;
         }
@@ -69,6 +87,8 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         return tradePointId;
     }
 
+    @Override public UUID ownerId() { return ownerId; }
+
     public PlayerTradePointBlockEntity core() {
         PlayerTradePointBlockEntity core = level instanceof ServerLevel serverLevel
             ? PlayerTradePointSavedData.get(serverLevel).resolve(serverLevel,
@@ -77,29 +97,27 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             worldPosition) ? core : null;
     }
 
-    public boolean bindNearest(Player player) {
-        if (!(level instanceof ServerLevel serverLevel) || player == null) {
+    public boolean bindTo(PlayerTradePointBlockEntity next) {
+        if (next == null || tradePointId != null
+            || !next.bindComponent(componentType(), worldPosition)) return false;
+        ServerLevel serverLevel = level instanceof ServerLevel server
+            ? server : null;
+        if (serverLevel == null) {
+            next.unbindComponent(componentType(), worldPosition);
             return false;
-        }
-        PlayerTradePointBlockEntity next = PlayerTradePointSavedData.get(
-            serverLevel).nearest(serverLevel, worldPosition, player.getUUID(),
-                64.0D);
-        if (next == null) return false;
-        PlayerTradePointBlockEntity previous = core();
-        if (previous != null && previous != next) {
-            previous.unbindComponent(componentType(), worldPosition);
         }
         if (componentType() == PlayerTradePointComponentType.BEACON) {
             PlayerTradePointBeaconSync.remove(serverLevel, worldPosition);
         }
         tradePointId = next.tradePointId();
-        ownerName = player.getScoreboardName();
+        ownerId = next.ownerId();
+        ownerName = next.ownerDisplayName();
         if (componentType() == PlayerTradePointComponentType.BEACON
             && beaconBroadcastName.isBlank()) {
             beaconBroadcastName = defaultBeaconName(next);
         }
-        next.bindComponent(componentType(), worldPosition);
         refreshWarehouse();
+        refreshWarehouseTransfer();
         markUpdated();
         if (componentType() == PlayerTradePointComponentType.BEACON) {
             PlayerTradePointBeaconSync.update(serverLevel, this);
@@ -117,7 +135,10 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             bound.unbindComponent(componentType(), worldPosition);
         }
         tradePointId = null;
+        ownerId = null;
+        ownerName = "";
         warehouseRows = List.of();
+        warehouseTransfer = PlayerWarehouseTransferSnapshot.EMPTY;
         page = 0;
         uiRevision++;
         markUpdated();
@@ -130,7 +151,10 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             PlayerTradePointBeaconSync.remove(serverLevel, worldPosition);
         }
         tradePointId = null;
+        ownerId = null;
+        ownerName = "";
         warehouseRows = List.of();
+        warehouseTransfer = PlayerWarehouseTransferSnapshot.EMPTY;
         page = 0;
         uiRevision++;
         markUpdated();
@@ -211,9 +235,18 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             clearBindingFromCore(tradePointId);
             return;
         }
+        if (ownerId == null) {
+            ownerId = PlayerTradePointSavedData.get(serverLevel).ownerOf(
+                tradePointId);
+        }
         if (core() != null
             && componentType() == PlayerTradePointComponentType.BEACON) {
             PlayerTradePointBeaconSync.register(serverLevel, this);
+        }
+        if (componentType()
+            == PlayerTradePointComponentType.INVENTORY_TERMINAL) {
+            refreshWarehouse();
+            refreshWarehouseTransfer();
         }
     }
 
@@ -221,7 +254,9 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         return Component.translatable(componentType()
             == PlayerTradePointComponentType.INVENTORY_TERMINAL
             ? "screen.cargoverse.player_trade_inventory.title"
-            : "block.cargoverse.player_trade_beacon");
+            : componentType() == PlayerTradePointComponentType.INFORMATION_CABINET
+                ? "block.cargoverse.player_warehouse_information_cabinet"
+                : "block.cargoverse.player_trade_beacon");
     }
 
     @Override public AbstractContainerMenu createMenu(int containerId,
@@ -236,10 +271,16 @@ public final class PlayerTradePointAuxiliaryBlockEntity
                                   BlockPos pos, BlockState state,
                                   PlayerTradePointAuxiliaryBlockEntity terminal) {
         if (!(level instanceof ServerLevel)
-            || terminal.componentType()
+            || (terminal.componentType()
                 != PlayerTradePointComponentType.INVENTORY_TERMINAL
+                && terminal.componentType()
+                    != PlayerTradePointComponentType.INFORMATION_CABINET)
             || (level.getGameTime() + pos.asLong()) % 20L != 0L) return;
         terminal.refreshWarehouse();
+        if (terminal.componentType()
+            == PlayerTradePointComponentType.INVENTORY_TERMINAL) {
+            terminal.refreshWarehouseTransfer();
+        }
     }
 
     public long uiRevision() { return uiRevision; }
@@ -247,6 +288,90 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         visibleWarehouseRows().size()); }
     public boolean saleMode() { return saleMode; }
     public List<PlayerWarehouseRow> warehouseRows() { return warehouseRows; }
+    public boolean warehouseUnloading() { return warehouseUnloading; }
+    public double warehouseRequestedUnits() { return warehouseRequestedUnits; }
+    public PlayerWarehouseTransferSnapshot warehouseTransfer() {
+        return warehouseTransfer;
+    }
+
+    public boolean changeWarehouseCargo(ServerPlayer player, int delta) {
+        PlayerTradePointBlockEntity bound = core();
+        int count = warehouseSelection(bound).cargoCount();
+        if (componentType()
+            != PlayerTradePointComponentType.INVENTORY_TERMINAL
+            || bound == null || !bound.isOwner(player) || delta == 0
+            || count <= 1) return false;
+        warehouseCargoIndex = Math.floorMod(warehouseCargoIndex
+            + Integer.signum(delta), count);
+        uiRevision++;
+        refreshWarehouseTransfer();
+        markUpdated();
+        return true;
+    }
+
+    public boolean toggleWarehouseMode(ServerPlayer player) {
+        PlayerTradePointBlockEntity bound = core();
+        if (componentType()
+            != PlayerTradePointComponentType.INVENTORY_TERMINAL
+            || bound == null || !bound.isOwner(player)) return false;
+        warehouseUnloading = !warehouseUnloading;
+        warehouseCargoIndex = 0;
+        uiRevision++;
+        refreshWarehouseTransfer();
+        markUpdated();
+        return true;
+    }
+
+    public boolean setWarehouseRequestedUnits(ServerPlayer player,
+                                               double value) {
+        PlayerTradePointBlockEntity bound = core();
+        if (componentType()
+            != PlayerTradePointComponentType.INVENTORY_TERMINAL
+            || bound == null || !bound.isOwner(player)) return false;
+        double next = PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.quantize(
+            value);
+        if (Math.abs(next - warehouseRequestedUnits) < 1.0E-9D) return true;
+        warehouseRequestedUnits = next;
+        uiRevision++;
+        refreshWarehouseTransfer();
+        markUpdated();
+        return true;
+    }
+
+    public boolean executeWarehouseTransfer(ServerPlayer player) {
+        PlayerTradePointBlockEntity bound = core();
+        if (bound == null || !bound.isOwner(player)) {
+            if (player != null) player.displayClientMessage(
+                Component.translatable(
+                    "message.cargoverse.player_trade_point.owner_only"), true);
+            return false;
+        }
+        PlayerCargoTerminalBlockEntity areaTerminal = warehouseAreaTerminal(
+            bound);
+        if (areaTerminal == null) {
+            player.displayClientMessage(Component.translatable(
+                "message.cargoverse.player_trade_point.reason.not_found"),
+                true);
+            return false;
+        }
+        refreshWarehouseTransfer();
+        String goodId = warehouseTransfer.cargoGoodId();
+        if (goodId.isBlank()) return false;
+        var result = PlayerTradeTransactionService.transactOwnerWarehouse(
+            player, bound, areaTerminal, warehouseUnloading,
+            goodId, (int)Math.round(warehouseRequestedUnits));
+        player.displayClientMessage(result.message(), false);
+        refreshWarehouse();
+        refreshWarehouseTransfer();
+        return result.success();
+    }
+
+    /** Executes only when the dedicated button matches the selected mode. */
+    public boolean executeWarehouseTransfer(ServerPlayer player,
+                                            boolean unloading) {
+        if (warehouseUnloading != unloading) return false;
+        return executeWarehouseTransfer(player);
+    }
 
     public boolean changePage(int delta) {
         int count = PlayerWarehousePaging.pageCount(
@@ -270,8 +395,14 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     public boolean openSettings(net.minecraft.server.level.ServerPlayer player) {
         PlayerTradePointBlockEntity bound = core();
         if (bound == null || !bound.isOwner(player)) return false;
+        refreshWarehouse();
         player.openMenu(this, worldPosition);
         return true;
+    }
+
+    /** Refresh immediately instead of waiting for the next terminal tick. */
+    public void refreshWarehouseSnapshot() {
+        refreshWarehouse();
     }
 
     private List<PlayerWarehouseRow> visibleWarehouseRows() {
@@ -283,10 +414,14 @@ public final class PlayerTradePointAuxiliaryBlockEntity
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
+        if (ownerId != null) tag.putUUID("OwnerId", ownerId);
         tag.putString("OwnerName", ownerName);
         tag.putLong("UiRevision", uiRevision);
         tag.putInt("Page", page());
         tag.putBoolean("SaleMode", saleMode);
+        tag.putBoolean("WarehouseUnloading", warehouseUnloading);
+        tag.putInt("WarehouseCargoIndex", warehouseCargoIndex);
+        tag.putDouble("WarehouseRequestedUnits", warehouseRequestedUnits);
         tag.putString("BeaconBroadcastName", beaconBroadcastName);
         tag.putBoolean("BeaconBroadcasting", beaconBroadcasting);
         tag.putFloat("BeaconRotorPausedAngle", beaconRotorPausedAngle);
@@ -298,10 +433,17 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         super.loadAdditional(tag, registries);
         tradePointId = tag.hasUUID("TradePointId")
             ? tag.getUUID("TradePointId") : null;
+        ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
         ownerName = tag.getString("OwnerName");
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         page = Math.max(0, tag.getInt("Page"));
         saleMode = tag.getBoolean("SaleMode");
+        warehouseUnloading = tag.getBoolean("WarehouseUnloading");
+        warehouseCargoIndex = Math.max(0,
+            tag.getInt("WarehouseCargoIndex"));
+        warehouseRequestedUnits = tag.contains("WarehouseRequestedUnits")
+            ? Math.clamp(tag.getDouble("WarehouseRequestedUnits"), 1.0D,
+                100.0D) : 1.0D;
         beaconBroadcastName = cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity
             .normalizeName(tag.getString("BeaconBroadcastName"));
         beaconBroadcasting = !tag.contains("BeaconBroadcasting")
@@ -314,11 +456,16 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             warehouseRows = readRows(tag.getList("WarehouseRows",
                 Tag.TAG_COMPOUND));
         }
+        if (tag.contains("WarehouseTransfer", Tag.TAG_COMPOUND)) {
+            warehouseTransfer = PlayerWarehouseTransferSnapshot.read(
+                tag.getCompound("WarehouseTransfer"));
+        }
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
         tag.put("WarehouseRows", writeRows(warehouseRows));
+        tag.put("WarehouseTransfer", warehouseTransfer.write());
         return tag;
     }
 
@@ -335,10 +482,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
                 PlayerTradeListing listing = bound.listing(good.id().toString());
                 if (listing == null) listing = PlayerTradeListing.defaults(
                     good.id().toString(), good.baseValue());
-                next.add(new PlayerWarehouseRow(listing.cargoGoodId(),
-                    listing.units(), listing.capacity(),
-                    listing.averageIntegrity(), listing.purchasesEnabled(),
-                    listing.salesEnabled()));
+                next.add(PlayerWarehouseRow.fromListing(listing));
                 if (next.size() >= MAX_SYNCED_ROWS) break;
             }
         }
@@ -349,6 +493,90 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             visibleWarehouseRows().size());
         uiRevision++;
         markUpdated();
+    }
+
+    private void refreshWarehouseTransfer() {
+        if (!(level instanceof ServerLevel serverLevel)
+            || componentType()
+                != PlayerTradePointComponentType.INVENTORY_TERMINAL) return;
+        PlayerTradePointBlockEntity bound = core();
+        PlayerCargoTerminalBlockEntity areaTerminal = warehouseAreaTerminal(
+            bound);
+        var selection = PlayerTradeTransferSelector.select(serverLevel, bound,
+            areaTerminal, warehouseCargoIndex,
+            warehouseUnloading, true);
+        CargoContainerInstance container = selection.container();
+        CargoGoodDefinition good = selection.good();
+        warehouseCargoIndex = selection.cargoIndex();
+        int count = selection.cargoCount();
+        String goodId = selection.cargoGoodId();
+        PlayerTradeListing listing = bound == null ? null
+            : bound.listing(goodId);
+        var preview = areaTerminal == null || good == null
+            ? PlayerTradeTransactionService.Preview.EMPTY
+            : PlayerTradeTransactionService.previewOwnerWarehouse(serverLevel,
+                bound, areaTerminal, warehouseUnloading, goodId,
+                (int)Math.round(warehouseRequestedUnits));
+        String containerName = container == null ? ""
+            : container.displayName();
+        double containerIntegrity = container != null && container.hasCargo()
+            ? container.load().integrityRatio() : 1.0D;
+        int containerUnits = container != null && container.hasCargo()
+            ? container.load().units() : 0;
+        int containerCapacity = container == null ? 0
+            : container.hasCargo()
+                ? container.container().capacityFor(container.load().goodId())
+                : good == null ? container.container().capacity()
+                    : container.container().capacityFor(goodId);
+        String reason = container == null ? "not_found"
+            : good == null ? warehouseUnloading ? "empty" : "stock_empty"
+                : preview.reason();
+        PlayerWarehouseTransferSnapshot next = new
+            PlayerWarehouseTransferSnapshot(containerName, goodId,
+                warehouseCargoIndex,
+                count, listing == null ? 0 : listing.units(),
+                PlayerTradeListing.MAX_CAPACITY,
+                listing == null ? 1.0D : listing.averageIntegrity(),
+                containerUnits, containerCapacity,
+                containerIntegrity,
+                listing == null ? 0 : listing.saleReserveUnits(),
+                listing == null ? 0 : listing.purchaseTargetUnits(),
+                (int)Math.round(warehouseRequestedUnits),
+                warehouseUnloading, container != null,
+                good != null && preview.allowed(), reason);
+        if (next.equals(warehouseTransfer)) return;
+        warehouseTransfer = next;
+        uiRevision++;
+        markUpdated();
+    }
+
+    private PlayerTradeTransferSelector.Selection warehouseSelection(
+        PlayerTradePointBlockEntity bound) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return PlayerTradeTransferSelector.empty();
+        }
+        return PlayerTradeTransferSelector.select(serverLevel, bound,
+            warehouseAreaTerminal(bound), warehouseCargoIndex,
+            warehouseUnloading, true);
+    }
+
+    private PlayerCargoTerminalBlockEntity warehouseAreaTerminal(
+        PlayerTradePointBlockEntity bound) {
+        if (!(level instanceof ServerLevel serverLevel) || bound == null) {
+            return null;
+        }
+        PlayerTradePointComponentType type = warehouseUnloading
+            ? PlayerTradePointComponentType.UNLOADER
+            : PlayerTradePointComponentType.LOADER;
+        BlockPos pos = bound.componentPosition(type);
+        if (pos == null || !serverLevel.getChunkSource().hasChunk(
+            pos.getX() >> 4, pos.getZ() >> 4)) return null;
+        return serverLevel.getBlockEntity(pos)
+            instanceof PlayerCargoTerminalBlockEntity terminal
+            && terminal.terminalType() == (warehouseUnloading
+                ? PlayerCargoTerminalType.UNLOADER
+                : PlayerCargoTerminalType.LOADER)
+            && bound.isBoundComponent(type, pos) ? terminal : null;
     }
 
     private void markUpdated() {
@@ -378,6 +606,12 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             entry.putInt("Units", row.units());
             entry.putInt("Capacity", row.capacity());
             entry.putDouble("Integrity", row.averageIntegrity());
+            entry.putInt("PurchasePrice", row.purchasePrice());
+            entry.putInt("SalePrice", row.salePrice());
+            entry.putInt("SaleReserveUnits", row.saleReserveUnits());
+            entry.putInt("PurchaseTargetUnits", row.purchaseTargetUnits());
+            entry.putInt("MinimumPurchaseIntegrity",
+                row.minimumPurchaseIntegrity());
             entry.putBoolean("Purchases", row.purchasesEnabled());
             entry.putBoolean("Sales", row.salesEnabled());
             list.add(entry);
@@ -392,8 +626,11 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             CompoundTag entry = list.getCompound(index);
             rows.add(new PlayerWarehouseRow(entry.getString("CargoGood"),
                 entry.getInt("Units"), entry.getInt("Capacity"),
-                entry.getDouble("Integrity"), entry.getBoolean("Purchases"),
-                entry.getBoolean("Sales")));
+                entry.getDouble("Integrity"), entry.getInt("PurchasePrice"),
+                entry.getInt("SalePrice"), entry.getInt("SaleReserveUnits"),
+                entry.getInt("PurchaseTargetUnits"),
+                entry.getInt("MinimumPurchaseIntegrity"),
+                entry.getBoolean("Purchases"), entry.getBoolean("Sales")));
         }
         return List.copyOf(rows);
     }

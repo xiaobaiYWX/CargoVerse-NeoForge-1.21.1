@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.network.dto.TradePointSupplyEntry;
 import cn.or15.cargoverse.client.worldui.terminal.WarehouseInformationCabinetViewState;
+import cn.or15.cargoverse.worldui.terminal.WarehouseInformationEntry;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,21 +11,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class WarehouseInformationCabinetDisplayTest {
     @Test
     void fixedCabinetSideProvidesOneInventoryColumnAtATime() {
-        var input = "cargoverse:test/input";
-        var output = new TradePointSupplyEntry("cargoverse:test/output", 3, 4);
+        var input = entry("cargoverse:test/input", 0, 0, true, 8, -20);
+        var output = entry("cargoverse:test/output", 3, 4, false, 12, 20);
         var inputState = new WarehouseInformationCabinetViewState(
-            1, true, List.of(input), List.of(), 2, true, 42);
+            1, true, List.of(input), 2, true, 42);
         assertEquals("收购", inputState.selectedModeLabel());
-        assertEquals(List.of(input), inputState.acquisitionGoods());
+        assertEquals(List.of(input), inputState.entries());
         assertEquals(2, inputState.selectedPage());
         var outputState = new WarehouseInformationCabinetViewState(
-            2, true, List.of(), List.of(output), 3, false, 42);
-        assertEquals("出售", outputState.selectedModeLabel());
-        assertEquals(List.of(output), outputState.outputEntries());
+            2, true, List.of(output), 3, false, 42);
+        assertEquals("销售商品", outputState.selectedModeLabel());
+        assertEquals(List.of(output), outputState.entries());
         assertEquals(3, outputState.selectedPage());
-        assertEquals(24, WarehouseInformationCabinetDisplay.ENTRY_SLOTS);
-        assertEquals(9, WarehouseInformationCabinetDisplay.CAPACITY_SLOTS);
-        assertEquals(7, WarehouseInformationCabinetDisplay.MODE_SLOTS);
+        assertEquals(8, WarehouseInformationCabinetDisplay.NAME_SLOTS);
+        assertEquals(12, WarehouseInformationCabinetDisplay.CAPACITY_SLOTS);
+        assertEquals(8, WarehouseInformationCabinetDisplay.MODE_SLOTS);
     }
 
     @Test
@@ -42,25 +42,26 @@ class WarehouseInformationCabinetDisplayTest {
     }
 
     @Test
-    void stockRatioIsClampedAndRejectsInvalidCapacity() {
-        assertEquals(0.0D, WarehouseInformationCabinetDisplay.normalized(null));
-        assertEquals(0.0D, WarehouseInformationCabinetDisplay.normalized(
-            new TradePointSupplyEntry("cargoverse:test/good", 5.0D, 0.0D)));
-        assertEquals(0.25D, WarehouseInformationCabinetDisplay.normalized(
-            new TradePointSupplyEntry("cargoverse:test/good", 25.0D, 100.0D)));
-        assertEquals(1.0D, WarehouseInformationCabinetDisplay.normalized(
-            new TradePointSupplyEntry("cargoverse:test/good", 120.0D, 100.0D)));
+    void readoutsShowCapacityAndUnitPrice() {
+        assertEquals("160/200", WarehouseInformationCabinetDisplay.capacityValue(
+            entry("cargoverse:test/good", 160, 200, false, 8, 0), false));
+        assertEquals("1.2K/2K", WarehouseInformationCabinetDisplay.capacityValue(
+            entry("cargoverse:test/good", 1_234, 2_000, false, 8, 0), false));
+        assertEquals("", WarehouseInformationCabinetDisplay.capacityValue(null, false));
+        assertEquals("无限供应", WarehouseInformationCabinetDisplay.capacityValue(
+            entry("cargoverse:test/good", 0, 0, true, 8, 0), false));
+        assertEquals("长期收购", WarehouseInformationCabinetDisplay.capacityValue(
+            entry("cargoverse:test/good", 0, 0, true, 8, 0), true));
+        assertEquals("8VB/t", WarehouseInformationCabinetDisplay.priceValue(
+            entry("cargoverse:test/good", 0, 0, true, 8, -20)));
     }
 
-    @Test
-    void capacityReadoutShowsCurrentAndMaximumWithoutPollutingTheName() {
-        assertEquals("160/200", WarehouseInformationCabinetDisplay.capacityValue(
-            new TradePointSupplyEntry("cargoverse:test/good", 160.0D, 200.0D)));
-        assertEquals("1.2K/2K", WarehouseInformationCabinetDisplay.capacityValue(
-            new TradePointSupplyEntry("cargoverse:test/good", 1_234.0D, 2_000.0D)));
-        assertEquals("", WarehouseInformationCabinetDisplay.capacityValue(null));
-        assertEquals("无限供应", WarehouseInformationCabinetDisplay.capacityValue(
-            new TradePointSupplyEntry("cargoverse:test/good", 0, 0, true)));
+    private static WarehouseInformationEntry entry(String good, double supply,
+                                                    double maximum,
+                                                    boolean unlimited,
+                                                    int price, int delta) {
+        return new WarehouseInformationEntry(good, supply, maximum, unlimited,
+            price, delta, "VB");
     }
 
 }

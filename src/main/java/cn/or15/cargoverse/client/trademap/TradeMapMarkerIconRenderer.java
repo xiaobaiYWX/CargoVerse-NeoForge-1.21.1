@@ -4,7 +4,9 @@ import cn.or15.cargoverse.trademap.marker.TradeMapMarkerIconSets;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 import static cn.or15.cargoverse.client.trademap.TradeMapMarkerAssets.*;
@@ -12,6 +14,7 @@ import static cn.or15.cargoverse.client.trademap.TradeMapMarkerAssets.*;
 /** Renders the artwork for each map marker type. */
 final class TradeMapMarkerIconRenderer {
     private static final int INK = 0xFF4B3425;
+    private static final int PLAYER_FACE_SIZE = 30;
     private static final double FIXED_SCALE_THRESHOLD = 0.4D;
     private static final double ARTWORK_SCALE = 0.5D;
 
@@ -91,10 +94,12 @@ final class TradeMapMarkerIconRenderer {
         Component name = marker.mapName();
         int textWidth = font.width(name);
         int labelWidth = textWidth + TRADE_POINT_TEXT_PADDING * 2;
-        TradeMapMarkerAssets.ProsperityIcon prosperityIcon = prosperity(
-            Mth.clamp(marker.prosperityLevel(), 0, 5));
-        int sourceWidth = prosperityIcon.width();
-        int sourceHeight = prosperityIcon.height();
+        IconArtwork markerIcon = marker.playerTradePoint()
+            ? null : tradePointIcon(marker);
+        int sourceWidth = markerIcon == null
+            ? PLAYER_FACE_SIZE : markerIcon.width();
+        int sourceHeight = markerIcon == null
+            ? PLAYER_FACE_SIZE : markerIcon.height();
         double iconFactor = Math.min(1.0D,
             40.0D / Math.max(sourceWidth, sourceHeight));
         int iconWidth = Math.max(1, (int) Math.round(sourceWidth * iconFactor));
@@ -124,9 +129,15 @@ final class TradeMapMarkerIconRenderer {
             TRADE_POINT_END_WIDTH, TRADE_POINT_END_HEIGHT);
         int iconX = startX + TRADE_POINT_ICON_CENTER_X - iconWidth / 2;
         int iconY = startY + TRADE_POINT_ICON_CENTER_Y - iconHeight / 2;
-        graphics.blit(prosperityIcon.texture(), iconX, iconY,
-            iconWidth, iconHeight, 0.0F, 0.0F, sourceWidth, sourceHeight,
-            sourceWidth, sourceHeight);
+        if (marker.playerTradePoint()) {
+            PlayerFaceRenderer.draw(graphics,
+                TradeMapPlayerSkinResolver.resolve(marker.ownerId()),
+                iconX, iconY, iconWidth);
+        } else {
+            graphics.blit(markerIcon.texture(), iconX, iconY,
+                iconWidth, iconHeight, 0.0F, 0.0F, sourceWidth,
+                sourceHeight, sourceWidth, sourceHeight);
+        }
         int textX = labelX + (labelWidth - textWidth) / 2;
         int textY = joinY + (TRADE_POINT_EXTENSION_HEIGHT - font.lineHeight) / 2;
         graphics.drawString(font, name, textX, textY, INK, false);
@@ -180,5 +191,17 @@ final class TradeMapMarkerIconRenderer {
             Math.max(1, (int) Math.round(icon.width() * factor)),
             Math.max(1, (int) Math.round(icon.height() * factor))
         };
+    }
+
+    private static IconArtwork tradePointIcon(
+        TradeMapTradePointMarker marker) {
+        TradeMapMarkerAssets.ProsperityIcon prosperityIcon = prosperity(
+            Mth.clamp(marker.prosperityLevel(), 0, 5));
+        return new IconArtwork(prosperityIcon.texture(),
+            prosperityIcon.width(), prosperityIcon.height());
+    }
+
+    private record IconArtwork(ResourceLocation texture, int width,
+                               int height) {
     }
 }

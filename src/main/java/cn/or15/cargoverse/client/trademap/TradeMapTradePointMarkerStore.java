@@ -43,6 +43,20 @@ final class TradeMapTradePointMarkerStore {
     }
 
     void putAll(Collection<TradeMapTradePointMarkersPacket.Entry> entries) {
+        apply(entries, List.of());
+    }
+
+    void apply(Collection<TradeMapTradePointMarkersPacket.Entry> entries,
+               Collection<String> removedMarkerIds) {
+        if (removedMarkerIds != null) {
+            for (String markerId : removedMarkerIds) {
+                if (markerId != null
+                    && this.markers.remove(markerId) != null) {
+                    this.spatialIndex.remove(markerId);
+                    this.dirty = true;
+                }
+            }
+        }
         if (entries == null) return;
         long now = System.currentTimeMillis();
         for (TradeMapTradePointMarkersPacket.Entry entry : entries) {

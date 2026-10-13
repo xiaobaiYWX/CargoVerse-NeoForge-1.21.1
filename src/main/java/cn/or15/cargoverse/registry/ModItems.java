@@ -2,6 +2,7 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.item.PlayerShippingProfileItem;
+import cn.or15.cargoverse.item.PlayerTradePointConnectorItem;
 import cn.or15.cargoverse.item.PortableTankBlockItem;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +25,10 @@ public final class ModItems {
         ITEMS.register("player_shipping_profile",
             () -> new PlayerShippingProfileItem(new Item.Properties()
                 .stacksTo(1)));
+
+    public static final DeferredHolder<Item, Item> PLAYER_TRADE_POINT_CONNECTOR =
+        ITEMS.register("player_trade_point_connector",
+            () -> new PlayerTradePointConnectorItem(new Item.Properties()));
 
     public static final DeferredHolder<Item, Item> TRADE_MAP_TABLE =
         registerBlockItem("trade_map_table", ModBlocks.TRADE_MAP_TABLE);
@@ -88,6 +93,16 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> PLAYER_TRADE_BEACON =
         registerBlockItem("player_trade_beacon",
             ModBlocks.PLAYER_TRADE_BEACON);
+    public static final DeferredHolder<Item, Item>
+        PLAYER_WAREHOUSE_INFORMATION_CABINET = registerBlockItem(
+            "player_warehouse_information_cabinet",
+            ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET);
+    public static final DeferredHolder<Item, Item> PLAYER_LOADING_AREA_MARKER =
+        registerBlockItem("player_loading_area_marker",
+            ModBlocks.PLAYER_LOADING_AREA_MARKER);
+    public static final DeferredHolder<Item, Item> PLAYER_UNLOADING_AREA_MARKER =
+        registerBlockItem("player_unloading_area_marker",
+            ModBlocks.PLAYER_UNLOADING_AREA_MARKER);
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
 

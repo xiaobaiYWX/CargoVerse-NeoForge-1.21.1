@@ -2,48 +2,44 @@ package cn.or15.cargoverse.client.gui.terminal;
 
 import cn.or15.cargoverse.client.CargoGoodNames;
 import cn.or15.cargoverse.client.gui.CargoGoodIcon;
-import cn.or15.cargoverse.client.gui.CargoUiPalette;
-import cn.or15.cargoverse.client.gui.instrument.CompactPercentageBar;
+import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
-import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
+import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
 import cn.or15.cargoverse.client.worldui.terminal.WarehouseInformationCabinetViewState;
-import cn.or15.cargoverse.network.dto.TradePointSupplyEntry;
 import cn.or15.cargoverse.worldui.SurfaceRect;
-import net.minecraft.network.chat.Component;
+import cn.or15.cargoverse.worldui.terminal.WarehouseInformationEntry;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 
-/** Instrument-composed single-mode inventory display for the warehouse cabinet. */
+/** Instrument-composed priced inventory display for the warehouse cabinet. */
 public final class WarehouseInformationCabinetDisplay {
     static final int ENTRIES_PER_PAGE = 4;
-    static final int ENTRY_SLOTS = 24;
-    static final int CAPACITY_SLOTS = 9;
-    static final int PAGE_SLOTS = 5;
-    static final int MODE_SLOTS = 7;
+    static final int NAME_SLOTS = 8;
+    static final int CAPACITY_SLOTS = 12;
+    static final int PRICE_SLOTS = 13;
+    static final int PAGE_SLOTS = 8;
+    static final int MODE_SLOTS = 8;
 
-    private static final SplitFlapDisplay ENTRY = new SplitFlapDisplay(
-        ENTRY_SLOTS, SplitFlapDisplay.Alignment.LEFT,
-        InstrumentInfo.localized("inventory_cargo_name"));
-    private static final SplitFlapDisplay CAPACITY = new SplitFlapDisplay(
-        CAPACITY_SLOTS, SplitFlapDisplay.Alignment.RIGHT,
-        InstrumentInfo.localized("inventory_capacity"));
-    private static final SplitFlapDisplay PAGE = new SplitFlapDisplay(
-        PAGE_SLOTS, SplitFlapDisplay.Alignment.CENTER,
-        InstrumentInfo.localized("inventory_page"));
-    private static final SplitFlapDisplay MODE = new SplitFlapDisplay(
-        MODE_SLOTS, SplitFlapDisplay.Alignment.CENTER,
-        InstrumentInfo.localized("inventory_mode"));
+    private static final SplitFlapDisplay NAME = flap(NAME_SLOTS,
+        SplitFlapDisplay.Alignment.LEFT, "inventory_cargo_name");
+    private static final SplitFlapDisplay CAPACITY = flap(CAPACITY_SLOTS,
+        SplitFlapDisplay.Alignment.RIGHT, "inventory_capacity");
+    private static final SplitFlapDisplay PRICE = flap(PRICE_SLOTS,
+        SplitFlapDisplay.Alignment.RIGHT, "inventory_unit_price");
+    private static final SplitFlapDisplay PAGE = flap(PAGE_SLOTS,
+        SplitFlapDisplay.Alignment.CENTER, "inventory_page");
+    private static final SplitFlapDisplay MODE = flap(MODE_SLOTS,
+        SplitFlapDisplay.Alignment.LEFT, "inventory_mode");
     private static final IconMonitor ICON = new IconMonitor(
         InstrumentInfo.localized("inventory_cargo_icon"));
-    private static final CompactPercentageBar FILL = new CompactPercentageBar(
-        InstrumentInfo.localized("inventory_fill"));
-    private static final double[] ROW_Y = {22.0D, 79.0D, 136.0D, 193.0D};
+    private static final DeltaIndicator TREND = new DeltaIndicator(5, 2,
+        InstrumentInfo.localized("inventory_market_trend"));
 
     private final InstrumentStateCache<AnimationState> animations =
         new InstrumentStateCache<>(ignored -> new AnimationState());
@@ -53,102 +49,78 @@ public final class WarehouseInformationCabinetDisplay {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = this.animations.stateFor(state.animationKey());
-        if (!state.bound()) {
-            renderUnbound(context, animation);
-            return;
-        }
-        if ("page_status".equals(context.surfaceId())) {
-            renderPageStatus(context, state, animation);
-            return;
-        }
-        if (!"inventory".equals(context.surfaceId())) return;
-        context.drawText(Component.literal(state.selectedModeLabel() + "目录"),
-            5, 7, 0.68D,
-            WorldUiRenderLayers.CONTENT, CargoUiPalette.ACCENT);
-        renderColumn(context, state, 4.0D, animation.entries);
-    }
-
-    private static void renderUnbound(WorldUiRenderContext context,
-                                      AnimationState animation) {
-        if ("page_status".equals(context.surfaceId())) {
-            MODE.renderAnimated(context, TerminalDisplayText.unbound(),
-                new SurfaceRect(0, 112, 128, 32),
-                WorldUiRenderLayers.CONTENT, animation.mode);
-            PAGE.renderAnimated(context, "",
-                new SurfaceRect(8, 156, 112, 32),
-                WorldUiRenderLayers.CONTENT, animation.page);
-            return;
-        }
-        if (!"inventory".equals(context.surfaceId())) return;
-        for (int row = 0; row < ENTRIES_PER_PAGE; row++) {
-            renderEntry(context, null, null, false,
-                row == 0 ? TerminalDisplayText.unbound() : "", 4.0D,
-                ROW_Y[row], animation.entries.names[row],
-                animation.entries.capacities[row],
-                animation.entries.icons[row]);
+        SurfaceRect full = new SurfaceRect(0, 0, context.canvasWidth(),
+            context.canvasHeight());
+        switch (context.surfaceId()) {
+            case "mode" -> MODE.renderAnimated(context,
+                state.bound() ? state.selectedModeLabel() : TerminalDisplayText.unbound(),
+                full, WorldUiRenderLayers.CONTENT, animation.mode);
+            case "page" -> PAGE.renderAnimated(context,
+                state.bound() ? pageLabel(state.selectedPage(),
+                    state.selectedEntryCount()) : "",
+                full, WorldUiRenderLayers.CONTENT, animation.page);
+            default -> renderEntrySurface(context, state, animation, full);
         }
     }
 
-    private static void renderColumn(WorldUiRenderContext context,
-                                     WarehouseInformationCabinetViewState state,
-                                     double x,
-                                     ColumnAnimation animation) {
-        int count = state.selectedEntryCount();
-        int page = page(count, state.selectedPage());
-        int first = page * ENTRIES_PER_PAGE;
-        for (int row = 0; row < ENTRIES_PER_PAGE; row++) {
-            int entryIndex = first + row;
-            TradePointSupplyEntry entry = !state.inputMode() && entryIndex < count
-                ? state.outputEntries().get(entryIndex) : null;
-            String good = entryIndex >= count ? null : state.inputMode()
-                ? state.acquisitionGoods().get(entryIndex) : entry.cargoGood();
-            String emptyLabel = count == 0 && row == 0 ? "暂无货物" : "";
-            renderEntry(context, good, entry, state.inputMode(), emptyLabel, x, ROW_Y[row],
-                animation.names[row], animation.capacities[row],
-                animation.icons[row]);
+    private static void renderEntrySurface(
+        WorldUiRenderContext context,
+        WarehouseInformationCabinetViewState state,
+        AnimationState animation,
+        SurfaceRect full
+    ) {
+        SurfaceTarget target = SurfaceTarget.parse(context.surfaceId());
+        if (target == null) return;
+        int entryIndex = page(state.selectedEntryCount(), state.selectedPage())
+            * ENTRIES_PER_PAGE + target.row();
+        WarehouseInformationEntry entry = state.bound()
+            && entryIndex < state.entries().size()
+            ? state.entries().get(entryIndex) : null;
+        RowAnimation row = animation.rows[target.row()];
+        switch (target.field()) {
+            case "name" -> NAME.renderAnimated(context,
+                entry == null
+                    ? emptyName(state, target.row())
+                    : TerminalDisplayText.fitWithSuffix(
+                        CargoGoodNames.name(entry.cargoGood()).getString(), "",
+                        NAME_SLOTS),
+                full, WorldUiRenderLayers.CONTENT, row.name);
+            case "capacity" -> CAPACITY.renderAnimated(context,
+                entry == null ? "" : capacityValue(entry, state.inputMode()),
+                full, WorldUiRenderLayers.CONTENT, row.capacity);
+            case "price" -> PRICE.renderAnimated(context,
+                entry == null ? "" : priceValue(entry), full,
+                WorldUiRenderLayers.CONTENT, row.price);
+            case "trend" -> {
+                if (entry == null) {
+                    TREND.renderAnimatedMessage(context, 0.0D, "", full,
+                        WorldUiRenderLayers.CONTENT, row.trend);
+                } else {
+                    TREND.renderAnimated(context,
+                        trendPointer(entry), entry.priceDelta(),
+                        entry.currencyName(), full,
+                        WorldUiRenderLayers.CONTENT, row.trend);
+                }
+            }
+            case "icon" -> {
+                if (entry == null) {
+                    ICON.renderEmpty(context, full, WorldUiRenderLayers.CONTENT,
+                        row.icon);
+                } else {
+                    ICON.renderAnimated(context,
+                        CargoGoodIcon.monitorIcon(entry.cargoGood()), full,
+                        WorldUiRenderLayers.CONTENT, row.icon);
+                }
+            }
+            default -> { }
         }
     }
 
-    private static void renderPageStatus(WorldUiRenderContext context,
-                                         WarehouseInformationCabinetViewState state,
-                                         AnimationState animation) {
-        MODE.renderAnimated(context, state.selectedModeLabel(),
-            new SurfaceRect(0, 112, 128, 32), WorldUiRenderLayers.CONTENT,
-            animation.mode);
-        PAGE.renderAnimated(context,
-            pageLabel(state.selectedPage(), state.selectedEntryCount()),
-            new SurfaceRect(8, 156, 112, 32), WorldUiRenderLayers.CONTENT,
-            animation.page);
-    }
-
-    private static void renderEntry(WorldUiRenderContext context,
-                                    String good, TradePointSupplyEntry entry, boolean acquisition,
-                                    String emptyLabel, double x, double y,
-                                    SplitFlapDisplay.AnimationState nameAnimation,
-                                    SplitFlapDisplay.AnimationState capacityAnimation,
-                                    IconMonitor.AnimationState iconAnimation) {
-        SurfaceRect iconBounds = new SurfaceRect(x, y + 1, 27, 25);
-        if (good == null) {
-            ICON.renderEmpty(context, iconBounds,
-                WorldUiRenderLayers.CONTENT, iconAnimation);
-        } else {
-            ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(good),
-                iconBounds, WorldUiRenderLayers.CONTENT, iconAnimation);
-        }
-        String value = good == null ? emptyLabel : TerminalDisplayText.fitWithSuffix(
-            CargoGoodNames.name(good).getString(), "", ENTRY_SLOTS);
-        ENTRY.renderAnimated(context, value,
-            new SurfaceRect(x + 29, y, 219, 22),
-            WorldUiRenderLayers.CONTENT, nameAnimation);
-        if (!acquisition && entry != null && !entry.unlimited()) {
-            FILL.render(context, normalized(entry),
-                new SurfaceRect(x + 29, y + 24, 96, 27),
-                WorldUiRenderLayers.CONTENT);
-        }
-        CAPACITY.renderAnimated(context, good == null ? ""
-            : acquisition ? "长期收购" : capacityValue(entry),
-            new SurfaceRect(x + 133, y + 24, 115, 27),
-            WorldUiRenderLayers.CONTENT, capacityAnimation);
+    private static String emptyName(WarehouseInformationCabinetViewState state,
+                                    int row) {
+        if (row != 0) return "";
+        if (!state.bound()) return TerminalDisplayText.unbound();
+        return state.entries().isEmpty() ? "暂无货物" : "";
     }
 
     static int page(int entryCount, int requestedPage) {
@@ -166,26 +138,28 @@ public final class WarehouseInformationCabinetDisplay {
         return (page(entryCount, requestedPage) + 1) + "/" + pages;
     }
 
-    static double normalized(TradePointSupplyEntry entry) {
-        if (entry == null || entry.unlimited() || !Double.isFinite(entry.supply())
-            || !Double.isFinite(entry.maxSupply()) || entry.maxSupply() <= 0.0D) {
-            return 0.0D;
-        }
-        return Math.clamp(entry.supply() / entry.maxSupply(), 0.0D, 1.0D);
-    }
-
-    static String entryValue(TradePointSupplyEntry entry) {
-        String name = CargoGoodNames.name(entry.cargoGood()).getString();
-        return TerminalDisplayText.fitWithSuffix(name, "", ENTRY_SLOTS);
-    }
-
-    static String capacityValue(TradePointSupplyEntry entry) {
+    static String capacityValue(WarehouseInformationEntry entry,
+                                boolean acquisition) {
         if (entry == null) return "";
+        if (acquisition) return "长期收购";
         if (entry.unlimited()) return "无限供应";
-        String current = compactAmount(entry.supply());
-        String maximum = compactAmount(entry.maxSupply());
-        return TerminalDisplayText.fitWithSuffix(current,
-            "/" + maximum, CAPACITY_SLOTS);
+        return TerminalDisplayText.fitWithSuffix(compactAmount(entry.supply()),
+            "/" + compactAmount(entry.maxSupply()), CAPACITY_SLOTS);
+    }
+
+    static String priceValue(WarehouseInformationEntry entry) {
+        if (entry == null) return "";
+        String suffix = entry.currencyName().isBlank()
+            ? "/t" : entry.currencyName() + "/t";
+        return TerminalDisplayText.fitWithSuffix(
+            Integer.toString(entry.unitPrice()), suffix, PRICE_SLOTS);
+    }
+
+    static double trendPointer(WarehouseInformationEntry entry) {
+        if (entry == null) return 0.0D;
+        int basePrice = entry.unitPrice() - entry.priceDelta();
+        return basePrice <= 0 ? 0.0D : DeltaIndicator.normalize(
+            entry.priceDelta() / (double) basePrice);
     }
 
     private static String compactAmount(double value) {
@@ -201,26 +175,51 @@ public final class WarehouseInformationCabinetDisplay {
             RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
+    private static SplitFlapDisplay flap(int slots,
+                                         SplitFlapDisplay.Alignment alignment,
+                                         String purpose) {
+        return new SplitFlapDisplay(slots, alignment,
+            InstrumentInfo.localized(purpose));
+    }
+
+    private record SurfaceTarget(int row, String field) {
+        private static SurfaceTarget parse(String id) {
+            if (id == null || !id.startsWith("entry_") || id.length() < 9) {
+                return null;
+            }
+            int separator = id.indexOf('_', 6);
+            if (separator < 0) return null;
+            try {
+                int row = Integer.parseInt(id.substring(6, separator));
+                if (row < 0 || row >= ENTRIES_PER_PAGE) return null;
+                return new SurfaceTarget(row, id.substring(separator + 1));
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+    }
+
     private static final class AnimationState {
-        private final ColumnAnimation entries = new ColumnAnimation();
+        private final RowAnimation[] rows = {
+            new RowAnimation(), new RowAnimation(),
+            new RowAnimation(), new RowAnimation()
+        };
         private final SplitFlapDisplay.AnimationState mode =
             MODE.createAnimationState();
         private final SplitFlapDisplay.AnimationState page =
             PAGE.createAnimationState();
     }
 
-    private static final class ColumnAnimation {
-        private final SplitFlapDisplay.AnimationState[] names = {
-            ENTRY.createAnimationState(), ENTRY.createAnimationState(),
-            ENTRY.createAnimationState(), ENTRY.createAnimationState()
-        };
-        private final SplitFlapDisplay.AnimationState[] capacities = {
-            CAPACITY.createAnimationState(), CAPACITY.createAnimationState(),
-            CAPACITY.createAnimationState(), CAPACITY.createAnimationState()
-        };
-        private final IconMonitor.AnimationState[] icons = {
-            ICON.createAnimationState(), ICON.createAnimationState(),
-            ICON.createAnimationState(), ICON.createAnimationState()
-        };
+    private static final class RowAnimation {
+        private final SplitFlapDisplay.AnimationState name =
+            NAME.createAnimationState();
+        private final SplitFlapDisplay.AnimationState capacity =
+            CAPACITY.createAnimationState();
+        private final SplitFlapDisplay.AnimationState price =
+            PRICE.createAnimationState();
+        private final DeltaIndicator.AnimationState trend =
+            TREND.createAnimationState();
+        private final IconMonitor.AnimationState icon =
+            ICON.createAnimationState();
     }
 }

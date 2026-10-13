@@ -24,11 +24,17 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
         assertControls(PlayerTradePointWorldUi.DEFINITION_ID,
             PlayerTradePointWorldUi.LARGE_BUTTONS.stream()
                 .map(button -> button.buttonId()).collect(Collectors.toSet()));
+        Set<String> warehouse = Stream.concat(
+            PlayerWarehouseTerminalWorldUi.NORMAL_BUTTONS.stream()
+                .map(button -> button.buttonId()),
+            PlayerWarehouseTerminalWorldUi.LARGE_BUTTONS.stream()
+                .map(button -> button.buttonId())).collect(
+                    Collectors.toCollection(HashSet::new));
+        PlayerWarehouseTerminalWorldUi.TOGGLE_BUTTONS.stream()
+            .map(button -> button.buttonId()).forEach(warehouse::add);
+        warehouse.add(PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.sliderId());
         assertControls(PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-            Stream.concat(PlayerWarehouseTerminalWorldUi.NORMAL_BUTTONS.stream()
-                    .map(button -> button.buttonId()),
-                PlayerWarehouseTerminalWorldUi.LARGE_BUTTONS.stream()
-                    .map(button -> button.buttonId())).collect(Collectors.toSet()));
+            warehouse);
         assertControls(PlayerTradeBeaconWorldUi.DEFINITION_ID,
             Stream.concat(PlayerTradeBeaconWorldUi.TOGGLE_BUTTONS.stream()
                     .map(button -> button.buttonId()),

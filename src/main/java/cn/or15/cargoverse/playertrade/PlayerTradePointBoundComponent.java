@@ -6,4 +6,5 @@ import java.util.UUID;
 public interface PlayerTradePointBoundComponent {
     PlayerTradePointComponentType componentType();
     UUID tradePointId();
+    UUID ownerId();
 }

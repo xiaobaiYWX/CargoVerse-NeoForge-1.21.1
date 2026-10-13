@@ -26,10 +26,14 @@ public final class PlayerTradePointWorldUi {
             PlayerTradePointComponentType.LOADER),
         new ComponentInstrument("unloader_status",
             PlayerTradePointComponentType.UNLOADER),
+        new ComponentInstrument("loading_area_status",
+            PlayerTradePointComponentType.LOADING_AREA),
+        new ComponentInstrument("unloading_area_status",
+            PlayerTradePointComponentType.UNLOADING_AREA),
         new ComponentInstrument("inventory_status",
             PlayerTradePointComponentType.INVENTORY_TERMINAL),
-        new ComponentInstrument("beacon_status",
-            PlayerTradePointComponentType.BEACON));
+        new ComponentInstrument("information_cabinet_status",
+            PlayerTradePointComponentType.INFORMATION_CABINET));
     public static final String THROUGHPUT = "throughput";
     public static final String TOTAL_TRADE = "total_trade";
     public static final String OWNER = "owner";

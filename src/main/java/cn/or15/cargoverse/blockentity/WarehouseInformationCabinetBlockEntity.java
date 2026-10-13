@@ -1,14 +1,21 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
-import cn.or15.cargoverse.network.dto.TradePointSupplyEntry;
+import cn.or15.cargoverse.cargo.CargoNumbers;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.TradePointDayProcessor;
+import cn.or15.cargoverse.trade.TradePointDefinition;
+import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointIds;
-import cn.or15.cargoverse.trade.TradePointSnapshotFactory;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
+import cn.or15.cargoverse.trade.TradePointPricingService;
+import cn.or15.cargoverse.trade.TradePointState;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.terminal.WarehouseInformationEntry;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetSurfaces;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetWorldUi;
 import net.minecraft.core.BlockPos;
@@ -19,6 +26,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,8 +44,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
     private static final int ENTRIES_PER_PAGE = 4;
     private String tradePointId = "";
     private long uiRevision;
-    private List<String> acquisitionGoods = List.of();
-    private List<TradePointSupplyEntry> outputEntries = List.of();
+    private List<WarehouseInformationEntry> entries = List.of();
     private int page;
 
     public WarehouseInformationCabinetBlockEntity(BlockPos pos, BlockState state) {
@@ -68,8 +75,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         String normalized = TradePointIds.normalize(id);
         if (normalized.equals(tradePointId())) return false;
         this.tradePointId = normalized;
-        this.acquisitionGoods = List.of();
-        this.outputEntries = List.of();
+        this.entries = List.of();
         this.page = 0;
         this.uiRevision++;
         refreshInventory();
@@ -77,12 +83,8 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         return true;
     }
 
-    public List<String> acquisitionGoods() {
-        return this.acquisitionGoods;
-    }
-
-    public List<TradePointSupplyEntry> outputEntries() {
-        return this.outputEntries;
+    public List<WarehouseInformationEntry> entries() {
+        return this.entries;
     }
 
     public boolean inputMode() {
@@ -97,8 +99,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
     }
 
     public int selectedEntryCount() {
-        return inputMode() ? this.acquisitionGoods.size()
-            : this.outputEntries.size();
+        return this.entries.size();
     }
 
     public boolean changeSelectedPage(int delta) {
@@ -150,23 +151,15 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         this.uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         this.page = tag.contains("Page") ? Math.max(0, tag.getInt("Page"))
             : Math.max(0, tag.getInt(inputMode() ? "InputPage" : "OutputPage"));
-        if (tag.contains("UiAcquisitionGoods", Tag.TAG_LIST)) {
-            this.acquisitionGoods = normalizeGoods(tag.getList(
-                "UiAcquisitionGoods", Tag.TAG_STRING).stream().map(Tag::getAsString).toList());
-        }
-        if (tag.contains("UiOutputEntries", Tag.TAG_LIST)) {
-            this.outputEntries = readEntries(tag.getList(
-                "UiOutputEntries", Tag.TAG_COMPOUND));
+        if (tag.contains("UiEntries", Tag.TAG_LIST)) {
+            this.entries = readEntries(tag.getList("UiEntries", Tag.TAG_COMPOUND));
         }
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
-        ListTag goods = new ListTag();
-        this.acquisitionGoods.forEach(good -> goods.add(net.minecraft.nbt.StringTag.valueOf(good)));
-        tag.put("UiAcquisitionGoods", goods);
-        tag.put("UiOutputEntries", writeEntries(this.outputEntries));
+        tag.put("UiEntries", writeEntries(this.entries));
         return tag;
     }
 
@@ -182,25 +175,27 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
             clearInventory();
             return;
         }
-        var snapshot = TradePointSnapshotFactory.create(serverLevel, tradePointId());
-        List<String> nextInputs = inputMode()
-            ? normalizeGoods(snapshot.acquisitionGoods()) : List.of();
-        List<TradePointSupplyEntry> nextOutputs = inputMode() ? List.of()
-            : normalizeEntries(snapshot.outputCargoUnitsEntries());
-        if (nextInputs.equals(this.acquisitionGoods)
-            && nextOutputs.equals(this.outputEntries)) return;
-        this.acquisitionGoods = nextInputs;
-        this.outputEntries = nextOutputs;
+        TradePointDefinition definition = TradePointDefinitionResolver.resolveBound(
+            serverLevel, tradePointId()).orElse(null);
+        if (definition == null) {
+            clearInventory();
+            return;
+        }
+        TradePointState state = TradePointDayProcessor.recoveredState(
+            serverLevel, tradePointId());
+        List<WarehouseInformationEntry> next = inputMode()
+            ? acquisitionEntries(state, definition)
+            : saleEntries(state, definition);
+        if (next.equals(this.entries)) return;
+        this.entries = next;
         this.page = page();
         this.uiRevision++;
         markUpdated();
     }
 
     private void clearInventory() {
-        if (this.acquisitionGoods.isEmpty() && this.outputEntries.isEmpty()
-            && this.page == 0) return;
-        this.acquisitionGoods = List.of();
-        this.outputEntries = List.of();
+        if (this.entries.isEmpty() && this.page == 0) return;
+        this.entries = List.of();
         this.page = 0;
         this.uiRevision++;
         markUpdated();
@@ -233,22 +228,54 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         }
     }
 
-    private static List<TradePointSupplyEntry> normalizeEntries(
-        List<TradePointSupplyEntry> entries) {
-        if (entries == null || entries.isEmpty()) return List.of();
-        return entries.stream()
+    private List<WarehouseInformationEntry> acquisitionEntries(
+        TradePointState state, TradePointDefinition definition) {
+        return state.resourceCatalog().acquisitionGoods().stream()
+            .map(CargoGood::normalize).distinct()
+            .map(good -> pricedEntry(state, definition, good,
+                0.0D, 0.0D, true, true))
             .filter(java.util.Objects::nonNull)
-            .map(entry -> new TradePointSupplyEntry(
-                CargoGood.normalize(entry.cargoGood()),
-                finiteNonNegative(entry.supply()),
-                finiteNonNegative(entry.maxSupply()), entry.unlimited()))
-            .filter(entry -> !CargoGood.NONE.id().equals(entry.cargoGood()))
-            .sorted(Comparator.comparing(TradePointSupplyEntry::cargoGood))
-            .limit(MAX_SYNCED_ENTRIES)
-            .toList();
+            .sorted(Comparator.comparing(WarehouseInformationEntry::cargoGood))
+            .limit(MAX_SYNCED_ENTRIES).toList();
     }
 
-    private static ListTag writeEntries(List<TradePointSupplyEntry> entries) {
+    private List<WarehouseInformationEntry> saleEntries(
+        TradePointState state, TradePointDefinition definition) {
+        return state.resourceCatalog().sales().stream()
+            .map(entry -> pricedEntry(state, definition,
+                entry.cargoGood().toString(), state.outputCargoUnits()
+                    .getOrDefault(entry.cargoGood().toString(), 0.0D),
+                entry.capacityPerGood(), !entry.createInventory(), false))
+            .filter(java.util.Objects::nonNull)
+            .sorted(Comparator.comparing(WarehouseInformationEntry::cargoGood))
+            .limit(MAX_SYNCED_ENTRIES).toList();
+    }
+
+    private WarehouseInformationEntry pricedEntry(TradePointState state,
+                                                   TradePointDefinition tradePoint,
+                                                   String rawGood,
+                                                   double supply,
+                                                   double maxSupply,
+                                                   boolean unlimited,
+                                                   boolean acquisition) {
+        String good = CargoGood.normalize(rawGood);
+        if (CargoGood.NONE.id().equals(good)) return null;
+        ResourceLocation id = ResourceLocation.tryParse(good);
+        var definition = CargoDataReloadListener.INSTANCE.get().good(id).orElse(null);
+        if (definition == null) return null;
+        double modifier = acquisition
+            ? TradePointPricingService.currentSellModifier(state, tradePoint, good)
+            : TradePointPricingService.currentBuyModifier(state, tradePoint, good);
+        int unitPrice = CargoNumbers.roundedNonNegativeInt(
+            definition.baseValue() * modifier);
+        int priceDelta = unitPrice - definition.baseValue();
+        return new WarehouseInformationEntry(good, supply, maxSupply,
+            unlimited, unitPrice, priceDelta,
+            CurrencyService.displayAbbreviation(
+                definition.tradeCurrency().toString()));
+    }
+
+    private static ListTag writeEntries(List<WarehouseInformationEntry> entries) {
         ListTag result = new ListTag();
         entries.forEach(entry -> {
             CompoundTag row = new CompoundTag();
@@ -256,29 +283,26 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
             row.putDouble("Supply", entry.supply());
             row.putDouble("MaxSupply", entry.maxSupply());
             row.putBoolean("Unlimited", entry.unlimited());
+            row.putInt("UnitPrice", entry.unitPrice());
+            row.putInt("PriceDelta", entry.priceDelta());
+            row.putString("CurrencyName", entry.currencyName());
             result.add(row);
         });
         return result;
     }
 
-    private static List<TradePointSupplyEntry> readEntries(ListTag tags) {
-        List<TradePointSupplyEntry> result = new ArrayList<>();
+    private static List<WarehouseInformationEntry> readEntries(ListTag tags) {
+        List<WarehouseInformationEntry> result = new ArrayList<>();
         for (int index = 0; index < Math.min(tags.size(), MAX_SYNCED_ENTRIES); index++) {
             CompoundTag row = tags.getCompound(index);
-            result.add(new TradePointSupplyEntry(row.getString("CargoGood"),
-                row.getDouble("Supply"), row.getDouble("MaxSupply"), row.getBoolean("Unlimited")));
+            result.add(new WarehouseInformationEntry(row.getString("CargoGood"),
+                row.getDouble("Supply"), row.getDouble("MaxSupply"),
+                row.getBoolean("Unlimited"), row.getInt("UnitPrice"),
+                row.getInt("PriceDelta"), row.getString("CurrencyName")));
         }
-        return normalizeEntries(result);
-    }
-
-    private static List<String> normalizeGoods(List<String> goods) {
-        if (goods == null) return List.of();
-        return goods.stream().map(CargoGood::normalize)
-            .filter(good -> !CargoGood.NONE.id().equals(good)).distinct().sorted()
+        return result.stream()
+            .filter(entry -> !CargoGood.NONE.id().equals(entry.cargoGood()))
+            .sorted(Comparator.comparing(WarehouseInformationEntry::cargoGood))
             .limit(MAX_SYNCED_ENTRIES).toList();
-    }
-
-    private static double finiteNonNegative(double value) {
-        return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
     }
 }

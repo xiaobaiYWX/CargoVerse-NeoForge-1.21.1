@@ -9,7 +9,7 @@ import java.util.List;
 public final class WorldUiSliderComponents {
     public static final WorldUiSliderComponent HORIZONTAL =
         new WorldUiSliderComponent(model("track"), model("slider"),
-            1.0D, 1.0D, 2.5D, 480.0D);
+            1.0D, 1.0D, 2.5D);
 
     public static List<ResourceLocation> modelLocations() {
         return HORIZONTAL.models();

@@ -27,7 +27,7 @@ class PlayerTradeListingTest {
     @Test
     void rejectedDepositDoesNotPartiallyFillInventory() {
         PlayerTradeListing listing = new PlayerTradeListing(
-            "cargoverse:agriculture/test", 90, 100, 0.75D,
+            "cargoverse:agriculture/test", 4_990, 100, 0.75D,
             10, 12, true, true);
         assertEquals(listing, listing.deposit(11, 1.0D));
     }

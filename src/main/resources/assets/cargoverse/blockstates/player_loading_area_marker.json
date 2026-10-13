@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "cargoverse:block/player_loading_area_marker" }
+  }
+}

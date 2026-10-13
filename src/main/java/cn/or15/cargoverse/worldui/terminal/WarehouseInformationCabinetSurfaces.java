@@ -6,34 +6,41 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** Maps the authored inventory screen, page labels and paging buttons. */
+/** Maps every authored instrument recess and paging button to its own surface. */
 public final class WarehouseInformationCabinetSurfaces {
+    private static final double[] ROW_TOP = {28.5D, 22.0D, 15.5D, 9.0D};
+    private static final double[] ROW_DETAIL_TOP = {25.0D, 18.5D, 12.0D, 5.5D};
+
     public static List<SurfaceAnchor> create(BlockPos controller,
                                              Direction facing) {
-        Vec3 rawOrigin = new Vec3(32.0D / 16.0D, 32.0D / 16.0D, 7.99D / 16.0D);
-        Vec3 origin = rotateFacing(rawOrigin, facing)
-            .add(Vec3.atLowerCornerOf(controller));
-        Vec3 right = rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing);
-        Vec3 down = rotateFacingVector(new Vec3(0.0D, -1.0D, 0.0D), facing);
-        Vec3 normal = rotateFacingVector(new Vec3(0.0D, 0.0D, -1.0D), facing);
-        SurfaceAnchor inventory = new SurfaceAnchor(controller, "inventory", origin,
-            right, down, normal, 2.0D, 2.0D,
-            WarehouseInformationCabinetWorldUi.INVENTORY_WIDTH,
-            WarehouseInformationCabinetWorldUi.INVENTORY_HEIGHT, facing);
-
-        SurfaceAnchor pageStatus = surface(controller, facing, "page_status",
-            new Vec3(0.0D, 32.0D, 5.99D), 16.0D, 32.0D,
-            WarehouseInformationCabinetWorldUi.STATUS_WIDTH,
-            WarehouseInformationCabinetWorldUi.STATUS_HEIGHT);
-        SurfaceAnchor pagePrevious = button(controller, facing,
+        List<SurfaceAnchor> surfaces = new ArrayList<>();
+        surfaces.add(surface(controller, facing, "mode",
+            -3.0D, 28.5D, 5.49D, 10.0D, 3.0D));
+        surfaces.add(surface(controller, facing, "page",
+            -3.0D, 24.5D, 5.49D, 10.0D, 3.0D));
+        for (int row = 0; row < ROW_TOP.length; row++) {
+            String prefix = "entry_" + row + "_";
+            surfaces.add(surface(controller, facing, prefix + "name",
+                11.0D, ROW_TOP[row], 7.49D, 10.0D, 3.0D));
+            surfaces.add(surface(controller, facing, prefix + "capacity",
+                26.0D, ROW_TOP[row], 7.49D, 14.0D, 3.0D));
+            surfaces.add(surface(controller, facing, prefix + "icon",
+                31.0D, ROW_TOP[row], 7.49D, 4.0D, 4.0D));
+            surfaces.add(surface(controller, facing, prefix + "price",
+                11.0D, ROW_DETAIL_TOP[row], 7.49D, 10.0D, 2.0D));
+            surfaces.add(surface(controller, facing, prefix + "trend",
+                20.0D, ROW_DETAIL_TOP[row], 7.49D, 8.0D, 2.0D));
+        }
+        surfaces.add(button(controller, facing,
             WarehouseInformationCabinetWorldUi.PAGE_PREVIOUS_BUTTON,
-            new Vec3(-10.5D, 22.5D, 5.0D));
-        SurfaceAnchor pageNext = button(controller, facing,
+            new Vec3(-12.0D, 19.0D, 5.4D)));
+        surfaces.add(button(controller, facing,
             WarehouseInformationCabinetWorldUi.PAGE_NEXT_BUTTON,
-            new Vec3(-5.5D, 22.5D, 5.0D));
-        return List.of(inventory, pageStatus, pagePrevious, pageNext);
+            new Vec3(-9.0D, 19.0D, 5.4D)));
+        return List.copyOf(surfaces);
     }
 
     private static SurfaceAnchor button(BlockPos controller, Direction facing,
@@ -41,25 +48,31 @@ public final class WarehouseInformationCabinetSurfaces {
                                         Vec3 modelCenter) {
         Vec3 center = rotateFacing(modelCenter.scale(1.0D / 16.0D), facing)
             .add(Vec3.atLowerCornerOf(controller));
-        Vec3 right = rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing);
-        Vec3 down = rotateFacingVector(new Vec3(0.0D, -1.0D, 0.0D), facing);
-        Vec3 normal = rotateFacingVector(new Vec3(0.0D, 0.0D, -1.0D), facing);
-        return button.place(controller, center, right, down, normal, facing);
+        return button.place(controller, center,
+            rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing),
+            rotateFacingVector(new Vec3(0.0D, -1.0D, 0.0D), facing),
+            rotateFacingVector(new Vec3(0.0D, 0.0D, -1.0D), facing),
+            facing);
     }
 
     private static SurfaceAnchor surface(BlockPos controller, Direction facing,
-                                         String id, Vec3 modelOrigin,
-                                         double widthMcpx, double heightMcpx,
-                                         int canvasWidth, int canvasHeight) {
-        Vec3 rawOrigin = modelOrigin.scale(1.0D / 16.0D);
+                                         String id, double originX,
+                                         double originY, double originZ,
+                                         double widthMcpx,
+                                         double heightMcpx) {
+        Vec3 rawOrigin = new Vec3(originX, originY, originZ).scale(1.0D / 16.0D);
         Vec3 origin = rotateFacing(rawOrigin, facing)
             .add(Vec3.atLowerCornerOf(controller));
-        Vec3 right = rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing);
-        Vec3 down = rotateFacingVector(new Vec3(0.0D, -1.0D, 0.0D), facing);
-        Vec3 normal = rotateFacingVector(new Vec3(0.0D, 0.0D, -1.0D), facing);
-        return new SurfaceAnchor(controller, id, origin, right, down, normal,
+        return new SurfaceAnchor(controller, id, origin,
+            rotateFacingVector(new Vec3(-1.0D, 0.0D, 0.0D), facing),
+            rotateFacingVector(new Vec3(0.0D, -1.0D, 0.0D), facing),
+            rotateFacingVector(new Vec3(0.0D, 0.0D, -1.0D), facing),
             widthMcpx / 16.0D, heightMcpx / 16.0D,
-            canvasWidth, canvasHeight, facing);
+            canvas(widthMcpx), canvas(heightMcpx), facing);
+    }
+
+    private static int canvas(double mcpx) {
+        return (int) Math.round(mcpx * 16.0D);
     }
 
     private static Vec3 rotateFacing(Vec3 point, Direction facing) {

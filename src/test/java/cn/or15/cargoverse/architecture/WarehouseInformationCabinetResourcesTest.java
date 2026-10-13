@@ -47,13 +47,14 @@ class WarehouseInformationCabinetResourcesTest {
             model.getAsJsonObject("textures").get("0").getAsString());
         JsonArray elements = model.getAsJsonArray("elements");
         assertFalse(elements.isEmpty());
-        assertEquals(4, elements.size());
+        assertEquals(24, elements.size());
         long buttonCount = elements.asList().stream()
             .map(value -> value.getAsJsonObject())
             .filter(element -> element.has("name")
-                && "button".equals(element.get("name").getAsString()))
+                && "WorldUiButtonComponents.NORMAL".equals(
+                    element.get("name").getAsString()))
             .count();
-        assertEquals(2, buttonCount);
+        assertEquals(0, buttonCount);
         double minX = Double.POSITIVE_INFINITY;
         double minY = Double.POSITIVE_INFINITY;
         double minZ = Double.POSITIVE_INFINITY;
@@ -73,7 +74,7 @@ class WarehouseInformationCabinetResourcesTest {
         }
         assertEquals(-16.0D, minX);
         assertEquals(0.0D, minY);
-        assertEquals(5.0D, minZ);
+        assertEquals(5.5D, minZ);
         assertEquals(32.0D, maxX);
         assertEquals(32.0D, maxY);
         assertEquals(16.0D, maxZ);

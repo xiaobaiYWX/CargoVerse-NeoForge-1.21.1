@@ -3,6 +3,8 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.locator.CargoOperationArea;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -34,7 +36,7 @@ import java.util.Set;
 /** Proximity-visible operation-volume surfaces for cargo transfer points. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoLocatorRangeRenderer {
-    static final double VISIBILITY_DISTANCE = 16.0D;
+    static final double VISIBILITY_DISTANCE = 8.0D;
     private static final int SCAN_CHUNK_RADIUS = 8;
     private static final long SCAN_INTERVAL_TICKS = 10L;
     private static final float ANIMATION_DURATION_SECONDS = 0.20F;
@@ -216,7 +218,14 @@ public final class CargoLocatorRangeRenderer {
                     ChunkStatus.FULL, false);
                 if (chunk == null) continue;
                 chunk.getBlockEntities().values().forEach(blockEntity -> {
-                    if (blockEntity instanceof CargoOperationArea area) {
+                    // Player terminals delegate to their marker area. Render
+                    // that logical area once at its canonical corner.
+                    if (blockEntity instanceof CargoOperationArea area
+                        && !(blockEntity
+                            instanceof PlayerCargoTerminalBlockEntity)
+                        && (!(blockEntity
+                            instanceof PlayerTradeAreaMarkerBlockEntity marker)
+                            || marker.isFormed() && marker.isController())) {
                         points.add(new CachedArea(blockEntity, area));
                         pointPositions.add(blockEntity.getBlockPos().immutable());
                     }

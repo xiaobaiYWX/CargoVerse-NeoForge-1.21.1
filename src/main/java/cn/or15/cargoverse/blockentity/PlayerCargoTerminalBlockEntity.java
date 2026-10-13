@@ -9,22 +9,21 @@ import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.locator.CargoOperationArea;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
-import cn.or15.cargoverse.playertrade.PlayerTradeGoodCatalog;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
+import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.trade.CargoGood;
 import cn.or15.cargoverse.trade.PlayerTradeTransactionService;
+import cn.or15.cargoverse.trade.PlayerTradeTransferSelector;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -42,14 +41,10 @@ import net.minecraft.world.phys.AABB;
 public final class PlayerCargoTerminalBlockEntity
     extends PlayerCargoTerminalSurfaceController
     implements CargoOperationArea, PlayerTradePointBoundComponent {
-    public static final int AREA_WIDTH = 16;
-    public static final int AREA_HEIGHT = 8;
-    public static final int AREA_DEPTH = 16;
-    private static final int TERMINAL_DEPTH = 2;
     private static final int REFRESH_INTERVAL = 10;
     private UUID tradePointId;
+    private UUID ownerId;
     private long uiRevision;
-    private long selectedContainerId = -1L;
     private int selectedCargoIndex;
     private double requestedUnits = 1.0D;
     private ContainerLoaderDisplaySnapshot loaderDisplay =
@@ -79,44 +74,20 @@ public final class PlayerCargoTerminalBlockEntity
         return terminalType().componentType();
     }
 
-    /** Fixed first-pass volume: 16x8x16, extending from the terminal rear. */
+    /** Delegates cargo detection to the separately formed marker area. */
     @Override public AABB areaBounds() {
-        BlockState state = getBlockState();
-        Direction facing = state.hasProperty(PlayerCargoTerminalBlock.FACING)
-            ? state.getValue(PlayerCargoTerminalBlock.FACING) : Direction.NORTH;
-        double half = AREA_WIDTH / 2.0D;
-        double centerX = worldPosition.getX() + 0.5D;
-        double centerZ = worldPosition.getZ() + 0.5D;
-        double x0, x1, z0, z1;
-        if (facing.getAxis() == Direction.Axis.Z) {
-            x0 = centerX - half;
-            x1 = centerX + half;
-            if (facing == Direction.NORTH) {
-                z0 = worldPosition.getZ() + TERMINAL_DEPTH;
-                z1 = z0 + AREA_DEPTH;
-            } else {
-                z1 = worldPosition.getZ() - (TERMINAL_DEPTH - 1);
-                z0 = z1 - AREA_DEPTH;
-            }
-        } else {
-            z0 = centerZ - half;
-            z1 = centerZ + half;
-            if (facing == Direction.WEST) {
-                x0 = worldPosition.getX() + TERMINAL_DEPTH;
-                x1 = x0 + AREA_DEPTH;
-            } else {
-                x1 = worldPosition.getX() - (TERMINAL_DEPTH - 1);
-                x0 = x1 - AREA_DEPTH;
-            }
-        }
-        return new AABB(x0, worldPosition.getY(), z0, x1,
-            worldPosition.getY() + AREA_HEIGHT, z1);
+        PlayerTradePointBlockEntity core = core();
+        PlayerTradeAreaMarkerBlockEntity area = core == null ? null
+            : core.operationArea(terminalType() == PlayerCargoTerminalType.LOADER
+                ? PlayerTradeAreaType.LOADING
+                : PlayerTradeAreaType.UNLOADING);
+        return area == null ? new AABB(worldPosition) : area.areaBounds();
     }
 
     @Override public UUID tradePointId() { return tradePointId; }
+    @Override public UUID ownerId() { return ownerId; }
     public boolean hasTradePointBinding() { return tradePointId != null; }
     public long uiRevision() { return uiRevision; }
-    public long selectedContainerId() { return selectedContainerId; }
     public double requestedUnits() { return requestedUnits; }
     public ContainerLoaderDisplaySnapshot loaderDisplay() { return loaderDisplay; }
     public CargoUnloaderDisplaySnapshot unloaderDisplay() { return unloaderDisplay; }
@@ -129,18 +100,11 @@ public final class PlayerCargoTerminalBlockEntity
             worldPosition) ? core : null;
     }
 
-    public boolean bindNearest(Player player) {
-        if (!(level instanceof ServerLevel serverLevel) || player == null) return false;
-        PlayerTradePointBlockEntity core = PlayerTradePointSavedData.get(
-            serverLevel).nearest(serverLevel, worldPosition, player.getUUID(), 64.0D);
-        if (core == null) return false;
-        PlayerTradePointBlockEntity previous = core();
-        if (previous != null && previous != core) {
-            previous.unbindComponent(componentType(), worldPosition);
-        }
+    public boolean bindTo(PlayerTradePointBlockEntity core) {
+        if (core == null || tradePointId != null
+            || !core.bindComponent(componentType(), worldPosition)) return false;
         tradePointId = core.tradePointId();
-        core.bindComponent(componentType(), worldPosition);
-        selectedContainerId = -1L;
+        ownerId = core.ownerId();
         selectedCargoIndex = 0;
         uiRevision++;
         refreshDisplay();
@@ -160,7 +124,7 @@ public final class PlayerCargoTerminalBlockEntity
 
     private void clearBinding() {
         tradePointId = null;
-        selectedContainerId = -1L;
+        ownerId = null;
         loaderDisplay = ContainerLoaderDisplaySnapshot.EMPTY;
         unloaderDisplay = CargoUnloaderDisplaySnapshot.EMPTY;
         uiRevision++;
@@ -180,31 +144,14 @@ public final class PlayerCargoTerminalBlockEntity
     }
 
     public boolean changeSelectedCargo(int delta) {
-        if (terminalType() != PlayerCargoTerminalType.LOADER || delta == 0) return false;
-        int count = PlayerTradeGoodCatalog.goods().size();
+        if (terminalType() != PlayerCargoTerminalType.LOADER || delta == 0
+            || !(level instanceof ServerLevel serverLevel)) return false;
+        int count = PlayerTradeTransferSelector.select(serverLevel, core(),
+            this, selectedCargoIndex, false, false)
+            .cargoCount();
         if (count <= 1) return false;
         selectedCargoIndex = Math.floorMod(selectedCargoIndex
             + Integer.signum(delta), count);
-        uiRevision++;
-        refreshDisplay();
-        markUpdated();
-        return true;
-    }
-
-    public boolean changeSelectedContainer(int delta) {
-        if (delta == 0 || !(level instanceof ServerLevel serverLevel)) return false;
-        List<CargoContainerInstance> containers =
-            PlayerTradeTransactionService.nearbyContainers(serverLevel, this);
-        if (containers.size() <= 1) return false;
-        int current = 0;
-        for (int index = 0; index < containers.size(); index++) {
-            if (containers.get(index).containerId() == selectedContainerId) {
-                current = index;
-                break;
-            }
-        }
-        selectedContainerId = containers.get(Math.floorMod(current
-            + Integer.signum(delta), containers.size())).containerId();
         uiRevision++;
         refreshDisplay();
         markUpdated();
@@ -223,8 +170,7 @@ public final class PlayerCargoTerminalBlockEntity
     }
 
     public String selectedGoodId() {
-        CargoGoodDefinition good = PlayerTradeGoodCatalog.at(selectedCargoIndex);
-        return good == null ? "" : good.id().toString();
+        return loaderDisplay.hasCargo() ? loaderDisplay.cargoGood() : "";
     }
 
     @Override public void onLoad() {
@@ -236,6 +182,10 @@ public final class PlayerCargoTerminalBlockEntity
             clearBinding();
             return;
         }
+        if (tradePointId != null && ownerId == null) {
+            ownerId = PlayerTradePointSavedData.get(serverLevel).ownerOf(
+                tradePointId);
+        }
         refreshDisplay();
     }
 
@@ -243,8 +193,8 @@ public final class PlayerCargoTerminalBlockEntity
                                              HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
+        if (ownerId != null) tag.putUUID("OwnerId", ownerId);
         tag.putLong("UiRevision", uiRevision);
-        tag.putLong("SelectedContainerId", selectedContainerId);
         tag.putInt("SelectedCargoIndex", selectedCargoIndex);
         tag.putDouble("RequestedUnits", requestedUnits);
     }
@@ -253,9 +203,8 @@ public final class PlayerCargoTerminalBlockEntity
                                              HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         tradePointId = tag.hasUUID("TradePointId") ? tag.getUUID("TradePointId") : null;
+        ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
-        selectedContainerId = tag.contains("SelectedContainerId")
-            ? tag.getLong("SelectedContainerId") : -1L;
         selectedCargoIndex = Math.max(0, tag.getInt("SelectedCargoIndex"));
         if (tag.contains("RequestedUnits")) {
             requestedUnits = Math.clamp(tag.getDouble("RequestedUnits"), 1.0D, 100.0D);
@@ -303,16 +252,21 @@ public final class PlayerCargoTerminalBlockEntity
         int requested = (int)Math.round(requestedUnits);
         if (core == null) return ContainerLoaderDisplaySnapshot
             .emptyWithRequestedUnits(requested);
-        CargoGoodDefinition good = PlayerTradeGoodCatalog.at(selectedCargoIndex);
+        var selection = PlayerTradeTransferSelector.select(level, core, this,
+            selectedCargoIndex, false, false);
+        CargoContainerInstance selectedContainer = selection.container();
+        selectedCargoIndex = selection.cargoIndex();
+        CargoGoodDefinition good = selection.good();
         String goodId = good == null ? "" : good.id().toString();
+        if (selectedContainer == null) {
+            return loaderWithoutContainer(core, good, requested);
+        }
         var preview = PlayerTradeTransactionService.previewDisplay(level, core,
-            this, goodId, requested, selectedContainerId);
+            this, goodId, requested);
         CargoContainerInstance container = preview.container();
         if (container == null) {
-            selectedContainerId = -1L;
             return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(requested);
         }
-        selectedContainerId = container.containerId();
         PlayerTradeListing listing = core.listing(goodId);
         String affixes = good == null ? "" : CargoAffixHelper.serializeAffixIds(
             good.transportRequirements().stream()
@@ -320,8 +274,7 @@ public final class PlayerCargoTerminalBlockEntity
         int currentUnits = container.hasCargo() ? container.load().units() : 0;
         int capacity = preview.containerCapacity();
         double unitMass = good == null ? 0.0D : good.unitMass();
-        String containerName = container.container().displayName().isBlank()
-            ? container.containerDefinitionId() : container.container().displayName();
+        String containerName = container.displayName();
         return new ContainerLoaderDisplaySnapshot(container.containerId(),
             containerName, container.hasCargo()
                 ? container.load().cargoGood() : CargoGood.NONE.id(),
@@ -336,20 +289,41 @@ public final class PlayerCargoTerminalBlockEntity
             unitMass * requested, currentUnits + (long)requested > capacity);
     }
 
+    private static ContainerLoaderDisplaySnapshot loaderWithoutContainer(
+        PlayerTradePointBlockEntity core, CargoGoodDefinition good,
+        int requested) {
+        if (good == null) {
+            return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(
+                requested);
+        }
+        String goodId = good.id().toString();
+        PlayerTradeListing listing = core.listing(goodId);
+        String affixes = CargoAffixHelper.serializeAffixIds(
+            good.transportRequirements().stream()
+                .map(spec -> spec.id().toString()).toList());
+        int price = listing == null ? 0 : (int)Math.min(Integer.MAX_VALUE,
+            requested * (long)listing.salePrice());
+        return new ContainerLoaderDisplaySnapshot(-1L, "",
+            CargoGood.NONE.id(), 0, 0, 0.0D,
+            listing == null ? 0.0D : listing.averageIntegrity(), goodId,
+            good.displayName(), affixes, listing == null ? 0 : listing.units(),
+            PlayerTradeListing.MAX_CAPACITY, good.unitMass(), price,
+            CurrencyService.displayAbbreviation(
+                CurrencyService.DEFAULT_CURRENCY_ID), requested,
+            good.unitMass() * requested, false);
+    }
+
     private CargoUnloaderDisplaySnapshot scanUnloader(ServerLevel level,
                                                         PlayerTradePointBlockEntity core) {
         int requested = (int)Math.round(requestedUnits);
         if (core == null) return CargoUnloaderDisplaySnapshot.empty(requested);
         var preview = PlayerTradeTransactionService.previewDisplay(level, core,
-            this, "", requested, selectedContainerId);
+            this, "", requested);
         CargoContainerInstance container = preview.container();
         if (container == null) {
-            selectedContainerId = -1L;
             return CargoUnloaderDisplaySnapshot.empty(requested);
         }
-        selectedContainerId = container.containerId();
-        String containerName = container.container().displayName().isBlank()
-            ? container.containerDefinitionId() : container.container().displayName();
+        String containerName = container.displayName();
         if (!container.hasCargo()) {
             return new CargoUnloaderDisplaySnapshot(container.containerId(),
                 containerName, CargoGood.NONE.id(), "", 0,
@@ -361,7 +335,6 @@ public final class PlayerCargoTerminalBlockEntity
         CargoGoodDefinition good = CargoDataReloadListener.INSTANCE.get().good(
             net.minecraft.resources.ResourceLocation.tryParse(goodId)).orElse(null);
         PlayerTradeListing listing = core.listing(goodId);
-        selectedCargoIndex = PlayerTradeGoodCatalog.indexOf(goodId);
         return new CargoUnloaderDisplaySnapshot(container.containerId(),
             containerName, container.load().cargoGood(),
             good == null ? container.load().cargoGood() : good.displayName(),

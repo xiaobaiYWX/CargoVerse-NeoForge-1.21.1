@@ -25,6 +25,8 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
     private final Map<String, StructureMarker> structures = new LinkedHashMap<>();
     private final Map<String, NavigationMarker> navigationMarkers =
         new LinkedHashMap<>();
+    private final Map<String, PlayerTradePointMarker> playerTradePoints =
+        new LinkedHashMap<>();
     private final Map<String, TradeMapDiscoveryInfo> tradePointDiscoveries =
         new LinkedHashMap<>();
 
@@ -38,7 +40,8 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         CompoundTag tag, HolderLookup.Provider registries) {
         TradeMapSharedMarkerSavedData data = new TradeMapSharedMarkerSavedData();
         TradeMapSharedMarkerCodec.read(tag, data.structures,
-            data.navigationMarkers, data.tradePointDiscoveries);
+            data.navigationMarkers, data.playerTradePoints,
+            data.tradePointDiscoveries);
         return data;
     }
 
@@ -82,8 +85,35 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         return discovery;
     }
 
+    public synchronized boolean upsertPlayerTradePoint(
+        PlayerTradePointMarker marker) {
+        PlayerTradePointMarker previous = this.playerTradePoints.get(
+            marker.markerId());
+        if (marker.equals(previous)) return false;
+        if (previous == null
+            && this.playerTradePoints.size() >= SavedDataLimits.MAX_ENTRIES) {
+            return false;
+        }
+        this.playerTradePoints.put(marker.markerId(), marker);
+        setDirty();
+        return true;
+    }
+
+    public synchronized PlayerTradePointMarker playerTradePoint(
+        String markerId) {
+        return this.playerTradePoints.get(safe(markerId, 256));
+    }
+
     public synchronized boolean removeNavigation(String markerId) {
         if (this.navigationMarkers.remove(safe(markerId, 256)) == null) return false;
+        setDirty();
+        return true;
+    }
+
+    public synchronized boolean removePlayerTradePoint(String markerId) {
+        if (this.playerTradePoints.remove(safe(markerId, 256)) == null) {
+            return false;
+        }
         setDirty();
         return true;
     }
@@ -96,11 +126,16 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         return List.copyOf(this.navigationMarkers.values());
     }
 
+    public synchronized List<PlayerTradePointMarker> playerTradePoints() {
+        return List.copyOf(this.playerTradePoints.values());
+    }
+
     @Override
     public synchronized CompoundTag save(CompoundTag tag,
                                          HolderLookup.Provider registries) {
         return TradeMapSharedMarkerCodec.write(tag, this.structures.values(),
-            this.navigationMarkers.values(), this.tradePointDiscoveries);
+            this.navigationMarkers.values(), this.playerTradePoints.values(),
+            this.tradePointDiscoveries);
     }
 
     static String safe(String value, int maximumLength) {
@@ -162,6 +197,45 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
         public boolean visibleTo(UUID playerId) {
             return this.shared || this.ownerId != null
                 && this.ownerId.equals(playerId);
+        }
+    }
+
+    public record PlayerTradePointMarker(
+        String markerId,
+        ResourceLocation dimension,
+        String displayName,
+        BlockPos position,
+        UUID ownerId,
+        boolean shared,
+        List<String> consumedCargoGoods,
+        List<String> outputCargoGoods
+    ) {
+        public PlayerTradePointMarker {
+            markerId = safe(markerId, 256);
+            displayName = NavigationMarkBlockEntity.normalizeName(displayName);
+            position = position == null ? BlockPos.ZERO : position.immutable();
+            consumedCargoGoods = sanitizeCargoGoods(consumedCargoGoods);
+            outputCargoGoods = sanitizeCargoGoods(outputCargoGoods);
+        }
+
+        public boolean visibleTo(UUID playerId) {
+            return this.shared || this.ownerId != null
+                && this.ownerId.equals(playerId);
+        }
+
+        private static List<String> sanitizeCargoGoods(List<String> values) {
+            if (values == null || values.isEmpty()) return List.of();
+            java.util.LinkedHashSet<String> result =
+                new java.util.LinkedHashSet<>();
+            for (String value : values) {
+                ResourceLocation id = ResourceLocation.tryParse(value);
+                if (id != null) result.add(id.toString());
+                if (result.size()
+                    >= cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS) {
+                    break;
+                }
+            }
+            return List.copyOf(result);
         }
     }
 }

@@ -95,11 +95,6 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
             level.setBlock(part.position(pos, state.getValue(FACING)),
                 state.setValue(PART, part), Block.UPDATE_ALL);
         }
-        if (placer instanceof Player player
-            && level.getBlockEntity(pos)
-                instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
-            beacon.bindNearest(player);
-        }
     }
 
     @Override protected RenderShape getRenderShape(BlockState state) {
@@ -155,13 +150,6 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
         if (!(level.getBlockEntity(controller)
             instanceof PlayerTradePointAuxiliaryBlockEntity beacon)) {
             return InteractionResult.PASS;
-        }
-        if (player.isShiftKeyDown()) {
-            boolean bound = beacon.bindNearest(player);
-            player.displayClientMessage(Component.translatable(bound
-                ? "message.cargoverse.player_trade_point.bound"
-                : "message.cargoverse.player_trade_point.no_core"), true);
-            return InteractionResult.CONSUME;
         }
         return dispatch(player, pos, hit).kind()
             == WorldUiDispatchResult.Kind.PASS
@@ -222,8 +210,8 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
         BlockPos controller = controllerPosition(pos, state);
         if (level.getBlockEntity(controller)
             instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
-            var core = beacon.core();
-            if (core != null && !core.isOwner(player)) return 0.0F;
+            if (beacon.ownerId() != null
+                && !beacon.ownerId().equals(player.getUUID())) return 0.0F;
         }
         return super.getDestroyProgress(state, player, level, pos);
     }

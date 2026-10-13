@@ -21,6 +21,7 @@ import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
 import cn.or15.cargoverse.blockentity.PortableTankBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -150,13 +151,23 @@ public final class ModBlockEntities {
                 ModBlocks.PLAYER_CARGO_UNLOADER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<PlayerTradeAreaMarkerBlockEntity>>
+        PLAYER_TRADE_AREA_MARKER = BLOCK_ENTITY_TYPES.register(
+            "player_trade_area_marker", () -> BlockEntityType.Builder.of(
+                PlayerTradeAreaMarkerBlockEntity::new,
+                ModBlocks.PLAYER_LOADING_AREA_MARKER.get(),
+                ModBlocks.PLAYER_UNLOADING_AREA_MARKER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<PlayerTradePointAuxiliaryBlockEntity>>
         PLAYER_TRADE_POINT_AUXILIARY = BLOCK_ENTITY_TYPES.register(
             "player_trade_point_auxiliary", () ->
                 BlockEntityType.Builder.of(
                     PlayerTradePointAuxiliaryBlockEntity::new,
                     ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get(),
-                    ModBlocks.PLAYER_TRADE_BEACON.get()).build(null));
+                    ModBlocks.PLAYER_TRADE_BEACON.get(),
+                    ModBlocks.PLAYER_WAREHOUSE_INFORMATION_CABINET.get())
+                    .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<ItemVendingMachineBlockEntity>> ITEM_VENDING_MACHINE =

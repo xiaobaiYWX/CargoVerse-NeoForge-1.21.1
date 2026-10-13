@@ -48,7 +48,7 @@ public final class WorldUiSliderComponentRenderer {
             packedLight);
     }
 
-    /** Renders every slider part from the same anchor used for drag targeting. */
+    /** Renders every slider part from the same anchor used for interaction. */
     public static void renderPlaced(WorldUiSliderInstance instance,
                                     double value, SurfaceAnchor anchor,
                                     Vec3 renderOrigin,

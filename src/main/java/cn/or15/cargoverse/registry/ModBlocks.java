@@ -42,8 +42,11 @@ import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
+import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
+import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
+import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -177,6 +180,21 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> PLAYER_TRADE_BEACON =
         BLOCKS.register("player_trade_beacon", PlayerTradeBeaconBlock::new);
+
+    public static final DeferredHolder<Block, Block>
+        PLAYER_WAREHOUSE_INFORMATION_CABINET = BLOCKS.register(
+            "player_warehouse_information_cabinet",
+            PlayerWarehouseInformationCabinetBlock::new);
+
+    public static final DeferredHolder<Block, Block>
+        PLAYER_LOADING_AREA_MARKER = BLOCKS.register(
+            "player_loading_area_marker", () ->
+                new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.LOADING));
+
+    public static final DeferredHolder<Block, Block>
+        PLAYER_UNLOADING_AREA_MARKER = BLOCKS.register(
+            "player_unloading_area_marker", () ->
+                new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.UNLOADING));
 
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);
