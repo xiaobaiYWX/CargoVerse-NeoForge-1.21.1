@@ -3,11 +3,12 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.locator.CargoOperationArea;
+import cn.or15.cargoverse.playertrade.PlayerTradeAreaGeometry;
+import cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData;
 import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -72,19 +73,7 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity
     /** Height is half the marker-to-marker side length, rounded up. */
     @Override public AABB areaBounds() {
         if (corners.length != 4) return new AABB(worldPosition);
-        int minX = Arrays.stream(corners).mapToInt(BlockPos::getX).min()
-            .orElse(worldPosition.getX());
-        int maxX = Arrays.stream(corners).mapToInt(BlockPos::getX).max()
-            .orElse(worldPosition.getX());
-        int minZ = Arrays.stream(corners).mapToInt(BlockPos::getZ).min()
-            .orElse(worldPosition.getZ());
-        int maxZ = Arrays.stream(corners).mapToInt(BlockPos::getZ).max()
-            .orElse(worldPosition.getZ());
-        int side = Math.max(0, maxX - minX);
-        int height = (side + 1) / 2;
-        int y = corners[0].getY();
-        return new AABB(minX + 0.5D, y, minZ + 0.5D,
-            maxX + 0.5D, y + height, maxZ + 0.5D);
+        return PlayerTradeAreaGeometry.bounds(corners);
     }
 
     public void form(UUID formedAreaId, BlockPos[] areaCorners) {

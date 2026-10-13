@@ -115,20 +115,7 @@ public final class PlayerTradeAreaSavedData extends SavedData {
     public record Entry(UUID areaId, UUID coreId, PlayerTradeAreaType type,
                         String dimensionId, BlockPos[] corners) {
         public AABB bounds() {
-            int minX = Arrays.stream(corners).mapToInt(BlockPos::getX).min()
-                .orElse(0);
-            int maxX = Arrays.stream(corners).mapToInt(BlockPos::getX).max()
-                .orElse(0);
-            int minY = Arrays.stream(corners).mapToInt(BlockPos::getY).min()
-                .orElse(0);
-            int minZ = Arrays.stream(corners).mapToInt(BlockPos::getZ).min()
-                .orElse(0);
-            int maxZ = Arrays.stream(corners).mapToInt(BlockPos::getZ).max()
-                .orElse(0);
-            int side = Math.max(0, maxX - minX);
-            int height = (side + 1) / 2;
-            return new AABB(minX + 0.5D, minY, minZ + 0.5D,
-                maxX + 0.5D, minY + height, maxZ + 0.5D);
+            return PlayerTradeAreaGeometry.bounds(corners);
         }
 
         private CompoundTag write() {

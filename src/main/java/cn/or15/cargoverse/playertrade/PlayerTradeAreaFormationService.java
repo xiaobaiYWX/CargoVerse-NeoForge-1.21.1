@@ -47,7 +47,9 @@ public final class PlayerTradeAreaFormationService {
 
         Candidate selected = candidates.getFirst();
         if (PlayerTradeAreaSavedData.get(level).overlaps(level,
-            bounds(selected.corners()))) return Result.OVERLAPS;
+            PlayerTradeAreaGeometry.bounds(selected.corners()))) {
+            return Result.OVERLAPS;
+        }
         UUID areaId = UUID.randomUUID();
         for (BlockPos corner : selected.corners()) {
             PlayerTradeAreaMarkerBlockEntity marker = marker(level, corner);
@@ -87,22 +89,6 @@ public final class PlayerTradeAreaFormationService {
     private static int axisDistance(BlockPos a, BlockPos b) {
         return Math.max(Math.abs(a.getX() - b.getX()),
             Math.abs(a.getZ() - b.getZ()));
-    }
-
-    private static net.minecraft.world.phys.AABB bounds(BlockPos[] corners) {
-        int minX = java.util.Arrays.stream(corners).mapToInt(BlockPos::getX)
-            .min().orElse(0);
-        int maxX = java.util.Arrays.stream(corners).mapToInt(BlockPos::getX)
-            .max().orElse(0);
-        int minZ = java.util.Arrays.stream(corners).mapToInt(BlockPos::getZ)
-            .min().orElse(0);
-        int maxZ = java.util.Arrays.stream(corners).mapToInt(BlockPos::getZ)
-            .max().orElse(0);
-        int y = corners[0].getY();
-        int side = maxX - minX;
-        int height = (side + 1) / 2;
-        return new net.minecraft.world.phys.AABB(minX + 0.5D, y,
-            minZ + 0.5D, maxX + 0.5D, y + height, maxZ + 0.5D);
     }
 
     private record Candidate(int side, BlockPos[] corners) {}
