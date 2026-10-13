@@ -69,7 +69,7 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity
             .toArray(BlockPos[]::new);
     }
 
-    /** Width, depth and height are all the marker-to-marker side length. */
+    /** Height is half the marker-to-marker side length, rounded up. */
     @Override public AABB areaBounds() {
         if (corners.length != 4) return new AABB(worldPosition);
         int minX = Arrays.stream(corners).mapToInt(BlockPos::getX).min()
@@ -81,9 +81,10 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity
         int maxZ = Arrays.stream(corners).mapToInt(BlockPos::getZ).max()
             .orElse(worldPosition.getZ());
         int side = Math.max(0, maxX - minX);
+        int height = (side + 1) / 2;
         int y = corners[0].getY();
         return new AABB(minX + 0.5D, y, minZ + 0.5D,
-            maxX + 0.5D, y + side, maxZ + 0.5D);
+            maxX + 0.5D, y + height, maxZ + 0.5D);
     }
 
     public void form(UUID formedAreaId, BlockPos[] areaCorners) {

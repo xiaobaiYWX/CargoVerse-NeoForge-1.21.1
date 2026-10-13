@@ -186,9 +186,8 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
                         true);
                 } else {
                     ItemStack removed = core.removeSettlementUnit();
-                    if (!removed.isEmpty()
-                        && !player.getInventory().add(removed)) {
-                        player.drop(removed, false);
+                    if (!removed.isEmpty()) {
+                        player.getInventory().placeItemBackInInventory(removed);
                     }
                     player.displayClientMessage(Component.translatable(
                         "message.cargoverse.player_trade_point.wallet_removed"), true);

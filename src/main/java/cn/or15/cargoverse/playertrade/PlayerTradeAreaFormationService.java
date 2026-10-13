@@ -100,8 +100,9 @@ public final class PlayerTradeAreaFormationService {
             .max().orElse(0);
         int y = corners[0].getY();
         int side = maxX - minX;
+        int height = (side + 1) / 2;
         return new net.minecraft.world.phys.AABB(minX + 0.5D, y,
-            minZ + 0.5D, maxX + 0.5D, y + side, maxZ + 0.5D);
+            minZ + 0.5D, maxX + 0.5D, y + height, maxZ + 0.5D);
     }
 
     private record Candidate(int side, BlockPos[] corners) {}

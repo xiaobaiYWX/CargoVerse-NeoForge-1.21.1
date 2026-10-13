@@ -1,0 +1,6 @@
+{
+  "parent": "cargoverse:block/player_trade_area_marker/arm_2",
+  "textures": {
+    "marker": "cargoverse:block/player_unloading_area_marker"
+  }
+}

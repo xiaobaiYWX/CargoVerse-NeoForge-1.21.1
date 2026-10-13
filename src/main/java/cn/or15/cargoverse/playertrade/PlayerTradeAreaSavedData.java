@@ -126,8 +126,9 @@ public final class PlayerTradeAreaSavedData extends SavedData {
             int maxZ = Arrays.stream(corners).mapToInt(BlockPos::getZ).max()
                 .orElse(0);
             int side = Math.max(0, maxX - minX);
+            int height = (side + 1) / 2;
             return new AABB(minX + 0.5D, minY, minZ + 0.5D,
-                maxX + 0.5D, minY + side, maxZ + 0.5D);
+                maxX + 0.5D, minY + height, maxZ + 0.5D);
         }
 
         private CompoundTag write() {

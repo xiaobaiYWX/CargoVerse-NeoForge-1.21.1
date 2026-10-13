@@ -1,1 +1,6 @@
-{ "parent": "cargoverse:block/player_loading_area_marker" }
+{
+  "parent": "cargoverse:block/player_trade_area_marker/collapsed",
+  "textures": {
+    "marker": "cargoverse:block/player_loading_area_marker"
+  }
+}

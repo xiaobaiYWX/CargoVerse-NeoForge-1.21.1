@@ -37,7 +37,7 @@ public final class PlayerTradeAreaMarkerBlock extends BaseEntityBlock {
 
     public PlayerTradeAreaMarkerBlock(PlayerTradeAreaType areaType) {
         super(Properties.of().mapColor(MapColor.METAL).strength(2.5F, 8.0F)
-            .sound(SoundType.COPPER).noOcclusion());
+            .sound(SoundType.COPPER).noCollission().noOcclusion());
         this.areaType = areaType;
     }
 

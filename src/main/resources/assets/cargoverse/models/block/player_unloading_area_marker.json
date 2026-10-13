@@ -1,4 +1,6 @@
 {
-  "parent": "cargoverse:block/player_loading_area_marker",
-  "textures": { "signal": "minecraft:block/orange_concrete" }
+  "parent": "cargoverse:block/player_trade_area_marker/base",
+  "textures": {
+    "marker": "cargoverse:block/player_unloading_area_marker"
+  }
 }

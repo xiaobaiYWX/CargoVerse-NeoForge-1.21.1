@@ -1,22 +1,6 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "cargoverse:block/player_trade_area_marker/base",
   "textures": {
-    "metal": "minecraft:block/oxidized_cut_copper",
-    "signal": "minecraft:block/lime_concrete",
-    "particle": "minecraft:block/oxidized_cut_copper"
-  },
-  "elements": [
-    { "from": [3,0,3], "to": [13,3,13], "faces": {
-      "down":{"texture":"#metal"}, "up":{"texture":"#metal"},
-      "north":{"texture":"#metal"}, "south":{"texture":"#metal"},
-      "west":{"texture":"#metal"}, "east":{"texture":"#metal"} } },
-    { "from": [5,3,5], "to": [11,15,11], "faces": {
-      "up":{"texture":"#signal"}, "north":{"texture":"#metal"},
-      "south":{"texture":"#metal"}, "west":{"texture":"#metal"},
-      "east":{"texture":"#metal"} } },
-    { "from": [4,15,4], "to": [12,16,12], "faces": {
-      "down":{"texture":"#metal"}, "up":{"texture":"#signal"},
-      "north":{"texture":"#signal"}, "south":{"texture":"#signal"},
-      "west":{"texture":"#signal"}, "east":{"texture":"#signal"} } }
-  ]
+    "marker": "cargoverse:block/player_loading_area_marker"
+  }
 }
