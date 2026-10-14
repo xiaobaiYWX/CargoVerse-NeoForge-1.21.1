@@ -19,14 +19,20 @@ final class PlayerShippingProfileNavigationControls {
         chapterTab("tag5")
     );
     private static final ResourceLocation PAGE_ARROW = texture("page_arrow");
+    private static final ResourceLocation TRADE_MAP_TAB = texture("trade_map_tab");
 
     void render(GuiGraphics graphics, int bookLeft, int bookTop,
                 int mouseX, int mouseY, int chapterCount,
                 int selectedChapter, boolean showPrevious,
                 boolean showNext) {
-        for (int chapter = 0; chapter < chapterCount; chapter++) {
+        for (int chapter = 0;
+             chapter < Math.min(chapterCount, CHAPTER_TABS.size()); chapter++) {
             drawChapterTab(graphics, bookLeft, bookTop, mouseX, mouseY,
                 chapter, selectedChapter);
+        }
+        if (chapterCount > PlayerShippingProfileContentCatalog.TRADE_MAP_CHAPTER_INDEX
+            && selectedChapter != PlayerShippingProfileContentCatalog.TRADE_MAP_CHAPTER_INDEX) {
+            drawTradeMapTab(graphics, bookLeft, bookTop, mouseX, mouseY);
         }
         if (showPrevious) {
             drawPageArrow(graphics, bookLeft, bookTop, true);
@@ -38,7 +44,13 @@ final class PlayerShippingProfileNavigationControls {
 
     int chapterAt(double mouseX, double mouseY, int bookLeft,
                   int bookTop, int chapterCount, int selectedChapter) {
-        for (int chapter = 0; chapter < chapterCount; chapter++) {
+        if (chapterCount > PlayerShippingProfileContentCatalog.TRADE_MAP_CHAPTER_INDEX
+            && selectedChapter != PlayerShippingProfileContentCatalog.TRADE_MAP_CHAPTER_INDEX
+            && isTradeMapTabAt(mouseX, mouseY, bookLeft, bookTop)) {
+            return PlayerShippingProfileContentCatalog.TRADE_MAP_CHAPTER_INDEX;
+        }
+        for (int chapter = 0;
+             chapter < Math.min(chapterCount, CHAPTER_TABS.size()); chapter++) {
             int x = bookLeft + PlayerShippingProfileLayout.CHAPTER_TAB_X;
             int y = bookTop
                 + PlayerShippingProfileLayout.chapterTabY(chapter);
@@ -52,6 +64,37 @@ final class PlayerShippingProfileNavigationControls {
             }
         }
         return -1;
+    }
+
+    private static boolean isTradeMapTabAt(double mouseX, double mouseY,
+                                            int bookLeft, int bookTop) {
+        return isInside(mouseX, mouseY,
+            bookLeft + PlayerShippingProfileLayout.TRADE_MAP_TAB_X,
+            bookTop + PlayerShippingProfileLayout.TRADE_MAP_TAB_Y,
+            PlayerShippingProfileLayout.TRADE_MAP_TAB_WIDTH,
+            PlayerShippingProfileLayout.TRADE_MAP_TAB_HEIGHT);
+    }
+
+    private static void drawTradeMapTab(GuiGraphics graphics, int bookLeft,
+                                         int bookTop, int mouseX, int mouseY) {
+        boolean hovered = isTradeMapTabAt(mouseX, mouseY, bookLeft, bookTop);
+        // Flush before changing the shader tint: queued book/page quads must
+        // not receive the tab's hover color.
+        graphics.flush();
+        if (hovered) {
+            RenderSystem.setShaderColor(1.25F, 1.25F, 1.25F, 1.0F);
+        }
+        try {
+            int width = PlayerShippingProfileLayout.TRADE_MAP_TAB_WIDTH;
+            int height = PlayerShippingProfileLayout.TRADE_MAP_TAB_HEIGHT;
+            graphics.blit(TRADE_MAP_TAB,
+                bookLeft + PlayerShippingProfileLayout.TRADE_MAP_TAB_X,
+                bookTop + PlayerShippingProfileLayout.TRADE_MAP_TAB_Y,
+                width, height, 0.0F, 0.0F, width, height, width, height);
+            graphics.flush();
+        } finally {
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
     }
 
     boolean isPreviousArrowAt(double mouseX, double mouseY,

@@ -47,11 +47,8 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
-import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.trademap.TradeMapFillMaterialReloadListener;
 import cn.or15.cargoverse.client.trademap.TradeMapClimateTextureReloadListener;
-import cn.or15.cargoverse.client.trademap.TradeMapTableRenderer;
-import cn.or15.cargoverse.trademap.TradeMapScreenDispatcher;
 import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
@@ -202,7 +199,6 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
         ClientPacketDispatcher.bind(CargoVerseClientPacketHandler.INSTANCE);
-        TradeMapScreenDispatcher.bind(TradeMapClient::openScreen);
         PlayerShippingProfileScreenDispatcher.bind(profile ->
                 net.minecraft.client.Minecraft.getInstance().setScreen(
                     new PlayerShippingProfileScreen(profile)),
@@ -246,8 +242,6 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         WorldUiClientBootstrap.bootstrap();
-        event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
-            TradeMapTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_RAIL.get(), CargoRailRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);

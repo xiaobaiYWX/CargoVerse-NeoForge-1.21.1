@@ -2,20 +2,44 @@ package cn.or15.cargoverse.client.trademap;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 import static cn.or15.cargoverse.client.trademap.TradeMapMarkerAssets.*;
 
 /** Coordinates visible marker icons, coverage ranges and hover panels. */
 final class TradeMapMarkerLayer {
     private static final double ARTWORK_SCALE = 0.5D;
-    private final TradeMapInfoHoverState infoHover = new TradeMapInfoHoverState();
+    private static final double DETAIL_PANEL_SCALE = 0.5D;
+    private static final int PANEL_MARGIN = 10;
     private final TradeMapInfoSelectionState infoSelection =
         new TradeMapInfoSelectionState();
+    private final Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> markerLookup;
+    private final Consumer<TradeMapSelectableMarker> centerOnMarker;
+    private final Consumer<TradeMapSelectableMarker> navigateToMarker;
 
-    TradeMapMarkerLayer() {
+    TradeMapMarkerLayer(Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> markerLookup,
+                        Consumer<TradeMapSelectableMarker> centerOnMarker,
+                        Consumer<TradeMapSelectableMarker> navigateToMarker) {
+        this.markerLookup = markerLookup;
+        this.centerOnMarker = centerOnMarker;
+        this.navigateToMarker = navigateToMarker;
+    }
+
+    private TradeMapSelectableMarker selectedMarker() {
+        var selected = markerLookup.apply(infoSelection.selected());
+        if (selected == null) infoSelection.clear();
+        return selected;
+    }
+
+    void select(TradeMapSelectableMarker marker) {
+        this.infoSelection.select(marker);
     }
 
     void render(GuiGraphics graphics, Font font,
@@ -42,18 +66,44 @@ final class TradeMapMarkerLayer {
                          double mouseX, double mouseY, int button) {
         if (button != 0 || !viewport.contains(mouseX, mouseY)) return false;
         List<TradeMapTradePointMarker> tradePoints = visibleMarkers.tradePoints();
+        var selected = selectedMarker();
+        if (selected != null) {
+            int[] bounds = selectedPanelBounds(viewport, selected);
+            var action = TradeMapMarkerInfoPanel.actionAt(
+                (mouseX - bounds[0]) / DETAIL_PANEL_SCALE,
+                (mouseY - bounds[1]) / DETAIL_PANEL_SCALE);
+            if (action != null) {
+                switch (action) {
+                    case CLOSE -> this.infoSelection.clear();
+                    case CENTER -> this.centerOnMarker.accept(selected);
+                    case NAVIGATION -> this.navigateToMarker.accept(selected);
+                }
+                Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                return true;
+            }
+            if (mouseX >= bounds[0] && mouseX < bounds[0] + bounds[2]
+                && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) return true;
+        }
         for (int index = tradePoints.size() - 1; index >= 0; index--) {
             TradeMapTradePointMarker marker = tradePoints.get(index);
             if (!markerIconContains(viewport, marker.position().getX(),
                 marker.position().getZ(), TRADE_POINT_START_WIDTH,
                 TRADE_POINT_START_HEIGHT, TRADE_POINT_ANCHOR_X,
                 TRADE_POINT_ANCHOR_Y, mouseX, mouseY)) continue;
-            this.infoSelection.toggle(marker);
-            this.infoHover.clear();
+            this.infoSelection.select(marker);
             return true;
         }
-        this.infoSelection.clear();
-        this.infoHover.clear();
+        var structures = visibleMarkers.structures();
+        for (int index = structures.size() - 1; index >= 0; index--) {
+            var marker = structures.get(index);
+            if (!markerIconContains(viewport, marker.position().getX(),
+                marker.position().getZ(), STRUCTURE_START_WIDTH,
+                STRUCTURE_START_HEIGHT, STRUCTURE_ANCHOR_X,
+                STRUCTURE_ANCHOR_Y, mouseX, mouseY)) continue;
+            this.infoSelection.select(marker);
+            return true;
+        }
         return false;
     }
 
@@ -109,26 +159,24 @@ final class TradeMapMarkerLayer {
         int mouseX, int mouseY, TradeMapVisibleMarkers visibleMarkers
     ) {
         var tradePoints = visibleMarkers.tradePoints();
-        TradeMapTradePointMarker selected = this.infoSelection.selected(tradePoints);
+        TradeMapSelectableMarker selected = selectedMarker();
         if (selected != null) {
-            int markerX = viewport.worldToScreenX(selected.position().getX());
-            int markerY = viewport.worldToScreenZ(selected.position().getZ());
-            double panelScale = markerInfoPanelScale(viewport.scale());
-            int[] position = infoPanelPosition(viewport, markerX, markerY,
-                TradeMapMarkerInfoPanel.height(selected), panelScale);
-            renderTradePointInfoAt(graphics, font, viewport, selected,
-                position[0], position[1]);
-            return;
+            int[] bounds = selectedPanelBounds(viewport, selected);
+            double panelScale = DETAIL_PANEL_SCALE;
+            graphics.pose().pushPose();
+            graphics.pose().translate(bounds[0], bounds[1], 200.0F);
+            graphics.pose().scale((float) panelScale, (float) panelScale, 1.0F);
+            TradeMapMarkerInfoPanel.render(graphics, font, selected, 0, 0);
+            TradeMapMarkerInfoPanel.renderActions(graphics, font,
+                (mouseX - bounds[0]) / panelScale,
+                (mouseY - bounds[1]) / panelScale);
+            graphics.pose().popPose();
+            if (TradeMapMarkerInfoPanel.actionAt((mouseX - bounds[0]) / panelScale,
+                (mouseY - bounds[1]) / panelScale) != null) return;
+            if (mouseX >= bounds[0] && mouseX < bounds[0] + bounds[2]
+                && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) return;
         }
-        if (!viewport.contains(mouseX, mouseY)) {
-            infoHover.clear();
-            return;
-        }
-        var retained = infoHover.retain(viewport, tradePoints, mouseX, mouseY);
-        if (retained != null) {
-            renderTradePointInfoAt(graphics, font, viewport, retained, infoHover.left(), infoHover.top());
-            return;
-        }
+        if (!viewport.contains(mouseX, mouseY)) return;
         for (int index = tradePoints.size() - 1; index >= 0; index--) {
             TradeMapTradePointMarker marker = tradePoints.get(index);
             if (!markerIconContains(viewport, marker.position().getX(),
@@ -155,39 +203,25 @@ final class TradeMapMarkerLayer {
 
     private static void renderInfoBesideMouse(
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
-        TradeMapStructureMarker marker, int mouseX, int mouseY
+        TradeMapSelectableMarker marker, int mouseX, int mouseY
     ) {
         double panelScale = markerInfoPanelScale(viewport.scale());
         int[] position = infoPanelPosition(viewport, mouseX, mouseY,
-            TradeMapMarkerInfoPanel.height(marker), panelScale);
+            TradeMapMarkerInfoPanel.basicHeight(), panelScale);
         graphics.pose().pushPose();
         graphics.pose().translate(position[0], position[1], 200.0F);
         graphics.pose().scale((float) panelScale, (float) panelScale, 1.0F);
-        TradeMapMarkerInfoPanel.render(graphics, font, marker, 0, 0);
+        TradeMapMarkerInfoPanel.renderBasic(graphics, font, marker, 0, 0);
         graphics.pose().popPose();
     }
 
-    private void renderInfoBesideMouse(
-        GuiGraphics graphics, Font font, TradeMapViewport viewport,
-        TradeMapTradePointMarker marker, int mouseX, int mouseY
-    ) {
-        double panelScale = markerInfoPanelScale(viewport.scale());
-        int[] position = infoPanelPosition(viewport, mouseX, mouseY,
-            TradeMapMarkerInfoPanel.height(marker), panelScale);
-        infoHover.open(marker, viewport, position[0], position[1],
-            (int) Math.ceil(TradeMapMarkerInfoPanel.WIDTH * panelScale),
-            (int) Math.ceil(TradeMapMarkerInfoPanel.height(marker) * panelScale), mouseX, mouseY);
-        renderTradePointInfoAt(graphics, font, viewport, marker, position[0], position[1]);
-    }
-
-    private static void renderTradePointInfoAt(GuiGraphics graphics, Font font, TradeMapViewport viewport,
-                                              TradeMapTradePointMarker marker, int left, int top) {
-        double panelScale = markerInfoPanelScale(viewport.scale());
-        graphics.pose().pushPose();
-        graphics.pose().translate(left, top, 200.0F);
-        graphics.pose().scale((float) panelScale, (float) panelScale, 1.0F);
-        TradeMapMarkerInfoPanel.render(graphics, font, marker, 0, 0);
-        graphics.pose().popPose();
+    private static int[] selectedPanelBounds(TradeMapViewport viewport,
+                                             TradeMapSelectableMarker marker) {
+        double scale = DETAIL_PANEL_SCALE;
+        int width = (int) Math.ceil(TradeMapMarkerInfoPanel.WIDTH * scale);
+        int height = (int) Math.ceil(TradeMapMarkerInfoPanel.height(marker) * scale);
+        return new int[] {viewport.right() - width - PANEL_MARGIN,
+            viewport.bottom() - height - PANEL_MARGIN, width, height};
     }
 
     private static int[] infoPanelPosition(TradeMapViewport viewport,
@@ -206,10 +240,12 @@ final class TradeMapMarkerLayer {
             requestedY = mouseY - panelHeight - 8;
         }
         return new int[] {
-            Mth.clamp(requestedX, viewport.left(),
-                Math.max(viewport.left(), viewport.right() - panelWidth)),
-            Mth.clamp(requestedY, viewport.top(),
-                Math.max(viewport.top(), viewport.bottom() - panelHeight))
+            Mth.clamp(requestedX, viewport.left() + PANEL_MARGIN,
+                Math.max(viewport.left() + PANEL_MARGIN,
+                    viewport.right() - panelWidth - PANEL_MARGIN)),
+            Mth.clamp(requestedY, viewport.top() + PANEL_MARGIN,
+                Math.max(viewport.top() + PANEL_MARGIN,
+                    viewport.bottom() - panelHeight - PANEL_MARGIN))
         };
     }
 

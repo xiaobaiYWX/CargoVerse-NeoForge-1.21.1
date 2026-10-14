@@ -14,6 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /** Server-timed hold protocol for permanently clearing a player warehouse. */
 public record ClearPlayerWarehousePacket(BlockPos pos, Action action)
     implements CustomPacketPayload {
+    public static final long HOLD_MILLIS = 5_000L;
     public static final Type<ClearPlayerWarehousePacket> TYPE = new Type<>(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
             "clear_player_warehouse"));

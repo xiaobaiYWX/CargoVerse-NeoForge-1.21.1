@@ -2,7 +2,7 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
-import cn.or15.cargoverse.trademap.TradeMapTableWorldPosition;
+import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import cn.or15.cargoverse.trademap.marker.TradeMapNavigationMarkSync;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -56,7 +56,7 @@ public record UpdateNavigationMarkSettingsPacket(BlockPos pos, String name,
             if (!(context.player() instanceof ServerPlayer player)) return;
             ServerLevel level = player.serverLevel();
             if (!ServerPacketValidation.loaded(player, packet.pos)) return;
-            Vec3 worldPosition = TradeMapTableWorldPosition.project(level,
+            Vec3 worldPosition = TradeMapWorldPosition.project(level,
                 Vec3.atCenterOf(packet.pos));
             if (player.position().distanceToSqr(worldPosition)
                 > MAX_INTERACTION_DISTANCE_SQUARED) return;

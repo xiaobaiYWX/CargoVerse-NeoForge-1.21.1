@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.menu;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
+import cn.or15.cargoverse.network.ClearPlayerWarehousePacket;
 import cn.or15.cargoverse.playertrade.PlayerTradeGoodCatalog;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.registry.ModMenus;
@@ -72,7 +73,8 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
         long startedAt = warehouseClearStartedAt;
         warehouseClearStartedAt = -1L;
         if (!canOwnerClear(player)) return;
-        if (startedAt < 0L || Util.getMillis() - startedAt < 5_000L) {
+        if (startedAt < 0L || Util.getMillis() - startedAt
+            < ClearPlayerWarehousePacket.HOLD_MILLIS) {
             player.displayClientMessage(Component.translatable(
                 "message.cargoverse.player_trade_inventory.hold_incomplete"),
                 true);

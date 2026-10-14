@@ -178,11 +178,16 @@ public final class TradeMapStructureDiscovery {
                 System.currentTimeMillis());
         var resourceCatalog = TradePointDayProcessor.recoveredState(level,
             instance.instanceId()).resourceCatalog();
+        String manufacturerName = definition.manufacturer() == null ? "-"
+            : cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
+                .manufacturer(definition.manufacturer())
+                .map(manufacturer -> manufacturer.displayName().toComponent().getString())
+                .orElse("");
         output.add(new TradeMapTradePointMarkersPacket.Entry(instance.instanceId(),
             dimension, structureId, definition.displayName(), prosperity,
             markerPosition, bounds.minX(), bounds.minZ(), bounds.maxX(),
             bounds.maxZ(), List.copyOf(resourceCatalog.acquisitionGoods()),
-            List.copyOf(resourceCatalog.saleGoods()), discovery));
+            List.copyOf(resourceCatalog.saleGoods()), discovery, manufacturerName));
     }
 
     private record CheckedPosition(ResourceLocation dimension, long blockPosition) {

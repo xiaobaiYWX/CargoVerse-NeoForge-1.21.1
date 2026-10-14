@@ -17,8 +17,20 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
                                 List<String> consumedCargoGoods,
                                 List<String> outputCargoGoods,
                                 TradeMapDiscoveryInfo discovery,
-                                long lastVisitedAt) {
+                                long lastVisitedAt, String manufacturerName)
+    implements TradeMapSelectableMarker {
+    TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
+                            String displayName, int prosperityLevel,
+                            BlockPos position, int minX, int minZ, int maxX, int maxZ,
+                            List<String> consumedCargoGoods, List<String> outputCargoGoods,
+                            TradeMapDiscoveryInfo discovery, long lastVisitedAt) {
+        this(instanceId, structureId, displayName, prosperityLevel, position,
+            minX, minZ, maxX, maxZ, consumedCargoGoods, outputCargoGoods,
+            discovery, lastVisitedAt, "");
+    }
+
     TradeMapTradePointMarker {
+        manufacturerName = manufacturerName == null ? "" : manufacturerName.strip();
         displayName = displayName == null ? "" : displayName.trim();
         prosperityLevel = Math.max(
             cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket
@@ -30,9 +42,19 @@ record TradeMapTradePointMarker(String instanceId, ResourceLocation structureId,
             ? List.of() : List.copyOf(outputCargoGoods);
     }
 
-    Component mapName() {
+    public Component mapName() {
         return Component.literal(this.displayName.isBlank()
             ? this.instanceId : this.displayName);
+    }
+
+    public Kind markerKind() {
+        return Kind.TRADE_POINT;
+    }
+
+    TradeMapTradePointMarker withManufacturer(String name) {
+        return new TradeMapTradePointMarker(instanceId, structureId, displayName,
+            prosperityLevel, position, minX, minZ, maxX, maxZ,
+            consumedCargoGoods, outputCargoGoods, discovery, lastVisitedAt, name);
     }
 
     boolean playerTradePoint() {

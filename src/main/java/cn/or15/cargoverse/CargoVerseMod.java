@@ -1,21 +1,9 @@
 package cn.or15.cargoverse;
 
-import cn.or15.cargoverse.cargo.CargoAffixScheduler;
-import cn.or15.cargoverse.cargo.CargoInstanceRepository;
-import cn.or15.cargoverse.cargo.CargoProtectionHandler;
-import cn.or15.cargoverse.playertrade.PlayerTradeTerminalProtectionHandler;
-import cn.or15.cargoverse.cargo.CargoVisualEffects;
-import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.block.DecalInteractionHandler;
-import cn.or15.cargoverse.block.CargoDockingConnectorInteractionHandler;
-import cn.or15.cargoverse.block.CargoRailPlacementInteractionHandler;
 import cn.or15.cargoverse.command.CargoVerseCommands;
 import cn.or15.cargoverse.config.CargoVerseConfig;
 import cn.or15.cargoverse.maintenance.SavedDataCleanupManager;
-import cn.or15.cargoverse.maintenance.CargoAssetMaintenance;
 import cn.or15.cargoverse.network.CargoVerseNetwork;
-import cn.or15.cargoverse.player.PlayerProfileDefinitionReloadListener;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.registry.ModCapabilities;
@@ -25,13 +13,9 @@ import cn.or15.cargoverse.registry.ModFluids;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModParticles;
-import cn.or15.cargoverse.trademap.marker.TradeMapStructureDiscovery;
-import cn.or15.cargoverse.trademap.marker.TradeMapStructureMarkerRules;
-import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSync;
+import cn.or15.cargoverse.system.CargoVerseSystems;
 import cn.or15.cargoverse.worldui.WorldUiBootstrap;
 import cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService;
-import cn.or15.cargoverse.terminalconnection.TerminalConnectionInteractionHandler;
-import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -62,28 +46,9 @@ public class CargoVerseMod {
         modBus.addListener(ModCapabilities::register);
         modBus.addListener(CargoVerseNetwork::register);
         modBus.addListener(this::commonSetup);
-        NeoForge.EVENT_BUS.addListener(CargoDataReloadListener::onAddReloadListeners);
-        NeoForge.EVENT_BUS.addListener(cn.or15.cargoverse.cargo.data.CargoGoodCatalogSync::onDatapackSync);
-        NeoForge.EVENT_BUS.addListener(TradeMapStructureMarkerRules::onAddReloadListeners);
-        NeoForge.EVENT_BUS.addListener(PlayerProfileDefinitionReloadListener::onAddReloadListeners);
+        CargoVerseSystems.registerGameEvents(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(CargoVerseCommands::register);
         NeoForge.EVENT_BUS.addListener(this::onServerTickPost);
-        NeoForge.EVENT_BUS.addListener(TradeMapStructureDiscovery::onPlayerLoggedOut);
-        NeoForge.EVENT_BUS.addListener(TradeMapSharedMarkerSync::onPlayerLoggedIn);
-        NeoForge.EVENT_BUS.addListener(CargoAssetMaintenance::onLogin);
-        NeoForge.EVENT_BUS.addListener(CargoAssetMaintenance::onLogout);
-        NeoForge.EVENT_BUS.addListener(TradeMapSharedMarkerSync::onPlayerChangedDimension);
-        NeoForge.EVENT_BUS.addListener(DecalInteractionHandler::onRightClickBlock);
-        NeoForge.EVENT_BUS.register(CargoDockingConnectorInteractionHandler.class);
-        NeoForge.EVENT_BUS.register(CargoRailPlacementInteractionHandler.class);
-        NeoForge.EVENT_BUS.register(CargoProtectionHandler.class);
-        NeoForge.EVENT_BUS.register(PlayerTradeTerminalProtectionHandler.class);
-        NeoForge.EVENT_BUS.register(
-            TerminalConnectionInteractionHandler.class);
-        NeoForge.EVENT_BUS.addListener(
-            TerminalConnectionSessionService::onPlayerLoggedOut);
-        NeoForge.EVENT_BUS.addListener(
-            TerminalConnectionSessionService::onPlayerChangedDimension);
         LOGGER.info("[CargoVerse] Cargo trading module bootstrap");
     }
 
@@ -96,14 +61,9 @@ public class CargoVerseMod {
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {
-        TradeMapStructureDiscovery.tick(event.getServer());
-        CargoInstanceRepository.tickSpatialIndexes(event.getServer());
-        CargoPhysicalRefreshService.tick(event.getServer());
-        CargoAffixScheduler.tick(event.getServer());
-        CargoVisualEffects.tick(event.getServer());
+        CargoVerseSystems.tick(event.getServer());
         SavedDataCleanupManager.tick(event.getServer());
         WorldUiSliderSessionService.tick(event.getServer());
-        TerminalConnectionSessionService.tick(event.getServer());
     }
 }
 

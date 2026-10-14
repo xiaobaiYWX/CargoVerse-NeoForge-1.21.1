@@ -5,7 +5,7 @@ import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
-import cn.or15.cargoverse.trademap.TradeMapTableWorldPosition;
+import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -101,7 +101,7 @@ public final class PlayerTradePointBeaconSync {
                 .filter(PlayerTradeListing::salesEnabled)
                 .map(PlayerTradeListing::cargoGoodId).toList();
         }
-        Vec3 projected = TradeMapTableWorldPosition.project(level,
+        Vec3 projected = TradeMapWorldPosition.project(level,
             Vec3.atCenterOf(beacon.getBlockPos()));
         return new TradeMapSharedMarkerSavedData.PlayerTradePointMarker(id,
             level.dimension().location(), beacon.markerName(),

@@ -68,6 +68,12 @@ public record OpenPlayerShippingProfilePacket(
         writeCargoContainers(buffer, profile.starterContainer() == null
             ? List.of() : List.of(profile.starterContainer()));
         writeManufacturers(buffer, profile.manufacturers());
+        buffer.writeVarInt(profile.cargoUnits().size());
+        profile.cargoUnits().forEach((good, units) -> {
+            buffer.writeUtf(good,
+                cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_TEXT_LENGTH);
+            buffer.writeVarLong(units);
+        });
     }
 
     private static OpenPlayerShippingProfilePacket decode(
@@ -95,13 +101,25 @@ public record OpenPlayerShippingProfilePacket(
         }
         List<PlayerShippingProfileManufacturerData> manufacturers =
             readManufacturers(buffer);
+        int goodsCount = readCount(buffer,
+            cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS);
+        java.util.Map<String, Long> cargoUnits = new java.util.LinkedHashMap<>();
+        for (int index = 0; index < goodsCount; index++) {
+            String good = buffer.readUtf(
+                cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_TEXT_LENGTH);
+            long units = buffer.readVarLong();
+            if (units <= 0 || ResourceLocation.tryParse(good) == null
+                || cargoUnits.putIfAbsent(good, units) != null) {
+                throw new IllegalArgumentException("Invalid owned cargo summary");
+            }
+        }
         return new OpenPlayerShippingProfilePacket(
             new PlayerShippingProfileViewData(registered, playerId,
                 driverName, licenseId, registeredPort, licenseType,
                 registeredAt, validUntil, licenseLevel, licenseProgress,
                 remainingDispatchPoints, radarData, cargoContainers,
                 starter.isEmpty() ? null : starter.getFirst(), manufacturers,
-                careerStatistics),
+                careerStatistics, cargoUnits),
             preserveNavigation);
     }
 

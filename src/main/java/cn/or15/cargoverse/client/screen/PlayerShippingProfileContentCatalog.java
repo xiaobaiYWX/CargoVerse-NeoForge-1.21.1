@@ -13,6 +13,7 @@ import java.util.List;
  * screen, navigation controls, or page-turn lifecycle.
  */
 final class PlayerShippingProfileContentCatalog {
+    static final int TRADE_MAP_CHAPTER_INDEX = 5;
     private static final ResourceLocation BLANK_BACKGROUND =
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
             "textures/gui/player_shipping_profile/page_turn/blank_page.png");
@@ -37,6 +38,9 @@ final class PlayerShippingProfileContentCatalog {
     private static final PlayerShippingProfileContent.PageBackground
         STATISTICS_BACKGROUND = background(
             texture("pages/statistics"), 27, 12, 295, 222);
+    private static final PlayerShippingProfileContent.PageBackground
+        TRADE_MAP_BACKGROUND = background(
+            texture("pages/trade_map"), 27, 12, 295, 222);
     private static final PlayerShippingProfileContent.PageRenderer
         EMPTY_PAGE = (canvas, profile) -> {};
 
@@ -50,7 +54,12 @@ final class PlayerShippingProfileContentCatalog {
             cargoContainerChapter(profile),
             manufacturerReputationChapter(profile),
             statisticsChapter(),
-            reservedChapter("chapter_5")
+            reservedChapter("chapter_5"),
+            chapter("trade_map", List.of(
+                new PlayerShippingProfileContent.SubPage(
+                    TRADE_MAP_BACKGROUND,
+                    PlayerShippingProfileRoutesPage::render,
+                    PlayerShippingProfileDestinationPage::render)))
         ));
     }
 

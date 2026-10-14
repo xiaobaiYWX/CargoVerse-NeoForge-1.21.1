@@ -428,7 +428,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         refreshWarehouseTransfer();
         String goodId = warehouseTransfer.cargoGoodId();
         if (goodId.isBlank()) return false;
-        var result = PlayerTradeTransactionService.transactOwnerWarehouse(
+        var result = PlayerTradeTransactionService.transactManagementWarehouse(
             player, bound, areaTerminal, warehouseUnloading,
             goodId, (int)Math.round(warehouseRequestedUnits));
         player.displayClientMessage(result.message(), false);
@@ -590,7 +590,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             : bound.listing(goodId);
         var preview = areaTerminal == null || good == null
             ? PlayerTradeTransactionService.Preview.EMPTY
-            : PlayerTradeTransactionService.previewOwnerWarehouse(serverLevel,
+            : PlayerTradeTransactionService.previewManagementWarehouse(serverLevel,
                 bound, areaTerminal, warehouseUnloading, goodId,
                 (int)Math.round(warehouseRequestedUnits));
         String containerName = container == null ? ""

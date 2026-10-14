@@ -21,7 +21,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Minimal server-authoritative economy used by player-operated points. */
 /** Server-authoritative validation and mutation for player trade transfers. */
 public final class PlayerTradeTransactionService {
     private static final String REASON =
@@ -184,7 +183,7 @@ public final class PlayerTradeTransactionService {
      * bound loading or unloading area. Public offer switches, target/reserve
      * amounts and the settlement unit deliberately do not participate.
      */
-    public static Preview previewOwnerWarehouse(ServerLevel level,
+    public static Preview previewManagementWarehouse(ServerLevel level,
         PlayerTradePointBlockEntity core, PlayerCargoTerminalBlockEntity terminal,
         boolean unloading, String requestedGood, int requestedUnits) {
         if (level == null || core == null || terminal == null
@@ -239,7 +238,7 @@ public final class PlayerTradeTransactionService {
     }
 
     /** Executes a management-authorized, zero-currency warehouse transfer. */
-    public static Result transactOwnerWarehouse(ServerPlayer player,
+    public static Result transactManagementWarehouse(ServerPlayer player,
         PlayerTradePointBlockEntity core, PlayerCargoTerminalBlockEntity terminal,
         boolean unloading, String goodId, int units) {
         if (player == null || core == null || !core.canManage(player)
@@ -248,7 +247,7 @@ public final class PlayerTradeTransactionService {
                 "message.cargoverse.player_trade_point.manager_only"));
         }
         return CargoTradeSerialExecutor.execute(level, () -> {
-            Preview preview = previewOwnerWarehouse(level, core, terminal,
+            Preview preview = previewManagementWarehouse(level, core, terminal,
                 unloading, goodId, units);
             if (!preview.allowed()) return failure(preview.reason());
             Result mutation = unloading

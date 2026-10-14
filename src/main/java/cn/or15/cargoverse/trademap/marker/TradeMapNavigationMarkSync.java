@@ -2,7 +2,7 @@ package cn.or15.cargoverse.trademap.marker;
 
 import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
-import cn.or15.cargoverse.trademap.TradeMapTableWorldPosition;
+import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -64,7 +64,7 @@ public final class TradeMapNavigationMarkSync {
 
     private static TradeMapSharedMarkerSavedData.NavigationMarker marker(
         ServerLevel level, NavigationMarkBlockEntity beacon) {
-        Vec3 worldPosition = TradeMapTableWorldPosition.project(level,
+        Vec3 worldPosition = TradeMapWorldPosition.project(level,
             Vec3.atCenterOf(beacon.getBlockPos()));
         return new TradeMapSharedMarkerSavedData.NavigationMarker(
             markerId(level.dimension().location(), beacon.getBlockPos()),

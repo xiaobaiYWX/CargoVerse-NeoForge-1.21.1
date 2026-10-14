@@ -14,8 +14,8 @@ record TradeMapStructureMarker(String instanceId, ResourceLocation structureId,
                                BlockPos position, int minX, int minZ,
                                int maxX, int maxZ,
                                TradeMapDiscoveryInfo discovery,
-                               long lastVisitedAt) {
-    Component mapName() {
+                               long lastVisitedAt) implements TradeMapSelectableMarker {
+    public Component mapName() {
         if (this.displayName != null && !this.displayName.isBlank()) {
             return Component.literal(this.displayName);
         }
@@ -39,5 +39,9 @@ record TradeMapStructureMarker(String instanceId, ResourceLocation structureId,
             if (word.length() > 1) result.append(word.substring(1));
         }
         return result.isEmpty() ? path : result.toString();
+    }
+
+    public Kind markerKind() {
+        return Kind.STRUCTURE;
     }
 }

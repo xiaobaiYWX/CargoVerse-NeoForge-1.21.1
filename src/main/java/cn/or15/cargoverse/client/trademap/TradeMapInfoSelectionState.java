@@ -1,31 +1,18 @@
 package cn.or15.cargoverse.client.trademap;
 
-import java.util.List;
-
-/** Keeps one clicked trade-point details panel open until it is toggled or dismissed. */
+/** Keeps one clicked marker details panel open until explicitly dismissed. */
 final class TradeMapInfoSelectionState {
-    private String instanceId;
+    private TradeMapSelectableMarker.Reference selected;
 
-    void toggle(TradeMapTradePointMarker marker) {
-        String selected = marker == null ? null : marker.instanceId();
-        this.instanceId = selected != null && selected.equals(this.instanceId)
-            ? null : selected;
+    void select(TradeMapSelectableMarker marker) {
+        this.selected = marker == null ? null : marker.reference();
     }
 
-    TradeMapTradePointMarker selected(List<TradeMapTradePointMarker> markers) {
-        if (this.instanceId == null || markers == null) return null;
-        for (TradeMapTradePointMarker marker : markers) {
-            if (this.instanceId.equals(marker.instanceId())) return marker;
-        }
-        clear();
-        return null;
-    }
-
-    boolean isSelected() {
-        return this.instanceId != null;
+    TradeMapSelectableMarker.Reference selected() {
+        return this.selected;
     }
 
     void clear() {
-        this.instanceId = null;
+        this.selected = null;
     }
 }

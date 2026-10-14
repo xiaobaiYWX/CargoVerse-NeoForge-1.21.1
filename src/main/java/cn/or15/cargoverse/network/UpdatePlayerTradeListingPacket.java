@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Applies one row from the owner-only player warehouse configuration screen. */
+/** Applies one row from the management-authorized warehouse editor. */
 public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
                                               boolean saleMode, int unitPrice,
                                               int thresholdUnits,

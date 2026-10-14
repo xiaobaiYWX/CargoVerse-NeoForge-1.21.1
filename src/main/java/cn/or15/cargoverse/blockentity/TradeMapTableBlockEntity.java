@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
 
-/** Render anchor for a chart table; all map data remains in the client-local map store. */
+/** Caches the retained multi-block joining state of a chart table. */
 public final class TradeMapTableBlockEntity extends BlockEntity {
     private static final int FAILED_RESOLVE_RETRY_TICKS = 20;
 

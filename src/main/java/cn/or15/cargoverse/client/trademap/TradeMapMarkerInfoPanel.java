@@ -23,19 +23,44 @@ final class TradeMapMarkerInfoPanel {
     private static final int LINE_STEP = 12;
     private static final int ICON_SIZE = 16;
     private static final int ICON_GAP = 2;
+    private static final int DETAIL_HEADER_HEIGHT = 38;
+    private static final int BUTTON_SIZE = 20;
+    private static final int BUTTON_Y = -BUTTON_SIZE - 2;
+    private static final ResourceLocation BUTTON =
+        ResourceLocation.withDefaultNamespace("widget/button");
+    private static final ResourceLocation BUTTON_HOVER =
+        ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+    private static final ResourceLocation CENTER_ICON =
+        ResourceLocation.withDefaultNamespace("hud/crosshair");
+    private static final ResourceLocation COMPASS_ICON =
+        ResourceLocation.withDefaultNamespace("textures/item/compass_00.png");
     private static final DateTimeFormatter DATE = DateTimeFormatter
         .ofPattern("yyyy/MM/dd").withZone(ZoneId.systemDefault());
 
     private TradeMapMarkerInfoPanel() {
     }
 
-    static int height(TradeMapStructureMarker marker) {
+    static int height(TradeMapSelectableMarker marker) {
+        return switch (marker) {
+            case TradeMapTradePointMarker point -> height(point);
+            case TradeMapStructureMarker ignored -> PADDING * 2 + DETAIL_HEADER_HEIGHT;
+        };
+    }
+
+    static int basicHeight() {
         return PADDING * 2 + LINE_STEP * 3;
+    }
+
+    static void renderBasic(GuiGraphics graphics, Font font,
+                            TradeMapSelectableMarker marker, int left, int top) {
+        drawBackground(graphics, left, top, basicHeight());
+        renderDiscoveryRows(graphics, font, marker.discovery(), marker.lastVisitedAt(),
+            marker.structureId(), left, top);
     }
 
     static int height(TradeMapTradePointMarker marker) {
         int contentWidth = WIDTH - PADDING * 2;
-        int y = PADDING + LINE_STEP * 3;
+        int y = PADDING + DETAIL_HEADER_HEIGHT;
         y += cargoSectionHeight(marker.consumedCargoGoods(), contentWidth);
         y += cargoSectionHeight(marker.outputCargoGoods(), contentWidth);
         return y + PADDING;
@@ -43,24 +68,90 @@ final class TradeMapMarkerInfoPanel {
 
     static void render(GuiGraphics graphics, Font font,
                        TradeMapStructureMarker marker, int left, int top) {
-        int height = height(marker);
-        drawBackground(graphics, left, top, height);
-        renderDiscoveryRows(graphics, font, marker.discovery(), marker.lastVisitedAt(),
-            marker.structureId(), left, top);
+        drawBackground(graphics, left, top, height(marker));
+        renderTitle(graphics, font, marker.mapName(), left, top);
+        var position = marker.position();
+        drawFittedText(graphics, font, Component.translatable(
+            "screen.cargoverse.trade_map.info.coordinates",
+            position.getX(), position.getY(), position.getZ()),
+            left + PADDING, top + PADDING + 22, 1.0F);
+    }
+
+    static void render(GuiGraphics graphics, Font font,
+                       TradeMapSelectableMarker marker, int left, int top) {
+        switch (marker) {
+            case TradeMapTradePointMarker point -> render(graphics, font, point, left, top);
+            case TradeMapStructureMarker structure -> render(graphics, font, structure, left, top);
+        }
     }
 
     static void render(GuiGraphics graphics, Font font,
                        TradeMapTradePointMarker marker, int left, int top) {
         int height = height(marker);
         drawBackground(graphics, left, top, height);
-        int y = renderDiscoveryRows(graphics, font, marker.discovery(), marker.lastVisitedAt(),
-            marker.structureId(), left, top);
+        renderTitle(graphics, font, marker.mapName(), left, top);
+        Component manufacturer = marker.manufacturerName().isBlank()
+                ? Component.translatable("screen.cargoverse.trade_map.info.manufacturer_unknown")
+                : marker.manufacturerName().equals("-")
+                    ? Component.translatable("screen.cargoverse.trade_map.info.no_manufacturer")
+                    : Component.literal(marker.manufacturerName());
+        Component ownership = marker.playerTradePoint()
+            ? Component.translatable("screen.cargoverse.trade_map.info.player_business")
+            : Component.translatable("screen.cargoverse.trade_map.info.manufacturer", manufacturer);
+        drawText(graphics, font, ownership,
+            left + PADDING, top + PADDING + 22);
+        int y = top + PADDING + DETAIL_HEADER_HEIGHT;
         y = renderCargoSection(graphics, font,
             Component.translatable("screen.cargoverse.trade_map.info.consumed_cargo"),
             marker.consumedCargoGoods(), left, y);
         renderCargoSection(graphics, font,
             Component.translatable("screen.cargoverse.trade_map.info.output_cargo"),
             marker.outputCargoGoods(), left, y);
+    }
+
+    enum Action {
+        NAVIGATION(0, "navigation"),
+        CENTER(WIDTH - BUTTON_SIZE * 2 - 2, "center"),
+        CLOSE(WIDTH - BUTTON_SIZE, "close");
+
+        final int x;
+        final String tooltipKey;
+
+        Action(int x, String tooltip) {
+            this.x = x;
+            this.tooltipKey = "screen.cargoverse.trade_map.info." + tooltip;
+        }
+    }
+
+    static Action actionAt(double mouseX, double mouseY) {
+        if (mouseY < BUTTON_Y || mouseY >= BUTTON_Y + BUTTON_SIZE) return null;
+        for (Action action : Action.values()) {
+            if (mouseX >= action.x && mouseX < action.x + BUTTON_SIZE) return action;
+        }
+        return null;
+    }
+
+    static void renderActions(GuiGraphics graphics, Font font,
+                              double mouseX, double mouseY) {
+        Action hovered = actionAt(mouseX, mouseY);
+        for (Action action : Action.values()) {
+            graphics.blitSprite(hovered == action ? BUTTON_HOVER : BUTTON,
+                action.x, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE);
+        }
+        graphics.blit(COMPASS_ICON, Action.NAVIGATION.x + 2, BUTTON_Y + 2,
+            0.0F, 0.0F, 16, 16, 16, 16);
+        graphics.blitSprite(CENTER_ICON, Action.CENTER.x + 2, BUTTON_Y + 2, 16, 16);
+        graphics.drawCenteredString(font, "×", Action.CLOSE.x + BUTTON_SIZE / 2,
+            BUTTON_Y + (BUTTON_SIZE - font.lineHeight) / 2, 0xFFFFFFFF);
+        if (hovered != null) {
+            Component tooltip = Component.translatable(hovered.tooltipKey);
+            int textWidth = font.width(tooltip);
+            int x = Math.max(2, Math.min(hovered.x, WIDTH - textWidth - 2));
+            int y = BUTTON_Y - font.lineHeight - 5;
+            graphics.fill(x - 2, y - 2, x + textWidth + 2,
+                y + font.lineHeight + 2, 0xEE1B1611);
+            graphics.drawString(font, tooltip, x, y, 0xFFFFFFFF, false);
+        }
     }
 
     private static void drawBackground(GuiGraphics graphics, int left, int top,
@@ -128,6 +219,22 @@ final class TradeMapMarkerInfoPanel {
         String clipped = font.plainSubstrByWidth(text.getString(),
             WIDTH - PADDING * 2);
         graphics.drawString(font, clipped, x, y, INK, false);
+    }
+
+    private static void renderTitle(GuiGraphics graphics, Font font,
+                                    Component name, int left, int top) {
+        drawFittedText(graphics, font, name, left + PADDING, top + PADDING, 1.35F);
+    }
+
+    private static void drawFittedText(GuiGraphics graphics, Font font,
+                                      Component text, int x, int y, float maximumScale) {
+        float scale = Math.min(maximumScale,
+            (WIDTH - PADDING * 2) / (float) Math.max(1, font.width(text)));
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(font, text, 0, 0, INK, false);
+        graphics.pose().popPose();
     }
 
     private static String formatDate(long epochMillis) {

@@ -15,20 +15,19 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 问题反馈、代码提交和版本发布以本主仓库为准；仅修改说明文档时，请前往文档仓库。
 
-## 核心系统
+## 一级系统
 
-- CargoClass 硬编码大类与 CargoGood 数据包货物、独立货柜容器与制造商定义；
-- 基于 Create Aeronautics / Sable 的物理货柜生成与运输；
-- 按 `tradePointId + 完整 cargo_good ID` 隔离的动态经济；
-- 贸易点资源表、独立收购/出售库存与每日自然周转；
-- 完整度、运输词条、失效反馈和货柜自动清理；
-- 制造商发现顺序、独立声望、签约运输员价格修正与注册声望奖励；
-- 不随许可证注销清除的玩家生涯统计与近期航段记录；
-- 使用虚空结算器承载的单一虚空字节结算，以及虚空混合物和便携储罐；
-- 世界表面货柜制造台、物品售货机、货柜装载机、货物卸载机、许可证注册终端、生产线终端、贸易点与仓库信息柜；
-- 组件化世界表面仪表、四向按钮、大按钮、钮子开关和有界数值滑轨；
-- 静态贴花、CargoClass 占位贴花和 Affixes 警示槽位；
-- 原版 Jigsaw 贸易点结构生成及运行时终端绑定；
+| 系统 | 范围 |
+| --- | --- |
+| 主要贸易点系统 | 普通终端、自然贸易点、资源表、库存经济、结构绑定及相关功能方块 |
+| 玩家贸易点系统 | 玩家私人贸易点的核心、管理与公共终端，聚合仓库、装卸区、权限和地图广播 |
+| 货柜系统 | 货柜模板与定义、物理货柜实例、运输数据、轨道、对接和贴花 |
+| 玩家档案系统 | 玩家航运手册、贸易地图、许可证、制造商发现、声望、生涯统计和持久化数据 |
+| 载具仪表 | 载具端信息显示、导航硬件与航行仪表 |
+
+源码边界、共享基础设施和新增内容落位规则见 [ARCHITECTURE.md](ARCHITECTURE.md)。
+
+航运手册的最后一个章节已接入折叠贸易地图、潜在航线与当前导航目的地。地图信息卡支持贸易点和普通结构，提供导航、居中及关闭按钮；潜在航线可以直接展开地图并打开对应贸易点卡片。当前导航仅是客户端会话中的目的地选择与航程展示，尚未接入服务端导航、航向保持或自动驾驶。航图台保留方块与拼接逻辑，不再打开或绘制地图。
 
 ## 技术栈
 
@@ -104,6 +103,7 @@ data/<namespace>/
 
 推荐入口：
 
+- [一级系统总览](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/00一级系统总览/README.md)
 - [项目概览](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/01货柜系统/01核心系统/01_项目概览.md)
 - [货柜定义系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/01货柜系统/01核心系统/02_货柜定义系统.md)
 - [贸易点运行时与经济](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/01_贸易点运行时与经济.md)
@@ -112,6 +112,9 @@ data/<namespace>/
 - [虚空字节与虚空混合物](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/07货币系统/01_虚空字节与虚空混合物.md)
 - [命令](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/03_命令.md)
 - [世界表面 UI 系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/09世界表面UI系统/README.md)
+- [玩家贸易点](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/11玩家贸易点/README.md)
+- [玩家档案系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/12玩家档案系统/README.md)
+- [载具仪表](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/13载具仪表/README.md)
 - [服务器性能检查](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/04_服务器性能检查.md)
 
 ## 开发数据包

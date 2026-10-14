@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.Map;
 
 /** Immutable server-authored snapshot displayed by the shipping profile GUI. */
 public record PlayerShippingProfileViewData(
@@ -22,7 +23,8 @@ public record PlayerShippingProfileViewData(
     List<PlayerShippingProfileCargoContainerData> cargoContainers,
     PlayerShippingProfileCargoContainerData starterContainer,
     List<PlayerShippingProfileManufacturerData> manufacturers,
-    PlayerCareerStatisticsViewData careerStatistics
+    PlayerCareerStatisticsViewData careerStatistics,
+    Map<String, Long> cargoUnits
 ) {
     public static final int MAX_TEXT_LENGTH = 64;
 
@@ -38,6 +40,22 @@ public record PlayerShippingProfileViewData(
             licenseValidUntilEpochMillis, licenseLevel, licenseProgressRatio,
             remainingDispatchPoints, radarData, cargoContainers, null,
             List.of(), PlayerCareerStatisticsViewData.EMPTY);
+    }
+
+    public PlayerShippingProfileViewData(
+        boolean registered, UUID playerId, String driverName, String licenseId,
+        String registeredPort, String licenseType, long registeredAtEpochMillis,
+        long licenseValidUntilEpochMillis, String licenseLevel,
+        double licenseProgressRatio, int remainingDispatchPoints,
+        PlayerShippingProfileRadarData radarData,
+        List<PlayerShippingProfileCargoContainerData> cargoContainers,
+        PlayerShippingProfileCargoContainerData starterContainer,
+        List<PlayerShippingProfileManufacturerData> manufacturers,
+        PlayerCareerStatisticsViewData careerStatistics) {
+        this(registered, playerId, driverName, licenseId, registeredPort,
+            licenseType, registeredAtEpochMillis, licenseValidUntilEpochMillis,
+            licenseLevel, licenseProgressRatio, remainingDispatchPoints, radarData,
+            cargoContainers, starterContainer, manufacturers, careerStatistics, Map.of());
     }
 
     public PlayerShippingProfileViewData {
@@ -68,6 +86,7 @@ public record PlayerShippingProfileViewData(
             : List.copyOf(manufacturers.stream().filter(Objects::nonNull)
                 .limit(PlayerShippingProfileManufacturerData.MAX_MANUFACTURERS)
                 .toList());
+        cargoUnits = cargoUnits == null ? Map.of() : Map.copyOf(cargoUnits);
         careerStatistics = Objects.requireNonNullElse(careerStatistics,
             PlayerCareerStatisticsViewData.EMPTY);
     }
@@ -87,7 +106,7 @@ public record PlayerShippingProfileViewData(
             registeredAtEpochMillis, licenseValidUntilEpochMillis,
             licenseLevel, licenseProgressRatio, remainingDispatchPoints,
             radarData, containers, starterContainer, manufacturers,
-            careerStatistics);
+            careerStatistics, cargoUnits);
     }
 
     public PlayerShippingProfileViewData withRegisteredPort(
@@ -97,7 +116,7 @@ public record PlayerShippingProfileViewData(
             registeredAtEpochMillis, licenseValidUntilEpochMillis,
             licenseLevel, licenseProgressRatio, remainingDispatchPoints,
             radarData, cargoContainers, starterContainer, manufacturers,
-            careerStatistics);
+            careerStatistics, cargoUnits);
     }
 
     public PlayerShippingProfileViewData withStarterContainer(
@@ -107,7 +126,7 @@ public record PlayerShippingProfileViewData(
             registeredAtEpochMillis, licenseValidUntilEpochMillis,
             licenseLevel, licenseProgressRatio, remainingDispatchPoints,
             radarData, cargoContainers, starter, manufacturers,
-            careerStatistics);
+            careerStatistics, cargoUnits);
     }
 
     public PlayerShippingProfileViewData withManufacturers(
@@ -117,7 +136,7 @@ public record PlayerShippingProfileViewData(
             registeredAtEpochMillis, licenseValidUntilEpochMillis,
             licenseLevel, licenseProgressRatio, remainingDispatchPoints,
             radarData, cargoContainers, starterContainer, values,
-            careerStatistics);
+            careerStatistics, cargoUnits);
     }
 
     public PlayerShippingProfileViewData withCareerStatistics(
@@ -127,7 +146,16 @@ public record PlayerShippingProfileViewData(
             registeredAtEpochMillis, licenseValidUntilEpochMillis,
             licenseLevel, licenseProgressRatio, remainingDispatchPoints,
             radarData, cargoContainers, starterContainer, manufacturers,
-            statistics);
+            statistics, cargoUnits);
+    }
+
+    public PlayerShippingProfileViewData withCargoUnits(Map<String, Long> units) {
+        return new PlayerShippingProfileViewData(registered, playerId,
+            driverName, licenseId, registeredPort, licenseType,
+            registeredAtEpochMillis, licenseValidUntilEpochMillis,
+            licenseLevel, licenseProgressRatio, remainingDispatchPoints,
+            radarData, cargoContainers, starterContainer, manufacturers,
+            careerStatistics, units);
     }
 
     private static String normalize(String value) {

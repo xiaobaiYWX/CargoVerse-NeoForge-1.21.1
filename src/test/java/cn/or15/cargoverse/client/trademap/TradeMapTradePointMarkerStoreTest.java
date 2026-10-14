@@ -31,7 +31,7 @@ class TradeMapTradePointMarkerStoreTest {
             -20,
             List.of("cargoverse:agriculture/agriculture"),
             List.of("cargoverse:general_supplies/supplies"),
-            new TradeMapDiscoveryInfo("Alice", 1_700_000_000_000L)
+            new TradeMapDiscoveryInfo("Alice", 1_700_000_000_000L), "Cloud Industries"
         )));
         store.flush();
 
@@ -39,6 +39,7 @@ class TradeMapTradePointMarkerStoreTest {
             new TradeMapTradePointMarkerStore(directory).markers().iterator().next();
         assertEquals("trade-point-one", reloaded.instanceId());
         assertEquals("Sky Harbor", reloaded.displayName());
+        assertEquals("Cloud Industries", reloaded.manufacturerName());
         assertEquals(2, reloaded.prosperityLevel());
         assertEquals(terminal, reloaded.position());
         assertEquals(ResourceLocation.parse("cargoverse:cloud_farm"),

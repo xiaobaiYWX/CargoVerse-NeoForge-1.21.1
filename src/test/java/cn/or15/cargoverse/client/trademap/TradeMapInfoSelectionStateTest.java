@@ -7,27 +7,40 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TradeMapInfoSelectionStateTest {
     @Test
-    void clickTogglesPersistentTradePointSelection() {
+    void selectionRemainsUntilExplicitlyClosed() {
         TradeMapInfoSelectionState state = new TradeMapInfoSelectionState();
         TradeMapTradePointMarker marker = marker();
 
-        state.toggle(marker);
-        assertTrue(state.isSelected());
-        assertSame(marker, state.selected(List.of(marker)));
-        assertNull(state.selected(List.of()));
-        assertFalse(state.isSelected());
+        state.select(marker);
+        assertEquals(marker.reference(), state.selected());
+        state.select(marker);
+        assertEquals(marker.reference(), state.selected());
+        state.clear();
+        assertNull(state.selected());
+    }
 
-        state.toggle(marker);
-        state.toggle(marker);
-        assertFalse(state.isSelected());
-        assertNull(state.selected(List.of(marker)));
+    @Test
+    void structureAndTradePointWithTheSameIdAreDifferentSelections() {
+        var state = new TradeMapInfoSelectionState();
+        var tradePoint = marker();
+        var structure = new TradeMapStructureMarker(tradePoint.instanceId(),
+            ResourceLocation.parse("minecraft:village_plains"),
+            ResourceLocation.parse("cargoverse:village"), "Village", BlockPos.ZERO,
+            0, 0, 1, 1, new TradeMapDiscoveryInfo("", 0L), 0L);
+
+        state.select(structure);
+        assertEquals(TradeMapSelectableMarker.Kind.STRUCTURE, state.selected().kind());
+        assertEquals(structure.instanceId(), state.selected().instanceId());
+        state.select(tradePoint);
+        assertEquals(TradeMapSelectableMarker.Kind.TRADE_POINT, state.selected().kind());
+        assertEquals(tradePoint.instanceId(), state.selected().instanceId());
+        state.clear();
+        assertNull(state.selected());
     }
 
     private static TradeMapTradePointMarker marker() {

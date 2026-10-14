@@ -21,6 +21,30 @@ final class TradeMapMarkerIconRenderer {
     private TradeMapMarkerIconRenderer() {
     }
 
+    static void drawDestinationIcon(GuiGraphics graphics,
+                                    TradeMapNavigationDestination destination,
+                                    int x, int y, int size) {
+        if (destination.playerTradePoint()) {
+            PlayerFaceRenderer.draw(graphics,
+                TradeMapPlayerSkinResolver.resolve(destination.ownerId()), x, y, size);
+            return;
+        }
+        IconArtwork icon;
+        if (destination.structureIconSet() != null) {
+            var structureIcon = TradeMapMarkerIconSets.get(destination.structureIconSet());
+            icon = new IconArtwork(structureIcon.texture(), structureIcon.width(), structureIcon.height());
+        } else {
+            var prosperityIcon = prosperity(destination.prosperityLevel());
+            icon = new IconArtwork(prosperityIcon.texture(), prosperityIcon.width(), prosperityIcon.height());
+        }
+        double factor = size / (double) Math.max(icon.width(), icon.height());
+        int width = Math.max(1, (int) Math.round(icon.width() * factor));
+        int height = Math.max(1, (int) Math.round(icon.height() * factor));
+        graphics.blit(icon.texture(), x + (size - width) / 2, y + (size - height) / 2,
+            width, height, 0.0F, 0.0F, icon.width(), icon.height(),
+            icon.width(), icon.height());
+    }
+
     static double screenScale(double mapScale) {
         if (mapScale >= FIXED_SCALE_THRESHOLD) return 1.0D;
         return Mth.clamp(mapScale / FIXED_SCALE_THRESHOLD, 0.0D, 1.0D);

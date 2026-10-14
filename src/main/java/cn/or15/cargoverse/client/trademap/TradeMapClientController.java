@@ -4,6 +4,7 @@ import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.trademap.TradeMapWorldIdentity;
+import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.ChunkPos;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 /** Coordinates one client map session, marker stores and its sampling scheduler. */
 final class TradeMapClientController {
@@ -31,6 +33,8 @@ final class TradeMapClientController {
     private String sessionKey = "";
     private String worldIdentity = "";
     private int saveTicker;
+    private final TradeMapNavigationSession navigation = new TradeMapNavigationSession();
+    private final TradeMapPotentialRouteCache routeCache = new TradeMapPotentialRouteCache();
 
     TradeMapClientController(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -68,6 +72,33 @@ final class TradeMapClientController {
         return this.textureCache;
     }
 
+    TradeMapSelectableMarker marker(TradeMapSelectableMarker.Reference reference) {
+        if (reference == null || store() == null) return null;
+        return switch (reference.kind()) {
+            case TRADE_POINT -> this.tradePointMarkers.find(reference.instanceId());
+            case STRUCTURE -> this.structureMarkers.find(reference.instanceId());
+        };
+    }
+
+    void navigateTo(TradeMapSelectableMarker marker) {
+        // Only current-session, known markers can become destinations.
+        if (this.minecraft.player == null || marker(marker.reference()) == null) return;
+        this.navigation.select(marker, this.minecraft.player.getUUID());
+    }
+
+    TradeMapNavigationDestination navigationDestination() {
+        // Establish the world/dimension first; a session change clears old targets.
+        if (store() == null || this.minecraft.player == null) return null;
+        return this.navigation.resolve(this.minecraft.player.getUUID(), this::marker);
+    }
+
+    List<TradeMapPotentialRoutes.Route> potentialRoutes(
+        Map<String, Long> cargoUnits, net.minecraft.world.phys.Vec3 origin) {
+        if (store() == null || this.tradePointMarkers == null) return List.of();
+        return this.routeCache.get(cargoUnits, this.minecraft.level.getGameTime(),
+            origin, this.tradePointMarkers.markers());
+    }
+
     TradeMapVisibleMarkers markersInside(double minX, double minZ,
                                          double maxX, double maxZ) {
         if (this.structureMarkers == null || this.tradePointMarkers == null
@@ -98,6 +129,7 @@ final class TradeMapClientController {
             entries == null ? List.of() : entries.stream()
                 .filter(entry -> dimension.equals(entry.dimension())).toList();
         this.tradePointMarkers.apply(localEntries, removedMarkerIds);
+        this.routeCache.invalidate();
     }
 
     void receiveNavigationMarkers(List<TradeMapNavigationMarkersPacket.Entry> entries,
@@ -129,7 +161,8 @@ final class TradeMapClientController {
     }
 
     private void updateBackgroundTextures() {
-        if (this.minecraft.screen instanceof TradeMapScreen) return;
+        if (this.minecraft.screen instanceof PlayerShippingProfileScreen profile
+            && profile.isTradeMapExpanded()) return;
         int centerTileX = Math.floorDiv((int) Math.floor(this.minecraft.player.getX()),
             TradeMapTile.WORLD_BLOCKS);
         int centerTileZ = Math.floorDiv((int) Math.floor(this.minecraft.player.getZ()),
@@ -161,6 +194,8 @@ final class TradeMapClientController {
     }
 
     private void closeSession() {
+        this.navigation.clear();
+        this.routeCache.invalidate();
         if (this.store != null) this.store.flushAll();
         if (this.structureMarkers != null) this.structureMarkers.flush();
         if (this.tradePointMarkers != null) this.tradePointMarkers.flush();

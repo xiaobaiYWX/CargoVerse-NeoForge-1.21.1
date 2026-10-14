@@ -41,7 +41,8 @@ public final class PlayerShippingProfileViewService {
                 .withCargoContainers(cargoContainers(level, player))
                 .withStarterContainer(starterContainer(level, player))
                 .withManufacturers(manufacturers(profiles, player))
-                .withCareerStatistics(careerStatistics);
+                .withCareerStatistics(careerStatistics)
+                .withCargoUnits(ownedCargoUnits(level, player));
         }
 
         int experience = CargoShippingLicenseSavedData.get(level)
@@ -64,7 +65,8 @@ public final class PlayerShippingProfileViewService {
             .withCargoContainers(cargoContainers(level, player))
             .withStarterContainer(starterContainer(level, player))
             .withManufacturers(manufacturers(profiles, player))
-            .withCareerStatistics(careerStatistics);
+            .withCareerStatistics(careerStatistics)
+            .withCargoUnits(ownedCargoUnits(level, player));
     }
 
     private static String issuingAuthority(
@@ -111,6 +113,21 @@ public final class PlayerShippingProfileViewService {
                 instance -> instance.containerId()))
             .limit(PlayerShippingProfileCargoContainerData.MAX_CONTAINERS)
             .map(instance -> containerData(level, instance, definitions)).toList();
+    }
+
+    private static java.util.Map<String, Long> ownedCargoUnits(
+        ServerLevel level, ServerPlayer player) {
+        var repository = CargoInstanceRepository.get(level);
+        java.util.Map<String, Long> units = new java.util.TreeMap<>();
+        for (var instance : repository.ownedBy(player.getUUID())) {
+            if (!instance.isActive() || !instance.hasCargo()
+                || repository.isRemovalPending(instance.containerId())) continue;
+            if (instance.load().units() > 0) {
+                units.merge(instance.load().goodId(),
+                    (long) instance.load().units(), Long::sum);
+            }
+        }
+        return java.util.Map.copyOf(units);
     }
 
     private static PlayerShippingProfileCargoContainerData starterContainer(

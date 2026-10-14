@@ -36,6 +36,10 @@ final class TradeMapTradePointMarkerStore {
         return this.markers.values();
     }
 
+    TradeMapTradePointMarker find(String id) {
+        return this.markers.get(id);
+    }
+
     List<TradeMapTradePointMarker> markersInside(double minX, double minZ,
                                                  double maxX, double maxZ) {
         return this.spatialIndex.idsInside(minX, minZ, maxX, maxZ).stream()
@@ -68,7 +72,7 @@ final class TradeMapTradePointMarkerStore {
                 entry.prosperityLevel(), entry.position(), entry.minX(),
                 entry.minZ(), entry.maxX(), entry.maxZ(),
                 entry.consumedCargoGoods(), entry.outputCargoGoods(),
-                entry.discovery(), now);
+                entry.discovery(), now, entry.manufacturerName());
             this.markers.put(entry.instanceId(), marker);
             this.spatialIndex.upsert(entry.instanceId(), marker.minX(), marker.minZ(),
                 marker.maxX(), marker.maxZ());
@@ -96,6 +100,13 @@ final class TradeMapTradePointMarkerStore {
                     output.writeUTF(marker.discovery().playerName());
                     output.writeLong(marker.discovery().discoveredAt());
                     output.writeLong(marker.lastVisitedAt());
+                }
+                // Optional metadata tail keeps all existing version-5 discoveries readable.
+                output.writeInt(0x4D465256);
+                output.writeInt(this.markers.size());
+                for (var marker : this.markers.values()) {
+                    output.writeUTF(marker.instanceId());
+                    output.writeUTF(marker.manufacturerName());
                 }
             });
         if (saved) this.dirty = false;
@@ -128,6 +139,21 @@ final class TradeMapTradePointMarkerStore {
                     this.markers.put(instanceId, marker);
                     this.spatialIndex.upsert(instanceId, marker.minX(), marker.minZ(),
                         marker.maxX(), marker.maxZ());
+                }
+            }
+            if (input.available() > 0) {
+                if (input.readInt() != 0x4D465256) {
+                    throw new IOException("Invalid trade-point metadata tail");
+                }
+                int metadataCount = input.readInt();
+                if (metadataCount < 0 || metadataCount > MAX_MARKERS) {
+                    throw new IOException("Invalid trade-point metadata count");
+                }
+                for (int index = 0; index < metadataCount; index++) {
+                    String id = input.readUTF();
+                    String name = input.readUTF();
+                    this.markers.computeIfPresent(id,
+                        (ignored, marker) -> marker.withManufacturer(name));
                 }
             }
         });

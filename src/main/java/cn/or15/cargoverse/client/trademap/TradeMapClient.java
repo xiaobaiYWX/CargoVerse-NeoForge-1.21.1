@@ -4,10 +4,12 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
-import cn.or15.cargoverse.trademap.TradeMapTableWorldPosition;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,8 +18,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import java.util.List;
+import java.util.Map;
 
-/** Client entry point for the standalone trade-map subsystem. */
+/** Handbook map facade: lifecycle, read-only queries and network delivery. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class TradeMapClient {
     private static final TradeMapClientController CONTROLLER =
@@ -40,16 +43,36 @@ public final class TradeMapClient {
         CONTROLLER.onBlockUpdated(level, position);
     }
 
-    public static void openScreen(BlockPos controllerPos) {
+    public static TradeMapView createView() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) return;
-        TradeMapTableWorldPosition.resolve(minecraft.level, controllerPos)
-            .ifPresent(worldPosition -> minecraft.setScreen(
-                new TradeMapScreen(CONTROLLER, controllerPos, worldPosition)));
+        Vec3 position = minecraft.level != null && minecraft.player != null
+            ? TradeMapWorldPosition.project(minecraft.level,
+                minecraft.player.position()) : Vec3.ZERO;
+        return new TradeMapView(CONTROLLER, position);
     }
 
-    static TradeMapClientController controller() {
-        return CONTROLLER;
+    public static TradeMapNavigationDestination navigationDestination() {
+        return CONTROLLER.navigationDestination();
+    }
+
+    public static double navigationDistance(TradeMapNavigationDestination destination) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || client.player == null) return 0.0D;
+        return destination.distanceFrom(TradeMapWorldPosition.project(
+            client.level, client.player.position()));
+    }
+
+    public static void renderNavigationDestinationIcon(GuiGraphics graphics,
+        TradeMapNavigationDestination destination, int x, int y, int size) {
+        TradeMapMarkerIconRenderer.drawDestinationIcon(graphics, destination, x, y, size);
+    }
+
+    public static List<TradeMapPotentialRoutes.Route> potentialRoutes(
+        Map<String, Long> cargoUnits) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || client.player == null) return List.of();
+        return CONTROLLER.potentialRoutes(cargoUnits,
+            TradeMapWorldPosition.project(client.level, client.player.position()));
     }
 
     public static void receiveStructureMarkers(

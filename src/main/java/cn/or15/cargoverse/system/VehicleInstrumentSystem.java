@@ -1,0 +1,17 @@
+package cn.or15.cargoverse.system;
+
+import cn.or15.cargoverse.registry.ModItems;
+import net.minecraft.world.item.CreativeModeTab;
+
+/** 载具仪表系统：载具端信息显示与航行仪表原型。 */
+public final class VehicleInstrumentSystem {
+    public static void addCreativeItems(CreativeModeTab.Output output) {
+        output.accept(ModItems.TRADE_MAP_TABLE.get());
+        output.accept(ModItems.NAVIGATION_MARK.get());
+        output.accept(ModItems.INSTRUMENT_TEST_BLOCK.get());
+        output.accept(ModItems.SHIP_VELOCITY.get());
+    }
+
+    private VehicleInstrumentSystem() {
+    }
+}

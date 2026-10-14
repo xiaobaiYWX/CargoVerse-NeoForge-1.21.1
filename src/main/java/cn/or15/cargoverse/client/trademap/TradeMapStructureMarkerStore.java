@@ -33,6 +33,10 @@ final class TradeMapStructureMarkerStore {
         return this.markers.values();
     }
 
+    TradeMapStructureMarker find(String id) {
+        return this.markers.get(id);
+    }
+
     List<TradeMapStructureMarker> markersInside(double minX, double minZ,
                                                 double maxX, double maxZ) {
         return this.spatialIndex.idsInside(minX, minZ, maxX, maxZ).stream()

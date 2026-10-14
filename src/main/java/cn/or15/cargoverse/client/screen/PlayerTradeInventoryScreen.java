@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** Paginated owner editor for warehouse purchase and sale offers. */
+/** Paginated management editor for warehouse purchase and sale offers. */
 public final class PlayerTradeInventoryScreen
     extends AbstractContainerScreen<PlayerTradeInventoryMenu> {
     private static final int ROWS_PER_PAGE = 6;
@@ -56,7 +56,6 @@ public final class PlayerTradeInventoryScreen
     private static final int DELETE_Y = 3;
     private static final int DELETE_WIDTH = 17;
     private static final int DELETE_HEIGHT = 20;
-    private static final long DELETE_HOLD_MILLIS = 5_000L;
 
     private EditBox priceBox;
     private EditBox thresholdBox;
@@ -153,7 +152,8 @@ public final class PlayerTradeInventoryScreen
         }
         if (clearingWarehouse) {
             double progress = Math.clamp((Util.getMillis() - clearStartedAt)
-                / (double)DELETE_HOLD_MILLIS, 0.0D, 1.0D);
+                / (double)ClearPlayerWarehousePacket.HOLD_MILLIS,
+                0.0D, 1.0D);
             int filled = (int)Math.ceil(DELETE_HEIGHT * progress);
             graphics.fill(x, y + DELETE_HEIGHT - filled,
                 x + DELETE_WIDTH, y + DELETE_HEIGHT, 0xA0C9382F);
@@ -382,7 +382,8 @@ public final class PlayerTradeInventoryScreen
             cancelWarehouseClear(true);
             return false;
         }
-        return Util.getMillis() - clearStartedAt >= DELETE_HOLD_MILLIS;
+        return Util.getMillis() - clearStartedAt
+            >= ClearPlayerWarehousePacket.HOLD_MILLIS;
     }
 
     private void completeWarehouseClear() {

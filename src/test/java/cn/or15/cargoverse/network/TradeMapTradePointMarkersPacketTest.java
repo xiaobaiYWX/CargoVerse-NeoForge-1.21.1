@@ -23,7 +23,7 @@ class TradeMapTradePointMarkersPacketTest {
                     0, -20, 30, 10,
                     List.of("cargoverse:wheat", "cargoverse:ore"),
                     List.of("cargoverse:tools"),
-                    new TradeMapDiscoveryInfo("Alice", 1234L))));
+                    new TradeMapDiscoveryInfo("Alice", 1234L), "Cloud Industries")));
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
 
         TradeMapTradePointMarkersPacket.encode(packet, buffer);

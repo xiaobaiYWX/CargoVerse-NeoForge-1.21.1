@@ -63,6 +63,7 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries,
             writeCargoGoods(buffer, entry.consumedCargoGoods);
             writeCargoGoods(buffer, entry.outputCargoGoods);
             entry.discovery.write(buffer);
+            buffer.writeUtf(entry.manufacturerName, 256);
         }
         buffer.writeVarInt(packet.removedMarkerIds.size());
         for (String markerId : packet.removedMarkerIds) {
@@ -87,11 +88,12 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries,
             List<String> consumedCargoGoods = readCargoGoods(buffer);
             List<String> outputCargoGoods = readCargoGoods(buffer);
             TradeMapDiscoveryInfo discovery = TradeMapDiscoveryInfo.read(buffer);
+            String manufacturerName = buffer.readUtf(256);
             if (!instanceId.isBlank() && dimension != null && structureId != null) {
                 entries.add(new Entry(instanceId, dimension, structureId,
                     displayName, prosperityLevel, position, minX, minZ,
                     maxX, maxZ, consumedCargoGoods, outputCargoGoods,
-                    discovery));
+                    discovery, manufacturerName));
             }
         }
         int removedCount = Math.min(MAX_ENTRIES,
@@ -117,8 +119,22 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries,
                         int maxX, int maxZ,
                         List<String> consumedCargoGoods,
                         List<String> outputCargoGoods,
-                        TradeMapDiscoveryInfo discovery) {
+                        TradeMapDiscoveryInfo discovery, String manufacturerName) {
+        public Entry(String instanceId, ResourceLocation dimension,
+                     ResourceLocation structureId, String displayName, int prosperityLevel,
+                     BlockPos position, int minX, int minZ, int maxX, int maxZ,
+                     List<String> consumedCargoGoods, List<String> outputCargoGoods,
+                     TradeMapDiscoveryInfo discovery) {
+            this(instanceId, dimension, structureId, displayName, prosperityLevel,
+                position, minX, minZ, maxX, maxZ, consumedCargoGoods,
+                outputCargoGoods, discovery, "");
+        }
+
         public Entry {
+            manufacturerName = manufacturerName == null ? "" : manufacturerName.strip();
+            if (manufacturerName.length() > 256) {
+                manufacturerName = manufacturerName.substring(0, 256);
+            }
             displayName = displayName == null ? "" : displayName.trim();
             if (displayName.length() > 256) {
                 displayName = displayName.substring(0, 256);

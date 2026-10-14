@@ -1,0 +1,89 @@
+package cn.or15.cargoverse.system;
+
+import cn.or15.cargoverse.block.CargoDockingConnectorInteractionHandler;
+import cn.or15.cargoverse.block.CargoRailPlacementInteractionHandler;
+import cn.or15.cargoverse.block.DecalInteractionHandler;
+import cn.or15.cargoverse.cargo.CargoAffixScheduler;
+import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
+import cn.or15.cargoverse.cargo.CargoProtectionHandler;
+import cn.or15.cargoverse.cargo.CargoVisualEffects;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.cargo.data.CargoGoodCatalogSync;
+import cn.or15.cargoverse.maintenance.CargoAssetMaintenance;
+import cn.or15.cargoverse.registry.ModBlocks;
+import cn.or15.cargoverse.registry.ModItems;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DyeColor;
+import net.neoforged.bus.api.IEventBus;
+
+/** 货柜系统：货柜模板、物理货柜运行数据、轨道、对接与贴花。 */
+public final class CargoSystem {
+    public static void registerGameEvents(IEventBus gameBus) {
+        gameBus.addListener(CargoDataReloadListener::onAddReloadListeners);
+        gameBus.addListener(CargoGoodCatalogSync::onDatapackSync);
+        gameBus.addListener(CargoAssetMaintenance::onLogin);
+        gameBus.addListener(CargoAssetMaintenance::onLogout);
+        gameBus.addListener(DecalInteractionHandler::onRightClickBlock);
+        gameBus.register(CargoDockingConnectorInteractionHandler.class);
+        gameBus.register(CargoRailPlacementInteractionHandler.class);
+        gameBus.register(CargoProtectionHandler.class);
+    }
+
+    public static void tick(MinecraftServer server) {
+        CargoInstanceRepository.tickSpatialIndexes(server);
+        CargoPhysicalRefreshService.tick(server);
+        CargoAffixScheduler.tick(server);
+        CargoVisualEffects.tick(server);
+    }
+
+    public static void addCreativeItems(CreativeModeTab.Output output) {
+        output.accept(ModItems.PORTABLE_TANK.get());
+        output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
+        output.accept(ModItems.HEAVY_DOCKING_INTERFACE.get());
+        output.accept(ModItems.HEAVY_CONNECTION_POINT.get());
+        output.accept(ModItems.CARGO_DOCKING_PORT.get());
+        output.accept(ModItems.FREIGHT_ELECTROMAGNET.get());
+        output.accept(ModItems.MAGNETIC_BOARD.get());
+        output.accept(ModItems.CARGO_RAIL_NODE.get());
+        output.accept(ModItems.CARGO_RAIL.get());
+        output.accept(ModItems.CARGO_RAIL_INTERFACE.get());
+        output.accept(ModItems.CARGO_BLOCK_BLACK.get());
+        output.accept(ModItems.CARGO_BLOCK_WHITE.get());
+        output.accept(ModItems.CARGO_BLOCK_RED.get());
+        output.accept(ModItems.CARGO_BLOCK_ORANGE.get());
+        output.accept(ModItems.CARGO_BLOCK_YELLOW.get());
+        output.accept(ModItems.CARGO_BLOCK_LIME.get());
+        output.accept(ModItems.CARGO_BLOCK_GREEN.get());
+        output.accept(ModItems.CARGO_BLOCK_BLUE.get());
+        output.accept(ModItems.CARGO_BLOCK_LIGHT_BLUE.get());
+        output.accept(ModItems.CARGO_BLOCK_MAGENTA.get());
+        output.accept(ModItems.CARGO_BLOCK_PINK.get());
+        output.accept(ModItems.CARGO_BLOCK_GRAY.get());
+        output.accept(ModItems.CARGO_BLOCK_LIGHT_GRAY.get());
+        output.accept(ModItems.CARGO_BLOCK_CYAN.get());
+        output.accept(ModItems.CARGO_BLOCK_PURPLE.get());
+        output.accept(ModItems.CARGO_BLOCK_BROWN.get());
+        output.accept(ModItems.CARGO_MASS_PLACEHOLDER.get());
+        for (DyeColor color : DyeColor.values()) {
+            output.accept(ModItems.CARGO_PERFORATED_PLATES.get(color).get());
+        }
+        for (DyeColor color : DyeColor.values()) {
+            output.accept(ModItems.CARGO_PERFORATED_SHELVES.get(color).get());
+        }
+        ModBlocks.DECAL_TYPES.forEach(type ->
+            output.accept(ModItems.DECALS.get(type).get()));
+        ModBlocks.MANUFACTURER_DECAL_TYPES.forEach(type ->
+            output.accept(ModItems.DECALS.get(type).get()));
+        ModBlocks.MANUFACTURER_LETTER_DECAL_TYPES.forEach(type ->
+            output.accept(ModItems.DECALS.get(type).get()));
+        ModBlocks.WARNING_DECAL_TYPES.forEach(type ->
+            output.accept(ModItems.DECALS.get(type).get()));
+        output.accept(ModItems.CARGO_CLASS_DECAL_MARKER.get());
+        output.accept(ModItems.AFFIX_DECAL_MARKER.get());
+    }
+
+    private CargoSystem() {
+    }
+}
