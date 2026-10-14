@@ -33,6 +33,12 @@ public final class ModBlockEntities {
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CargoVerseMod.MOD_ID);
 
     public static final DeferredHolder<BlockEntityType<?>,
+        BlockEntityType<cn.or15.cargoverse.blockentity.NavigationGuideBlockEntity>> NAVIGATION_GUIDE =
+        BLOCK_ENTITY_TYPES.register("navigation_guide", () -> BlockEntityType.Builder.of(
+            cn.or15.cargoverse.blockentity.NavigationGuideBlockEntity::new,
+            ModBlocks.NAVIGATION_GUIDE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<cn.or15.cargoverse.blockentity.LicenseRegistrationTerminalBlockEntity>>
         LICENSE_REGISTRATION_TERMINAL = BLOCK_ENTITY_TYPES.register("license_registration_terminal",
             () -> BlockEntityType.Builder.of(

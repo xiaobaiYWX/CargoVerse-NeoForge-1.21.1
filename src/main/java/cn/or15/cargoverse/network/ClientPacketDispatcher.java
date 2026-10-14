@@ -50,6 +50,10 @@ public final class ClientPacketDispatcher {
         handler.openPlayerTradeBeaconSettings(pos, name);
     }
 
+    public static void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {
+        handler.openNavigationGuideSettings(packet);
+    }
+
     public static void openPlayerTradePermissions(BlockPos pos,
         List<PlayerTradeManager> managers) {
         handler.openPlayerTradePermissions(pos, managers);
@@ -105,6 +109,8 @@ public final class ClientPacketDispatcher {
     }
 
     public interface Handler {
+        default void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {
+        }
         default void syncCargoGoodCatalog(CargoGoodCatalogPacket packet) {
         }
         default void updateCargoInfo(boolean found, List<String> lines) {

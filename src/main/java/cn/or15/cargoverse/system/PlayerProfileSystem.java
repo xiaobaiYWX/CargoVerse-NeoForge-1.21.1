@@ -12,6 +12,9 @@ import net.neoforged.bus.api.IEventBus;
 /** 玩家档案系统：航运手册、贸易地图、许可证和玩家长期进度。 */
 public final class PlayerProfileSystem {
     public static void registerGameEvents(IEventBus gameBus) {
+        gameBus.addListener(cn.or15.cargoverse.navigation.PlayerNavigationService::onLogin);
+        gameBus.addListener(cn.or15.cargoverse.navigation.PlayerNavigationService::onLogout);
+        gameBus.addListener(cn.or15.cargoverse.navigation.PlayerNavigationService::onDimensionChange);
         gameBus.addListener(
             PlayerProfileDefinitionReloadListener::onAddReloadListeners);
         gameBus.addListener(

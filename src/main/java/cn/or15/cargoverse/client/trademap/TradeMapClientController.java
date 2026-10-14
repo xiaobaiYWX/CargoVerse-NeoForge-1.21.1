@@ -35,6 +35,7 @@ final class TradeMapClientController {
     private int saveTicker;
     private final TradeMapNavigationSession navigation = new TradeMapNavigationSession();
     private final TradeMapPotentialRouteCache routeCache = new TradeMapPotentialRouteCache();
+    private cn.or15.cargoverse.navigation.NavigationTarget sentNavigationTarget;
 
     TradeMapClientController(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -50,6 +51,7 @@ final class TradeMapClientController {
             return;
         }
         if (!ensureSession(level)) return;
+        if (level.getGameTime() % 20 == 0) syncNavigationTarget();
         this.samplingScheduler.tick(level, this.store);
         updateBackgroundTextures();
         if (++this.saveTicker >= 100) {
@@ -85,6 +87,21 @@ final class TradeMapClientController {
         // Only current-session, known markers can become destinations.
         if (this.minecraft.player == null || marker(marker.reference()) == null) return;
         this.navigation.select(marker, this.minecraft.player.getUUID());
+        syncNavigationTarget();
+    }
+
+    private void syncNavigationTarget() {
+        if (this.minecraft.player == null || this.minecraft.level == null
+            || this.minecraft.getConnection() == null) return;
+        var destination = this.navigation.resolve(this.minecraft.player.getUUID(), this::marker);
+        var target = destination == null ? null : new cn.or15.cargoverse.navigation.NavigationTarget(
+            this.minecraft.level.dimension().location(), destination.position(), destination.name().getString());
+        if (java.util.Objects.equals(target, sentNavigationTarget)) return;
+        sentNavigationTarget = target;
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+            new cn.or15.cargoverse.network.SetNavigationTargetPacket(
+                this.minecraft.level.dimension().location(), target == null ? null : target.position(),
+                target == null ? "" : target.name()));
     }
 
     TradeMapNavigationDestination navigationDestination() {
@@ -195,7 +212,13 @@ final class TradeMapClientController {
     }
 
     private void closeSession() {
+        if (this.sentNavigationTarget != null && this.minecraft.getConnection() != null) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                new cn.or15.cargoverse.network.SetNavigationTargetPacket(
+                    this.sentNavigationTarget.dimension(), null));
+        }
         this.navigation.clear();
+        this.sentNavigationTarget = null;
         this.routeCache.invalidate();
         if (this.store != null) this.store.flushAll();
         if (this.structureMarkers != null) this.structureMarkers.flush();

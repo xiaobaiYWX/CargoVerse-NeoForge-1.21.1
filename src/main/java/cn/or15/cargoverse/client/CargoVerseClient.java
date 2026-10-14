@@ -149,6 +149,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(standaloneBlockModel("navigation_guide/arrow"));
         event.register(CARGO_RAIL_TRACK_LEFT);
         event.register(CARGO_RAIL_TRACK_RIGHT);
         event.register(CARGO_RAIL_TRACK_SUBSTRUCTURE);
@@ -240,6 +241,8 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_RAIL.get(), CargoRailRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_GUIDE.get(),
+            cn.or15.cargoverse.client.renderer.NavigationGuideRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), HeavyConnectionPointRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INSTRUMENT_TEST.get(),
             InstrumentTestRenderer::new);

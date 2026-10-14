@@ -17,6 +17,7 @@ public final class CargoVerseSystems {
         PlayerProfileSystem.registerGameEvents(gameBus);
         PlayerTradePointSystem.registerGameEvents(gameBus);
         MainTradePointSystem.registerGameEvents(gameBus);
+        VehicleInstrumentSystem.registerGameEvents(gameBus);
     }
 
     public static void tick(MinecraftServer server) {

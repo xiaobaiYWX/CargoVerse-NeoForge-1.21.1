@@ -4,6 +4,7 @@
   "package": "cn.or15.cargoverse.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "create.NavigationGuideRotationMixin",
     "minecraft.BiomeClimateAccessor",
     "minecraft.ListPoolElementAccessor",
     "minecraft.SinglePoolElementAccessor",
@@ -15,6 +16,10 @@
     "sable.SubLevelPhysicsSystemMixin"
   ],
   "client": [
+    "create.NavigationGuidePhaseMixin",
+    "create.NavigationKineticPhaseMixin",
+    "create.NavigationKineticRendererMixin",
+    "create.NavigationRotatingInstanceMixin",
     "minecraft.ClientLevelMixin"
   ],
   "injectors": {

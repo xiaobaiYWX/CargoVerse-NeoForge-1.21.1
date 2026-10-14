@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cargoverse:block/navigation_guide/body",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "cargoverse:block/navigation_guide/body",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cargoverse:block/navigation_guide/body",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cargoverse:block/navigation_guide/body",
+      "y": 270
+    }
+  }
+}
