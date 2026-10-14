@@ -26,12 +26,14 @@ final class TradeMapTradePointMarkerStore {
     private final TradeMapMarkerSpatialIndex spatialIndex =
         new TradeMapMarkerSpatialIndex();
     private boolean dirty;
+    private final TradeMapMarkerVisibility visibility = new TradeMapMarkerVisibility();
 
     TradeMapTradePointMarkerStore(Path directory) {
         this.file = directory.resolve("trade_point_markers.cvmarks");
         load();
     }
 
+    /** Complete learned catalogue, including hidden points used by navigation and routes. */
     Collection<TradeMapTradePointMarker> markers() {
         return this.markers.values();
     }
@@ -52,13 +54,19 @@ final class TradeMapTradePointMarkerStore {
 
     void apply(Collection<TradeMapTradePointMarkersPacket.Entry> entries,
                Collection<String> removedMarkerIds) {
+        apply(entries, removedMarkerIds, false);
+    }
+
+    void apply(Collection<TradeMapTradePointMarkersPacket.Entry> entries,
+               Collection<String> removedMarkerIds, boolean fullPlayerSnapshot) {
+        if (fullPlayerSnapshot) {
+            for (var marker : markers.values()) {
+                if (marker.playerTradePoint()) hide(marker.instanceId());
+            }
+        }
         if (removedMarkerIds != null) {
             for (String markerId : removedMarkerIds) {
-                if (markerId != null
-                    && this.markers.remove(markerId) != null) {
-                    this.spatialIndex.remove(markerId);
-                    this.dirty = true;
-                }
+                if (markerId != null) hide(markerId);
             }
         }
         if (entries == null) return;
@@ -74,6 +82,7 @@ final class TradeMapTradePointMarkerStore {
                 entry.consumedCargoGoods(), entry.outputCargoGoods(),
                 entry.discovery(), now, entry.manufacturerName());
             this.markers.put(entry.instanceId(), marker);
+            if (visibility.show(entry.instanceId())) this.dirty = true;
             this.spatialIndex.upsert(entry.instanceId(), marker.minX(), marker.minZ(),
                 marker.maxX(), marker.maxZ());
             if (!marker.equals(previous)) this.dirty = true;
@@ -108,6 +117,7 @@ final class TradeMapTradePointMarkerStore {
                     output.writeUTF(marker.instanceId());
                     output.writeUTF(marker.manufacturerName());
                 }
+                visibility.write(output);
             });
         if (saved) this.dirty = false;
     }
@@ -156,7 +166,17 @@ final class TradeMapTradePointMarkerStore {
                         (ignored, marker) -> marker.withManufacturer(name));
                 }
             }
+            visibility.read(input, MAX_MARKERS);
+            for (String id : markers.keySet()) {
+                if (!visibility.visible(id)) spatialIndex.remove(id);
+            }
         });
+    }
+
+    private void hide(String id) {
+        if (!markers.containsKey(id)) return;
+        if (visibility.hide(id)) dirty = true;
+        spatialIndex.remove(id);
     }
 
     private static void writeStrings(DataOutputStream output, List<String> values)

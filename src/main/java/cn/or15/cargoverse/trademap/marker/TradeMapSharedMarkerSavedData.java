@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.trademap.marker;
 
-import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
+import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
 import net.minecraft.core.BlockPos;
@@ -190,13 +190,12 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
     ) {
         public NavigationMarker {
             markerId = safe(markerId, 256);
-            displayName = NavigationMarkBlockEntity.normalizeName(displayName);
+            displayName = TradeMapMarkerNames.normalizeName(displayName);
             position = position == null ? BlockPos.ZERO : position.immutable();
         }
 
         public boolean visibleTo(UUID playerId) {
-            return this.shared || this.ownerId != null
-                && this.ownerId.equals(playerId);
+            return this.shared;
         }
     }
 
@@ -212,15 +211,14 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
     ) {
         public PlayerTradePointMarker {
             markerId = safe(markerId, 256);
-            displayName = NavigationMarkBlockEntity.normalizeName(displayName);
+            displayName = TradeMapMarkerNames.normalizeName(displayName);
             position = position == null ? BlockPos.ZERO : position.immutable();
             consumedCargoGoods = sanitizeCargoGoods(consumedCargoGoods);
             outputCargoGoods = sanitizeCargoGoods(outputCargoGoods);
         }
 
         public boolean visibleTo(UUID playerId) {
-            return this.shared || this.ownerId != null
-                && this.ownerId.equals(playerId);
+            return this.shared;
         }
 
         private static List<String> sanitizeCargoGoods(List<String> values) {

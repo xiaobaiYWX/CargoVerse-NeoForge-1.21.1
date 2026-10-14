@@ -6,7 +6,6 @@ import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
-import cn.or15.cargoverse.client.screen.NavigationMarkScreen;
 import cn.or15.cargoverse.client.screen.PlayerTradeBeaconSettingsScreen;
 import cn.or15.cargoverse.client.screen.PlayerTradePermissionsScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
@@ -53,15 +52,8 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void syncTradeMapTradePointMarkers(
         List<TradeMapTradePointMarkersPacket.Entry> entries,
-        List<String> removedMarkerIds) {
-        TradeMapClient.receiveTradePointMarkers(entries, removedMarkerIds);
-    }
-
-    @Override
-    public void openNavigationMarkScreen(BlockPos pos, String name,
-                                         boolean shared, boolean editable) {
-        Minecraft.getInstance().setScreen(new NavigationMarkScreen(pos, name,
-            shared, editable));
+        List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
+        TradeMapClient.receiveTradePointMarkers(entries, removedMarkerIds, fullPlayerSnapshot);
     }
 
     @Override

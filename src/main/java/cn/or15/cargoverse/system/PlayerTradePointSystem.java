@@ -19,7 +19,6 @@ public final class PlayerTradePointSystem {
         output.accept(ModItems.PLAYER_WAREHOUSE_INFORMATION_CABINET.get());
         output.accept(ModItems.PLAYER_LOADING_AREA_MARKER.get());
         output.accept(ModItems.PLAYER_UNLOADING_AREA_MARKER.get());
-        output.accept(ModItems.PLAYER_TRADE_BEACON.get());
     }
 
     private PlayerTradePointSystem() {

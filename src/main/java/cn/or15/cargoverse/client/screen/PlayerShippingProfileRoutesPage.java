@@ -18,10 +18,12 @@ final class PlayerShippingProfileRoutesPage {
     private static final int INK = 0xFF70451F;
     private static final String LANG = "screen.cargoverse.player_shipping_profile.routes.";
     private static final int ROW_STEP = 66;
-    private static final int SHOW_BUTTON_X = 0;
-    private static final int SHOW_BUTTON_Y = 8;
+    private static final int SHOW_BUTTON_X = 114;
+    private static final int SHOW_BUTTON_Y = 15;
     private static final int SHOW_BUTTON_WIDTH = 12;
     private static final int SHOW_BUTTON_HEIGHT = 10;
+    private static final int DESTINATION_X = 59;
+    private static final int DESTINATION_WIDTH = SHOW_BUTTON_X - DESTINATION_X - 3;
     private static final ResourceLocation SHOW_ON_MAP = ResourceLocation.fromNamespaceAndPath(
         CargoVerseMod.MOD_ID, "textures/gui/player_shipping_profile/buttons/show_on_map.png");
 
@@ -49,7 +51,7 @@ final class PlayerShippingProfileRoutesPage {
                     93, y + 33, 67, 0.75F);
                 continue;
             }
-            label(canvas, route.destination(), 59, y + 18, 67, 0.6F);
+            destinationLabel(canvas, route.destination(), y + 18);
             label(canvas, Component.translatable(LANG + "distance",
                 Math.round(route.distance())), 59, y + 27, 67, 0.6F);
             cargoSection(canvas, route.sales(), y + 35);
@@ -113,6 +115,19 @@ final class PlayerShippingProfileRoutesPage {
         String value = canvas.font().plainSubstrByWidth(text.getString(),
             (int) (width / scale));
         canvas.drawScaled(Component.literal(value), x, y, scale, INK);
+    }
+
+    private static void destinationLabel(PlayerShippingProfileContent.PageCanvas canvas,
+                                          Component name, int y) {
+        float scale = 0.6F;
+        int sourceWidth = (int) Math.floor(DESTINATION_WIDTH / scale);
+        String value = name.getString();
+        if (canvas.font().width(value) > sourceWidth) {
+            String suffix = "...";
+            value = canvas.font().plainSubstrByWidth(value,
+                Math.max(0, sourceWidth - canvas.font().width(suffix))) + suffix;
+        }
+        canvas.drawScaled(Component.literal(value), DESTINATION_X, y, scale, INK);
     }
 
     private static void centered(PlayerShippingProfileContent.PageCanvas canvas,

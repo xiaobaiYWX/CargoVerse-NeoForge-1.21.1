@@ -24,7 +24,6 @@ import cn.or15.cargoverse.block.RotaryDockingConnectorBlock;
 import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
 import cn.or15.cargoverse.block.HeavyDockingInterfacePartBlock;
 import cn.or15.cargoverse.block.TradeMapTableBlock;
-import cn.or15.cargoverse.block.NavigationMarkBlock;
 import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.block.ProductionLineTerminalBlock;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
@@ -114,9 +113,6 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> TRADE_MAP_TABLE =
         BLOCKS.register("trade_map_table", TradeMapTableBlock::new);
-
-    public static final DeferredHolder<Block, Block> NAVIGATION_MARK =
-        BLOCKS.register("navigation_mark", NavigationMarkBlock::new);
 
     public static final DeferredHolder<Block, Block> INSTRUMENT_TEST_BLOCK =
         BLOCKS.register("instrument_test_block", InstrumentTestBlock::new);

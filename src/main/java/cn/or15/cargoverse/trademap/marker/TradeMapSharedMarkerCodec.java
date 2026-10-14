@@ -16,7 +16,7 @@ import static cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSavedData.*
 
 /** Versioned NBT codec for shared trade-map metadata. */
 final class TradeMapSharedMarkerCodec {
-    private static final int DATA_VERSION = 3;
+    private static final int DATA_VERSION = 4;
     private static final String PLAYER_TRADE_POINT_PREFIX =
         "player_trade_point|";
 
@@ -43,7 +43,8 @@ final class TradeMapSharedMarkerCodec {
              index++) {
             NavigationMarker marker = readNavigation(navigation.getCompound(index));
             if (marker == null) continue;
-            if (marker.markerId().startsWith(PLAYER_TRADE_POINT_PREFIX)) {
+            if (!marker.markerId().startsWith(PLAYER_TRADE_POINT_PREFIX)) continue;
+            if (version < 4) {
                 PlayerTradePointMarker migrated = new PlayerTradePointMarker(
                     marker.markerId(), marker.dimension(), marker.displayName(),
                     marker.position(), marker.ownerId(), marker.shared(),
@@ -164,7 +165,7 @@ final class TradeMapSharedMarkerCodec {
         String markerId = safe(tag.getString("MarkerId"), 256);
         ResourceLocation dimension = ResourceLocation.tryParse(
             safe(tag.getString("Dimension"), 256));
-        String displayName = cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity
+        String displayName = cn.or15.cargoverse.trademap.TradeMapMarkerNames
             .normalizeName(tag.getString("DisplayName"));
         if (markerId.isBlank() || dimension == null || displayName.isBlank()) {
             return null;
@@ -194,7 +195,7 @@ final class TradeMapSharedMarkerCodec {
         String markerId = safe(tag.getString("MarkerId"), 256);
         ResourceLocation dimension = ResourceLocation.tryParse(
             safe(tag.getString("Dimension"), 256));
-        String displayName = cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity
+        String displayName = cn.or15.cargoverse.trademap.TradeMapMarkerNames
             .normalizeName(tag.getString("DisplayName"));
         if (markerId.isBlank() || dimension == null || displayName.isBlank()) {
             return null;

@@ -9,7 +9,6 @@ import cn.or15.cargoverse.blockentity.CargoRailBlockEntity;
 import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
 import cn.or15.cargoverse.blockentity.HeavyConnectionPointBlockEntity;
 import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
-import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
@@ -46,15 +45,6 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(
                 TradeMapTableBlockEntity::new,
                 ModBlocks.TRADE_MAP_TABLE.get()
-            ).build(null)
-        );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NavigationMarkBlockEntity>> NAVIGATION_MARK =
-        BLOCK_ENTITY_TYPES.register(
-            "navigation_mark",
-            () -> BlockEntityType.Builder.of(
-                NavigationMarkBlockEntity::new,
-                ModBlocks.NAVIGATION_MARK.get()
             ).build(null)
         );
 

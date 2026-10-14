@@ -56,14 +56,27 @@ final class TradeMapSharedMarkerSavedDataTest {
     }
 
     @Test
-    void privateNavigationMarkerIsVisibleOnlyToItsOwner() {
+    void broadcastOffHidesNavigationMarkerEvenFromItsOwner() {
         UUID owner = UUID.randomUUID();
         var marker = new TradeMapSharedMarkerSavedData.NavigationMarker("private",
             ResourceLocation.withDefaultNamespace("overworld"), "Private",
             BlockPos.ZERO, owner, false);
 
-        assertTrue(marker.visibleTo(owner));
+        assertFalse(marker.visibleTo(owner));
         assertFalse(marker.visibleTo(UUID.randomUUID()));
+    }
+
+    @Test
+    void newUnboundBeaconRemainsNavigationMarkerAfterSaveReload() {
+        var data = new TradeMapSharedMarkerSavedData();
+        String id = "player_trade_point|minecraft:overworld|1|80|2";
+        var marker = new TradeMapSharedMarkerSavedData.NavigationMarker(id,
+            ResourceLocation.parse("minecraft:overworld"), "Waypoint", BlockPos.ZERO, null, true);
+        data.upsertNavigation(marker);
+        var loaded = TradeMapSharedMarkerSavedData.load(
+            data.save(new net.minecraft.nbt.CompoundTag(), null), null);
+        assertEquals(java.util.List.of(marker), loaded.navigationMarkers());
+        assertTrue(loaded.playerTradePoints().isEmpty());
     }
 
     @Test

@@ -2,7 +2,8 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
-import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
+import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
+import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Applies an owner-authenticated player trade beacon broadcast name. */
+/** Edits the single beacon; unbound is public, bound requires management access. */
 public record UpdatePlayerTradeBeaconSettingsPacket(BlockPos pos, String name)
     implements CustomPacketPayload {
     private static final double MAX_DISTANCE_SQUARED = 64.0D;
@@ -29,7 +30,7 @@ public record UpdatePlayerTradeBeaconSettingsPacket(BlockPos pos, String name)
 
     public UpdatePlayerTradeBeaconSettingsPacket {
         pos = pos.immutable();
-        name = NavigationMarkBlockEntity.normalizeName(name);
+        name = TradeMapMarkerNames.normalizeName(name);
     }
 
     @Override public Type<UpdatePlayerTradeBeaconSettingsPacket> type() {
@@ -39,13 +40,13 @@ public record UpdatePlayerTradeBeaconSettingsPacket(BlockPos pos, String name)
     private static void encode(UpdatePlayerTradeBeaconSettingsPacket packet,
                                FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.pos);
-        buffer.writeUtf(packet.name, NavigationMarkBlockEntity.MAX_NAME_LENGTH);
+        buffer.writeUtf(packet.name, TradeMapMarkerNames.MAX_NAME_LENGTH);
     }
 
     private static UpdatePlayerTradeBeaconSettingsPacket decode(
         FriendlyByteBuf buffer) {
         return new UpdatePlayerTradeBeaconSettingsPacket(buffer.readBlockPos(),
-            buffer.readUtf(NavigationMarkBlockEntity.MAX_NAME_LENGTH));
+            buffer.readUtf(TradeMapMarkerNames.MAX_NAME_LENGTH));
     }
 
     public static void handle(UpdatePlayerTradeBeaconSettingsPacket packet,
@@ -53,7 +54,8 @@ public record UpdatePlayerTradeBeaconSettingsPacket(BlockPos pos, String name)
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
                 || !ServerPacketValidation.loaded(player, packet.pos)
-                || player.position().distanceToSqr(Vec3.atCenterOf(packet.pos))
+                || player.position().distanceToSqr(TradeMapWorldPosition.project(
+                    player.serverLevel(), Vec3.atCenterOf(packet.pos)))
                     > MAX_DISTANCE_SQUARED
                 || !(player.level().getBlockEntity(packet.pos)
                     instanceof PlayerTradePointAuxiliaryBlockEntity beacon)

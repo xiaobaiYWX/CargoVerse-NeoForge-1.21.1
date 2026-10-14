@@ -33,9 +33,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> TRADE_MAP_TABLE =
         registerBlockItem("trade_map_table", ModBlocks.TRADE_MAP_TABLE);
 
-    public static final DeferredHolder<Item, Item> NAVIGATION_MARK =
-        registerBlockItem("navigation_mark", ModBlocks.NAVIGATION_MARK);
-
     public static final DeferredHolder<Item, Item> INSTRUMENT_TEST_BLOCK =
         registerBlockItem("instrument_test_block", ModBlocks.INSTRUMENT_TEST_BLOCK);
 

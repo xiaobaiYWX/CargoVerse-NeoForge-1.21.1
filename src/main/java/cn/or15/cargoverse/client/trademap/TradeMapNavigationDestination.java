@@ -24,6 +24,9 @@ public record TradeMapNavigationDestination(String markerId, Component name,
             case TradeMapStructureMarker structure -> new TradeMapNavigationDestination(
                 structure.instanceId(), structure.mapName(), structure.position(),
                 0, null, structure.iconSet());
+            case TradeMapNavigationMarker beacon -> new TradeMapNavigationDestination(
+                beacon.instanceId(), beacon.mapName(), beacon.position(), 0, null,
+                ResourceLocation.fromNamespaceAndPath("cargoverse", "lighthouse"));
         };
     }
 

@@ -7,7 +7,7 @@ import net.minecraft.world.item.CreativeModeTab;
 public final class VehicleInstrumentSystem {
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(ModItems.TRADE_MAP_TABLE.get());
-        output.accept(ModItems.NAVIGATION_MARK.get());
+        output.accept(ModItems.PLAYER_TRADE_BEACON.get());
         output.accept(ModItems.INSTRUMENT_TEST_BLOCK.get());
         output.accept(ModItems.SHIP_VELOCITY.get());
     }

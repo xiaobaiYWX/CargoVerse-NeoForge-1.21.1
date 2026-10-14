@@ -180,9 +180,6 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             next.unbindComponent(componentType(), worldPosition);
             return false;
         }
-        if (componentType() == PlayerTradePointComponentType.BEACON) {
-            PlayerTradePointBeaconSync.remove(serverLevel, worldPosition);
-        }
         tradePointId = next.tradePointId();
         ownerId = next.ownerId();
         ownerName = next.ownerDisplayName();
@@ -200,10 +197,6 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     }
 
     public void unbind() {
-        if (level instanceof ServerLevel serverLevel
-            && componentType() == PlayerTradePointComponentType.BEACON) {
-            PlayerTradePointBeaconSync.remove(serverLevel, worldPosition);
-        }
         PlayerTradePointBlockEntity bound = core();
         if (bound != null) {
             bound.unbindComponent(componentType(), worldPosition);
@@ -216,14 +209,11 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         page = 0;
         uiRevision++;
         markUpdated();
+        refreshBeaconMarker();
     }
 
     public void clearBindingFromCore(UUID coreId) {
         if (coreId == null || !coreId.equals(tradePointId)) return;
-        if (level instanceof ServerLevel serverLevel
-            && componentType() == PlayerTradePointComponentType.BEACON) {
-            PlayerTradePointBeaconSync.remove(serverLevel, worldPosition);
-        }
         tradePointId = null;
         ownerId = null;
         ownerName = "";
@@ -232,6 +222,21 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         page = 0;
         uiRevision++;
         markUpdated();
+        refreshBeaconMarker();
+    }
+
+    private void refreshBeaconMarker() {
+        if (level instanceof ServerLevel serverLevel
+            && componentType() == PlayerTradePointComponentType.BEACON) {
+            PlayerTradePointBeaconSync.update(serverLevel, this);
+        }
+    }
+
+    private boolean requireBeaconAccess(ServerPlayer player) {
+        if (player == null || componentType() != PlayerTradePointComponentType.BEACON) return false;
+        if (tradePointId == null) return true;
+        var bound = core();
+        return bound != null && bound.requireManagementAccess(player);
     }
 
     public String markerName() {
@@ -253,9 +258,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     }
 
     public boolean toggleBeaconBroadcast(ServerPlayer player) {
-        PlayerTradePointBlockEntity bound = core();
-        if (componentType() != PlayerTradePointComponentType.BEACON
-            || bound == null || !bound.requireManagementAccess(player)) return false;
+        if (!requireBeaconAccess(player)) return false;
         if (beaconBroadcasting) {
             beaconRotorPausedAngle = beaconRotorAngle(0.0F);
             beaconBroadcasting = false;
@@ -270,9 +273,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     }
 
     public boolean openBeaconSettings(ServerPlayer player) {
-        PlayerTradePointBlockEntity bound = core();
-        if (componentType() != PlayerTradePointComponentType.BEACON
-            || bound == null || !bound.requireManagementAccess(player)) return false;
+        if (!requireBeaconAccess(player)) return false;
         PacketDistributor.sendToPlayer(player,
             new OpenPlayerTradeBeaconSettingsPacket(worldPosition,
                 markerName()));
@@ -282,9 +283,8 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     public boolean updateBeaconBroadcastName(ServerPlayer player,
                                               String value) {
         PlayerTradePointBlockEntity bound = core();
-        if (componentType() != PlayerTradePointComponentType.BEACON
-            || bound == null || !bound.requireManagementAccess(player)) return false;
-        String normalized = cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity
+        if (!requireBeaconAccess(player)) return false;
+        String normalized = cn.or15.cargoverse.trademap.TradeMapMarkerNames
             .normalizeName(value);
         if (normalized.isBlank()) normalized = defaultBeaconName(bound);
         if (normalized.equals(beaconBroadcastName)) return false;
@@ -295,26 +295,19 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         return true;
     }
 
-    public UUID markerOwner() {
-        PlayerTradePointBlockEntity bound = core();
-        return bound == null ? new UUID(0L, 0L) : bound.ownerId();
-    }
-
     @Override public void onLoad() {
         super.onLoad();
-        if (!(level instanceof ServerLevel serverLevel)
-            || tradePointId == null) return;
-        if (!PlayerTradePointSavedData.get(serverLevel).contains(tradePointId)) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (tradePointId != null && !PlayerTradePointSavedData.get(serverLevel).contains(tradePointId)) {
             // The core was removed while this component's chunk was unloaded.
             clearBindingFromCore(tradePointId);
             return;
         }
-        if (ownerId == null) {
+        if (tradePointId != null && ownerId == null) {
             ownerId = PlayerTradePointSavedData.get(serverLevel).ownerOf(
                 tradePointId);
         }
-        if (core() != null
-            && componentType() == PlayerTradePointComponentType.BEACON) {
+        if (componentType() == PlayerTradePointComponentType.BEACON) {
             PlayerTradePointBeaconSync.register(serverLevel, this);
         }
         if (componentType()
@@ -344,6 +337,12 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     public static void serverTick(net.minecraft.world.level.Level level,
                                   BlockPos pos, BlockState state,
                                   PlayerTradePointAuxiliaryBlockEntity terminal) {
+        if (level instanceof ServerLevel serverLevel
+            && terminal.componentType() == PlayerTradePointComponentType.BEACON
+            && (level.getGameTime() + pos.asLong()) % 20L == 0L) {
+            PlayerTradePointBeaconSync.register(serverLevel, terminal);
+            return;
+        }
         if (!(level instanceof ServerLevel)
             || (terminal.componentType()
                 != PlayerTradePointComponentType.INVENTORY_TERMINAL
@@ -518,7 +517,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         warehouseRequestedUnits = tag.contains("WarehouseRequestedUnits")
             ? Math.clamp(tag.getDouble("WarehouseRequestedUnits"), 1.0D,
                 100.0D) : 1.0D;
-        beaconBroadcastName = cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity
+        beaconBroadcastName = cn.or15.cargoverse.trademap.TradeMapMarkerNames
             .normalizeName(tag.getString("BeaconBroadcastName"));
         beaconBroadcasting = !tag.contains("BeaconBroadcasting")
             || tag.getBoolean("BeaconBroadcasting");
@@ -665,7 +664,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         if (bound != null && !bound.tradePointDisplayName().isBlank()) {
             return bound.tradePointDisplayName();
         }
-        return ownerName.isBlank() ? "Player Trade Point"
+        return ownerName.isBlank() ? "Beacon"
             : ownerName + " Trade Point";
     }
 

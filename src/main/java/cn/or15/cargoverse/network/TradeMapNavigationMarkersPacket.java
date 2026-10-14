@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
+import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -52,7 +52,7 @@ public record TradeMapNavigationMarkersPacket(List<Entry> entries,
             buffer.writeUtf(entry.markerId, 256);
             buffer.writeUtf(entry.dimension.toString(), 256);
             buffer.writeUtf(entry.displayName,
-                NavigationMarkBlockEntity.MAX_NAME_LENGTH);
+                TradeMapMarkerNames.MAX_NAME_LENGTH);
             buffer.writeBlockPos(entry.position);
         }
         buffer.writeVarInt(packet.removedMarkerIds.size());
@@ -68,7 +68,7 @@ public record TradeMapNavigationMarkersPacket(List<Entry> entries,
         for (int index = 0; index < entryCount; index++) {
             String markerId = buffer.readUtf(256);
             ResourceLocation dimension = ResourceLocation.tryParse(buffer.readUtf(256));
-            String displayName = buffer.readUtf(NavigationMarkBlockEntity.MAX_NAME_LENGTH);
+            String displayName = buffer.readUtf(TradeMapMarkerNames.MAX_NAME_LENGTH);
             BlockPos position = buffer.readBlockPos();
             if (!markerId.isBlank() && dimension != null && !displayName.isBlank()) {
                 entries.add(new Entry(markerId, dimension, displayName, position));
@@ -93,7 +93,7 @@ public record TradeMapNavigationMarkersPacket(List<Entry> entries,
     public record Entry(String markerId, ResourceLocation dimension,
                         String displayName, BlockPos position) {
         public Entry {
-            displayName = NavigationMarkBlockEntity.normalizeName(displayName);
+            displayName = TradeMapMarkerNames.normalizeName(displayName);
         }
     }
 }

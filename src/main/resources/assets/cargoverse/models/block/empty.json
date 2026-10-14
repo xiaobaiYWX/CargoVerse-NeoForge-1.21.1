@@ -1,6 +1,6 @@
 ﻿{
   "textures": {
-    "particle": "cargoverse:block/navigation_mark"
+    "particle": "minecraft:block/iron_block"
   },
   "elements": []
 }

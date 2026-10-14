@@ -21,15 +21,19 @@ final class TradeMapNavigationMarkerStore {
     private final TradeMapMarkerSpatialIndex spatialIndex =
         new TradeMapMarkerSpatialIndex();
     private boolean dirty;
+    private final TradeMapMarkerVisibility visibility = new TradeMapMarkerVisibility();
 
     TradeMapNavigationMarkerStore(Path directory) {
         this.file = directory.resolve("navigation_markers.cvmarks");
         load();
     }
 
+    /** Complete learned catalogue; hiding only removes entries from markersInside(). */
     Collection<TradeMapNavigationMarker> markers() {
         return this.markers.values();
     }
+
+    TradeMapNavigationMarker find(String id) { return markers.get(id); }
 
     List<TradeMapNavigationMarker> markersInside(double minX, double minZ,
                                                  double maxX, double maxZ) {
@@ -39,16 +43,13 @@ final class TradeMapNavigationMarkerStore {
 
     void apply(Collection<TradeMapNavigationMarkersPacket.Entry> entries,
                Collection<String> removedMarkerIds, boolean fullSnapshot) {
-        // A navigation marker is learned map data. A full server snapshot only
-        // advertises currently broadcasting beacons; it must not erase a
-        // beacon that this client learned before its owner stopped broadcasting.
-        // Physical removal is carried explicitly through removedMarkerIds.
+        // Snapshots reconcile display, not previously learned navigation data.
+        if (fullSnapshot) {
+            for (String id : markers.keySet()) hide(id);
+        }
         if (removedMarkerIds != null) {
             for (String markerId : removedMarkerIds) {
-                if (markerId != null && this.markers.remove(markerId) != null) {
-                    this.spatialIndex.remove(markerId);
-                    this.dirty = true;
-                }
+                if (markerId != null) hide(markerId);
             }
         }
         if (entries == null) return;
@@ -60,6 +61,7 @@ final class TradeMapNavigationMarkerStore {
             TradeMapNavigationMarker marker = new TradeMapNavigationMarker(
                 entry.markerId(), entry.displayName(), entry.position());
             this.markers.put(entry.markerId(), marker);
+            if (visibility.show(entry.markerId())) this.dirty = true;
             this.spatialIndex.upsert(entry.markerId(), marker.position());
             if (!marker.equals(previous)) this.dirty = true;
         }
@@ -75,6 +77,7 @@ final class TradeMapNavigationMarkerStore {
                     output.writeUTF(marker.displayName());
                     output.writeLong(marker.position().asLong());
                 }
+                visibility.write(output);
             });
         if (saved) this.dirty = false;
     }
@@ -93,6 +96,16 @@ final class TradeMapNavigationMarkerStore {
                     this.spatialIndex.upsert(markerId, marker.position());
                 }
             }
+            visibility.read(input, MAX_MARKERS);
+            for (String id : markers.keySet()) {
+                if (!visibility.visible(id)) spatialIndex.remove(id);
+            }
         });
+    }
+
+    private void hide(String id) {
+        if (!markers.containsKey(id)) return;
+        if (visibility.hide(id)) dirty = true;
+        spatialIndex.remove(id);
     }
 }

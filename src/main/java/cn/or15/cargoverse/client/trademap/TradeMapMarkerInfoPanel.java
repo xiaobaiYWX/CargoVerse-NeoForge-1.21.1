@@ -44,6 +44,7 @@ final class TradeMapMarkerInfoPanel {
         return switch (marker) {
             case TradeMapTradePointMarker point -> height(point);
             case TradeMapStructureMarker ignored -> PADDING * 2 + DETAIL_HEADER_HEIGHT;
+            case TradeMapNavigationMarker ignored -> PADDING * 2 + DETAIL_HEADER_HEIGHT;
         };
     }
 
@@ -66,8 +67,8 @@ final class TradeMapMarkerInfoPanel {
         return y + PADDING;
     }
 
-    static void render(GuiGraphics graphics, Font font,
-                       TradeMapStructureMarker marker, int left, int top) {
+    private static void renderLocation(GuiGraphics graphics, Font font,
+                       TradeMapSelectableMarker marker, int left, int top) {
         drawBackground(graphics, left, top, height(marker));
         renderTitle(graphics, font, marker.mapName(), left, top);
         var position = marker.position();
@@ -81,7 +82,8 @@ final class TradeMapMarkerInfoPanel {
                        TradeMapSelectableMarker marker, int left, int top) {
         switch (marker) {
             case TradeMapTradePointMarker point -> render(graphics, font, point, left, top);
-            case TradeMapStructureMarker structure -> render(graphics, font, structure, left, top);
+            case TradeMapStructureMarker structure -> renderLocation(graphics, font, structure, left, top);
+            case TradeMapNavigationMarker beacon -> renderLocation(graphics, font, beacon, left, top);
         }
     }
 

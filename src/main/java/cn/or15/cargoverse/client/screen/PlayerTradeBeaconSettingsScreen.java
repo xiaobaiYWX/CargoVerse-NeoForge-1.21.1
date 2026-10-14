@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
+import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
 import cn.or15.cargoverse.network.UpdatePlayerTradeBeaconSettingsPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -26,7 +26,7 @@ public final class PlayerTradeBeaconSettingsScreen extends Screen {
         super(Component.translatable(
             "screen.cargoverse.player_trade_beacon.title"));
         this.blockPos = blockPos.immutable();
-        this.originalName = NavigationMarkBlockEntity.normalizeName(name);
+        this.originalName = TradeMapMarkerNames.normalizeName(name);
     }
 
     @Override protected void init() {
@@ -35,7 +35,7 @@ public final class PlayerTradeBeaconSettingsScreen extends Screen {
         nameBox = new EditBox(font, left + 11, top + 29, FIELD_WIDTH, 18,
             Component.translatable(
                 "screen.cargoverse.player_trade_beacon.name"));
-        nameBox.setMaxLength(NavigationMarkBlockEntity.MAX_NAME_LENGTH);
+        nameBox.setMaxLength(TradeMapMarkerNames.MAX_NAME_LENGTH);
         nameBox.setValue(originalName);
         addWidget(nameBox);
         doneButton = Button.builder(Component.translatable("gui.done"),
@@ -87,7 +87,7 @@ public final class PlayerTradeBeaconSettingsScreen extends Screen {
     private void save() {
         if (saved) return;
         saved = true;
-        String name = NavigationMarkBlockEntity.normalizeName(nameBox == null
+        String name = TradeMapMarkerNames.normalizeName(nameBox == null
             ? originalName : nameBox.getValue());
         if (!name.equals(originalName)) {
             PacketDistributor.sendToServer(

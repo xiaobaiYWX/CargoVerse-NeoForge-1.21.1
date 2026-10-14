@@ -16,7 +16,8 @@ import java.util.List;
 
 /** Small per-player discovery payload for generated trade-point structures. */
 public record TradeMapTradePointMarkersPacket(List<Entry> entries,
-                                              List<String> removedMarkerIds)
+                                              List<String> removedMarkerIds,
+                                              boolean fullPlayerSnapshot)
     implements CustomPacketPayload {
     private static final int MAX_ENTRIES = 128;
     public static final int PLAYER_TRADE_POINT_LEVEL = -1;
@@ -39,6 +40,10 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries,
 
     public TradeMapTradePointMarkersPacket(List<Entry> entries) {
         this(entries, List.of());
+    }
+
+    public TradeMapTradePointMarkersPacket(List<Entry> entries, List<String> removedMarkerIds) {
+        this(entries, removedMarkerIds, false);
     }
 
     @Override
@@ -69,6 +74,7 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries,
         for (String markerId : packet.removedMarkerIds) {
             buffer.writeUtf(markerId, 256);
         }
+        buffer.writeBoolean(packet.fullPlayerSnapshot);
     }
 
     static TradeMapTradePointMarkersPacket decode(FriendlyByteBuf buffer) {
@@ -103,13 +109,13 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries,
             String markerId = buffer.readUtf(256);
             if (!markerId.isBlank()) removed.add(markerId);
         }
-        return new TradeMapTradePointMarkersPacket(entries, removed);
+        return new TradeMapTradePointMarkersPacket(entries, removed, buffer.readBoolean());
     }
 
     public static void handle(TradeMapTradePointMarkersPacket packet,
                               IPayloadContext context) {
         context.enqueueWork(() -> ClientPacketDispatcher.syncTradeMapTradePointMarkers(
-            packet.entries, packet.removedMarkerIds));
+            packet.entries, packet.removedMarkerIds, packet.fullPlayerSnapshot));
     }
 
     public record Entry(String instanceId, ResourceLocation dimension,

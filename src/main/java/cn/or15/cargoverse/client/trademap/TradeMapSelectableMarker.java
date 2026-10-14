@@ -7,7 +7,7 @@ import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
 
 /** Shared identity and position for clickable structure and trade-point markers. */
 sealed interface TradeMapSelectableMarker
-    permits TradeMapStructureMarker, TradeMapTradePointMarker {
+    permits TradeMapStructureMarker, TradeMapTradePointMarker, TradeMapNavigationMarker {
     String instanceId();
     Component mapName();
     BlockPos position();
@@ -20,7 +20,7 @@ sealed interface TradeMapSelectableMarker
         return new Reference(markerKind(), instanceId());
     }
 
-    enum Kind { TRADE_POINT, STRUCTURE }
+    enum Kind { TRADE_POINT, STRUCTURE, NAVIGATION }
 
     /** IDs in the two independent marker stores may overlap. */
     record Reference(Kind kind, String instanceId) {}

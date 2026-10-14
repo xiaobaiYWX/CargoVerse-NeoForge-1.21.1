@@ -10,7 +10,6 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyDockingInterfaceRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyConnectionPointRenderer;
-import cn.or15.cargoverse.client.renderer.NavigationMarkRenderer;
 import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
 import cn.or15.cargoverse.client.renderer.ProductionLineTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
@@ -102,8 +101,6 @@ public final class CargoVerseClient {
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking_interface_part"));
     public static final ModelResourceLocation HEAVY_CONNECTION_POINT = ModelResourceLocation.standalone(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_connection_point"));
-    public static final ModelResourceLocation NAVIGATION_MARK_BASE = standaloneBlockModel("navigation_mark/base");
-    public static final ModelResourceLocation NAVIGATION_MARK_ROTOR = standaloneBlockModel("navigation_mark/rotor");
     public static final ModelResourceLocation PRODUCTION_LINE_TERMINAL_BODY =
         standaloneBlockModel("production_line_terminal/body");
     public static final ModelResourceLocation TRADE_POINT_INFORMATION_CABINET =
@@ -162,8 +159,6 @@ public final class CargoVerseClient {
         event.register(HEAVY_DOCKING_MAIN);
         event.register(HEAVY_DOCKING_PART);
         event.register(HEAVY_CONNECTION_POINT);
-        event.register(NAVIGATION_MARK_BASE);
-        event.register(NAVIGATION_MARK_ROTOR);
         event.register(PRODUCTION_LINE_TERMINAL_BODY);
         event.register(TRADE_POINT_INFORMATION_CABINET);
         event.register(WAREHOUSE_INFORMATION_CABINET);
@@ -246,7 +241,6 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_RAIL.get(), CargoRailRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), HeavyConnectionPointRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_MARK.get(), NavigationMarkRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INSTRUMENT_TEST.get(),
             InstrumentTestRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PRODUCTION_LINE_TERMINAL.get(),

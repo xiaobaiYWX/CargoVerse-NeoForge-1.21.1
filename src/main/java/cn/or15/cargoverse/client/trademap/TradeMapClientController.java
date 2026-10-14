@@ -77,6 +77,7 @@ final class TradeMapClientController {
         return switch (reference.kind()) {
             case TRADE_POINT -> this.tradePointMarkers.find(reference.instanceId());
             case STRUCTURE -> this.structureMarkers.find(reference.instanceId());
+            case NAVIGATION -> this.navigationMarkers.find(reference.instanceId());
         };
     }
 
@@ -120,7 +121,7 @@ final class TradeMapClientController {
 
     void receiveTradePointMarkers(
         List<TradeMapTradePointMarkersPacket.Entry> entries,
-        List<String> removedMarkerIds) {
+        List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
         ClientLevel level = this.minecraft.level;
         if (level == null) return;
         if (!ensureSession(level)) return;
@@ -128,7 +129,7 @@ final class TradeMapClientController {
         List<TradeMapTradePointMarkersPacket.Entry> localEntries =
             entries == null ? List.of() : entries.stream()
                 .filter(entry -> dimension.equals(entry.dimension())).toList();
-        this.tradePointMarkers.apply(localEntries, removedMarkerIds);
+        this.tradePointMarkers.apply(localEntries, removedMarkerIds, fullPlayerSnapshot);
         this.routeCache.invalidate();
     }
 

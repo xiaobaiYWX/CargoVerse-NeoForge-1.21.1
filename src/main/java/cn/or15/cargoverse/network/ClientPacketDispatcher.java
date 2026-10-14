@@ -41,13 +41,8 @@ public final class ClientPacketDispatcher {
 
     public static void syncTradeMapTradePointMarkers(
         List<TradeMapTradePointMarkersPacket.Entry> entries,
-        List<String> removedMarkerIds) {
-        handler.syncTradeMapTradePointMarkers(entries, removedMarkerIds);
-    }
-
-    public static void openNavigationMarkScreen(BlockPos pos, String name,
-                                                boolean shared, boolean editable) {
-        handler.openNavigationMarkScreen(pos, name, shared, editable);
+        List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
+        handler.syncTradeMapTradePointMarkers(entries, removedMarkerIds, fullPlayerSnapshot);
     }
 
     public static void openPlayerTradeBeaconSettings(BlockPos pos,
@@ -124,11 +119,7 @@ public final class ClientPacketDispatcher {
 
         default void syncTradeMapTradePointMarkers(
             List<TradeMapTradePointMarkersPacket.Entry> entries,
-            List<String> removedMarkerIds) {
-        }
-
-        default void openNavigationMarkScreen(BlockPos pos, String name,
-                                              boolean shared, boolean editable) {
+            List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
         }
 
         default void openPlayerTradeBeaconSettings(BlockPos pos,

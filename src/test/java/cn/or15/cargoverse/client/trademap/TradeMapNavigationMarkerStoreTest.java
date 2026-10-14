@@ -36,11 +36,19 @@ final class TradeMapNavigationMarkerStoreTest {
         assertEquals(List.of(marker), reloaded.markersInside(0, -10, 20, 10));
 
         reloaded.apply(List.of(), List.of("beacon-1"), false);
-        assertTrue(reloaded.markers().isEmpty());
+        assertEquals(marker, reloaded.find("beacon-1"));
+        var navigation = new TradeMapNavigationSession();
+        var player = java.util.UUID.randomUUID();
+        navigation.select(marker, player);
+        assertEquals("North Gate", navigation.resolve(player,
+            ref -> reloaded.find(ref.instanceId())).name().getString());
         assertTrue(reloaded.markersInside(0, -10, 20, 10).isEmpty());
         reloaded.flush();
-        assertTrue(new TradeMapNavigationMarkerStore(this.temporaryDirectory)
-            .markers().isEmpty());
+        var hidden = new TradeMapNavigationMarkerStore(this.temporaryDirectory);
+        assertEquals(marker, hidden.find("beacon-1"));
+        assertTrue(hidden.markersInside(0, -10, 20, 10).isEmpty());
+        hidden.apply(List.of(first), List.of(), false);
+        assertEquals(1, hidden.markersInside(0, -10, 20, 10).size());
     }
 
     @Test
@@ -68,5 +76,6 @@ final class TradeMapNavigationMarkerStoreTest {
             .anyMatch(marker -> marker.markerId().equals("old")));
         assertTrue(store.markers().stream()
             .anyMatch(marker -> marker.markerId().equals("new")));
+        assertEquals(List.of(store.find("new")), store.markersInside(-1, -1, 1, 1));
     }
 }

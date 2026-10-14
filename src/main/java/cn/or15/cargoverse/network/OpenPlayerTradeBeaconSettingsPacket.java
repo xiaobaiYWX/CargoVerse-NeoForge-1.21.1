@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.blockentity.NavigationMarkBlockEntity;
+import cn.or15.cargoverse.trademap.TradeMapMarkerNames;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -23,7 +23,7 @@ public record OpenPlayerTradeBeaconSettingsPacket(BlockPos pos, String name)
 
     public OpenPlayerTradeBeaconSettingsPacket {
         pos = pos.immutable();
-        name = NavigationMarkBlockEntity.normalizeName(name);
+        name = TradeMapMarkerNames.normalizeName(name);
     }
 
     @Override public Type<OpenPlayerTradeBeaconSettingsPacket> type() {
@@ -33,13 +33,13 @@ public record OpenPlayerTradeBeaconSettingsPacket(BlockPos pos, String name)
     private static void encode(OpenPlayerTradeBeaconSettingsPacket packet,
                                FriendlyByteBuf buffer) {
         buffer.writeBlockPos(packet.pos);
-        buffer.writeUtf(packet.name, NavigationMarkBlockEntity.MAX_NAME_LENGTH);
+        buffer.writeUtf(packet.name, TradeMapMarkerNames.MAX_NAME_LENGTH);
     }
 
     private static OpenPlayerTradeBeaconSettingsPacket decode(
         FriendlyByteBuf buffer) {
         return new OpenPlayerTradeBeaconSettingsPacket(buffer.readBlockPos(),
-            buffer.readUtf(NavigationMarkBlockEntity.MAX_NAME_LENGTH));
+            buffer.readUtf(TradeMapMarkerNames.MAX_NAME_LENGTH));
     }
 
     public static void handle(OpenPlayerTradeBeaconSettingsPacket packet,

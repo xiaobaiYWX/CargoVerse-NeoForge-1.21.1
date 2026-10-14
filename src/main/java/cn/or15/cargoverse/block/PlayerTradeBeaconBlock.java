@@ -2,6 +2,7 @@ package cn.or15.cargoverse.block;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
 import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
 import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -95,6 +98,10 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
             level.setBlock(part.position(pos, state.getValue(FACING)),
                 state.setValue(PART, part), Block.UPDATE_ALL);
         }
+        if (level instanceof ServerLevel serverLevel
+            && level.getBlockEntity(pos) instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
+            PlayerTradePointBeaconSync.register(serverLevel, beacon);
+        }
     }
 
     @Override protected RenderShape getRenderShape(BlockState state) {
@@ -124,6 +131,13 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
             ? ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get().create(pos,
                 state)
             : null;
+    }
+
+    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+        Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type,
+            ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get(),
+            PlayerTradePointAuxiliaryBlockEntity::serverTick);
     }
 
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,
@@ -186,6 +200,9 @@ public final class PlayerTradeBeaconBlock extends BaseEntityBlock
             if (level.getBlockEntity(controller)
                 instanceof PlayerTradePointAuxiliaryBlockEntity beacon) {
                 beacon.unbind();
+            }
+            if (level instanceof ServerLevel serverLevel) {
+                PlayerTradePointBeaconSync.remove(serverLevel, controller);
             }
             CLEANING_UP.set(true);
             try {

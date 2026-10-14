@@ -45,4 +45,12 @@ class TradeMapTradePointMarkersPacketTest {
         assertEquals(List.of("cargoverse:b", "cargoverse:a"),
             entry.consumedCargoGoods());
     }
+
+    @Test
+    void roundTripsEmptyPlayerVisibilitySnapshot() {
+        var packet = new TradeMapTradePointMarkersPacket(List.of(), List.of("hidden"), true);
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        TradeMapTradePointMarkersPacket.encode(packet, buffer);
+        assertEquals(packet, TradeMapTradePointMarkersPacket.decode(buffer));
+    }
 }

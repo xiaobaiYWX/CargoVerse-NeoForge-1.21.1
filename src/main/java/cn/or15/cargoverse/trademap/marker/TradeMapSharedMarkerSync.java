@@ -101,12 +101,19 @@ public final class TradeMapSharedMarkerSync {
 
     private static void sendPlayerTradePointSnapshot(ServerPlayer player,
         List<TradeMapTradePointMarkersPacket.Entry> entries) {
+        if (entries.isEmpty()) {
+            PacketDistributor.sendToPlayer(player,
+                new TradeMapTradePointMarkersPacket(List.of(), List.of(), true));
+            return;
+        }
+        boolean first = true;
         for (int start = 0; start < entries.size();
              start += PACKET_BATCH_SIZE) {
             int end = Math.min(entries.size(), start + PACKET_BATCH_SIZE);
             PacketDistributor.sendToPlayer(player,
                 new TradeMapTradePointMarkersPacket(
-                    entries.subList(start, end), List.of()));
+                    entries.subList(start, end), List.of(), first));
+            first = false;
         }
     }
 

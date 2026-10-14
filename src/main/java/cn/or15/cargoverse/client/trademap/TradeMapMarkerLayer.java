@@ -18,6 +18,7 @@ final class TradeMapMarkerLayer {
     private static final double ARTWORK_SCALE = 0.5D;
     private static final double DETAIL_PANEL_SCALE = 0.5D;
     private static final int PANEL_MARGIN = 10;
+    private Font markerFont;
     private final TradeMapInfoSelectionState infoSelection =
         new TradeMapInfoSelectionState();
     private final Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> markerLookup;
@@ -47,6 +48,7 @@ final class TradeMapMarkerLayer {
                        TradeMapVisibleMarkers visibleMarkers,
                        double sourceBlockX, double sourceBlockZ,
                        int mouseX, int mouseY) {
+        this.markerFont = font;
         TradeMapMarkerRangeRenderer.render(graphics, viewport,
             visibleMarkers.structures(), visibleMarkers.tradePoints());
         renderStructureMarkers(graphics, font, viewport,
@@ -84,6 +86,13 @@ final class TradeMapMarkerLayer {
             }
             if (mouseX >= bounds[0] && mouseX < bounds[0] + bounds[2]
                 && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) return true;
+        }
+        var navigation = visibleMarkers.navigation();
+        for (int index = navigation.size() - 1; index >= 0; index--) {
+            var marker = navigation.get(index);
+            if (!navigationContains(viewport, marker, mouseX, mouseY)) continue;
+            this.infoSelection.select(marker);
+            return true;
         }
         for (int index = tradePoints.size() - 1; index >= 0; index--) {
             TradeMapTradePointMarker marker = tradePoints.get(index);
@@ -177,6 +186,13 @@ final class TradeMapMarkerLayer {
                 && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) return;
         }
         if (!viewport.contains(mouseX, mouseY)) return;
+        var navigation = visibleMarkers.navigation();
+        for (int index = navigation.size() - 1; index >= 0; index--) {
+            var marker = navigation.get(index);
+            if (!navigationContains(viewport, marker, mouseX, mouseY)) continue;
+            renderInfoBesideMouse(graphics, font, viewport, marker, mouseX, mouseY);
+            return;
+        }
         for (int index = tradePoints.size() - 1; index >= 0; index--) {
             TradeMapTradePointMarker marker = tradePoints.get(index);
             if (!markerIconContains(viewport, marker.position().getX(),
@@ -262,5 +278,21 @@ final class TradeMapMarkerLayer {
         double top = y - sourceAnchorY * screenScale;
         return mouseX >= left && mouseX < left + sourceWidth * screenScale
             && mouseY >= top && mouseY < top + sourceHeight * screenScale;
+    }
+
+    private boolean navigationContains(TradeMapViewport viewport, TradeMapNavigationMarker marker,
+                                        double mouseX, double mouseY) {
+        if (markerFont == null) return false;
+        var layout = navigationLabelLayout(markerFont.width(marker.mapName()));
+        double scale = ARTWORK_SCALE * markerScreenScale(viewport.scale());
+        double startX = viewport.worldToScreenX(marker.position().getX()) - NAVIGATION_ANCHOR_X * scale;
+        double top = viewport.worldToScreenZ(marker.position().getZ()) - NAVIGATION_ANCHOR_Y * scale;
+        double left = startX - (layout.leftExtensionWidth() + NAVIGATION_END_WIDTH) * scale;
+        double width = (layout.contentWidth() + NAVIGATION_END_WIDTH * 2) * scale;
+        return mouseX >= left && mouseX < left + width && mouseY >= top
+            && mouseY < top + NAVIGATION_BAR_HEIGHT * scale
+            || markerIconContains(viewport, marker.position().getX(), marker.position().getZ(),
+                NAVIGATION_START_WIDTH, NAVIGATION_START_HEIGHT, NAVIGATION_ANCHOR_X,
+                NAVIGATION_ANCHOR_Y, mouseX, mouseY);
     }
 }
