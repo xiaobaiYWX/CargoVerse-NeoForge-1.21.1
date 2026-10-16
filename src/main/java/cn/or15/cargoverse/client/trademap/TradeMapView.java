@@ -5,12 +5,14 @@ import cn.or15.cargoverse.trademap.TradeMapFillRegion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
-
-/** Reusable trade-map canvas hosted by the shipping handbook. */
+/** Reusable player-state map canvas; each host supplies its own destination interaction. */
 public final class TradeMapView {
     private static final double MIN_SCALE = 0.125D;
     private static final double MAX_SCALE = 1.0D;
@@ -18,10 +20,12 @@ public final class TradeMapView {
     private final TradeMapClientController controller;
     private final TradeMapTileTextureCache textureCache;
     private final TradeMapMarkerLayer markerLayer;
+    private final Supplier<TradeMapSelectableMarker.Reference> destination;
     private double centerBlockX;
     private double centerBlockZ;
     private double sourceBlockX;
     private double sourceBlockZ;
+    private float sourceHeading;
     private int left;
     private int top;
     private int right;
@@ -31,9 +35,16 @@ public final class TradeMapView {
     private double scale = 1.0D;
 
     TradeMapView(TradeMapClientController controller, Vec3 sourcePosition) {
+        this(controller, sourcePosition, controller::navigateTo, controller::navigationReference);
+    }
+
+    TradeMapView(TradeMapClientController controller, Vec3 sourcePosition,
+                 Consumer<TradeMapSelectableMarker> navigateTo,
+                 Supplier<TradeMapSelectableMarker.Reference> destination) {
         this.controller = controller;
         this.markerLayer = new TradeMapMarkerLayer(controller::marker,
-            this::centerOnMarker, controller::navigateTo);
+            this::centerOnMarker, navigateTo, destination);
+        this.destination = destination;
         this.textureCache = controller.textureCache();
         this.sourceBlockX = sourcePosition.x;
         this.sourceBlockZ = sourcePosition.z;
@@ -56,6 +67,11 @@ public final class TradeMapView {
                 minecraft.level, minecraft.player.position());
             this.sourceBlockX = position.x;
             this.sourceBlockZ = position.z;
+            // Sable rotates calculateViewVector into world space. Zero local pitch keeps map heading
+            // stable when looking straight down/up; do not apply the vehicle rotation a second time.
+            float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+            this.sourceHeading = TradeMapPlayerHeading.degrees(
+                minecraft.player.calculateViewVector(0.0F, minecraft.player.getViewYRot(partialTick)), sourceHeading);
         }
         TradeMapViewport viewport = viewport();
         renderChart(graphics, mouseX, mouseY, viewport);
@@ -84,7 +100,7 @@ public final class TradeMapView {
         try {
             renderTerrain(graphics, store, viewport);
             this.markerLayer.render(graphics, this.font, viewport,
-                visibleMarkers, this.sourceBlockX, this.sourceBlockZ,
+                visibleMarkers, this.sourceBlockX, this.sourceBlockZ, this.sourceHeading,
                 mouseX, mouseY);
         } finally {
             graphics.disableScissor();
@@ -144,12 +160,14 @@ public final class TradeMapView {
             this.dragging = button == 0 && !consumed;
             return true;
         }
+        this.markerLayer.cancelPendingClick();
         return false;
     }
 
     public boolean mouseDragged(double mouseX, double mouseY, int button,
                                 double dragX, double dragY) {
         if (this.dragging && button == 0 && viewport().contains(mouseX, mouseY)) {
+            this.markerLayer.cancelPendingClick();
             this.centerBlockX -= dragX / this.scale;
             this.centerBlockZ -= dragY / this.scale;
             return true;
@@ -163,6 +181,7 @@ public final class TradeMapView {
         if (scrollY == 0.0D || !viewport.contains(mouseX, mouseY)) {
             return false;
         }
+        this.markerLayer.cancelPendingClick();
         int centerScreenX = (viewport.left() + viewport.right()) / 2;
         int centerScreenY = (viewport.top() + viewport.bottom()) / 2;
         double worldX = this.centerBlockX
@@ -203,6 +222,22 @@ public final class TradeMapView {
         if (instanceId == null || instanceId.isBlank()) return false;
         var marker = this.controller.marker(new TradeMapSelectableMarker.Reference(
             TradeMapSelectableMarker.Kind.TRADE_POINT, instanceId));
+        return focusMarker(marker);
+    }
+
+    /** Focus the personal destination, including structures and non-broadcast marker records. */
+    public boolean focusNavigationDestination() {
+        return focusMarker(controller.marker(destination.get()));
+    }
+
+    /** Coordinate snapshots remain usable even when their marker is no longer in the catalogue. */
+    public void centerOnPosition(BlockPos position) {
+        centerBlockX = position.getX();
+        centerBlockZ = position.getZ();
+        stopDragging();
+    }
+
+    private boolean focusMarker(TradeMapSelectableMarker marker) {
         if (marker == null) return false;
         centerOnMarker(marker);
         this.markerLayer.select(marker);

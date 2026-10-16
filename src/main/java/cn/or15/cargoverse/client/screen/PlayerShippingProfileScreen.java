@@ -26,7 +26,8 @@ import java.util.UUID;
 /**
  * Top-level lifecycle coordinator for the player shipping profile book.
  */
-public final class PlayerShippingProfileScreen extends Screen {
+public final class PlayerShippingProfileScreen extends Screen
+    implements cn.or15.cargoverse.client.trademap.TradeMapViewHost {
     private static final Map<UUID, ReadingPosition> READING_POSITIONS =
         new HashMap<>();
     public static final int BACKGROUND_WIDTH =
@@ -119,6 +120,8 @@ public final class PlayerShippingProfileScreen extends Screen {
             if (mapFold.isFolded()) {
                 PlayerShippingProfileRoutesPage.renderTooltip(graphics, font,
                     bookLeft, bookTop, mouseX, mouseY, profile);
+                PlayerShippingProfileDestinationPage.renderTooltip(graphics, font,
+                    bookLeft, bookTop, mouseX, mouseY);
             }
         }
         if (pendingDelete != null) {
@@ -189,7 +192,8 @@ public final class PlayerShippingProfileScreen extends Screen {
             return true;
         }
         if (isMapChapter() && mapFold.isFolded()
-            && showRouteOnMap(mouseX, mouseY, bookLeft, bookTop)) return true;
+            && (destinationAction(mouseX, mouseY, bookLeft, bookTop)
+                || showRouteOnMap(mouseX, mouseY, bookLeft, bookTop))) return true;
         if (isTradeMapExpanded()) {
             prepareTradeMap(bookLeft, bookTop);
             if (tradeMap.mouseClicked(mouseX, mouseY, button)) return true;
@@ -271,6 +275,22 @@ public final class PlayerShippingProfileScreen extends Screen {
                     SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
         }
+        return true;
+    }
+
+    private boolean destinationAction(double mouseX, double mouseY, int bookLeft, int bookTop) {
+        var action = PlayerShippingProfileDestinationPage.actionAt(mouseX, mouseY, bookLeft, bookTop);
+        if (action == PlayerShippingProfileDestinationPage.Action.NONE) return false;
+        if (TradeMapClient.navigationDestination() == null) return true;
+        if (action == PlayerShippingProfileDestinationPage.Action.CLEAR) {
+            TradeMapClient.clearNavigation();
+        } else {
+            prepareTradeMap(bookLeft, bookTop);
+            if (!tradeMap.focusNavigationDestination()) return true;
+            mapFold.unfold(Util.getMillis());
+        }
+        minecraft.getSoundManager().play(
+            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         return true;
     }
 

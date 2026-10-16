@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.trademap;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.navigation.NavigationTarget;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
@@ -19,8 +20,10 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
-/** Handbook map facade: lifecycle, read-only queries and network delivery. */
+/** Shared player map facade: lifecycle, host-specific views, queries and network delivery. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class TradeMapClient {
     private static final TradeMapClientController CONTROLLER =
@@ -44,15 +47,32 @@ public final class TradeMapClient {
     }
 
     public static TradeMapView createView() {
+        return new TradeMapView(CONTROLLER, playerPosition());
+    }
+
+    /** Shares map knowledge, not destination state, with the handbook or other instruments. */
+    public static TradeMapView createInstrumentView(
+        Supplier<NavigationTarget> destination, Consumer<NavigationTarget> update) {
+        var selection = new TradeMapInstrumentSelection();
+        return new TradeMapView(CONTROLLER, playerPosition(), marker -> {
+            var level = Minecraft.getInstance().level;
+            if (level != null) selection.select(marker, level.dimension().location(), update);
+        }, () -> selection.reference(destination.get(), CONTROLLER::knownDestinationReference));
+    }
+
+    private static Vec3 playerPosition() {
         Minecraft minecraft = Minecraft.getInstance();
-        Vec3 position = minecraft.level != null && minecraft.player != null
+        return minecraft.level != null && minecraft.player != null
             ? TradeMapWorldPosition.project(minecraft.level,
                 minecraft.player.position()) : Vec3.ZERO;
-        return new TradeMapView(CONTROLLER, position);
     }
 
     public static TradeMapNavigationDestination navigationDestination() {
         return CONTROLLER.navigationDestination();
+    }
+
+    public static void clearNavigation() {
+        CONTROLLER.clearNavigation();
     }
 
     public static double navigationDistance(TradeMapNavigationDestination destination) {

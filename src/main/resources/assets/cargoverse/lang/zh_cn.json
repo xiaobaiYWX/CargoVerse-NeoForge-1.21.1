@@ -1,4 +1,8 @@
 {
+  "screen.cargoverse.navigation_guide.map.title": "航行引导台 · 目的地地图",
+  "screen.cargoverse.navigation_guide.map.center": "显示目的地",
+  "screen.cargoverse.navigation_guide.map.clear": "清除目的地",
+  "screen.cargoverse.navigation_guide.map.destination": "当前目的地：%s",
   "screen.cargoverse.navigation_guide.title": "航行引导台 · PID 配置",
   "screen.cargoverse.navigation_guide.p": "P · 比例",
   "screen.cargoverse.navigation_guide.i": "I · 积分",
@@ -21,6 +25,8 @@
   "screen.cargoverse.trade_map.info.coordinates": "坐标：x%s y%s z%s",
   "screen.cargoverse.trade_map.info.navigation": "设为导航目的地",
   "screen.cargoverse.player_shipping_profile.destination.title": "当前导航点",
+  "screen.cargoverse.player_shipping_profile.destination.show_on_map": "在地图上显示",
+  "screen.cargoverse.player_shipping_profile.destination.clear": "清除导航点",
   "screen.cargoverse.player_shipping_profile.destination.none": "暂无导航目的地",
   "screen.cargoverse.player_shipping_profile.destination.coordinates": "目的地坐标：",
   "screen.cargoverse.player_shipping_profile.destination.distance": "航程：",

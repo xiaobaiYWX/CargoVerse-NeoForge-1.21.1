@@ -51,7 +51,7 @@ public final class TradeMapMarkerIconSets {
         register("market", 38, 31);
 
         register("unknown_structure", 30, 29);
-        register("player", 26, 44);
+        register("player", 26, 52);
     }
 
     public static boolean contains(ResourceLocation id) {

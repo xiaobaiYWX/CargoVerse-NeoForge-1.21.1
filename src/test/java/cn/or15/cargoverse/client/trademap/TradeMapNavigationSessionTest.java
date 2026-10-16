@@ -52,16 +52,39 @@ class TradeMapNavigationSessionTest {
         markers.put(point.reference(), point);
         markers.put(structure.reference(), structure);
         session.select(point, player);
+        assertEquals(point.reference(), session.reference(player, markers::get));
         assertEquals("Harbor", session.resolve(player, markers::get).name().getString());
         session.select(structure, player);
+        assertEquals(structure.reference(), session.reference(player, markers::get));
         var destination = session.resolve(player, markers::get);
         assertEquals("Igloo", destination.name().getString());
         assertEquals(structure.iconSet(), destination.structureIconSet());
+        assertNull(session.reference(UUID.randomUUID(), markers::get));
+        assertNull(session.reference(player, markers::get));
     }
 
     private static TradeMapTradePointMarker point(String name) {
         return new TradeMapTradePointMarker("same-id", ResourceLocation.parse("cargoverse:harbor"),
             name, 2, BlockPos.ZERO, 0, 0, 1, 1, List.of(), List.of(),
             new TradeMapDiscoveryInfo("", 0L), 0L);
+    }
+
+    @Test
+    void clearingPersonalDestinationDoesNotDeleteTheMarkerOrInfoSelection() {
+        var marker = point("Harbor");
+        markers.put(marker.reference(), marker);
+        var info = new TradeMapInfoSelectionState();
+        info.select(marker);
+        session.select(marker, player);
+
+        session.clear();
+        session.clear();
+        assertNull(session.reference(player, markers::get));
+        assertNull(session.resolve(player, markers::get));
+        assertSame(marker, markers.get(marker.reference()));
+        assertEquals(marker.reference(), info.selected());
+
+        session.select(marker, player);
+        assertEquals(marker.reference(), session.reference(player, markers::get));
     }
 }

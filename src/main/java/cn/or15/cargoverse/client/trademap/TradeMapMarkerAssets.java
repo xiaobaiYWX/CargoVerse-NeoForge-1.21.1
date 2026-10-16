@@ -4,6 +4,17 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Single source of truth for map-marker artwork dimensions and locations. */
 final class TradeMapMarkerAssets {
+    static final ResourceLocation DESTINATION_BADGE = ResourceLocation.fromNamespaceAndPath("cargoverse",
+        "textures/gui/trade_map/markers/navigation_target.png");
+    static final int DESTINATION_BADGE_SIZE = 38;
+    private static final int DESTINATION_BADGE_GAP = 4;
+
+    static NavigationBadgeLayout navigationBadgeLayout(int markerLeft, int iconCenterY) {
+        return new NavigationBadgeLayout(markerLeft - DESTINATION_BADGE_GAP - DESTINATION_BADGE_SIZE,
+            iconCenterY - DESTINATION_BADGE_SIZE / 2);
+    }
+
+    record NavigationBadgeLayout(int left, int top) {}
     static final ResourceLocation STRUCTURE_START = markerBackground("start");
     static final ResourceLocation STRUCTURE_EXTENSION = markerBackground("extension");
     static final ResourceLocation STRUCTURE_END = markerBackground("end");

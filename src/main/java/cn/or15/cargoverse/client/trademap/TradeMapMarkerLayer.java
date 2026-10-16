@@ -10,6 +10,8 @@ import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.Util;
 
 import static cn.or15.cargoverse.client.trademap.TradeMapMarkerAssets.*;
 
@@ -24,13 +26,17 @@ final class TradeMapMarkerLayer {
     private final Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> markerLookup;
     private final Consumer<TradeMapSelectableMarker> centerOnMarker;
     private final Consumer<TradeMapSelectableMarker> navigateToMarker;
+    private final Supplier<TradeMapSelectableMarker.Reference> navigationSelection;
+    private final TradeMapMarkerClickState clicks = new TradeMapMarkerClickState();
 
     TradeMapMarkerLayer(Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> markerLookup,
                         Consumer<TradeMapSelectableMarker> centerOnMarker,
-                        Consumer<TradeMapSelectableMarker> navigateToMarker) {
+                        Consumer<TradeMapSelectableMarker> navigateToMarker,
+                        Supplier<TradeMapSelectableMarker.Reference> navigationSelection) {
         this.markerLookup = markerLookup;
         this.centerOnMarker = centerOnMarker;
         this.navigateToMarker = navigateToMarker;
+        this.navigationSelection = navigationSelection;
     }
 
     private TradeMapSelectableMarker selectedMarker() {
@@ -40,6 +46,7 @@ final class TradeMapMarkerLayer {
     }
 
     void select(TradeMapSelectableMarker marker) {
+        clicks.clear();
         this.infoSelection.select(marker);
     }
 
@@ -47,18 +54,20 @@ final class TradeMapMarkerLayer {
                        TradeMapViewport viewport,
                        TradeMapVisibleMarkers visibleMarkers,
                        double sourceBlockX, double sourceBlockZ,
+                       float sourceHeading,
                        int mouseX, int mouseY) {
         this.markerFont = font;
+        var destination = navigationSelection.get();
         TradeMapMarkerRangeRenderer.render(graphics, viewport,
             visibleMarkers.structures(), visibleMarkers.tradePoints());
         renderStructureMarkers(graphics, font, viewport,
-            visibleMarkers.structures());
+            visibleMarkers.structures(), destination);
         renderTradePointMarkers(graphics, font, viewport,
-            visibleMarkers.tradePoints());
+            visibleMarkers.tradePoints(), destination);
         renderNavigationMarkers(graphics, font, viewport,
-            visibleMarkers.navigation());
+            visibleMarkers.navigation(), destination);
         TradeMapMarkerIconRenderer.drawSource(graphics, viewport,
-            sourceBlockX, sourceBlockZ);
+            sourceBlockX, sourceBlockZ, sourceHeading);
         renderHoveredMarkerInfo(graphics, font, viewport, mouseX, mouseY,
             visibleMarkers);
     }
@@ -66,8 +75,14 @@ final class TradeMapMarkerLayer {
     boolean mouseClicked(TradeMapViewport viewport,
                          TradeMapVisibleMarkers visibleMarkers,
                          double mouseX, double mouseY, int button) {
-        if (button != 0 || !viewport.contains(mouseX, mouseY)) return false;
-        List<TradeMapTradePointMarker> tradePoints = visibleMarkers.tradePoints();
+        if (button != 0 || !viewport.contains(mouseX, mouseY)) { clicks.clear(); return false; }
+        long now = Util.getMillis();
+        var clicked = markerAt(viewport, visibleMarkers, mouseX, mouseY);
+        // A details card opened by the first click must not swallow the second click on that icon.
+        if (clicked != null && clicks.completesDoubleClick(clicked.reference(), mouseX, mouseY, now)) {
+            clickMarker(clicked, mouseX, mouseY, now);
+            return true;
+        }
         var selected = selectedMarker();
         if (selected != null) {
             int[] bounds = selectedPanelBounds(viewport, selected);
@@ -75,6 +90,7 @@ final class TradeMapMarkerLayer {
                 (mouseX - bounds[0]) / DETAIL_PANEL_SCALE,
                 (mouseY - bounds[1]) / DETAIL_PANEL_SCALE);
             if (action != null) {
+                clicks.clear();
                 switch (action) {
                     case CLOSE -> this.infoSelection.clear();
                     case CENTER -> this.centerOnMarker.accept(selected);
@@ -85,23 +101,32 @@ final class TradeMapMarkerLayer {
                 return true;
             }
             if (mouseX >= bounds[0] && mouseX < bounds[0] + bounds[2]
-                && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) return true;
+                && mouseY >= bounds[1] && mouseY < bounds[1] + bounds[3]) { clicks.clear(); return true; }
         }
+        if (clicked != null) {
+            clickMarker(clicked, mouseX, mouseY, now);
+            return true;
+        }
+        clicks.clear();
+        return false;
+    }
+
+    private TradeMapSelectableMarker markerAt(TradeMapViewport viewport, TradeMapVisibleMarkers visibleMarkers,
+                                               double mouseX, double mouseY) {
         var navigation = visibleMarkers.navigation();
         for (int index = navigation.size() - 1; index >= 0; index--) {
             var marker = navigation.get(index);
             if (!navigationContains(viewport, marker, mouseX, mouseY)) continue;
-            this.infoSelection.select(marker);
-            return true;
+            return marker;
         }
+        var tradePoints = visibleMarkers.tradePoints();
         for (int index = tradePoints.size() - 1; index >= 0; index--) {
             TradeMapTradePointMarker marker = tradePoints.get(index);
             if (!markerIconContains(viewport, marker.position().getX(),
                 marker.position().getZ(), TRADE_POINT_START_WIDTH,
                 TRADE_POINT_START_HEIGHT, TRADE_POINT_ANCHOR_X,
                 TRADE_POINT_ANCHOR_Y, mouseX, mouseY)) continue;
-            this.infoSelection.select(marker);
-            return true;
+            return marker;
         }
         var structures = visibleMarkers.structures();
         for (int index = structures.size() - 1; index >= 0; index--) {
@@ -110,10 +135,20 @@ final class TradeMapMarkerLayer {
                 marker.position().getZ(), STRUCTURE_START_WIDTH,
                 STRUCTURE_START_HEIGHT, STRUCTURE_ANCHOR_X,
                 STRUCTURE_ANCHOR_Y, mouseX, mouseY)) continue;
-            this.infoSelection.select(marker);
-            return true;
+            return marker;
         }
-        return false;
+        return null;
+    }
+
+    void cancelPendingClick() { clicks.clear(); }
+
+    private void clickMarker(TradeMapSelectableMarker marker, double x, double y, long now) {
+        infoSelection.select(marker);
+        if (clicks.click(marker.reference(), x, y, now)) {
+            navigateToMarker.accept(marker);
+            Minecraft.getInstance().getSoundManager().play(
+                SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        }
     }
 
     static double markerScreenScale(double mapScale) {
@@ -126,41 +161,46 @@ final class TradeMapMarkerLayer {
 
     private static void renderStructureMarkers(
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
-        List<TradeMapStructureMarker> markers
+        List<TradeMapStructureMarker> markers, TradeMapSelectableMarker.Reference destination
     ) {
         for (TradeMapStructureMarker marker : markers) {
             int x = viewport.worldToScreenX(marker.position().getX());
             int y = viewport.worldToScreenZ(marker.position().getZ());
             if (!viewport.contains(x, y)) continue;
             TradeMapMarkerIconRenderer.drawStructure(graphics, font, marker,
-                x, y, viewport.scale());
+                x, y, viewport.scale(), isDestination(marker, destination));
         }
     }
 
     private static void renderTradePointMarkers(
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
-        List<TradeMapTradePointMarker> markers
+        List<TradeMapTradePointMarker> markers, TradeMapSelectableMarker.Reference destination
     ) {
         for (TradeMapTradePointMarker marker : markers) {
             int x = viewport.worldToScreenX(marker.position().getX());
             int y = viewport.worldToScreenZ(marker.position().getZ());
             if (!viewport.contains(x, y)) continue;
             TradeMapMarkerIconRenderer.drawTradePoint(graphics, font, marker,
-                x, y, viewport.scale());
+                x, y, viewport.scale(), isDestination(marker, destination));
         }
     }
 
     private static void renderNavigationMarkers(
         GuiGraphics graphics, Font font, TradeMapViewport viewport,
-        List<TradeMapNavigationMarker> markers
+        List<TradeMapNavigationMarker> markers, TradeMapSelectableMarker.Reference destination
     ) {
         for (TradeMapNavigationMarker marker : markers) {
             int x = viewport.worldToScreenX(marker.position().getX());
             int y = viewport.worldToScreenZ(marker.position().getZ());
             if (!viewport.contains(x, y)) continue;
             TradeMapMarkerIconRenderer.drawNavigation(graphics, font, marker,
-                x, y, viewport.scale());
+                x, y, viewport.scale(), isDestination(marker, destination));
         }
+    }
+
+    private static boolean isDestination(TradeMapSelectableMarker marker, TradeMapSelectableMarker.Reference destination) {
+        return destination != null && marker.markerKind() == destination.kind()
+            && marker.instanceId().equals(destination.instanceId());
     }
 
     private void renderHoveredMarkerInfo(

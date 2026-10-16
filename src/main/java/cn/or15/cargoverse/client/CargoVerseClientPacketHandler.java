@@ -26,6 +26,13 @@ import java.util.List;
 
 /** Client-only implementation of the common packet dispatch bridge. */
 final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Handler {
+    @Override public void openNavigationGuideMap(
+        cn.or15.cargoverse.network.OpenNavigationGuideMapPacket packet) {
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.level != null && minecraft.level.dimension().location().equals(packet.dimension())) {
+            minecraft.setScreen(new cn.or15.cargoverse.client.screen.NavigationGuideMapScreen(packet));
+        }
+    }
     @Override public void openNavigationGuideSettings(
         cn.or15.cargoverse.network.OpenNavigationGuideSettingsPacket packet) {
         var minecraft = Minecraft.getInstance();

@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.trademap;
 
 import cn.or15.cargoverse.trademap.marker.TradeMapMarkerIconSets;
+import com.mojang.math.Axis;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -51,7 +52,7 @@ final class TradeMapMarkerIconRenderer {
     }
 
     static void drawSource(GuiGraphics graphics, TradeMapViewport viewport,
-                           double sourceBlockX, double sourceBlockZ) {
+                           double sourceBlockX, double sourceBlockZ, float headingDegrees) {
         int x = viewport.worldToScreenX(sourceBlockX);
         int y = viewport.worldToScreenZ(sourceBlockZ);
         TradeMapMarkerIconSets.IconSet icon = TradeMapMarkerIconSets.get(
@@ -60,7 +61,9 @@ final class TradeMapMarkerIconRenderer {
             22.0D * screenScale(viewport.scale()))));
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 100.0F);
-        graphics.blit(icon.texture(), -size[0] / 2, -size[1] / 2,
+        graphics.pose().mulPose(Axis.ZP.rotationDegrees(headingDegrees));
+        graphics.pose().translate(-size[0] / 2.0D, -size[1] / 2.0D, 0);
+        graphics.blit(icon.texture(), 0, 0,
             size[0], size[1], 0.0F, 0.0F, icon.width(), icon.height(),
             icon.width(), icon.height());
         graphics.pose().popPose();
@@ -68,7 +71,7 @@ final class TradeMapMarkerIconRenderer {
 
     static void drawNavigation(GuiGraphics graphics, Font font,
                                TradeMapNavigationMarker marker,
-                               int anchorX, int anchorY, double mapScale) {
+                               int anchorX, int anchorY, double mapScale, boolean destination) {
         Component name = marker.mapName();
         int textWidth = font.width(name);
         TradeMapMarkerAssets.NavigationLabelLayout layout =
@@ -109,12 +112,13 @@ final class TradeMapMarkerIconRenderer {
         int textX = leftExtensionX + (layout.contentWidth() - textWidth) / 2;
         int textY = startY + (NAVIGATION_BAR_HEIGHT - font.lineHeight) / 2;
         graphics.drawString(font, name, textX, textY, INK, false);
+        if (destination) drawDestinationBadge(graphics, leftEndX, startY + NAVIGATION_BAR_HEIGHT / 2);
         graphics.pose().popPose();
     }
 
     static void drawTradePoint(GuiGraphics graphics, Font font,
                                TradeMapTradePointMarker marker,
-                               int anchorX, int anchorY, double mapScale) {
+                               int anchorX, int anchorY, double mapScale, boolean destination) {
         Component name = marker.mapName();
         int textWidth = font.width(name);
         int labelWidth = textWidth + TRADE_POINT_TEXT_PADDING * 2;
@@ -165,12 +169,13 @@ final class TradeMapMarkerIconRenderer {
         int textX = labelX + (labelWidth - textWidth) / 2;
         int textY = joinY + (TRADE_POINT_EXTENSION_HEIGHT - font.lineHeight) / 2;
         graphics.drawString(font, name, textX, textY, INK, false);
+        if (destination) drawDestinationBadge(graphics, startX, startY + TRADE_POINT_ICON_CENTER_Y);
         graphics.pose().popPose();
     }
 
     static void drawStructure(GuiGraphics graphics, Font font,
                               TradeMapStructureMarker marker,
-                              int anchorX, int anchorY, double mapScale) {
+                              int anchorX, int anchorY, double mapScale, boolean destination) {
         Component name = marker.mapName();
         int textWidth = font.width(name);
         int extensionWidth = textWidth + STRUCTURE_TEXT_PADDING * 2;
@@ -204,6 +209,7 @@ final class TradeMapMarkerIconRenderer {
         int textY = barY + (STRUCTURE_BAR_HEIGHT - font.lineHeight) / 2;
         int textX = barX + (extensionWidth - textWidth) / 2;
         graphics.drawString(font, name, textX, textY, INK, false);
+        if (destination) drawDestinationBadge(graphics, startX, startY + STRUCTURE_ICON_CENTER_Y);
         graphics.pose().popPose();
     }
 
@@ -215,6 +221,13 @@ final class TradeMapMarkerIconRenderer {
             Math.max(1, (int) Math.round(icon.width() * factor)),
             Math.max(1, (int) Math.round(icon.height() * factor))
         };
+    }
+
+    private static void drawDestinationBadge(GuiGraphics graphics, int markerLeft, int iconCenterY) {
+        var layout = navigationBadgeLayout(markerLeft, iconCenterY);
+        graphics.blit(DESTINATION_BADGE, layout.left(), layout.top(),
+            DESTINATION_BADGE_SIZE, DESTINATION_BADGE_SIZE, 0, 0,
+            DESTINATION_BADGE_SIZE, DESTINATION_BADGE_SIZE, DESTINATION_BADGE_SIZE, DESTINATION_BADGE_SIZE);
     }
 
     private static IconArtwork tradePointIcon(

@@ -3,8 +3,30 @@ package cn.or15.cargoverse.client.trademap;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TradeMapMarkerAssetsTest {
+    @Test void destinationBadgeSitsLeftOfTheIconAndCentersVertically() {
+        var layout = TradeMapMarkerAssets.navigationBadgeLayout(-27, -64);
+        assertTrue(layout.left() + TradeMapMarkerAssets.DESTINATION_BADGE_SIZE < -27);
+        assertEquals(-64, layout.top() + TradeMapMarkerAssets.DESTINATION_BADGE_SIZE / 2);
+    }
+
+    @Test void updatedPlayerAndDestinationPngDimensionsMatchMetadata() throws Exception {
+        var root = cn.or15.cargoverse.test.CargoVerseTestKit.projectRoot();
+        var player = cn.or15.cargoverse.trademap.marker.TradeMapMarkerIconSets.get(
+            cn.or15.cargoverse.trademap.marker.TradeMapMarkerIconSets.PLAYER);
+        var image = javax.imageio.ImageIO.read(root.resolve(
+            "src/main/resources/assets/cargoverse/textures/gui/trade_map/markers/player.png").toFile());
+        assertEquals(26, player.width());
+        assertEquals(52, player.height());
+        assertEquals(player.width(), image.getWidth());
+        assertEquals(player.height(), image.getHeight());
+        image = javax.imageio.ImageIO.read(root.resolve(
+            "src/main/resources/assets/cargoverse/textures/gui/trade_map/markers/navigation_target.png").toFile());
+        assertEquals(38, image.getWidth());
+        assertEquals(38, image.getHeight());
+    }
     @Test
     void prosperityLevelIsClampedToRegisteredArtwork() {
         assertEquals(TradeMapMarkerAssets.prosperity(0),

@@ -15,6 +15,17 @@ final class TradeMapNavigationSession {
 
     TradeMapNavigationDestination resolve(UUID currentPlayer,
         Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> lookup) {
+        var marker = resolveMarker(currentPlayer, lookup);
+        return marker == null ? null : TradeMapNavigationDestination.from(marker);
+    }
+
+    TradeMapSelectableMarker.Reference reference(UUID currentPlayer,
+        Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> lookup) {
+        return resolveMarker(currentPlayer, lookup) == null ? null : destination;
+    }
+
+    private TradeMapSelectableMarker resolveMarker(UUID currentPlayer,
+        Function<TradeMapSelectableMarker.Reference, TradeMapSelectableMarker> lookup) {
         if (destination == null) return null;
         if (currentPlayer == null || !currentPlayer.equals(playerId)) {
             clear();
@@ -25,7 +36,7 @@ final class TradeMapNavigationSession {
             clear();
             return null;
         }
-        return TradeMapNavigationDestination.from(marker);
+        return marker;
     }
 
     void clear() {

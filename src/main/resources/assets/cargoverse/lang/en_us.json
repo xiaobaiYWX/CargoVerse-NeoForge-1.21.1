@@ -1,4 +1,8 @@
 {
+  "screen.cargoverse.navigation_guide.map.title": "Navigation Guide · Destination Map",
+  "screen.cargoverse.navigation_guide.map.center": "Show target",
+  "screen.cargoverse.navigation_guide.map.clear": "Clear target",
+  "screen.cargoverse.navigation_guide.map.destination": "Destination: %s",
   "screen.cargoverse.navigation_guide.title": "Navigation Guide · PID",
   "screen.cargoverse.navigation_guide.p": "P · Proportional",
   "screen.cargoverse.navigation_guide.i": "I · Integral",
@@ -21,6 +25,8 @@
   "screen.cargoverse.trade_map.info.coordinates": "Coordinates: x%s y%s z%s",
   "screen.cargoverse.trade_map.info.navigation": "Set navigation destination",
   "screen.cargoverse.player_shipping_profile.destination.title": "Current Destination",
+  "screen.cargoverse.player_shipping_profile.destination.show_on_map": "Show on map",
+  "screen.cargoverse.player_shipping_profile.destination.clear": "Clear destination",
   "screen.cargoverse.player_shipping_profile.destination.none": "No navigation destination",
   "screen.cargoverse.player_shipping_profile.destination.coordinates": "Coordinates:",
   "screen.cargoverse.player_shipping_profile.destination.distance": "Distance:",

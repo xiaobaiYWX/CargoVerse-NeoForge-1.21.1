@@ -26,6 +26,10 @@ public final class ClientPacketDispatcher {
         handler = Objects.requireNonNull(clientHandler, "clientHandler");
     }
 
+    public static void openNavigationGuideMap(OpenNavigationGuideMapPacket packet) {
+        handler.openNavigationGuideMap(packet);
+    }
+
     public static void updateCargoInfo(boolean found, List<String> lines) {
         handler.updateCargoInfo(found, lines);
     }
@@ -109,6 +113,8 @@ public final class ClientPacketDispatcher {
     }
 
     public interface Handler {
+        default void openNavigationGuideMap(OpenNavigationGuideMapPacket packet) {
+        }
         default void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {
         }
         default void syncCargoGoodCatalog(CargoGoodCatalogPacket packet) {

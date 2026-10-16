@@ -4,7 +4,6 @@ import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.trademap.TradeMapWorldIdentity;
-import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -90,6 +89,12 @@ final class TradeMapClientController {
         syncNavigationTarget();
     }
 
+    void clearNavigation() {
+        if (store() == null || minecraft.player == null) return;
+        navigation.clear();
+        syncNavigationTarget();
+    }
+
     private void syncNavigationTarget() {
         if (this.minecraft.player == null || this.minecraft.level == null
             || this.minecraft.getConnection() == null) return;
@@ -108,6 +113,25 @@ final class TradeMapClientController {
         // Establish the world/dimension first; a session change clears old targets.
         if (store() == null || this.minecraft.player == null) return null;
         return this.navigation.resolve(this.minecraft.player.getUUID(), this::marker);
+    }
+
+    TradeMapSelectableMarker.Reference navigationReference() {
+        if (store() == null || minecraft.player == null) return null;
+        return navigation.reference(minecraft.player.getUUID(), this::marker);
+    }
+
+    TradeMapSelectableMarker.Reference knownDestinationReference(
+        cn.or15.cargoverse.navigation.NavigationTarget target) {
+        if (store() == null || !minecraft.level.dimension().location().equals(target.dimension())) return null;
+        // One catalogue scan per editor target change, including hidden-but-known beacon records.
+        for (var markers : List.of(tradePointMarkers.markers(), structureMarkers.markers(), navigationMarkers.markers())) {
+            for (var marker : markers) {
+                if (marker.position().equals(target.position())
+                    && cn.or15.cargoverse.trademap.TradeMapMarkerNames.normalizeName(
+                        marker.mapName().getString()).equals(target.name())) return marker.reference();
+            }
+        }
+        return null;
     }
 
     List<TradeMapPotentialRoutes.Route> potentialRoutes(
@@ -179,8 +203,8 @@ final class TradeMapClientController {
     }
 
     private void updateBackgroundTextures() {
-        if (this.minecraft.screen instanceof PlayerShippingProfileScreen profile
-            && profile.isTradeMapExpanded()) return;
+        if (this.minecraft.screen instanceof TradeMapViewHost host
+            && host.isTradeMapExpanded()) return;
         int centerTileX = Math.floorDiv((int) Math.floor(this.minecraft.player.getX()),
             TradeMapTile.WORLD_BLOCKS);
         int centerTileZ = Math.floorDiv((int) Math.floor(this.minecraft.player.getZ()),
