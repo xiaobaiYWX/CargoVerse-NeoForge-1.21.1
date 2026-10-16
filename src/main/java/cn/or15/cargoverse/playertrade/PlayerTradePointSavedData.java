@@ -73,7 +73,8 @@ public final class PlayerTradePointSavedData extends SavedData {
             entry.pos().getZ() >> 4)) return null;
         if (level.getBlockEntity(entry.pos())
             instanceof PlayerTradePointBlockEntity core
-            && id.equals(core.tradePointId())) return core;
+            && id.equals(core.tradePointId())
+            && core.isWorldUiStructureValid()) return core;
         return null;
     }
 

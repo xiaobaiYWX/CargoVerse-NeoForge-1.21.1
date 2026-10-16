@@ -6,6 +6,7 @@ import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
 import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,8 +49,6 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
     implements WorldUiPart {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-    private static final ThreadLocal<Boolean> CLEANING_UP =
-        ThreadLocal.withInitial(() -> false);
     private final InventorySide inventorySide;
 
     public WarehouseInformationCabinetBlock(InventorySide inventorySide) {
@@ -125,22 +124,11 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos,
                             BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide && !state.is(newState.getBlock()) && !CLEANING_UP.get()) {
-            BlockPos controllerPos = controllerPosition(pos, state);
-            Direction facing = state.getValue(FACING);
-            CLEANING_UP.set(true);
-            try {
-                for (Part part : Part.values()) {
-                    BlockPos partPos = part.position(controllerPos, facing);
-                    if (isExpectedPart(level.getBlockState(partPos),
-                        state.getBlock(), facing, part)) {
-                        level.removeBlock(partPos, false);
-                    }
-                }
-            } finally {
-                CLEANING_UP.set(false);
-            }
-        }
+        BlockPos controllerPos = controllerPosition(pos, state);
+        Direction facing = state.getValue(FACING);
+        TerminalControllerLifecycle.removeTerminal(level, pos, state, newState,
+            PART, Part.CONTROLLER, List.of(Part.values()),
+            part -> part.position(controllerPos, facing));
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
@@ -261,15 +249,9 @@ public final class WarehouseInformationCabinetBlock extends BaseEntityBlock
 
     public static boolean isComplete(BlockGetter level, BlockPos controllerPos,
                                      BlockState controllerState) {
-        if (!(controllerState.getBlock() instanceof WarehouseInformationCabinetBlock)
-            || controllerState.getValue(PART) != Part.CONTROLLER) return false;
-        Block cabinetBlock = controllerState.getBlock();
-        Direction facing = controllerState.getValue(FACING);
-        for (Part part : Part.values()) {
-            if (!isExpectedPart(level.getBlockState(part.position(controllerPos,
-                facing)), cabinetBlock, facing, part)) return false;
-        }
-        return true;
+        return controllerState.getBlock() instanceof WarehouseInformationCabinetBlock
+            && TerminalControllerLifecycle.hasController(level, controllerPos,
+                controllerState, PART, Part.CONTROLLER);
     }
 
     public enum InventorySide {

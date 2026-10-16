@@ -6,6 +6,7 @@ import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
 import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,8 +52,6 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
         BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART =
         EnumProperty.create("part", Part.class);
-    private static final ThreadLocal<Boolean> CLEANING_UP =
-        ThreadLocal.withInitial(() -> false);
 
     public CargoUnloaderBlock() {
         super(Properties.of().mapColor(MapColor.METAL)
@@ -115,21 +114,11 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos,
                             BlockState nextState, boolean movedByPiston) {
-        if (!level.isClientSide && !state.is(nextState.getBlock())
-            && !CLEANING_UP.get()) {
-            BlockPos controller = controllerPosition(pos, state);
-            Direction facing = state.getValue(FACING);
-            CLEANING_UP.set(true);
-            try {
-                for (Part part : Part.values()) {
-                    BlockPos partPos = part.position(controller, facing);
-                    if (isExpectedPart(level.getBlockState(partPos), facing,
-                        part)) level.removeBlock(partPos, false);
-                }
-            } finally {
-                CLEANING_UP.set(false);
-            }
-        }
+        BlockPos controller = controllerPosition(pos, state);
+        Direction facing = state.getValue(FACING);
+        TerminalControllerLifecycle.removeTerminal(level, pos, state, nextState,
+            PART, Part.CONTROLLER, List.of(Part.values()),
+            part -> part.position(controller, facing));
         super.onRemove(state, level, pos, nextState, movedByPiston);
     }
 
@@ -248,14 +237,9 @@ public final class CargoUnloaderBlock extends BaseEntityBlock
 
     public static boolean isComplete(BlockGetter level, BlockPos controller,
                                      BlockState controllerState) {
-        if (!(controllerState.getBlock() instanceof CargoUnloaderBlock)
-            || controllerState.getValue(PART) != Part.CONTROLLER) return false;
-        Direction facing = controllerState.getValue(FACING);
-        for (Part part : Part.values()) {
-            if (!isExpectedPart(level.getBlockState(part.position(controller,
-                facing)), facing, part)) return false;
-        }
-        return true;
+        return controllerState.getBlock() instanceof CargoUnloaderBlock
+            && TerminalControllerLifecycle.hasController(level, controller,
+                controllerState, PART, Part.CONTROLLER);
     }
 
     public enum Part implements StringRepresentable {

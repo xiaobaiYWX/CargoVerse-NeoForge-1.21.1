@@ -126,6 +126,26 @@ public final class PlayerTradePointAuxiliaryBlockEntity
                     "message.cargoverse.player_trade_point.owner_only"), true);
             return false;
         }
+        clearWarehouseInventory();
+        bound.onWarehouseInventoryDestroyed();
+        refreshWarehouse();
+        refreshWarehouseTransfer();
+        player.displayClientMessage(Component.translatable(
+            "message.cargoverse.player_trade_inventory.destroyed"), true);
+        return true;
+    }
+
+    /** Called before the controller and its remaining placeholder blocks vanish. */
+    public void onWarehouseTerminalRemoved() {
+        PlayerTradePointBlockEntity bound = core();
+        if (isWarehouseTerminal()) {
+            clearWarehouseInventory();
+            if (bound != null) bound.onWarehouseInventoryDestroyed();
+        }
+        unbind();
+    }
+
+    private void clearWarehouseInventory() {
         warehouseInventory.clear();
         page = 0;
         saleMode = false;
@@ -136,12 +156,6 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         warehouseTransfer = PlayerWarehouseTransferSnapshot.EMPTY;
         uiRevision++;
         markUpdated();
-        bound.onWarehouseInventoryDestroyed();
-        refreshWarehouse();
-        refreshWarehouseTransfer();
-        player.displayClientMessage(Component.translatable(
-            "message.cargoverse.player_trade_inventory.destroyed"), true);
-        return true;
     }
 
     public boolean importLegacyWarehouse(

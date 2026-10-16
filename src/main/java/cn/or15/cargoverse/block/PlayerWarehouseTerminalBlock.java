@@ -6,6 +6,7 @@ import cn.or15.cargoverse.worldui.WorldUiPart;
 import cn.or15.cargoverse.worldui.action.WorldUiDispatchResult;
 import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,8 +49,6 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
         BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part",
         Part.class);
-    private static final ThreadLocal<Boolean> CLEANING_UP =
-        ThreadLocal.withInitial(() -> false);
     private static final VoxelShape FRONT_PLACEHOLDER_NORTH = Block.box(
         0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape FRONT_PLACEHOLDER_EAST = Block.box(
@@ -193,29 +192,16 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
     @Override protected void onRemove(BlockState state, Level level,
                                       BlockPos pos, BlockState newState,
                                       boolean movedByPiston) {
-        if (!level.isClientSide && !state.is(newState.getBlock())
-            && !CLEANING_UP.get()) {
-            BlockPos controller = controllerPosition(pos, state);
-            Direction facing = state.getValue(FACING);
-            if (level.getBlockEntity(controller)
-                instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
-                terminal.unbind();
-            }
-            CLEANING_UP.set(true);
-            try {
-                for (Part part : Part.values()) {
-                    BlockPos target = part.position(controller, facing);
-                    BlockState current = level.getBlockState(target);
-                    if (current.getBlock() == this
-                        && current.getValue(FACING) == facing
-                        && current.getValue(PART) == part) {
-                        level.removeBlock(target, false);
-                    }
+        BlockPos controller = controllerPosition(pos, state);
+        Direction facing = state.getValue(FACING);
+        TerminalControllerLifecycle.removeTerminal(level, pos, state, newState,
+            PART, Part.CONTROLLER, List.of(Part.values()),
+            part -> part.position(controller, facing), () -> {
+                if (level.getBlockEntity(controller)
+                    instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
+                    terminal.onWarehouseTerminalRemoved();
                 }
-            } finally {
-                CLEANING_UP.set(false);
-            }
-        }
+            });
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
@@ -247,15 +233,9 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
 
     public static boolean isComplete(BlockGetter level, BlockPos controller,
                                      BlockState controllerState) {
-        if (!(controllerState.getBlock() instanceof PlayerWarehouseTerminalBlock block)
-            || controllerState.getValue(PART) != Part.CONTROLLER) return false;
-        Direction facing = controllerState.getValue(FACING);
-        for (Part part : Part.values()) {
-            BlockState state = level.getBlockState(part.position(controller, facing));
-            if (state.getBlock() != block || state.getValue(FACING) != facing
-                || state.getValue(PART) != part) return false;
-        }
-        return true;
+        return controllerState.getBlock() instanceof PlayerWarehouseTerminalBlock
+            && TerminalControllerLifecycle.hasController(level, controller,
+                controllerState, PART, Part.CONTROLLER);
     }
 
     public enum Part implements StringRepresentable {

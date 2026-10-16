@@ -13,6 +13,7 @@ import cn.or15.cargoverse.playertrade.PlayerTradeWarehouseInventory;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
+import cn.or15.cargoverse.worldui.WorldUiController;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.EnumMap;
@@ -269,12 +270,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
                 mask |= componentBit(type);
                 continue;
             }
-            if (serverLevel.getBlockEntity(pos)
-                instanceof PlayerTradePointBoundComponent component
-                && type == component.componentType()
-                && tradePointId.equals(component.tradePointId())
-                && (!(component instanceof PlayerTradeAreaMarkerBlockEntity area)
-                    || area.isFormed() && area.isController())) {
+            if (hasComponentController(serverLevel, type, pos)) {
                 mask |= componentBit(type);
             }
         }
@@ -308,6 +304,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
                                   BlockState state,
                                   PlayerTradePointBlockEntity core) {
         if (level.getGameTime() % 20L != 0L) return;
+        core.removeMissingComponentControllers(level);
         core.migrateLegacyWarehouse();
         int previousMask = core.cachedReadinessMask;
         int currentMask = core.readinessMask();
@@ -316,6 +313,40 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             core.markUpdated();
         } else if (previousMask != currentMask) {
             core.markUpdated();
+        }
+    }
+
+    private boolean hasComponentController(ServerLevel level,
+        PlayerTradePointComponentType type, BlockPos pos) {
+        var entity = level.getBlockEntity(pos);
+        return entity instanceof PlayerTradePointBoundComponent component
+            && type == component.componentType()
+            && tradePointId.equals(component.tradePointId())
+            && (!(entity instanceof WorldUiController ui)
+                || ui.isWorldUiStructureValid())
+            && (!(entity instanceof PlayerTradeAreaMarkerBlockEntity area)
+                || area.isFormed() && area.isController());
+    }
+
+    /** Repairs stale bindings after external edits that skipped removal callbacks. */
+    private void removeMissingComponentControllers(ServerLevel level) {
+        for (var entry : Map.copyOf(components).entrySet()) {
+            BlockPos pos = entry.getValue();
+            if (!level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+                || hasComponentController(level, entry.getKey(), pos)) continue;
+            if (entry.getKey() == PlayerTradePointComponentType.INVENTORY_TERMINAL
+                && level.getBlockEntity(pos)
+                    instanceof PlayerTradePointAuxiliaryBlockEntity warehouse
+                && warehouse.componentType()
+                    == PlayerTradePointComponentType.INVENTORY_TERMINAL
+                && tradePointId.equals(warehouse.tradePointId())) {
+                warehouse.onWarehouseTerminalRemoved();
+                continue;
+            }
+            unbindComponent(entry.getKey(), pos);
+            if (entry.getKey() == PlayerTradePointComponentType.INVENTORY_TERMINAL) {
+                onWarehouseInventoryDestroyed();
+            }
         }
     }
 
@@ -378,6 +409,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
 
     /** Warehouse offers disappeared together with their destroyed cargo. */
     public void onWarehouseInventoryDestroyed() {
+        legacyWarehouse.clear();
         markUpdated();
         syncBeaconMarker();
     }
@@ -408,6 +440,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
             instanceof PlayerTradePointAuxiliaryBlockEntity warehouse
             && warehouse.componentType()
                 == PlayerTradePointComponentType.INVENTORY_TERMINAL
+            && warehouse.isWorldUiStructureValid()
             && tradePointId.equals(warehouse.tradePointId())
             ? warehouse : null;
     }

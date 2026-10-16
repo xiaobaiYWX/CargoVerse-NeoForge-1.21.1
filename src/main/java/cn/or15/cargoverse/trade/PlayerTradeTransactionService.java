@@ -14,8 +14,6 @@ import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
-import java.util.Comparator;
-import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -27,35 +25,6 @@ public final class PlayerTradeTransactionService {
         "message.cargoverse.player_trade_point.reason.";
 
     private PlayerTradeTransactionService() {}
-
-    /**
-     * Visible goods for player-operated loading/unloading terminals. Loading
-     * shows stocked goods and optionally applies the public sale reserve;
-     * unloading exposes only the cargo currently inside the selected box.
-     */
-    public static List<CargoGoodDefinition> availableTransferGoods(
-        PlayerTradePointBlockEntity core, CargoContainerInstance container,
-        boolean unloading, boolean ownerAccess) {
-        if (core == null) return List.of();
-        var data = CargoDataReloadListener.INSTANCE.get();
-        if (unloading) {
-            if (container == null || !container.hasCargo()) return List.of();
-            ResourceLocation id = ResourceLocation.tryParse(
-                container.load().goodId());
-            return id == null ? List.of() : data.good(id).stream().toList();
-        }
-        return core.listingSnapshot().stream()
-            .filter(listing -> ownerAccess
-                ? listing.units() > 0 : listing.sellableUnits() > 0)
-            .filter(listing -> CargoLoadingRules.acceptsContainer(container,
-                listing.cargoGoodId()))
-            .sorted(Comparator.comparing(PlayerTradeListing::cargoGoodId))
-            .map(listing -> ResourceLocation.tryParse(listing.cargoGoodId()))
-            .filter(java.util.Objects::nonNull)
-            .map(data::good)
-            .flatMap(java.util.Optional::stream)
-            .toList();
-    }
 
     public static Preview preview(ServerPlayer player,
                                   PlayerTradePointBlockEntity core,
@@ -78,23 +47,14 @@ public final class PlayerTradeTransactionService {
             : asset.container().capacityFor(goodId);
         int containerUnits = asset.hasCargo() ? asset.load().units() : 0;
         int units = Math.max(1, requestedUnits);
-        boolean owner = core.isOwner(player);
         String reason = validateCommon(core, asset, player);
         if (reason == null && listing == null) reason = "not_listed";
         if (reason == null) {
             reason = validateTransfer(locatorType, listing, asset, goodId,
-                containerUnits, capacity, units, owner);
+                containerUnits, capacity, units);
         }
-        long rawPrice = listing == null ? 0L : units * (long)(
-            locatorType == CargoLocatorType.LOADING
-                ? listing.salePrice() : listing.purchasePrice());
-        int price = (int)Math.min(Integer.MAX_VALUE, rawPrice);
-        if (locatorType == CargoLocatorType.UNLOADING && asset.hasCargo()) {
-            price = (int) Math.min(Integer.MAX_VALUE, Math.round(price
-                * Math.max(0.0D, asset.load().integrityRatio())));
-        }
-        if (owner) price = 0;
-        if (reason == null && !owner) {
+        int price = quotedPrice(locatorType, listing, asset, units);
+        if (reason == null) {
             if (locatorType == CargoLocatorType.LOADING) {
                 if (CurrencyService.availableValue(player,
                     CurrencyService.DEFAULT_CURRENCY_ID) < price) {
@@ -147,16 +107,9 @@ public final class PlayerTradeTransactionService {
         if (reason == null && listing == null) reason = "not_listed";
         if (reason == null) {
             reason = validateTransfer(locatorType, listing, asset, goodId,
-                containerUnits, capacity, units, false);
+                containerUnits, capacity, units);
         }
-        long rawPrice = listing == null ? 0L : units * (long)(
-            locatorType == CargoLocatorType.LOADING
-                ? listing.salePrice() : listing.purchasePrice());
-        int price = (int)Math.min(Integer.MAX_VALUE, rawPrice);
-        if (locatorType == CargoLocatorType.UNLOADING && asset.hasCargo()) {
-            price = (int)Math.min(Integer.MAX_VALUE, Math.round(price
-                * Math.max(0.0D, asset.load().integrityRatio())));
-        }
+        int price = quotedPrice(locatorType, listing, asset, units);
         return new Preview(asset, goodId, containerUnits, capacity,
             listing == null ? 0 : listing.units(),
             listing == null ? 1.0D : listing.averageIntegrity(), price,
@@ -273,15 +226,14 @@ public final class PlayerTradeTransactionService {
         CargoContainerDefinition container = data.container(containerId).orElse(null);
         if (good == null || container == null) return failure("unknown_good");
         int price = preview.price();
-        boolean freeTransfer = managementTransfer || core.isOwner(player);
-        CurrencyService.PaymentResult payment = freeTransfer ? null
+        CurrencyService.PaymentResult payment = managementTransfer ? null
             : CurrencyService.take(player, CurrencyService.DEFAULT_CURRENCY_ID,
                 price);
         if (payment != null && !payment.success()) return failure("insufficient_funds");
         long previousBalance = core.walletBalance();
         PlayerTradeListing previousListing = core.listing(preview.goodId());
         try {
-            if (!freeTransfer && !core.creditWallet(price)) {
+            if (!managementTransfer && !core.creditWallet(price)) {
                 if (payment != null) payment.receipt().refund();
                 return failure("point_wallet_full");
             }
@@ -295,7 +247,7 @@ public final class PlayerTradeTransactionService {
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             return success("loaded", units, price);
         } catch (RuntimeException exception) {
-            if (!freeTransfer) {
+            if (!managementTransfer) {
                 core.debitWallet(core.walletBalance() - previousBalance);
                 if (payment != null) payment.receipt().refund();
             }
@@ -323,13 +275,12 @@ public final class PlayerTradeTransactionService {
             previousListing = PlayerTradeListing.defaults(preview.goodId(),
                 good.baseValue());
         }
-        boolean freeTransfer = managementTransfer || core.isOwner(player);
-        CurrencyService.CreditResult credit = freeTransfer ? null
+        CurrencyService.CreditResult credit = managementTransfer ? null
             : CurrencyService.credit(player, CurrencyService.DEFAULT_CURRENCY_ID,
                 price);
         if (credit != null && !credit.success()) return failure("wallet_full");
         try {
-            if (!freeTransfer && !core.debitWallet(price)) {
+            if (!managementTransfer && !core.debitWallet(price)) {
                 if (credit != null) credit.receipt().refund();
                 return failure("point_funds_low");
             }
@@ -343,7 +294,7 @@ public final class PlayerTradeTransactionService {
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             return success("unloaded", units, price);
         } catch (RuntimeException exception) {
-            if (!freeTransfer) {
+            if (!managementTransfer) {
                 core.creditWallet(previousBalance - core.walletBalance());
                 if (credit != null) credit.receipt().refund();
             }
@@ -353,10 +304,25 @@ public final class PlayerTradeTransactionService {
         }
     }
 
+    /** The instrument and the actual transaction must quote the same amount. */
+    private static int quotedPrice(CargoLocatorType type,
+                                   PlayerTradeListing listing,
+                                   CargoContainerInstance asset, int units) {
+        long rawPrice = listing == null ? 0L : units * (long)(
+            type == CargoLocatorType.LOADING
+                ? listing.salePrice() : listing.purchasePrice());
+        int price = (int)Math.min(Integer.MAX_VALUE, rawPrice);
+        if (type == CargoLocatorType.UNLOADING && asset.hasCargo()) {
+            price = (int)Math.min(Integer.MAX_VALUE, Math.round(price
+                * Math.max(0.0D, asset.load().integrityRatio())));
+        }
+        return price;
+    }
+
     private static String validateCommon(PlayerTradePointBlockEntity core,
                                          CargoContainerInstance asset,
                                          ServerPlayer player) {
-        if (!core.isOperational() && !core.isOwner(player)) return "closed";
+        if (!core.isOperational()) return "closed";
         if (!asset.ownerId().equals(player.getUUID())) return "not_owner";
         if (!asset.isActive() || asset.isInvalid()
             || asset.hasCargo() && asset.load().isInvalid()) return "invalid";
@@ -369,11 +335,10 @@ public final class PlayerTradeTransactionService {
                                            String goodId,
                                            int containerUnits,
                                            int capacity,
-                                           int units,
-                                           boolean owner) {
+                                           int units) {
         return locatorType == CargoLocatorType.LOADING
             ? validateLoading(listing, asset, goodId, containerUnits,
-                capacity, units, owner)
+                capacity, units)
             : validateUnloading(listing, asset, units);
     }
 
@@ -382,11 +347,9 @@ public final class PlayerTradeTransactionService {
                                           String goodId,
                                           int containerUnits,
                                           int capacity,
-                                          int units,
-                                          boolean owner) {
+                                          int units) {
         if (!listing.salesEnabled()) return "sales_disabled";
-        int available = owner ? listing.units() : listing.sellableUnits();
-        if (available < units) return "stock_empty";
+        if (listing.sellableUnits() < units) return "stock_empty";
         if (!asset.container().supports(goodId)) {
             return "incompatible_container";
         }
