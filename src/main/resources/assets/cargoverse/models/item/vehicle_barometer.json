@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "cargoverse:gui/instruments/clamped_dial_meter/base"
+  },
+  "parent": "minecraft:item/generated"
+}

@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "cargoverse:gui/instruments/vertical_speed_indicator/vertical_speed_indicator"
+  },
+  "parent": "minecraft:item/generated"
+}

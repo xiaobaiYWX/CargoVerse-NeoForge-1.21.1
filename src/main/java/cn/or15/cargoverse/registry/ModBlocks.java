@@ -25,6 +25,9 @@ import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
 import cn.or15.cargoverse.block.HeavyDockingInterfacePartBlock;
 import cn.or15.cargoverse.block.TradeMapTableBlock;
 import cn.or15.cargoverse.block.InstrumentTestBlock;
+import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
+import cn.or15.cargoverse.block.VehicleInstrumentBlock;
+import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.block.ProductionLineTerminalBlock;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
@@ -119,6 +122,26 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> INSTRUMENT_TEST_BLOCK =
         BLOCKS.register("instrument_test_block", InstrumentTestBlock::new);
+
+    public static final DeferredHolder<Block, Block> VEHICLE_INSTRUMENT_TEST_BLOCK =
+        BLOCKS.register("vehicle_instrument_test_block", VehicleInstrumentTestBlock::new);
+
+    public static final DeferredHolder<Block, Block> VEHICLE_COMPASS =
+        BLOCKS.register(VehicleInstrumentType.COMPASS.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.COMPASS));
+    public static final DeferredHolder<Block, Block> VEHICLE_INSTRUMENT_BASE =
+        BLOCKS.register("vehicle_instrument_base", () -> new VehicleInstrumentBlock());
+    public static final DeferredHolder<Block, Block> VEHICLE_ATTITUDE_INDICATOR =
+        BLOCKS.register(VehicleInstrumentType.ATTITUDE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.ATTITUDE));
+    public static final DeferredHolder<Block, Block> VEHICLE_VERTICAL_SPEED_INDICATOR =
+        BLOCKS.register(VehicleInstrumentType.VERTICAL_SPEED.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.VERTICAL_SPEED));
+    public static final DeferredHolder<Block, Block> VEHICLE_TRACK_DEVIATION_INDICATOR =
+        BLOCKS.register(VehicleInstrumentType.TRACK_DEVIATION.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.TRACK_DEVIATION));
+    public static final DeferredHolder<Block, Block> VEHICLE_SPEEDOMETER =
+        BLOCKS.register(VehicleInstrumentType.SPEED.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.SPEED));
+    public static final DeferredHolder<Block, Block> VEHICLE_LOAD_METER =
+        BLOCKS.register(VehicleInstrumentType.LOAD.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.LOAD));
+    public static final DeferredHolder<Block, Block> VEHICLE_BAROMETER =
+        BLOCKS.register(VehicleInstrumentType.AIR_PRESSURE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.AIR_PRESSURE));
 
     public static final DeferredHolder<Block, Block> PRODUCTION_LINE_TERMINAL =
         BLOCKS.register("production_line_terminal", ProductionLineTerminalBlock::new);

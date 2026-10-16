@@ -4,6 +4,8 @@ import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
 import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.client.gui.instrument.CompactPercentageBar;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
+import cn.or15.cargoverse.client.gui.instrument.DialMeter;
+import cn.or15.cargoverse.client.gui.instrument.ClampedDialMeter;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
@@ -52,6 +54,10 @@ public final class InstrumentTestRenderer
         InstrumentInfo.localized("test_percentage"));
     private static final DeltaIndicator DELTA = new DeltaIndicator(2, 1,
         InstrumentInfo.localized("test_delta"));
+    private static final DialMeter DIAL = new DialMeter(
+        InstrumentInfo.localized("test_dial"));
+    private static final ClampedDialMeter CLAMPED_DIAL = new ClampedDialMeter();
+    private static final double[] CLAMPED_DIAL_VALUES = {0, 25, 50, 75, 100, 250, 999, 1200, 250, 100, 50, 0};
     private static final CompactPercentageBar COMPACT_PERCENTAGE =
         new CompactPercentageBar(
             InstrumentInfo.localized("test_compact_percentage"));
@@ -85,6 +91,12 @@ public final class InstrumentTestRenderer
     private static final InstrumentStateCache<DeltaIndicator.AnimationState>
         DELTA_ANIMATIONS = new InstrumentStateCache<>(
             ignored -> DELTA.createAnimationState());
+    private static final InstrumentStateCache<DialMeter.AnimationState>
+        DIAL_ANIMATIONS = new InstrumentStateCache<>(
+            ignored -> DIAL.createAnimationState());
+    private static final InstrumentStateCache<ClampedDialMeter.AnimationState>
+        CLAMPED_DIAL_ANIMATIONS = new InstrumentStateCache<>(
+            ignored -> CLAMPED_DIAL.createAnimationState());
     private static final InstrumentStateCache<IconMonitor.AnimationState>
         ICON_ANIMATIONS = new InstrumentStateCache<>(
             ignored -> ICON_MONITOR.createAnimationState());
@@ -175,6 +187,15 @@ public final class InstrumentTestRenderer
         DELTA.renderAnimated(context, deltaValue / 99.0D, deltaValue, "%",
             new SurfaceRect(82, 4, 121, 44), WorldUiRenderLayers.CONTENT,
             DELTA_ANIMATIONS.stateFor(state.animationKey()));
+        long dialPhase = Math.floorMod(state.seconds(), 24L);
+        double dialValue = (dialPhase <= 12L ? dialPhase : 24L - dialPhase) * 25.0D;
+        DIAL.renderAnimated(context, dialValue,
+            new SurfaceRect(322, 8, 126, 121), WorldUiRenderLayers.CONTENT,
+            DIAL_ANIMATIONS.stateFor(state.animationKey()));
+        double clampedValue = CLAMPED_DIAL_VALUES[(int) Math.floorMod(state.seconds(), CLAMPED_DIAL_VALUES.length)];
+        CLAMPED_DIAL.renderAnimated(context, clampedValue,
+            new SurfaceRect(458, 8, 126, 118), WorldUiRenderLayers.CONTENT,
+            CLAMPED_DIAL_ANIMATIONS.stateFor(state.animationKey()));
         COMPACT_PERCENTAGE.render(context, normalizedPercentage,
             new SurfaceRect(82, 54, 128, 36), WorldUiRenderLayers.CONTENT);
         IconMonitor.Icon icon = ICON_SAMPLES[(int) Math.floorMod(

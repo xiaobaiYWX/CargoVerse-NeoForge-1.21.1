@@ -246,6 +246,10 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), HeavyConnectionPointRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INSTRUMENT_TEST.get(),
             InstrumentTestRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_INSTRUMENT_TEST.get(),
+            cn.or15.cargoverse.client.renderer.VehicleInstrumentTestRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_INSTRUMENT.get(),
+            cn.or15.cargoverse.client.renderer.VehicleInstrumentRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PRODUCTION_LINE_TERMINAL.get(),
             ProductionLineTerminalRenderer::new);
         event.registerBlockEntityRenderer(

@@ -10,6 +10,8 @@ import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
 import cn.or15.cargoverse.blockentity.HeavyConnectionPointBlockEntity;
 import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
+import cn.or15.cargoverse.blockentity.VehicleInstrumentTestBlockEntity;
+import cn.or15.cargoverse.blockentity.VehicleInstrumentBlockEntity;
 import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.blockentity.WarehouseInformationCabinetBlockEntity;
@@ -62,6 +64,17 @@ public final class ModBlockEntities {
                 ModBlocks.INSTRUMENT_TEST_BLOCK.get()
             ).build(null)
         );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleInstrumentTestBlockEntity>> VEHICLE_INSTRUMENT_TEST =
+        BLOCK_ENTITY_TYPES.register("vehicle_instrument_test", () -> BlockEntityType.Builder.of(
+            VehicleInstrumentTestBlockEntity::new, ModBlocks.VEHICLE_INSTRUMENT_TEST_BLOCK.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VehicleInstrumentBlockEntity>> VEHICLE_INSTRUMENT =
+        BLOCK_ENTITY_TYPES.register("vehicle_instrument", () -> BlockEntityType.Builder.of(VehicleInstrumentBlockEntity::new,
+            ModBlocks.VEHICLE_COMPASS.get(), ModBlocks.VEHICLE_ATTITUDE_INDICATOR.get(),
+            ModBlocks.VEHICLE_VERTICAL_SPEED_INDICATOR.get(), ModBlocks.VEHICLE_TRACK_DEVIATION_INDICATOR.get(),
+            ModBlocks.VEHICLE_SPEEDOMETER.get(), ModBlocks.VEHICLE_LOAD_METER.get(),
+            ModBlocks.VEHICLE_BAROMETER.get(), ModBlocks.VEHICLE_INSTRUMENT_BASE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProductionLineTerminalBlockEntity>> PRODUCTION_LINE_TERMINAL =
         BLOCK_ENTITY_TYPES.register(

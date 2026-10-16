@@ -35,6 +35,9 @@ public final class WorldUiBootstrap {
         ItemVendingMachineWorldUi.bootstrap();
         LicenseRegistrationTerminalWorldUi.bootstrap();
         InstrumentTestWorldUi.bootstrap();
+        cn.or15.cargoverse.worldui.test.VehicleInstrumentTestWorldUi.bootstrap();
+        cn.or15.cargoverse.worldui.vehicle.VehicleInstrumentWorldUi.bootstrap();
+        cn.or15.cargoverse.worldui.vehicle.VehicleLoadMeterWorldUi.bootstrap();
         registered = true;
     }
 

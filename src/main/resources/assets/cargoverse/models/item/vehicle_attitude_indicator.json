@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "cargoverse:gui/instruments/attitude_indicator/attitude_frame"
+  },
+  "parent": "minecraft:item/generated"
+}

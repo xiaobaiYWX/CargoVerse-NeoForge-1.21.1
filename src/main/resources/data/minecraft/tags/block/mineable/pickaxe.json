@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "cargoverse:navigation_guide"
+    "cargoverse:navigation_guide",
+    "cargoverse:vehicle_compass",
+    "cargoverse:vehicle_attitude_indicator",
+    "cargoverse:vehicle_vertical_speed_indicator",
+    "cargoverse:vehicle_track_deviation_indicator",
+    "cargoverse:vehicle_speedometer",
+    "cargoverse:vehicle_load_meter",
+    "cargoverse:vehicle_barometer",
+    "cargoverse:vehicle_instrument_base"
   ]
 }

@@ -24,9 +24,9 @@ import java.util.List;
 
 /** World UI definition used by the single instrument preview block. */
 public final class InstrumentTestWorldUi {
-    public static final int CANVAS_WIDTH = 320;
+    public static final int CANVAS_WIDTH = 592;
     public static final int CANVAS_HEIGHT = 192;
-    public static final double WORLD_WIDTH = 2.5D;
+    public static final double WORLD_WIDTH = 4.625D;
     public static final double WORLD_HEIGHT = 1.5D;
     public static final ResourceLocation DEFINITION_ID =
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,

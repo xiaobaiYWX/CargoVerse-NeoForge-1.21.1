@@ -32,6 +32,8 @@ public final class WorldUiClientBootstrap {
         CargoManufacturingPlatformRenderer.registerWorldUiRenderer();
         ItemVendingMachineRenderer.registerWorldUiRenderer();
         InstrumentTestRenderer.registerWorldUiRenderer();
+        cn.or15.cargoverse.client.renderer.VehicleInstrumentTestRenderer.registerWorldUiRenderer();
+        cn.or15.cargoverse.client.renderer.VehicleInstrumentRenderer.registerWorldUiRenderer();
         LicenseRegistrationTerminalRenderer.registerWorldUiRenderer();
         registered = true;
     }

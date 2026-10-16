@@ -3,10 +3,11 @@ package cn.or15.cargoverse.client.gui.instrument;
 import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
+import cn.or15.cargoverse.client.worldui.WorldUiHoverResolver;
 import cn.or15.cargoverse.worldui.SurfaceHit;
 import cn.or15.cargoverse.worldui.SurfaceRect;
-import cn.or15.cargoverse.worldui.SurfaceTransform;
 import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
+import dev.ryanhcode.sable.Sable;
 import net.minecraft.client.Minecraft;
 
 import java.util.Optional;
@@ -20,15 +21,14 @@ final class InstrumentHoverFeedback {
             || minecraft.screen != null || minecraft.options.hideGui) return;
         double reach = Math.sqrt(WorldUiInteractionService.DEFAULT_MAX_REACH_SQUARED)
             + WorldUiInteractionService.DEFAULT_PLANE_TOLERANCE;
-        Optional<SurfaceHit> hit = SurfaceTransform.rayHit(context.anchor(),
-            minecraft.player.getEyePosition(),
-            minecraft.player.getViewVector(1.0F), reach);
+        float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+        Optional<SurfaceHit> hit = WorldUiHoverResolver.hitInstrumentSurface(context.anchor(), partialTick, reach);
         if (hit.isEmpty() || !bounds.contains(
             hit.get().canvasX(), hit.get().canvasY())) return;
 
         drawOutline(context, bounds);
         InstrumentHoverHud.offer(info,
-            minecraft.player.getEyePosition().distanceToSqr(
+            Sable.HELPER.projectOutOfSubLevel(minecraft.level, minecraft.player.getEyePosition(partialTick)).distanceToSqr(
                 hit.get().worldLocation()));
     }
 

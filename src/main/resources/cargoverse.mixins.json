@@ -13,7 +13,9 @@
     "simulated.PlaceMergingGluePacketMixin",
     "sable.PhysicsBlockPropertyHelperMixin",
     "sable.MassTrackerAccessor",
-    "sable.SubLevelPhysicsSystemMixin"
+    "sable.SubLevelPhysicsSystemMixin",
+    "sable.FloatingBlockControllerAccessor",
+    "sable.FloatingBlockDataAccessor"
   ],
   "client": [
     "create.NavigationGuidePhaseMixin",

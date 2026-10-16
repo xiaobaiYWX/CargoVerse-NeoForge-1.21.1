@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.gui.instrument;
 
 import cn.or15.cargoverse.worldui.SurfaceRect;
+import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -36,6 +37,25 @@ record InstrumentLayout(double x, double y, double scale) {
         return new SurfaceRect(this.x + nativeX * this.scale,
             this.y + nativeY * this.scale,
             nativeWidth * this.scale, nativeHeight * this.scale);
+    }
+
+    /** Rotates an authored texture around a native-canvas pivot without leaking pose or tint. */
+    void drawGuiTextureRotatedAround(GuiGraphics graphics, ResourceLocation texture,
+                                     double nativeX, double nativeY, int width, int height,
+                                     double pivotX, double pivotY, double degrees, double layer) {
+        if (this.scale <= 0.0D) return;
+        graphics.pose().pushPose();
+        InstrumentShaderColor.reset();
+        try {
+            graphics.pose().translate(this.x + pivotX * this.scale, this.y + pivotY * this.scale, layer);
+            graphics.pose().mulPose(Axis.ZP.rotationDegrees((float) degrees));
+            graphics.pose().scale((float) this.scale, (float) this.scale, 1.0F);
+            graphics.pose().translate(nativeX - pivotX, nativeY - pivotY, 0.0D);
+            graphics.blit(texture, 0, 0, width, height, 0.0F, 0.0F, width, height, width, height);
+        } finally {
+            graphics.pose().popPose();
+            InstrumentShaderColor.reset();
+        }
     }
 
     void drawGuiTexture(GuiGraphics graphics, ResourceLocation texture,

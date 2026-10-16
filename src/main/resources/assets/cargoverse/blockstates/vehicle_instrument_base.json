@@ -1,0 +1,84 @@
+{
+  "variants": {
+    "facing=north,instruments=0": {
+      "y": 0,
+      "model": "cargoverse:block/vehicle_instrument/slots_0"
+    },
+    "facing=north,instruments=1": {
+      "y": 0,
+      "model": "cargoverse:block/vehicle_instrument/slots_1"
+    },
+    "facing=north,instruments=2": {
+      "y": 0,
+      "model": "cargoverse:block/vehicle_instrument/slots_2"
+    },
+    "facing=north,instruments=3": {
+      "y": 0,
+      "model": "cargoverse:block/vehicle_instrument/slots_3"
+    },
+    "facing=north,instruments=4": {
+      "y": 0,
+      "model": "cargoverse:block/vehicle_instrument/slots_4"
+    },
+    "facing=east,instruments=0": {
+      "y": 90,
+      "model": "cargoverse:block/vehicle_instrument/slots_0"
+    },
+    "facing=east,instruments=1": {
+      "y": 90,
+      "model": "cargoverse:block/vehicle_instrument/slots_1"
+    },
+    "facing=east,instruments=2": {
+      "y": 90,
+      "model": "cargoverse:block/vehicle_instrument/slots_2"
+    },
+    "facing=east,instruments=3": {
+      "y": 90,
+      "model": "cargoverse:block/vehicle_instrument/slots_3"
+    },
+    "facing=east,instruments=4": {
+      "y": 90,
+      "model": "cargoverse:block/vehicle_instrument/slots_4"
+    },
+    "facing=south,instruments=0": {
+      "y": 180,
+      "model": "cargoverse:block/vehicle_instrument/slots_0"
+    },
+    "facing=south,instruments=1": {
+      "y": 180,
+      "model": "cargoverse:block/vehicle_instrument/slots_1"
+    },
+    "facing=south,instruments=2": {
+      "y": 180,
+      "model": "cargoverse:block/vehicle_instrument/slots_2"
+    },
+    "facing=south,instruments=3": {
+      "y": 180,
+      "model": "cargoverse:block/vehicle_instrument/slots_3"
+    },
+    "facing=south,instruments=4": {
+      "y": 180,
+      "model": "cargoverse:block/vehicle_instrument/slots_4"
+    },
+    "facing=west,instruments=0": {
+      "y": 270,
+      "model": "cargoverse:block/vehicle_instrument/slots_0"
+    },
+    "facing=west,instruments=1": {
+      "y": 270,
+      "model": "cargoverse:block/vehicle_instrument/slots_1"
+    },
+    "facing=west,instruments=2": {
+      "y": 270,
+      "model": "cargoverse:block/vehicle_instrument/slots_2"
+    },
+    "facing=west,instruments=3": {
+      "y": 270,
+      "model": "cargoverse:block/vehicle_instrument/slots_3"
+    },
+    "facing=west,instruments=4": {
+      "y": 270,
+      "model": "cargoverse:block/vehicle_instrument/slots_4"
+    }
+  }
+}

@@ -3,6 +3,8 @@ package cn.or15.cargoverse.registry;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.item.PlayerShippingProfileItem;
 import cn.or15.cargoverse.item.TerminalConnectionToolItem;
+import cn.or15.cargoverse.item.VehicleInstrumentModuleItem;
+import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.item.PortableTankBlockItem;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import net.minecraft.core.registries.Registries;
@@ -38,6 +40,26 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> INSTRUMENT_TEST_BLOCK =
         registerBlockItem("instrument_test_block", ModBlocks.INSTRUMENT_TEST_BLOCK);
+
+    public static final DeferredHolder<Item, Item> VEHICLE_INSTRUMENT_TEST_BLOCK =
+        registerBlockItem("vehicle_instrument_test_block", ModBlocks.VEHICLE_INSTRUMENT_TEST_BLOCK);
+
+    public static final DeferredHolder<Item, Item> VEHICLE_COMPASS =
+        registerInstrumentModule(VehicleInstrumentType.COMPASS);
+    public static final DeferredHolder<Item, Item> VEHICLE_INSTRUMENT_BASE =
+        registerBlockItem("vehicle_instrument_base", ModBlocks.VEHICLE_INSTRUMENT_BASE);
+    public static final DeferredHolder<Item, Item> VEHICLE_ATTITUDE_INDICATOR =
+        registerInstrumentModule(VehicleInstrumentType.ATTITUDE);
+    public static final DeferredHolder<Item, Item> VEHICLE_VERTICAL_SPEED_INDICATOR =
+        registerInstrumentModule(VehicleInstrumentType.VERTICAL_SPEED);
+    public static final DeferredHolder<Item, Item> VEHICLE_TRACK_DEVIATION_INDICATOR =
+        registerInstrumentModule(VehicleInstrumentType.TRACK_DEVIATION);
+    public static final DeferredHolder<Item, Item> VEHICLE_SPEEDOMETER =
+        registerInstrumentModule(VehicleInstrumentType.SPEED);
+    public static final DeferredHolder<Item, Item> VEHICLE_LOAD_METER =
+        registerBlockItem("vehicle_load_meter", ModBlocks.VEHICLE_LOAD_METER);
+    public static final DeferredHolder<Item, Item> VEHICLE_BAROMETER =
+        registerInstrumentModule(VehicleInstrumentType.AIR_PRESSURE);
 
     public static final DeferredHolder<Item, Item> PRODUCTION_LINE_TERMINAL =
         registerBlockItem("production_line_terminal", ModBlocks.PRODUCTION_LINE_TERMINAL);
@@ -232,6 +254,10 @@ public final class ModItems {
     public static final Map<String, DeferredHolder<Item, Item>> DECALS = registerDecalItems();
     public static final DeferredHolder<Item, Item> CARGO_CLASS_DECAL_MARKER = registerBlockItem("cargo_type_decal_marker", ModBlocks.CARGO_CLASS_DECAL_MARKER);
     public static final DeferredHolder<Item, Item> AFFIX_DECAL_MARKER = registerBlockItem("affix_decal_marker", ModBlocks.AFFIX_DECAL_MARKER);
+
+    private static DeferredHolder<Item, Item> registerInstrumentModule(VehicleInstrumentType type) {
+        return ITEMS.register(type.id(), () -> new VehicleInstrumentModuleItem(type));
+    }
 
     private static DeferredHolder<Item, Item> registerBlockItem(String id, DeferredHolder<Block, Block> block) {
         return ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()));

@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.client.gui.instrument;
 
+import cn.or15.cargoverse.client.gui.CargoUiPalette;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -30,7 +31,6 @@ public final class CompactPercentageBar {
     private static final int DIGIT_SLOT_GAP = 3;
     private static final double DIGIT_TEXT_WIDTH = 6.0D;
     private static final double DIGIT_TEXT_HEIGHT = 14.0D;
-    private static final int DEFAULT_READOUT_COLOR = 0xFFFF7043;
     private static final double PROGRESS_LAYER_OFFSET = 0.0002D;
     private static final double TEXT_LAYER_OFFSET = 0.0004D;
 
@@ -38,7 +38,7 @@ public final class CompactPercentageBar {
     private final InstrumentInfo info;
 
     public CompactPercentageBar() {
-        this(DEFAULT_READOUT_COLOR,
+        this(CargoUiPalette.INSTRUMENT_READOUT,
             InstrumentInfo.localized("compact_percentage_bar"));
     }
 
@@ -47,7 +47,7 @@ public final class CompactPercentageBar {
     }
 
     public CompactPercentageBar(InstrumentInfo info) {
-        this(DEFAULT_READOUT_COLOR, info);
+        this(CargoUiPalette.INSTRUMENT_READOUT, info);
     }
 
     public CompactPercentageBar(int readoutColor, InstrumentInfo info) {

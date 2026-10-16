@@ -12,6 +12,15 @@ public final class VehicleInstrumentSystem {
         output.accept(ModItems.TRADE_MAP_TABLE.get());
         output.accept(ModItems.PLAYER_TRADE_BEACON.get());
         output.accept(ModItems.INSTRUMENT_TEST_BLOCK.get());
+        output.accept(ModItems.VEHICLE_INSTRUMENT_TEST_BLOCK.get());
+        output.accept(ModItems.VEHICLE_INSTRUMENT_BASE.get());
+        output.accept(ModItems.VEHICLE_COMPASS.get());
+        output.accept(ModItems.VEHICLE_ATTITUDE_INDICATOR.get());
+        output.accept(ModItems.VEHICLE_VERTICAL_SPEED_INDICATOR.get());
+        output.accept(ModItems.VEHICLE_TRACK_DEVIATION_INDICATOR.get());
+        output.accept(ModItems.VEHICLE_SPEEDOMETER.get());
+        output.accept(ModItems.VEHICLE_LOAD_METER.get());
+        output.accept(ModItems.VEHICLE_BAROMETER.get());
         output.accept(ModItems.SHIP_VELOCITY.get());
         output.accept(ModItems.NAVIGATION_GUIDE.get());
     }
