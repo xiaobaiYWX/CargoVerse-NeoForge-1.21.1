@@ -6,7 +6,7 @@
     "cargoverse:heavy_docking_interface_part",
     "cargoverse:heavy_connection_point",
     "cargoverse:cargo_rail",
-    "cargoverse:cargo_rail_node_side",
+    "cargoverse:cargo_rail_stop",
     "cargoverse:cargo_rail_interface"
   ]
 }

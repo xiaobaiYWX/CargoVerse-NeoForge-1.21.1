@@ -1,11 +1,11 @@
 package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.ShipVelocityBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
-import cn.or15.cargoverse.blockentity.CargoRailBlockEntity;
 import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
 import cn.or15.cargoverse.blockentity.HeavyConnectionPointBlockEntity;
 import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
@@ -247,15 +247,10 @@ public final class ModBlockEntities {
             ).build(null)
         );
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoRailBlockEntity>> CARGO_RAIL =
-        BLOCK_ENTITY_TYPES.register(
-            "cargo_rail",
-            () -> BlockEntityType.Builder.of(
-                CargoRailBlockEntity::new,
-                ModBlocks.CARGO_RAIL.get(),
-                ModBlocks.CARGO_RAIL_INTERFACE.get()
-            ).build(null)
-        );
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoRailTrolleyBlockEntity>> CARGO_RAIL_TROLLEY =
+        BLOCK_ENTITY_TYPES.register("cargo_rail_trolley", () -> BlockEntityType.Builder.of(
+            CargoRailTrolleyBlockEntity::new,
+            ModBlocks.CARGO_RAIL_INTERFACE.get()).build(null));
 
     private ModBlockEntities() {
     }

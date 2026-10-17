@@ -18,7 +18,7 @@ import cn.or15.cargoverse.block.AffixDecalMarkerBlock;
 import cn.or15.cargoverse.block.FreightElectromagnetBlock;
 import cn.or15.cargoverse.block.MagneticBoardBlock;
 import cn.or15.cargoverse.block.CargoRailBlock;
-import cn.or15.cargoverse.block.CargoRailSideBlock;
+import cn.or15.cargoverse.block.CargoRailStopBlock;
 import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
 import cn.or15.cargoverse.block.RotaryDockingConnectorBlock;
 import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
@@ -111,8 +111,8 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> CARGO_RAIL =
         BLOCKS.register("cargo_rail", CargoRailBlock::new);
 
-    public static final DeferredHolder<Block, Block> CARGO_RAIL_SIDE =
-        BLOCKS.register("cargo_rail_node_side", CargoRailSideBlock::new);
+    public static final DeferredHolder<Block, Block> CARGO_RAIL_STOP =
+        BLOCKS.register("cargo_rail_stop", CargoRailStopBlock::new);
 
     public static final DeferredHolder<Block, Block> CARGO_RAIL_INTERFACE =
         BLOCKS.register("cargo_rail_interface", CargoRailInterfaceBlock::new);

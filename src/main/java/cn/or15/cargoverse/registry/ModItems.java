@@ -185,11 +185,11 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> MAGNETIC_BOARD =
         registerBlockItem("magnetic_board", ModBlocks.MAGNETIC_BOARD);
 
-    public static final DeferredHolder<Item, Item> CARGO_RAIL_NODE =
-        registerBlockItem("cargo_rail_node", ModBlocks.CARGO_RAIL);
-
     public static final DeferredHolder<Item, Item> CARGO_RAIL =
-        ITEMS.register("cargo_rail", () -> new Item(new Item.Properties()));
+        registerBlockItem("cargo_rail", ModBlocks.CARGO_RAIL);
+
+    public static final DeferredHolder<Item, Item> CARGO_RAIL_STOP =
+        registerBlockItem("cargo_rail_stop", ModBlocks.CARGO_RAIL_STOP);
 
     public static final DeferredHolder<Item, Item> CARGO_RAIL_INTERFACE =
         registerBlockItem("cargo_rail_interface", ModBlocks.CARGO_RAIL_INTERFACE);

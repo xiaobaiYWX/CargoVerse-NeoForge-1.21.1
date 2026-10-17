@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.system;
 
 import cn.or15.cargoverse.block.CargoDockingConnectorInteractionHandler;
-import cn.or15.cargoverse.block.CargoRailPlacementInteractionHandler;
 import cn.or15.cargoverse.block.DecalInteractionHandler;
 import cn.or15.cargoverse.cargo.CargoAffixScheduler;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
@@ -27,7 +26,6 @@ public final class CargoSystem {
         gameBus.addListener(CargoAssetMaintenance::onLogout);
         gameBus.addListener(DecalInteractionHandler::onRightClickBlock);
         gameBus.register(CargoDockingConnectorInteractionHandler.class);
-        gameBus.register(CargoRailPlacementInteractionHandler.class);
         gameBus.register(CargoProtectionHandler.class);
     }
 
@@ -46,8 +44,8 @@ public final class CargoSystem {
         output.accept(ModItems.CARGO_DOCKING_PORT.get());
         output.accept(ModItems.FREIGHT_ELECTROMAGNET.get());
         output.accept(ModItems.MAGNETIC_BOARD.get());
-        output.accept(ModItems.CARGO_RAIL_NODE.get());
         output.accept(ModItems.CARGO_RAIL.get());
+        output.accept(ModItems.CARGO_RAIL_STOP.get());
         output.accept(ModItems.CARGO_RAIL_INTERFACE.get());
         output.accept(ModItems.CARGO_BLOCK_BLACK.get());
         output.accept(ModItems.CARGO_BLOCK_WHITE.get());

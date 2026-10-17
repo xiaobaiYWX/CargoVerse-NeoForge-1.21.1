@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "cargoverse:cargo_rail_node"
+          "name": "cargoverse:cargo_rail"
         }
       ],
       "conditions": [

@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "axis=x,facing=down": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop",
+      "y": 90
+    },
+    "axis=y,facing=down": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop"
+    },
+    "axis=z,facing=down": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop"
+    },
+    "axis=x,facing=up": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop",
+      "x": 180,
+      "y": 90
+    },
+    "axis=y,facing=up": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop"
+    },
+    "axis=z,facing=up": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop",
+      "x": 180
+    },
+    "axis=x,facing=south": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop_cross",
+      "x": 90
+    },
+    "axis=y,facing=south": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop",
+      "x": 90
+    },
+    "axis=z,facing=south": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop"
+    },
+    "axis=x,facing=north": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop_cross",
+      "x": 90,
+      "y": 180
+    },
+    "axis=y,facing=north": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=north": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop"
+    },
+    "axis=x,facing=west": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop"
+    },
+    "axis=y,facing=west": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=west": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop_cross",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop"
+    },
+    "axis=y,facing=east": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=east": {
+      "model": "cargoverse:block/cargo_rail_stop/container_track_stop_cross",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

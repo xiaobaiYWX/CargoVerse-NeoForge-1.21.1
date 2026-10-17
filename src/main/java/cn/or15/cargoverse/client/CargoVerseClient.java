@@ -82,19 +82,6 @@ public final class CargoVerseClient {
         ModParticles.registerProviders(event);
     }
 
-    public static final ModelResourceLocation CARGO_RAIL_TRACK_LEFT = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_track/cargo_rail_track_left"));
-    public static final ModelResourceLocation CARGO_RAIL_TRACK_RIGHT = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_track/cargo_rail_track_right"));
-    public static final ModelResourceLocation CARGO_RAIL_TRACK_SUBSTRUCTURE = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_track/cargo_rail_track_substructure"));
-    public static final ModelResourceLocation CARGO_RAIL_NODE_OFF = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_node/cargo_rail_off"));
-    public static final ModelResourceLocation CARGO_RAIL_NODE_ON = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/cargo_rail_node/cargo_rail_on"));
-    public static final ModelResourceLocation CARGO_RAIL_INTERFACE = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
-            "block/cargo_rail_interface/cargo_rail_interface"));
     public static final ModelResourceLocation HEAVY_DOCKING_CONNECTOR_ROD =
         ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
             CargoVerseMod.MOD_ID, "block/heavy_docking/connector_rod"));
@@ -153,12 +140,6 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(standaloneBlockModel("navigation_guide/arrow"));
-        event.register(CARGO_RAIL_TRACK_LEFT);
-        event.register(CARGO_RAIL_TRACK_RIGHT);
-        event.register(CARGO_RAIL_TRACK_SUBSTRUCTURE);
-        event.register(CARGO_RAIL_NODE_OFF);
-        event.register(CARGO_RAIL_NODE_ON);
-        event.register(CARGO_RAIL_INTERFACE);
         event.register(HEAVY_DOCKING_CONNECTOR_ROD);
         event.register(HEAVY_DOCKING_MAIN);
         event.register(HEAVY_DOCKING_PART);
@@ -242,7 +223,6 @@ public final class CargoVerseClient {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         WorldUiClientBootstrap.bootstrap();
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.CARGO_RAIL.get(), CargoRailRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_GUIDE.get(),
             cn.or15.cargoverse.client.renderer.NavigationGuideRenderer::new);
