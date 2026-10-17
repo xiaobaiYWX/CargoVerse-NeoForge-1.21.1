@@ -27,6 +27,7 @@ import cn.or15.cargoverse.block.TradeMapTableBlock;
 import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentBlock;
+import cn.or15.cargoverse.block.VehicleInstrumentBaseBlock;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.block.ProductionLineTerminalBlock;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
@@ -37,7 +38,6 @@ import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
 import cn.or15.cargoverse.block.ItemVendingMachineBlock;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.block.CargoLocatorBlock;
-import cn.or15.cargoverse.block.PortableTankBlock;
 import cn.or15.cargoverse.block.FoundationExtensionBlock;
 import cn.or15.cargoverse.block.FoundationFillBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
@@ -52,8 +52,6 @@ import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -126,10 +124,11 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> VEHICLE_INSTRUMENT_TEST_BLOCK =
         BLOCKS.register("vehicle_instrument_test_block", VehicleInstrumentTestBlock::new);
 
+    // Old single-dial IDs remain loadable solely for conversion into the modular base.
     public static final DeferredHolder<Block, Block> VEHICLE_COMPASS =
         BLOCKS.register(VehicleInstrumentType.COMPASS.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.COMPASS));
     public static final DeferredHolder<Block, Block> VEHICLE_INSTRUMENT_BASE =
-        BLOCKS.register("vehicle_instrument_base", () -> new VehicleInstrumentBlock());
+        BLOCKS.register("vehicle_instrument_base", VehicleInstrumentBaseBlock::new);
     public static final DeferredHolder<Block, Block> VEHICLE_ATTITUDE_INDICATOR =
         BLOCKS.register(VehicleInstrumentType.ATTITUDE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.ATTITUDE));
     public static final DeferredHolder<Block, Block> VEHICLE_VERTICAL_SPEED_INDICATOR =
@@ -137,7 +136,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> VEHICLE_TRACK_DEVIATION_INDICATOR =
         BLOCKS.register(VehicleInstrumentType.TRACK_DEVIATION.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.TRACK_DEVIATION));
     public static final DeferredHolder<Block, Block> VEHICLE_SPEEDOMETER =
-        BLOCKS.register(VehicleInstrumentType.SPEED.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.SPEED));
+        BLOCKS.register(VehicleInstrumentType.ALTITUDE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.ALTITUDE));
     public static final DeferredHolder<Block, Block> VEHICLE_LOAD_METER =
         BLOCKS.register(VehicleInstrumentType.LOAD.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.LOAD));
     public static final DeferredHolder<Block, Block> VEHICLE_BAROMETER =
@@ -221,20 +220,11 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);
 
-    public static final DeferredHolder<Block, Block> PORTABLE_TANK =
-        BLOCKS.register("portable_tank", PortableTankBlock::new);
-
     public static final DeferredHolder<Block, Block> FOUNDATION_EXTENSION_MARKER =
         BLOCKS.register("foundation_extension_marker", FoundationExtensionBlock::new);
 
     public static final DeferredHolder<Block, Block> FOUNDATION_FILL_MARKER =
         BLOCKS.register("foundation_fill_marker", FoundationFillBlock::new);
-
-    public static final DeferredHolder<Block, LiquidBlock> VOID_MIXTURE =
-        BLOCKS.register("void_mixture", () -> new LiquidBlock(
-            ModFluids.VOID_MIXTURE.get(),
-            BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
-                .noLootTable()));
 
     public static final DeferredHolder<Block, Block>
         LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER = BLOCKS.register(

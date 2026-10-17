@@ -1,6 +1,6 @@
 {
   "textures": {
-    "layer0": "cargoverse:gui/instruments/dial_meter/base"
+    "layer0": "cargoverse:item/vehicle_speedometer"
   },
   "parent": "minecraft:item/generated"
 }

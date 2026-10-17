@@ -37,7 +37,6 @@ public final class CargoSystem {
     }
 
     public static void addCreativeItems(CreativeModeTab.Output output) {
-        output.accept(ModItems.PORTABLE_TANK.get());
         output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
         output.accept(ModItems.HEAVY_DOCKING_INTERFACE.get());
         output.accept(ModItems.HEAVY_CONNECTION_POINT.get());

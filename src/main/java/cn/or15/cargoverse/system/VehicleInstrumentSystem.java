@@ -18,7 +18,10 @@ public final class VehicleInstrumentSystem {
         output.accept(ModItems.VEHICLE_ATTITUDE_INDICATOR.get());
         output.accept(ModItems.VEHICLE_VERTICAL_SPEED_INDICATOR.get());
         output.accept(ModItems.VEHICLE_TRACK_DEVIATION_INDICATOR.get());
-        output.accept(ModItems.VEHICLE_SPEEDOMETER.get());
+        output.accept(ModItems.VEHICLE_ALTIMETER.get());
+        output.accept(ModItems.VEHICLE_SPEEDOMETER_MPS.get());
+        output.accept(ModItems.VEHICLE_SPEEDOMETER_KPH.get());
+        output.accept(ModItems.VEHICLE_SPEEDOMETER_KNOTS.get());
         output.accept(ModItems.VEHICLE_LOAD_METER.get());
         output.accept(ModItems.VEHICLE_BAROMETER.get());
         output.accept(ModItems.SHIP_VELOCITY.get());

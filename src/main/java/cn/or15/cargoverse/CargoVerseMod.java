@@ -6,10 +6,8 @@ import cn.or15.cargoverse.maintenance.SavedDataCleanupManager;
 import cn.or15.cargoverse.network.CargoVerseNetwork;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.registry.ModBlocks;
-import cn.or15.cargoverse.registry.ModCapabilities;
 import cn.or15.cargoverse.registry.ModCreativeTabs;
 import cn.or15.cargoverse.registry.ModDataComponents;
-import cn.or15.cargoverse.registry.ModFluids;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModParticles;
@@ -35,15 +33,12 @@ public class CargoVerseMod {
     public CargoVerseMod(IEventBus modBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, CargoVerseConfig.SPEC);
         ModDataComponents.DATA_COMPONENT_TYPES.register(modBus);
-        ModFluids.FLUID_TYPES.register(modBus);
-        ModFluids.FLUIDS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModParticles.PARTICLE_TYPES.register(modBus);
-        modBus.addListener(ModCapabilities::register);
         modBus.addListener(CargoVerseNetwork::register);
         modBus.addListener(this::commonSetup);
         CargoVerseSystems.registerGameEvents(NeoForge.EVENT_BUS);

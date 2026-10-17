@@ -9,6 +9,7 @@ import cn.or15.cargoverse.client.gui.instrument.DialMeter;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
+import cn.or15.cargoverse.client.gui.instrument.Speedometer;
 import cn.or15.cargoverse.client.gui.instrument.TrackDeviationIndicator;
 import cn.or15.cargoverse.client.gui.instrument.VerticalSpeedIndicator;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -26,6 +27,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -47,15 +49,22 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
             .mapToObj(slot -> ATTITUDE.createRenderState()).toList());
     private static final VerticalSpeedIndicator VERTICAL_SPEED = new VerticalSpeedIndicator();
     private static final TrackDeviationIndicator TRACK = new TrackDeviationIndicator();
-    private static final DialMeter SPEED = new DialMeter(InstrumentInfo.localized("vehicle_speedometer"));
+    private static final DialMeter ALTIMETER = new DialMeter(InstrumentInfo.localized("vehicle_altimeter"));
+    private static final Map<Speedometer.Unit, Speedometer> SPEEDOMETERS = Map.of(
+        Speedometer.Unit.METERS_PER_SECOND, new Speedometer(Speedometer.Unit.METERS_PER_SECOND),
+        Speedometer.Unit.KILOMETERS_PER_HOUR, new Speedometer(Speedometer.Unit.KILOMETERS_PER_HOUR),
+        Speedometer.Unit.KNOTS, new Speedometer(Speedometer.Unit.KNOTS));
     private static final SplitFlapDisplay MASS = loadDisplay("vehicle_total_mass");
+    private static final SplitFlapDisplay VEHICLE_NAME = new SplitFlapDisplay(20,
+        SplitFlapDisplay.Alignment.LEFT, InstrumentInfo.localized("vehicle_name"));
     private static final SplitFlapDisplay MAXIMUM_LIFT = loadDisplay("vehicle_maximum_lift");
     private static final ClampedDialMeter AIR_PRESSURE = new ClampedDialMeter(InstrumentInfo.localized("vehicle_air_pressure"));
     private static final InstrumentStateCache<List<DialAnimations>> DIAL_ANIMATIONS =
         new InstrumentStateCache<>(ignored -> IntStream.range(0, VehicleInstrumentModules.MAX_SIZE)
             .mapToObj(slot -> new DialAnimations()).toList());
     private static final InstrumentStateCache<LoadAnimations> LOAD_ANIMATIONS =
-        new InstrumentStateCache<>(ignored -> new LoadAnimations(MASS.createAnimationState(), MAXIMUM_LIFT.createAnimationState()));
+        new InstrumentStateCache<>(ignored -> new LoadAnimations(VEHICLE_NAME.createAnimationState(),
+            MASS.createAnimationState(), MAXIMUM_LIFT.createAnimationState()));
     private final Font font;
 
     public VehicleInstrumentRenderer(BlockEntityRendererProvider.Context context) {
@@ -63,13 +72,16 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
     }
 
     private record DialAnimations(VerticalSpeedIndicator.AnimationState verticalSpeed,
-                                  DialMeter.AnimationState speed, ClampedDialMeter.AnimationState pressure) {
+                                  DialMeter.AnimationState altitude, Speedometer.AnimationState speed,
+                                  ClampedDialMeter.AnimationState pressure) {
         private DialAnimations() {
-            this(VERTICAL_SPEED.createAnimationState(), SPEED.createAnimationState(), AIR_PRESSURE.createAnimationState());
+            this(VERTICAL_SPEED.createAnimationState(), ALTIMETER.createAnimationState(),
+                SPEEDOMETERS.get(Speedometer.Unit.METERS_PER_SECOND).createAnimationState(), AIR_PRESSURE.createAnimationState());
         }
     }
 
-    private record LoadAnimations(SplitFlapDisplay.AnimationState mass, SplitFlapDisplay.AnimationState lift) {}
+    private record LoadAnimations(SplitFlapDisplay.AnimationState name, SplitFlapDisplay.AnimationState mass,
+                                   SplitFlapDisplay.AnimationState lift) {}
 
     @Override
     public void render(VehicleInstrumentBlockEntity instrument, float partialTick, PoseStack poses,
@@ -95,7 +107,9 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
                                                       ClientSubLevel vehicle, float partialTick) {
         long key = instrument.getBlockPos().asLong();
         if (type == VehicleInstrumentType.LOAD) {
-            return new VehicleInstrumentViewState.LoadReading(vehicle == null ? Double.NaN : instrument.totalMass(),
+            String name = vehicle == null ? null : vehicle.getName();
+            return new VehicleInstrumentViewState.LoadReading(name == null || name.isBlank() ? "--" : name,
+                vehicle == null ? Double.NaN : instrument.totalMass(),
                 vehicle == null ? Double.NaN : instrument.maximumLift(), key);
         }
         if (type == VehicleInstrumentType.AIR_PRESSURE) {
@@ -104,9 +118,19 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
         if (type == VehicleInstrumentType.VERTICAL_SPEED) {
             return new VehicleInstrumentViewState.VerticalSpeedReading(vehicle == null ? Double.NaN : instrument.linearVelocity().y, key);
         }
-        if (type == VehicleInstrumentType.SPEED) {
-            double speed = vehicle == null ? Double.NaN : instrument.linearVelocity().length();
-            return new VehicleInstrumentViewState.SpeedReading(Double.isFinite(speed) ? Math.round(speed) : Double.NaN, key);
+        if (type == VehicleInstrumentType.ALTITUDE) {
+            return new VehicleInstrumentViewState.AltitudeReading(instrument.altitudeMeters(), key);
+        }
+        if (type.isSpeedometer()) {
+            var unit = switch (type) {
+                case SPEED_MPS -> Speedometer.Unit.METERS_PER_SECOND;
+                case SPEED_KPH -> Speedometer.Unit.KILOMETERS_PER_HOUR;
+                case SPEED_KNOTS -> Speedometer.Unit.KNOTS;
+                default -> throw new IllegalStateException("Not a speedometer: " + type);
+            };
+            double speed = vehicle == null ? Double.NaN : horizontalSpeed(instrument.linearVelocity());
+            double value = unit.fromMetersPerSecond(speed);
+            return new VehicleInstrumentViewState.SpeedReading(unit, Double.isFinite(value) ? Math.round(value) : Double.NaN, key);
         }
 
         var facing = instrument.getBlockState().getValue(VehicleInstrumentBlock.FACING);
@@ -140,6 +164,10 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
             forward.x * velocity.x + forward.z * velocity.z));
     }
 
+    private static double horizontalSpeed(Vec3 velocity) {
+        return Double.isFinite(velocity.x) && Double.isFinite(velocity.z) ? Math.hypot(velocity.x, velocity.z) : Double.NaN;
+    }
+
     public static void registerWorldUiRenderer() {
         WorldUiRendererRegistry.GLOBAL.register(VehicleInstrumentWorldUi.DEFINITION_ID,
             VehicleInstrumentViewState.PanelReading.class, (context, panel) -> {
@@ -157,6 +185,8 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
     private static void renderLoadMeter(WorldUiRenderContext context, VehicleInstrumentViewState.LoadReading reading) {
         var animations = LOAD_ANIMATIONS.stateFor(reading.animationKey());
         switch (context.surfaceId()) {
+            case VehicleLoadMeterWorldUi.NAME -> VEHICLE_NAME.renderAnimated(context, reading.vehicleName(),
+                VehicleLoadMeterWorldUi.NAME_BOUNDS, WorldUiRenderLayers.CONTENT, animations.name());
             case VehicleLoadMeterWorldUi.MASS -> MASS.renderAnimated(context, loadText(reading.totalMass(), " Kpg"),
                 VehicleLoadMeterWorldUi.BOUNDS, WorldUiRenderLayers.CONTENT, animations.mass());
             case VehicleLoadMeterWorldUi.MAXIMUM_LIFT -> MAXIMUM_LIFT.renderAnimated(context, loadText(reading.maximumLift(), " N"),
@@ -183,8 +213,10 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
             case VehicleInstrumentViewState.VerticalSpeedReading reading -> VERTICAL_SPEED.renderAnimated(context,
                 reading.metersPerSecond(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).verticalSpeed());
             case VehicleInstrumentViewState.TrackReading reading -> TRACK.render(context, reading.deviationDegrees(), bounds, layer);
-            case VehicleInstrumentViewState.SpeedReading reading -> SPEED.renderAnimated(context,
-                reading.metersPerSecond(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).speed());
+            case VehicleInstrumentViewState.SpeedReading reading -> SPEEDOMETERS.get(reading.unit()).renderAnimated(context,
+                reading.value(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).speed());
+            case VehicleInstrumentViewState.AltitudeReading reading -> ALTIMETER.renderAnimated(context,
+                reading.meters(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).altitude());
             case VehicleInstrumentViewState.PressureReading reading -> AIR_PRESSURE.renderAnimated(context,
                 reading.relativePressurePercent(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).pressure());
             case VehicleInstrumentViewState.LoadReading ignored -> { /* Separate three-row housing. */ }

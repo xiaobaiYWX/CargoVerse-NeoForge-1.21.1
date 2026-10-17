@@ -93,7 +93,7 @@ data/<namespace>/
 
 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。生产线终端当前仅保留方块、模型与停用提示，不参与贸易点运算；`shipping_terminal` 与 `trade_point_terminal` 是普通装饰方块。
 
-交易币种固定为 `cargoverse:void_byte`。玩家必须携带 `cargoverse:void_settlement_unit` 才能完成需要付款或收款的业务；终端价格仪表统一显示缩写 `VB`。`cargoverse:void_mixture` 及便携储罐属于独立流体储运链路，当前不直接转换为交易余额。
+交易币种固定为 `cargoverse:void_byte`。玩家必须携带 `cargoverse:void_settlement_unit` 才能完成需要付款或收款的业务；终端价格仪表统一显示缩写 `VB`。虚空混合物保留异常物质设定及封装货物，不再提供世界流体或配套流体储运，也不会自动转换为交易余额。
 
 ## 文档
 

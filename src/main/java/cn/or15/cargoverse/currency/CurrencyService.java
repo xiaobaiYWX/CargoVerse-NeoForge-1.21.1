@@ -10,8 +10,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Fixed Void Byte settlement backed by physical settlement-unit items carried
- * in the player's inventory. Void mixture and fluid containers are deliberately
- * outside the transaction boundary until phase-transposition is implemented.
+ * in the player's inventory. Void Mixture is setting/cargo content, not a
+ * fluid-backed balance or an alternate payment source.
  */
 public final class CurrencyService {
     public static final String DEFAULT_CURRENCY_ID =

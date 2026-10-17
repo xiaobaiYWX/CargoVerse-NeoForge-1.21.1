@@ -1,6 +1,6 @@
 {
   "textures": {
-    "layer0": "cargoverse:gui/instruments/compass/compass_dial"
+    "layer0": "cargoverse:item/vehicle_compass"
   },
   "parent": "minecraft:item/generated"
 }

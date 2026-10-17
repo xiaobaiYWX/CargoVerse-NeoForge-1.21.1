@@ -21,7 +21,10 @@ public final class VehicleInstrumentModules {
     public int size() { return this.entries.size(); }
     public boolean isFull() { return size() == MAX_SIZE; }
     public boolean contains(VehicleInstrumentType type) { return this.entries.contains(type); }
-    public boolean needsVelocity() { return this.entries.stream().anyMatch(VehicleInstrumentType::needsVelocity); }
+    public boolean needsVelocity() {
+        for (var type : this.entries) if (type.needsVelocity()) return true;
+        return false;
+    }
 
     public boolean add(VehicleInstrumentType type) {
         if (type == null || !type.isModule() || isFull()) return false;
@@ -29,6 +32,14 @@ public final class VehicleInstrumentModules {
         next.add(type);
         this.entries = List.copyOf(next);
         return true;
+    }
+
+    /** FIFO removal follows installation/display order and leaves remaining slots compact. */
+    public VehicleInstrumentType removeFirst() {
+        if (this.entries.isEmpty()) return null;
+        var first = this.entries.getFirst();
+        this.entries = List.copyOf(this.entries.subList(1, this.entries.size()));
+        return first;
     }
 
     /** Removal and old-housing migration both transfer contents exactly once. */

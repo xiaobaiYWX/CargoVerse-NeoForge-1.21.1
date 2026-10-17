@@ -3,7 +3,6 @@ package cn.or15.cargoverse.block;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
-import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentModules;
 import cn.or15.cargoverse.worldui.WorldUiSurfaceTransforms;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -24,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -34,24 +32,19 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /** Authored north-facing, sloped instrument housings. All variants retain their bases. */
-public final class VehicleInstrumentBlock extends BaseEntityBlock {
+public class VehicleInstrumentBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final IntegerProperty INSTRUMENTS = IntegerProperty.create("instruments", 0, VehicleInstrumentModules.MAX_SIZE);
     private static final Map<Direction, VoxelShape> SHAPES = createShapes();
     private final VehicleInstrumentType type;
-
-    public VehicleInstrumentBlock() {
-        this(null);
-    }
 
     public VehicleInstrumentBlock(VehicleInstrumentType type) {
         this(type, Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
     }
 
-    private VehicleInstrumentBlock(VehicleInstrumentType type, Properties properties) {
+    protected VehicleInstrumentBlock(VehicleInstrumentType type, Properties properties) {
         super(properties);
         this.type = type;
-        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(INSTRUMENTS, 0));
+        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     /** Fixed type for retained old/special housings; null means the modular base. */
@@ -100,7 +93,7 @@ public final class VehicleInstrumentBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, INSTRUMENTS);
+        builder.add(FACING);
     }
 
     @Override

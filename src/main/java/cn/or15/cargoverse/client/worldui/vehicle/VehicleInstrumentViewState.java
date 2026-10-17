@@ -2,6 +2,7 @@ package cn.or15.cargoverse.client.worldui.vehicle;
 
 import cn.or15.cargoverse.client.gui.instrument.Compass;
 import cn.or15.cargoverse.client.worldui.WorldUiViewState;
+import cn.or15.cargoverse.client.gui.instrument.Speedometer;
 import java.util.List;
 
 /** Display states belonging to the instrument housings; each carries only its own readings. */
@@ -19,8 +20,9 @@ public sealed interface VehicleInstrumentViewState extends WorldUiViewState {
     record AttitudeReading(double rollDegrees, double pitchDegrees) implements VehicleInstrumentViewState {}
     record VerticalSpeedReading(double metersPerSecond, long animationKey) implements VehicleInstrumentViewState {}
     record TrackReading(double deviationDegrees) implements VehicleInstrumentViewState {}
-    record SpeedReading(double metersPerSecond, long animationKey) implements VehicleInstrumentViewState {}
+    record SpeedReading(Speedometer.Unit unit, double value, long animationKey) implements VehicleInstrumentViewState {}
+    record AltitudeReading(double meters, long animationKey) implements VehicleInstrumentViewState {}
     record PressureReading(double relativePressurePercent, long animationKey) implements VehicleInstrumentViewState {}
-    record LoadReading(double totalMass, double maximumLift, long animationKey)
+    record LoadReading(String vehicleName, double totalMass, double maximumLift, long animationKey)
         implements VehicleInstrumentViewState {}
 }

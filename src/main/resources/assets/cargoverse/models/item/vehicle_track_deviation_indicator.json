@@ -1,6 +1,6 @@
 {
   "textures": {
-    "layer0": "cargoverse:gui/instruments/track_deviation_indicator/track_deviation_indicator"
+    "layer0": "cargoverse:item/vehicle_track_deviation_indicator"
   },
   "parent": "minecraft:item/generated"
 }

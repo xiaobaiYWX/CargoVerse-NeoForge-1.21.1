@@ -23,16 +23,11 @@ import cn.or15.cargoverse.client.renderer.PlayerCargoTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointAuxiliaryRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradeAreaMarkerRenderer;
-import cn.or15.cargoverse.client.renderer.PortableTankItemClientExtensions;
-import cn.or15.cargoverse.client.renderer.PortableTankRenderer;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.worldui.control.WorldUiControlComponents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -40,10 +35,6 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import cn.or15.cargoverse.registry.ModParticles;
-import cn.or15.cargoverse.registry.ModFluids;
-import cn.or15.cargoverse.registry.ModItems;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import cn.or15.cargoverse.client.trademap.TradeMapFillMaterialReloadListener;
@@ -52,21 +43,6 @@ import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
 
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoVerseClient {
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            ItemBlockRenderTypes.setRenderLayer(ModFluids.VOID_MIXTURE.get(), RenderType.translucent());
-            ItemBlockRenderTypes.setRenderLayer(ModFluids.FLOWING_VOID_MIXTURE.get(), RenderType.translucent());
-        });
-    }
-
-    @SubscribeEvent
-    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerFluidType(new VoidMixtureClientExtensions(), ModFluids.VOID_MIXTURE_TYPE.get());
-        event.registerItem(new PortableTankItemClientExtensions(),
-            ModItems.PORTABLE_TANK.get());
-    }
-
     @SubscribeEvent
     public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(TradeMapFillMaterialReloadListener.INSTANCE);
@@ -215,8 +191,6 @@ public final class CargoVerseClient {
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         CargoBlockConnectedTextures.registerItemColors(event);
         CargoPerforatedPlateColors.registerItemColors(event);
-        event.register(new DynamicFluidContainerModel.Colors(),
-            ModItems.VOID_MIXTURE_BUCKET.get());
     }
 
     @SubscribeEvent
@@ -265,8 +239,6 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(
             ModBlockEntities.LICENSE_REGISTRATION_TERMINAL.get(),
             LicenseRegistrationTerminalRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.PORTABLE_TANK.get(),
-            PortableTankRenderer::new);
     }
 
     private CargoVerseClient() {

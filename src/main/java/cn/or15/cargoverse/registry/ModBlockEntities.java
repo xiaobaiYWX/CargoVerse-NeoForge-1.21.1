@@ -20,7 +20,6 @@ import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
 import cn.or15.cargoverse.blockentity.ItemVendingMachineBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoLocatorBlockEntity;
-import cn.or15.cargoverse.blockentity.PortableTankBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
@@ -187,12 +186,6 @@ public final class ModBlockEntities {
                 ModBlocks.ITEM_VENDING_MACHINE.get()
             ).build(null)
         );
-
-    public static final DeferredHolder<BlockEntityType<?>,
-        BlockEntityType<PortableTankBlockEntity>> PORTABLE_TANK =
-        BLOCK_ENTITY_TYPES.register("portable_tank",
-            () -> BlockEntityType.Builder.of(PortableTankBlockEntity::new,
-                ModBlocks.PORTABLE_TANK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipVelocityBlockEntity>> SHIP_VELOCITY =
         BLOCK_ENTITY_TYPES.register(

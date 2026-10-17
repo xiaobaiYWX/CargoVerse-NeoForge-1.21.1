@@ -5,13 +5,10 @@ import cn.or15.cargoverse.item.PlayerShippingProfileItem;
 import cn.or15.cargoverse.item.TerminalConnectionToolItem;
 import cn.or15.cargoverse.item.VehicleInstrumentModuleItem;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
-import cn.or15.cargoverse.item.PortableTankBlockItem;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -54,8 +51,14 @@ public final class ModItems {
         registerInstrumentModule(VehicleInstrumentType.VERTICAL_SPEED);
     public static final DeferredHolder<Item, Item> VEHICLE_TRACK_DEVIATION_INDICATOR =
         registerInstrumentModule(VehicleInstrumentType.TRACK_DEVIATION);
-    public static final DeferredHolder<Item, Item> VEHICLE_SPEEDOMETER =
-        registerInstrumentModule(VehicleInstrumentType.SPEED);
+    public static final DeferredHolder<Item, Item> VEHICLE_ALTIMETER =
+        registerInstrumentModule(VehicleInstrumentType.ALTITUDE);
+    public static final DeferredHolder<Item, Item> VEHICLE_SPEEDOMETER_MPS =
+        registerInstrumentModule(VehicleInstrumentType.SPEED_MPS);
+    public static final DeferredHolder<Item, Item> VEHICLE_SPEEDOMETER_KPH =
+        registerInstrumentModule(VehicleInstrumentType.SPEED_KPH);
+    public static final DeferredHolder<Item, Item> VEHICLE_SPEEDOMETER_KNOTS =
+        registerInstrumentModule(VehicleInstrumentType.SPEED_KNOTS);
     public static final DeferredHolder<Item, Item> VEHICLE_LOAD_METER =
         registerBlockItem("vehicle_load_meter", ModBlocks.VEHICLE_LOAD_METER);
     public static final DeferredHolder<Item, Item> VEHICLE_BAROMETER =
@@ -128,20 +131,11 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
 
-    public static final DeferredHolder<Item, Item> PORTABLE_TANK =
-        ITEMS.register("portable_tank", () -> new PortableTankBlockItem(
-            ModBlocks.PORTABLE_TANK.get(), new Item.Properties()));
-
     public static final DeferredHolder<Item, Item> FOUNDATION_EXTENSION_MARKER =
         registerBlockItem("foundation_extension_marker", ModBlocks.FOUNDATION_EXTENSION_MARKER);
 
     public static final DeferredHolder<Item, Item> FOUNDATION_FILL_MARKER =
         registerBlockItem("foundation_fill_marker", ModBlocks.FOUNDATION_FILL_MARKER);
-
-    public static final DeferredHolder<Item, Item> VOID_MIXTURE_BUCKET =
-        ITEMS.register("void_mixture_bucket", () -> new BucketItem(
-            ModFluids.VOID_MIXTURE.get(), new Item.Properties()
-                .craftRemainder(Items.BUCKET).stacksTo(1)));
 
     public static final DeferredHolder<Item, Item> VOID_SETTLEMENT_UNIT =
         ITEMS.register("void_settlement_unit", () ->

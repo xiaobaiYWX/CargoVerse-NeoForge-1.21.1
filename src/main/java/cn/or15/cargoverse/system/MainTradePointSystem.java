@@ -34,7 +34,6 @@ public final class MainTradePointSystem {
         output.accept(ModItems.ITEM_VENDING_MACHINE.get());
         output.accept(ModItems.FOUNDATION_EXTENSION_MARKER.get());
         output.accept(ModItems.FOUNDATION_FILL_MARKER.get());
-        output.accept(ModItems.VOID_MIXTURE_BUCKET.get());
         output.accept(ModItems.VOID_SETTLEMENT_UNIT.get());
         ItemStack fullSettlementUnit = new ItemStack(
             ModItems.VOID_SETTLEMENT_UNIT.get());

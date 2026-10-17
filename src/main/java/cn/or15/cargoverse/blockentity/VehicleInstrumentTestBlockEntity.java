@@ -3,13 +3,14 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.TradeMapTableOrientation;
 import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentMotion;
+import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.test.VehicleInstrumentTestWorldUi;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -23,13 +24,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3d;
 
 /** The fixture owns its Sable sampling and synchronization; readings are never saved as world data. */
 public final class VehicleInstrumentTestBlockEntity extends BlockEntity implements WorldUiController {
-    private static final int SAMPLE_INTERVAL_TICKS = 4;
-    private static final double SYNC_VELOCITY_DELTA_SQUARED = 0.0001D;
-    private static final Vec3 NO_VELOCITY = new Vec3(Double.NaN, Double.NaN, Double.NaN);
+    private static final Vec3 NO_VELOCITY = VehicleInstrumentMotion.UNAVAILABLE;
+    private static final List<VehicleInstrumentType> MOTION_MODULES =
+        List.of(VehicleInstrumentType.VERTICAL_SPEED, VehicleInstrumentType.TRACK_DEVIATION);
+    private long nextSampleTick = Long.MIN_VALUE;
     private Vec3 linearVelocity = NO_VELOCITY;
 
     public VehicleInstrumentTestBlockEntity(BlockPos pos, BlockState state) {
@@ -41,32 +42,17 @@ public final class VehicleInstrumentTestBlockEntity extends BlockEntity implemen
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, VehicleInstrumentTestBlockEntity fixture) {
-        if (level.getGameTime() % SAMPLE_INTERVAL_TICKS != 0L) return;
-        Vec3 next = sampleVelocity(level, pos);
-        if (!fixture.shouldSyncVelocity(next)) return;
+        long now = level.getGameTime();
+        if (now < fixture.nextSampleTick) return;
+        var containing = Sable.HELPER.getContaining(level, pos);
+        ServerSubLevel vehicle = containing instanceof ServerSubLevel body && !body.isRemoved() ? body : null;
+        int interval = VehicleInstrumentSampling.MOTION_INTERVAL;
+        fixture.nextSampleTick = VehicleInstrumentSampling.nextTick(now,
+            VehicleInstrumentSampling.phase(vehicle, pos, interval), interval);
+        Vec3 next = VehicleInstrumentSampling.velocity(vehicle, now);
+        if (!VehicleInstrumentMotion.shouldSync(fixture.linearVelocity, next, MOTION_MODULES)) return;
         fixture.linearVelocity = next;
         level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
-    }
-
-    private static Vec3 sampleVelocity(Level level, BlockPos pos) {
-        var subLevel = Sable.HELPER.getContaining(level, pos);
-        if (subLevel instanceof ServerSubLevel vehicle && !vehicle.isRemoved()) {
-            var handle = RigidBodyHandle.of(vehicle);
-            var velocity = handle != null && handle.isValid()
-                ? handle.getLinearVelocity(new Vector3d()) : vehicle.latestLinearVelocity;
-            if (velocity != null && Double.isFinite(velocity.x()) && Double.isFinite(velocity.y())
-                && Double.isFinite(velocity.z())) return new Vec3(velocity.x(), velocity.y(), velocity.z());
-        }
-        return NO_VELOCITY;
-    }
-
-    private boolean shouldSyncVelocity(Vec3 next) {
-        if (next.equals(this.linearVelocity)) return false;
-        if (Double.isFinite(next.x) != Double.isFinite(this.linearVelocity.x)) return true;
-        boolean sameHorizontalMotionState = (next.horizontalDistanceSqr() == 0.0D)
-            == (this.linearVelocity.horizontalDistanceSqr() == 0.0D);
-        return !sameHorizontalMotionState
-            || next.distanceToSqr(this.linearVelocity) >= SYNC_VELOCITY_DELTA_SQUARED;
     }
 
     @Override
