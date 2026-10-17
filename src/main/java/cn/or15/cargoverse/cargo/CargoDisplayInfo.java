@@ -1,143 +1,53 @@
 package cn.or15.cargoverse.cargo;
 
-import cn.or15.cargoverse.currency.CurrencyService;
-import cn.or15.cargoverse.trade.CargoIntegrityReward;
-import cn.or15.cargoverse.trade.CargoGood;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-/** Read-only presentation projection built directly from the authoritative container instance. */
+/** Read-only HUD projection of the current authoritative equipment and load, never legacy view NBT. */
 public record CargoDisplayInfo(
-    long cargoBoxId,
-    String cargoDefinitionId,
     String title,
-    String cargoGood,
-    String cargoLevel,
+    String cargoName,
     int cargoUnits,
-    List<String> affixIds,
     List<String> affixNameKeys,
-    int baseBuyPrice,
-    int baseSellPrice,
-    int licenseExperience,
-    String currencyId,
-    int dispatchPoints,
+    long purchasePrice,
+    double mass,
     double integrity,
     double maxIntegrity,
     double integrityRatio,
-    String status,
-    String invalidReason,
-    String purchaseCurrencyId,
-    int purchasePrice,
-    double mass,
-    long spawnGameTime,
+    long deadlineGameTime,
     String ownerId
 ) {
     public static CargoDisplayInfo fromInstance(CargoContainerInstance asset) {
-        if (asset == null) return empty();
+        if (asset == null) throw new IllegalArgumentException("asset");
         CargoLoad load = asset.load();
-        List<String> affixes = asset.hasCargo() ? CargoAffixHelper.parseAffixIds(load.affixIdsRaw()) : List.of();
-        double maxIntegrity = affixes.isEmpty() ? 0.0D : load.maxIntegrity();
-        double integrity = affixes.isEmpty() ? 0.0D : load.integrity();
-        String status = asset.hasCargo() ? load.status() : asset.status();
-        String reason = asset.hasCargo() ? load.invalidReason() : asset.invalidReason();
+        boolean loaded = asset.hasCargo();
+        List<String> affixes = loaded ? CargoAffixHelper.parseAffixIds(load.affixIdsRaw()) : List.of();
         return new CargoDisplayInfo(
-            asset.containerId(), asset.containerDefinitionId(),
-            firstNonBlank(asset.container().displayName(), asset.containerDefinitionId()),
-            asset.hasCargo() ? load.cargoGood() : CargoGood.NONE.id(), asset.container().sizeClass(),
-            asset.hasCargo() ? load.units() : 0, affixes, affixNameKeys(load.good(), affixes),
-            load.baseBuyPrice(), load.baseSellPrice(), load.licenseExperience(), load.currencyId(),
-            CargoContainerDispatchPoints.pointsFor(asset), integrity, maxIntegrity,
-            affixes.isEmpty() ? -1.0D : load.integrityRatio(), firstNonBlank(status, "active"), safe(reason),
-            asset.hasCargo() ? load.settlementCurrencyId() : asset.container().purchaseCurrencyId(),
-            asset.container().purchasePrice() + (asset.hasCargo() ? load.acquisitionCost() : 0),
-            asset.totalMass(), asset.createdGameTime(), asset.ownerId().toString());
+            asset.displayName(),
+            loaded ? firstNonBlank(load.good().displayName(), load.goodId()) : "",
+            loaded ? load.units() : 0,
+            affixNameKeys(load.good(), affixes),
+            (long) asset.container().purchasePrice() + (loaded ? load.acquisitionCost() : 0L),
+            asset.totalMass(),
+            loaded ? load.integrity() : 0.0D, loaded ? load.maxIntegrity() : 0.0D,
+            loaded ? load.integrityRatio() : -1.0D,
+            loaded ? timeLimitDeadline(load, affixes) : 0L, asset.ownerId().toString());
     }
 
-    public static CargoDisplayInfo fromSnapshot(long containerId, String definitionId,
-                                                CargoDisplaySnapshot snapshot, String status,
-                                                double integrity, double maxIntegrity,
-                                                double integrityRatio, long createdGameTime) {
-        CargoDisplaySnapshot view = snapshot == null ? CargoDisplaySnapshot.EMPTY : snapshot;
-        List<String> affixes = CargoAffixHelper.parseAffixIds(view.affixIdsRaw());
-        CargoGoodSnapshot good = new CargoGoodSnapshot(
-            view.cargoGood(), view.displayName(), 0.0D, 0, 0.0D, 0.0D,
-            view.maxIntegrity(), view.affixIdsRaw(), view.affixDefinitionsJson());
-        return new CargoDisplayInfo(containerId, safe(definitionId),
-            firstNonBlank(view.displayName(), definitionId), view.cargoGood(), view.cargoLevel(),
-            view.cargoUnits(), affixes, affixNameKeys(good, affixes), view.baseBuyPrice(),
-            view.baseSellPrice(), view.licenseExperience(), view.currencyId(), view.dispatchPoints(),
-            affixes.isEmpty() ? 0.0D : integrity, affixes.isEmpty() ? 0.0D : maxIntegrity,
-            affixes.isEmpty() ? -1.0D : integrityRatio, firstNonBlank(status, "active"), "",
-            view.purchaseCurrencyId(), view.purchasePrice(), view.mass(), createdGameTime, "");
-    }
+    public boolean hasCargo() { return cargoUnits > 0; }
 
-    public static CargoDisplayInfo empty() {
-        return new CargoDisplayInfo(-1L, "", "", CargoGood.NONE.id(), CargoLevel.DEFAULT, 0, List.of(),
-            List.of(), 0, 0, 0, "", 1, 0.0D, 0.0D, -1.0D, "active", "", "", 0, 0.0D, 0L, "");
-    }
-
-    public String purchasePriceText() {
-        return purchaseCurrencyId.isBlank() && purchasePrice <= 0 ? "-" : priceText(purchaseCurrencyId, purchasePrice);
-    }
-    public String definitionCurrencyText() { return currencyId.isBlank() ? "-" : currencyName(currencyId); }
     public String integrityText() {
-        return !hasIntegrity() ? "-" : String.format(java.util.Locale.ROOT, "%.0f%% (%.0f / %.0f)",
-            integrityRatio * 100.0D, integrity, maxIntegrity);
-    }
-    public boolean hasIntegrity() { return maxIntegrity > 0.0D && integrityRatio >= 0.0D; }
-
-    public long remainingTimeTicks(ServerLevel level, CargoContainerInstance asset) {
-        long deadline = timeLimitDeadline(asset);
-        return deadline <= 0L || level == null ? -1L : Math.max(0L, deadline - level.getGameTime());
+        return maxIntegrity <= 0.0D || integrityRatio < 0.0D ? "-"
+            : String.format(Locale.ROOT, "%.0f%% (%.0f / %.0f)",
+                integrityRatio * 100.0D, integrity, maxIntegrity);
     }
 
-    public String statusArg() {
-        if (!"invalid".equalsIgnoreCase(status)) return CargoInfoTextArg.key("item.cargoverse.cargo_info.status.active");
-        String reasonKey = invalidReasonKey(invalidReason);
-        if (reasonKey != null) return CargoInfoTextArg.key(reasonKey);
-        return invalidReason.isBlank() ? CargoInfoTextArg.key("item.cargoverse.cargo_info.status.invalid") : invalidReason;
-    }
-
-    public int expectedLicenseExperience() {
-        return "invalid".equalsIgnoreCase(status) ? 0 : CargoIntegrityReward.apply(licenseExperience, integrityRatio);
-    }
-
-    public static String priceText(String itemId, int count) {
-        return safe(itemId).isBlank() || count <= 0
-            ? CargoInfoTextArg.key("item.cargoverse.cargo_info.price.free") : currencyName(itemId) + " x" + count;
-    }
-
-    public static String currencyName(String currencyId) {
-        String resolved = CurrencyService.displayName(currencyId);
-        if (!safe(resolved).equals(safe(currencyId))) return resolved;
-        ResourceLocation id = ResourceLocation.tryParse(safe(currencyId));
-        if (id == null) return safe(currencyId).isBlank() ? "-" : safe(currencyId);
-        Item item = BuiltInRegistries.ITEM.get(id);
-        return item == null || item == Items.AIR ? currencyId : item.getDescription().getString();
-    }
-
-    public static String invalidReasonKey(String reason) {
-        return switch (reason == null ? "" : reason) {
-            case "time_limit" -> "item.cargoverse.cargo_info.invalid_reason.time_limit";
-            case "water_damage" -> "item.cargoverse.cargo_info.invalid_reason.water_damage";
-            case "rain_damage" -> "item.cargoverse.cargo_info.invalid_reason.rain_damage";
-            case "cold_damage" -> "item.cargoverse.cargo_info.invalid_reason.cold_damage";
-            case "tipped_damage" -> "item.cargoverse.cargo_info.invalid_reason.tipped_damage";
-            case "impact_damage" -> "item.cargoverse.cargo_info.invalid_reason.impact_damage";
-            case "cold_chain_damage" -> "item.cargoverse.cargo_info.invalid_reason.cold_chain_damage";
-            case "height_limit_damage" -> "item.cargoverse.cargo_info.invalid_reason.height_limit_damage";
-            case "light_damage" -> "item.cargoverse.cargo_info.invalid_reason.light_damage";
-            case "fire_damage" -> "item.cargoverse.cargo_info.invalid_reason.fire_damage";
-            default -> null;
-        };
+    public long remainingTimeTicks(long gameTime) {
+        return deadlineGameTime <= 0L ? -1L : Math.max(0L, deadlineGameTime - Math.max(0L, gameTime));
     }
 
     private static List<String> affixNameKeys(CargoGoodSnapshot good, List<String> affixIds) {
@@ -164,13 +74,19 @@ public record CargoDisplayInfo(
         };
     }
 
-    private static long timeLimitDeadline(CargoContainerInstance asset) {
-        if (asset == null || !asset.hasCargo()) return 0L;
-        CargoAffixDefinition definition = asset.load().good().affixDefinition("time_limit");
-        if (definition == null) return 0L;
-        CompoundTag state = asset.load().affixState().getCompound("cargoverse:time_limit");
-        if (state.contains("deadlineGameTime", Tag.TAG_LONG)) return state.getLong("deadlineGameTime");
-        return asset.load().loadedGameTime() + Math.max(20, definition.paramAsInt("time_limit_ticks", 24000));
+    private static long timeLimitDeadline(CargoLoad load, List<String> affixes) {
+        for (String id : affixes) {
+            CargoAffixDefinition definition = load.good().affixDefinition(id);
+            if (definition == null || !"time_limit".equals(definition.type())) continue;
+            CompoundTag state = load.affixState().getCompound(definition.id().toString());
+            long savedDeadline = state.contains("deadlineGameTime", Tag.TAG_LONG)
+                ? state.getLong("deadlineGameTime") : 0L;
+            if (savedDeadline > 0L) return savedDeadline;
+            long duration = Math.max(20, definition.paramAsInt("time_limit_ticks", 24000));
+            return load.loadedGameTime() > Long.MAX_VALUE - duration
+                ? Long.MAX_VALUE : load.loadedGameTime() + duration;
+        }
+        return 0L;
     }
 
     private static String firstNonBlank(String... values) {
@@ -178,10 +94,4 @@ public record CargoDisplayInfo(
         return "";
     }
     private static String safe(String value) { return value == null ? "" : value.trim(); }
-
-    public static final class CargoInfoTextArg {
-        private static final String PREFIX = "@@";
-        private CargoInfoTextArg() {}
-        public static String key(String key) { return PREFIX + key; }
-    }
 }

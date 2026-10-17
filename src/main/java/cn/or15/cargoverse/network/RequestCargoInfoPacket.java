@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.cargo.CargoInfoEquipment;
+import cn.or15.cargoverse.cargo.CargoInfoAccess;
 import cn.or15.cargoverse.cargo.CargoInfoService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,7 +37,7 @@ public record RequestCargoInfoPacket(BlockPos pos) implements CustomPacketPayloa
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (!CargoInfoEquipment.isEquipped(player)) {
+            if (!CargoInfoAccess.isHoldingShippingProfile(player)) {
                 return;
             }
             ServerLevel level = player.serverLevel();

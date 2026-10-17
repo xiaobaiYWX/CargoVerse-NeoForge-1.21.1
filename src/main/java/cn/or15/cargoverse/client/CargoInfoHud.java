@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.cargo.CargoInfoEquipment;
+import cn.or15.cargoverse.cargo.CargoInfoAccess;
 import cn.or15.cargoverse.network.CargoInfoResponsePacket;
 import cn.or15.cargoverse.network.RequestCargoInfoPacket;
 import net.minecraft.core.BlockPos;
@@ -53,7 +53,7 @@ public final class CargoInfoHud {
             clear();
             return;
         }
-        if (!hasCargoInfoGoggles(minecraft)) {
+        if (!CargoInfoAccess.isHoldingShippingProfile(minecraft.player)) {
             clear();
             return;
         }
@@ -74,7 +74,7 @@ public final class CargoInfoHud {
         if (minecraft.player == null || minecraft.screen != null || displayTicks <= 0 || lines.isEmpty()) {
             return;
         }
-        if (!hasCargoInfoGoggles(minecraft)) {
+        if (!CargoInfoAccess.isHoldingShippingProfile(minecraft.player)) {
             return;
         }
 
@@ -82,31 +82,30 @@ public final class CargoInfoHud {
         Font font = minecraft.font;
         int centerX = graphics.guiWidth() / 2;
         int centerY = graphics.guiHeight() / 2;
-        int x = centerX + 12;
-        int y = centerY - Math.min(42, lines.size() * 5);
+        List<String> renderedLines = lines.stream().map(HudLine::text).toList();
+        int maxWidth = Math.max(1, Math.min(260, graphics.guiWidth() - 18));
         int width = 0;
-        for (HudLine line : lines) {
-            width = Math.max(width, font.width(line.text()));
+        for (String line : renderedLines) {
+            width = Math.max(width, font.width(line));
         }
-        width = Math.min(width, 260);
+        width = Math.min(width, maxWidth);
         int height = lines.size() * 10 + 6;
+        int x = Math.max(6, Math.min(centerX + 12, graphics.guiWidth() - width - 8));
+        int y = Math.max(6, Math.min(centerY - Math.min(42, lines.size() * 5),
+            graphics.guiHeight() - height - 6));
 
         graphics.fill(x - 4, y - 4, x + width + 6, y + height, 0xAA101014);
         graphics.fill(x - 4, y - 4, x - 2, y + height, 0xFF5CB6FF);
         for (int i = 0; i < lines.size(); i++) {
             HudLine hudLine = lines.get(i);
-            String line = hudLine.text();
-            if (font.width(line) > 260) {
-                line = font.plainSubstrByWidth(line, 256) + "...";
+            String line = renderedLines.get(i);
+            if (font.width(line) > maxWidth) {
+                line = font.plainSubstrByWidth(line, Math.max(0, maxWidth - font.width("..."))) + "...";
             }
             if (!line.isBlank()) {
                 graphics.drawString(font, line, x, y + i * 10, hudLine.color(), false);
             }
         }
-    }
-
-    private static boolean hasCargoInfoGoggles(Minecraft minecraft) {
-        return CargoInfoEquipment.isEquipped(minecraft.player);
     }
 
     private static void clear() {
@@ -141,12 +140,6 @@ public final class CargoInfoHud {
     }
 
     private static String resolveLine(String line) {
-        if (CargoInfoResponsePacket.isTranslationTicksLine(line)) {
-            String key = CargoInfoResponsePacket.translationKey(line);
-            long syncedTicks = CargoInfoResponsePacket.translationTicks(line);
-            String text = syncedTicks < 0L ? "-" : ClientTerminalClock.formatTicks(syncedTicks);
-            return I18n.get(key, text);
-        }
         if (CargoInfoResponsePacket.isTranslationListLine(line)) {
             String key = CargoInfoResponsePacket.translationKey(line);
             List<String> translatedItems = new ArrayList<>();
@@ -180,7 +173,6 @@ public final class CargoInfoHud {
             case "item.cargoverse.cargo_info.line.integrity" -> 0xFF8ED081;
             case "item.cargoverse.cargo_info.line.weight" -> 0xFF9ED9E8;
             case "item.cargoverse.cargo_info.line.remaining_time" -> 0xFFFFD166;
-            case "item.cargoverse.cargo_info.line.status" -> 0xFFFFC857;
             case "item.cargoverse.cargo_info.line.affixes" -> 0xFFC8A8FF;
             case "item.cargoverse.cargo_info.line.owner" -> 0xFF75C9FF;
             default -> 0xFFE7E7E7;

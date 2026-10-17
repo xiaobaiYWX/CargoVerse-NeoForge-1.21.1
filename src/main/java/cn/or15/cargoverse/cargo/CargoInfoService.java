@@ -38,21 +38,18 @@ public final class CargoInfoService {
             : info.affixNameKeys();
 
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.name", info.title()));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.level", info.cargoLevel()));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.cargo_units", info.cargoUnits()));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", info.purchasePriceText()));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.currency", info.definitionCurrencyText()));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.dispatch_points", info.dispatchPoints()));
+        lines.add(info.hasCargo()
+            ? CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.cargo", info.cargoName(), info.cargoUnits())
+            : CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.empty_cargo"));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", info.purchasePrice()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.weight", CargoMassFormatter.format(info.mass())));
         lines.add("");
-        if (info.hasIntegrity()) {
-            lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
-        }
-        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time", info.remainingTimeTicks(level, instance)));
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.status", info.statusArg()));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
+        lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time",
+            level == null ? -1L : info.remainingTimeTicks(level.getGameTime())));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixKeys));
         lines.add("");
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, String.valueOf(instance.ownerId()))));
+        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.owner", CargoOwnerNameResolver.resolve(level, info.ownerId())));
         return lines;
     }
 
