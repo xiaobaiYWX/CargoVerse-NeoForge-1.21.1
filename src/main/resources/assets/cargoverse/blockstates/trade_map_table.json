@@ -1,10 +1,5 @@
 {
   "variants": {
-    "facing=north": { "model": "cargoverse:block/trade_map_table/trade_map_table" },
-    "facing=east": { "model": "cargoverse:block/trade_map_table/trade_map_table", "y": 90 },
-    "facing=south": { "model": "cargoverse:block/trade_map_table/trade_map_table", "y": 180 },
-    "facing=west": { "model": "cargoverse:block/trade_map_table/trade_map_table", "y": 270 },
-    "facing=up": { "model": "cargoverse:block/trade_map_table/trade_map_table", "x": 270 },
-    "facing=down": { "model": "cargoverse:block/trade_map_table/trade_map_table", "x": 90 }
+    "": { "model": "cargoverse:block/trade_map_table/trade_map_table", "x": 270 }
   }
 }

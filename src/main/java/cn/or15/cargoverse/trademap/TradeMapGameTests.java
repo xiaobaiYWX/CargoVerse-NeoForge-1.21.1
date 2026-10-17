@@ -2,12 +2,10 @@ package cn.or15.cargoverse.trademap;
 
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
-import cn.or15.cargoverse.block.TradeMapTableBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.trademap.marker.PlayerTradePointBeaconSync;
 import cn.or15.cargoverse.trademap.marker.TradeMapSharedMarkerSavedData;
-import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
 import cn.or15.cargoverse.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +23,6 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 public final class TradeMapGameTests {
     private static final String TEMPLATE = "rail_empty";
     private static final BlockPos NAVIGATION_MARK = new BlockPos(2, 2, 2);
-    private static final BlockPos TABLE_ORIGIN = new BlockPos(5, 2, 5);
 
     private TradeMapGameTests() {
     }
@@ -100,31 +97,4 @@ public final class TradeMapGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 20,
-              batch = "trade_map_table_cache")
-    public static void tableCacheInvalidatesAcrossMemberRemoval(GameTestHelper helper) {
-        BlockState state = ModBlocks.TRADE_MAP_TABLE.get().defaultBlockState()
-            .setValue(TradeMapTableBlock.FACING, Direction.UP);
-        for (int z = 0; z < 2; z++) {
-            for (int x = 0; x < 2; x++) {
-                helper.setBlock(TABLE_ORIGIN.offset(x, 0, z), state);
-            }
-        }
-        TradeMapTableBlockEntity controller = helper.getBlockEntity(TABLE_ORIGIN);
-        TradeMapTableBlockEntity other = helper.getBlockEntity(
-            TABLE_ORIGIN.offset(1, 0, 1));
-        helper.assertTrue(controller.resolveStructure().isPresent(),
-            "Complete 2x2 chart table did not resolve");
-        helper.assertTrue(other.resolveStructure().isPresent(),
-            "Resolved chart-table component was not shared with its members");
-
-        helper.destroyBlock(TABLE_ORIGIN.offset(1, 0, 1));
-        helper.assertTrue(controller.resolveStructure().isEmpty(),
-            "Removing a chart-table member left the shared cache valid");
-
-        helper.setBlock(TABLE_ORIGIN.offset(1, 0, 1), state);
-        helper.assertTrue(controller.resolveStructure().isPresent(),
-            "Replacing a chart-table member did not invalidate the failed cache");
-        helper.succeed();
-    }
 }

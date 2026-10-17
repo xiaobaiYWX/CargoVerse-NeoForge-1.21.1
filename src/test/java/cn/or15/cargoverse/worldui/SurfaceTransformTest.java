@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.worldui;
 
-import cn.or15.cargoverse.block.TradeMapTableOrientation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -37,8 +36,8 @@ class SurfaceTransformTest {
     void acceptsTheSharedScreenOrientationForEveryBlockFace() {
         for (Direction face : Direction.values()) {
             assertDoesNotThrow(() -> new SurfaceAnchor(BlockPos.ZERO, "main",
-                Vec3.ZERO, axis(TradeMapTableOrientation.right(face)),
-                axis(TradeMapTableOrientation.down(face)), axis(face),
+                Vec3.ZERO, axis(WorldUiSurfaceOrientation.right(face)),
+                axis(WorldUiSurfaceOrientation.down(face)), axis(face),
                 1, 1, 16, 16, face), face.toString());
         }
     }

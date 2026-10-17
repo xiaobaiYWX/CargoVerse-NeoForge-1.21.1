@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.block.TradeMapTableOrientation;
+import cn.or15.cargoverse.worldui.WorldUiSurfaceOrientation;
 import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentMotion;
@@ -68,7 +68,7 @@ public final class VehicleInstrumentTestBlockEntity extends BlockEntity implemen
 
     private List<SurfaceAnchor> createWorldUiSurfaces() {
         var front = getBlockState().getValue(VehicleInstrumentTestBlock.FACING);
-        var rightDirection = TradeMapTableOrientation.right(front);
+        var rightDirection = WorldUiSurfaceOrientation.right(front);
         Vec3 right = new Vec3(rightDirection.getStepX(), 0, rightDirection.getStepZ());
         Vec3 down = new Vec3(0, -1, 0);
         Vec3 normal = new Vec3(front.getStepX(), 0, front.getStepZ());

@@ -1,109 +1,106 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.block.TradeMapTableBlock;
-import cn.or15.cargoverse.block.TradeMapTableOrientation;
-import cn.or15.cargoverse.block.TradeMapTableStructure;
 import cn.or15.cargoverse.registry.ModBlockEntities;
+import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
-import java.util.Optional;
-
-/** Caches the retained multi-block joining state of a chart table. */
+/** One map item and its quarter-turn rotation. Map pixels remain in vanilla SavedData. */
 public final class TradeMapTableBlockEntity extends BlockEntity {
-    private static final int FAILED_RESOLVE_RETRY_TICKS = 20;
-
-    private TradeMapTableStructure cachedStructure;
-    private long nextResolveGameTime;
+    public static final int VIEW_DISTANCE = 24;
+    private ItemStack map = ItemStack.EMPTY;
+    private int rotation;
 
     public TradeMapTableBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TRADE_MAP_TABLE.get(), pos, state);
     }
 
-    /** Resolves a complete component once, then shares the result with every member. */
-    public Optional<TradeMapTableStructure> resolveStructure() {
-        if (this.cachedStructure != null) {
-            if (this.worldPosition.equals(this.cachedStructure.controller())
-                && this.level != null
-                && !this.cachedStructure.isStillComplete(this.level)) {
-                clearCachedMembers(this.level, this.cachedStructure,
-                    this.level.getGameTime() + FAILED_RESOLVE_RETRY_TICKS);
-                return Optional.empty();
-            }
-            return Optional.of(this.cachedStructure);
-        }
-        if (this.level == null || this.level.getGameTime() < this.nextResolveGameTime) {
-            return Optional.empty();
-        }
-        Optional<TradeMapTableStructure> resolved = TradeMapTableStructure.resolve(
-            this.level, this.worldPosition);
-        if (resolved.isEmpty()) {
-            this.nextResolveGameTime = this.level.getGameTime()
-                + FAILED_RESOLVE_RETRY_TICKS;
-            return Optional.empty();
-        }
-        cacheForMembers(this.level, resolved.get());
-        return resolved;
+    /** Read-only to callers: inventory mutations must go through place/remove. */
+    public ItemStack map() { return map; }
+    public int rotation() { return rotation; }
+
+    public static boolean isDisplayMap(ItemStack stack) {
+        return !stack.isEmpty() && stack.is(Items.FILLED_MAP) && stack.has(DataComponents.MAP_ID);
     }
 
-    public void invalidateStructureCache() {
-        this.cachedStructure = null;
-        this.nextResolveGameTime = 0L;
+    public boolean placeMap(ItemStack stack, Player player) {
+        if (!map.isEmpty() || !isDisplayMap(stack)) return false;
+        map = stack.copyWithCount(1);
+        stack.consume(1, player);
+        rotation = 0;
+        changed();
+        return true;
     }
 
-    /** Invalidates every possible same-plane member after a table block changes. */
-    public static void invalidateNearby(Level level, BlockPos changedPos,
-                                        BlockState tableState) {
-        if (!(tableState.getBlock() instanceof TradeMapTableBlock)
-            || !tableState.hasProperty(TradeMapTableBlock.FACING)) return;
-        Direction facing = tableState.getValue(TradeMapTableBlock.FACING);
-        Direction right = TradeMapTableOrientation.right(facing);
-        Direction down = TradeMapTableOrientation.down(facing);
-        int radius = TradeMapTableStructure.MAX_SIZE - 1;
-        for (int v = -radius; v <= radius; v++) {
-            for (int u = -radius; u <= radius; u++) {
-                BlockPos candidate = changedPos.relative(right, u).relative(down, v);
-                if (level.getBlockEntity(candidate)
-                    instanceof TradeMapTableBlockEntity table) {
-                    table.invalidateStructureCache();
-                }
-            }
+    public ItemStack removeMap() {
+        ItemStack removed = map;
+        if (removed.isEmpty()) return ItemStack.EMPTY;
+        map = ItemStack.EMPTY;
+        rotation = 0;
+        changed();
+        return removed;
+    }
+
+    public void rotateMap() {
+        if (map.isEmpty()) return;
+        rotation = (rotation + 1) % 4;
+        changed();
+    }
+
+    private void changed() {
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
-    private static void cacheForMembers(Level level,
-                                        TradeMapTableStructure structure) {
-        for (int v = 0; v < structure.size(); v++) {
-            for (int u = 0; u < structure.size(); u++) {
-                BlockPos member = structure.controller()
-                    .relative(structure.right(), u)
-                    .relative(structure.down(), v);
-                if (level.getBlockEntity(member)
-                    instanceof TradeMapTableBlockEntity table) {
-                    table.cachedStructure = structure;
-                    table.nextResolveGameTime = 0L;
-                }
-            }
+    public static void serverTick(Level level, BlockPos pos, BlockState state, TradeMapTableBlockEntity table) {
+        if (!(level instanceof ServerLevel server) || table.map.isEmpty()
+                || Math.floorMod(level.getGameTime() + pos.asLong(), 10) != 0) return;
+        var data = MapItem.getSavedData(table.map, server);
+        var id = table.map.get(DataComponents.MAP_ID);
+        if (data == null || id == null) return;
+        // Vanilla dirty-rectangle/decorations packets; never explores terrain or ticks the map item.
+        Vec3 center = TradeMapWorldPosition.project(level, Vec3.atCenterOf(pos));
+        for (var player : server.players()) {
+            if (player.distanceToSqr(center) > VIEW_DISTANCE * VIEW_DISTANCE) continue;
+            data.getHoldingPlayer(player);
+            var packet = data.getUpdatePacket(id, player);
+            if (packet != null) player.connection.send(packet);
         }
     }
 
-    private static void clearCachedMembers(Level level,
-                                           TradeMapTableStructure structure,
-                                           long nextResolveGameTime) {
-        for (int v = 0; v < structure.size(); v++) {
-            for (int u = 0; u < structure.size(); u++) {
-                BlockPos member = structure.controller()
-                    .relative(structure.right(), u)
-                    .relative(structure.down(), v);
-                if (level.getBlockEntity(member)
-                    instanceof TradeMapTableBlockEntity table) {
-                    table.cachedStructure = null;
-                    table.nextResolveGameTime = nextResolveGameTime;
-                }
-            }
-        }
+    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!map.isEmpty()) tag.put("Map", map.save(registries));
+        tag.putInt("MapRotation", rotation);
+    }
+
+    @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        ItemStack loaded = ItemStack.parseOptional(registries, tag.getCompound("Map"));
+        map = isDisplayMap(loaded) ? loaded.copyWithCount(1) : ItemStack.EMPTY;
+        rotation = map.isEmpty() ? 0 : Math.floorMod(tag.getInt("MapRotation"), 4);
+    }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
+
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

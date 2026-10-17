@@ -177,7 +177,6 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CargoBlockConnectedTextures.replaceBakedModels(event);
-        TradeMapTableConnectedTextures.replaceBakedModels(event);
         WideDecalModels.replaceBakedModels(event);
     }
 
@@ -196,6 +195,8 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         WorldUiClientBootstrap.bootstrap();
+        event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
+            cn.or15.cargoverse.client.renderer.TradeMapTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_GUIDE.get(),
