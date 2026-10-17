@@ -4,6 +4,7 @@ import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
@@ -35,9 +36,9 @@ public abstract class PlayerCargoTerminalSurfaceController extends BlockEntity
         BlockState state = getBlockState();
         Direction facing = state.hasProperty(PlayerCargoTerminalBlock.FACING)
             ? state.getValue(PlayerCargoTerminalBlock.FACING) : Direction.NORTH;
-        return new WorldUiTargetSnapshot(worldPosition,
-            PlayerCargoTerminalWorldUi.definitionId(terminalType()), uiRevision(),
-            terminalType() == PlayerCargoTerminalType.LOADER
+        return WorldUiTargetCache.snapshot(this,
+            PlayerCargoTerminalWorldUi.definitionId(terminalType()), uiRevision(), requestedUnits(),
+            () -> terminalType() == PlayerCargoTerminalType.LOADER
                 ? ContainerLoaderSurfaces.create(worldPosition, facing,
                     requestedUnits())
                 : CargoUnloaderSurfaces.create(worldPosition, facing,

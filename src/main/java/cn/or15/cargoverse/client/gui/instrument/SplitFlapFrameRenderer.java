@@ -1,9 +1,9 @@
 package cn.or15.cargoverse.client.gui.instrument;
 
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
+import cn.or15.cargoverse.client.worldui.WorldUiTextCache;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.Objects;
@@ -23,14 +23,14 @@ final class SplitFlapFrameRenderer {
         for (int index = 0; index < frames.size(); index++) {
             SplitFlapDisplay.SlotFrame frame = frames.get(index);
             if (!frame.isVisible()) continue;
-            Component text = frame.text();
-            Glyph glyph = placement.place(index, font.width(text),
+            var text = WorldUiTextCache.prepare(font, frame.character());
+            Glyph glyph = placement.place(index, text.width(),
                 font.lineHeight, frame.verticalFactor());
             graphics.pose().pushPose();
             graphics.pose().translate(glyph.x(), glyph.y(), 10.0D);
             graphics.pose().scale((float) glyph.horizontalScale(),
                 (float) glyph.verticalScale(), 1.0F);
-            graphics.drawString(font, text, 0, 0, textColor, false);
+            graphics.drawString(font, text.sequence(), 0, 0, textColor, false);
             graphics.pose().popPose();
         }
     }
@@ -45,8 +45,8 @@ final class SplitFlapFrameRenderer {
         for (int index = 0; index < frames.size(); index++) {
             SplitFlapDisplay.SlotFrame frame = frames.get(index);
             if (!frame.isVisible()) continue;
-            Component text = frame.text();
-            Glyph glyph = placement.place(index, context.textWidth(text, 1.0D),
+            var text = context.literalText(frame.character());
+            Glyph glyph = placement.place(index, text.width(),
                 context.textHeight(1.0D), frame.verticalFactor());
             context.drawText(text, glyph.x(), glyph.y(), glyph.horizontalScale(),
                 glyph.verticalScale(), outward, textColor);

@@ -72,6 +72,9 @@ public final class CargoVerseClient {
         event.registerReloadListener(TradeMapFillMaterialReloadListener.INSTANCE);
         event.registerReloadListener(TradeMapClimateTextureReloadListener.INSTANCE);
         event.registerReloadListener(cn.or15.cargoverse.client.gui.CargoGoodIcon.RELOAD_LISTENER);
+        event.registerReloadListener(cn.or15.cargoverse.client.worldui.WorldUiCacheLifecycle.RELOAD_LISTENER);
+        event.registerReloadListener(cn.or15.cargoverse.client.worldui.WorldUiTextureAtlas.create(
+            net.minecraft.client.Minecraft.getInstance().getTextureManager()));
     }
 
     @SubscribeEvent

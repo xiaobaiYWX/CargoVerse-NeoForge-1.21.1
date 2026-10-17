@@ -240,6 +240,7 @@ public final class IconMonitor {
     public static final class AnimationState {
         private Icon target;
         private Transition transition;
+        private DisplayFrame settled;
 
         private AnimationState() {
         }
@@ -247,23 +248,26 @@ public final class IconMonitor {
         synchronized void reset() {
             this.target = null;
             this.transition = null;
+            this.settled = null;
         }
 
         synchronized DisplayFrame frame(Icon requested, long nowNanos) {
             Objects.requireNonNull(requested, "icon");
             if (this.target == null) {
                 this.target = requested;
-                return DisplayFrame.stable(requested);
+                this.settled = DisplayFrame.stable(requested);
+                return settled;
             }
             if (!this.target.equals(requested)) {
                 this.transition = new Transition(this.target, requested, nowNanos);
                 this.target = requested;
+                this.settled = DisplayFrame.stable(requested);
             }
-            if (this.transition == null) return DisplayFrame.stable(this.target);
+            if (this.transition == null) return settled;
             long elapsed = Math.max(0L, nowNanos - this.transition.startedNanos());
             if (elapsed >= SCAN_DURATION_NANOS) {
                 this.transition = null;
-                return DisplayFrame.stable(this.target);
+                return settled;
             }
             int completedCells = (int) Math.min(SCAN_CELL_COUNT,
                 elapsed / SCAN_STEP_NANOS);

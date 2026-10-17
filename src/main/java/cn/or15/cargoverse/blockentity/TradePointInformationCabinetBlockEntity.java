@@ -10,6 +10,7 @@ import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.trade.TradePointStructureInstanceSavedData;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetSurfaces;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetWorldUi;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
@@ -240,9 +241,9 @@ public final class TradePointInformationCabinetBlockEntity extends BlockEntity
             TradePointInformationCabinetBlock.FACING)
             ? state.getValue(TradePointInformationCabinetBlock.FACING)
             : net.minecraft.core.Direction.NORTH;
-        return new WorldUiTargetSnapshot(this.worldPosition,
-            TradePointInformationCabinetWorldUi.DEFINITION_ID, this.uiRevision,
-            TradePointInformationCabinetSurfaces.create(this.worldPosition, facing));
+        return WorldUiTargetCache.snapshot(this,
+            TradePointInformationCabinetWorldUi.DEFINITION_ID, this.uiRevision, 0,
+            () -> TradePointInformationCabinetSurfaces.create(this.worldPosition, facing));
     }
 
     public void unregisterDefinition() {

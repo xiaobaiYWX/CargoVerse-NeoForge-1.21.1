@@ -2,21 +2,24 @@ package cn.or15.cargoverse.client.gui.instrument;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.gui.CargoUiPalette;
+import cn.or15.cargoverse.client.preview.CargoPreviewMeshes;
+import cn.or15.cargoverse.client.worldui.WorldUiHoverResolver;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
+import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.render.CachedBuffers;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -54,15 +57,6 @@ public final class HolographicProjection {
                        MultiBufferSource buffers, int packedLight,
                        int packedOverlay, Vec3 worldOrigin, Vec3 baseCenter,
                        Settings settings) {
-        renderAtTime(snapshot, referenceState, poseStack, buffers, packedLight,
-            packedOverlay, worldOrigin, baseCenter, settings, System.nanoTime());
-    }
-
-    void renderAtTime(CargoStructurePreviewSnapshot snapshot,
-                      BlockState referenceState, PoseStack poseStack,
-                      MultiBufferSource buffers, int packedLight,
-                      int packedOverlay, Vec3 worldOrigin, Vec3 baseCenter,
-                      Settings settings, long nowNanos) {
         Objects.requireNonNull(referenceState, "referenceState");
         Objects.requireNonNull(poseStack, "poseStack");
         Objects.requireNonNull(buffers, "buffers");
@@ -76,37 +70,23 @@ public final class HolographicProjection {
             worldOrigin, baseCenter);
         if (snapshot == null || snapshot.isEmpty()) return;
 
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null) return;
-        int modelLight = modelLightAtTime(nowNanos);
         poseStack.pushPose();
         try {
-            poseStack.translate(baseCenter.x,
-                baseCenter.y + BASE_HEIGHT + settings.modelHeight(),
-                baseCenter.z);
-            poseStack.mulPose(Axis.YP.rotationDegrees(settings.modelYawDegrees()));
-            float scale = settings.modelScale();
-            poseStack.scale(scale, scale, scale);
-            poseStack.translate(-snapshot.sizeX() * 0.5D, 0.0D,
-                -snapshot.sizeZ() * 0.5D);
-            for (CargoStructurePreviewSnapshot.PreviewBlock block
-                : snapshot.blocks()) {
-                BlockState state = Block.stateById(block.stateId());
-                if (state == null || state.isAir()) continue;
-                poseStack.pushPose();
-                poseStack.translate(block.x(), block.y(), block.z());
-                minecraft.getBlockRenderer().renderSingleBlock(state,
-                    poseStack, buffers, modelLight, packedOverlay,
-                    ModelData.EMPTY, null);
-                poseStack.popPose();
-            }
+            applyModelTransform(snapshot, poseStack, baseCenter, settings);
+            CargoPreviewMeshes.render(snapshot, poseStack, buffers, LightTexture.FULL_BRIGHT, packedOverlay);
         } finally {
             poseStack.popPose();
         }
     }
 
-    static int modelLightAtTime(long nowNanos) {
-        return InstrumentFlicker.light(nowNanos);
+    /** The host already placed baseCenter in controller-local coordinates; rotate only the model. */
+    static void applyModelTransform(CargoStructurePreviewSnapshot snapshot, PoseStack poseStack,
+                                     Vec3 baseCenter, Settings settings) {
+        poseStack.translate(baseCenter.x, baseCenter.y + BASE_HEIGHT + settings.modelHeight(), baseCenter.z);
+        poseStack.mulPose(Axis.YP.rotationDegrees(settings.resolvedYawDegrees()));
+        float scale = settings.modelScale();
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(-snapshot.sizeX() * 0.5D, 0.0D, -snapshot.sizeZ() * 0.5D);
     }
 
     private static void renderBase(BlockState referenceState,
@@ -130,25 +110,20 @@ public final class HolographicProjection {
                                      MultiBufferSource buffers,
                                      int packedLight, int packedOverlay,
                                      Vec3 worldOrigin, Vec3 baseCenter) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null
-            || minecraft.screen != null || minecraft.options.hideGui) return;
-        Vec3 eye = minecraft.player.getEyePosition();
-        Vec3 direction = minecraft.player.getViewVector(1.0F);
-        if (Math.abs(direction.y) < 1.0E-7D) return;
+        if (!WorldUiHoverResolver.canHover()) return;
         Vec3 center = worldOrigin.add(baseCenter);
-        double distance = (center.y + HIGHLIGHT_HEIGHT - eye.y) / direction.y;
+        var anchor = new SurfaceAnchor(BlockPos.containing(worldOrigin), "hologram_base",
+            new Vec3(center.x - BASE_HALF_SIZE, center.y + HIGHLIGHT_HEIGHT, center.z - BASE_HALF_SIZE),
+            new Vec3(1, 0, 0), new Vec3(0, 0, 1), new Vec3(0, 1, 0), 1, 1, 16, 16, Direction.UP);
         double reach = Math.sqrt(
             WorldUiInteractionService.DEFAULT_MAX_REACH_SQUARED)
             + WorldUiInteractionService.DEFAULT_PLANE_TOLERANCE;
-        if (distance < 0.0D || distance > reach) return;
-        Vec3 hit = eye.add(direction.scale(distance));
-        if (Math.abs(hit.x - center.x) > BASE_HALF_SIZE
-            || Math.abs(hit.z - center.z) > BASE_HALF_SIZE) return;
+        var hit = WorldUiHoverResolver.hitSurface(anchor, reach);
+        if (hit.isEmpty()) return;
 
         drawBaseOutline(poseStack, buffers, packedLight, packedOverlay,
             baseCenter);
-        InstrumentHoverHud.offer(this.info, eye.distanceToSqr(hit));
+        InstrumentHoverHud.offer(this.info, WorldUiHoverResolver.distanceSquared(hit.get()));
     }
 
     private static void drawBaseOutline(PoseStack poseStack,
@@ -161,7 +136,7 @@ public final class HolographicProjection {
         double bottom = baseCenter.z + BASE_HALF_SIZE;
         double y = baseCenter.y + HIGHLIGHT_HEIGHT;
         VertexConsumer consumer = buffers.getBuffer(
-            RenderType.entityTranslucent(WHITE_TEXTURE));
+            RenderType.entityCutoutNoCull(WHITE_TEXTURE));
         horizontalQuad(consumer, poseStack.last(), left, top, right,
             top + HIGHLIGHT_THICKNESS, y, packedLight, packedOverlay);
         horizontalQuad(consumer, poseStack.last(), left,
@@ -206,14 +181,20 @@ public final class HolographicProjection {
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    /** World-space controls; scale/height use blocks and yaw uses degrees. */
+    /** Scale/height use blocks; yaw is relative to the host's local horizontal facing (authored north). */
     public record Settings(float modelScale, double modelHeight,
-                           float modelYawDegrees) {
+                           float modelYawDegrees, Direction localFacing) {
         public Settings(float modelScale, double modelHeight) {
-            this(modelScale, modelHeight, 0.0F);
+            this(modelScale, modelHeight, 0.0F, Direction.NORTH);
+        }
+
+        public Settings(float modelScale, double modelHeight, float modelYawDegrees) {
+            this(modelScale, modelHeight, modelYawDegrees, Direction.NORTH);
         }
 
         public Settings {
+            Objects.requireNonNull(localFacing, "localFacing");
+            if (!localFacing.getAxis().isHorizontal()) throw new IllegalArgumentException("localFacing must be horizontal");
             if (!Float.isFinite(modelScale) || modelScale <= 0.0F) {
                 throw new IllegalArgumentException(
                     "modelScale must be finite and positive");
@@ -226,6 +207,10 @@ public final class HolographicProjection {
                 throw new IllegalArgumentException(
                     "modelYawDegrees must be finite");
             }
+        }
+
+        float resolvedYawDegrees() {
+            return 180.0F - localFacing.toYRot() + modelYawDegrees;
         }
     }
 }

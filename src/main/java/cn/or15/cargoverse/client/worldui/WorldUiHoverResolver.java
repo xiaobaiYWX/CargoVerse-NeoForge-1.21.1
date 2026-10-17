@@ -1,16 +1,13 @@
 package cn.or15.cargoverse.client.worldui;
 
 import cn.or15.cargoverse.worldui.WorldUiDefinitionRegistry;
-import cn.or15.cargoverse.worldui.WorldUiHitResolver;
 import cn.or15.cargoverse.worldui.WorldUiResolvedHit;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import cn.or15.cargoverse.worldui.SurfaceHit;
-import cn.or15.cargoverse.worldui.SurfaceTransform;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Minecraft;
 
@@ -18,52 +15,82 @@ import java.util.Optional;
 
 /** Client hover helper. It predicts only highlighting; the server resolves the hit again. */
 public final class WorldUiHoverResolver {
-    public static Optional<WorldUiResolvedHit> resolve(
-        WorldUiDefinitionRegistry definitions, WorldUiTargetSnapshot target,
-        BlockHitResult hit) {
-        return WorldUiHitResolver.resolve(definitions, target, hit,
-            1.0D / 16.0D + 1.0E-5D);
+    private static WorldUiHoverCache frame;
+    private static WorldUiHoverCache storage;
+    private static boolean initialized;
+    private static float framePartialTick;
+
+    public static void beginFrame(float partialTick) {
+        if (storage != null) storage.clear();
+        frame = null;
+        initialized = false;
+        framePartialTick = partialTick;
+    }
+
+    public static void clear() { frame = storage = null; initialized = false; }
+
+    private static WorldUiHoverCache frame() {
+        if (!initialized) {
+            initialized = true;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level != null && minecraft.player != null && minecraft.screen == null && !minecraft.options.hideGui) {
+                Vec3 eye = Sable.HELPER.projectOutOfSubLevel(minecraft.level, minecraft.player.getEyePosition(framePartialTick));
+                Vec3 direction = minecraft.player.getViewVector(framePartialTick);
+                if (storage == null) storage = new WorldUiHoverCache(eye, direction, WorldUiHoverResolver::space);
+                else storage.reset(eye, direction);
+                frame = storage;
+            }
+        }
+        return frame;
+    }
+
+    private static WorldUiHoverCache.Space space(BlockPos pos) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return WorldUiHoverCache.Space.REMOVED;
+        var containing = Sable.HELPER.getContaining(level, pos);
+        if (containing instanceof ClientSubLevel vehicle) return vehicle.isRemoved() ? WorldUiHoverCache.Space.REMOVED
+            : new WorldUiHoverCache.Space(vehicle.renderPose(framePartialTick), false);
+        return WorldUiHoverCache.Space.WORLD;
+    }
+
+    public static boolean canHover() { return frame() != null; }
+
+    public static double distanceSquared(SurfaceHit hit) {
+        var current = frame();
+        return current == null ? Double.POSITIVE_INFINITY : current.eye().distanceToSqr(hit.worldLocation());
     }
 
     /** Resolves the actionable region under the local player's crosshair. */
     public static Optional<WorldUiResolvedHit> resolveRay(
         WorldUiDefinitionRegistry definitions, WorldUiTargetSnapshot target,
-        float partialTick, double maxDistance) {
-        var player = Minecraft.getInstance().player;
-        if (player == null) return Optional.empty();
-        return WorldUiHitResolver.resolveRay(definitions, target,
-            player.getEyePosition(partialTick), player.getViewVector(partialTick), maxDistance);
+        double maxDistance) {
+        var current = frame();
+        if (current == null) return Optional.empty();
+        var definition = definitions.get(target.definitionId()).orElse(null);
+        if (definition == null) return Optional.empty();
+        WorldUiResolvedHit nearest = null;
+        double nearestDistance = Double.POSITIVE_INFINITY;
+        for (var anchor : target.surfaces()) {
+            var surface = definition.surface(anchor.surfaceId()).orElse(null);
+            if (surface == null || surface.regions().isEmpty() || surface.canvasWidth() != anchor.canvasWidth()
+                || surface.canvasHeight() != anchor.canvasHeight()) continue;
+            var hit = current.hit(anchor, maxDistance).orElse(null);
+            if (hit == null) continue;
+            var region = surface.hit(hit.canvasX(), hit.canvasY()).orElse(null);
+            if (region == null) continue;
+            double distance = current.eye().distanceToSqr(hit.worldLocation());
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = new WorldUiResolvedHit(definition, surface, region, hit);
+            }
+        }
+        return Optional.ofNullable(nearest);
     }
 
     /** Instrument anchors stay in plot space for rendering; intersect them with a matching ray. */
-    public static Optional<SurfaceHit> hitInstrumentSurface(SurfaceAnchor anchor, float partialTick,
-                                                          double maxDistance) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || minecraft.player == null) return Optional.empty();
-        Vec3 eye = Sable.HELPER.projectOutOfSubLevel(minecraft.level,
-            minecraft.player.getEyePosition(partialTick));
-        Vec3 direction = minecraft.player.getViewVector(partialTick);
-        var containing = Sable.HELPER.getContaining(minecraft.level, anchor.controllerPos());
-        if (!(containing instanceof ClientSubLevel vehicle)) {
-            return intersectInstrument(anchor, null, eye, direction, maxDistance);
-        }
-        if (vehicle.isRemoved()) return Optional.empty();
-        return intersectInstrument(anchor, vehicle.renderPose(partialTick), eye, direction, maxDistance);
-    }
-
-    /** Keeps canvas coordinates local and returns the hit location in world space for HUD priority. */
-    public static Optional<SurfaceHit> intersectInstrument(SurfaceAnchor anchor, Pose3dc pose,
-                                                          Vec3 eye, Vec3 direction, double maxDistance) {
-        if (pose == null) return SurfaceTransform.rayHit(anchor, eye, direction, maxDistance);
-        if (!Double.isFinite(maxDistance) || maxDistance <= 0) return Optional.empty();
-        Vec3 localEye = pose.transformPositionInverse(eye);
-        Vec3 localEnd = pose.transformPositionInverse(eye.add(direction.normalize().scale(maxDistance)));
-        Vec3 localRay = localEnd.subtract(localEye);
-        // Transform both endpoints, preserving reach even if the structure has a scale.
-        if (!Double.isFinite(localRay.lengthSqr()) || localRay.lengthSqr() <= 1.0E-12D) return Optional.empty();
-        return SurfaceTransform.rayHit(anchor, localEye, localRay, localRay.length())
-            .map(hit -> new SurfaceHit(hit.controllerPos(), hit.surfaceId(), hit.normalizedX(), hit.normalizedY(),
-                hit.canvasX(), hit.canvasY(), pose.transformPosition(hit.worldLocation())));
+    public static Optional<SurfaceHit> hitSurface(SurfaceAnchor anchor, double maxDistance) {
+        var current = frame();
+        return current == null ? Optional.empty() : current.hit(anchor, maxDistance);
     }
 
     private WorldUiHoverResolver() {

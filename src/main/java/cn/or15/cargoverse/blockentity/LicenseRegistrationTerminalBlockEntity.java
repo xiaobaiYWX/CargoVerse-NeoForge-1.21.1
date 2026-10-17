@@ -15,6 +15,7 @@ import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.block.LicenseRegistrationTerminalPlaceholderBlock;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalWorldUi;
 import net.minecraft.core.BlockPos;
@@ -205,9 +206,9 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         var facing = state.hasProperty(LicenseRegistrationTerminalPlaceholderBlock.FACING)
             ? state.getValue(LicenseRegistrationTerminalPlaceholderBlock.FACING)
             : net.minecraft.core.Direction.NORTH;
-        return new WorldUiTargetSnapshot(worldPosition,
-            LicenseRegistrationTerminalWorldUi.DEFINITION_ID, uiRevision,
-            LicenseRegistrationTerminalSurfaces.create(worldPosition, facing));
+        return WorldUiTargetCache.snapshot(this,
+            LicenseRegistrationTerminalWorldUi.DEFINITION_ID, uiRevision, 0,
+            () -> LicenseRegistrationTerminalSurfaces.create(worldPosition, facing));
     }
 
     @Override public void onLoad() {

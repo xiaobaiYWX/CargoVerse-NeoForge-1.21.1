@@ -23,6 +23,7 @@ import cn.or15.cargoverse.trade.ManufacturerTradeService;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
@@ -168,9 +169,9 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         BlockState state = getBlockState();
         Direction facing = state.hasProperty(ContainerLoaderBlock.FACING)
             ? state.getValue(ContainerLoaderBlock.FACING) : Direction.NORTH;
-        return new WorldUiTargetSnapshot(this.worldPosition,
-            ContainerLoaderWorldUi.DEFINITION_ID, this.uiRevision,
-            ContainerLoaderSurfaces.create(this.worldPosition, facing,
+        return WorldUiTargetCache.snapshot(this,
+            ContainerLoaderWorldUi.DEFINITION_ID, this.uiRevision, this.requestedUnits,
+            () -> ContainerLoaderSurfaces.create(this.worldPosition, facing,
                 this.requestedUnits));
     }
 

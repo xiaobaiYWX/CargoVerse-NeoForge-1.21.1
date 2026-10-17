@@ -69,8 +69,6 @@ public final class InstrumentTestRenderer
         new MicroficheReader(InstrumentInfo.localized("test_microfiche"));
     private static final HolographicProjection HOLOGRAPHIC_PROJECTION =
         new HolographicProjection(InstrumentInfo.localized("test_hologram"));
-    private static final HolographicProjection.Settings HOLOGRAM_SETTINGS =
-        new HolographicProjection.Settings(0.04F, 0.10D);
     private static final IconMonitor.Icon[] ICON_SAMPLES = {
         icon("activity", 28, 17), icon("trade_value", 27, 26)
     };
@@ -165,7 +163,8 @@ public final class InstrumentTestRenderer
                 blockEntity.getBlockState(), poseStack, buffers, controlLight,
                 packedOverlay, renderOrigin,
                 new Vec3(0.5D, 1.001D, 0.25D),
-                HOLOGRAM_SETTINGS);
+                new HolographicProjection.Settings(0.04F, 0.10D, 0.0F,
+                    blockEntity.getBlockState().getValue(InstrumentTestBlock.FACING)));
         }
     }
 

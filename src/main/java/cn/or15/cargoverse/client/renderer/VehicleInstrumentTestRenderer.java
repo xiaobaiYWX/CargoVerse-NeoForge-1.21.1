@@ -18,13 +18,11 @@ import cn.or15.cargoverse.worldui.test.VehicleInstrumentTestWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import java.lang.ref.WeakReference;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
@@ -32,12 +30,13 @@ import org.joml.Vector3d;
 public final class VehicleInstrumentTestRenderer implements BlockEntityRenderer<VehicleInstrumentTestBlockEntity> {
     private static final Compass COMPASS = new Compass(InstrumentInfo.localized("test_compass"));
     private static final AttitudeIndicator ATTITUDE = new AttitudeIndicator(InstrumentInfo.localized("test_attitude"));
+    private static final InstrumentStateCache<AttitudeIndicator.RenderState> ATTITUDE_MESHES =
+        new InstrumentStateCache<>(ignored -> ATTITUDE.createRenderState());
     private static final VerticalSpeedIndicator VERTICAL_SPEED =
         new VerticalSpeedIndicator(InstrumentInfo.localized("test_vertical_speed"));
     private static final TrackDeviationIndicator TRACK_DEVIATION = new TrackDeviationIndicator();
     private static final InstrumentStateCache<VerticalSpeedIndicator.AnimationState> SPEED_ANIMATIONS =
         new InstrumentStateCache<>(ignored -> VERTICAL_SPEED.createAnimationState());
-    private static WeakReference<Level> animationLevel = new WeakReference<>(null);
     private final Font font;
 
     public VehicleInstrumentTestRenderer(BlockEntityRendererProvider.Context context) {
@@ -48,10 +47,6 @@ public final class VehicleInstrumentTestRenderer implements BlockEntityRenderer<
     public void render(VehicleInstrumentTestBlockEntity fixture, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffers, int packedLight, int packedOverlay) {
         var target = fixture.worldUiTargetSnapshot();
-        if (animationLevel.get() != fixture.getLevel()) {
-            SPEED_ANIMATIONS.clear();
-            animationLevel = new WeakReference<>(fixture.getLevel());
-        }
         int light = fixture.getLevel() == null ? packedLight : LevelRenderer.getLightColor(fixture.getLevel(),
             fixture.getBlockPos().relative(fixture.getBlockState().getValue(VehicleInstrumentTestBlock.FACING)));
         WorldUiWorldRenderer.render(target, sample(fixture,
@@ -109,7 +104,7 @@ public final class VehicleInstrumentTestRenderer implements BlockEntityRenderer<
             WorldUiRenderLayers.CONTENT);
         // Sable's interpolated render pose is already smooth; adding a second attitude tween would lag.
         ATTITUDE.render(context, state.rollDegrees(), state.pitchDegrees(), VehicleInstrumentTestWorldUi.ATTITUDE_BOUNDS,
-            WorldUiRenderLayers.CONTENT);
+            WorldUiRenderLayers.CONTENT, ATTITUDE_MESHES.stateFor(state.animationKey()));
         VERTICAL_SPEED.renderAnimated(context, state.verticalSpeed(), VehicleInstrumentTestWorldUi.VERTICAL_SPEED_BOUNDS,
             WorldUiRenderLayers.CONTENT, SPEED_ANIMATIONS.stateFor(state.animationKey()));
         TRACK_DEVIATION.render(context, state.trackDeviationDegrees(), VehicleInstrumentTestWorldUi.TRACK_DEVIATION_BOUNDS,

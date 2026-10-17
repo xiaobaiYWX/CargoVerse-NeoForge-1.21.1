@@ -3,6 +3,7 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
 import net.minecraft.core.BlockPos;
@@ -35,8 +36,8 @@ public abstract class PlayerTradePointSurfaceController extends BlockEntity
         BlockState state = getBlockState();
         Direction facing = state.hasProperty(PlayerTradePointBlock.FACING)
             ? state.getValue(PlayerTradePointBlock.FACING) : Direction.NORTH;
-        return new WorldUiTargetSnapshot(worldPosition,
-            PlayerTradePointWorldUi.DEFINITION_ID, uiRevision(),
-            PlayerTradePointSurfaces.create(worldPosition, facing));
+        return WorldUiTargetCache.snapshot(this,
+            PlayerTradePointWorldUi.DEFINITION_ID, uiRevision(), 0,
+            () -> PlayerTradePointSurfaces.create(worldPosition, facing));
     }
 }

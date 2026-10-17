@@ -284,6 +284,8 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
     // Exercise the same angular interpolation used by Create's navigation instruments.
     testRuntimeOnly files("build/extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar")
+    // Local/world ray conversion tests exercise Sable's actual pose implementation.
+    testRuntimeOnly files("build/extracted-sable/sable-companion-common-1.21.1-1.6.0.jar")
 }
 
 tasks.register("extractCreateJarJar", ExtractJarJarTask) {
@@ -400,6 +402,17 @@ tasks.register('verifyCargoVerse') {
     group = 'verification'
     description = 'Runs the fast CargoVerse verification suite used during development and CI.'
     dependsOn tasks.named('test')
+}
+
+// Explicit CPU-only probe, not a timing-sensitive unit test or an in-game FPS claim.
+tasks.register('benchmarkWorldUi', JavaExec) {
+    group = 'verification'
+    description = 'Measures isolated surface UI CPU time/allocation; writes build/reports/world-ui/performance.json.'
+    dependsOn testClasspathJar
+    classpath = files(testClasspathJar.flatMap { it.outputFile })
+    mainClass = 'cn.or15.cargoverse.client.worldui.WorldUiPerformanceEvaluation'
+    args layout.buildDirectory.file('reports/world-ui/performance.json').get().asFile.absolutePath
+    systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
 }
 
 tasks.named('jar', Jar).configure {

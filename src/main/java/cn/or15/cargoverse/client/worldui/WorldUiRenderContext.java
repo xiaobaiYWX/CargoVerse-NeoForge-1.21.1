@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 
 import java.util.Objects;
 
@@ -30,7 +29,9 @@ public final class WorldUiRenderContext {
     private final MultiBufferSource buffers;
     private final Font font;
     private final SurfaceAnchor anchor;
-    private final Vec3 renderOrigin;
+    private final WorldUiSurfaceGeometry geometry;
+    private final Vec3 localOrigin;
+    private final WorldUiVisibility visibility;
     private final int packedLight;
     private final int packedOverlay;
 
@@ -38,13 +39,27 @@ public final class WorldUiRenderContext {
                                 Font font, SurfaceAnchor anchor,
                                 Vec3 renderOrigin, int packedLight,
                                 int packedOverlay) {
+        this(poseStack, buffers, font, anchor, renderOrigin, packedLight, packedOverlay,
+            WorldUiVisibility.capture(anchor, renderOrigin, poseStack));
+    }
+
+    WorldUiRenderContext(PoseStack poseStack, MultiBufferSource buffers, Font font, SurfaceAnchor anchor,
+                          Vec3 renderOrigin, int packedLight, int packedOverlay, WorldUiVisibility visibility) {
         this.poseStack = Objects.requireNonNull(poseStack, "poseStack");
         this.buffers = Objects.requireNonNull(buffers, "buffers");
         this.font = Objects.requireNonNull(font, "font");
         this.anchor = Objects.requireNonNull(anchor, "anchor");
-        this.renderOrigin = Objects.requireNonNull(renderOrigin, "renderOrigin");
+        this.geometry = WorldUiSurfaceGeometry.of(anchor);
+        this.localOrigin = geometry.origin.subtract(Objects.requireNonNull(renderOrigin, "renderOrigin"));
         this.packedLight = packedLight;
         this.packedOverlay = packedOverlay;
+        this.visibility = Objects.requireNonNull(visibility, "visibility");
+    }
+
+    public boolean visible() { return visibility.visible(); }
+    public boolean interactionsVisible() {
+        return visible() && Math.max(canvasWidth() * visibility.pixelsPerCanvasX(),
+            canvasHeight() * visibility.pixelsPerCanvasY()) >= 4.0;
     }
 
     public String surfaceId() {
@@ -64,23 +79,34 @@ public final class WorldUiRenderContext {
     }
 
     public SurfaceRect canvasBounds() {
-        return new SurfaceRect(0, 0, canvasWidth(), canvasHeight());
+        return this.geometry.bounds;
     }
 
     public void fillCanvas(double outward, int argb) {
         fillColor(canvasBounds(), outward, argb);
     }
 
+    /** Preclipped opaque polygon (including degenerate triangle quads), in canvas coordinates. */
+    public void fillOpaqueQuad(double ax, double ay, double bx, double by, double cx, double cy,
+                                double dx, double dy, double outward, int argb) {
+        if (!visible() || argb >>> 24 == 0) return;
+        var consumer = textureConsumer(WHITE_TEXTURE, false);
+        vertex(consumer, ax, ay, outward, 0, 0, argb);
+        vertex(consumer, bx, by, outward, 0, 1, argb);
+        vertex(consumer, cx, cy, outward, 1, 1, argb);
+        vertex(consumer, dx, dy, outward, 1, 0, argb);
+    }
+
     /** Fills a clipped canvas rectangle without relying on an authored texture. */
     public void fillColor(SurfaceRect rawBounds, double outward, int argb) {
         Objects.requireNonNull(rawBounds, "rawBounds");
+        if (!visibility.texture(rawBounds, argb)) return;
         double x0 = Math.max(0.0D, rawBounds.x());
         double y0 = Math.max(0.0D, rawBounds.y());
         double x1 = Math.min(this.anchor.canvasWidth(), rawBounds.right());
         double y1 = Math.min(this.anchor.canvasHeight(), rawBounds.bottom());
         if (x1 <= x0 || y1 <= y0) return;
-        VertexConsumer consumer = this.buffers.getBuffer(
-            RenderType.entityTranslucent(WHITE_TEXTURE));
+        VertexConsumer consumer = textureConsumer(WHITE_TEXTURE, argb >>> 24 != 255);
         vertex(consumer, x0, y0, outward, 0.0F, 0.0F, argb);
         vertex(consumer, x0, y1, outward, 0.0F, 1.0F, argb);
         vertex(consumer, x1, y1, outward, 1.0F, 1.0F, argb);
@@ -132,6 +158,7 @@ public final class WorldUiRenderContext {
         requireFinite("v0", v0);
         requireFinite("u1", u1);
         requireFinite("v1", v1);
+        if (!visibility.texture(rawBounds, argb)) return;
         double x0 = Math.max(0.0D, rawBounds.x());
         double y0 = Math.max(0.0D, rawBounds.y());
         double x1 = Math.min(this.anchor.canvasWidth(), rawBounds.right());
@@ -145,8 +172,7 @@ public final class WorldUiRenderContext {
         float clippedV0 = lerp(v0, v1, localY0);
         float clippedU1 = lerp(u0, u1, localX1);
         float clippedV1 = lerp(v0, v1, localY1);
-        VertexConsumer consumer = this.buffers.getBuffer(
-            RenderType.entityCutoutNoCull(texture));
+        VertexConsumer consumer = textureConsumer(texture, false);
         vertex(consumer, x0, y0, outward, clippedU0, clippedV0, argb, light);
         vertex(consumer, x0, y1, outward, clippedU0, clippedV1, argb, light);
         vertex(consumer, x1, y1, outward, clippedU1, clippedV1, argb, light);
@@ -158,6 +184,7 @@ public final class WorldUiRenderContext {
                                    double outward, int argb, int quarterTurns) {
         Objects.requireNonNull(texture, "texture");
         Objects.requireNonNull(rawBounds, "rawBounds");
+        if (!visibility.texture(rawBounds, argb)) return;
         double x0 = Math.max(0.0D, rawBounds.x());
         double y0 = Math.max(0.0D, rawBounds.y());
         double x1 = Math.min(this.anchor.canvasWidth(), rawBounds.right());
@@ -168,8 +195,7 @@ public final class WorldUiRenderContext {
         float localX1 = (float) ((x1 - rawBounds.x()) / rawBounds.width());
         float localY1 = (float) ((y1 - rawBounds.y()) / rawBounds.height());
         int turns = Math.floorMod(quarterTurns, 4);
-        VertexConsumer consumer = this.buffers.getBuffer(
-            RenderType.entityCutoutNoCull(texture));
+        VertexConsumer consumer = textureConsumer(texture, false);
         vertex(consumer, x0, y0, outward,
             rotatedU(localX0, localY0, turns), rotatedV(localX0, localY0, turns), argb);
         vertex(consumer, x0, y1, outward,
@@ -198,11 +224,11 @@ public final class WorldUiRenderContext {
         requireFinite("pivotX", pivotX);
         requireFinite("pivotY", pivotY);
         requireFinite("clockwiseDegrees", clockwiseDegrees);
+        if (!visibility.texture(bounds, argb)) return;
         double radians = Math.toRadians(clockwiseDegrees);
         double cosine = Math.cos(radians);
         double sine = Math.sin(radians);
-        VertexConsumer consumer = this.buffers.getBuffer(
-            RenderType.entityCutoutNoCull(texture));
+        VertexConsumer consumer = textureConsumer(texture, false);
         rotatedVertex(consumer, bounds.x(), bounds.y(), pivotX, pivotY,
             cosine, sine, outward, 0.0F, 0.0F, argb);
         rotatedVertex(consumer, bounds.x(), bounds.bottom(), pivotX, pivotY,
@@ -264,15 +290,38 @@ public final class WorldUiRenderContext {
         Objects.requireNonNull(text, "text");
         requirePositiveScale("horizontalScale", horizontalScale);
         requirePositiveScale("verticalScale", verticalScale);
-        Vec3 origin = localPoint(canvasX, canvasY, outward);
+        if (!visibility.text(this.font.lineHeight, verticalScale, argb)) return;
+        drawText(WorldUiTextCache.prepare(this.font, text), canvasX, canvasY,
+            horizontalScale, verticalScale, outward, argb, light);
+    }
+
+    public WorldUiTextCache.Layout literalText(String value) {
+        return WorldUiTextCache.prepare(this.font, value);
+    }
+
+    public WorldUiTextCache.Layout fitLiteralText(String value, double available) {
+        return WorldUiTextCache.fitLiteral(this.font, value, available);
+    }
+
+    public void drawText(WorldUiTextCache.Layout text, double canvasX, double canvasY,
+                         double horizontalScale, double verticalScale, double outward, int argb) {
+        drawText(text, canvasX, canvasY, horizontalScale, verticalScale, outward, argb, this.packedLight);
+    }
+
+    private void drawText(WorldUiTextCache.Layout text, double canvasX, double canvasY,
+                          double horizontalScale, double verticalScale, double outward, int argb, int light) {
+        requirePositiveScale("horizontalScale", horizontalScale);
+        requirePositiveScale("verticalScale", verticalScale);
+        if (!visibility.text(this.font.lineHeight, verticalScale, argb)) return;
         this.poseStack.pushPose();
-        this.poseStack.translate(origin.x, origin.y, origin.z);
-        this.poseStack.mulPose(textBasis());
+        this.poseStack.translate(geometry.x(localOrigin, canvasX, canvasY, outward),
+            geometry.y(localOrigin, canvasX, canvasY, outward), geometry.z(localOrigin, canvasX, canvasY, outward));
+        this.poseStack.mulPose(geometry.textBasis);
         this.poseStack.scale(
-            (float) (this.anchor.worldWidth() / this.anchor.canvasWidth() * horizontalScale),
-            (float) (this.anchor.worldHeight() / this.anchor.canvasHeight() * verticalScale),
+            (float) (geometry.pixelWidth * horizontalScale),
+            (float) (geometry.pixelHeight * verticalScale),
             1.0F);
-        this.font.drawInBatch(text, 0.0F, 0.0F, argb, false,
+        this.font.drawInBatch(text.sequence(), 0.0F, 0.0F, argb, false,
             this.poseStack.last().pose(), this.buffers,
             Font.DisplayMode.POLYGON_OFFSET, 0, light);
         this.poseStack.popPose();
@@ -282,7 +331,7 @@ public final class WorldUiRenderContext {
     public double textWidth(Component text, double textScale) {
         Objects.requireNonNull(text, "text");
         requirePositiveScale("textScale", textScale);
-        return this.font.width(text) * textScale;
+        return WorldUiTextCache.prepare(this.font, text).width() * textScale;
     }
 
     /** Returns the logical canvas height occupied by a font line at the supplied scale. */
@@ -296,6 +345,7 @@ public final class WorldUiRenderContext {
                          int light) {
         Objects.requireNonNull(stack, "stack");
         Objects.requireNonNull(bounds, "bounds");
+        if (!visibility.item(bounds)) return;
         if (stack.isEmpty()) return;
         Vec3 center = localPoint(bounds.x() + bounds.width() * 0.5D,
             bounds.y() + bounds.height() * 0.5D, outward);
@@ -306,7 +356,7 @@ public final class WorldUiRenderContext {
         float scale = (float)(Math.min(width, height) * 0.78D);
         this.poseStack.pushPose();
         this.poseStack.translate(center.x, center.y, center.z);
-        this.poseStack.mulPose(itemBasis());
+        this.poseStack.mulPose(geometry.itemBasis);
         this.poseStack.scale(scale, scale, scale);
         Minecraft.getInstance().getItemRenderer().renderStatic(stack,
             ItemDisplayContext.GUI, light, this.packedOverlay, this.poseStack,
@@ -318,12 +368,24 @@ public final class WorldUiRenderContext {
     /** Draws horizontally centered text without exposing the client font to renderers. */
     public void drawCenteredText(Component text, double centerX, double canvasY,
                                  double textScale, double outward, int argb) {
+        Objects.requireNonNull(text, "text");
+        requirePositiveScale("textScale", textScale);
+        if (!visibility.text(this.font.lineHeight, textScale, argb)) return;
         drawText(text, centerX - textWidth(text, textScale) / 2.0D,
             canvasY, textScale, outward, argb);
     }
 
     public Vec3 localPoint(double canvasX, double canvasY, double outward) {
-        return this.anchor.point(canvasX, canvasY, outward).subtract(this.renderOrigin);
+        return geometry.point(localOrigin, canvasX, canvasY, outward);
+    }
+
+    /** Sprite wrapping remaps existing normalized UVs, including clipped/rotated texture fragments. */
+    private VertexConsumer textureConsumer(ResourceLocation texture, boolean translucent) {
+        var sprite = WorldUiTextureAtlas.sprite(texture);
+        var location = sprite == null ? texture : sprite.atlasLocation();
+        var type = translucent ? RenderType.entityTranslucent(location) : RenderType.entityCutoutNoCull(location);
+        var consumer = this.buffers.getBuffer(type);
+        return sprite == null ? consumer : sprite.wrap(consumer);
     }
 
     private void vertex(VertexConsumer consumer, double canvasX, double canvasY,
@@ -333,14 +395,14 @@ public final class WorldUiRenderContext {
 
     private void vertex(VertexConsumer consumer, double canvasX, double canvasY,
                         double outward, float u, float v, int argb, int light) {
-        Vec3 point = localPoint(canvasX, canvasY, outward);
         PoseStack.Pose pose = this.poseStack.last();
         int alpha = argb >>> 24 & 0xFF;
         int red = argb >>> 16 & 0xFF;
         int green = argb >>> 8 & 0xFF;
         int blue = argb & 0xFF;
-        consumer.addVertex(pose.pose(), (float) point.x, (float) point.y,
-                (float) point.z)
+        consumer.addVertex(pose.pose(), (float) geometry.x(localOrigin, canvasX, canvasY, outward),
+                (float) geometry.y(localOrigin, canvasX, canvasY, outward),
+                (float) geometry.z(localOrigin, canvasX, canvasY, outward))
             .setColor(red, green, blue, alpha)
             .setUv(u, v)
             .setOverlay(this.packedOverlay)
@@ -359,29 +421,6 @@ public final class WorldUiRenderContext {
             pivotX + deltaX * cosine - deltaY * sine,
             pivotY + deltaX * sine + deltaY * cosine,
             outward, u, v, argb);
-    }
-
-    private Matrix4f textBasis() {
-        return new Matrix4f()
-            .m00((float) this.anchor.right().x).m01((float) this.anchor.right().y)
-            .m02((float) this.anchor.right().z)
-            .m10((float) this.anchor.down().x).m11((float) this.anchor.down().y)
-            .m12((float) this.anchor.down().z)
-            .m20((float) -this.anchor.normal().x).m21((float) -this.anchor.normal().y)
-            .m22((float) -this.anchor.normal().z);
-    }
-
-    private Matrix4f itemBasis() {
-        return new Matrix4f()
-            .m00((float)this.anchor.right().x)
-            .m01((float)this.anchor.right().y)
-            .m02((float)this.anchor.right().z)
-            .m10((float)-this.anchor.down().x)
-            .m11((float)-this.anchor.down().y)
-            .m12((float)-this.anchor.down().z)
-            .m20((float)this.anchor.normal().x)
-            .m21((float)this.anchor.normal().y)
-            .m22((float)this.anchor.normal().z);
     }
 
     private static void requirePositiveScale(String name, double value) {

@@ -10,6 +10,7 @@ import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentModules;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.vehicle.VehicleInstrumentWorldUi;
 import cn.or15.cargoverse.worldui.vehicle.VehicleLoadMeterWorldUi;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ServerBalloon;
@@ -239,11 +240,13 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
     @Override
     public WorldUiTargetSnapshot worldUiTargetSnapshot() {
         if (isLoadMeter()) {
-            return new WorldUiTargetSnapshot(this.worldPosition, VehicleLoadMeterWorldUi.DEFINITION_ID, 0L,
-                VehicleLoadMeterWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBlock.FACING)));
+            return WorldUiTargetCache.snapshot(this,
+                VehicleLoadMeterWorldUi.DEFINITION_ID, 0L, 0,
+                () -> VehicleLoadMeterWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBlock.FACING)));
         }
-        return new WorldUiTargetSnapshot(this.worldPosition, VehicleInstrumentWorldUi.DEFINITION_ID, this.modules.size(),
-            VehicleInstrumentWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBlock.FACING), this.modules.size()));
+        return WorldUiTargetCache.snapshot(this,
+            VehicleInstrumentWorldUi.DEFINITION_ID, this.modules.size(), this.modules.size(),
+            () -> VehicleInstrumentWorldUi.anchors(this.worldPosition, getBlockState().getValue(VehicleInstrumentBlock.FACING), this.modules.size()));
     }
 
     private void writeModules(CompoundTag tag) {

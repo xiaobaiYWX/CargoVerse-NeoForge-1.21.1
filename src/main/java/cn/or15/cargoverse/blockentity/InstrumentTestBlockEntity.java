@@ -7,6 +7,7 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.test.InstrumentTestWorldUi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -76,6 +77,11 @@ public final class InstrumentTestBlockEntity extends BlockEntity
 
     @Override
     public WorldUiTargetSnapshot worldUiTargetSnapshot() {
+        return WorldUiTargetCache.snapshot(this,
+            InstrumentTestWorldUi.DEFINITION_ID, this.worldUiRevision, this.sliderValue, this::createWorldUiSurfaces);
+    }
+
+    private List<SurfaceAnchor> createWorldUiSurfaces() {
         Direction front = getBlockState().getValue(InstrumentTestBlock.FACING);
         Direction rightDirection = TradeMapTableOrientation.right(front);
         Direction downDirection = TradeMapTableOrientation.down(front);
@@ -128,9 +134,7 @@ public final class InstrumentTestBlockEntity extends BlockEntity
                 new Vec3(0.0D, 0.0D, 1.0D),
                 new Vec3(0.0D, 1.0D, 0.0D), Direction.UP));
         }
-        return new WorldUiTargetSnapshot(this.worldPosition,
-            InstrumentTestWorldUi.DEFINITION_ID, this.worldUiRevision,
-            surfaces);
+        return surfaces;
     }
 
     @Override

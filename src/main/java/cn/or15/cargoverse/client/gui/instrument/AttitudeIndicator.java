@@ -3,10 +3,11 @@ package cn.or15.cargoverse.client.gui.instrument;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.List;
 import java.util.Objects;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderType;
 
 /**
  * Artificial horizon. Inputs are degrees: positive roll banks right, positive pitch raises the
@@ -28,13 +29,15 @@ public final class AttitudeIndicator {
     private static final double SCALE_Y = 10.0D;
     private static final double POINTER_X = 13.0D;
     private static final double POINTER_Y = 59.0D;
-    private static final double SCALE_LAYER = 0.0002D;
-    private static final double FRAME_LAYER = 0.0004D;
-    private static final double POINTER_LAYER = 0.0006D;
+    // Analytic tick/horizon strips overlap the sky/ground polygons. Draw order alone
+    // cannot resolve their coplanar depth values in the opaque world render pass.
+    static final double MARK_LAYER = 0.0001D;
+    static final double SCALE_LAYER = 0.0002D;
+    static final double FRAME_LAYER = 0.0004D;
+    static final double POINTER_LAYER = 0.0006D;
     static final long TRANSITION_NANOS = 250_000_000L;
+    private static final Attitude UNAVAILABLE = new Attitude(Double.NaN, Double.NaN);
     private final InstrumentInfo info;
-    private Attitude cachedFillAttitude;
-    private List<AttitudeIndicatorGeometry.Span> cachedFillSpans = List.of();
 
     public AttitudeIndicator() {
         this(InstrumentInfo.localized("attitude_indicator"));
@@ -48,39 +51,57 @@ public final class AttitudeIndicator {
         return new AnimationState();
     }
 
+    /** Retain one per displayed instance; no animation or world/vehicle references. */
+    public RenderState createRenderState() { return new RenderState(); }
+
     public void render(GuiGraphics graphics, double rollDegrees, double pitchDegrees,
                        int x, int y, int width, int height) {
-        renderGui(graphics, Attitude.reading(rollDegrees, pitchDegrees), x, y, width, height);
+        renderGui(graphics, Attitude.reading(rollDegrees, pitchDegrees), x, y, width, height, null);
+    }
+
+    public void render(GuiGraphics graphics, double rollDegrees, double pitchDegrees,
+                       int x, int y, int width, int height, RenderState state) {
+        renderGui(graphics, Attitude.reading(rollDegrees, pitchDegrees), x, y, width, height,
+            Objects.requireNonNull(state, "state"));
     }
 
     public void renderAnimated(GuiGraphics graphics, double rollDegrees, double pitchDegrees,
                                int x, int y, int width, int height, AnimationState state) {
         Objects.requireNonNull(state, "state");
         renderGui(graphics, state.sample(rollDegrees, pitchDegrees, System.nanoTime()),
-            x, y, width, height);
+            x, y, width, height, state.geometry);
     }
 
     public void render(WorldUiRenderContext context, double rollDegrees, double pitchDegrees,
                        SurfaceRect bounds, double outward) {
-        renderWorld(context, Attitude.reading(rollDegrees, pitchDegrees), bounds, outward);
+        renderWorld(context, Attitude.reading(rollDegrees, pitchDegrees), bounds, outward, null);
+    }
+
+    public void render(WorldUiRenderContext context, double rollDegrees, double pitchDegrees,
+                       SurfaceRect bounds, double outward, RenderState state) {
+        renderWorld(context, Attitude.reading(rollDegrees, pitchDegrees), bounds, outward,
+            Objects.requireNonNull(state, "state"));
     }
 
     public void renderAnimated(WorldUiRenderContext context, double rollDegrees, double pitchDegrees,
                                SurfaceRect bounds, double outward, AnimationState state) {
         Objects.requireNonNull(state, "state");
-        renderWorld(context, state.sample(rollDegrees, pitchDegrees, System.nanoTime()), bounds, outward);
+        renderWorld(context, state.sample(rollDegrees, pitchDegrees, System.nanoTime()), bounds, outward, state.geometry);
     }
 
     private void renderGui(GuiGraphics graphics, Attitude attitude,
-                           int x, int y, int width, int height) {
+                           int x, int y, int width, int height, RenderState state) {
         Objects.requireNonNull(graphics, "graphics");
         if (width <= 0 || height <= 0) return;
         InstrumentLayout layout = InstrumentLayout.fit(x, y, width, height, NATIVE_WIDTH, NATIVE_HEIGHT);
         RenderSystem.enableBlend();
-        for (var span : fillSpans(attitude)) {
-            SurfaceRect bounds = layout.bounds(span.x(), span.y(), span.width(), 1);
-            graphics.fill((int) Math.round(bounds.x()), (int) Math.round(bounds.y()),
-                (int) Math.round(bounds.right()), (int) Math.round(bounds.bottom()), span.color());
+        var consumer = graphics.bufferSource().getBuffer(RenderType.gui());
+        var pose = graphics.pose().last().pose();
+        for (var quad : mesh(attitude, state)) {
+            guiVertex(consumer, pose, layout, quad.a(), quad.color());
+            guiVertex(consumer, pose, layout, quad.b(), quad.color());
+            guiVertex(consumer, pose, layout, quad.c(), quad.color());
+            guiVertex(consumer, pose, layout, quad.d(), quad.color());
         }
         // GuiGraphics.fill is buffered while blit draws immediately; flush before the texture layers.
         graphics.flush();
@@ -100,13 +121,18 @@ public final class AttitudeIndicator {
     }
 
     private void renderWorld(WorldUiRenderContext context, Attitude attitude,
-                             SurfaceRect bounds, double outward) {
+                             SurfaceRect bounds, double outward, RenderState state) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(bounds, "bounds");
         InstrumentLayout layout = InstrumentLayout.fit(bounds.x(), bounds.y(), bounds.width(), bounds.height(),
             NATIVE_WIDTH, NATIVE_HEIGHT);
-        for (var span : fillSpans(attitude)) {
-            context.fillColor(layout.bounds(span.x(), span.y(), span.width(), 1), outward, span.color());
+        for (var quad : mesh(attitude, state)) {
+            context.fillOpaqueQuad(
+                layout.x() + quad.a().x() * layout.scale(), layout.y() + quad.a().y() * layout.scale(),
+                layout.x() + quad.b().x() * layout.scale(), layout.y() + quad.b().y() * layout.scale(),
+                layout.x() + quad.c().x() * layout.scale(), layout.y() + quad.c().y() * layout.scale(),
+                layout.x() + quad.d().x() * layout.scale(), layout.y() + quad.d().y() * layout.scale(),
+                fillOutward(outward, quad.color()), quad.color());
         }
         if (attitude.available()) {
             context.drawTextureRotatedAround(SCALE, layout.bounds(SCALE_X, SCALE_Y, SCALE_WIDTH, SCALE_HEIGHT),
@@ -120,19 +146,43 @@ public final class AttitudeIndicator {
         InstrumentHoverFeedback.render(context, layout.bounds(0, 0, NATIVE_WIDTH, NATIVE_HEIGHT), this.info);
     }
 
-    private List<AttitudeIndicatorGeometry.Span> fillSpans(Attitude attitude) {
-        // Pixel geometry changes only at whole-degree steps, even while the scale animates smoothly.
-        Attitude key = Attitude.reading(attitude.roll(), attitude.pitch());
-        if (!key.equals(this.cachedFillAttitude)) {
-            this.cachedFillSpans = AttitudeIndicatorGeometry.spans(key.roll(), key.pitch());
-            this.cachedFillAttitude = key;
+    private static List<AttitudeIndicatorGeometry.Quad> mesh(Attitude attitude, RenderState state) {
+        return state == null ? AttitudeIndicatorGeometry.mesh(attitude.roll(), attitude.pitch())
+            : state.mesh(attitude.roll(), attitude.pitch());
+    }
+
+    /** One immutable mesh reference per instance; shared cache eviction cannot invalidate it. */
+    public static final class RenderState {
+        private int key = Integer.MIN_VALUE;
+        private List<AttitudeIndicatorGeometry.Quad> mesh;
+
+        private RenderState() {}
+
+        List<AttitudeIndicatorGeometry.Quad> mesh(double roll, double pitch) {
+            int requested = AttitudeIndicatorGeometry.key(roll, pitch);
+            if (mesh == null || key != requested) {
+                mesh = AttitudeIndicatorGeometry.mesh(requested);
+                key = requested;
+            }
+            return mesh;
         }
-        return this.cachedFillSpans;
+    }
+
+    private static void guiVertex(com.mojang.blaze3d.vertex.VertexConsumer consumer, org.joml.Matrix4f pose,
+                                   InstrumentLayout layout, AttitudeIndicatorGeometry.Point point, int color) {
+        consumer.addVertex(pose, (float) (layout.x() + point.x() * layout.scale()),
+            (float) (layout.y() + point.y() * layout.scale()), color == AttitudeIndicatorGeometry.MARK ? 0.5F : 0F)
+            .setColor(color);
+    }
+
+    /** Offsets use the canvas normal, so tilted and inverted instruments keep the same ordering. */
+    static double fillOutward(double outward, int color) {
+        return outward + (color == AttitudeIndicatorGeometry.MARK ? MARK_LAYER : 0);
     }
 
     record Attitude(double roll, double pitch) {
         static Attitude reading(double roll, double pitch) {
-            if (!Double.isFinite(roll) || !Double.isFinite(pitch)) return new Attitude(Double.NaN, Double.NaN);
+            if (!Double.isFinite(roll) || !Double.isFinite(pitch)) return UNAVAILABLE;
             return new Attitude(AttitudeIndicatorGeometry.wrapRoll(Math.round(AttitudeIndicatorGeometry.wrapRoll(roll))),
                 Math.round(AttitudeIndicatorGeometry.clampPitch(pitch)));
         }
@@ -143,6 +193,7 @@ public final class AttitudeIndicator {
     }
 
     public static final class AnimationState {
+        private final RenderState geometry = new RenderState();
         private Attitude from;
         private Attitude target;
         private long started;
@@ -152,11 +203,10 @@ public final class AttitudeIndicator {
         Attitude sample(double roll, double pitch, long now) {
             if (!Double.isFinite(roll) || !Double.isFinite(pitch)) {
                 this.from = this.target = null;
-                return new Attitude(Double.NaN, Double.NaN);
+                return UNAVAILABLE;
             }
-            Attitude reading = Attitude.reading(roll, pitch);
-            double normalizedRoll = reading.roll();
-            double normalizedPitch = reading.pitch();
+            double normalizedRoll = AttitudeIndicatorGeometry.wrapRoll(Math.round(AttitudeIndicatorGeometry.wrapRoll(roll)));
+            double normalizedPitch = Math.round(AttitudeIndicatorGeometry.clampPitch(pitch));
             if (this.target == null) {
                 this.from = this.target = new Attitude(normalizedRoll, normalizedPitch);
                 this.started = now;
@@ -173,6 +223,7 @@ public final class AttitudeIndicator {
         }
 
         private Attitude interpolate(long now) {
+            if (this.from == this.target || now - this.started >= TRANSITION_NANOS) return this.target;
             double progress = Math.clamp((now - this.started) / (double) TRANSITION_NANOS, 0.0D, 1.0D);
             double eased = progress * progress * (3.0D - 2.0D * progress);
             return new Attitude(this.from.roll() + (this.target.roll() - this.from.roll()) * eased,

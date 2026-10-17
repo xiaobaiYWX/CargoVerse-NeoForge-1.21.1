@@ -69,9 +69,8 @@ public record WorldUiSurfaceDefinition(String id, int canvasWidth, int canvasHei
     }
 
     public Optional<WorldUiRegion> hit(double canvasX, double canvasY) {
-        return this.regions.stream()
-            .filter(region -> region.bounds().contains(canvasX, canvasY))
-            .findFirst();
+        for (var region : regions) if (region.bounds().contains(canvasX, canvasY)) return Optional.of(region);
+        return Optional.empty();
     }
 
     private static void validateRegions(List<WorldUiRegion> regions,

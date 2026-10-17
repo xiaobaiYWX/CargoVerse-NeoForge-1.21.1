@@ -94,7 +94,7 @@ public final class CargoManufacturingPlatformRenderer
             HOLOGRAM.render(preview, state, poseStack, buffers, packedLight,
                 packedOverlay, renderOrigin, base,
                 new HolographicProjection.Settings(
-                    scale, 0.08D, 90.0F));
+                    scale, 0.08D, 90.0F, state.getValue(CargoManufacturingPlatformBlock.FACING)));
         }
         WorldUiWorldRenderer.render(target,
             new CargoManufacturingPlatformViewState(platform.uiRevision(),

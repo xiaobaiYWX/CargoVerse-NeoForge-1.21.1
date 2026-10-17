@@ -14,6 +14,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MicroficheReaderTest {
     @Test
+    void stablePagesAndTheirLayersAndFrameTilesAreReused() {
+        var reader = new MicroficheReader();
+        var state = reader.createAnimationState();
+        var first = content("OLD");
+        var second = content("NEW");
+        var initial = state.frame(first, 0L);
+        org.junit.jupiter.api.Assertions.assertSame(initial, state.frame(first, 1L));
+        state.frame(second, 2L);
+        var settled = state.frame(second, 3_000_000_000L);
+        org.junit.jupiter.api.Assertions.assertSame(settled, state.frame(second, 4_000_000_000L));
+        org.junit.jupiter.api.Assertions.assertSame(settled.layers(50), settled.layers(100));
+        var pages = reader.<String>createPageAnimationState();
+        var stablePage = pages.frame("FIRST", 0L);
+        org.junit.jupiter.api.Assertions.assertSame(stablePage, pages.frame("FIRST", 1L));
+        org.junit.jupiter.api.Assertions.assertSame(stablePage.layers(50), stablePage.layers(100));
+        var bounds = new SurfaceRect(5, 7, 100, 80);
+        var layout = MicroficheFrameRenderer.layout(bounds);
+        org.junit.jupiter.api.Assertions.assertSame(layout, MicroficheFrameRenderer.layout(new SurfaceRect(5, 7, 100, 80)));
+        org.junit.jupiter.api.Assertions.assertNotSame(layout, MicroficheFrameRenderer.layout(new SurfaceRect(5, 7, 101, 80)));
+        assertEquals(4 + 2 * layout.horizontalTiles().size() + 2 * layout.verticalTiles().size(), layout.pieces().size());
+        var clippedEdge = layout.pieces().stream().filter(piece -> piece.bounds().width() == 12).findFirst().orElseThrow();
+        assertEquals(0.6F, clippedEdge.uExtent());
+        assertEquals(12, clippedEdge.sourceWidth());
+    }
+
+    @Test
     void contentAreaStaysInsideTheAuthoredFrameInsets() {
         SurfaceRect bounds = new SurfaceRect(5, 7, 100, 80);
 

@@ -178,6 +178,7 @@ public final class DialMeter {
         private double from;
         private double target;
         private long startedNanos;
+        private boolean settled;
 
         private AnimationState() {}
 
@@ -190,17 +191,24 @@ public final class DialMeter {
                 initialized = true;
                 from = target = value;
                 startedNanos = now;
+                settled = true;
             }
             double current = interpolate(now);
             if (Double.compare(target, value) != 0) {
                 from = current;
                 target = value;
                 startedNanos = now;
+                settled = false;
             }
             return current;
         }
 
         private double interpolate(long now) {
+            if (settled) return target;
+            if (now - startedNanos >= TRANSITION_NANOS) {
+                settled = true;
+                return target;
+            }
             double progress = Math.clamp((now - startedNanos) / (double)TRANSITION_NANOS,
                 0.0D, 1.0D);
             double eased = progress * progress * (3.0D - 2.0D * progress);

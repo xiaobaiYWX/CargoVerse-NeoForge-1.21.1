@@ -254,11 +254,10 @@ public final class MicroficheReader {
             double textHeight = context.textHeight(TEXT_SCALE);
             if (available <= 0.0D || y < viewport.y()
                 || y + textHeight > viewport.bottom()) continue;
-            String text = fitWorldText(context, line.plainText(),
-                available, TEXT_SCALE);
-            if (!text.isEmpty()) {
-                context.drawText(Component.literal(text), x, y,
-                    TEXT_SCALE, outward, CONTENT_COLOR);
+            var text = context.fitLiteralText(line.plainText(), available / TEXT_SCALE);
+            if (text.width() > 0) {
+                context.drawText(text, x, y,
+                    TEXT_SCALE, TEXT_SCALE, outward, CONTENT_COLOR);
             }
         }
         for (SimpleIcon icon : layer.content().icons()) {
@@ -326,27 +325,6 @@ public final class MicroficheReader {
                 outward + index * BACKGROUND_LAYER_STEP,
                 backgroundColorAtTime(band.brightness(), nowNanos));
         }
-    }
-
-    private static String fitWorldText(WorldUiRenderContext context,
-                                       String text, double available,
-                                       double scale) {
-        if (context.textWidth(Component.literal(text), scale) <= available) {
-            return text;
-        }
-        int[] codePoints = text.codePoints().toArray();
-        int low = 0;
-        int high = codePoints.length;
-        while (low < high) {
-            int middle = (low + high + 1) >>> 1;
-            String candidate = new String(codePoints, 0, middle);
-            if (context.textWidth(Component.literal(candidate), scale) <= available) {
-                low = middle;
-            } else {
-                high = middle - 1;
-            }
-        }
-        return new String(codePoints, 0, low);
     }
 
     private static SurfaceRect positioned(SurfaceRect viewport,
@@ -432,6 +410,7 @@ public final class MicroficheReader {
     public static final class AnimationState {
         private Content target;
         private Transition transition;
+        private DisplayFrame settled;
 
         private AnimationState() {
         }
@@ -440,17 +419,19 @@ public final class MicroficheReader {
             Objects.requireNonNull(requested, "content");
             if (this.target == null) {
                 this.target = requested;
-                return DisplayFrame.stable(requested);
+                this.settled = DisplayFrame.stable(requested);
+                return settled;
             }
             if (!this.target.equals(requested)) {
                 this.transition = new Transition(this.target, requested, nowNanos);
                 this.target = requested;
+                this.settled = DisplayFrame.stable(requested);
             }
-            if (this.transition == null) return DisplayFrame.stable(this.target);
+            if (this.transition == null) return settled;
             long elapsed = Math.max(0L, nowNanos - this.transition.startedNanos());
             if (elapsed >= SLIDE_DURATION_NANOS) {
                 this.transition = null;
-                return DisplayFrame.stable(this.target);
+                return settled;
             }
             double linear = elapsed / (double) SLIDE_DURATION_NANOS;
             double eased = linear * linear * (3.0D - 2.0D * linear);
@@ -463,6 +444,7 @@ public final class MicroficheReader {
     public static final class PageAnimationState<T> {
         private T target;
         private PageTransition<T> transition;
+        private PageFrame<T> settled;
 
         private PageAnimationState() {
         }
@@ -471,19 +453,21 @@ public final class MicroficheReader {
             Objects.requireNonNull(requested, "page");
             if (this.target == null) {
                 this.target = requested;
-                return PageFrame.stable(requested);
+                this.settled = PageFrame.stable(requested);
+                return settled;
             }
             if (!this.target.equals(requested)) {
                 this.transition = new PageTransition<>(this.target, requested,
                     nowNanos);
                 this.target = requested;
+                this.settled = PageFrame.stable(requested);
             }
-            if (this.transition == null) return PageFrame.stable(this.target);
+            if (this.transition == null) return settled;
             long elapsed = Math.max(0L,
                 nowNanos - this.transition.startedNanos());
             if (elapsed >= SLIDE_DURATION_NANOS) {
                 this.transition = null;
-                return PageFrame.stable(this.target);
+                return settled;
             }
             double linear = elapsed / (double) SLIDE_DURATION_NANOS;
             double eased = linear * linear * (3.0D - 2.0D * linear);
@@ -499,14 +483,18 @@ public final class MicroficheReader {
     }
 
     record PageFrame<T>(T from, T to, double progress,
-                        boolean transitioning) {
+                        boolean transitioning, List<PageLayer<T>> stableLayers) {
+        PageFrame(T from, T to, double progress, boolean transitioning) {
+            this(from, to, progress, transitioning,
+                transitioning ? List.of() : List.of(new PageLayer<>(to, 0.0D)));
+        }
         private static <T> PageFrame<T> stable(T page) {
             return new PageFrame<>(page, page, 1.0D, false);
         }
 
         List<PageLayer<T>> layers(double viewportHeight) {
             if (!this.transitioning) {
-                return List.of(new PageLayer<>(this.to, 0.0D));
+                return stableLayers;
             }
             return List.of(
                 new PageLayer<>(this.from, viewportHeight * this.progress),
@@ -522,7 +510,11 @@ public final class MicroficheReader {
     }
 
     record DisplayFrame(Content from, Content to,
-                        double progress, boolean transitioning) {
+                        double progress, boolean transitioning, List<SlideLayer> stableLayers) {
+        DisplayFrame(Content from, Content to, double progress, boolean transitioning) {
+            this(from, to, progress, transitioning,
+                transitioning ? List.of() : List.of(new SlideLayer(to, 0.0D)));
+        }
         DisplayFrame {
             Objects.requireNonNull(from, "from");
             Objects.requireNonNull(to, "to");
@@ -534,7 +526,7 @@ public final class MicroficheReader {
         }
 
         List<SlideLayer> layers(double viewportHeight) {
-            if (!this.transitioning) return List.of(new SlideLayer(this.to, 0.0D));
+            if (!this.transitioning) return stableLayers;
             return List.of(
                 new SlideLayer(this.from, viewportHeight * this.progress),
                 new SlideLayer(this.to, viewportHeight * (this.progress - 1.0D)));

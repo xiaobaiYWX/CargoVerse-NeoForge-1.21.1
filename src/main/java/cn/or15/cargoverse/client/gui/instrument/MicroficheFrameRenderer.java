@@ -7,6 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /** Owns the authored tiles, mirroring and pixel tiling of the microfiche frame. */
@@ -23,12 +25,19 @@ final class MicroficheFrameRenderer {
     private static final ResourceLocation CORNER = texture("corner");
     private static final ResourceLocation SIDE = texture("side");
     private static final ResourceLocation TOP_EDGE = texture("top_edge");
+    private static final Map<SurfaceRect, FrameLayout> LAYOUTS = new LinkedHashMap<>(16, 0.75F, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<SurfaceRect, FrameLayout> entry) {
+            return size() > 256;
+        }
+    };
 
     private MicroficheFrameRenderer() {
     }
 
-    static FrameLayout layout(SurfaceRect bounds) {
+    static synchronized FrameLayout layout(SurfaceRect bounds) {
         Objects.requireNonNull(bounds, "bounds");
+        FrameLayout cached = LAYOUTS.get(bounds);
+        if (cached != null) return cached;
         requireFinite(bounds);
         if (bounds.width() < MIN_WIDTH || bounds.height() < MIN_HEIGHT) {
             throw new IllegalArgumentException("Microfiche reader requires at least "
@@ -39,84 +48,50 @@ final class MicroficheFrameRenderer {
             bounds.y() + EDGE_HEIGHT,
             bounds.width() - SIDE_WIDTH * 2.0D,
             bounds.height() - EDGE_HEIGHT * 2.0D);
-        return new FrameLayout(bounds, content,
-            horizontalTiles(bounds), verticalTiles(bounds));
+        var horizontal = horizontalTiles(bounds);
+        var vertical = verticalTiles(bounds);
+        cached = new FrameLayout(bounds, content, horizontal, vertical, pieces(bounds, horizontal, vertical));
+        LAYOUTS.put(bounds, cached);
+        return cached;
+    }
+
+    private static List<FramePiece> pieces(SurfaceRect bounds, List<SurfaceRect> horizontal,
+                                           List<SurfaceRect> vertical) {
+        List<FramePiece> pieces = new ArrayList<>();
+        pieces.add(piece(CORNER, new SurfaceRect(bounds.x(), bounds.y(), CORNER_WIDTH, CORNER_HEIGHT), false, false));
+        pieces.add(piece(CORNER, new SurfaceRect(bounds.right() - CORNER_WIDTH, bounds.y(), CORNER_WIDTH, CORNER_HEIGHT), true, false));
+        pieces.add(piece(CORNER, new SurfaceRect(bounds.x(), bounds.bottom() - CORNER_HEIGHT, CORNER_WIDTH, CORNER_HEIGHT), false, true));
+        pieces.add(piece(CORNER, new SurfaceRect(bounds.right() - CORNER_WIDTH, bounds.bottom() - CORNER_HEIGHT, CORNER_WIDTH, CORNER_HEIGHT), true, true));
+        for (SurfaceRect tile : horizontal) {
+            pieces.add(piece(TOP_EDGE, tile, false, false));
+            pieces.add(piece(TOP_EDGE, new SurfaceRect(tile.x(), bounds.bottom() - EDGE_HEIGHT, tile.width(), EDGE_HEIGHT), false, true));
+        }
+        for (SurfaceRect tile : vertical) {
+            pieces.add(piece(SIDE, tile, false, false));
+            pieces.add(piece(SIDE, new SurfaceRect(bounds.right() - SIDE_WIDTH, tile.y(), SIDE_WIDTH, tile.height()), true, false));
+        }
+        return List.copyOf(pieces);
+    }
+
+    private static FramePiece piece(ResourceLocation texture, SurfaceRect bounds, boolean flipX, boolean flipY) {
+        return new FramePiece(texture, bounds, (int) Math.ceil(bounds.width()), (int) Math.ceil(bounds.height()),
+            (float) (bounds.width() / textureWidth(texture)), (float) (bounds.height() / textureHeight(texture)), flipX, flipY);
     }
 
     static void drawGui(GuiGraphics graphics, FrameLayout layout) {
         Objects.requireNonNull(graphics, "graphics");
-        SurfaceRect bounds = layout.bounds();
-        drawGuiPiece(graphics, CORNER,
-            new SurfaceRect(bounds.x(), bounds.y(), CORNER_WIDTH, CORNER_HEIGHT),
-            CORNER_WIDTH, CORNER_HEIGHT, false, false);
-        drawGuiPiece(graphics, CORNER,
-            new SurfaceRect(bounds.right() - CORNER_WIDTH, bounds.y(),
-                CORNER_WIDTH, CORNER_HEIGHT),
-            CORNER_WIDTH, CORNER_HEIGHT, true, false);
-        drawGuiPiece(graphics, CORNER,
-            new SurfaceRect(bounds.x(), bounds.bottom() - CORNER_HEIGHT,
-                CORNER_WIDTH, CORNER_HEIGHT),
-            CORNER_WIDTH, CORNER_HEIGHT, false, true);
-        drawGuiPiece(graphics, CORNER,
-            new SurfaceRect(bounds.right() - CORNER_WIDTH,
-                bounds.bottom() - CORNER_HEIGHT,
-                CORNER_WIDTH, CORNER_HEIGHT),
-            CORNER_WIDTH, CORNER_HEIGHT, true, true);
-        for (SurfaceRect tile : layout.horizontalTiles()) {
-            drawGuiPiece(graphics, TOP_EDGE, tile,
-                (int) Math.ceil(tile.width()), EDGE_HEIGHT, false, false);
-            drawGuiPiece(graphics, TOP_EDGE,
-                new SurfaceRect(tile.x(), bounds.bottom() - EDGE_HEIGHT,
-                    tile.width(), EDGE_HEIGHT),
-                (int) Math.ceil(tile.width()), EDGE_HEIGHT, false, true);
-        }
-        for (SurfaceRect tile : layout.verticalTiles()) {
-            drawGuiPiece(graphics, SIDE, tile,
-                SIDE_WIDTH, (int) Math.ceil(tile.height()), false, false);
-            drawGuiPiece(graphics, SIDE,
-                new SurfaceRect(bounds.right() - SIDE_WIDTH, tile.y(),
-                    SIDE_WIDTH, tile.height()),
-                SIDE_WIDTH, (int) Math.ceil(tile.height()), true, false);
+        for (FramePiece piece : layout.pieces()) {
+            drawGuiPiece(graphics, piece.texture(), piece.bounds(),
+                piece.sourceWidth(), piece.sourceHeight(), piece.flipX(), piece.flipY());
         }
     }
 
     static void drawWorld(WorldUiRenderContext context, FrameLayout layout,
                           double outward) {
         Objects.requireNonNull(context, "context");
-        SurfaceRect bounds = layout.bounds();
-        drawWorldPiece(context, CORNER,
-            new SurfaceRect(bounds.x(), bounds.y(), CORNER_WIDTH, CORNER_HEIGHT),
-            outward, 1.0F, 1.0F, false, false);
-        drawWorldPiece(context, CORNER,
-            new SurfaceRect(bounds.right() - CORNER_WIDTH, bounds.y(),
-                CORNER_WIDTH, CORNER_HEIGHT),
-            outward, 1.0F, 1.0F, true, false);
-        drawWorldPiece(context, CORNER,
-            new SurfaceRect(bounds.x(), bounds.bottom() - CORNER_HEIGHT,
-                CORNER_WIDTH, CORNER_HEIGHT),
-            outward, 1.0F, 1.0F, false, true);
-        drawWorldPiece(context, CORNER,
-            new SurfaceRect(bounds.right() - CORNER_WIDTH,
-                bounds.bottom() - CORNER_HEIGHT,
-                CORNER_WIDTH, CORNER_HEIGHT),
-            outward, 1.0F, 1.0F, true, true);
-        for (SurfaceRect tile : layout.horizontalTiles()) {
-            float u = (float) (tile.width() / EDGE_TILE_WIDTH);
-            drawWorldPiece(context, TOP_EDGE, tile, outward,
-                u, 1.0F, false, false);
-            drawWorldPiece(context, TOP_EDGE,
-                new SurfaceRect(tile.x(), bounds.bottom() - EDGE_HEIGHT,
-                    tile.width(), EDGE_HEIGHT),
-                outward, u, 1.0F, false, true);
-        }
-        for (SurfaceRect tile : layout.verticalTiles()) {
-            float v = (float) (tile.height() / SIDE_TILE_HEIGHT);
-            drawWorldPiece(context, SIDE, tile, outward,
-                1.0F, v, false, false);
-            drawWorldPiece(context, SIDE,
-                new SurfaceRect(bounds.right() - SIDE_WIDTH, tile.y(),
-                    SIDE_WIDTH, tile.height()),
-                outward, 1.0F, v, true, false);
+        for (FramePiece piece : layout.pieces()) {
+            drawWorldPiece(context, piece.texture(), piece.bounds(), outward,
+                piece.uExtent(), piece.vExtent(), piece.flipX(), piece.flipY());
         }
     }
 
@@ -212,12 +187,16 @@ final class MicroficheFrameRenderer {
 
     record FrameLayout(SurfaceRect bounds, SurfaceRect contentBounds,
                        List<SurfaceRect> horizontalTiles,
-                       List<SurfaceRect> verticalTiles) {
+                       List<SurfaceRect> verticalTiles, List<FramePiece> pieces) {
         FrameLayout {
             horizontalTiles = List.copyOf(horizontalTiles);
             verticalTiles = List.copyOf(verticalTiles);
+            pieces = List.copyOf(pieces);
         }
     }
+
+    record FramePiece(ResourceLocation texture, SurfaceRect bounds, int sourceWidth, int sourceHeight,
+                       float uExtent, float vExtent, boolean flipX, boolean flipY) {}
 
     @FunctionalInterface
     private interface TileFactory {

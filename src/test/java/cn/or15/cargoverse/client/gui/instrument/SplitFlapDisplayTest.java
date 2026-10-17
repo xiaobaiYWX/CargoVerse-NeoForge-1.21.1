@@ -8,8 +8,40 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 class SplitFlapDisplayTest {
+    @Test
+    void cachesCharactersAndFinishedFramesWithoutChangingAlignmentOrUnicode() {
+        var display = new SplitFlapDisplay(4);
+        var state = display.createAnimationState();
+        var initial = state.frames(display, "A🚢", 0L);
+        assertSame(initial, state.frames(display, new String("A🚢"), 1L));
+        state.frames(display, "B🚢", 2L);
+        var settled = state.frames(display, "B🚢", 3_000_000_000L);
+        assertNotSame(initial, settled);
+        assertEquals(List.of(" ", " ", "B", "🚢"), settled.stream().map(SplitFlapDisplay.SlotFrame::character).toList());
+        assertSame(settled, state.frames(display, "B🚢", 4_000_000_000L));
+        assertSame(display.stableFrames("B🚢"), display.stableFrames(new String("B🚢")));
+        var leftAligned = new SplitFlapDisplay(4, SplitFlapDisplay.Alignment.LEFT);
+        var changedLayout = state.frames(leftAligned, "B🚢", 5_000_000_000L);
+        assertNotSame(settled, changedLayout);
+        assertEquals("B", state.frames(leftAligned, "B🚢", 8_000_000_000L).getFirst().character());
+    }
+
+    @Test
+    void settledSlotsAreReusedWhileOtherSlotsAnimate() {
+        var state = new SplitFlapDisplay(2).createAnimationState();
+        var before = state.frames(List.of("1", "A"), 0L);
+        var during = state.frames(List.of("2", "A"), 1L);
+        var later = state.frames(List.of("2", "A"), 2L);
+        assertSame(during.get(1), later.get(1));
+        var finished = state.frames(List.of("2", "A"), 1_000_000_000L);
+        assertSame(finished, state.frames(List.of("2", "A"), 2_000_000_000L));
+        assertEquals(before.get(1), finished.get(1));
+    }
+
     @Test
     void rightAlignmentPadsAndKeepsTheLeastSignificantCharacters() {
         SplitFlapDisplay display = new SplitFlapDisplay(6);

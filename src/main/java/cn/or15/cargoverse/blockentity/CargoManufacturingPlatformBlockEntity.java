@@ -16,6 +16,7 @@ import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformSurfaces;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformWorldUi;
@@ -154,9 +155,9 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
 
     @Override
     public WorldUiTargetSnapshot worldUiTargetSnapshot() {
-        return new WorldUiTargetSnapshot(worldPosition,
-            CargoManufacturingPlatformWorldUi.DEFINITION_ID, uiRevision,
-            CargoManufacturingPlatformSurfaces.create(worldPosition,
+        return WorldUiTargetCache.snapshot(this,
+            CargoManufacturingPlatformWorldUi.DEFINITION_ID, uiRevision, 0,
+            () -> CargoManufacturingPlatformSurfaces.create(worldPosition,
                 getBlockState().getValue(CargoManufacturingPlatformBlock.FACING)));
     }
 

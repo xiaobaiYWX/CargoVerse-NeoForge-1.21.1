@@ -152,6 +152,7 @@ public final class ClampedDialMeter {
         private double from;
         private double target;
         private long started;
+        private boolean settled;
 
         private AnimationState() {}
 
@@ -166,14 +167,20 @@ public final class ClampedDialMeter {
                 this.initialized = true;
                 this.from = this.target = next;
                 this.started = now;
+                this.settled = true;
             }
-            double progress = Math.clamp((now - this.started) / (double) TRANSITION_NANOS, 0.0D, 1.0D);
-            double eased = progress * progress * (3.0D - 2.0D * progress);
-            double current = this.from + (this.target - this.from) * eased;
+            double current = this.target;
+            if (!this.settled) {
+                double progress = Math.clamp((now - this.started) / (double) TRANSITION_NANOS, 0.0D, 1.0D);
+                double eased = progress * progress * (3.0D - 2.0D * progress);
+                current = this.from + (this.target - this.from) * eased;
+                if (progress >= 1.0D) this.settled = true;
+            }
             if (Double.compare(next, this.target) != 0) {
                 this.from = current;
                 this.target = next;
                 this.started = now;
+                this.settled = false;
             }
             return current;
         }

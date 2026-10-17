@@ -25,7 +25,6 @@ import cn.or15.cargoverse.worldui.vehicle.VehicleLoadMeterWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.Font;
@@ -43,6 +42,9 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
     private static final Vec3 LOCAL_VEHICLE_RIGHT = new Vec3(-1, 0, 0);
     private static final Compass COMPASS = new Compass();
     private static final AttitudeIndicator ATTITUDE = new AttitudeIndicator();
+    private static final InstrumentStateCache<List<AttitudeIndicator.RenderState>> ATTITUDE_MESHES =
+        new InstrumentStateCache<>(ignored -> IntStream.range(0, VehicleInstrumentModules.MAX_SIZE)
+            .mapToObj(slot -> ATTITUDE.createRenderState()).toList());
     private static final VerticalSpeedIndicator VERTICAL_SPEED = new VerticalSpeedIndicator();
     private static final TrackDeviationIndicator TRACK = new TrackDeviationIndicator();
     private static final DialMeter SPEED = new DialMeter(InstrumentInfo.localized("vehicle_speedometer"));
@@ -54,7 +56,6 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
             .mapToObj(slot -> new DialAnimations()).toList());
     private static final InstrumentStateCache<LoadAnimations> LOAD_ANIMATIONS =
         new InstrumentStateCache<>(ignored -> new LoadAnimations(MASS.createAnimationState(), MAXIMUM_LIFT.createAnimationState()));
-    private static WeakReference<Level> animationLevel = new WeakReference<>(null);
     private final Font font;
 
     public VehicleInstrumentRenderer(BlockEntityRendererProvider.Context context) {
@@ -75,11 +76,6 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
                        MultiBufferSource buffers, int packedLight, int overlay) {
         if (!instrument.isWorldUiStructureValid()) return;
         Level level = instrument.getLevel();
-        if (animationLevel.get() != level) {
-            DIAL_ANIMATIONS.clear();
-            LOAD_ANIMATIONS.clear();
-            animationLevel = new WeakReference<>(level);
-        }
         int light = level == null ? packedLight : LevelRenderer.getLightColor(level, instrument.getBlockPos().above());
         WorldUiWorldRenderer.render(instrument.worldUiTargetSnapshot(), sample(instrument, partialTick), partialTick,
             poses, buffers, this.font, Vec3.atLowerCornerOf(instrument.getBlockPos()), light, overlay);
@@ -181,7 +177,9 @@ public final class VehicleInstrumentRenderer implements BlockEntityRenderer<Vehi
         double layer = WorldUiRenderLayers.CONTENT;
         switch (state) {
             case VehicleInstrumentViewState.CompassReading reading -> COMPASS.render(context, reading.orientation(), bounds, layer);
-            case VehicleInstrumentViewState.AttitudeReading reading -> ATTITUDE.render(context, reading.rollDegrees(), reading.pitchDegrees(), bounds, layer);
+            case VehicleInstrumentViewState.AttitudeReading reading -> ATTITUDE.render(context,
+                reading.rollDegrees(), reading.pitchDegrees(), bounds, layer,
+                ATTITUDE_MESHES.stateFor(context.anchor().controllerPos().asLong()).get(slot));
             case VehicleInstrumentViewState.VerticalSpeedReading reading -> VERTICAL_SPEED.renderAnimated(context,
                 reading.metersPerSecond(), bounds, layer, DIAL_ANIMATIONS.stateFor(reading.animationKey()).get(slot).verticalSpeed());
             case VehicleInstrumentViewState.TrackReading reading -> TRACK.render(context, reading.deviationDegrees(), bounds, layer);

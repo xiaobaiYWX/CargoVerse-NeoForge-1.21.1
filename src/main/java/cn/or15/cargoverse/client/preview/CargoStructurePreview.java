@@ -9,10 +9,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 public final class CargoStructurePreview {
     private CargoStructurePreview() {
@@ -60,8 +56,8 @@ public final class CargoStructurePreview {
 
         graphics.enableScissor(scissorX, scissorY,
             scissorX + Math.max(1, scissorWidth), scissorY + Math.max(1, scissorHeight));
+        pose.pushPose();
         try {
-            pose.pushPose();
             pose.translate(x + width / 2.0F, y + height * 0.60F, 240.0F);
             pose.scale(scale, -scale, scale);
             pose.mulPose(Axis.XP.rotationDegrees(28.0F));
@@ -69,22 +65,12 @@ public final class CargoStructurePreview {
             pose.translate(-centerX, -centerY, -centerZ);
 
             RenderSystem.enableDepthTest();
-            for (CargoStructurePreviewSnapshot.PreviewBlock block : snapshot.blocks()) {
-                BlockState state = Block.stateById(block.stateId());
-                if (state == null || state.isAir()) {
-                    continue;
-                }
-
-                pose.pushPose();
-                pose.translate(block.x(), block.y(), block.z());
-                minecraft.getBlockRenderer().renderSingleBlock(state, pose, graphics.bufferSource(),
-                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
-                pose.popPose();
-            }
+            CargoPreviewMeshes.render(snapshot, pose, graphics.bufferSource(),
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             graphics.flush();
+        } finally {
             RenderSystem.disableDepthTest();
             pose.popPose();
-        } finally {
             graphics.disableScissor();
         }
     }
@@ -94,7 +80,7 @@ public final class CargoStructurePreview {
         float vertical = Math.max(1.0F, snapshot.sizeY() + (snapshot.sizeX() + snapshot.sizeZ()) * 0.35F);
         float scaleX = (width * 0.80F) / horizontal;
         float scaleY = (height * 0.88F) / vertical;
-        return Mth.clamp(Math.min(scaleX, scaleY), 2.0F, 42.0F);
+        return Math.min(scaleX, Math.min(scaleY, 42.0F));
     }
 
     private static void drawUnavailable(GuiGraphics graphics, Font font, int x, int y, int width, int height, int color, String text) {

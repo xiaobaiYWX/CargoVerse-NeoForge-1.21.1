@@ -7,8 +7,6 @@ import cn.or15.cargoverse.client.worldui.WorldUiHoverResolver;
 import cn.or15.cargoverse.worldui.SurfaceHit;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import cn.or15.cargoverse.worldui.action.WorldUiInteractionService;
-import dev.ryanhcode.sable.Sable;
-import net.minecraft.client.Minecraft;
 
 import java.util.Optional;
 
@@ -16,20 +14,15 @@ import java.util.Optional;
 final class InstrumentHoverFeedback {
     static void render(WorldUiRenderContext context, SurfaceRect bounds,
                        InstrumentInfo info) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null
-            || minecraft.screen != null || minecraft.options.hideGui) return;
+        if (!context.interactionsVisible() || !WorldUiHoverResolver.canHover()) return;
         double reach = Math.sqrt(WorldUiInteractionService.DEFAULT_MAX_REACH_SQUARED)
             + WorldUiInteractionService.DEFAULT_PLANE_TOLERANCE;
-        float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
-        Optional<SurfaceHit> hit = WorldUiHoverResolver.hitInstrumentSurface(context.anchor(), partialTick, reach);
+        Optional<SurfaceHit> hit = WorldUiHoverResolver.hitSurface(context.anchor(), reach);
         if (hit.isEmpty() || !bounds.contains(
             hit.get().canvasX(), hit.get().canvasY())) return;
 
         drawOutline(context, bounds);
-        InstrumentHoverHud.offer(info,
-            Sable.HELPER.projectOutOfSubLevel(minecraft.level, minecraft.player.getEyePosition(partialTick)).distanceToSqr(
-                hit.get().worldLocation()));
+        InstrumentHoverHud.offer(info, WorldUiHoverResolver.distanceSquared(hit.get()));
     }
 
     static double outlineThickness(SurfaceRect bounds) {

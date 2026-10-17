@@ -15,6 +15,7 @@ import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.TradePointState;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationEntry;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetSurfaces;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetWorldUi;
@@ -133,9 +134,9 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
             WarehouseInformationCabinetBlock.FACING)
             ? state.getValue(WarehouseInformationCabinetBlock.FACING)
             : net.minecraft.core.Direction.NORTH;
-        return new WorldUiTargetSnapshot(this.worldPosition,
-            WarehouseInformationCabinetWorldUi.DEFINITION_ID, this.uiRevision,
-            WarehouseInformationCabinetSurfaces.create(this.worldPosition, facing));
+        return WorldUiTargetCache.snapshot(this,
+            WarehouseInformationCabinetWorldUi.DEFINITION_ID, this.uiRevision, 0,
+            () -> WarehouseInformationCabinetSurfaces.create(this.worldPosition, facing));
     }
 
     @Override

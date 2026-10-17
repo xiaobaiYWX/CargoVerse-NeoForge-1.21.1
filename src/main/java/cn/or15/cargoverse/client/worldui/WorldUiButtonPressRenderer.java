@@ -15,6 +15,7 @@ final class WorldUiButtonPressRenderer {
                        ResourceLocation definitionId,
                        BlockPos controllerPos,
                        WorldUiSurfaceDefinition surface) {
+        if (!context.interactionsVisible() || surface.regions().isEmpty()) return;
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         for (WorldUiRegion region : surface.regions()) {

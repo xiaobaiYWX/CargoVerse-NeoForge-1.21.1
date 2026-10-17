@@ -6,6 +6,7 @@ import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalWorldUi;
 import net.minecraft.core.BlockPos;
@@ -116,9 +117,9 @@ public final class ProductionLineTerminalBlockEntity extends BlockEntity
         net.minecraft.core.Direction facing = state.hasProperty(ProductionLineTerminalBlock.FACING)
             ? state.getValue(ProductionLineTerminalBlock.FACING)
             : net.minecraft.core.Direction.NORTH;
-        return new WorldUiTargetSnapshot(this.worldPosition,
-            ProductionLineTerminalWorldUi.DEFINITION_ID, this.revision,
-            ProductionLineTerminalSurfaces.create(this.worldPosition, facing));
+        return WorldUiTargetCache.snapshot(this,
+            ProductionLineTerminalWorldUi.DEFINITION_ID, this.revision, 0,
+            () -> ProductionLineTerminalSurfaces.create(this.worldPosition, facing));
     }
 
     @Override

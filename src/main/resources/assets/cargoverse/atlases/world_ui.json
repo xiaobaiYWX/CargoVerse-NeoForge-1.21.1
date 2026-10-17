@@ -1,0 +1,7 @@
+{
+  "sources": [
+    { "type": "minecraft:directory", "source": "gui/instruments", "prefix": "gui/instruments/" },
+    { "type": "minecraft:directory", "source": "gui/world_ui/border", "prefix": "gui/world_ui/border/" },
+    { "type": "minecraft:single", "resource": "minecraft:misc/white" }
+  ]
+}

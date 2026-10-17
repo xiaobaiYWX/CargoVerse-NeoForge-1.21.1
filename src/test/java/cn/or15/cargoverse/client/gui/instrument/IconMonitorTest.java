@@ -11,6 +11,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IconMonitorTest {
     @Test
+    void settledFramesAreReusedAndResetStillInvalidatesThem() {
+        var state = new IconMonitor().createAnimationState();
+        var first = icon("activity", 28, 17);
+        var second = icon("trade_value", 27, 26);
+        var initial = state.frame(first, 0L);
+        org.junit.jupiter.api.Assertions.assertSame(initial, state.frame(first, 1L));
+        state.frame(second, 2L);
+        var settled = state.frame(second, 3_000_000_000L);
+        org.junit.jupiter.api.Assertions.assertSame(settled, state.frame(second, 4_000_000_000L));
+        state.reset();
+        org.junit.jupiter.api.Assertions.assertNotSame(settled, state.frame(second, 5_000_000_000L));
+    }
+
+    @Test
     void iconDimensionsMustBePositive() {
         ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
             "cargoverse", "textures/gui/cargo_goods/none.png");

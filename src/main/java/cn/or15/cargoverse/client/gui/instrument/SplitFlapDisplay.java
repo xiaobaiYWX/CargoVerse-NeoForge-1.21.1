@@ -6,11 +6,13 @@ import cn.or15.cargoverse.worldui.SurfaceRect;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,11 +41,18 @@ public final class SplitFlapDisplay {
     static final long SLOT_STAGGER_NANOS = 200_000_000L;
     private static final String RANDOM_CHARACTERS =
         "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private static final List<String> RANDOM_GLYPHS = codePoints(RANDOM_CHARACTERS);
 
     private final int slotCount;
     private final Alignment alignment;
     private final int textColor;
     private final InstrumentInfo info;
+    // This cache contains only immutable presentation data, never animation state.
+    private final Map<String, List<SlotFrame>> stableValues = new LinkedHashMap<>(16, 0.75F, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, List<SlotFrame>> entry) {
+            return size() > 128;
+        }
+    };
 
     /** Creates a right-aligned display using the shared brass accent color. */
     public SplitFlapDisplay(int slotCount) {
@@ -231,8 +240,9 @@ public final class SplitFlapDisplay {
             .toList();
     }
 
-    List<SlotFrame> stableFrames(String value) {
-        return displayedCharacters(value).stream().map(SlotFrame::stable).toList();
+    synchronized List<SlotFrame> stableFrames(String value) {
+        return stableValues.computeIfAbsent(value == null ? "" : value,
+            text -> displayedCharacters(text).stream().map(SlotFrame::stable).toList());
     }
 
     List<SlotFrame> animatedFrames(String value, AnimationState state) {
@@ -240,7 +250,7 @@ public final class SplitFlapDisplay {
         if (state.slotCount != this.slotCount) {
             throw new IllegalArgumentException("Animation state belongs to a different slot count");
         }
-        return state.frames(displayedCharacters(value), System.nanoTime());
+        return state.frames(this, value, System.nanoTime());
     }
 
     private static ResourceLocation texture(String name) {
@@ -258,10 +268,26 @@ public final class SplitFlapDisplay {
         private final int slotCount;
         private List<String> targets;
         private final Transition[] transitions;
+        private List<SlotFrame> settledFrames;
+        private boolean active;
+        private long settlesAt;
+        private SplitFlapDisplay source;
+        private String sourceValue;
+        private List<String> sourceCharacters;
 
         private AnimationState(int slotCount) {
             this.slotCount = slotCount;
             this.transitions = new Transition[slotCount];
+        }
+
+        synchronized List<SlotFrame> frames(SplitFlapDisplay display, String value, long nowNanos) {
+            String normalized = value == null ? "" : value;
+            if (source != display || !normalized.equals(sourceValue)) {
+                source = display;
+                sourceValue = normalized;
+                sourceCharacters = display.displayedCharacters(normalized);
+            }
+            return frames(sourceCharacters, nowNanos);
         }
 
         synchronized List<SlotFrame> frames(List<String> requested, long nowNanos) {
@@ -270,11 +296,13 @@ public final class SplitFlapDisplay {
             }
             if (this.targets == null) {
                 this.targets = List.copyOf(requested);
-                return this.targets.stream().map(SlotFrame::stable).toList();
+                this.settledFrames = this.targets.stream().map(SlotFrame::stable).toList();
+                return this.settledFrames;
             }
             if (!this.targets.equals(requested)) {
                 List<String> previousTargets = this.targets;
                 this.targets = List.copyOf(requested);
+                this.settledFrames = this.targets.stream().map(SlotFrame::stable).toList();
                 int changedSlotOrder = 0;
                 for (int index = 0; index < this.slotCount; index++) {
                     String oldCharacter = previousTargets.get(index);
@@ -289,6 +317,22 @@ public final class SplitFlapDisplay {
                         changedSlotOrder++;
                     }
                 }
+                this.active = true;
+                this.settlesAt = Long.MIN_VALUE;
+                for (Transition transition : transitions) {
+                    if (transition != null) {
+                        long duration = transition.mode() == TransitionMode.DIGIT_FLIP
+                            ? FLIP_DURATION_NANOS : RANDOM_SEQUENCE_DURATION_NANOS;
+                        this.settlesAt = Math.max(this.settlesAt, transition.startedNanos() + duration);
+                    }
+                }
+            }
+
+            if (!active) return settledFrames;
+            if (nowNanos >= settlesAt) {
+                Arrays.fill(transitions, null);
+                active = false;
+                return settledFrames;
             }
 
             List<SlotFrame> result = new ArrayList<>(this.slotCount);
@@ -300,9 +344,9 @@ public final class SplitFlapDisplay {
 
         private SlotFrame frame(int index, long nowNanos) {
             Transition transition = this.transitions[index];
-            if (transition == null) return SlotFrame.stable(this.targets.get(index));
+            if (transition == null) return this.settledFrames.get(index);
             if (nowNanos < transition.startedNanos()) {
-                return SlotFrame.stable(transition.from());
+                return transition.waitingFrame();
             }
             long elapsed = nowNanos - transition.startedNanos();
             if (transition.mode() == TransitionMode.DIGIT_FLIP) {
@@ -316,7 +360,7 @@ public final class SplitFlapDisplay {
                 }
             }
             this.transitions[index] = null;
-            return SlotFrame.stable(transition.to());
+            return this.settledFrames.get(index);
         }
 
         private static boolean isAdjacentDigit(String oldCharacter,
@@ -357,15 +401,18 @@ public final class SplitFlapDisplay {
 
         private static String randomCharacter(Transition transition,
                                               int slotIndex, long flipIndex) {
-            int hash = Objects.hash(transition.from(), transition.to(),
-                transition.startedNanos(), slotIndex, flipIndex);
+            // Same deterministic hash as Objects.hash, without its array and numeric boxing.
+            int hash = 31 + transition.from().hashCode();
+            hash = 31 * hash + transition.to().hashCode();
+            hash = 31 * hash + Long.hashCode(transition.startedNanos());
+            hash = 31 * hash + slotIndex;
+            hash = 31 * hash + Long.hashCode(flipIndex);
             int characterIndex = Math.floorMod(hash, RANDOM_CHARACTERS.length());
             char candidate = RANDOM_CHARACTERS.charAt(characterIndex);
             if (transition.to().length() == 1 && candidate == transition.to().charAt(0)) {
-                candidate = RANDOM_CHARACTERS.charAt(
-                    (characterIndex + 1) % RANDOM_CHARACTERS.length());
+                characterIndex = (characterIndex + 1) % RANDOM_CHARACTERS.length();
             }
-            return String.valueOf(candidate);
+            return RANDOM_GLYPHS.get(characterIndex);
         }
     }
 
@@ -378,10 +425,6 @@ public final class SplitFlapDisplay {
             return new SlotFrame(character, true, verticalFactor);
         }
 
-        Component text() {
-            return Component.literal(this.character);
-        }
-
         boolean isVisible() {
             return !this.character.isBlank()
                 && this.verticalFactor > MIN_VISIBLE_VERTICAL_FACTOR;
@@ -389,7 +432,10 @@ public final class SplitFlapDisplay {
     }
 
     private record Transition(String from, String to, long startedNanos,
-                              TransitionMode mode) {
+                              TransitionMode mode, SlotFrame waitingFrame) {
+        Transition(String from, String to, long startedNanos, TransitionMode mode) {
+            this(from, to, startedNanos, mode, SlotFrame.stable(from));
+        }
     }
 
     private enum TransitionMode {

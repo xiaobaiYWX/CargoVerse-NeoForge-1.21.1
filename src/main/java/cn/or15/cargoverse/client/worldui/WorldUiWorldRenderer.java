@@ -53,7 +53,7 @@ public final class WorldUiWorldRenderer {
         if (definitionResult.isEmpty()) return;
         WorldUiDefinition definition = definitionResult.get();
         Optional<WorldUiResolvedHit> hovered = WorldUiHoverResolver.resolveRay(
-            definitions, target, partialTick,
+            definitions, target,
             Math.sqrt(WorldUiInteractionService.DEFAULT_MAX_REACH_SQUARED)
                 + WorldUiInteractionService.DEFAULT_PLANE_TOLERANCE);
         for (SurfaceAnchor anchor : target.surfaces()) {
@@ -62,9 +62,11 @@ public final class WorldUiWorldRenderer {
             WorldUiSurfaceDefinition surface = surfaceResult.get();
             if (surface.canvasWidth() != anchor.canvasWidth()
                 || surface.canvasHeight() != anchor.canvasHeight()) continue;
+            var visibility = WorldUiVisibility.capture(anchor, renderOrigin, poseStack);
+            if (!visibility.visible()) continue;
             WorldUiRenderContext context = new WorldUiRenderContext(
                 poseStack, buffers, font, anchor, renderOrigin,
-                packedLight, packedOverlay);
+                packedLight, packedOverlay, visibility);
             WorldUiSurfaceDecorationRenderer.beforeContent(context, surface);
             renderers.render(target.definitionId(), context, state);
             WorldUiSurfaceDecorationRenderer.afterContent(context, surface,

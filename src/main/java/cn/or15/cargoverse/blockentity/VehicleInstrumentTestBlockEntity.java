@@ -6,6 +6,7 @@ import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.worldui.SurfaceAnchor;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.test.VehicleInstrumentTestWorldUi;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
@@ -75,6 +76,11 @@ public final class VehicleInstrumentTestBlockEntity extends BlockEntity implemen
 
     @Override
     public WorldUiTargetSnapshot worldUiTargetSnapshot() {
+        return WorldUiTargetCache.snapshot(this,
+            VehicleInstrumentTestWorldUi.DEFINITION_ID, 0L, 0, this::createWorldUiSurfaces);
+    }
+
+    private List<SurfaceAnchor> createWorldUiSurfaces() {
         var front = getBlockState().getValue(VehicleInstrumentTestBlock.FACING);
         var rightDirection = TradeMapTableOrientation.right(front);
         Vec3 right = new Vec3(rightDirection.getStepX(), 0, rightDirection.getStepZ());
@@ -87,8 +93,7 @@ public final class VehicleInstrumentTestBlockEntity extends BlockEntity implemen
             topLeft, right, down, normal,
             VehicleInstrumentTestWorldUi.WORLD_WIDTH, VehicleInstrumentTestWorldUi.WORLD_HEIGHT,
             VehicleInstrumentTestWorldUi.CANVAS_WIDTH, VehicleInstrumentTestWorldUi.CANVAS_HEIGHT, front);
-        return new WorldUiTargetSnapshot(this.worldPosition, VehicleInstrumentTestWorldUi.DEFINITION_ID,
-            0L, List.of(anchor));
+        return List.of(anchor);
     }
 
     @Override

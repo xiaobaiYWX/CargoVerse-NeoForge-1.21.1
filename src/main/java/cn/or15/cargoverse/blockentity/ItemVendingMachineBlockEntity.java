@@ -13,6 +13,7 @@ import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
+import cn.or15.cargoverse.worldui.WorldUiTargetCache;
 import cn.or15.cargoverse.worldui.terminal.ItemVendingMachineDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.ItemVendingMachineSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ItemVendingMachineWorldUi;
@@ -262,9 +263,9 @@ public final class ItemVendingMachineBlockEntity extends BlockEntity
 
     @Override
     public WorldUiTargetSnapshot worldUiTargetSnapshot() {
-        return new WorldUiTargetSnapshot(worldPosition,
-            ItemVendingMachineWorldUi.DEFINITION_ID, uiRevision,
-            ItemVendingMachineSurfaces.create(worldPosition,
+        return WorldUiTargetCache.snapshot(this,
+            ItemVendingMachineWorldUi.DEFINITION_ID, uiRevision, purchaseQuantity,
+            () -> ItemVendingMachineSurfaces.create(worldPosition,
                 getBlockState().getValue(ItemVendingMachineBlock.FACING),
                 purchaseQuantity));
     }
