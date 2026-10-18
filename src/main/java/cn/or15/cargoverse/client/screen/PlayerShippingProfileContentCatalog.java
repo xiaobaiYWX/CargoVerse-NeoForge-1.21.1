@@ -14,15 +14,9 @@ import java.util.List;
  */
 final class PlayerShippingProfileContentCatalog {
     static final int TRADE_MAP_CHAPTER_INDEX = 5;
-    private static final ResourceLocation BLANK_BACKGROUND =
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
-            "textures/gui/player_shipping_profile/page_turn/blank_page.png");
     private static final PlayerShippingProfileContent.PageBackground
-        BLANK_PAGE_BACKGROUND = background(BLANK_BACKGROUND,
-            PlayerShippingProfileLayout.PAGE_BACKGROUND_X,
-            PlayerShippingProfileLayout.PAGE_BACKGROUND_Y,
-            PlayerShippingProfileLayout.PAGE_BACKGROUND_WIDTH,
-            PlayerShippingProfileLayout.PAGE_BACKGROUND_HEIGHT);
+        ENCYCLOPEDIA_BACKGROUND = background(
+            texture("pages/encyclopedia_home"), 27, 12, 295, 222);
     private static final PlayerShippingProfileContent.PageBackground
         PROFILE_OVERVIEW_BACKGROUND = background(
             texture("pages/profile_overview"), 27, 12, 295, 222);
@@ -41,20 +35,27 @@ final class PlayerShippingProfileContentCatalog {
     private static final PlayerShippingProfileContent.PageBackground
         TRADE_MAP_BACKGROUND = background(
             texture("pages/trade_map"), 27, 12, 295, 222);
-    private static final PlayerShippingProfileContent.PageRenderer
-        EMPTY_PAGE = (canvas, profile) -> {};
 
     private PlayerShippingProfileContentCatalog() {
     }
 
     static PlayerShippingProfileContent create(
         PlayerShippingProfileViewData profile) {
+        return create(profile, new PlayerShippingProfileEncyclopediaPage());
+    }
+
+    static PlayerShippingProfileContent create(
+        PlayerShippingProfileViewData profile,
+        PlayerShippingProfileEncyclopediaPage encyclopedia) {
         return new PlayerShippingProfileContent(List.of(
             overviewChapter(),
             cargoContainerChapter(profile),
             manufacturerReputationChapter(profile),
             statisticsChapter(),
-            reservedChapter("chapter_5"),
+            chapter("encyclopedia", List.of(
+                new PlayerShippingProfileContent.SubPage(
+                    ENCYCLOPEDIA_BACKGROUND, encyclopedia::renderLeft,
+                    encyclopedia::renderRight))),
             chapter("trade_map", List.of(
                 new PlayerShippingProfileContent.SubPage(
                     TRADE_MAP_BACKGROUND,
@@ -125,20 +126,9 @@ final class PlayerShippingProfileContentCatalog {
                 PlayerShippingProfileStatisticsPage::renderRight)));
     }
 
-    /** Keeps two navigable spreads ready for each chapter under construction. */
-    private static PlayerShippingProfileContent.Chapter reservedChapter(
-        String id) {
-        return chapter(id, List.of(blankSubPage(), blankSubPage()));
-    }
-
     private static PlayerShippingProfileContent.Chapter chapter(
         String id, List<PlayerShippingProfileContent.SubPage> subPages) {
         return new PlayerShippingProfileContent.Chapter(id, subPages);
-    }
-
-    private static PlayerShippingProfileContent.SubPage blankSubPage() {
-        return new PlayerShippingProfileContent.SubPage(
-            BLANK_PAGE_BACKGROUND, EMPTY_PAGE, EMPTY_PAGE);
     }
 
     private static PlayerShippingProfileContent.PageBackground background(

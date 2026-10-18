@@ -45,6 +45,7 @@ import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
 public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(cn.or15.cargoverse.client.handbook.HandbookClient.INSTANCE);
         event.registerReloadListener(TradeMapFillMaterialReloadListener.INSTANCE);
         event.registerReloadListener(TradeMapClimateTextureReloadListener.INSTANCE);
         event.registerReloadListener(cn.or15.cargoverse.client.gui.CargoGoodIcon.RELOAD_LISTENER);

@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.client.handbook.HandbookArticleReader;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.client.trademap.TradeMapView;
 import cn.or15.cargoverse.network.DeletePlayerShippingProfileCargoPacket;
@@ -41,6 +42,7 @@ public final class PlayerShippingProfileScreen extends Screen
     private final PlayerShippingProfileContent content;
     private final PlayerShippingProfileViewData profile;
     private final PlayerShippingProfileNavigationState navigation;
+    private final PlayerShippingProfileEncyclopediaPage encyclopedia;
     private final PlayerShippingProfileNavigationControls controls =
         new PlayerShippingProfileNavigationControls();
     private PlayerShippingProfilePageTurnAnimation pageTurn =
@@ -54,15 +56,27 @@ public final class PlayerShippingProfileScreen extends Screen
     private final Set<Integer> heldCloseKeys = new HashSet<>();
 
     public PlayerShippingProfileScreen(PlayerShippingProfileViewData profile) {
-        this(PlayerShippingProfileContentCatalog.create(profile), profile);
+        this(profile, new PlayerShippingProfileEncyclopediaPage());
+    }
+
+    private PlayerShippingProfileScreen(PlayerShippingProfileViewData profile,
+                                        PlayerShippingProfileEncyclopediaPage encyclopedia) {
+        this(PlayerShippingProfileContentCatalog.create(profile, encyclopedia), profile, encyclopedia);
     }
 
     PlayerShippingProfileScreen(PlayerShippingProfileContent content,
                                 PlayerShippingProfileViewData profile) {
+        this(content, profile, new PlayerShippingProfileEncyclopediaPage());
+    }
+
+    private PlayerShippingProfileScreen(PlayerShippingProfileContent content,
+                                        PlayerShippingProfileViewData profile,
+                                        PlayerShippingProfileEncyclopediaPage encyclopedia) {
         super(Component.translatable(
             "screen.cargoverse.player_shipping_profile.title"));
         this.content = Objects.requireNonNull(content, "content");
         this.profile = Objects.requireNonNull(profile, "profile");
+        this.encyclopedia = Objects.requireNonNull(encyclopedia, "encyclopedia");
         this.navigation = new PlayerShippingProfileNavigationState(content);
         ReadingPosition remembered = READING_POSITIONS.get(profile.playerId());
         if (remembered != null) {
@@ -72,6 +86,7 @@ public final class PlayerShippingProfileScreen extends Screen
                 chapter, page));
             cargoDirectoryScroll = Math.min(remembered.scroll(),
                 PlayerShippingProfileCargoDirectoryPage.maximumScroll(profile));
+            encyclopedia.restore(remembered.encyclopedia());
         }
     }
 
@@ -90,10 +105,13 @@ public final class PlayerShippingProfileScreen extends Screen
             requestPageTurn(target);
         }
         completePageTurn(nowMillis);
+        if (isEncyclopediaChapter()) encyclopedia.reader().prepare(font);
         drawBook(graphics, bookLeft, bookTop);
 
         if (pageTurn.isActive()) {
             pageTurn.render(graphics, bookLeft, bookTop, nowMillis);
+        } else if (isEncyclopediaChapter() && encyclopedia.reader().isOpen()) {
+            encyclopedia.reader().render(graphics, font, bookLeft, bookTop, mouseX, mouseY);
         } else {
             content.render(graphics, font, bookLeft, bookTop,
                 navigation.chapterIndex(), navigation.subPageIndex(), profile,
@@ -104,10 +122,14 @@ public final class PlayerShippingProfileScreen extends Screen
             navigation.chapterCount(), navigation.chapterIndex(),
             pendingDelete == null && !pageTurn.isActive()
                 && !mapFold.isAnimating()
-                && navigation.hasPreviousSubPage(),
+                && !encyclopedia.reader().imageOpen()
+                && (isEncyclopediaChapter() && encyclopedia.reader().isOpen()
+                    ? encyclopedia.reader().hasPrevious(font) : navigation.hasPreviousSubPage()),
             pendingDelete == null && !pageTurn.isActive()
                 && !mapFold.isAnimating()
-                && navigation.hasNextSubPage());
+                && !encyclopedia.reader().imageOpen()
+                && (isEncyclopediaChapter() && encyclopedia.reader().isOpen()
+                    ? encyclopedia.reader().hasNext(font) : navigation.hasNextSubPage()));
         if (isMapChapter() && !pageTurn.isActive()) {
             mapFold.render(graphics, bookLeft, bookTop, mouseX, mouseY,
                 nowMillis);
@@ -124,10 +146,17 @@ public final class PlayerShippingProfileScreen extends Screen
                     bookLeft, bookTop, mouseX, mouseY);
             }
         }
+        if (isEncyclopediaChapter() && !pageTurn.isActive() && pendingDelete == null) {
+            if (encyclopedia.reader().isOpen()) encyclopedia.reader().tooltip(graphics, font, bookLeft, bookTop, mouseX, mouseY);
+            else encyclopedia.renderTooltip(graphics, font, bookLeft, bookTop, mouseX, mouseY);
+        }
         if (pendingDelete != null) {
             PlayerShippingProfileDeleteDialog.render(graphics, font, width,
                 height, mouseX, mouseY,
                 Component.literal(pendingDelete.displayName()));
+        }
+        if (isEncyclopediaChapter() && !pageTurn.isActive()) {
+            encyclopedia.reader().renderImage(graphics, font, width, height, mouseX, mouseY);
         }
         graphics.flush();
     }
@@ -158,6 +187,10 @@ public final class PlayerShippingProfileScreen extends Screen
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (isEncyclopediaChapter() && encyclopedia.reader().imageOpen()) {
+            if (button == 0) encyclopedia.reader().clickImage(mouseX, mouseY, width);
+            return true;
+        }
         if (pendingDelete != null) {
             if (button == 0) {
                 PlayerShippingProfileDeleteDialog.Action action =
@@ -190,6 +223,38 @@ public final class PlayerShippingProfileScreen extends Screen
         if (chapter >= 0) {
             requestPageTurn(navigation.chapterStart(chapter));
             return true;
+        }
+        if (isEncyclopediaChapter()) {
+            if (encyclopedia.reader().isOpen()) {
+                if (encyclopedia.reader().hasPrevious(font)
+                    && controls.isPreviousArrowAt(mouseX, mouseY, bookLeft, bookTop)) {
+                    encyclopedia.reader().turn(-1, font); turnEncyclopedia(false); return true;
+                }
+                if (encyclopedia.reader().hasNext(font)
+                    && controls.isNextArrowAt(mouseX, mouseY, bookLeft, bookTop)) {
+                    encyclopedia.reader().turn(1, font); turnEncyclopedia(true); return true;
+                }
+                var action = encyclopedia.reader().click(mouseX, mouseY, bookLeft, bookTop, font);
+                if (action != HandbookArticleReader.Navigation.NONE) {
+                    turnEncyclopedia(action == HandbookArticleReader.Navigation.FORWARD);
+                }
+                return true;
+            }
+            var category = PlayerShippingProfileEncyclopediaPage.categoryAt(
+                mouseX, mouseY, bookLeft, bookTop);
+            if (category != null) {
+                if (encyclopedia.select(category)) {
+                    minecraft.getSoundManager().play(
+                        SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                }
+                return true;
+            }
+            var entry = encyclopedia.entryAt(mouseX, mouseY, bookLeft, bookTop);
+            if (entry != null) {
+                encyclopedia.reader().open(entry, font);
+                turnEncyclopedia(true);
+                return true;
+            }
         }
         if (isMapChapter() && mapFold.isFolded()
             && (destinationAction(mouseX, mouseY, bookLeft, bookTop)
@@ -297,12 +362,19 @@ public final class PlayerShippingProfileScreen extends Screen
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX,
                                  double scrollY) {
+        if (isEncyclopediaChapter() && encyclopedia.reader().isOpen()) return true;
         if (pendingDelete != null) return true;
         if (mapFold.isAnimating()) return true;
         if (isTradeMapExpanded()) {
             prepareTradeMap((width - BACKGROUND_WIDTH) / 2,
                 (height - BACKGROUND_HEIGHT) / 2);
             return tradeMap.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        if (!pageTurn.isActive() && isEncyclopediaChapter()
+            && PlayerShippingProfileEncyclopediaPage.isListAt(mouseX, mouseY,
+                (width - BACKGROUND_WIDTH) / 2, (height - BACKGROUND_HEIGHT) / 2)) {
+            encyclopedia.scroll(scrollY);
+            return true;
         }
         if (pageTurn.isActive() || navigation.chapterIndex()
             != PlayerShippingProfileCargoDirectoryPage.CHAPTER_INDEX
@@ -330,9 +402,15 @@ public final class PlayerShippingProfileScreen extends Screen
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (isEncyclopediaChapter() && encyclopedia.reader().isOpen() && keyCode == GLFW.GLFW_KEY_F8) {
+            encyclopedia.reader().toggleDebug(); return true;
+        }
         if (isCloseKey(keyCode, scanCode)) {
             // A held key must not close the book when folding finishes.
             if (!heldCloseKeys.add(keyCode)) return true;
+            if (isEncyclopediaChapter() && encyclopedia.reader().imageOpen()) {
+                encyclopedia.reader().closeImage(); return true;
+            }
             if (pendingDelete != null) {
                 pendingDelete = null;
                 return true;
@@ -369,12 +447,13 @@ public final class PlayerShippingProfileScreen extends Screen
         int page = pageTurn.isActive()
             ? pageTurn.targetSubPage() : navigation.subPageIndex();
         READING_POSITIONS.put(profile.playerId(),
-            new ReadingPosition(chapter, page, cargoDirectoryScroll));
+            new ReadingPosition(chapter, page, cargoDirectoryScroll, encyclopedia.position()));
         if (tradeMap != null) tradeMap.stopDragging();
         super.removed();
     }
 
-    private record ReadingPosition(int chapter, int page, int scroll) {
+    private record ReadingPosition(int chapter, int page, int scroll,
+                                   PlayerShippingProfileEncyclopediaPage.Position encyclopedia) {
     }
 
     public PlayerShippingProfileScreen refreshed(
@@ -391,6 +470,8 @@ public final class PlayerShippingProfileScreen extends Screen
         refreshed.cargoDirectoryScroll = Math.min(cargoDirectoryScroll,
             PlayerShippingProfileCargoDirectoryPage.maximumScroll(
                 refreshedProfile));
+        refreshed.encyclopedia.restore(encyclopedia.position());
+        refreshed.encyclopedia.reader().copySessionFrom(encyclopedia.reader());
         // Server profile updates must not skip a pending fold-before-turn.
         refreshed.pageTurn = pageTurn;
         refreshed.mapFold = mapFold;
@@ -419,6 +500,15 @@ public final class PlayerShippingProfileScreen extends Screen
             == PlayerShippingProfileContentCatalog.TRADE_MAP_CHAPTER_INDEX;
     }
 
+    private boolean isEncyclopediaChapter() {
+        return navigation.chapterIndex() == PlayerShippingProfileEncyclopediaPage.CHAPTER_INDEX
+            && navigation.subPageIndex() == 0;
+    }
+
+    private void turnEncyclopedia(boolean forward) {
+        pageTurn.start(PlayerShippingProfileEncyclopediaPage.CHAPTER_INDEX, 0, forward, Util.getMillis());
+    }
+
     public boolean isTradeMapExpanded() {
         return isMapChapter() && !pageTurn.isActive() && mapFold.isExpanded();
     }
@@ -435,6 +525,7 @@ public final class PlayerShippingProfileScreen extends Screen
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button,
                                 double dragX, double dragY) {
+        if (isEncyclopediaChapter() && encyclopedia.reader().imageOpen()) return true;
         if (isTradeMapExpanded()) {
             prepareTradeMap((width - BACKGROUND_WIDTH) / 2,
                 (height - BACKGROUND_HEIGHT) / 2);
@@ -445,6 +536,7 @@ public final class PlayerShippingProfileScreen extends Screen
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (isEncyclopediaChapter() && encyclopedia.reader().imageOpen()) return true;
         if (tradeMap != null) tradeMap.stopDragging();
         return super.mouseReleased(mouseX, mouseY, button);
     }
