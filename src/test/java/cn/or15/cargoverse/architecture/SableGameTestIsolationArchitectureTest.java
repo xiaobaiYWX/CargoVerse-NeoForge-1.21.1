@@ -26,7 +26,8 @@ class SableGameTestIsolationArchitectureTest {
         Set<String> batches = new HashSet<>();
         int gameTestCount = 0;
 
-        for (String sourceName : Set.of("CargoDockingGameTests.java", "RotaryDockingGameTests.java")) {
+        for (String sourceName : Set.of("CargoDockingGameTests.java", "RotaryDockingGameTests.java",
+                "MassTrimPhysicsGameTests.java")) {
             String source = Files.readString(root.resolve(sourceName));
             assertTrue(source.contains("SableTestHelper.spawnSubLevel("),
                 sourceName + " no longer creates Sable fixtures and should leave this isolation set");

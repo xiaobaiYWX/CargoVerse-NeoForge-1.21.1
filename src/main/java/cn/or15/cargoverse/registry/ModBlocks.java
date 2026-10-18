@@ -6,6 +6,7 @@ import cn.or15.cargoverse.block.CargoMachineryTerminalBlock;
 import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoTemplateBlock;
 import cn.or15.cargoverse.block.CargoMassPlaceholderBlock;
+import cn.or15.cargoverse.block.MassTrimBlock;
 import cn.or15.cargoverse.block.CargoPerforatedShelfBlock;
 import cn.or15.cargoverse.block.SellTerminalBlock;
 import cn.or15.cargoverse.block.ShipVelocityBlock;
@@ -117,6 +118,9 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> TRADE_MAP_TABLE =
         BLOCKS.register("trade_map_table", TradeMapTableBlock::new);
+
+    public static final DeferredHolder<Block, Block> MASS_TRIM_BLOCK =
+        BLOCKS.register("mass_trim_block", MassTrimBlock::new);
 
     public static final DeferredHolder<Block, Block> INSTRUMENT_TEST_BLOCK =
         BLOCKS.register("instrument_test_block", InstrumentTestBlock::new);

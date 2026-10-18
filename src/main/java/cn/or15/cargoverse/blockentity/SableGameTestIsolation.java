@@ -94,6 +94,12 @@ public final class SableGameTestIsolation {
         removeAllSubLevels(level);
     }
 
+    @BeforeBatch(batch = "sable_mass_trim")
+    @AfterBatch(batch = "sable_mass_trim")
+    public static void afterMassTrim(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
     private static void removeAllSubLevels(ServerLevel level) {
         SubLevelContainer container = SubLevelContainer.getContainer(level);
         List<SubLevel> fixtures = List.copyOf(container.getAllSubLevels());

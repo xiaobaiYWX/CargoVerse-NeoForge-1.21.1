@@ -184,12 +184,14 @@ public final class CargoVerseClient {
     public static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
         CargoBlockConnectedTextures.registerBlockColors(event);
         CargoPerforatedPlateColors.registerBlockColors(event);
+        MassTrimBlockColors.registerBlockColors(event);
     }
 
     @SubscribeEvent
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         CargoBlockConnectedTextures.registerItemColors(event);
         CargoPerforatedPlateColors.registerItemColors(event);
+        MassTrimBlockColors.registerItemColors(event);
     }
 
     @SubscribeEvent

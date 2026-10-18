@@ -367,6 +367,7 @@
   "block.cargoverse.cargo_perforated_plate_black": "黑色货柜竖向打孔板",
   "block.cargoverse.cargo_perforated_shelf_black": "黑色货柜横向打孔板",
   "block.cargoverse.trade_map_table": "航图台",
+  "block.cargoverse.mass_trim_block": "质量配平方块",
   "manufacturer.cargoverse.aui": "天穹联合工业",
   "manufacturer.cargoverse.aui.description": "以飞艇制造起家的综合工业集团，提供标准货柜、工业模块与空中运输基础设施，以高兼容性、可靠耐用和易于维护著称。",
   "manufacturer.cargoverse.spl": "云港物流集团",

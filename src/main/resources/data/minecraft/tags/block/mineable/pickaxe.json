@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "cargoverse:mass_trim_block",
     "cargoverse:navigation_guide",
     "cargoverse:vehicle_compass",
     "cargoverse:vehicle_attitude_indicator",

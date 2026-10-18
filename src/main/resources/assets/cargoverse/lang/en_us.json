@@ -371,6 +371,7 @@
   "block.cargoverse.cargo_perforated_plate_black": "Black Vertical Cargo Perforated Plate",
   "block.cargoverse.cargo_perforated_shelf_black": "Black Horizontal Cargo Perforated Plate",
   "block.cargoverse.trade_map_table": "Chart Table",
+  "block.cargoverse.mass_trim_block": "Mass Trim Block",
   "manufacturer.cargoverse.aui": "Aether Union Industries",
   "manufacturer.cargoverse.aui.description": "An industrial group founded in airship construction, supplying standardized containers, industrial modules, and aerial transport infrastructure built for compatibility, reliability, and easy maintenance.",
   "manufacturer.cargoverse.spl": "Skyport Logistics",
