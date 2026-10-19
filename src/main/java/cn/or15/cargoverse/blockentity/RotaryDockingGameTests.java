@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.joml.Quaterniond;
@@ -290,6 +291,70 @@ public final class RotaryDockingGameTests {
                 "Lazy invalidation did not notify and release the occupying interface");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_11_part_removal", setupTicks = 5, timeoutTicks = 120)
+    public static void interfacePartRemovalReleasesConnectedConstraintsAndReservation(GameTestHelper helper) {
+        placeDrivenInterface(helper, CONTROLLER);
+        ServerSubLevel pointBody = spawnConnectionPoint(helper, alignedPointPosition(CONTROLLER));
+        stabilizeUntil(helper, pointBody, 24);
+        helper.runAtTickTime(2, () -> setMotorSpeed(helper, motorPos(CONTROLLER), 256));
+        helper.runAtTickTime(82, () -> {
+            ServerLevel level = helper.getLevel();
+            RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
+            helper.assertTrue(connector.hasPhysicalConnection(), "Fixture did not establish its bearing");
+            BlockPos part = interfacePartPos(helper.absolutePos(CONTROLLER), connector.getBlockState());
+            BlockState original = level.getBlockState(part);
+            replaceWithoutCallbacks(level, part, Blocks.AIR.defaultBlockState());
+            connector.tick();
+            helper.assertTrue(connector.hasController() && connector.hasPhysicalConnection(),
+                "Missing placeholder removed a connection owned by a surviving core");
+            replaceWithoutCallbacks(level, part, original);
+            level.setBlock(part, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+            assertInterfaceReleased(helper, connector, pointBody);
+            helper.assertTrue(level.getBlockState(part).is(Blocks.STONE),
+                "Dismantling erased the placeholder's replacement");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = "sable_heavy_12_core_removal", setupTicks = 5, timeoutTicks = 120)
+    public static void bypassedCoreRemovalCannotLeaveGhostBearingOrResurrectCore(GameTestHelper helper) {
+        placeDrivenInterface(helper, CONTROLLER);
+        ServerSubLevel pointBody = spawnConnectionPoint(helper, alignedPointPosition(CONTROLLER));
+        stabilizeUntil(helper, pointBody, 24);
+        helper.runAtTickTime(2, () -> setMotorSpeed(helper, motorPos(CONTROLLER), 256));
+        helper.runAtTickTime(82, () -> {
+            RotaryDockingConnectorBlockEntity connector = helper.getBlockEntity(CONTROLLER);
+            helper.assertTrue(connector.hasPhysicalConnection(), "Fixture did not establish its bearing");
+            replaceWithoutCallbacks(helper.getLevel(), connector.getBlockPos(), Blocks.AIR.defaultBlockState());
+            connector.tick();
+            assertInterfaceReleased(helper, connector, pointBody);
+            helper.assertTrue(helper.getLevel().getBlockState(connector.getBlockPos()).isAir(),
+                "Disconnect rewrote the removed controller into the world");
+            helper.succeed();
+        });
+    }
+
+    private static void assertInterfaceReleased(GameTestHelper helper,
+        RotaryDockingConnectorBlockEntity connector, ServerSubLevel pointBody) {
+        ServerLevel level = helper.getLevel();
+        var point = (HeavyConnectionPointBlockEntity) level.getBlockEntity(pointBody.getPlot().getCenterBlock());
+        var identity = RotaryDockingEndpointIdentity.from(point);
+        helper.assertTrue(level.getBlockEntity(connector.getBlockPos()) == null
+            && !connector.hasPhysicalConnection() && !connector.hasTemporaryAlignment(),
+            "Interface teardown retained an entity or alignment constraint");
+        helper.assertTrue(!RotaryDockingPortIndex.isReserved(level, identity),
+            "Interface teardown retained its connection-point reservation");
+        helper.assertTrue(!connector.saveWithoutMetadata(level.registryAccess()).contains("RestoreRecord"),
+            "Interface teardown retained a pending or connected restore record");
+    }
+
+    private static void replaceWithoutCallbacks(ServerLevel level, BlockPos pos, BlockState state) {
+        var chunk = level.getChunkAt(pos);
+        chunk.getSection(chunk.getSectionIndex(pos.getY())).setBlockState(
+            pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15, state);
+        chunk.setUnsaved(true);
     }
 
     private static void placeDrivenInterface(GameTestHelper helper, BlockPos controller) {

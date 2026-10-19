@@ -1,9 +1,0 @@
-{
-  "multipart": [
-    {
-      "apply": {
-        "model": "cargoverse:block/production_line_terminal/empty"
-      }
-    }
-  ]
-}

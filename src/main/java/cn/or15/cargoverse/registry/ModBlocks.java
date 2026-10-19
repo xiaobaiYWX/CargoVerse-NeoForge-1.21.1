@@ -2,16 +2,11 @@ package cn.or15.cargoverse.registry;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
-import cn.or15.cargoverse.block.CargoMachineryTerminalBlock;
 import cn.or15.cargoverse.block.CargoDockingPortBlock;
 import cn.or15.cargoverse.block.CargoTemplateBlock;
 import cn.or15.cargoverse.block.CargoMassPlaceholderBlock;
 import cn.or15.cargoverse.block.MassTrimBlock;
 import cn.or15.cargoverse.block.CargoPerforatedShelfBlock;
-import cn.or15.cargoverse.block.SellTerminalBlock;
-import cn.or15.cargoverse.block.ShipVelocityBlock;
-import cn.or15.cargoverse.block.ShippingTerminalBlock;
-import cn.or15.cargoverse.block.TradePointTerminalBlock;
 import cn.or15.cargoverse.block.StaticDecalBlock;
 import cn.or15.cargoverse.block.WideStaticDecalBlock;
 import cn.or15.cargoverse.block.CargoClassDecalMarkerBlock;
@@ -30,7 +25,6 @@ import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentBaseBlock;
 import cn.or15.cargoverse.vehicleinstrument.VehicleInstrumentType;
-import cn.or15.cargoverse.block.ProductionLineTerminalBlock;
 import cn.or15.cargoverse.block.TradePointInformationCabinetBlock;
 import cn.or15.cargoverse.block.WarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
@@ -67,21 +61,6 @@ import java.util.Map;
 public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
         DeferredRegister.create(Registries.BLOCK, CargoVerseMod.MOD_ID);
-
-    public static final DeferredHolder<Block, Block> CARGO_MACHINERY_TERMINAL =
-        BLOCKS.register("cargo_machinery_terminal", CargoMachineryTerminalBlock::new);
-
-    public static final DeferredHolder<Block, Block> TRADE_POINT_TERMINAL =
-        BLOCKS.register("trade_point_terminal", TradePointTerminalBlock::new);
-
-    public static final DeferredHolder<Block, Block> SELL_TERMINAL =
-        BLOCKS.register("sell_terminal", SellTerminalBlock::new);
-
-    public static final DeferredHolder<Block, Block> SHIPPING_TERMINAL =
-        BLOCKS.register("shipping_terminal", ShippingTerminalBlock::new);
-
-    public static final DeferredHolder<Block, Block> SHIP_VELOCITY =
-        BLOCKS.register("ship_velocity", ShipVelocityBlock::new);
 
     public static final DeferredHolder<Block, Block> NAVIGATION_GUIDE =
         BLOCKS.register("navigation_guide", cn.or15.cargoverse.block.NavigationGuideBlock::new);
@@ -145,9 +124,6 @@ public final class ModBlocks {
         BLOCKS.register(VehicleInstrumentType.LOAD.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.LOAD));
     public static final DeferredHolder<Block, Block> VEHICLE_BAROMETER =
         BLOCKS.register(VehicleInstrumentType.AIR_PRESSURE.id(), () -> new VehicleInstrumentBlock(VehicleInstrumentType.AIR_PRESSURE));
-
-    public static final DeferredHolder<Block, Block> PRODUCTION_LINE_TERMINAL =
-        BLOCKS.register("production_line_terminal", ProductionLineTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> TRADE_POINT_INFORMATION_CABINET =
         BLOCKS.register("trade_point_information_cabinet",

@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.client.screen.ShipSensorScreen;
 import cn.or15.cargoverse.client.screen.PlayerShippingProfileScreen;
 import cn.or15.cargoverse.client.screen.PlayerTradeInventoryScreen;
 import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
@@ -11,7 +10,6 @@ import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyDockingInterfaceRenderer;
 import cn.or15.cargoverse.client.renderer.HeavyConnectionPointRenderer;
 import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
-import cn.or15.cargoverse.client.renderer.ProductionLineTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.ContainerLoaderRenderer;
@@ -68,8 +66,6 @@ public final class CargoVerseClient {
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking_interface_part"));
     public static final ModelResourceLocation HEAVY_CONNECTION_POINT = ModelResourceLocation.standalone(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_connection_point"));
-    public static final ModelResourceLocation PRODUCTION_LINE_TERMINAL_BODY =
-        standaloneBlockModel("production_line_terminal/body");
     public static final ModelResourceLocation TRADE_POINT_INFORMATION_CABINET =
         standaloneBlockModel("trade_point_information_cabinet/complete");
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET =
@@ -121,7 +117,6 @@ public final class CargoVerseClient {
         event.register(HEAVY_DOCKING_MAIN);
         event.register(HEAVY_DOCKING_PART);
         event.register(HEAVY_CONNECTION_POINT);
-        event.register(PRODUCTION_LINE_TERMINAL_BODY);
         event.register(TRADE_POINT_INFORMATION_CABINET);
         event.register(WAREHOUSE_INFORMATION_CABINET);
         event.register(CONTAINER_LOADER);
@@ -170,7 +165,6 @@ public final class CargoVerseClient {
                         new PlayerShippingProfileScreen(profile));
                 }
             });
-        event.register(ModMenus.SHIP_SENSOR.get(), ShipSensorScreen::new);
         event.register(ModMenus.PLAYER_TRADE_INVENTORY.get(),
             PlayerTradeInventoryScreen::new);
     }
@@ -211,8 +205,6 @@ public final class CargoVerseClient {
             cn.or15.cargoverse.client.renderer.VehicleInstrumentTestRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_INSTRUMENT.get(),
             cn.or15.cargoverse.client.renderer.VehicleInstrumentRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.PRODUCTION_LINE_TERMINAL.get(),
-            ProductionLineTerminalRenderer::new);
         event.registerBlockEntityRenderer(
             ModBlockEntities.TRADE_POINT_INFORMATION_CABINET.get(),
             TradePointInformationCabinetRenderer::new);

@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.worldui;
 
-import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetWorldUi;
@@ -21,7 +20,6 @@ public final class WorldUiBootstrap {
 
     public static synchronized void bootstrap() {
         if (registered) return;
-        ProductionLineTerminalWorldUi.bootstrap();
         TradePointInformationCabinetWorldUi.bootstrap();
         WarehouseInformationCabinetWorldUi.bootstrap();
         ContainerLoaderWorldUi.bootstrap();

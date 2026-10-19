@@ -35,7 +35,6 @@ public final class TerminalLifecycleGameTests {
             ModBlocks.CARGO_UNLOADER.get(), ModBlocks.CARGO_MANUFACTURING_PLATFORM.get(),
             ModBlocks.ITEM_VENDING_MACHINE.get(),
             ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER.get(),
-            ModBlocks.PRODUCTION_LINE_TERMINAL.get(),
             ModBlocks.TRADE_POINT_INFORMATION_CABINET.get(),
             ModBlocks.WAREHOUSE_INPUT_INFORMATION_CABINET.get(),
             ModBlocks.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get(),

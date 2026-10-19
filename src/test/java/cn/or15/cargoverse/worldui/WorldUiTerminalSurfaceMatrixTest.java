@@ -8,8 +8,6 @@ import cn.or15.cargoverse.worldui.terminal.ContainerLoaderSurfaces;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalSurfaces;
 import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalWorldUi;
-import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalSurfaces;
-import cn.or15.cargoverse.worldui.terminal.ProductionLineTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
@@ -87,9 +85,6 @@ class WorldUiTerminalSurfaceMatrixTest {
 
     private static List<Terminal> terminals() {
         return List.of(
-            new Terminal("production_line_terminal",
-                ProductionLineTerminalWorldUi.DEFINITION_ID,
-                facing -> ProductionLineTerminalSurfaces.create(CONTROLLER, facing)),
             new Terminal("trade_point_information_cabinet",
                 TradePointInformationCabinetWorldUi.DEFINITION_ID,
                 facing -> TradePointInformationCabinetSurfaces.create(CONTROLLER, facing)),

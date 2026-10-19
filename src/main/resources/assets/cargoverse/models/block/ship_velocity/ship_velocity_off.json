@@ -1,9 +1,0 @@
-﻿{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "cargoverse:block/ship_velocity/ship_velocity_off"
-  }
-}
-
-
-

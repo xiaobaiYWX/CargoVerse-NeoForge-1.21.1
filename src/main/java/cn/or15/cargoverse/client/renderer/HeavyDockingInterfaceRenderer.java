@@ -35,7 +35,7 @@ public final class HeavyDockingInterfaceRenderer
                               PoseStack poseStack, MultiBufferSource buffers,
                               int packedLight, int packedOverlay) {
         BlockState state = blockEntity.getBlockState();
-        if (!(state.getBlock() instanceof RotaryDockingConnectorBlock)) return;
+        if (!blockEntity.hasController() || !(state.getBlock() instanceof RotaryDockingConnectorBlock)) return;
         Direction forward = state.getValue(RotaryDockingConnectorBlock.FACING);
         Direction up = state.getValue(RotaryDockingConnectorBlock.MOUNT_FACE);
         VertexConsumer solid = buffers.getBuffer(RenderType.solid());

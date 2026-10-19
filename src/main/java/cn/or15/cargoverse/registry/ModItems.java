@@ -67,9 +67,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> VEHICLE_BAROMETER =
         registerInstrumentModule(VehicleInstrumentType.AIR_PRESSURE);
 
-    public static final DeferredHolder<Item, Item> PRODUCTION_LINE_TERMINAL =
-        registerBlockItem("production_line_terminal", ModBlocks.PRODUCTION_LINE_TERMINAL);
-
     public static final DeferredHolder<Item, Item> TRADE_POINT_INFORMATION_CABINET =
         registerBlockItem("trade_point_information_cabinet",
             ModBlocks.TRADE_POINT_INFORMATION_CABINET);
@@ -148,21 +145,6 @@ public final class ModItems {
         LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER = registerBlockItem(
             "license_registration_terminal_placeholder",
             ModBlocks.LICENSE_REGISTRATION_TERMINAL_PLACEHOLDER);
-
-    public static final DeferredHolder<Item, Item> CARGO_MACHINERY_TERMINAL =
-        registerBlockItem("cargo_machinery_terminal", ModBlocks.CARGO_MACHINERY_TERMINAL);
-
-    public static final DeferredHolder<Item, Item> TRADE_POINT_TERMINAL =
-        registerBlockItem("trade_point_terminal", ModBlocks.TRADE_POINT_TERMINAL);
-
-    public static final DeferredHolder<Item, Item> SELL_TERMINAL =
-        registerBlockItem("sell_terminal", ModBlocks.SELL_TERMINAL);
-
-    public static final DeferredHolder<Item, Item> SHIPPING_TERMINAL =
-        registerBlockItem("shipping_terminal", ModBlocks.SHIPPING_TERMINAL);
-
-    public static final DeferredHolder<Item, Item> SHIP_VELOCITY =
-        registerBlockItem("ship_velocity", ModBlocks.SHIP_VELOCITY);
 
     public static final DeferredHolder<Item, Item> CARGO_DOCKING_PORT =
         registerBlockItem("cargo_docking_port", ModBlocks.CARGO_DOCKING_PORT);

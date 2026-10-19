@@ -4,7 +4,6 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
-import cn.or15.cargoverse.blockentity.ShipVelocityBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
 import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
 import cn.or15.cargoverse.blockentity.HeavyConnectionPointBlockEntity;
@@ -12,7 +11,6 @@ import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentBlockEntity;
-import cn.or15.cargoverse.blockentity.ProductionLineTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import cn.or15.cargoverse.blockentity.WarehouseInformationCabinetBlockEntity;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
@@ -74,15 +72,6 @@ public final class ModBlockEntities {
             ModBlocks.VEHICLE_VERTICAL_SPEED_INDICATOR.get(), ModBlocks.VEHICLE_TRACK_DEVIATION_INDICATOR.get(),
             ModBlocks.VEHICLE_SPEEDOMETER.get(), ModBlocks.VEHICLE_LOAD_METER.get(),
             ModBlocks.VEHICLE_BAROMETER.get(), ModBlocks.VEHICLE_INSTRUMENT_BASE.get()).build(null));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProductionLineTerminalBlockEntity>> PRODUCTION_LINE_TERMINAL =
-        BLOCK_ENTITY_TYPES.register(
-            "production_line_terminal",
-            () -> BlockEntityType.Builder.of(
-                ProductionLineTerminalBlockEntity::new,
-                ModBlocks.PRODUCTION_LINE_TERMINAL.get()
-            ).build(null)
-        );
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<TradePointInformationCabinetBlockEntity>>
@@ -185,12 +174,6 @@ public final class ModBlockEntities {
                 ItemVendingMachineBlockEntity::new,
                 ModBlocks.ITEM_VENDING_MACHINE.get()
             ).build(null)
-        );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShipVelocityBlockEntity>> SHIP_VELOCITY =
-        BLOCK_ENTITY_TYPES.register(
-            "ship_velocity",
-            () -> BlockEntityType.Builder.of(ShipVelocityBlockEntity::new, ModBlocks.SHIP_VELOCITY.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoDockingPortBlockEntity>> CARGO_DOCKING_PORT =

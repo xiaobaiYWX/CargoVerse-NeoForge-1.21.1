@@ -80,33 +80,22 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
             .setValue(MOUNT_FACE, mountFace)
             .setValue(DOCKING_STATE, VisualState.OFF);
         BlockPos partPos = context.getClickedPos().relative(modelRight(state));
-        return context.getLevel().getBlockState(partPos).canBeReplaced(context) ? state : null;
+        return HeavyDockingAssembly.available(context.getLevel(), partPos)
+            && context.getLevel().getBlockState(partPos).canBeReplaced(context) ? state : null;
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state,
                             LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        level.setBlock(pos.relative(modelRight(state)),
-            cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get()
-                .defaultBlockState().setValue(HeavyDockingInterfacePartBlock.FACING,
-                    state.getValue(FACING)).setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE,
-                    state.getValue(MOUNT_FACE)),
-            Block.UPDATE_ALL);
+        if (!level.isClientSide) HeavyDockingAssembly.placePart(level, pos, state);
     }
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                          boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
-            BlockPos partPos = pos.relative(modelRight(state));
-            BlockState part = level.getBlockState(partPos);
-            if (part.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get())
-                && part.getValue(HeavyDockingInterfacePartBlock.FACING) == state.getValue(FACING)
-                && part.getValue(HeavyDockingInterfacePartBlock.MOUNT_FACE)
-                    == state.getValue(MOUNT_FACE)) {
-                HeavyDockingInterfacePartBlock.removeFromController(level, partPos);
-            }
+            HeavyDockingAssembly.remove(level, pos, state, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -117,23 +106,18 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
     }
 
     InteractionResult rotateAssembly(Level level, BlockPos controllerPos, BlockState controllerState) {
+        if (!HeavyDockingAssembly.hasController(level, controllerPos, controllerState)) return InteractionResult.PASS;
         VisualState visualState = controllerState.getValue(DOCKING_STATE);
         if (visualState == VisualState.CONNECTED || visualState == VisualState.UNLOCKING) {
             return InteractionResult.PASS;
         }
-        Direction oldFacing = controllerState.getValue(FACING);
         Direction mountFace = controllerState.getValue(MOUNT_FACE);
-        Direction newFacing = HeavyDockingOrientation.rotateClockwise(oldFacing, mountFace);
-        Direction oldRight = HeavyDockingOrientation.modelRight(oldFacing, mountFace);
-        Direction newRight = HeavyDockingOrientation.modelRight(newFacing, mountFace);
-        BlockPos oldPartPos = controllerPos.relative(oldRight);
-        BlockPos newPartPos = controllerPos.relative(newRight);
-        BlockState oldPart = level.getBlockState(oldPartPos);
-        if (!oldPart.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get())
-            || oldPart.getValue(HeavyDockingInterfacePartBlock.FACING) != oldFacing
-            || oldPart.getValue(HeavyDockingInterfacePartBlock.MOUNT_FACE) != mountFace
+        Direction newFacing = HeavyDockingOrientation.rotateClockwise(controllerState.getValue(FACING), mountFace);
+        BlockState rotated = controllerState.setValue(FACING, newFacing);
+        BlockPos oldPartPos = HeavyDockingAssembly.partPosition(controllerPos, controllerState);
+        BlockPos newPartPos = HeavyDockingAssembly.partPosition(controllerPos, rotated);
+        if (!HeavyDockingAssembly.available(level, newPartPos)
             || !level.getBlockState(newPartPos).canBeReplaced()) return InteractionResult.PASS;
-
         if (level.getBlockEntity(controllerPos) instanceof RotaryDockingConnectorBlockEntity connector
             && connector.hasPhysicalConnection()) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
@@ -141,14 +125,16 @@ public final class RotaryDockingConnectorBlock extends DirectionalKineticBlock
         if (level.getBlockEntity(controllerPos) instanceof RotaryDockingConnectorBlockEntity connector) {
             connector.prepareForWrenchRotation();
         }
-        BlockState rotated = controllerState.setValue(FACING, newFacing);
-        HeavyDockingInterfacePartBlock.removeFromController(level, oldPartPos);
-        KineticBlockEntity.switchToBlockState(level, controllerPos, rotated);
-        level.setBlock(newPartPos,
-            cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE_PART.get()
-                .defaultBlockState().setValue(HeavyDockingInterfacePartBlock.FACING, newFacing)
-                .setValue(HeavyDockingInterfacePartBlock.MOUNT_FACE, mountFace),
-            Block.UPDATE_ALL);
+        // Candidate cancellation may update the visual state; preserve the authoritative current value.
+        BlockState current = level.getBlockState(controllerPos);
+        TerminalControllerLifecycle.mutateAssembly(level, controllerPos, () -> {
+            if (HeavyDockingAssembly.available(level, oldPartPos)
+                && HeavyDockingAssembly.matchesController(controllerState, level.getBlockState(oldPartPos))) {
+                level.removeBlock(oldPartPos, false);
+            }
+            KineticBlockEntity.switchToBlockState(level, controllerPos, current.setValue(FACING, newFacing));
+            HeavyDockingAssembly.placePart(level, controllerPos, level.getBlockState(controllerPos));
+        });
         com.simibubi.create.content.equipment.wrench.IWrenchable.playRotateSound(level, controllerPos);
         return InteractionResult.SUCCESS;
     }

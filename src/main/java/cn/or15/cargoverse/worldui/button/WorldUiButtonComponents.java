@@ -41,30 +41,6 @@ public final class WorldUiButtonComponents {
             WorldUiButtonModelFrame.horizontal(
                 new Vec3(8.0D, 0.0D, 8.5D), 1.0D));
 
-    public static final WorldUiButtonComponent PRODUCTION_PREVIEW_PREVIOUS =
-        embeddedComponent("production_line_terminal/preview_previous", 16, 16,
-            3.0D, 2.0D, new Vec3(0.0D, -0.382683D, 0.923880D),
-            productionPreviewFrame(new Vec3(29.5D, 20.0D, -3.5D)));
-    public static final WorldUiButtonComponent PRODUCTION_PREVIEW_NEXT =
-        embeddedComponent("production_line_terminal/preview_next", 16, 16,
-            3.0D, 2.0D, new Vec3(0.0D, -0.382683D, 0.923880D),
-            productionPreviewFrame(new Vec3(29.5D, 16.0D, -3.5D)));
-    public static final WorldUiButtonComponent PRODUCTION_SLOT_PREVIOUS =
-        embeddedComponent("production_line_terminal/slot_previous", 16, 16,
-            3.0D, 2.0D, new Vec3(0.0D, -0.923880D, 0.382683D),
-            productionConsoleFrame(new Vec3(-8.5D, 14.5D, 0.0D),
-                new Vec3(-8.5D, 15.0D, -4.0D)));
-    public static final WorldUiButtonComponent PRODUCTION_SLOT_NEXT =
-        embeddedComponent("production_line_terminal/slot_next", 16, 16,
-            3.0D, 2.0D, new Vec3(0.0D, -0.923880D, 0.382683D),
-            productionConsoleFrame(new Vec3(-8.5D, 14.5D, -3.0D),
-                new Vec3(-8.5D, 15.0D, -4.0D)));
-    public static final WorldUiButtonComponent PRODUCTION_CONFIRM =
-        embeddedComponent("production_line_terminal/confirm", 16, 16,
-            3.0D, 3.0D, new Vec3(0.0D, -0.923880D, 0.382683D),
-            productionConsoleFrame(new Vec3(-13.0D, 15.5D, -1.5D),
-                new Vec3(-11.0D, 15.0D, -1.0D)));
-
     public static final WorldUiButtonComponent WAREHOUSE_PAGE_PREVIOUS =
         embeddedComponent("warehouse_information_cabinet/page_previous", 16, 16,
             3.0D, 2.0D, new Vec3(0.0D, 0.0D, 1.0D),
@@ -76,8 +52,6 @@ public final class WorldUiButtonComponents {
 
     private static final List<WorldUiButtonComponent> MOMENTARY_COMPONENTS = List.of(
         NORMAL.component(),
-        PRODUCTION_PREVIEW_PREVIOUS, PRODUCTION_PREVIEW_NEXT,
-        PRODUCTION_SLOT_PREVIOUS, PRODUCTION_SLOT_NEXT, PRODUCTION_CONFIRM,
         WAREHOUSE_PAGE_PREVIOUS, WAREHOUSE_PAGE_NEXT);
 
     public static List<ResourceLocation> modelLocations() {
@@ -114,43 +88,6 @@ public final class WorldUiButtonComponents {
             new Vec3(0.0D, -1.0D, 0.0D),
             new Vec3(0.0D, 0.0D, -1.0D),
             0.01D, WorldUiButtonHighlightStyle.THIN.clearanceMcpx());
-    }
-
-    private static WorldUiButtonModelFrame productionPreviewFrame(
-        Vec3 rawCenterMcpx) {
-        double angle = Math.toRadians(22.5D);
-        Vec3 pivot = new Vec3(30.0D, 16.0D, -1.0D);
-        return productionFrame(rawCenterMcpx, pivot, angle,
-            new Vec3(-1.0D, 0.0D, 0.0D),
-            new Vec3(0.0D, -1.0D, 0.0D),
-            new Vec3(0.0D, 0.0D, -1.0D));
-    }
-
-    private static WorldUiButtonModelFrame productionConsoleFrame(
-        Vec3 rawCenterMcpx, Vec3 pivotMcpx) {
-        return productionFrame(rawCenterMcpx, pivotMcpx,
-            Math.toRadians(-22.5D),
-            new Vec3(-1.0D, 0.0D, 0.0D),
-            new Vec3(0.0D, 0.0D, -1.0D),
-            new Vec3(0.0D, 1.0D, 0.0D));
-    }
-
-    private static WorldUiButtonModelFrame productionFrame(
-        Vec3 rawCenterMcpx, Vec3 pivotMcpx, double angle,
-        Vec3 rawRight, Vec3 rawDown, Vec3 rawNormal) {
-        return new WorldUiButtonModelFrame(
-            pivotMcpx.add(rotateX(rawCenterMcpx.subtract(pivotMcpx), angle)),
-            rotateX(rawRight, angle), rotateX(rawDown, angle),
-            rotateX(rawNormal, angle), 0.01D,
-            WorldUiButtonHighlightStyle.THIN.clearanceMcpx());
-    }
-
-    private static Vec3 rotateX(Vec3 vector, double angle) {
-        double cosine = Math.cos(angle);
-        double sine = Math.sin(angle);
-        return new Vec3(vector.x,
-            vector.y * cosine - vector.z * sine,
-            vector.y * sine + vector.z * cosine);
     }
 
     private static ResourceLocation model(String modelPath) {

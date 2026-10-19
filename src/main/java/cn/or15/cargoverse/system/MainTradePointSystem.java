@@ -21,7 +21,6 @@ public final class MainTradePointSystem {
 
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(ModItems.TERMINAL_CONNECTION_TOOL.get());
-        output.accept(ModItems.PRODUCTION_LINE_TERMINAL.get());
         output.accept(ModItems.TRADE_POINT_INFORMATION_CABINET.get());
         output.accept(ModItems.WAREHOUSE_INPUT_INFORMATION_CABINET.get());
         output.accept(ModItems.WAREHOUSE_OUTPUT_INFORMATION_CABINET.get());
@@ -40,10 +39,6 @@ public final class MainTradePointSystem {
         VoidSettlementUnitItem.setBalance(fullSettlementUnit,
             VoidSettlementUnitItem.MAX_BALANCE);
         output.accept(fullSettlementUnit);
-        output.accept(ModItems.CARGO_MACHINERY_TERMINAL.get());
-        output.accept(ModItems.TRADE_POINT_TERMINAL.get());
-        output.accept(ModItems.SELL_TERMINAL.get());
-        output.accept(ModItems.SHIPPING_TERMINAL.get());
     }
 
     public static void tick(MinecraftServer server) {

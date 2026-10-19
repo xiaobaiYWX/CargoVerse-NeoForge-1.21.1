@@ -5,6 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
@@ -23,7 +27,6 @@ public final class HeavyDockingInterfacePartBlock extends Block
     implements com.simibubi.create.content.equipment.wrench.IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final DirectionProperty MOUNT_FACE = DirectionProperty.create("mount_face");
-    private static final ThreadLocal<Boolean> CONTROLLER_CLEANUP = ThreadLocal.withInitial(() -> false);
     private static final VoxelShape SHAPE = Shapes.block();
 
     public HeavyDockingInterfacePartBlock() {
@@ -54,27 +57,22 @@ public final class HeavyDockingInterfacePartBlock extends Block
         return Shapes.empty();
     }
 
-    static void removeFromController(Level level, BlockPos pos) {
-        CONTROLLER_CLEANUP.set(true);
-        try {
-            level.removeBlock(pos, false);
-        } finally {
-            CONTROLLER_CLEANUP.set(false);
-        }
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level,
+                                       BlockPos pos, Player player) {
+        return new ItemStack(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE.get());
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
                             boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && !CONTROLLER_CLEANUP.get()) {
-            BlockPos controllerPos = pos.relative(HeavyDockingOrientation.modelRight(
-                state.getValue(FACING), state.getValue(MOUNT_FACE)).getOpposite());
-            BlockState controller = level.getBlockState(controllerPos);
-            if (controller.is(cn.or15.cargoverse.registry.ModBlocks.HEAVY_DOCKING_INTERFACE.get())
-                && controller.getValue(RotaryDockingConnectorBlock.FACING) == state.getValue(FACING)
-                && controller.getValue(RotaryDockingConnectorBlock.MOUNT_FACE)
-                    == state.getValue(MOUNT_FACE)) {
-                level.destroyBlock(controllerPos, true);
+        if (!level.isClientSide && !state.is(newState.getBlock())) {
+            BlockPos controllerPos = HeavyDockingAssembly.controllerPosition(pos, state);
+            if (HeavyDockingAssembly.available(level, controllerPos)) {
+                BlockState controller = level.getBlockState(controllerPos);
+                if (HeavyDockingAssembly.matchesController(controller, state)) {
+                    HeavyDockingAssembly.remove(level, controllerPos, controller, pos);
+                }
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -83,13 +81,13 @@ public final class HeavyDockingInterfacePartBlock extends Block
     @Override
     public net.minecraft.world.InteractionResult onWrenched(
         BlockState state, net.minecraft.world.item.context.UseOnContext context) {
-        BlockPos controllerPos = context.getClickedPos().relative(HeavyDockingOrientation.modelRight(
-            state.getValue(FACING), state.getValue(MOUNT_FACE)).getOpposite());
+        BlockPos controllerPos = HeavyDockingAssembly.controllerPosition(context.getClickedPos(), state);
+        if (!HeavyDockingAssembly.available(context.getLevel(), controllerPos)) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
         BlockState controllerState = context.getLevel().getBlockState(controllerPos);
         if (!(controllerState.getBlock() instanceof RotaryDockingConnectorBlock controller)
-            || controllerState.getValue(RotaryDockingConnectorBlock.FACING) != state.getValue(FACING)
-            || controllerState.getValue(RotaryDockingConnectorBlock.MOUNT_FACE)
-                != state.getValue(MOUNT_FACE)) {
+            || !HeavyDockingAssembly.matchesController(controllerState, state)) {
             return net.minecraft.world.InteractionResult.PASS;
         }
         return controller.rotateAssembly(context.getLevel(), controllerPos, controllerState);

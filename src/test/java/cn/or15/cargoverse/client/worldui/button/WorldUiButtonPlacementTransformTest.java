@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class WorldUiButtonPlacementTransformTest {
     @Test
     void embeddedModelFrameMapsBackToItsSingleInteractionAnchor() {
-        var instance = WorldUiButtonComponents.PRODUCTION_PREVIEW_PREVIOUS
-            .instance("preview");
+        var instance = WorldUiButtonComponents.WAREHOUSE_PAGE_PREVIOUS
+            .instance("page_previous");
         var frame = instance.component().modelFrame();
         Vec3 right = new Vec3(-1.0D, 0.0D, 0.0D);
         Vec3 down = new Vec3(0.0D, -0.9238795325D, -0.3826834324D);

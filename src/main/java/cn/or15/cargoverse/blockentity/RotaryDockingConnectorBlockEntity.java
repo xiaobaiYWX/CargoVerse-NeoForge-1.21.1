@@ -2,6 +2,7 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.RotaryDockingConnectorBlock;
 import cn.or15.cargoverse.block.HeavyDockingOrientation;
+import cn.or15.cargoverse.block.HeavyDockingAssembly;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -40,6 +41,16 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     }
     @Override
     public void tick() {
+        if (isRemoved()) return;
+        if (this.level instanceof ServerLevel serverLevel && !hasController()) {
+            // Bulk editors can bypass Block.onRemove and leave the old entity and constraints alive.
+            if (serverLevel.getBlockEntity(this.worldPosition) == this) {
+                serverLevel.removeBlockEntity(this.worldPosition);
+            } else if (!isRemoved()) {
+                this.setRemoved();
+            }
+            return;
+        }
         super.tick();
         if (this.level instanceof ServerLevel serverLevel) {
             if (this.restorer.process(serverLevel)) return;
@@ -50,6 +61,7 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     }
     @Override
     public void remove() {
+        this.restorer.load(null);
         if (this.level instanceof ServerLevel serverLevel) this.stateMachine.forceDisconnect(serverLevel);
         super.remove();
     }
@@ -67,7 +79,13 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
             : (float) this.stateMachine.progress();
     }
     public boolean hasPhysicalConnection() {
-        return this.pairing.isConnected();
+        return hasController() && this.pairing.isConnected();
+    }
+
+    public boolean hasController() {
+        return this.level != null && !isRemoved()
+            && HeavyDockingAssembly.hasController(this.level, this.worldPosition, getBlockState())
+            && this.level.getBlockEntity(this.worldPosition) == this;
     }
     boolean hasTemporaryAlignment() {
         return this.level instanceof ServerLevel serverLevel
@@ -83,7 +101,7 @@ public final class RotaryDockingConnectorBlockEntity extends KineticBlockEntity
     }
 
     void onDockingStateChanged(RotaryDockingState state) {
-        if (this.level == null) return;
+        if (!hasController()) return;
         BlockState blockState = this.getBlockState();
         if (blockState.hasProperty(RotaryDockingConnectorBlock.DOCKING_STATE)) {
             var visual = RotaryDockingConnectorBlock.VisualState.from(state);

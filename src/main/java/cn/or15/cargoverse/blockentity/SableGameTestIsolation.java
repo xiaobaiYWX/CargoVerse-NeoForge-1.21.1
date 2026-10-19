@@ -100,6 +100,18 @@ public final class SableGameTestIsolation {
         removeAllSubLevels(level);
     }
 
+    @BeforeBatch(batch = "sable_heavy_11_part_removal")
+    @AfterBatch(batch = "sable_heavy_11_part_removal")
+    public static void afterHeavyPartRemoval(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
+    @BeforeBatch(batch = "sable_heavy_12_core_removal")
+    @AfterBatch(batch = "sable_heavy_12_core_removal")
+    public static void afterHeavyCoreRemoval(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
     private static void removeAllSubLevels(ServerLevel level) {
         SubLevelContainer container = SubLevelContainer.getContainer(level);
         List<SubLevel> fixtures = List.copyOf(container.getAllSubLevels());

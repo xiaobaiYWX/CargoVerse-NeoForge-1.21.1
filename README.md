@@ -93,7 +93,7 @@ data/<namespace>/
 
 装载货物与卸货需求由贸易点引用的资源表决定。资源表以标签筛选货物，并在贸易点实例创建时冻结为具体 `namespace:class/good`；收购和出售各自维护库存，也可通过 `create_inventory: false` 配置为无库存交易。一级分类固定为 24 类，二级货物可由数据包增删；分类贴花已接入 V3.0 图标，未知分类使用 none。
 
-`cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。生产线终端当前仅保留方块、模型与停用提示，不参与贸易点运算；`shipping_terminal` 与 `trade_point_terminal` 是普通装饰方块。
+`cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 
 交易币种固定为 `cargoverse:void_byte`。玩家必须携带 `cargoverse:void_settlement_unit` 才能完成需要付款或收款的业务；终端价格仪表统一显示缩写 `VB`。虚空混合物保留异常物质设定及封装货物，不再提供世界流体或配套流体储运，也不会自动转换为交易余额。
 
@@ -115,7 +115,7 @@ data/<namespace>/
 - [命令](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/03_命令.md)
 - [世界表面 UI 系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/09世界表面UI系统/README.md)
 - [玩家贸易点](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/11玩家贸易点/README.md)
-- [玩家档案系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/12玩家档案系统/README.md)
+- [航运手册与玩家档案](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/12航运手册与玩家档案/README.md)
 - [载具仪表](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/13载具仪表/README.md)
 - [服务器性能检查](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/04_服务器性能检查.md)
 
