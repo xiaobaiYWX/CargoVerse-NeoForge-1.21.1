@@ -1,48 +1,68 @@
 package cn.or15.cargoverse.playertrade;
 
-/** Compact client-synced row shown on the player warehouse terminal. */
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Compact client-synced row shown in the warehouse goods editor and public cabinet. */
 public record PlayerWarehouseRow(String cargoGoodId, int units, int capacity,
-                                 double averageIntegrity,
                                  int purchasePrice, int salePrice,
-                                 int saleReserveUnits,
-                                 int purchaseTargetUnits,
-                                 int minimumPurchaseIntegrity,
                                  boolean purchasesEnabled,
-                                 boolean salesEnabled) {
+                                 boolean salesEnabled, String displayName) {
     public PlayerWarehouseRow {
         cargoGoodId = cargoGoodId == null ? "" : cargoGoodId;
-        capacity = PlayerTradeListing.MAX_CAPACITY;
+        displayName=displayName==null ? "" : displayName.substring(0,Math.min(256,displayName.length()));
+        capacity = Math.max(0, capacity);
         units = Math.clamp(units, 0, capacity);
-        averageIntegrity = Double.isFinite(averageIntegrity)
-            ? Math.clamp(averageIntegrity, 0.0D, 1.0D) : 1.0D;
         purchasePrice = Math.max(0, purchasePrice);
         salePrice = Math.max(0, salePrice);
-        saleReserveUnits = Math.clamp(saleReserveUnits, 0, capacity);
-        purchaseTargetUnits = Math.clamp(purchaseTargetUnits, 0, capacity);
-        minimumPurchaseIntegrity = Math.clamp(minimumPurchaseIntegrity, 0,
-            100);
     }
 
     public static PlayerWarehouseRow fromListing(PlayerTradeListing listing) {
         return new PlayerWarehouseRow(listing.cargoGoodId(), listing.units(),
-            listing.capacity(), listing.averageIntegrity(),
+            listing.capacity(),
             listing.purchasePrice(), listing.salePrice(),
-            listing.saleReserveUnits(), listing.purchaseTargetUnits(),
-            listing.minimumPurchaseIntegrity(), listing.purchasesEnabled(),
-            listing.salesEnabled());
-    }
-
-    public static PlayerWarehouseRow unconfigured(String cargoGoodId,
-                                                   int baseValue) {
-        return fromListing(PlayerTradeListing.defaults(cargoGoodId,
-            baseValue));
+            listing.purchasesEnabled(),
+            listing.salesEnabled(), cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
+                .good(net.minecraft.resources.ResourceLocation.tryParse(listing.cargoGoodId())).map(value -> value.displayName()).orElse(listing.cargoGoodId()));
     }
 
     public int sellableUnits() {
-        return salesEnabled ? Math.max(0, units - saleReserveUnits) : 0;
+        return salesEnabled ? units : 0;
     }
 
     public int purchasableUnits() {
-        return purchasesEnabled ? Math.max(0, purchaseTargetUnits - units) : 0;
+        return purchasesEnabled ? capacity - units : 0;
+    }
+    public static ListTag writeRows(List<PlayerWarehouseRow> rows) {
+        ListTag list = new ListTag();
+        for (PlayerWarehouseRow row : rows) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("ItemCargoKey", row.cargoGoodId());
+            entry.putString("ItemName",row.displayName());
+            entry.putInt("Units", row.units());
+            entry.putInt("Capacity", row.capacity());
+            entry.putInt("PurchasePrice", row.purchasePrice());
+            entry.putInt("SalePrice", row.salePrice());
+            entry.putBoolean("Purchases", row.purchasesEnabled());
+            entry.putBoolean("Sales", row.salesEnabled());
+            list.add(entry);
+        }
+        return list;
+    }
+
+    public static List<PlayerWarehouseRow> readRows(ListTag list) {
+        List<PlayerWarehouseRow> rows = new ArrayList<>();
+        for (int index = 0; index < Math.min(list.size(), 512);
+             index++) {
+            CompoundTag entry = list.getCompound(index);
+            rows.add(new PlayerWarehouseRow(entry.getString("ItemCargoKey"),
+                entry.getInt("Units"), entry.getInt("Capacity"),
+                entry.getInt("PurchasePrice"),
+                entry.getInt("SalePrice"),
+                entry.getBoolean("Purchases"), entry.getBoolean("Sales"),entry.getString("ItemName")));
+        }
+        return List.copyOf(rows);
     }
 }

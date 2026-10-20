@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/general_supplies/documents",
+  "cargo_class": "general_supplies",
+  "unit_mass": 0.01,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:moisture_proof",
+      "loss_interval_ticks": 200,
+      "loss_count": 1
+    }
+  ]
+}

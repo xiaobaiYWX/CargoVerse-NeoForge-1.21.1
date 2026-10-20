@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "aeronautics:adjustable_burner",
+    "aeronautics:steam_vent",
+    "create:blaze_burner",
+    "create:cart_assembler",
+    "create:crushing_wheel",
+    "create:elevator_pulley",
+    "create:empty_blaze_burner",
+    "create:flywheel",
+    "create:hose_pulley",
+    "create:large_water_wheel",
+    "create:mechanical_piston",
+    "create:mechanical_pump",
+    "create:rope_pulley",
+    "create:schematicannon",
+    "create:steam_engine",
+    "create:sticky_mechanical_piston",
+    "create:water_wheel",
+    "simulated:physics_assembler",
+    "simulated:rope_winch"
+  ]
+}

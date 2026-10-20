@@ -30,6 +30,7 @@ public final class TerminalConnectionSessionService {
 
     public static void selectPlayer(ServerPlayer player,
                                     PlayerTradePointBlockEntity core) {
+        if (core == null || !core.requireAvailable(player)) return;
         select(player, new Selection(SelectionKind.PLAYER,
             core.tradePointId().toString(), player.level().dimension().location(),
             core.getBlockPos()));

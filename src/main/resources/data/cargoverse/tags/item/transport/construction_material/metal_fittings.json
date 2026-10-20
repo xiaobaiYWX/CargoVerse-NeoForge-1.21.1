@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "create:andesite_bars",
+    "create:andesite_ladder",
+    "create:andesite_scaffolding",
+    "create:brass_bars",
+    "create:brass_ladder",
+    "create:brass_scaffolding",
+    "create:copper_bars",
+    "create:copper_ladder",
+    "create:copper_scaffolding",
+    "create:copycat_panel",
+    "create:copycat_step",
+    "create:metal_bracket",
+    "create:wooden_bracket",
+    "minecraft:chain",
+    "minecraft:iron_bars",
+    "minecraft:iron_door",
+    "minecraft:iron_trapdoor",
+    "minecraft:lightning_rod"
+  ]
+}

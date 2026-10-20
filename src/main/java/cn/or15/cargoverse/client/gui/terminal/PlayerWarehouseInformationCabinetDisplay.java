@@ -1,23 +1,19 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.client.CargoGoodNames;
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
-import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
+import cn.or15.cargoverse.client.ItemCargoNames;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.SplitFlapDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
-import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseTerminalViewState;
-import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.playertrade.PlayerTradeListing;
+import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseInformationCabinetViewState;
 import cn.or15.cargoverse.playertrade.PlayerWarehousePaging;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.worldui.SurfaceRect;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.resources.ResourceLocation;
 
 /** Four-row sale/purchase display for the player information cabinet. */
 public final class PlayerWarehouseInformationCabinetDisplay {
@@ -34,15 +30,13 @@ public final class PlayerWarehouseInformationCabinetDisplay {
         SplitFlapDisplay.Alignment.LEFT, "inventory_mode");
     private static final SplitFlapDisplay PAGE = flap(8,
         SplitFlapDisplay.Alignment.LEFT, "inventory_page");
-    private static final DeltaIndicator TREND = new DeltaIndicator(5, 2,
-        InstrumentInfo.localized("inventory_market_trend"));
     private static final IconMonitor ICON = new IconMonitor(
         InstrumentInfo.localized("inventory_cargo_icon"));
     private final InstrumentStateCache<AnimationState> animations =
         new InstrumentStateCache<>(ignored -> new AnimationState());
 
     public void render(WorldUiRenderContext context,
-                       PlayerWarehouseTerminalViewState state) {
+                       PlayerWarehouseInformationCabinetViewState state) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(state, "state");
         AnimationState animation = animations.stateFor(state.animationKey());
@@ -70,47 +64,29 @@ public final class PlayerWarehouseInformationCabinetDisplay {
         switch (target.field) {
             case "name" -> NAME.renderAnimated(context,
                 row == null ? emptyName(state, target.row)
-                    : CargoGoodNames.name(row.cargoGoodId()).getString(),
+                    : row.displayName().isBlank() ? ItemCargoNames.name(row.cargoGoodId()).getString() : row.displayName(),
                 full, WorldUiRenderLayers.CONTENT, rowAnimation.name);
             case "capacity" -> CAPACITY.renderAnimated(context,
                 row == null ? "" : available(row, state.saleMode()) + "/"
-                    + PlayerTradeListing.MAX_CAPACITY,
+                    + row.capacity(),
                 full, WorldUiRenderLayers.CONTENT, rowAnimation.capacity);
             case "price" -> PRICE.renderAnimated(context,
                 row == null ? "" : TerminalDisplayText.fitWithSuffix(
-                    Integer.toString(price(row, state.saleMode())), "VB/t",
+                    Integer.toString(price(row, state.saleMode())), "VB/U",
                     PRICE_SLOTS), full, WorldUiRenderLayers.CONTENT,
                 rowAnimation.price);
-            case "trend" -> renderTrend(context, row, state.saleMode(), full,
-                rowAnimation.trend);
             case "icon" -> {
                 if (row == null) {
                     ICON.renderEmpty(context, full, WorldUiRenderLayers.CONTENT,
                         rowAnimation.icon);
                 } else {
-                    ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(
+                    ICON.renderAnimated(context, ItemCargoIcon.monitorIcon(
                         row.cargoGoodId()), full, WorldUiRenderLayers.CONTENT,
                         rowAnimation.icon);
                 }
             }
             default -> { }
         }
-    }
-
-    private static void renderTrend(WorldUiRenderContext context,
-        PlayerWarehouseRow row, boolean saleMode, SurfaceRect full,
-        DeltaIndicator.AnimationState animation) {
-        if (row == null) {
-            TREND.renderAnimatedMessage(context, 0.0D, "", full,
-                WorldUiRenderLayers.CONTENT, animation);
-            return;
-        }
-        int base = basePrice(row.cargoGoodId());
-        int delta = price(row, saleMode) - base;
-        double pointer = base <= 0 ? 0.0D
-            : DeltaIndicator.normalize(delta / (double) base);
-        TREND.renderAnimated(context, pointer, delta, "VB", full,
-            WorldUiRenderLayers.CONTENT, animation);
     }
 
     private static int price(PlayerWarehouseRow row, boolean saleMode) {
@@ -121,14 +97,8 @@ public final class PlayerWarehouseInformationCabinetDisplay {
         return saleMode ? row.sellableUnits() : row.purchasableUnits();
     }
 
-    private static int basePrice(String cargoGoodId) {
-        ResourceLocation id = ResourceLocation.tryParse(cargoGoodId);
-        return id == null ? 0 : CargoDataReloadListener.INSTANCE.get().good(id)
-            .map(good -> good.baseValue()).orElse(0);
-    }
-
     private static List<PlayerWarehouseRow> visibleRows(
-        PlayerWarehouseTerminalViewState state) {
+        PlayerWarehouseInformationCabinetViewState state) {
         return state.rows().stream().filter(row -> state.saleMode()
             ? row.salesEnabled() : row.purchasesEnabled()).toList();
     }
@@ -139,7 +109,7 @@ public final class PlayerWarehouseInformationCabinetDisplay {
             + "/" + pages;
     }
 
-    private static String emptyName(PlayerWarehouseTerminalViewState state,
+    private static String emptyName(PlayerWarehouseInformationCabinetViewState state,
                                     int row) {
         if (row != 0) return "";
         if (!state.bound()) return TerminalDisplayText.unbound();
@@ -187,8 +157,6 @@ public final class PlayerWarehouseInformationCabinetDisplay {
             CAPACITY.createAnimationState();
         private final SplitFlapDisplay.AnimationState price =
             PRICE.createAnimationState();
-        private final DeltaIndicator.AnimationState trend =
-            TREND.createAnimationState();
         private final IconMonitor.AnimationState icon =
             ICON.createAnimationState();
     }

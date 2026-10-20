@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "create:display_link",
+    "create:factory_gauge",
+    "create:redstone_link",
+    "minecraft:acacia_button",
+    "minecraft:birch_button",
+    "minecraft:cherry_button",
+    "minecraft:comparator",
+    "minecraft:dark_oak_button",
+    "minecraft:daylight_detector",
+    "minecraft:jungle_button",
+    "minecraft:lever",
+    "minecraft:mangrove_button",
+    "minecraft:oak_button",
+    "minecraft:polished_blackstone_button",
+    "minecraft:redstone_torch",
+    "minecraft:repeater",
+    "minecraft:spruce_button",
+    "minecraft:stone_button",
+    "minecraft:tripwire_hook"
+  ]
+}

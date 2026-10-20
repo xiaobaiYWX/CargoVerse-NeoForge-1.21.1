@@ -229,7 +229,7 @@ public final class TradeMapSharedMarkerSavedData extends SavedData {
                 ResourceLocation id = ResourceLocation.tryParse(value);
                 if (id != null) result.add(id.toString());
                 if (result.size()
-                    >= cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS) {
+                    >= cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog.MAX_GOODS) {
                     break;
                 }
             }

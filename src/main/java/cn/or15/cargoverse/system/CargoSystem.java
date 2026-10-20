@@ -8,7 +8,7 @@ import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.CargoProtectionHandler;
 import cn.or15.cargoverse.cargo.CargoVisualEffects;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.CargoGoodCatalogSync;
+import cn.or15.cargoverse.cargo.data.ItemCargoCatalogSync;
 import cn.or15.cargoverse.maintenance.CargoAssetMaintenance;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.registry.ModItems;
@@ -21,7 +21,8 @@ import net.neoforged.bus.api.IEventBus;
 public final class CargoSystem {
     public static void registerGameEvents(IEventBus gameBus) {
         gameBus.addListener(CargoDataReloadListener::onAddReloadListeners);
-        gameBus.addListener(CargoGoodCatalogSync::onDatapackSync);
+        gameBus.addListener(CargoDataReloadListener::onTagsUpdated);
+        gameBus.addListener(ItemCargoCatalogSync::onDatapackSync);
         gameBus.addListener(CargoAssetMaintenance::onLogin);
         gameBus.addListener(CargoAssetMaintenance::onLogout);
         gameBus.addListener(DecalInteractionHandler::onRightClickBlock);

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/vehicle/propulsion",
+  "cargo_class": "vehicle",
+  "unit_mass": 1,
+  "transport_requirements": []
+}

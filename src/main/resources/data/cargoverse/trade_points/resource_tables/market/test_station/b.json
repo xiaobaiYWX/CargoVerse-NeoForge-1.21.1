@@ -1,673 +1,1347 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "sales": [
     {
-      "cargo_good": "cargoverse:agriculture/cotton_bales",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_bone_meal",
+      "item": "minecraft:bone_meal",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:agriculture/hydroponic_leafy_greens",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_sugar_cane",
+      "item": "minecraft:sugar_cane",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:anomalous_cargo/memory_echo_media",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_wheat_seeds",
+      "item": "minecraft:wheat_seeds",
+      "unit_price": 2,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:anomalous_cargo/temporal_lag_clusters",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_cinder_flour",
+      "item": "create:cinder_flour",
+      "unit_price": 8,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:aquatic/chilled_sea_shrimp",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_blaze_powder",
+      "item": "minecraft:blaze_powder",
+      "unit_price": 30,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:aquatic/purified_shellfish",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_gunpowder",
+      "item": "minecraft:gunpowder",
+      "unit_price": 16,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:chemical_material/culture_medium",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_andesite_casing",
+      "item": "create:andesite_casing",
+      "unit_price": 32,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:chemical_material/industrial_lubricant",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_cracked_stone_bricks",
+      "item": "minecraft:cracked_stone_bricks",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:construction_material/insulation_panels",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_iron_bars",
+      "item": "minecraft:iron_bars",
+      "unit_price": 12,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:construction_material/tempered_glass_panels",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_oak_planks",
+      "item": "minecraft:oak_planks",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:electronics/communication_relays",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_stone_bricks",
+      "item": "minecraft:stone_bricks",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:electronics/industrial_sensors",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_electron_tube",
+      "item": "create:electron_tube",
+      "unit_price": 48,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:electronics/precursor_navigation_cores",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_observer",
+      "item": "minecraft:observer",
+      "unit_price": 70,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:energy_fuel/biomass_briquettes",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_redstone_lamp",
+      "item": "minecraft:redstone_lamp",
+      "unit_price": 45,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_simulated_laser_sensor",
+      "item": "simulated:laser_sensor",
+      "unit_price": 210,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:general_supplies/durable_workwear",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_charcoal",
+      "item": "minecraft:charcoal",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_builders_tea",
+      "item": "create:builders_tea",
+      "unit_price": 15,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:hazardous_material/heavy_metal_filter_cake",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_sweet_roll",
+      "item": "create:sweet_roll",
+      "unit_price": 16,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:hazardous_material/spent_isotope_sources",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_apple",
+      "item": "minecraft:apple",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:livestock/breeding_sheep",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:livestock/pollinator_colonies",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_cod",
+      "item": "minecraft:cod",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:machinery/industrial_pump_sets",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_cookie",
+      "item": "minecraft:cookie",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:machinery/precision_machine_tools",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_egg",
+      "item": "minecraft:egg",
+      "unit_price": 2,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:mechanical_parts/precision_bearings",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_honey_bottle",
+      "item": "minecraft:honey_bottle",
+      "unit_price": 12,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:mechanical_parts/scrapped_electronic_components",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_potato",
+      "item": "minecraft:potato",
+      "unit_price": 2,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:mechanical_parts/transmission_gears",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_sugar",
+      "item": "minecraft:sugar",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:medical_supply/regenerative_culture_fluid",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_arrow",
+      "item": "minecraft:arrow",
+      "unit_price": 6,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:medical_supply/vaccine_preparations",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_book",
+      "item": "minecraft:book",
+      "unit_price": 16,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:prefab_structure/closed_loop_hydroponic_modules",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_echo_shard",
+      "item": "minecraft:echo_shard",
+      "unit_price": 220,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:prefab_structure/greenhouse_frame_modules",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_flower_pot",
+      "item": "minecraft:flower_pot",
+      "unit_price": 12,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:prefab_structure/prefab_habitat_pods",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_ink_sac",
+      "item": "minecraft:ink_sac",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:processed_resource/dried_organic_residue",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_lantern",
+      "item": "minecraft:lantern",
+      "unit_price": 14,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:processed_resource/iron_concentrate",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_mossy_cobblestone",
+      "item": "minecraft:mossy_cobblestone",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:processed_resource/recyclable_metal_scrap",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_nautilus_shell",
+      "item": "minecraft:nautilus_shell",
+      "unit_price": 110,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:raw_resource/copper_ore",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_rotten_flesh",
+      "item": "minecraft:rotten_flesh",
+      "unit_price": 1,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:raw_resource/quartz_sand",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_minecraft_spyglass",
+      "item": "minecraft:spyglass",
+      "unit_price": 80,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:refined_resource/optical_glass_blanks",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_andesite_funnel",
+      "item": "create:andesite_funnel",
+      "unit_price": 25,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:refined_resource/structural_steel_ingots",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_chute",
+      "item": "create:chute",
+      "unit_price": 20,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:research_sample/ruin_material_sections",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_fluid_pipe",
+      "item": "create:fluid_pipe",
+      "unit_price": 10,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:research_sample/upper_air_microbe_samples",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_item_vault",
+      "item": "create:item_vault",
+      "unit_price": 80,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:special_resource/glowstone_luminant",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_crushing_wheel",
+      "item": "create:crushing_wheel",
+      "unit_price": 220,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:special_resource/old_world_alloy_fragments",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_mechanical_harvester",
+      "item": "create:mechanical_harvester",
+      "unit_price": 190,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:tools_equipment/field_sampling_kits",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_mechanical_plough",
+      "item": "create:mechanical_plough",
+      "unit_price": 140,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_mechanical_pump",
+      "item": "create:mechanical_pump",
+      "unit_price": 90,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:valuables/artisan_jewelry",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_rope_pulley",
+      "item": "create:rope_pulley",
+      "unit_price": 140,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:valuables/restored_old_world_art",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_gearbox",
+      "item": "create:gearbox",
+      "unit_price": 60,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:vehicle/mining_haulers",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_shaft",
+      "item": "create:shaft",
+      "unit_price": 10,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:vehicle/survey_drones",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_andesite_alloy",
+      "item": "create:andesite_alloy",
+      "unit_price": 13,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:weapon_armor/guard_armor",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_brass_sheet",
+      "item": "create:brass_sheet",
+      "unit_price": 28,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     },
     {
-      "cargo_good": "cargoverse:weapon_armor/ship_defense_gun_sets",
-      "price_multiplier": 0.9,
-      "inventory": {
-        "initial": 10000.0,
-        "capacity": 20000.0,
-        "daily_restock": 10000.0
+      "rule_id": "sell_create_iron_sheet",
+      "item": "create:iron_sheet",
+      "unit_price": 16,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_create_powdered_obsidian",
+      "item": "create:powdered_obsidian",
+      "unit_price": 12,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_create_zinc_ingot",
+      "item": "create:zinc_ingot",
+      "unit_price": 12,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_clay_ball",
+      "item": "minecraft:clay_ball",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_feather",
+      "item": "minecraft:feather",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_iron_nugget",
+      "item": "minecraft:iron_nugget",
+      "unit_price": 1,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_paper",
+      "item": "minecraft:paper",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_aeronautics_levitite",
+      "item": "aeronautics:levitite",
+      "unit_price": 38,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_create_raw_zinc",
+      "item": "create:raw_zinc",
+      "unit_price": 7,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_andesite",
+      "item": "minecraft:andesite",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_cobblestone",
+      "item": "minecraft:cobblestone",
+      "unit_price": 1,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_flint",
+      "item": "minecraft:flint",
+      "unit_price": 2,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_netherrack",
+      "item": "minecraft:netherrack",
+      "unit_price": 1,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_obsidian",
+      "item": "minecraft:obsidian",
+      "unit_price": 12,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_prismarine_shard",
+      "item": "minecraft:prismarine_shard",
+      "unit_price": 15,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_raw_copper",
+      "item": "minecraft:raw_copper",
+      "unit_price": 4,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_sand",
+      "item": "minecraft:sand",
+      "unit_price": 3,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_create_copper_backtank",
+      "item": "create:copper_backtank",
+      "unit_price": 250,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_create_sand_paper",
+      "item": "create:sand_paper",
+      "unit_price": 5,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_brush",
+      "item": "minecraft:brush",
+      "unit_price": 35,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_iron_axe",
+      "item": "minecraft:iron_axe",
+      "unit_price": 100,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_iron_pickaxe",
+      "item": "minecraft:iron_pickaxe",
+      "unit_price": 100,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_aeronautics_andesite_propeller",
+      "item": "aeronautics:andesite_propeller",
+      "unit_price": 180,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_aeronautics_white_envelope",
+      "item": "aeronautics:white_envelope",
+      "unit_price": 30,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
+      }
+    },
+    {
+      "rule_id": "sell_simulated_docking_connector",
+      "item": "simulated:docking_connector",
+      "unit_price": 160,
+      "stock": {
+        "initial": 2048,
+        "capacity": 4096,
+        "daily_restock": 1024
       }
     }
   ],
   "acquisitions": [
     {
-      "cargo_good": "cargoverse:agriculture/bagged_wheat",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_tree_fertilizer",
+      "item": "create:tree_fertilizer",
+      "unit_price": 12,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:agriculture/greenhouse_fruit",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_kelp",
+      "item": "minecraft:kelp",
+      "unit_price": 3,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:agriculture/sealed_seed_grain",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_wheat",
+      "item": "minecraft:wheat",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:anomalous_cargo/contained_void_mixture",
-      "price_multiplier": 1.1
+      "rule_id": "buy_aeronautics_end_stone_powder",
+      "item": "aeronautics:end_stone_powder",
+      "unit_price": 35,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:anomalous_cargo/non_euclidean_components",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_super_glue",
+      "item": "create:super_glue",
+      "unit_price": 85,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:aquatic/chilled_river_fish",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_glowstone_dust",
+      "item": "minecraft:glowstone_dust",
+      "unit_price": 15,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:aquatic/fresh_kelp",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_slime_ball",
+      "item": "minecraft:slime_ball",
+      "unit_price": 13,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:chemical_material/compound_fertilizer",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_metal_girder",
+      "item": "create:metal_girder",
+      "unit_price": 28,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:chemical_material/hydroponic_nutrient_solution",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_glass",
+      "item": "minecraft:glass",
+      "unit_price": 10,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
     },
     {
-      "cargo_good": "cargoverse:chemical_material/sealing_resin",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_iron_door",
+      "item": "minecraft:iron_door",
+      "unit_price": 50,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:construction_material/bagged_cement",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_spruce_planks",
+      "item": "minecraft:spruce_planks",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:construction_material/structural_steel_beams",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_white_wool",
+      "item": "minecraft:white_wool",
+      "unit_price": 9,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:electronics/avionics_controllers",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_redstone_link",
+      "item": "create:redstone_link",
+      "unit_price": 115,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:electronics/data_storage_arrays",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_redstone",
+      "item": "minecraft:redstone",
+      "unit_price": 10,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:electronics/perimeter_security_systems",
-      "price_multiplier": 1.1
+      "rule_id": "buy_simulated_altitude_sensor",
+      "item": "simulated:altitude_sensor",
+      "unit_price": 220,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
     },
     {
-      "cargo_good": "cargoverse:energy_fuel/aviation_fuel_drums",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_blaze_cake",
+      "item": "create:blaze_cake",
+      "unit_price": 125,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:energy_fuel/coke_fuel",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
     },
     {
-      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_honeyed_apple",
+      "item": "create:honeyed_apple",
+      "unit_price": 18,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
     },
     {
-      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_wheat_flour",
+      "item": "create:wheat_flour",
+      "unit_price": 7,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
     },
     {
-      "cargo_good": "cargoverse:hazardous_material/contaminated_adsorbent",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_baked_potato",
+      "item": "minecraft:baked_potato",
+      "unit_price": 5,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:hazardous_material/spent_acid_drums",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_carrot",
+      "item": "minecraft:carrot",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:livestock/breeding_poultry",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_cooked_beef",
+      "item": "minecraft:cooked_beef",
+      "unit_price": 15,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
     },
     {
-      "cargo_good": "cargoverse:livestock/hatchery_fry",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_dried_kelp",
+      "item": "minecraft:dried_kelp",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:machinery/automated_cargo_handlers",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_golden_carrot",
+      "item": "minecraft:golden_carrot",
+      "unit_price": 35,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:machinery/ore_crushers",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_porkchop",
+      "item": "minecraft:porkchop",
+      "unit_price": 8,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:mechanical_parts/hydraulic_cylinders",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_salmon",
+      "item": "minecraft:salmon",
+      "unit_price": 9,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:mechanical_parts/propulsion_impellers",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_cuckoo_clock",
+      "item": "create:cuckoo_clock",
+      "unit_price": 130,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:mechanical_parts/standard_container_couplings",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_bone",
+      "item": "minecraft:bone",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_compass",
+      "item": "minecraft:compass",
+      "unit_price": 90,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:medical_supply/sterile_dressings",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_ender_pearl",
+      "item": "minecraft:ender_pearl",
+      "unit_price": 75,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:prefab_structure/airship_keel_modules",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_glass_bottle",
+      "item": "minecraft:glass_bottle",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:prefab_structure/containerized_water_stations",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_item_frame",
+      "item": "minecraft:item_frame",
+      "unit_price": 32,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
     },
     {
-      "cargo_good": "cargoverse:prefab_structure/prefab_defensive_positions",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_map",
+      "item": "minecraft:map",
+      "unit_price": 50,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:processed_resource/copper_concentrate",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_music_disc_13",
+      "item": "minecraft:music_disc_13",
+      "unit_price": 360,
+      "daily_limit": 0,
+      "license_experience_per_item": 16,
+      "prosperity_experience_per_item": 12
     },
     {
-      "cargo_good": "cargoverse:processed_resource/industrial_cotton_cloth",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_painting",
+      "item": "minecraft:painting",
+      "unit_price": 60,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_sponge",
+      "item": "minecraft:sponge",
+      "unit_price": 125,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_torch",
+      "item": "minecraft:torch",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:raw_resource/conifer_logs",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_belt_connector",
+      "item": "create:belt_connector",
+      "unit_price": 30,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:raw_resource/hematite_ore",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_filter",
+      "item": "create:filter",
+      "unit_price": 30,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:refined_resource/high_purity_silicon_wafers",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_fluid_tank",
+      "item": "create:fluid_tank",
+      "unit_price": 85,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:refined_resource/precision_copper_wire",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_barrel",
+      "item": "minecraft:barrel",
+      "unit_price": 45,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:research_sample/end_environment_samples",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_mechanical_drill",
+      "item": "create:mechanical_drill",
+      "unit_price": 230,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
     },
     {
-      "cargo_good": "cargoverse:research_sample/stratigraphic_core_samples",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_mechanical_mixer",
+      "item": "create:mechanical_mixer",
+      "unit_price": 240,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
     },
     {
-      "cargo_good": "cargoverse:special_resource/amethyst_resonator_plates",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_mechanical_press",
+      "item": "create:mechanical_press",
+      "unit_price": 215,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
     },
     {
-      "cargo_good": "cargoverse:special_resource/nether_quartz_clusters",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_mechanical_saw",
+      "item": "create:mechanical_saw",
+      "unit_price": 230,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
     },
     {
-      "cargo_good": "cargoverse:special_resource/stabilized_ender_grains",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_cogwheel",
+      "item": "create:cogwheel",
+      "unit_price": 17,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:tools_equipment/aviation_maintenance_toolkits",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_precision_mechanism",
+      "item": "create:precision_mechanism",
+      "unit_price": 190,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
-      "price_multiplier": 1.1
+      "rule_id": "buy_simulated_gyroscopic_mechanism",
+      "item": "simulated:gyroscopic_mechanism",
+      "unit_price": 340,
+      "daily_limit": 0,
+      "license_experience_per_item": 8,
+      "prosperity_experience_per_item": 6
     },
     {
-      "cargo_good": "cargoverse:valuables/aged_spirits",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_brass_ingot",
+      "item": "create:brass_ingot",
+      "unit_price": 26,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:valuables/cut_gemstones",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_cardboard",
+      "item": "create:cardboard",
+      "unit_price": 5,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:vehicle/light_patrol_boats",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_polished_rose_quartz",
+      "item": "create:polished_rose_quartz",
+      "unit_price": 32,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
     },
     {
-      "cargo_good": "cargoverse:vehicle/port_tractors",
-      "price_multiplier": 1.1
+      "rule_id": "buy_create_sturdy_sheet",
+      "item": "create:sturdy_sheet",
+      "unit_price": 85,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
     },
     {
-      "cargo_good": "cargoverse:weapon_armor/garrison_ammunition_crates",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_brick",
+      "item": "minecraft:brick",
+      "unit_price": 3,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     },
     {
-      "cargo_good": "cargoverse:weapon_armor/service_crossbows",
-      "price_multiplier": 1.1
+      "rule_id": "buy_minecraft_copper_ingot",
+      "item": "minecraft:copper_ingot",
+      "unit_price": 10,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_iron_ingot",
+      "item": "minecraft:iron_ingot",
+      "unit_price": 15,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_leather",
+      "item": "minecraft:leather",
+      "unit_price": 14,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_stick",
+      "item": "minecraft:stick",
+      "unit_price": 3,
+      "daily_limit": 0,
+      "license_experience_per_item": 0,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_aeronautics_pearlescent_levitite",
+      "item": "aeronautics:pearlescent_levitite",
+      "unit_price": 150,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_minecraft_amethyst_shard",
+      "item": "minecraft:amethyst_shard",
+      "unit_price": 15,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_calcite",
+      "item": "minecraft:calcite",
+      "unit_price": 8,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_end_stone",
+      "item": "minecraft:end_stone",
+      "unit_price": 10,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_gravel",
+      "item": "minecraft:gravel",
+      "unit_price": 3,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_oak_log",
+      "item": "minecraft:oak_log",
+      "unit_price": 14,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_prismarine_crystals",
+      "item": "minecraft:prismarine_crystals",
+      "unit_price": 26,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_quartz",
+      "item": "minecraft:quartz",
+      "unit_price": 12,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_raw_iron",
+      "item": "minecraft:raw_iron",
+      "unit_price": 10,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_spruce_log",
+      "item": "minecraft:spruce_log",
+      "unit_price": 14,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_goggles",
+      "item": "create:goggles",
+      "unit_price": 110,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_create_wrench",
+      "item": "create:wrench",
+      "unit_price": 90,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_fishing_rod",
+      "item": "minecraft:fishing_rod",
+      "unit_price": 30,
+      "daily_limit": 0,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_iron_hoe",
+      "item": "minecraft:iron_hoe",
+      "unit_price": 72,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_shield",
+      "item": "minecraft:shield",
+      "unit_price": 90,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_aeronautics_propeller_bearing",
+      "item": "aeronautics:propeller_bearing",
+      "unit_price": 195,
+      "daily_limit": 0,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_aeronautics_wooden_propeller",
+      "item": "aeronautics:wooden_propeller",
+      "unit_price": 125,
+      "daily_limit": 0,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_simulated_rope_connector",
+      "item": "simulated:rope_connector",
+      "unit_price": 50,
+      "daily_limit": 0,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
     }
   ]
 }

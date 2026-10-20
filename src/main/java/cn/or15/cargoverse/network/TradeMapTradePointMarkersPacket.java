@@ -190,7 +190,7 @@ public record TradeMapTradePointMarkersPacket(List<Entry> entries,
         for (String value : values) {
             ResourceLocation id = ResourceLocation.tryParse(value);
             if (id != null) result.add(id.toString());
-            if (result.size() >= cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS) {
+            if (result.size() >= cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog.MAX_GOODS) {
                 break;
             }
         }

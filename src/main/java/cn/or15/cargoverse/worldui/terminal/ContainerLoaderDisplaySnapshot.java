@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.worldui.terminal;
 
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 import net.minecraft.nbt.CompoundTag;
 
 /** Compact, client-synchronised projection used by the container-loader instruments. */
@@ -11,7 +11,7 @@ public record ContainerLoaderDisplaySnapshot(
     int currentUnits,
     int maximumUnits,
     double containerMass,
-    double cargoIntegrityRatio,
+    double cargoFillRatio,
     String cargoGood,
     String cargoName,
     String affixIdsRaw,
@@ -25,20 +25,20 @@ public record ContainerLoaderDisplaySnapshot(
     boolean capacityExceeded
 ) {
     public static final ContainerLoaderDisplaySnapshot EMPTY =
-        new ContainerLoaderDisplaySnapshot(-1L, "", CargoGood.NONE.id(),
+        new ContainerLoaderDisplaySnapshot(-1L, "", ItemCargoKey.NONE.id(),
             0, 0, 0.0D, 0.0D,
-            CargoGood.NONE.id(), "", "", 0.0D, 0.0D, 0.0D, 0, "",
+            ItemCargoKey.NONE.id(), "", "", 0.0D, 0.0D, 0.0D, 0, "",
             1, 0.0D, false);
 
     public ContainerLoaderDisplaySnapshot {
         containerId = Math.max(-1L, containerId);
         containerName = safe(containerName);
-        loadedCargoGood = CargoGood.normalize(loadedCargoGood);
+        loadedCargoGood = ItemCargoKey.normalize(loadedCargoGood);
         currentUnits = Math.max(0, currentUnits);
         maximumUnits = Math.max(0, maximumUnits);
         containerMass = finite(containerMass);
-        cargoIntegrityRatio = Math.clamp(finite(cargoIntegrityRatio), 0.0D, 1.0D);
-        cargoGood = CargoGood.normalize(cargoGood);
+        cargoFillRatio = maximumUnits <= 0 ? 0 : Math.clamp(currentUnits / (double)maximumUnits, 0, 1);
+        cargoGood = ItemCargoKey.normalize(cargoGood);
         cargoName = safe(cargoName);
         affixIdsRaw = safe(affixIdsRaw);
         tradePointStock = finite(tradePointStock);
@@ -55,18 +55,18 @@ public record ContainerLoaderDisplaySnapshot(
     }
 
     public boolean hasCargo() {
-        return !CargoGood.NONE.id().equals(this.cargoGood);
+        return !ItemCargoKey.NONE.id().equals(this.cargoGood);
     }
 
     public boolean hasLoadedCargo() {
-        return !CargoGood.NONE.id().equals(this.loadedCargoGood);
+        return !ItemCargoKey.NONE.id().equals(this.loadedCargoGood);
     }
 
     public static ContainerLoaderDisplaySnapshot emptyWithRequestedUnits(
         int requestedUnits) {
-        return new ContainerLoaderDisplaySnapshot(-1L, "", CargoGood.NONE.id(),
+        return new ContainerLoaderDisplaySnapshot(-1L, "", ItemCargoKey.NONE.id(),
             0, 0, 0.0D, 0.0D,
-            CargoGood.NONE.id(), "", "", 0.0D, 0.0D, 0.0D, 0, "",
+            ItemCargoKey.NONE.id(), "", "", 0.0D, 0.0D, 0.0D, 0, "",
             requestedUnits, 0.0D, false);
     }
 
@@ -78,8 +78,8 @@ public record ContainerLoaderDisplaySnapshot(
         tag.putInt("CurrentUnits", this.currentUnits);
         tag.putInt("MaximumUnits", this.maximumUnits);
         tag.putDouble("ContainerMass", this.containerMass);
-        tag.putDouble("CargoIntegrityRatio", this.cargoIntegrityRatio);
-        tag.putString("CargoGood", this.cargoGood);
+        tag.putDouble("CargoFillRatio", this.cargoFillRatio);
+        tag.putString("ItemCargoKey", this.cargoGood);
         tag.putString("CargoName", this.cargoName);
         tag.putString("AffixIds", this.affixIdsRaw);
         tag.putDouble("TradePointStock", this.tradePointStock);
@@ -99,8 +99,8 @@ public record ContainerLoaderDisplaySnapshot(
             tag.getLong("ContainerId"), tag.getString("ContainerName"),
             tag.getString("LoadedCargoGood"),
             tag.getInt("CurrentUnits"), tag.getInt("MaximumUnits"),
-            tag.getDouble("ContainerMass"), tag.getDouble("CargoIntegrityRatio"),
-            tag.getString("CargoGood"), tag.getString("CargoName"),
+            tag.getDouble("ContainerMass"), tag.getDouble("CargoFillRatio"),
+            tag.getString("ItemCargoKey"), tag.getString("CargoName"),
             tag.getString("AffixIds"), tag.getDouble("TradePointStock"),
             tag.getDouble("TradePointMaximumStock"),
             tag.getDouble("CargoUnitMass"),

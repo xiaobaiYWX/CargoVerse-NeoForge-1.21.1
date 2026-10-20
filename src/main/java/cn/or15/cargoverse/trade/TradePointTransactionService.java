@@ -22,7 +22,7 @@ public final class TradePointTransactionService {
         recordTrade(level, id, good, value, experience, units, true);
     }
 
-    /** Records a direct-VB item-shop purchase without CargoGood throughput. */
+    /** Records a direct-VB item-shop purchase without ItemCargoKey throughput. */
     public static void recordShopSale(ServerLevel level, String id,
                                       long paymentValue) {
         recordEquipmentPurchase(level, id, paymentValue);
@@ -57,7 +57,7 @@ public final class TradePointTransactionService {
             .good(ResourceLocation.tryParse(good)).orElse(null);
         if (definition == null || (input ? state.resourceCatalog().acquisition(good)
             : state.resourceCatalog().sale(good)).isEmpty()) return;
-        data.put(applyCargoTrade(state, config, good, definition.baseValue(),
+        data.put(applyCargoTrade(state, config, good, TradePointPricingService.baseUnitPrice(state, good, input),
             value, experience, units, input, level.getGameTime()));
     }
 
@@ -72,12 +72,12 @@ public final class TradePointTransactionService {
         var progress = TradePointProgressionService.addProsperityExperience(
             config, state.prosperityLevel(), state.prosperityExperience(),
             input ? experience : 0);
-        Map<String, CargoGoodEconomyState> economy =
+        Map<String, ItemMarketEconomyState> economy =
             new LinkedHashMap<>(state.cargoGoodEconomy());
         var old = economy.getOrDefault(good,
-            CargoGoodEconomyState.empty(good));
+            ItemMarketEconomyState.empty(good));
         boolean dynamic = config.pricing().dynamicEnabled();
-        economy.put(good, new CargoGoodEconomyState(good, old.buyModifier(),
+        economy.put(good, new ItemMarketEconomyState(good, old.buyModifier(),
             old.sellModifier(), old.previousBuyModifier(),
             old.previousSellModifier(),
             dynamic && !input ? addInt(old.pendingBuyTrades(), 1)

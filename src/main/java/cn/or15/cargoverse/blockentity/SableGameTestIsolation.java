@@ -16,6 +16,12 @@ public final class SableGameTestIsolation {
     private SableGameTestIsolation() {
     }
 
+    @BeforeBatch(batch = "sable_straight_rail_capture")
+    @AfterBatch(batch = "sable_straight_rail_capture")
+    public static void afterStraightRailCapture(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
     @BeforeBatch(batch = "sable_ordinary_01_lock")
     @AfterBatch(batch = "sable_ordinary_01_lock")
     public static void afterOrdinaryLock(ServerLevel level) {

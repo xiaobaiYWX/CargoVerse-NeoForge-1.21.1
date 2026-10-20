@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.network.CancelCargoTransferOrderPacket;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import cn.or15.cargoverse.network.ConfirmCargoTransferOrderPacket;
@@ -120,7 +120,7 @@ public final class CargoTransferOrderScreen extends Screen {
         graphics.fill(left + PANEL_WIDTH / 2, top + 27,
             left + PANEL_WIDTH / 2 + 1, top + 211, 0x335E5649);
 
-        CargoGoodIcon.render(graphics, order.cargoGood(), left + 34,
+        ItemCargoIcon.render(graphics, order.cargoGood(), left + 34,
             top + 30, 82);
         drawScaledCentered(graphics, Component.literal(order.cargoName()),
             left + 75, top + 116, PRIMARY_TEXT_SCALE, TEXT);
@@ -190,9 +190,6 @@ public final class CargoTransferOrderScreen extends Screen {
             drawScaled(graphics, Component.translatable(LANG + "signed_modifier",
                 formatMultiplier(order.signedModifier())), metricX,
                 priceY + detailStep, FOOTNOTE_SCALE, MUTED);
-            drawScaled(graphics, Component.translatable(LANG + "integrity",
-                formatPercent(order.integrityRatio())), metricX,
-                priceY + detailStep * 2, FOOTNOTE_SCALE, MUTED);
             drawScaled(graphics, Component.translatable(LANG
                 + "trade_contribution",
                 formatDecimal(order.tradePointContribution())),

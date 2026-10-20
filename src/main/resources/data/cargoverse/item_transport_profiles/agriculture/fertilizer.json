@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/agriculture/fertilizer",
+  "cargo_class": "agriculture",
+  "unit_mass": 0.01,
+  "transport_requirements": []
+}

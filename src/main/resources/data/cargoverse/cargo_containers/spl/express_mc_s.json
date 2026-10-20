@@ -11,10 +11,11 @@
   "empty_mass": 18,
   "allowed_cargo_classes": [
     "mechanical_parts",
-    "medical_supply",
-    "valuables",
-    "research_sample",
-    "electronics"
+    "chemical_material",
+    "processed_resource",
+    "electronics",
+    "tools_equipment",
+    "general_supplies"
   ],
   "special_designs": [],
   "design_defects": [],

@@ -17,23 +17,25 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Server authority for connector selection, binding and unbinding. */
 public final class PlayerTradePointBindingService {
     public static boolean recognizes(BlockState state) {
         return state.getBlock() instanceof PlayerTradePointBlock
             || state.getBlock() instanceof PlayerCargoTerminalBlock
-            || state.getBlock() instanceof PlayerWarehouseTerminalBlock
             || state.getBlock()
                 instanceof PlayerWarehouseInformationCabinetBlock
+            || state.getBlock() instanceof PlayerWarehouseTerminalBlock
             || state.getBlock() instanceof PlayerTradeBeaconBlock
-            || state.getBlock() instanceof PlayerTradeAreaMarkerBlock;
+            || state.getBlock() instanceof PlayerTradeAreaMarkerBlock
+            || state.getBlock() instanceof cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock;
     }
 
     public static void use(ServerPlayer player, BlockPos clickedPos,
                            BlockState clickedState) {
+        if (!PlayerTradeFacilityAccess.requireStatic(player, clickedPos)) return;
         ServerLevel level = player.serverLevel();
         PlayerTradePointBlockEntity core = resolveCore(level, clickedPos,
             clickedState);
@@ -52,6 +54,7 @@ public final class PlayerTradePointBindingService {
 
     private static void useCore(ServerPlayer player,
                                 PlayerTradePointBlockEntity core) {
+        if (!core.requireAvailable(player)) return;
         if (!core.isOwner(player)) {
             message(player, "owner_only");
             return;
@@ -83,6 +86,8 @@ public final class PlayerTradePointBindingService {
             message(player, "area_not_formed");
             return;
         }
+        if (target instanceof PlayerTradeAreaMarkerBlockEntity area
+            && !PlayerTradeFacilityAccess.requireStatic(player, area.cornerSnapshot())) return;
         if (component.tradePointId() != null) {
             message(player, component.tradePointId().equals(core.tradePointId())
                 ? "already_bound_current" : "already_bound_other");
@@ -96,15 +101,19 @@ public final class PlayerTradePointBindingService {
             message(player, "too_far");
             return;
         }
+        if (!PlayerTradeFacilityAccess.requireStatic(player,
+                core.getBlockPos(), target.getBlockPos())) return;
         boolean bound = switch (target) {
             case PlayerCargoTerminalBlockEntity terminal ->
                 terminal.bindTo(core);
             case PlayerTradePointAuxiliaryBlockEntity auxiliary ->
                 auxiliary.bindTo(core);
             case PlayerTradeAreaMarkerBlockEntity area -> area.bindTo(core);
+            case cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity receiver -> receiver.bindTo(core);
             default -> false;
         };
-        message(player, bound ? "bound" : "bind_failed");
+        message(player, bound ? "bound" : target instanceof cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity
+            ? "vault_unavailable" : "bind_failed");
     }
 
     private static void unbind(ServerPlayer player, BlockEntity target) {
@@ -123,6 +132,7 @@ public final class PlayerTradePointBindingService {
             case PlayerTradePointAuxiliaryBlockEntity auxiliary ->
                 auxiliary.unbind();
             case PlayerTradeAreaMarkerBlockEntity area -> area.unbind();
+            case cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity receiver -> receiver.unbind();
             default -> {
                 message(player, "invalid_target");
                 return;
@@ -157,15 +167,16 @@ public final class PlayerTradePointBindingService {
         BlockPos controller;
         if (state.getBlock() instanceof PlayerCargoTerminalBlock) {
             controller = PlayerCargoTerminalBlock.controllerPosition(pos, state);
-        } else if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
-            controller = PlayerWarehouseTerminalBlock.controllerPosition(pos,
-                state);
         } else if (state.getBlock()
             instanceof PlayerWarehouseInformationCabinetBlock) {
             controller = PlayerWarehouseInformationCabinetBlock
                 .controllerPosition(pos, state);
+        } else if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
+            controller = PlayerWarehouseTerminalBlock.controllerPosition(pos, state);
         } else if (state.getBlock() instanceof PlayerTradeBeaconBlock) {
             controller = PlayerTradeBeaconBlock.controllerPosition(pos, state);
+        } else if (state.getBlock() instanceof cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock) {
+            controller = pos;
         } else if (state.getBlock() instanceof PlayerTradeAreaMarkerBlock) {
             controller = pos;
         } else {

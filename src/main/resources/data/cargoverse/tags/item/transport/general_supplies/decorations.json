@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "create:cuckoo_clock",
+    "create:desk_bell",
+    "create:haunted_bell",
+    "create:mysterious_cuckoo_clock",
+    "create:peculiar_bell",
+    "create:placard",
+    "create:schematic_table",
+    "minecraft:flower_pot",
+    "minecraft:glow_item_frame",
+    "minecraft:item_frame",
+    "minecraft:painting",
+    "simulated:black_nameplate",
+    "simulated:blue_nameplate",
+    "simulated:brown_nameplate",
+    "simulated:cyan_nameplate",
+    "simulated:gray_nameplate",
+    "simulated:green_nameplate",
+    "simulated:light_blue_nameplate",
+    "simulated:light_gray_nameplate",
+    "simulated:lime_nameplate",
+    "simulated:magenta_nameplate",
+    "simulated:navigation_table",
+    "simulated:orange_nameplate",
+    "simulated:pink_nameplate",
+    "simulated:purple_nameplate",
+    "simulated:red_nameplate",
+    "simulated:white_nameplate",
+    "simulated:yellow_nameplate"
+  ]
+}

@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.player;
 
 import cn.or15.cargoverse.trade.CargoClass;
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 
 import java.util.List;
 import java.util.Objects;
@@ -92,7 +92,7 @@ public record PlayerCareerStatisticsViewData(
                                  String cargoGoodId, long netProfit) {
         public RecentDelivery {
             completedAtEpochMillis = Math.max(0L, completedAtEpochMillis);
-            cargoGoodId = CargoGood.normalize(cargoGoodId);
+            cargoGoodId = ItemCargoKey.normalize(cargoGoodId);
         }
 
         private static RecentDelivery from(

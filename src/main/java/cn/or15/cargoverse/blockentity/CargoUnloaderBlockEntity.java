@@ -181,7 +181,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         String containerName = instance.displayName();
         if (!instance.hasCargo()) {
             return new CargoUnloaderDisplaySnapshot(instance.containerId(),
-                containerName, cn.or15.cargoverse.trade.CargoGood.NONE.id(), "",
+                containerName, cn.or15.cargoverse.trade.ItemCargoKey.NONE.id(), "",
                 0, instance.container().capacity(), 0.0D, 1.0D, 0, "",
                 requested, false);
         }
@@ -190,7 +190,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
             ResourceLocation.tryParse(loaded.goodId())).orElse(null);
         String goodName = good == null ? loaded.cargoGood() : good.displayName();
         int capacity = instance.container().capacityFor(loaded.goodId());
-        double ratio = loaded.maxIntegrity() <= 0.0D ? 1.0D : loaded.integrityRatio();
+        double ratio = 1.0D;
         String pointId = TradePointIds.effective(getTradePointId());
         double marketModifier = TradePointPricingService.currentSellModifier(
             level, pointId, loaded.cargoGood());
@@ -205,7 +205,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
             && instance.isActive() && !instance.isInvalid()
             && !loaded.isInvalid()
             && instance.container().supports(loaded.goodId())
-            && (loaded.good().baseValuePerUnit() <= 0
+            && ((acquisition == null ? 0 : acquisition.unitPrice()) <= 0
                 || (!loaded.currencyId().isBlank()
                     && CurrencyService.isValid(loaded.currencyId())));
         int effectiveUnits = sellable
@@ -213,7 +213,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         sellable = sellable && TradePointAcquisitionLimit.accepts(pointState,
             loaded.cargoGood(), effectiveUnits);
         int price = sellable ? CargoNumbers.roundedNonNegativeInt(
-            loaded.good().baseValuePerUnit()
+            acquisition == null ? 0 : acquisition.unitPrice()
             * (double) effectiveUnits * marketModifier * ratio
             * signedModifier) : 0;
         return new CargoUnloaderDisplaySnapshot(instance.containerId(),

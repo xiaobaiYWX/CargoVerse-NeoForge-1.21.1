@@ -31,17 +31,28 @@ public final class CargoInstanceRepository {
     public long allocateId() { return data.allocateId(); }
 
     public CargoContainerInstance findById(long containerId) {
-        return data.get(containerId);
+        return settle(data.get(containerId));
     }
 
     public CargoContainerInstance findOwnedById(UUID ownerId, long containerId) {
-        CargoContainerInstance asset = data.get(containerId);
+        CargoContainerInstance asset = findById(containerId);
         return asset == null || !asset.ownerId().equals(ownerId) ? null : asset;
     }
 
     public CargoContainerInstance findAt(BlockPos pos) {
         Map.Entry<Long, CargoPhysicalState> found = CargoPhysicsAdapters.current().findContainerAt(level, data, pos);
-        return found == null ? null : data.get(found.getKey());
+        return found == null ? null : findById(found.getKey());
+    }
+
+    private CargoContainerInstance settle(CargoContainerInstance asset) {
+        if(asset == null || !asset.hasCargo() || asset.load().isInvalid()) return asset;
+        var change=asset.load().items().settle(level.getServer().overworld().getGameTime());
+        var items=change.load().orElse(null);
+        if(!java.util.Objects.equals(items,asset.load().items())) {
+            asset=asset.withLoad(asset.load().withItems(items));
+            save(asset);
+        }
+        return asset;
     }
 
     public List<CargoSpatialIndex.IndexedCargo> queryPhysicalBounds(double minX, double minY, double minZ,

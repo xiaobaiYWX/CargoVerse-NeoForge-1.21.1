@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/processed_resource/heavy_metals",
+  "cargo_class": "processed_resource",
+  "unit_mass": 0.444444,
+  "transport_requirements": []
+}

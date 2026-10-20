@@ -24,13 +24,13 @@ public final class MoistureProofAffixHandler implements CargoAffixHandler {
         BlockPos pos = samplePosition(cargoBox, physicsState);
 
         if (isInWater(level, pos)) {
-            runtime.destroyIntegrity("water_damage");
+            runtime.applyLoss(definition, elapsedTicks);
             return;
         }
 
         if (isExposedToRain(level, cargoBox, physicsState)) {
-            double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damagePerSecond * elapsedTicks / 20.0D, "rain_damage");
+
+            runtime.applyLoss(definition, elapsedTicks);
         }
     }
 

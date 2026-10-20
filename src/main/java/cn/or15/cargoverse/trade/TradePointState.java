@@ -10,7 +10,7 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
     Map<String, Double> outputCargoUnits,
     Map<String, Integer> currentDayAcquisitionUnits,
     Map<String, Integer> currentDayShopSales,
-    Map<String, CargoGoodEconomyState> cargoGoodEconomy) {
+    Map<String, ItemMarketEconomyState> cargoGoodEconomy) {
     public TradePointState {
         tradePointId = TradePointStateSupport.safe(tradePointId);
         prosperityLevel = Math.max(0, Math.min(100, prosperityLevel));
@@ -52,7 +52,7 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
     }
     private static double finite(double value) { return !Double.isFinite(value) || value < 0 ? 0 : value; }
     public double prosperity() { return prosperityLevel; }
-    public TradePointState withCargoGoodEconomy(Map<String,CargoGoodEconomyState> economy) {
+    public TradePointState withCargoGoodEconomy(Map<String,ItemMarketEconomyState> economy) {
         return new TradePointState(tradePointId,prosperityLevel,prosperityExperience,activity,totalTradeValue,totalCargoBought,totalCargoSold,
             lastTradeGameTime,inactiveDays,currentDayTradeValue,lastActivityDay,resourceCatalog,outputCargoUnits,currentDayAcquisitionUnits,currentDayShopSales,economy);
     }

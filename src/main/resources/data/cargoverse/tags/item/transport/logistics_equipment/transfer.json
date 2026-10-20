@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "create:andesite_funnel",
+    "create:belt_connector",
+    "create:brass_funnel",
+    "create:chute",
+    "create:fluid_pipe",
+    "create:fluid_valve",
+    "create:smart_chute",
+    "create:smart_fluid_pipe"
+  ]
+}

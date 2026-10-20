@@ -73,6 +73,69 @@ class CargoClassResourcesTest {
         }
     }
 
+    @Test
+    void fourteenBusinessClassesAreStrictAndRemovedClassesHaveNoResources() throws Exception {
+        var expected = java.util.Set.of("agriculture", "raw_resource", "processed_resource",
+            "construction_material", "food", "energy_fuel", "chemical_material", "mechanical_parts",
+            "machinery", "electronics", "vehicle", "logistics_equipment", "tools_equipment", "general_supplies");
+        assertEquals(expected, java.util.Arrays.stream(CargoClass.values()).filter(type -> type != CargoClass.NONE)
+            .map(CargoClass::id).collect(java.util.stream.Collectors.toSet()));
+        for (String id : expected) assertEquals(id, CargoClass.require(id).id());
+        for (String removed : List.of("aquatic", "livestock", "refined_resource", "hazardous_material",
+            "prefab_structure", "medical_supply", "weapon_armor", "valuables", "research_sample",
+            "anomalous_cargo", "special_resource")) {
+            assertEquals(CargoClass.NONE, CargoClass.from(removed));
+            assertThrows(IllegalArgumentException.class, () -> CargoClass.require(removed));
+            assertFalse(Files.exists(ASSETS.resolve("blockstates/decal_" + removed + ".json")));
+            assertFalse(Files.exists(ASSETS.resolve("textures/block/decal/cargo_class/" + removed + ".png")));
+        }
+        assertThrows(IllegalArgumentException.class, () -> CargoClass.require("none"));
+        assertThrows(IllegalArgumentException.class, () -> CargoClass.require("unknown"));
+        assertThrows(IllegalArgumentException.class, () -> CargoClass.require(null));
+    }
+
+    @Test
+    void everyBusinessClassHasMatchingBlockAndGuiTranslations() throws Exception {
+        for (String locale : List.of("zh_cn", "en_us")) {
+            var language = json(ASSETS.resolve("lang/" + locale + ".json"));
+            for (CargoClass type : CargoClass.values()) {
+                assertTrue(language.has(type.translationKey()), type.id());
+                assertFalse(language.get(type.translationKey()).getAsString().isBlank());
+            }
+        }
+    }
+
+    @Test
+    void currentContainersCoverAllFourteenCategoriesAndNeverUseRemovedNames() throws Exception {
+        var containers = cn.or15.cargoverse.trade.TradePointTestData.bundled("cargo_containers");
+        var covered = new java.util.HashSet<CargoClass>();
+        assertEquals(60, containers.size());
+        for (var entry : containers.entrySet()) {
+            var definition = cn.or15.cargoverse.cargo.data.CargoContainerDefinition.fromJson(
+                entry.getKey(), entry.getValue().getAsJsonObject());
+            assertFalse(definition.allowedCargoClasses().isEmpty(), entry.getKey().toString());
+            assertFalse(definition.allowedCargoClasses().contains(CargoClass.NONE));
+            covered.addAll(definition.allowedCargoClasses());
+            assertTrue(definition.allowedCargoClasses().containsAll(definition.cargoClassCapacityModifiers().keySet()));
+            var templatePath = ROOT.resolve("data/" + definition.template().getNamespace()
+                + "/structure/" + definition.template().getPath() + ".nbt");
+            try (var input = Files.newInputStream(templatePath)) {
+                var template = net.minecraft.nbt.NbtIo.readCompressed(input, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+                var palette = template.getList("palette", net.minecraft.nbt.Tag.TAG_COMPOUND);
+                for (int i = 0; i < palette.size(); i++) {
+                    String block = palette.getCompound(i).getString("Name");
+                    String prefix = "cargoverse:decal_";
+                    if (!block.startsWith(prefix)) continue;
+                    String suffix = block.substring(prefix.length());
+                    if (suffix.startsWith("manufacturer_") || suffix.startsWith("letter_") || suffix.startsWith("warning_")) continue;
+                    assertTrue(suffix.equals("none") || CargoClass.from(suffix) != CargoClass.NONE,
+                        entry.getKey() + " still embeds a removed decal " + block);
+                }
+            }
+        }
+        assertEquals(CargoClass.values().length - 1, covered.size());
+    }
+
     private static JsonObject json(Path path) throws Exception {
         return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
     }

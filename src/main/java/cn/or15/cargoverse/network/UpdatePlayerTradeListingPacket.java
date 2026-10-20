@@ -4,7 +4,6 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
-import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,11 +13,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Applies one row from the management-authorized warehouse editor. */
+/** Applies one owner-authorized quotation from the warehouse terminal's goods editor. */
 public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
                                               boolean saleMode, int unitPrice,
-                                              int thresholdUnits,
-                                              int minimumIntegrity)
+                                              boolean enabled)
     implements CustomPacketPayload {
     private static final int MAX_ID_LENGTH = 256;
     public static final Type<UpdatePlayerTradeListingPacket> TYPE = new Type<>(
@@ -32,10 +30,9 @@ public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
     public UpdatePlayerTradeListingPacket {
         pos = pos.immutable();
         cargoGoodId = cargoGoodId == null ? "" : cargoGoodId.trim();
-        unitPrice = Math.max(0, unitPrice);
-        thresholdUnits = Math.clamp(thresholdUnits, 0,
-            PlayerTradeListing.MAX_CAPACITY);
-        minimumIntegrity = Math.clamp(minimumIntegrity, 0, 100);
+        if (unitPrice < 0 || cargoGoodId.isBlank() || cargoGoodId.length() > MAX_ID_LENGTH || ResourceLocation.tryParse(cargoGoodId) == null)
+            throw new IllegalArgumentException("Invalid item quotation");
+        if (!enabled) unitPrice = 0;
     }
 
     @Override public Type<UpdatePlayerTradeListingPacket> type() { return TYPE; }
@@ -46,15 +43,14 @@ public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
         buffer.writeUtf(packet.cargoGoodId, MAX_ID_LENGTH);
         buffer.writeBoolean(packet.saleMode);
         buffer.writeVarInt(packet.unitPrice);
-        buffer.writeVarInt(packet.thresholdUnits);
-        buffer.writeVarInt(packet.minimumIntegrity);
+        buffer.writeBoolean(packet.enabled);
     }
 
     private static UpdatePlayerTradeListingPacket decode(
         FriendlyByteBuf buffer) {
         return new UpdatePlayerTradeListingPacket(buffer.readBlockPos(),
             buffer.readUtf(MAX_ID_LENGTH), buffer.readBoolean(),
-            buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
+            buffer.readVarInt(), buffer.readBoolean());
     }
 
     public static void handle(UpdatePlayerTradeListingPacket packet,
@@ -68,15 +64,19 @@ public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
                     instanceof PlayerTradePointAuxiliaryBlockEntity terminal)) {
                 return;
             }
-            var core = terminal.core();
+            var core = menu.core();
             ResourceLocation id = ResourceLocation.tryParse(packet.cargoGoodId);
             var good = id == null ? null : CargoDataReloadListener.INSTANCE
                 .get().good(id).orElse(null);
-            if (core == null || !core.canManage(player) || good == null) return;
-            core.configureListingOffer(id.toString(), good.baseValue(),
-                packet.saleMode, packet.unitPrice, packet.thresholdUnits,
-                packet.minimumIntegrity);
-            terminal.refreshWarehouseSnapshot();
+            if (!menu.stillValid(player) || core == null || !core.isOwner(player) || good == null) return;
+            try {
+                core.configureListingOffer(id.toString(),
+                    packet.saleMode, packet.unitPrice, packet.enabled);
+                core.refreshWarehouseSnapshot();
+            } catch (IllegalArgumentException | IllegalStateException rejected) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.cargoverse.player_trade_point.offer_rejected"), true);
+            }
         });
     }
 }

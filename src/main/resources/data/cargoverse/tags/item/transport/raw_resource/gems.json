@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:amethyst_shard",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:flint",
+    "minecraft:lapis_lazuli",
+    "minecraft:prismarine_crystals",
+    "minecraft:prismarine_shard",
+    "minecraft:quartz"
+  ]
+}

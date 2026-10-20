@@ -15,6 +15,12 @@
 - `game`：启动 NeoForge GameTest 服务器，运行依赖游戏环境的测试。
 - `-Clean`：执行测试前先清理 Gradle 构建产物。
 
+`verify` 当前只聚合单元测试，不会自动启动 GameTest 或构建 JAR。完整提交前检查使用 `./gradlew.bat test jar runGameTestServer`，结果不能替代多人压测与客户端视觉验收。
+
+## 货物重构后的工具边界
+
+已移除依赖旧抽象货物的 `generate-test-trade-points.cjs`、图标缩放工具及其说明。A／B 测试站商品直接维护 schema 3 的实际物品资源表与外部文档；不从运输分类或质量自动生成价格。旧站点脚本的经济导入仍含历史格式，不能用于发布当前交易内容，详见结构工具说明。
+
 ## 测试维护边界
 
 - JUnit 保留状态机、方向/命中几何、交易补偿、NBT 往返、网络数据限制和索引行为验证。

@@ -1,6 +1,7 @@
 package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.config.CargoVerseConfig;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,6 +20,7 @@ public final class PlayerTradePointSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_trade_points";
     private static final int DATA_VERSION = 1;
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
+    private final Map<UUID, Integer> ownerCounts = new java.util.HashMap<>();
 
     public static PlayerTradePointSavedData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
@@ -26,28 +28,72 @@ public final class PlayerTradePointSavedData extends SavedData {
                 PlayerTradePointSavedData::load), DATA_NAME);
     }
 
-    private static PlayerTradePointSavedData load(CompoundTag tag,
-                                                   HolderLookup.Provider registries) {
+    static PlayerTradePointSavedData load(CompoundTag tag,
+                                          HolderLookup.Provider registries) {
         PlayerTradePointSavedData data = new PlayerTradePointSavedData();
         if (tag.getInt("DataVersion") != DATA_VERSION) return data;
         ListTag rows = tag.getList("Entries", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(rows.size(), SavedDataLimits.MAX_ENTRIES); i++) {
             Entry entry = Entry.read(rows.getCompound(i));
-            if (entry != null) data.entries.put(entry.id(), entry);
+            if (entry != null && !data.entries.containsKey(entry.id())) {
+                data.entries.put(entry.id(), entry);
+                data.ownerCounts.merge(entry.ownerId(), 1, Integer::sum);
+            }
         }
         return data;
     }
 
-    public synchronized void register(UUID id, UUID owner, ServerLevel level,
+    public synchronized boolean register(UUID id, UUID owner, ServerLevel level,
                                       BlockPos pos) {
-        if (id == null || owner == null || level == null || pos == null) return;
-        Entry next = new Entry(id, owner,
-            level.dimension().location().toString(), pos);
-        if (!next.equals(entries.put(id, next))) setDirty();
+        return level != null && register(id, owner,
+            level.dimension().location().toString(), pos,
+            CargoVerseConfig.playerTradePointMaxPerOwner());
+    }
+
+    synchronized boolean register(UUID id, UUID owner, String dimension,
+                                   BlockPos pos, int maximum) {
+        if (id == null || owner == null || dimension == null || pos == null
+            || !canRegister(id, owner, maximum)) return false;
+        Entry next = new Entry(id, owner, dimension, pos.immutable());
+        Entry previous = entries.put(id, next);
+        if (next.equals(previous)) return true;
+        if (previous == null || !owner.equals(previous.ownerId())) {
+            if (previous != null) decrementOwner(previous.ownerId());
+            ownerCounts.merge(owner, 1, Integer::sum);
+        }
+        setDirty();
+        return true;
+    }
+
+    public synchronized int countOwned(UUID owner) {
+        return owner == null ? 0 : ownerCounts.getOrDefault(owner, 0);
+    }
+
+    public synchronized boolean canRegister(UUID id, UUID owner, int maximum) {
+        if (owner == null || maximum < 1) return false;
+        Entry existing = id == null ? null : entries.get(id);
+        return existing != null && owner.equals(existing.ownerId())
+            || countOwned(owner) < maximum;
+    }
+
+    public synchronized boolean isRegistered(UUID id, UUID owner,
+                                             ServerLevel level, BlockPos pos) {
+        Entry entry = id == null ? null : entries.get(id);
+        return entry != null && entry.ownerId().equals(owner)
+            && entry.pos().equals(pos)
+            && entry.dimensionId().equals(level.dimension().location().toString());
+    }
+
+    private void decrementOwner(UUID owner) {
+        ownerCounts.computeIfPresent(owner, (key, count) -> count <= 1 ? null : count - 1);
     }
 
     public synchronized void remove(UUID id) {
-        if (id != null && entries.remove(id) != null) setDirty();
+        Entry removed = id == null ? null : entries.remove(id);
+        if (removed != null) {
+            decrementOwner(removed.ownerId());
+            setDirty();
+        }
     }
 
     /**
@@ -69,11 +115,13 @@ public final class PlayerTradePointSavedData extends SavedData {
         Entry entry = id == null ? null : entries.get(id);
         if (entry == null || !entry.dimensionId().equals(
             level.dimension().location().toString())) return null;
+        if (!PlayerTradeFacilityAccess.isStatic(level, entry.pos())) return null;
         if (!level.getChunkSource().hasChunk(entry.pos().getX() >> 4,
             entry.pos().getZ() >> 4)) return null;
         if (level.getBlockEntity(entry.pos())
             instanceof PlayerTradePointBlockEntity core
             && id.equals(core.tradePointId())
+            && core.isAvailable()
             && core.isWorldUiStructureValid()) return core;
         return null;
     }

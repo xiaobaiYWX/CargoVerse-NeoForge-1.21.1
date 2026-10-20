@@ -13,12 +13,12 @@ public final class TradePointAcquisitionLimit {
     public static int acquiredToday(TradePointState state, String cargoGood) {
         if (state == null) return 0;
         return state.currentDayAcquisitionUnits().getOrDefault(
-            CargoGood.normalize(cargoGood), 0);
+            ItemCargoKey.normalize(cargoGood), 0);
     }
 
     public static int remaining(TradePointState state, String cargoGood) {
         if (state == null) return 0;
-        String good = CargoGood.normalize(cargoGood);
+        String good = ItemCargoKey.normalize(cargoGood);
         var entry = state.resourceCatalog().acquisition(good).orElse(null);
         if (entry == null) return 0;
         if (!entry.dailyLimitEnabled()) return Integer.MAX_VALUE;
@@ -33,7 +33,7 @@ public final class TradePointAcquisitionLimit {
 
     static Map<String, Integer> record(TradePointState state, String cargoGood,
                                        int units) {
-        String good = CargoGood.normalize(cargoGood);
+        String good = ItemCargoKey.normalize(cargoGood);
         var entry = state.resourceCatalog().acquisition(good).orElse(null);
         if (entry == null || units <= 0 || !entry.dailyLimitEnabled()) {
             return state.currentDayAcquisitionUnits();

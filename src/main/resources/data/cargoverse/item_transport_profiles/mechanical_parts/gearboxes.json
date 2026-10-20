@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/mechanical_parts/gearboxes",
+  "cargo_class": "mechanical_parts",
+  "unit_mass": 1,
+  "transport_requirements": []
+}

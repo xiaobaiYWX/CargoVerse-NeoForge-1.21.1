@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/raw_resource/stone",
+  "cargo_class": "raw_resource",
+  "unit_mass": 2,
+  "transport_requirements": []
+}

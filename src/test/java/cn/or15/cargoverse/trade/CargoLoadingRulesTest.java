@@ -6,12 +6,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CargoLoadingRulesTest {
     @Test void emptyContainerAcceptsAnyCanonicalMaterial() {
-        assertTrue(CargoLoadingRules.acceptsCurrentLoad("none", 0, "cargoverse:raw_resource/ore"));
+        assertTrue(CargoLoadingRules.acceptsCurrentLoad("none", 0, "minecraft:iron_ingot"));
     }
 
     @Test void sameMaterialCanTopUpButDifferentMaterialCannot() {
-        assertTrue(CargoLoadingRules.acceptsCurrentLoad("cargoverse:raw_resource/ore", 8, "cargoverse:raw_resource/ore"));
-        assertFalse(CargoLoadingRules.acceptsCurrentLoad("cargoverse:raw_resource/ore", 8, "cargoverse:agriculture/agriculture"));
+        assertTrue(CargoLoadingRules.acceptsCurrentLoad("minecraft:iron_ingot", 8, "minecraft:iron_ingot"));
+        assertFalse(CargoLoadingRules.acceptsCurrentLoad("minecraft:iron_ingot", 8, "minecraft:wheat"));
     }
 
     @Test void loadAmountUsesTheSmallerOfRemainingCapacityAndWholeStockUnits() {
@@ -20,8 +20,4 @@ class CargoLoadingRulesTest {
         assertEquals(0, CargoLoadingRules.loadAmount(20, 20, 100.0D));
     }
 
-    @Test void pristineTopUpImprovesIntegrityByWeightedUnits() {
-        assertEquals(0.75D, CargoLoadingRules.blendedIntegrityRatio(10, 0.5D, 10), 0.000001D);
-        assertEquals(1.0D, CargoLoadingRules.blendedIntegrityRatio(0, 0.0D, 10), 0.000001D);
-    }
 }

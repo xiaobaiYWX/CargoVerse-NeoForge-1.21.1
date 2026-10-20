@@ -48,36 +48,12 @@ final class ManufacturerResourcesTest {
     }
 
     @Test
-    void everyPreferredClassCanBeDeliveredToAnAffiliatedFormalStation() throws Exception {
-        var data = CargoDataSet.fromJson(TradePointTestData.bundled("cargo_goods"),
-            TradePointTestData.bundled("cargo_containers"), TradePointTestData.bundled("manufacturers"));
-        var tables = ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY), data);
-        var points = TradePointDefinitionReloadListener.parseDefinitions(
-            TradePointTestData.bundled(TradePointDefinition.DIRECTORY), tables);
-        for (var manufacturer : data.manufacturers()) {
-            var accepted = new HashSet<net.minecraft.resources.ResourceLocation>();
-            for (var point : points.values()) {
-                if (point.id().getPath().contains("/test_station/")
-                    || !manufacturer.id().equals(point.manufacturer())) continue;
-                tables.resolve(point.resourceTable()).orElseThrow().acquisitions()
-                    .forEach(acquisition -> accepted.add(acquisition.cargoGood()));
-            }
-            var preferences = manufacturer.reputation().tradeContribution()
-                .cargoClassPreferences();
-            assertFalse(preferences.isEmpty(), "No preferences for " + manufacturer.id());
-            for (var preference : preferences.entrySet()) {
-                var matching = data.goods().stream()
-                    .filter(good -> good.cargoClass() == preference.getKey()).toList();
-                assertFalse(matching.isEmpty(), "Unmatched preferred class: "
-                    + manufacturer.id() + "/" + preference.getKey().id());
-                var deliverable = matching.stream()
-                    .filter(good -> accepted.contains(good.id())).toList();
-                assertFalse(deliverable.isEmpty(), manufacturer.id()
-                    + " never acquires preferred class " + preference.getKey().id());
-                assertTrue(deliverable.stream().allMatch(good -> good.baseValue() > 0),
-                    "Preferred class contains a deliverable good that cannot award reputation: "
-                        + preference.getKey().id());
-            }
-        }
+    void manufacturerPreferencesRemainIndependentOfTheDeferredNpcMarket() throws Exception {
+        var data=CargoDataSet.fromJson(TradePointTestData.bundled("cargo_containers"),TradePointTestData.bundled("manufacturers"));
+        for(var manufacturer:data.manufacturers()) assertFalse(manufacturer.reputation().tradeContribution().cargoClassPreferences().isEmpty());
+        var tables=ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
+        assertTrue(tables.all().stream()
+            .filter(table -> !table.id().getPath().startsWith("market/test_station/"))
+            .allMatch(table -> table.sales().isEmpty() && table.acquisitions().isEmpty()));
     }
 }

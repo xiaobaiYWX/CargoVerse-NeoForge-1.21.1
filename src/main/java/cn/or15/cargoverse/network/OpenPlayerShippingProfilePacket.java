@@ -71,7 +71,7 @@ public record OpenPlayerShippingProfilePacket(
         buffer.writeVarInt(profile.cargoUnits().size());
         profile.cargoUnits().forEach((good, units) -> {
             buffer.writeUtf(good,
-                cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_TEXT_LENGTH);
+                cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog.MAX_TEXT_LENGTH);
             buffer.writeVarLong(units);
         });
     }
@@ -102,11 +102,11 @@ public record OpenPlayerShippingProfilePacket(
         List<PlayerShippingProfileManufacturerData> manufacturers =
             readManufacturers(buffer);
         int goodsCount = readCount(buffer,
-            cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS);
+            cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog.MAX_GOODS);
         java.util.Map<String, Long> cargoUnits = new java.util.LinkedHashMap<>();
         for (int index = 0; index < goodsCount; index++) {
             String good = buffer.readUtf(
-                cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_TEXT_LENGTH);
+                cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog.MAX_TEXT_LENGTH);
             long units = buffer.readVarLong();
             if (units <= 0 || ResourceLocation.tryParse(good) == null
                 || cargoUnits.putIfAbsent(good, units) != null) {
@@ -174,8 +174,6 @@ public record OpenPlayerShippingProfilePacket(
             writeText(buffer, container.dimensionId());
             buffer.writeBlockPos(container.position());
             buffer.writeVarInt(container.dispatchPoints());
-            buffer.writeDouble(container.cargoIntegrity());
-            buffer.writeDouble(container.maximumCargoIntegrity());
             buffer.writeVarInt(container.cargoUnits());
             buffer.writeVarInt(container.capacity());
             buffer.writeDouble(container.emptyMass());
@@ -198,7 +196,7 @@ public record OpenPlayerShippingProfilePacket(
                 buffer.readVarLong(), readText(buffer), readText(buffer),
                 readText(buffer),
                 buffer.readBoolean(), readText(buffer), buffer.readBlockPos(),
-                buffer.readVarInt(), buffer.readDouble(), buffer.readDouble(),
+                buffer.readVarInt(),
                 buffer.readVarInt(), buffer.readVarInt(), buffer.readDouble(),
                 buffer.readDouble(), readTextList(buffer,
                     PlayerShippingProfileCargoContainerData.MAX_TRAITS),

@@ -10,9 +10,9 @@
   "capacity": 88,
   "empty_mass": 56,
   "allowed_cargo_classes": [
-    "prefab_structure",
     "construction_material",
     "machinery",
+    "logistics_equipment",
     "general_supplies"
   ],
   "special_designs": [

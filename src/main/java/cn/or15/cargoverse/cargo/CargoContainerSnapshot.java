@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.trade.CargoClass;
-import cn.or15.cargoverse.trade.CargoGood;
 
 import java.util.List;
 
@@ -46,16 +45,26 @@ public record CargoContainerSnapshot(
     }
 
     public boolean supports(String goodId) {
-        return allowedCargoClasses.contains(CargoGood.cargoClass(goodId).id());
+        return cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
+            .good(net.minecraft.resources.ResourceLocation.tryParse(goodId))
+            .map(option -> supports(option.transport())).orElse(false);
+    }
+
+    public boolean supports(cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot transport) {
+        return transport != null && allowedCargoClasses.contains(transport.cargoClass().id());
+    }
+
+    public int capacityFor(cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot transport) {
+        if (!supports(transport)) return 0;
+        return cargoClassCapacityProfiles.stream()
+            .filter(value -> value.cargoClassId().equals(transport.cargoClass().id()))
+            .mapToInt(CargoClassCapacitySnapshot::capacity).findFirst().orElse(capacity);
     }
 
     public int capacityFor(String goodId) {
-        String normalized = safe(goodId);
-        if (!supports(normalized)) return 0;
-        String cargoClassId = CargoGood.cargoClass(normalized).id();
-        return cargoClassCapacityProfiles.stream()
-            .filter(value -> value.cargoClassId().equals(cargoClassId))
-            .mapToInt(CargoClassCapacitySnapshot::capacity).findFirst().orElse(capacity);
+        return cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
+            .good(net.minecraft.resources.ResourceLocation.tryParse(goodId))
+            .map(option -> capacityFor(option.transport())).orElse(0);
     }
 
     /** Returns the same immutable equipment snapshot with its resolved base mass. */

@@ -31,8 +31,6 @@ public final class PlayerWarehouseInformationCabinetSurfaces {
                 ROW_TOP[row], 7.49D, 4.0D, 4.0D));
             result.add(surface(controller, facing, prefix + "price", 11.0D,
                 DETAIL_TOP[row], 7.49D, 10.0D, 2.0D));
-            result.add(surface(controller, facing, prefix + "trend", 20.0D,
-                DETAIL_TOP[row], 7.49D, 8.0D, 2.0D));
         }
         result.add(button(controller, facing,
             PlayerWarehouseInformationCabinetWorldUi.PAGE_PREVIOUS,

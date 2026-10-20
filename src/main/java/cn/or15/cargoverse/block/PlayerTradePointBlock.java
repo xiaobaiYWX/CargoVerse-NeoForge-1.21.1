@@ -93,6 +93,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        // Ownership quota is checked when the unclaimed core is registered, not placed.
         Direction facing = context.getHorizontalDirection().getOpposite();
         BlockPos controller = context.getClickedPos();
         for (Part part : Part.values()) {
@@ -120,11 +121,6 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
                     state.setValue(PART, part), Block.UPDATE_ALL);
             }
         }
-        if (placer instanceof Player player
-            && level.getBlockEntity(pos)
-                instanceof PlayerTradePointBlockEntity core) {
-            core.setOwner(player.getUUID(), player.getName().getString());
-        }
     }
 
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,
@@ -143,6 +139,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
             && isSettlementSlotPart(state)
             && level.getBlockEntity(controller)
                 instanceof PlayerTradePointBlockEntity core) {
+            if (!core.requireAvailable(serverPlayer)) return ItemInteractionResult.sidedSuccess(false);
             if (!core.isOwner(player)) {
                 player.displayClientMessage(Component.translatable(
                     "message.cargoverse.player_trade_point.owner_only"), true);
@@ -176,6 +173,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
             && level.getBlockEntity(controller)
                 instanceof PlayerTradePointBlockEntity core) {
             if (isSettlementSlotPart(state) && core.hasSettlementUnit()) {
+                if (!core.requireAvailable(serverPlayer)) return InteractionResult.SUCCESS;
                 if (!core.isOwner(player)) {
                     player.displayClientMessage(Component.translatable(
                         "message.cargoverse.player_trade_point.owner_only"), true);
@@ -213,8 +211,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
             part -> part.position(controller, facing), () -> {
                 if (level.getBlockEntity(controller)
                     instanceof PlayerTradePointBlockEntity core) {
-                    core.unregister();
-                    ItemStack settlementUnit = core.removeSettlementUnit();
+                    ItemStack settlementUnit = core.unregister();
                     if (!settlementUnit.isEmpty()) {
                         popResource(level, controller, settlementUnit);
                     }
@@ -285,8 +282,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
         BlockPos controller = controllerPosition(pos, state);
         if (level.getBlockEntity(controller)
             instanceof PlayerTradePointBlockEntity core
-            && (!core.isOwner(player)
-                || core.hasPendingLegacyWarehouse())) return 0.0F;
+            && core.hasOwner() && !core.isOwner(player)) return 0.0F;
         return super.getDestroyProgress(state, player, level, pos);
     }
 

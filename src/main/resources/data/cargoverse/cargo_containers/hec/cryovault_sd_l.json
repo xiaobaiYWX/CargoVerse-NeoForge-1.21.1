@@ -11,9 +11,8 @@
   "empty_mass": 120,
   "allowed_cargo_classes": [
     "chemical_material",
-    "medical_supply",
-    "aquatic",
-    "research_sample"
+    "food",
+    "agriculture"
   ],
   "special_designs": [
     "cargoverse:light_sensitive",

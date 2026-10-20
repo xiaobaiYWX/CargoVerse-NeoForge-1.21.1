@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/agriculture/saplings",
+  "cargo_class": "agriculture",
+  "unit_mass": 0.25,
+  "transport_requirements": []
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/raw_resource/logs",
+  "cargo_class": "raw_resource",
+  "unit_mass": 0.5,
+  "transport_requirements": []
+}

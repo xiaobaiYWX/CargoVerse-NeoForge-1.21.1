@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "create:incomplete_precision_mechanism",
+    "create:precision_mechanism",
+    "simulated:engine_assembly",
+    "simulated:gyroscopic_mechanism",
+    "simulated:incomplete_engine_assembly",
+    "simulated:incomplete_gyroscopic_mechanism"
+  ]
+}

@@ -6,8 +6,6 @@ import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
-import cn.or15.cargoverse.client.screen.PlayerTradeBeaconSettingsScreen;
-import cn.or15.cargoverse.client.screen.PlayerTradePermissionsScreen;
 import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
 import cn.or15.cargoverse.client.screen.CargoTransferOrderScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
@@ -41,11 +39,16 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         }
     }
     @Override
-    public void syncCargoGoodCatalog(cn.or15.cargoverse.network.CargoGoodCatalogPacket packet) {
-        CargoGoodNames.receive(packet.entries(), packet.first(), packet.last());
+    public void syncCargoGoodCatalog(cn.or15.cargoverse.network.ItemCargoCatalogPacket packet) {
+        ItemCargoNames.receive(packet.entries(), packet.first(), packet.last());
     }
 
     static final CargoVerseClientPacketHandler INSTANCE = new CargoVerseClientPacketHandler();
+
+    @Override
+    public void syncItemCargoClassifications(cn.or15.cargoverse.network.ItemCargoClassificationsPacket packet) {
+        ClientItemCargoClassifications.receive(packet);
+    }
 
     @Override
     public void updateCargoInfo(boolean found, List<String> lines) {
@@ -68,12 +71,6 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         List<TradeMapTradePointMarkersPacket.Entry> entries,
         List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
         TradeMapClient.receiveTradePointMarkers(entries, removedMarkerIds, fullPlayerSnapshot);
-    }
-
-    @Override
-    public void openPlayerTradeBeaconSettings(BlockPos pos, String name) {
-        Minecraft.getInstance().setScreen(
-            new PlayerTradeBeaconSettingsScreen(pos, name));
     }
 
     @Override
@@ -120,18 +117,6 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void beginWorldUiSliderSession(WorldUiSliderSessionPacket packet) {
         WorldUiSliderValueScreen.open(packet);
-    }
-
-    @Override
-    public void openPlayerTradePermissions(BlockPos pos,
-        List<cn.or15.cargoverse.playertrade.PlayerTradeManager> managers) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof PlayerTradePermissionsScreen screen
-            && screen.accepts(pos)) {
-            screen.update(managers);
-            return;
-        }
-        minecraft.setScreen(new PlayerTradePermissionsScreen(pos, managers));
     }
 
     @Override

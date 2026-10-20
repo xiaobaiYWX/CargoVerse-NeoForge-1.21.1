@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "create:black_seat",
+    "create:blue_seat",
+    "create:brown_seat",
+    "create:cyan_seat",
+    "create:gray_seat",
+    "create:green_seat",
+    "create:light_blue_seat",
+    "create:light_gray_seat",
+    "create:lime_seat",
+    "create:magenta_seat",
+    "create:orange_seat",
+    "create:pink_seat",
+    "create:purple_seat",
+    "create:red_seat",
+    "create:sail_frame",
+    "create:white_sail",
+    "create:white_seat",
+    "create:yellow_seat",
+    "simulated:white_symmetric_sail"
+  ]
+}

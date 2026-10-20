@@ -11,7 +11,7 @@
   "empty_mass": 24,
   "allowed_cargo_classes": [
     "agriculture",
-    "aquatic",
+    "food",
     "processed_resource",
     "general_supplies"
   ],

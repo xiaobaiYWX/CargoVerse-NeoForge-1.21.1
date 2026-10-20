@@ -170,7 +170,6 @@ public final class CargoInfoHud {
         }
         return switch (CargoInfoResponsePacket.translationKey(line)) {
             case "item.cargoverse.cargo_info.line.name" -> 0xFFDFAF5A;
-            case "item.cargoverse.cargo_info.line.integrity" -> 0xFF8ED081;
             case "item.cargoverse.cargo_info.line.weight" -> 0xFF9ED9E8;
             case "item.cargoverse.cargo_info.line.remaining_time" -> 0xFFFFD166;
             case "item.cargoverse.cargo_info.line.affixes" -> 0xFFC8A8FF;

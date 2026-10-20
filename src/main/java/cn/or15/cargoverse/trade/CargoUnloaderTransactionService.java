@@ -81,12 +81,10 @@ public final class CargoUnloaderTransactionService {
             units)) {
             return failure("daily_limit_exceeded");
         }
-        double integrityRatio = loaded.maxIntegrity() <= 0.0D
-            ? 1.0D : loaded.integrityRatio();
         int payout = CargoNumbers.roundedNonNegativeInt(
-            loaded.good().baseValuePerUnit()
+            acquisition.unitPrice()
             * (double) units * sellModifier(level, pointId,
-                loaded.cargoGood()) * integrityRatio
+                loaded.cargoGood())
             * ManufacturerTradeService.signedSellModifier(level, pointId,
                 player.getUUID()));
         if (payout > 0 && loaded.currencyId().isBlank()) {
@@ -95,12 +93,7 @@ public final class CargoUnloaderTransactionService {
         if (payout > 0 && !CurrencyService.isValid(loaded.currencyId())) {
             return failure("invalid_currency");
         }
-        int prosperityExperience = CargoNumbers.roundedNonNegativeInt(
-            loaded.good().prosperityExperiencePerUnit() * units
-                * integrityRatio);
-        int licenseExperience = CargoNumbers.roundedNonNegativeInt(
-            loaded.good().licenseExperiencePerUnit() * units
-                * integrityRatio);
+        var experience = NaturalTransportExperienceService.quote(level, pointId, loaded, units, acquisition);
         CargoLoad remaining = CargoLoadMutation.remove(loaded, units);
         long completedAtEpochMillis = System.currentTimeMillis();
         CargoContainerInstance updated = asset.withLoad(remaining);
@@ -139,11 +132,11 @@ public final class CargoUnloaderTransactionService {
                 () -> repository.save(updated), () -> repository.save(asset));
             transaction.apply("unload.trade_recorded",
                 () -> TradePointTransactionService.recordSale(level, pointId,
-                    loaded.cargoGood(), payout, prosperityExperience, units),
+                    loaded.cargoGood(), payout, experience.prosperityExperience(), units),
                 () -> pointData.put(previousPoint));
             transaction.apply("unload.license_recorded",
                 () -> licenses.addExperience(player.getUUID(),
-                    licenseExperience),
+                    experience.licenseExperience()),
                 licenses.compensationFor(player.getUUID()));
             transaction.apply("unload.shipping_style_recorded",
                 () -> shippingStyle.recordPortMutation(level,

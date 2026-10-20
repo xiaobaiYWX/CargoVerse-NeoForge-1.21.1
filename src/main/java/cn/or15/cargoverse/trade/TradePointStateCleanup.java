@@ -15,9 +15,9 @@ final class TradePointStateCleanup {
         int removedCargoStats = 0;
         if (retentionTicks > 0L) {
             for (TradePointState state : states.snapshot().values()) {
-                Map<String, CargoGoodEconomyState> retained = new LinkedHashMap<>();
-                for (Map.Entry<String, CargoGoodEconomyState> entry : state.cargoGoodEconomy().entrySet()) {
-                    CargoGoodEconomyState stats = entry.getValue();
+                Map<String, ItemMarketEconomyState> retained = new LinkedHashMap<>();
+                for (Map.Entry<String, ItemMarketEconomyState> entry : state.cargoGoodEconomy().entrySet()) {
+                    ItemMarketEconomyState stats = entry.getValue();
                     boolean pending = stats.pendingBuyTrades() > 0 || stats.pendingSellTrades() > 0;
                     if (!pending && expired(gameTime, stats.lastTradeGameTime(), retentionTicks)) {
                         removedCargoStats++;

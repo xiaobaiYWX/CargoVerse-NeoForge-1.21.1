@@ -1,54 +1,5 @@
 {
-  "schema_version": 2,
-  "sales": [
-    {
-      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
-      "price_multiplier": 0.95,
-      "inventory": {
-        "initial": 120.0,
-        "capacity": 240.0,
-        "daily_restock": 60.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:energy_fuel/biomass_briquettes",
-      "price_multiplier": 0.95,
-      "inventory": {
-        "initial": 160.0,
-        "capacity": 320.0,
-        "daily_restock": 80.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/dried_organic_residue",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 30.0,
-        "capacity": 60.0,
-        "daily_restock": 15.0
-      }
-    }
-  ],
-  "acquisitions": [
-    {
-      "cargo_good": "cargoverse:raw_resource/conifer_logs",
-      "price_multiplier": 1.0,
-      "daily_limit": 100
-    },
-    {
-      "cargo_good": "cargoverse:tools_equipment/mining_hand_tools",
-      "price_multiplier": 1.0,
-      "daily_limit": 30
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/durable_workwear",
-      "price_multiplier": 1.0,
-      "daily_limit": 25
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
-      "price_multiplier": 1.0,
-      "daily_limit": 80
-    }
-  ]
+  "schema_version": 3,
+  "sales": [],
+  "acquisitions": []
 }

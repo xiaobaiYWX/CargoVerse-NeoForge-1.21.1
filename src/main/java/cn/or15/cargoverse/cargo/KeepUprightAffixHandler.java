@@ -24,8 +24,8 @@ public final class KeepUprightAffixHandler implements CargoAffixHandler {
         boolean tipped = upDot < minUpDot;
 
         if (tipped) {
-            double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damagePerSecond * elapsedTicks / 20.0D, "tipped_damage");
+
+            runtime.applyLoss(definition, elapsedTicks);
         }
     }
 

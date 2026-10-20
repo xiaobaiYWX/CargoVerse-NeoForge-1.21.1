@@ -69,9 +69,9 @@
       "value_per_point": 100,
       "cargo_class_preferences": {
         "agriculture": 1.5,
+        "food": 1.5,
         "chemical_material": 1.5,
-        "livestock": 1.5,
-        "prefab_structure": 1.5,
+        "construction_material": 1.5,
         "processed_resource": 1.5
       }
     }

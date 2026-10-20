@@ -1,11 +1,14 @@
 package cn.or15.cargoverse.client.renderer;
 
-import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
+import cn.or15.cargoverse.client.gui.terminal.PlayerWarehouseTerminalDisplay;
+import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseManagementViewState;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
+import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
+import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
-import cn.or15.cargoverse.client.gui.terminal.PlayerWarehouseTerminalDisplay;
 import cn.or15.cargoverse.client.gui.terminal.PlayerTradeBeaconDisplay;
 import cn.or15.cargoverse.client.gui.terminal.PlayerWarehouseInformationCabinetDisplay;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
@@ -14,11 +17,8 @@ import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiLargeButtonComponentRenderer;
 import cn.or15.cargoverse.client.worldui.button.WorldUiToggleComponentRenderer;
-import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderComponentRenderer;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerTradeBeaconViewState;
-import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseManagementViewState;
-import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseTerminalViewState;
-import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
+import cn.or15.cargoverse.client.worldui.terminal.PlayerWarehouseInformationCabinetViewState;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseInformationCabinetWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -40,8 +40,6 @@ import net.minecraft.world.phys.Vec3;
 /** Renders player trade-point inventory and beacon auxiliary terminals. */
 public final class PlayerTradePointAuxiliaryRenderer
     implements BlockEntityRenderer<PlayerTradePointAuxiliaryBlockEntity> {
-    private static final PartialModel BODY =
-        ModPartialModels.block("player_trade_inventory_terminal/body");
     private static final PartialModel BEACON_BODY =
         ModPartialModels.block("player_trade_beacon/body");
     private static final PartialModel BEACON_ROTOR =
@@ -51,13 +49,13 @@ public final class PlayerTradePointAuxiliaryRenderer
     private static final double BEACON_ROTOR_PIVOT_X = -8.0D / 16.0D;
     private static final double BEACON_ROTOR_PIVOT_Y = 29.0D / 16.0D;
     private static final double BEACON_ROTOR_PIVOT_Z = 8.0D / 16.0D;
-    private static final PlayerWarehouseTerminalDisplay DISPLAY =
-        new PlayerWarehouseTerminalDisplay();
     private static final PlayerTradeBeaconDisplay BEACON_DISPLAY =
         new PlayerTradeBeaconDisplay();
     private static final PlayerWarehouseInformationCabinetDisplay
         INFORMATION_CABINET_DISPLAY =
             new PlayerWarehouseInformationCabinetDisplay();
+    private static final PartialModel BODY = ModPartialModels.block("player_trade_inventory_terminal/body");
+    private static final PlayerWarehouseTerminalDisplay DISPLAY = new PlayerWarehouseTerminalDisplay();
     private final Font font;
 
     public PlayerTradePointAuxiliaryRenderer(
@@ -138,23 +136,16 @@ public final class PlayerTradePointAuxiliaryRenderer
     }
 
     public static void registerWorldUiRenderer() {
-        WorldUiRendererRegistry.GLOBAL.register(
-            PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-            PlayerWarehouseManagementViewState.class,
-            PlayerTradePointAuxiliaryRenderer::renderCanvas);
+        WorldUiRendererRegistry.GLOBAL.register(PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
+            PlayerWarehouseManagementViewState.class, (context, view) -> DISPLAY.render(context, view));
         WorldUiRendererRegistry.GLOBAL.register(
             PlayerTradeBeaconWorldUi.DEFINITION_ID,
             PlayerTradeBeaconViewState.class,
             PlayerTradePointAuxiliaryRenderer::renderBeaconCanvas);
         WorldUiRendererRegistry.GLOBAL.register(
             PlayerWarehouseInformationCabinetWorldUi.DEFINITION_ID,
-            PlayerWarehouseTerminalViewState.class,
+            PlayerWarehouseInformationCabinetViewState.class,
             PlayerTradePointAuxiliaryRenderer::renderInformationCabinetCanvas);
-    }
-
-    private static void renderCanvas(WorldUiRenderContext context,
-        PlayerWarehouseManagementViewState state) {
-        DISPLAY.render(context, state);
     }
 
     private static void renderBeaconCanvas(WorldUiRenderContext context,
@@ -163,9 +154,10 @@ public final class PlayerTradePointAuxiliaryRenderer
     }
 
     private static void renderInformationCabinetCanvas(
-        WorldUiRenderContext context, PlayerWarehouseTerminalViewState state) {
+        WorldUiRenderContext context, PlayerWarehouseInformationCabinetViewState state) {
         INFORMATION_CABINET_DISPLAY.render(context, state);
     }
+
 
     @Override public AABB getRenderBoundingBox(
         PlayerTradePointAuxiliaryBlockEntity terminal) {
@@ -192,16 +184,13 @@ public final class PlayerTradePointAuxiliaryRenderer
             }
             return bounds.inflate(0.125D);
         }
-        Direction facing = state.hasProperty(PlayerWarehouseTerminalBlock.FACING)
-            ? state.getValue(PlayerWarehouseTerminalBlock.FACING)
-            : Direction.NORTH;
-        AABB bounds = new AABB(terminal.getBlockPos());
-        for (PlayerWarehouseTerminalBlock.Part part
-            : PlayerWarehouseTerminalBlock.Part.values()) {
-            BlockPos pos = part.position(terminal.getBlockPos(), facing);
-            bounds = bounds.minmax(new AABB(pos));
+        if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
+            var bounds = new AABB(terminal.getBlockPos());
+            for (var part : PlayerWarehouseTerminalBlock.Part.values())
+                bounds = bounds.minmax(new AABB(part.position(terminal.getBlockPos(), state.getValue(PlayerWarehouseTerminalBlock.FACING))));
+            return bounds.inflate(0.125D);
         }
-        return bounds.inflate(0.625D);
+        return new AABB(terminal.getBlockPos());
     }
 
     private void renderBeacon(
@@ -290,12 +279,13 @@ public final class PlayerTradePointAuxiliaryRenderer
             }
         }
         WorldUiWorldRenderer.render(target,
-            new PlayerWarehouseTerminalViewState(cabinet.uiRevision(),
+            new PlayerWarehouseInformationCabinetViewState(cabinet.uiRevision(),
                 cabinet.tradePointId() != null, cabinet.warehouseRows(),
                 cabinet.page(), cabinet.saleMode(),
                 cabinet.getBlockPos().asLong()), partialTick, poseStack,
             buffers, font, origin, packedLight, packedOverlay);
     }
+
 
     private static float rotationDegrees(Direction facing) {
         return switch (facing) {

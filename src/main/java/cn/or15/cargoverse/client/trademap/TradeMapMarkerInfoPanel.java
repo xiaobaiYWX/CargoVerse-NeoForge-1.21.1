@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.client.trademap;
 
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.screen.UiSkin;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
 import net.minecraft.client.gui.Font;
@@ -202,7 +202,7 @@ final class TradeMapMarkerInfoPanel {
         int perRow = Math.max(1, (contentWidth + ICON_GAP)
             / (ICON_SIZE + ICON_GAP));
         int iconY = y + 10;
-        CargoGoodIcon.renderGrid(graphics, cargoGoods, x, iconY, contentWidth, ICON_SIZE, ICON_GAP, ICON_GAP);
+        ItemCargoIcon.renderGrid(graphics, cargoGoods, x, iconY, contentWidth, ICON_SIZE, ICON_GAP, ICON_GAP);
         int rows = (cargoGoods.size() + perRow - 1) / perRow;
         return iconY + rows * (ICON_SIZE + ICON_GAP) + 2;
     }

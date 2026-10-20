@@ -18,7 +18,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
                             double thirdCurrent, double thirdDelta,
                             double thirdMaximum,
                             double marketModifier, double signedModifier,
-                            double integrityRatio, int licenseCurrent,
+                            int licenseCurrent,
                             int licenseDelta, int licenseMaximum,
                             double tradePointContribution,
                             boolean confirmable, Component status,
@@ -36,7 +36,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
             transferredUnits, unitMass, containerCurrent, containerMaximum,
             containerDelta, walletCurrent, walletDelta, currencyId,
             currencyName, thirdMetric, thirdCurrent, thirdDelta,
-            thirdMaximum, marketModifier, signedModifier, integrityRatio,
+            thirdMaximum, marketModifier, signedModifier,
             licenseCurrent, licenseDelta, licenseMaximum,
             tradePointContribution, canConfirm, message, dataRevision);
     }
@@ -51,7 +51,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
             + Double.doubleToLongBits(thirdMaximum) + "|"
             + Double.doubleToLongBits(marketModifier) + "|"
             + Double.doubleToLongBits(signedModifier) + "|"
-            + Double.doubleToLongBits(integrityRatio) + "|" + licenseCurrent
+            + licenseCurrent
             + "|" + licenseDelta + "|" + licenseMaximum
             + "|" + Double.doubleToLongBits(tradePointContribution) + "|"
             + confirmable + "|" + dataRevision;
@@ -64,7 +64,7 @@ record CargoTransferPreview(CargoTransferOrderPacket.Operation operation,
             unitMass * transferredUnits, containerCurrent, containerMaximum,
             containerDelta, walletCurrent, walletDelta, currencyName,
             thirdMetric, thirdCurrent, thirdDelta, thirdMaximum,
-            marketModifier, signedModifier, integrityRatio, licenseCurrent,
+            marketModifier, signedModifier, licenseCurrent,
             licenseDelta, licenseMaximum,
             tradePointContribution, confirmable, status);
     }

@@ -87,6 +87,8 @@ public final class CargoLocatorRangeRenderer {
         for (CachedArea point : cachedPoints) {
             if (point.blockEntity().isRemoved()
                 || point.blockEntity().getLevel() != level) continue;
+            if (point.blockEntity() instanceof PlayerTradeAreaMarkerBlockEntity marker
+                && !marker.isUsable()) continue;
             AABB bounds = point.area().areaBounds();
             boolean targetVisible = isVisible(point.area().locatorType(), bounds,
                 viewer);
@@ -199,7 +201,7 @@ public final class CargoLocatorRangeRenderer {
                             instanceof PlayerCargoTerminalBlockEntity)
                         && (!(blockEntity
                             instanceof PlayerTradeAreaMarkerBlockEntity marker)
-                            || marker.isFormed() && marker.isController())) {
+                            || marker.isUsable() && marker.isController())) {
                         points.add(new CachedArea(blockEntity, area));
                         pointPositions.add(blockEntity.getBlockPos().immutable());
                     }

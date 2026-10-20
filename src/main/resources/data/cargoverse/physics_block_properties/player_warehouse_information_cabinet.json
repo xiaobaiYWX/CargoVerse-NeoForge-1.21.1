@@ -1,0 +1,5 @@
+{
+  "selector": "cargoverse:player_warehouse_information_cabinet",
+  "properties": { "sable:mass": 0 },
+  "overrides": { "part=controller": { "sable:mass": 1000 } }
+}

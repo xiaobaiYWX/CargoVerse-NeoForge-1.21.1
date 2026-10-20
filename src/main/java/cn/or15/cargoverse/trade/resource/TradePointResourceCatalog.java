@@ -50,32 +50,42 @@ public record TradePointResourceCatalog(List<SaleEntry> sales, List<AcquisitionE
 
     public record SaleEntry(String ruleId, ResourceLocation cargoGood, boolean createInventory,
                             double initialAmount, double capacityPerGood,
-                            double dailyRestockPerGood, double priceMultiplier) {
+                            double dailyRestockPerGood, double priceMultiplier, int unitPrice) {
+        public SaleEntry(String ruleId, ResourceLocation cargoGood, boolean createInventory,
+                         double initialAmount, double capacityPerGood, double dailyRestockPerGood, double priceMultiplier) {
+            this(ruleId, cargoGood, createInventory, initialAmount, capacityPerGood, dailyRestockPerGood, priceMultiplier, 0);
+        }
         public SaleEntry(String ruleId, ResourceLocation cargoGood,
                          boolean createInventory, double initialAmount,
                          double capacityPerGood, double dailyRestockPerGood) {
             this(ruleId, cargoGood, createInventory, initialAmount,
-                capacityPerGood, dailyRestockPerGood, 1.0D);
+                capacityPerGood, dailyRestockPerGood, 1.0D, 0);
         }
 
         public SaleEntry {
             validateEntry(ruleId, cargoGood, createInventory, initialAmount,
                 capacityPerGood, dailyRestockPerGood);
             validatePriceMultiplier(cargoGood, priceMultiplier);
+            if (unitPrice < 0) throw new IllegalArgumentException("Negative sale price");
         }
     }
     public record AcquisitionEntry(String ruleId, ResourceLocation cargoGood,
                                    boolean dailyLimitEnabled,
                                    int dailyLimitPerGood,
-                                   double priceMultiplier) {
+                                   double priceMultiplier, int unitPrice,
+                                   int licenseExperiencePerItem, int prosperityExperiencePerItem) {
+        public AcquisitionEntry(String ruleId, ResourceLocation cargoGood, boolean dailyLimitEnabled,
+                                int dailyLimitPerGood, double priceMultiplier) {
+            this(ruleId, cargoGood, dailyLimitEnabled, dailyLimitPerGood, priceMultiplier, 0, 0, 0);
+        }
         public AcquisitionEntry(String ruleId, ResourceLocation cargoGood) {
-            this(ruleId, cargoGood, false, 0, 1.0D);
+            this(ruleId, cargoGood, false, 0, 1.0D, 0, 0, 0);
         }
 
         public AcquisitionEntry(String ruleId, ResourceLocation cargoGood,
                                 boolean dailyLimitEnabled,
                                 int dailyLimitPerGood) {
-            this(ruleId, cargoGood, dailyLimitEnabled, dailyLimitPerGood, 1.0D);
+            this(ruleId, cargoGood, dailyLimitEnabled, dailyLimitPerGood, 1.0D, 0, 0, 0);
         }
 
         public AcquisitionEntry {
@@ -85,6 +95,8 @@ public record TradePointResourceCatalog(List<SaleEntry> sales, List<AcquisitionE
                 throw new IllegalArgumentException("Invalid acquisition entry for " + cargoGood);
             }
             validatePriceMultiplier(cargoGood, priceMultiplier);
+            if (unitPrice < 0 || licenseExperiencePerItem < 0 || prosperityExperiencePerItem < 0)
+                throw new IllegalArgumentException("Negative acquisition price or experience");
         }
     }
 

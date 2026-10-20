@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/general_supplies/discs",
+  "cargo_class": "general_supplies",
+  "unit_mass": 0.01,
+  "transport_requirements": []
+}

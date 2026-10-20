@@ -4,6 +4,10 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 项目数据格式以当前源码和数据包定义为准。
 
+当前货物系统只使用实际物品：一柜一种完整组件变体，数量按个数、质量按 Kpg，运输损耗直接扣除物品。玩家贸易点以 Create 保险库为唯一库存，通过仓库收发器绑定；核心需手动注册，默认每位玩家最多 3 个。仓库管理终端提供免费管理装卸和所有者专用 SET，公共交易对所有身份正常收费。开发期破坏性重构不迁移旧抽象货物或自有仓库。
+
+报价与交付经验配置在具体站点，不属于物品运输参数。40 张正式自然站货物表尚待填充；A／B 指令测试站已覆盖 149 种实际物品，不能据此视为正式经济内容已完成。工程基线与剩余验收见外部文档[货物系统重构工程方案](../CargoVerse-Docs/docs/设计草案/货物系统重构工程方案.md)。
+
 ## 仓库导航
 
 本仓库是 CargoVerse 的主仓库，用于保存可编译源码、模组资源、构建配置与版本发布。
@@ -45,7 +49,8 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 ```text
 数据包定义
-├─ cargo_goods/<class>/<good>.json
+├─ item_transport_profiles/<class>/<group>.json
+├─ tags/item/transport/<class>/<group>.json
 ├─ cargo_containers
 ├─ manufacturers
 ├─ starter_containers
@@ -67,13 +72,14 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 世界表面终端、管理员 GUI、HUD、物理结构与交易操作
 ```
 
-服务端是价格、库存、完整度和交易结果的唯一权威来源。客户端快照只负责显示。
+服务端是价格、库存、实际货物数量、运输损耗和交易结果的唯一权威来源。客户端快照只负责显示。
 
 ## 数据包入口
 
 ```text
 data/<namespace>/
-├─ cargo_goods/<class>/<good>.json
+├─ item_transport_profiles/
+├─ tags/item/transport/
 ├─ cargo_containers/
 ├─ manufacturers/
 ├─ trade_points/
@@ -91,11 +97,11 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-装载货物与卸货需求由贸易点引用的资源表决定。资源表以标签筛选货物，并在贸易点实例创建时冻结为具体 `namespace:class/good`；收购和出售各自维护库存，也可通过 `create_inventory: false` 配置为无库存交易。一级分类固定为 24 类，二级货物可由数据包增删；分类贴花已接入 V3.0 图标，未知分类使用 none。
+物品运输属性由运输 JSON 与原版物品标签共同确定，装柜时冻结最终规则；当前采用 14 个业务分类及 V4.0 分类图标。自然贸易点引用 schema 3 资源表，按精确物品 ID、完整组件、本站单价及可选库存／收购额度交易；玩家贸易点使用所有者在仓库 SET 中配置的精确变体报价与实际保险库容量。价格和经验不写入物品运输配置。
 
 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 
-交易币种固定为 `cargoverse:void_byte`。玩家必须携带 `cargoverse:void_settlement_unit` 才能完成需要付款或收款的业务；终端价格仪表统一显示缩写 `VB`。虚空混合物保留异常物质设定及封装货物，不再提供世界流体或配套流体储运，也不会自动转换为交易余额。
+交易币种固定为 `cargoverse:void_byte`。玩家必须携带 `cargoverse:void_settlement_unit` 才能完成需要付款或收款的业务；终端价格仪表统一显示缩写 `VB`。虚空混合物保留异常物质设定，不再提供抽象货物定义、世界流体或配套流体储运，也不会自动转换为交易余额。
 
 ## 文档
 
@@ -136,6 +142,8 @@ Windows：
 ```powershell
 .\gradlew.bat build
 ```
+
+提交前完整回归使用 `.\gradlew.bat test jar runGameTestServer`；单元测试不替代 GameTest，自动回归也不替代客户端视觉与多人性能验收。当前货柜根版本 5、实例格式 9、经济版本 15、网络协议 64；客户端和服务端须使用同版。
 
 构建产物位于：
 

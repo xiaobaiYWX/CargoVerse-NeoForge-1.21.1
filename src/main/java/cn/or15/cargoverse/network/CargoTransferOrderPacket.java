@@ -23,7 +23,7 @@ public record CargoTransferOrderPacket(
     long walletCurrent, long walletDelta, String currencyName,
     Metric thirdMetric, double thirdCurrent, double thirdDelta,
     double thirdMaximum,
-    double marketModifier, double signedModifier, double integrityRatio,
+    double marketModifier, double signedModifier,
     int licenseCurrent, int licenseDelta, int licenseMaximum,
     double tradePointContribution,
     boolean confirmable, Component status
@@ -58,7 +58,6 @@ public record CargoTransferOrderPacket(
         thirdMaximum = finite(thirdMaximum);
         marketModifier = finite(marketModifier);
         signedModifier = finite(signedModifier);
-        integrityRatio = Math.clamp(finite(integrityRatio), 0.0D, 1.0D);
         licenseCurrent = Math.max(0, licenseCurrent);
         licenseDelta = Math.max(0, licenseDelta);
         licenseMaximum = Math.max(0, licenseMaximum);
@@ -93,7 +92,6 @@ public record CargoTransferOrderPacket(
         buffer.writeDouble(packet.thirdMaximum);
         buffer.writeDouble(packet.marketModifier);
         buffer.writeDouble(packet.signedModifier);
-        buffer.writeDouble(packet.integrityRatio);
         buffer.writeVarInt(packet.licenseCurrent);
         buffer.writeVarInt(packet.licenseDelta);
         buffer.writeVarInt(packet.licenseMaximum);
@@ -111,7 +109,7 @@ public record CargoTransferOrderPacket(
             buffer.readVarLong(), buffer.readLong(), buffer.readUtf(MAX_TEXT),
             buffer.readEnum(Metric.class), buffer.readDouble(),
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(),
-            buffer.readDouble(), buffer.readDouble(), buffer.readVarInt(),
+            buffer.readDouble(), buffer.readVarInt(),
             buffer.readVarInt(), buffer.readVarInt(), buffer.readDouble(),
             buffer.readBoolean(), readComponent(buffer));
     }

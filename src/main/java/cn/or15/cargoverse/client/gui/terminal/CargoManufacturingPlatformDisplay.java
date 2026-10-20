@@ -177,7 +177,7 @@ public final class CargoManufacturingPlatformDisplay {
         return java.util.List.copyOf(bounds);
     }
 
-    static String capacityValue(int capacity) { return Math.max(0, capacity) + "t"; }
+    static String capacityValue(int capacity) { return Math.max(0, capacity) + "U"; }
 
     static MicroficheReader.Content description(String value) {
         if (value == null || value.isBlank()) return MicroficheReader.Content.empty();

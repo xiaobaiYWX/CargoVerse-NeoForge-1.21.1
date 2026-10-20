@@ -10,9 +10,11 @@
   "capacity": 480,
   "empty_mass": 288,
   "allowed_cargo_classes": [
-    "prefab_structure",
-    "livestock",
-    "machinery"
+    "construction_material",
+    "agriculture",
+    "food",
+    "machinery",
+    "logistics_equipment"
   ],
   "special_designs": [
     "cargoverse:fragile",
@@ -24,6 +26,6 @@
     "series.vbs.eden"
   ],
   "cargo_class_capacity_modifiers": {
-    "livestock": 1.25
+    "agriculture": 1.25
   }
 }

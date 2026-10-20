@@ -5,7 +5,6 @@ import cn.or15.cargoverse.worldui.terminal.ContainerLoaderWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
-import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,20 +20,17 @@ class PlayerTradeTerminalWorldUiConsistencyTest {
     void everyDeclaredPlayerTerminalControlHasOneRegisteredSurface() {
         WorldUiBootstrap.bootstrap();
 
+        Set<String> warehouseControls = Stream.concat(
+            cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.NORMAL_BUTTONS.stream().map(button -> button.buttonId()),
+            cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.LARGE_BUTTONS.stream().map(button -> button.buttonId()))
+            .collect(Collectors.toCollection(HashSet::new));
+        warehouseControls.add(cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.MODE_TOGGLE.buttonId());
+        warehouseControls.add(cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.sliderId());
+        assertControls(cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.DEFINITION_ID, warehouseControls);
+
         assertControls(PlayerTradePointWorldUi.DEFINITION_ID,
             PlayerTradePointWorldUi.LARGE_BUTTONS.stream()
                 .map(button -> button.buttonId()).collect(Collectors.toSet()));
-        Set<String> warehouse = Stream.concat(
-            PlayerWarehouseTerminalWorldUi.NORMAL_BUTTONS.stream()
-                .map(button -> button.buttonId()),
-            PlayerWarehouseTerminalWorldUi.LARGE_BUTTONS.stream()
-                .map(button -> button.buttonId())).collect(
-                    Collectors.toCollection(HashSet::new));
-        PlayerWarehouseTerminalWorldUi.TOGGLE_BUTTONS.stream()
-            .map(button -> button.buttonId()).forEach(warehouse::add);
-        warehouse.add(PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.sliderId());
-        assertControls(PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-            warehouse);
         assertControls(PlayerTradeBeaconWorldUi.DEFINITION_ID,
             Stream.concat(PlayerTradeBeaconWorldUi.TOGGLE_BUTTONS.stream()
                     .map(button -> button.buttonId()),

@@ -1,29 +1,28 @@
 package cn.or15.cargoverse.menu;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
-import cn.or15.cargoverse.network.ClearPlayerWarehousePacket;
-import cn.or15.cargoverse.playertrade.PlayerTradeGoodCatalog;
+import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
 import cn.or15.cargoverse.registry.ModMenus;
-import java.util.HashMap;
 import java.util.List;
-import net.minecraft.Util;
+import java.util.Objects;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 
-/** Management-authorized inventory and price configuration. */
+/** Owner-only quotation editor hosted by the warehouse terminal; no item slots. */
 public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final PlayerTradePointAuxiliaryBlockEntity terminal;
-    private long cachedRowsRevision = Long.MIN_VALUE;
-    private List<PlayerWarehouseRow> cachedRows = List.of();
-    private long warehouseClearStartedAt = -1L;
+    private final Player viewer;
+    private final UUID openedCoreId;
+    private List<PlayerWarehouseRow> syncedRows = List.of();
+    private List<PlayerWarehouseRow> lastSentRows;
+    private boolean vaultAvailable;
 
     public PlayerTradeInventoryMenu(int id, Inventory inventory,
                                     FriendlyByteBuf buffer) {
@@ -45,69 +44,56 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
     private PlayerTradeInventoryMenu(int id, Inventory inventory,
         PlayerTradePointAuxiliaryBlockEntity terminal, BlockPos pos) {
         super(ModMenus.PLAYER_TRADE_INVENTORY.get(), id);
+        this.viewer = inventory.player;
         this.terminal = terminal;
         this.pos = pos.immutable();
+        var core = terminal == null ? null : terminal.core();
+        this.openedCoreId = core == null ? null : core.tradePointId();
     }
 
     public BlockPos blockPos() { return pos; }
 
     public PlayerTradePointAuxiliaryBlockEntity terminal() { return terminal; }
 
-    /** Starts an owner-only, server-timed destructive warehouse action. */
-    public void startWarehouseClear(ServerPlayer player) {
-        if (!canOwnerClear(player)) {
-            player.displayClientMessage(Component.translatable(
-                "message.cargoverse.player_trade_point.owner_only"), true);
-            warehouseClearStartedAt = -1L;
-            return;
-        }
-        warehouseClearStartedAt = Util.getMillis();
+    public PlayerTradePointBlockEntity core() {
+        return terminal == null ? null : terminal.core();
     }
 
-    public void cancelWarehouseClear() {
-        warehouseClearStartedAt = -1L;
+    public List<PlayerWarehouseRow> rows() { return syncedRows; }
+
+    public boolean vaultAvailable() { return vaultAvailable; }
+
+    public void acceptSnapshot(List<PlayerWarehouseRow> rows, boolean available) {
+        if (!viewer.level().isClientSide) return;
+        syncedRows = rows.stream().filter(row -> row.units() > 0).toList();
+        vaultAvailable = available;
     }
 
-    /** Completes only after the same open menu has held the action for 5 s. */
-    public void confirmWarehouseClear(ServerPlayer player) {
-        long startedAt = warehouseClearStartedAt;
-        warehouseClearStartedAt = -1L;
-        if (!canOwnerClear(player)) return;
-        if (startedAt < 0L || Util.getMillis() - startedAt
-            < ClearPlayerWarehousePacket.HOLD_MILLIS) {
-            player.displayClientMessage(Component.translatable(
-                "message.cargoverse.player_trade_inventory.hold_incomplete"),
-                true);
-            return;
-        }
-        terminal.destroyWarehouseInventory(player);
-    }
-
-    private boolean canOwnerClear(ServerPlayer player) {
-        return terminal != null && terminal.core() != null
-            && terminal.core().isOwner(player);
-    }
-
-    public List<PlayerWarehouseRow> rows() {
-        if (terminal == null) return List.of();
-        long revision = terminal.uiRevision();
-        if (revision == cachedRowsRevision) return cachedRows;
-        var synced = new HashMap<String, PlayerWarehouseRow>();
-        terminal.warehouseRows().forEach(row ->
-            synced.put(row.cargoGoodId(), row));
-        cachedRows = PlayerTradeGoodCatalog.goods().stream().map(good -> {
-            PlayerWarehouseRow row = synced.get(good.id().toString());
-            return row == null ? PlayerWarehouseRow.unconfigured(
-                good.id().toString(), good.baseValue()) : row;
-        }).toList();
-        cachedRowsRevision = revision;
-        return cachedRows;
+    @Override public void broadcastChanges() {
+        super.broadcastChanges();
+        if (!(viewer instanceof net.minecraft.server.level.ServerPlayer player) || !stillValid(player)
+            || lastSentRows != null && player.level().getGameTime() % 10 != 0) return;
+        var core = core();
+        core.refreshWarehouseSnapshot();
+        var rows = core.warehouseRows().stream().filter(row -> row.units() > 0).toList();
+        boolean available = core.vaultAvailable();
+        if (lastSentRows != null && lastSentRows.equals(rows) && vaultAvailable == available) return;
+        lastSentRows = rows;
+        vaultAvailable = available;
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+            new cn.or15.cargoverse.network.PlayerTradeGoodsSnapshotPacket(containerId, rows, available));
     }
 
     @Override public boolean stillValid(Player player) {
         return terminal != null
-            && terminal.core() != null
-            && terminal.core().canManage(player)
+            && cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess
+                .isStatic(player.level(), pos)
+            && player.level().getBlockEntity(pos) == terminal
+            && !terminal.isRemoved()
+            && terminal.isWorldUiStructureValid()
+            && terminal.isWarehouseTerminal()
+            && (player.level().isClientSide || core() != null && core().isOwner(player)
+                && Objects.equals(openedCoreId, core().tradePointId()))
             && player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D,
                 pos.getZ() + 0.5D) <= 64.0D;
     }

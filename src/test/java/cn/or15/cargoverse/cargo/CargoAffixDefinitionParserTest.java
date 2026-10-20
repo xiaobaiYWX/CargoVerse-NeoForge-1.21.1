@@ -1,48 +1,26 @@
 package cn.or15.cargoverse.cargo;
-
 import cn.or15.cargoverse.cargo.data.CargoAffixSpec;
 import com.google.gson.JsonParser;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
+import static org.junit.jupiter.api.Assertions.*;
 class CargoAffixDefinitionParserTest {
-    private static final ResourceLocation OWNER = id("test/container");
-
-    @Test
-    void normalizesFragileParametersFromNewAffixSpec() {
-        CargoAffixDefinition definition = CargoAffixDefinitionParser.parse(OWNER, spec("""
-            {
-              "id": "cargoverse:fragile",
-              "speed_delta_threshold": 10.0,
-              "damage_amount": 5.0
-            }
-            """));
-
-        assertEquals(id("fragile"), definition.id());
-        assertEquals("fragile", definition.type());
-        assertEquals(10.0D, definition.params().get("speed_delta_threshold").getAsDouble());
-        assertEquals(5.0D, definition.params().get("damage_amount").getAsDouble());
+    private CargoAffixDefinition parse(String json) {
+        return CargoAffixDefinitionParser.parse(ResourceLocation.parse("test:profile"),CargoAffixSpec.fromJson(JsonParser.parseString(json).getAsJsonObject(),"test"));
     }
-
-    @Test
-    void mapsLegacyTimeTickSpellingToRuntimeField() {
-        CargoAffixDefinition definition = CargoAffixDefinitionParser.parse(OWNER, spec("""
-            {
-              "id": "cargoverse:time_limit",
-              "time_tick": 600
-            }
-            """));
-
-        assertEquals(600, definition.paramAsInt("time_limit_ticks", 0));
+    @Test void fixedIntegerLossReplacesIntegrityDamage() {
+        var definition=parse("{\"id\":\"cargoverse:fragile\",\"speed_delta_threshold\":3,\"loss_count\":10}");
+        assertEquals(10,definition.paramAsInt("loss_count",0));
+        assertEquals(3,definition.paramAsDouble("speed_delta_threshold",0));
+        assertFalse(definition.params().has("damage_amount"));
     }
-
-    private static CargoAffixSpec spec(String json) {
-        return CargoAffixSpec.fromJson(JsonParser.parseString(json).getAsJsonObject(), "test affix");
+    @Test void timeLimitIsProtectionThenRepeatedItemLoss() {
+        var definition=parse("{\"id\":\"cargoverse:time_limit\",\"protection_ticks\":200,\"loss_interval_ticks\":20,\"loss_count\":5}");
+        assertEquals(200,definition.paramAsInt("protection_ticks",0));
+        assertEquals(20,definition.paramAsInt("loss_interval_ticks",0));
     }
-
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("cargoverse", path);
+    @Test void rejectsRemovedIntegrityFieldsRatherThanMigratingThem() {
+        assertThrows(IllegalArgumentException.class,()->parse("{\"id\":\"cargoverse:fragile\",\"damage_amount\":10}"));
+        assertThrows(IllegalArgumentException.class,()->parse("{\"id\":\"cargoverse:time_limit\",\"time_tick\":20}"));
     }
 }

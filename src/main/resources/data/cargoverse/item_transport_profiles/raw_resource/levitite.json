@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/raw_resource/levitite",
+  "cargo_class": "raw_resource",
+  "unit_mass": 1,
+  "transport_requirements": []
+}

@@ -68,13 +68,12 @@
     "trade_contribution": {
       "value_per_point": 100,
       "cargo_class_preferences": {
-        "anomalous_cargo": 1.5,
-        "electronics": 1.5,
+        "raw_resource": 1.5,
+        "processed_resource": 1.5,
         "mechanical_parts": 1.5,
-        "research_sample": 1.5,
-        "special_resource": 1.5,
-        "tools_equipment": 1.5,
-        "valuables": 1.5
+        "electronics": 1.5,
+        "vehicle": 1.5,
+        "general_supplies": 1.5
       }
     }
   }

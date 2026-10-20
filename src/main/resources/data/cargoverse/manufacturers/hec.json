@@ -68,11 +68,10 @@
     "trade_contribution": {
       "value_per_point": 100,
       "cargo_class_preferences": {
-        "electronics": 1.5,
-        "hazardous_material": 1.5,
-        "machinery": 1.5,
-        "mechanical_parts": 1.5,
-        "refined_resource": 1.5
+        "energy_fuel": 1.5,
+        "chemical_material": 1.5,
+        "processed_resource": 1.5,
+        "raw_resource": 1.5
       }
     }
   }

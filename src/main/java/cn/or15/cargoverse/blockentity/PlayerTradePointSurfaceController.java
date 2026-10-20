@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** World-surface integration kept outside the core's container-menu class. */
+/** World-surface integration kept outside the core's domain authority. */
 public abstract class PlayerTradePointSurfaceController extends BlockEntity
     implements WorldUiController {
     protected PlayerTradePointSurfaceController(BlockEntityType<?> type,
@@ -26,6 +26,11 @@ public abstract class PlayerTradePointSurfaceController extends BlockEntity
     public abstract boolean enableFromWorldUi(ServerPlayer player);
     public abstract boolean pauseFromWorldUi(ServerPlayer player);
     public abstract boolean openPermissionsFromWorldUi(ServerPlayer player);
+
+    @Override public boolean isWorldUiInteractionAllowed(ServerPlayer player) {
+        return this instanceof PlayerTradePointBlockEntity core
+            && cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess.requireStatic(player, worldPosition);
+    }
 
     @Override public boolean isWorldUiStructureValid() {
         return level != null && PlayerTradePointBlock.isComplete(level,

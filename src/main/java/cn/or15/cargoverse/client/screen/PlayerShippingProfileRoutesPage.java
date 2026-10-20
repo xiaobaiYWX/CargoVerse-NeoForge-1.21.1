@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
-import cn.or15.cargoverse.client.CargoGoodNames;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
@@ -40,9 +40,9 @@ final class PlayerShippingProfileRoutesPage {
             var route = routes.get(index);
             drawShowButton(canvas, y, canvas.isMouseOver(SHOW_BUTTON_X,
                 y + SHOW_BUTTON_Y, SHOW_BUTTON_WIDTH, SHOW_BUTTON_HEIGHT), route.demandKnown());
-            CargoGoodIcon.render(canvas.graphics(), route.cargoGood(),
+            ItemCargoIcon.render(canvas.graphics(), route.cargoGood(),
                 canvas.screenX(13), canvas.screenY(y + 17), 28);
-            centered(canvas, CargoGoodNames.name(route.cargoGood()),
+            centered(canvas, ItemCargoNames.name(route.cargoGood()),
                 28, y + 47, 45, 0.55F);
             centered(canvas, Component.translatable(LANG + "quantity", route.units()),
                 28, y + 56, 44, 0.6F);
@@ -101,7 +101,7 @@ final class PlayerShippingProfileRoutesPage {
         label(canvas, Component.translatable(LANG + "sales"), 59, y, 65, 0.6F);
         // Seven icons per row, two rows. Reserve the final cell for overflow.
         int shown = Math.min(goods.size(), goods.size() > 14 ? 13 : 14);
-        CargoGoodIcon.renderGrid(canvas.graphics(), goods.subList(0, shown),
+        ItemCargoIcon.renderGrid(canvas.graphics(), goods.subList(0, shown),
             canvas.screenX(59), canvas.screenY(y + 7), 65, 8, 1, 1);
         if (goods.size() > shown) {
             label(canvas, Component.literal("+" + (goods.size() - shown)),

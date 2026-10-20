@@ -15,9 +15,14 @@ public final class CargoTerminalDetectionService {
 
     public static CargoContainerInstance detect(ServerLevel level,
         PlayerCargoTerminalBlockEntity terminal) {
-        if (level == null || terminal == null) return null;
+        if (level == null || terminal == null || terminal.operationArea() == null) return null;
+        return detect(level, terminal.areaBounds());
+    }
+
+    /** Shared by public and management terminals; no ownership-based reselection. */
+    public static CargoContainerInstance detect(ServerLevel level, net.minecraft.world.phys.AABB bounds) {
+        if (level == null || bounds == null) return null;
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        var bounds = terminal.areaBounds();
         Vec3 center = bounds.getCenter();
         CargoSpatialIndex.IndexedCargo best = null;
         double bestDistance = Double.MAX_VALUE;

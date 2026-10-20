@@ -35,8 +35,8 @@ public final class FlammableAffixHandler implements CargoAffixHandler {
 
         double elapsedSeconds = Math.max(0, elapsedTicks) / 20.0D;
         if (burning) {
-            double damage = Math.max(0.0D, definition.paramAsDouble("burning_damage_per_second", 2.0D));
-            runtime.damageIntegrity(damage * elapsedSeconds, "fire_damage");
+
+            runtime.applyLoss(definition, elapsedTicks);
             return;
         }
 

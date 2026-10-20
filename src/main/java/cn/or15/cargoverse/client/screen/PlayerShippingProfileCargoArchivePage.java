@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.client.CargoGoodNames;
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.CargoAffixIcon;
 import cn.or15.cargoverse.client.gui.CargoClassIcon;
 import cn.or15.cargoverse.client.preview.CargoStructurePreview;
@@ -66,12 +66,11 @@ final class PlayerShippingProfileCargoArchivePage {
         field(canvas, "dispatch_points",
             Component.literal(Integer.toString(container.dispatchPoints())),
             128);
-        field(canvas, "condition", cargoIntegrity(container), 133);
         field(canvas, "current_load", Component.literal(
             container.cargoUnits() + "/" + container.capacity()), 138);
         field(canvas, "registered_cargo", container.cargoUnits() <= 0
             ? Component.translatable(LANG + "none")
-            : CargoGoodNames.name(container.cargoGoodId()), 143);
+            : ItemCargoNames.name(container.cargoGoodId()), 143);
         field(canvas, "empty_mass", mass(container.emptyMass()), 148);
         field(canvas, "weighed_mass", mass(container.totalMass()), 153);
         affixRow(canvas, "special_designs", container.specialDesigns(),
@@ -83,16 +82,6 @@ final class PlayerShippingProfileCargoArchivePage {
             container.allowedCargoClasses(), canvas.screenX(VALUE_X),
             canvas.screenY(180 + TRAITS_OFFSET_Y),
             canvas.width() - VALUE_X, 8, 2);
-    }
-
-    private static Component cargoIntegrity(
-        PlayerShippingProfileCargoContainerData container) {
-        if (container.cargoUnits() <= 0
-            || container.maximumCargoIntegrity() <= 0.0D) {
-            return Component.translatable(LANG + "none");
-        }
-        return Component.literal(number(container.cargoIntegrity()) + "/"
-            + number(container.maximumCargoIntegrity()));
     }
 
     static int deleteContainerAt(double mouseX, double mouseY, int bookLeft,

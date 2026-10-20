@@ -52,7 +52,6 @@ public final class PlayerWarehouseInformationCabinetWorldUi {
             surfaces.add(instrument(prefix + "capacity", 14, 3));
             surfaces.add(instrument(prefix + "icon", 4, 4));
             surfaces.add(instrument(prefix + "price", 10, 2));
-            surfaces.add(instrument(prefix + "trend", 8, 2));
         }
         surfaces.addAll(BUTTONS.surfaces());
         WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(

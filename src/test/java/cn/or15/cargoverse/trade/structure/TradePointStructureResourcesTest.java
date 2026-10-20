@@ -39,9 +39,9 @@ class TradePointStructureResourcesTest {
 
     @Test
     void everyFormalStationResolvesItsEconomyAndManufacturingCatalogue() throws IOException {
-        var cargo = CargoDataSet.fromJson(directory("cargo_goods"),
+        var cargo = CargoDataSet.fromJson(
             directory("cargo_containers"), directory("manufacturers"));
-        var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY), cargo);
+        var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
         var points = TradePointDefinitionReloadListener.parseDefinitions(
             directory(TradePointDefinition.DIRECTORY), tables);
         var manufacturing = CargoManufacturingPlatformDefinitionReloadListener.parseDefinitions(
@@ -74,7 +74,7 @@ class TradePointStructureResourcesTest {
                 assertTrue(point.modules().isEmpty(), "Ground stations have no manufacturing or registration service");
                 assertFalse(manufacturing.containsKey(point.id()));
                 var table = json(resource(ResourceTableDefinition.DIRECTORY, point.resourceTable().toString(), ".json"));
-                assertFalse(table.getAsJsonArray("acquisitions").isEmpty());
+                assertTrue(table.getAsJsonArray("acquisitions").isEmpty());
                 for (var value : table.getAsJsonArray("acquisitions")) {
                     var acquisition = value.getAsJsonObject();
                     assertEquals(Set.of("cargo_good", "daily_limit",
@@ -83,7 +83,7 @@ class TradePointStructureResourcesTest {
                     assertTrue(acquisition.get("daily_limit").getAsInt() > 0);
                 }
                 var sales = table.getAsJsonArray("sales");
-                assertFalse(sales.isEmpty(), "Ground settlements also provide recyclable return cargo");
+                assertTrue(sales.isEmpty(), "NPC cargo catalog is intentionally empty");
                 for (var value : sales) {
                     var sale = value.getAsJsonObject();
                     var inventory = sale.getAsJsonObject("inventory");
@@ -92,22 +92,6 @@ class TradePointStructureResourcesTest {
                     for (String field : new String[]{"initial", "capacity", "daily_restock"}) {
                         assertEquals(inventory.get(field).getAsInt(), inventory.get(field).getAsDouble(), "Integer cargo quantities");
                     }
-                }
-                if (point.id().getPath().endsWith("ruin_clearance_camp")) {
-                    var relic = java.util.stream.StreamSupport.stream(sales.spliterator(), false)
-                        .map(com.google.gson.JsonElement::getAsJsonObject)
-                        .filter(sale -> sale.get("cargo_good").getAsString()
-                            .equals("cargoverse:research_sample/ruin_material_sections"))
-                        .findFirst().orElseThrow();
-                    var relicInventory = relic.getAsJsonObject("inventory");
-                    assertEquals(5, relicInventory.get("initial").getAsInt());
-                    assertEquals(5, relicInventory.get("capacity").getAsInt());
-                    assertEquals(0, relicInventory.get("daily_restock").getAsInt());
-                    assertTrue(java.util.stream.StreamSupport.stream(sales.spliterator(), false)
-                        .map(com.google.gson.JsonElement::getAsJsonObject)
-                        .anyMatch(sale -> sale.getAsJsonObject("inventory")
-                            .get("daily_restock").getAsInt() > 0),
-                        "Routine return cargo must not turn the relic shipment into renewable stock");
                 }
                 String affiliation = switch (point.id().getPath().substring(point.id().getPath().lastIndexOf('/') + 1)) {
                     case "stratigraphic_sampling_station", "weather_observation_post" -> "cargoverse:hri";
@@ -245,9 +229,9 @@ class TradePointStructureResourcesTest {
 
     @Test
     void commandOnlyTestStationsCoverAllGoodsAndContainersWithoutEnteringNaturalGeneration() throws IOException {
-        var cargo = CargoDataSet.fromJson(directory("cargo_goods"),
+        var cargo = CargoDataSet.fromJson(
             directory("cargo_containers"), directory("manufacturers"));
-        var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY), cargo);
+        var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
         var points = TradePointDefinitionReloadListener.parseDefinitions(
             directory(TradePointDefinition.DIRECTORY), tables);
         var bindings = TradePointStructureBindingReloadListener.parseDefinitions(
@@ -257,17 +241,14 @@ class TradePointStructureResourcesTest {
         var catalogId = ResourceLocation.parse("cargoverse:market/test_station/all_containers");
         var a = tables.resolve(aId).orElseThrow();
         var b = tables.resolve(bId).orElseThrow();
-        assertFalse(a.sales().isEmpty());
-        assertFalse(b.sales().isEmpty());
+        assertEquals(75, a.sales().size());
+        assertEquals(74, b.sales().size());
         assertEquals(a.saleGoods(), b.acquisitionGoods(), "Every A shipment has a buyer at B");
         assertEquals(b.saleGoods(), a.acquisitionGoods(), "Every B shipment has a buyer at A");
         Set<String> allSupplied = new HashSet<>(a.saleGoods());
         assertTrue(java.util.Collections.disjoint(allSupplied, b.saleGoods()));
         allSupplied.addAll(b.saleGoods());
-        var formalGoods = cargo.goods().stream()
-            .filter(g -> g.cargoClass() != cn.or15.cargoverse.trade.CargoClass.NONE)
-            .map(g -> g.id().toString()).collect(java.util.stream.Collectors.toSet());
-        assertEquals(formalGoods, allSupplied);
+        assertEquals(149, allSupplied.size(), "All current designed actual items are supplied");
         var manufacturing = CargoManufacturingPlatformDefinitionReloadListener.parseDefinitions(
             directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
         var recipes = manufacturing.get(catalogId).recipes();
@@ -297,14 +278,16 @@ class TradePointStructureResourcesTest {
             var catalog = tables.resolve(id).orElseThrow();
             for (var sale : catalog.sales()) {
                 assertTrue(sale.createInventory());
-                assertEquals(10000D, sale.initialAmount());
-                assertEquals(20000D, sale.capacityPerGood());
-                assertEquals(10000D, sale.dailyRestockPerGood());
-                assertEquals(0.9D, sale.priceMultiplier());
+                assertEquals(2048D, sale.initialAmount());
+                assertEquals(4096D, sale.capacityPerGood());
+                assertEquals(1024D, sale.dailyRestockPerGood());
+                assertEquals(1D, sale.priceMultiplier());
+                assertTrue(sale.unitPrice() > 0);
             }
             for (var acquisition : catalog.acquisitions()) {
                 assertFalse(acquisition.dailyLimitEnabled());
-                assertEquals(1.1D, acquisition.priceMultiplier());
+                assertEquals(1D, acquisition.priceMultiplier());
+                assertTrue(acquisition.unitPrice() > 0);
             }
             var structureId = ResourceLocation.parse("cargoverse:trade_point/" + id.getPath());
             testStructures.add(structureId.toString());

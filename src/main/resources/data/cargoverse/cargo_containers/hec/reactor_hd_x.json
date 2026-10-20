@@ -10,7 +10,10 @@
   "capacity": 210,
   "empty_mass": 210,
   "allowed_cargo_classes": [
-    "hazardous_material"
+    "chemical_material",
+    "energy_fuel",
+    "raw_resource",
+    "processed_resource"
   ],
   "special_designs": [
     "cargoverse:radioactive",

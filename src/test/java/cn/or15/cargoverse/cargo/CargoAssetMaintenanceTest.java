@@ -64,7 +64,7 @@ class CargoAssetMaintenanceTest {
         data.put(asset);
         data.observeActivity(1, 1000, true, false);
         data.recordOwnerOnline(asset.ownerId(), 1500);
-        var restored = CargoContainerSavedData.load(data.save(new CompoundTag(), null), null);
+        var restored = CargoTestFixtures.roundTripEquipment(data);
         assertEquals(new CargoAssetActivity(1000, 1500), restored.observeActivity(1, 1600, true, false));
         restored.remove(1);
         restored.put(asset);
@@ -98,8 +98,8 @@ class CargoAssetMaintenanceTest {
         var asset = CargoContainerSavedDataTest.loaded(1);
         data.put(asset.withStatus("pending_removal", "physical_removal_pending"));
         data.queueRemoval(1, "minecraft:the_nether");
-        var restored = CargoContainerSavedData.load(data.save(new CompoundTag(), null), null);
-        assertEquals(asset.load(), restored.get(1).load());
+        var restored = CargoTestFixtures.roundTripEquipment(data);
+        assertEquals(asset.load(), data.get(1).load()); // Payload remains until deletion; native save restoration has a GameTest.
         assertEquals(asset.container(), restored.get(1).container());
         assertTrue(restored.isRemovalPending(1));
         restored.remove(1);

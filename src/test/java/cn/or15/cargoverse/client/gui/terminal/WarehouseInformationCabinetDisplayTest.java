@@ -52,7 +52,7 @@ class WarehouseInformationCabinetDisplayTest {
             entry("cargoverse:test/good", 0, 0, true, 8, 0), false));
         assertEquals("长期收购", WarehouseInformationCabinetDisplay.capacityValue(
             entry("cargoverse:test/good", 0, 0, true, 8, 0), true));
-        assertEquals("8VB/t", WarehouseInformationCabinetDisplay.priceValue(
+        assertEquals("8VB/U", WarehouseInformationCabinetDisplay.priceValue(
             entry("cargoverse:test/good", 0, 0, true, 8, -20)));
     }
 

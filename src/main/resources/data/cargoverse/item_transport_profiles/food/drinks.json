@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/food/drinks",
+  "cargo_class": "food",
+  "unit_mass": 0.01,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:keep_upright",
+      "min_up_dot": 0.5,
+      "loss_interval_ticks": 200,
+      "loss_count": 1
+    }
+  ]
+}

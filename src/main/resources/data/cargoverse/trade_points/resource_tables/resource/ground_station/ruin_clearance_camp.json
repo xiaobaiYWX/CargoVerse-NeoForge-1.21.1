@@ -1,45 +1,5 @@
 {
-  "schema_version": 2,
-  "sales": [
-    {
-      "cargo_good": "cargoverse:research_sample/ruin_material_sections",
-      "price_multiplier": 1.0,
-      "inventory": {
-        "initial": 5.0,
-        "capacity": 5.0,
-        "daily_restock": 0.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 20.0,
-        "capacity": 40.0,
-        "daily_restock": 10.0
-      }
-    }
-  ],
-  "acquisitions": [
-    {
-      "cargo_good": "cargoverse:tools_equipment/field_sampling_kits",
-      "price_multiplier": 1.0,
-      "daily_limit": 20
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
-      "price_multiplier": 1.0,
-      "daily_limit": 60
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
-      "price_multiplier": 1.0,
-      "daily_limit": 30
-    },
-    {
-      "cargo_good": "cargoverse:medical_supply/first_aid_medicines",
-      "price_multiplier": 1.0,
-      "daily_limit": 20
-    }
-  ]
+  "schema_version": 3,
+  "sales": [],
+  "acquisitions": []
 }

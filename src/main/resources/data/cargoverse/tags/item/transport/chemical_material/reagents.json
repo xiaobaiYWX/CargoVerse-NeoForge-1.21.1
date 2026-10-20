@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "aeronautics:end_stone_powder",
+    "create:cinder_flour",
+    "minecraft:dragon_breath",
+    "minecraft:fermented_spider_eye",
+    "minecraft:ghast_tear",
+    "minecraft:glowstone_dust",
+    "minecraft:magma_cream",
+    "minecraft:phantom_membrane",
+    "minecraft:slime_ball",
+    "minecraft:spider_eye"
+  ]
+}

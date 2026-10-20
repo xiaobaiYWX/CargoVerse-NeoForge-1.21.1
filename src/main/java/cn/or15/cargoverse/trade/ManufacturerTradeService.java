@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
+import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
 import net.minecraft.resources.ResourceLocation;
@@ -43,11 +43,11 @@ public final class ManufacturerTradeService {
         var data = CargoDataReloadListener.INSTANCE.get();
         ManufacturerDefinition manufacturer = data.manufacturer(
             tradePoint.manufacturer()).orElse(null);
-        CargoGoodDefinition good = data.good(ResourceLocation.tryParse(
+        ItemCargoOption good = data.good(ResourceLocation.tryParse(
             cargoGoodId)).orElse(null);
         if (manufacturer == null || good == null) return Contribution.NONE;
         double points = manufacturer.reputation().tradeContribution()
-            .reputationFor(cargoAmount, good.baseValue(), good.cargoClass());
+            .reputationFor(cargoAmount, TradePointPricingService.baseUnitPrice(level, tradePointId, cargoGoodId, true), good.cargoClass());
         return points <= 0.0D ? Contribution.NONE
             : new Contribution(manufacturer.id(), points);
     }

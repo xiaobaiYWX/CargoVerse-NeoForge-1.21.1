@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bamboo",
+    "minecraft:kelp",
+    "minecraft:nether_wart",
+    "minecraft:sugar_cane",
+    "minecraft:wheat"
+  ]
+}

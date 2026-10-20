@@ -1,85 +1,49 @@
 package cn.or15.cargoverse.cargo;
-
+import cn.or15.cargoverse.cargo.item.ItemCargoLoad;
+import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
+import cn.or15.cargoverse.cargo.data.ItemCargoOption;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import java.util.Objects;
 import net.minecraft.nbt.CompoundTag;
-
-/** Mutable-in-save cargo contents. Container assets never own cargo affixes directly. */
-public record CargoLoad(
-    CargoGoodSnapshot good,
-    int units,
-    double integrity,
-    CompoundTag affixState,
-    String settlementCurrencyId,
-    int acquisitionCost,
-    long loadedGameTime,
-    String status,
-    String invalidReason,
-    long statusSinceEpochMillis
-) {
-    public static final CargoLoad EMPTY = new CargoLoad(
-        CargoGoodSnapshot.EMPTY, 0, 0.0D, new CompoundTag(), "", 0, 0L, "active", "", 0L);
-
+/** Exact real-item load and frozen transport state; no abstract goods or integrity. */
+public record CargoLoad(ItemCargoLoad items, CompoundTag affixState, int acquisitionCost,
+                        String status, String invalidReason, long statusSinceEpochMillis) {
+    public static final CargoLoad EMPTY = new CargoLoad(null, new CompoundTag(), 0, "active", "", 0);
     public CargoLoad {
-        units = Math.max(0, units);
-        good = units <= 0 || good == null || good.isEmpty() ? CargoGoodSnapshot.EMPTY : good;
-        integrity = Math.min(good.baseIntegrity(), finite(integrity));
         affixState = affixState == null ? new CompoundTag() : affixState.copy();
-        settlementCurrencyId = safe(settlementCurrencyId);
-        acquisitionCost = Math.max(0, acquisitionCost);
-        loadedGameTime = Math.max(0L, loadedGameTime);
-        status = safe(status);
-        invalidReason = safe(invalidReason);
-        statusSinceEpochMillis = Math.max(0L, statusSinceEpochMillis);
+        if (acquisitionCost < 0) throw new IllegalArgumentException("Negative cargo acquisition cost");
+        status = Objects.requireNonNullElse(status, "active");
+        invalidReason = Objects.requireNonNullElse(invalidReason, "");
     }
-
-    public boolean isEmpty() {
-        return units <= 0 || good.isEmpty();
+    @Override public CompoundTag affixState() { return affixState.copy(); }
+    public boolean isQuarantined() { return affixState.contains("QuarantinedItemLoad"); }
+    public boolean isEmpty() { return items == null && !isQuarantined(); }
+    public ItemCargoIdentity identity() {
+        if (items == null) throw new IllegalStateException("Empty item cargo");
+        return items.payload().identity();
     }
-
-    public String goodId() { return good.goodId(); }
-    public String cargoGood() { return good.cargoGood(); }
-    public double maxIntegrity() { return good.baseIntegrity(); }
-    public double cargoMass() { return good.unitMass() * units; }
-    public int baseBuyPrice() { return CargoNumbers.roundedNonNegativeInt(good.baseValuePerUnit() * (double) units); }
-    public int baseSellPrice() { return baseBuyPrice(); }
-    public int licenseExperience() { return CargoNumbers.roundedNonNegativeInt(good.licenseExperiencePerUnit() * units); }
-    public int tradePointExperience() { return CargoNumbers.roundedNonNegativeInt(good.prosperityExperiencePerUnit() * units); }
-    public String currencyId() { return settlementCurrencyId; }
-    public String affixIdsRaw() { return good.affixIdsRaw(); }
-    public String affixDefinitionsJson() { return good.affixDefinitionsJson(); }
-    public String purchaseCurrencyId() { return settlementCurrencyId; }
+    public String goodId() { return items == null ? "none" : identity().key().toString(); }
+    public String cargoGood() { return goodId(); }
+    public int units() { return items == null ? 0 : items.payload().count(); }
+    public double cargoMass() { return items == null ? 0 : items.cargoMass(); }
+    public String currencyId() { return "cargoverse:void_byte"; }
+    public String settlementCurrencyId() { return currencyId(); }
+    public String purchaseCurrencyId() { return currencyId(); }
     public int purchasePrice() { return acquisitionCost; }
-
-    public double integrityRatio() {
-        return maxIntegrity() <= 0.0D ? -1.0D : Math.max(0.0D, Math.min(1.0D, integrity / maxIntegrity()));
-    }
-
-    public boolean isActive() { return status.isBlank() || "active".equalsIgnoreCase(status); }
-    public boolean isInvalid() { return "invalid".equalsIgnoreCase(status); }
-
-    public CargoLoad withIntegrity(double integrity) {
-        return new CargoLoad(good, units, integrity, affixState,
-            settlementCurrencyId, acquisitionCost, loadedGameTime,
+    public String affixIdsRaw() { return items == null ? "" : items.transport().affixIdsRaw(); }
+    public String affixDefinitionsJson() { return items == null ? "[]" : items.transport().affixDefinitionsJson(); }
+    public CargoAffixDefinition affixDefinition(String id) { return CargoAffixSerialization.find(affixDefinitionsJson(), id); }
+    public ItemCargoOption option() { return CargoDataReloadListener.INSTANCE.get().option(identity(), items.transport()); }
+    public boolean isActive() { return !isInvalid(); }
+    public boolean isInvalid() { return "invalid".equals(status); }
+    public CargoLoad withItems(ItemCargoLoad value) {
+        if (value == null) return EMPTY;
+        if (items == null || !items.payload().identity().equals(value.payload().identity())
+            || value.payload().count() > units()) throw new IllegalArgumentException("Cargo growth requires an explicit append operation");
+        return new CargoLoad(value, affixState, acquisitionCost,
             status, invalidReason, statusSinceEpochMillis);
     }
-
-    public CargoLoad withAffixState(CompoundTag state) {
-        return new CargoLoad(good, units, integrity, state, settlementCurrencyId, acquisitionCost, loadedGameTime,
-            status, invalidReason, statusSinceEpochMillis);
-    }
-
-    public CargoLoad withStatus(String status, String reason) {
-        return new CargoLoad(good, units, integrity, affixState, settlementCurrencyId, acquisitionCost, loadedGameTime,
-            status, reason, statusSinceEpochMillis);
-    }
-
-    public CargoLoad withStatusSince(long epochMillis) {
-        return new CargoLoad(good, units, integrity, affixState, settlementCurrencyId, acquisitionCost, loadedGameTime,
-            status, invalidReason, epochMillis);
-    }
-
-    private static double finite(double value) {
-        return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
-    }
-
-    private static String safe(String value) { return value == null ? "" : value.trim(); }
+    public CargoLoad withAffixState(CompoundTag value) { return new CargoLoad(items, value, acquisitionCost, status, invalidReason, statusSinceEpochMillis); }
+    public CargoLoad withStatus(String value, String reason) { return new CargoLoad(items, affixState, acquisitionCost, value, reason, statusSinceEpochMillis); }
+    public CargoLoad withStatusSince(long time) { return new CargoLoad(items, affixState, acquisitionCost, status, invalidReason, time); }
 }

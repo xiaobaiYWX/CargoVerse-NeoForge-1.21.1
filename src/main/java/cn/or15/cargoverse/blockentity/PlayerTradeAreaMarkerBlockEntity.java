@@ -9,6 +9,7 @@ import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
+import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -55,6 +56,13 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity
     public boolean isFormed() { return areaId != null
         && corners.length == 4; }
 
+    public boolean isUsable() {
+        return isFormed() && !isRemoved()
+            && PlayerTradeFacilityAccess.isStatic(level, worldPosition)
+            && Arrays.stream(corners).allMatch(pos ->
+                PlayerTradeFacilityAccess.isStatic(level, pos));
+    }
+
     public BlockPos controllerPosition() {
         return Arrays.stream(corners).min(Comparator.<BlockPos>comparingInt(
             BlockPos::getX).thenComparingInt(BlockPos::getZ))
@@ -87,7 +95,7 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity
 
     public boolean bindTo(PlayerTradePointBlockEntity core) {
         if (!(level instanceof ServerLevel serverLevel) || core == null
-            || !isFormed() || tradePointId != null) return false;
+            || !isUsable() || !core.isAvailable() || tradePointId != null) return false;
         BlockPos controller = controllerPosition();
         PlayerTradeAreaMarkerBlockEntity[] markers = areaMarkers(serverLevel);
         if (markers == null || !core.bindComponent(componentType(), controller)) {
@@ -159,6 +167,7 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity
     @Override public void onLoad() {
         super.onLoad();
         if (!(level instanceof ServerLevel serverLevel) || areaId == null) return;
+        if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
         PlayerTradeAreaSavedData.Entry entry = PlayerTradeAreaSavedData.get(
             serverLevel).entry(areaId);
         if (entry == null) {

@@ -199,7 +199,7 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
             part -> part.position(controller, facing), () -> {
                 if (level.getBlockEntity(controller)
                     instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
-                    terminal.onWarehouseTerminalRemoved();
+                    terminal.unbind();
                 }
             });
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -210,8 +210,7 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
         BlockPos controller = controllerPosition(pos, state);
         if (level.getBlockEntity(controller)
             instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
-            if (terminal.hasWarehouseStock()
-                || terminal.ownerId() != null
+            if (terminal.ownerId() != null
                     && !terminal.ownerId().equals(player.getUUID())) {
                 return 0.0F;
             }

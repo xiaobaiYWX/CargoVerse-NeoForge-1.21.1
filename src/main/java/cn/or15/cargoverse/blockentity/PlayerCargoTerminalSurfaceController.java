@@ -27,6 +27,12 @@ public abstract class PlayerCargoTerminalSurfaceController extends BlockEntity
     public abstract long uiRevision();
     public abstract double requestedUnits();
 
+    @Override public boolean isWorldUiInteractionAllowed(
+        net.minecraft.server.level.ServerPlayer player) {
+        return cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess
+            .requireStatic(player, worldPosition);
+    }
+
     @Override public boolean isWorldUiStructureValid() {
         return level != null && PlayerCargoTerminalBlock.isComplete(level,
             worldPosition, getBlockState());

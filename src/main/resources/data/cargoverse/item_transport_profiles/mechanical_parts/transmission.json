@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/mechanical_parts/transmission",
+  "cargo_class": "mechanical_parts",
+  "unit_mass": 0.5,
+  "transport_requirements": []
+}

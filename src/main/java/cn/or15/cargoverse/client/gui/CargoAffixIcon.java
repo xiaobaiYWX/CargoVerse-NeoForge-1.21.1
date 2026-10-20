@@ -81,7 +81,7 @@ public final class CargoAffixIcon {
         if (client.screen != null
             && graphics.containsPointInScissor((int) Math.floor(mouseX),
                 (int) Math.floor(mouseY))
-            && CargoGoodIcon.isHovered(graphics.pose().last().pose(), x, y,
+            && ItemCargoIcon.isHovered(graphics.pose().last().pose(), x, y,
                 size, mouseX, mouseY)) {
             client.screen.setTooltipForNextRenderPass(tooltip);
         }

@@ -8,7 +8,7 @@ import cn.or15.cargoverse.physics.CargoMassPlaceholderHelper;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapter;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -108,7 +108,7 @@ public final class CargoContainerSpawner {
             for (int z = 0; z < size.getZ(); z++) {
                 BlockPos pos = origin.offset(x, y, z);
                 BlockState current = level.getBlockState(pos);
-                BlockState resolved = CargoDecalMarkerResolver.resolve(current, CargoGood.NONE.id(), List.of());
+                BlockState resolved = CargoDecalMarkerResolver.resolve(current, ItemCargoKey.NONE.id(), List.of());
                 if (resolved != current) level.setBlock(pos, resolved, Block.UPDATE_ALL);
             }
     }

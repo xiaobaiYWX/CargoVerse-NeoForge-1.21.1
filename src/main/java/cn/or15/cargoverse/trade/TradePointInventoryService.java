@@ -16,7 +16,7 @@ public final class TradePointInventoryService {
 
     static double availableSaleUnits(TradePointState state, String cargoGood) {
         if (state == null) return 0.0D;
-        String id = CargoGood.normalize(cargoGood);
+        String id = ItemCargoKey.normalize(cargoGood);
         var listing = state.resourceCatalog().sale(id);
         if (listing.isEmpty()) return 0.0D;
         return listing.get().createInventory()
@@ -35,7 +35,7 @@ public final class TradePointInventoryService {
 
         TradePointState state =
             TradePointDayProcessor.recoveredState(level, tradePointId);
-        String id = CargoGood.normalize(cargoGood);
+        String id = ItemCargoKey.normalize(cargoGood);
         var listing = state.resourceCatalog().sale(id).orElse(null);
         if (listing == null) return false;
         if (!listing.createInventory()) return true;

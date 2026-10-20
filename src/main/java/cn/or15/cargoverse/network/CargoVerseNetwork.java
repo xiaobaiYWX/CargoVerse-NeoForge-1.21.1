@@ -4,7 +4,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class CargoVerseNetwork {
-    private static final String PROTOCOL_VERSION = "53";
+    private static final String PROTOCOL_VERSION = "64";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -18,7 +18,9 @@ public final class CargoVerseNetwork {
             UpdateNavigationGuideSettingsPacket.STREAM_CODEC, UpdateNavigationGuideSettingsPacket::handle);
         registrar.playToServer(SetNavigationTargetPacket.TYPE,
             SetNavigationTargetPacket.STREAM_CODEC, SetNavigationTargetPacket::handle);
-        registrar.playToClient(CargoGoodCatalogPacket.TYPE, CargoGoodCatalogPacket.STREAM_CODEC, CargoGoodCatalogPacket::handle);
+        registrar.playToClient(ItemCargoCatalogPacket.TYPE, ItemCargoCatalogPacket.STREAM_CODEC, ItemCargoCatalogPacket::handle);
+        registrar.playToClient(ItemCargoClassificationsPacket.TYPE, ItemCargoClassificationsPacket.STREAM_CODEC,
+            ItemCargoClassificationsPacket::handle);
         registrar.playToServer(DeletePlayerShippingProfileCargoPacket.TYPE,
             DeletePlayerShippingProfileCargoPacket.STREAM_CODEC,
             DeletePlayerShippingProfileCargoPacket::handle);
@@ -26,12 +28,11 @@ public final class CargoVerseNetwork {
         registrar.playToServer(UpdatePlayerTradeBeaconSettingsPacket.TYPE,
             UpdatePlayerTradeBeaconSettingsPacket.STREAM_CODEC,
             UpdatePlayerTradeBeaconSettingsPacket::handle);
+        registrar.playToClient(PlayerTradeGoodsSnapshotPacket.TYPE,
+            PlayerTradeGoodsSnapshotPacket.STREAM_CODEC, PlayerTradeGoodsSnapshotPacket::handle);
         registrar.playToServer(UpdatePlayerTradeListingPacket.TYPE,
             UpdatePlayerTradeListingPacket.STREAM_CODEC,
             UpdatePlayerTradeListingPacket::handle);
-        registrar.playToServer(ClearPlayerWarehousePacket.TYPE,
-            ClearPlayerWarehousePacket.STREAM_CODEC,
-            ClearPlayerWarehousePacket::handle);
         registrar.playToServer(UpdatePlayerTradePermissionPacket.TYPE,
             UpdatePlayerTradePermissionPacket.STREAM_CODEC,
             UpdatePlayerTradePermissionPacket::handle);
@@ -49,12 +50,10 @@ public final class CargoVerseNetwork {
         registrar.playToClient(TradeMapTradePointMarkersPacket.TYPE,
             TradeMapTradePointMarkersPacket.STREAM_CODEC,
             TradeMapTradePointMarkersPacket::handle);
-        registrar.playToClient(OpenPlayerTradeBeaconSettingsPacket.TYPE,
-            OpenPlayerTradeBeaconSettingsPacket.STREAM_CODEC,
-            OpenPlayerTradeBeaconSettingsPacket::handle);
-        registrar.playToClient(OpenPlayerTradePermissionsPacket.TYPE,
-            OpenPlayerTradePermissionsPacket.STREAM_CODEC,
-            OpenPlayerTradePermissionsPacket::handle);
+        registrar.playToClient(PlayerTradeCoreSnapshotPacket.TYPE,
+            PlayerTradeCoreSnapshotPacket.STREAM_CODEC, PlayerTradeCoreSnapshotPacket::handle);
+        registrar.playToServer(UpdatePlayerTradeCorePacket.TYPE,
+            UpdatePlayerTradeCorePacket.STREAM_CODEC, UpdatePlayerTradeCorePacket::handle);
         registrar.playToClient(OpenCargoManufacturingOrderPacket.TYPE,
             OpenCargoManufacturingOrderPacket.STREAM_CODEC,
             OpenCargoManufacturingOrderPacket::handle);

@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.trade;
 
-import cn.or15.cargoverse.cargo.CargoGoodSnapshot;
+import cn.or15.cargoverse.cargo.CargoTestFixtures;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import net.minecraft.nbt.CompoundTag;
@@ -16,15 +16,8 @@ final class CargoTradeCareerStatisticsTest {
         UUID playerId = UUID.randomUUID();
         PlayerCareerStatisticsSavedData statistics =
             new PlayerCareerStatisticsSavedData();
-        CargoGoodSnapshot good = new CargoGoodSnapshot(
-            "test:raw_resource/iron", "Iron", 2.0D, 10, 0.0D, 0.0D,
-            100.0D, "", "[]");
-        CargoLoad before = new CargoLoad(good, 10, 100.0D,
-            new CompoundTag(), "test:coin/value", 100, 1L,
-            "active", "", 0L);
-        CargoLoad after = new CargoLoad(good, 4, 100.0D,
-            new CompoundTag(), "test:coin/value", 40, 1L,
-            "active", "", 0L);
+        CargoLoad before=CargoTestFixtures.load(10,100);
+        CargoLoad after=CargoTestFixtures.load(4,40);
         var leg = new PlayerShippingStyleSavedData.CompletedLeg(
             "test:origin", "test:destination", "raw_resource", 10L,
             2.0D, 1.0D);

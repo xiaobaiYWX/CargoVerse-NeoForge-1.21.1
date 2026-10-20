@@ -13,9 +13,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class TradePointTestData {
-    public static final String ORE = "cargoverse:raw_resource/ore";
-    public static final String WOOD = "cargoverse:raw_resource/wood";
-    public static final String FOOD = "cargoverse:agriculture/agriculture";
+    public static final String ORE = "minecraft:iron_ingot";
+    public static final String WOOD = "minecraft:oak_log";
+    public static final String FOOD = "minecraft:wheat";
     public static final ResourceLocation TABLE = id("test:resource/general/test");
     private TradePointTestData() {}
     public static ResourceLocation id(String value) { return ResourceLocation.parse(value); }
@@ -51,7 +51,7 @@ public final class TradePointTestData {
         return result;
     }
     public static CargoDataSet data(Map<ResourceLocation, JsonElement> goods) {
-        return CargoDataSet.fromJson(goods, Map.of(), Map.of());
+        return CargoDataSet.fromJson(Map.of(), Map.of());
     }
     public static CargoDataSet goods() {
         return data(Map.of(id(ORE), good(1,10), id(WOOD), good(1,10), id(FOOD), good(1,10)));

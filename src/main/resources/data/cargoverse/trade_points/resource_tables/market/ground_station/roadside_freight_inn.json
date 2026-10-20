@@ -1,54 +1,5 @@
 {
-  "schema_version": 2,
-  "sales": [
-    {
-      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
-      "price_multiplier": 0.95,
-      "inventory": {
-        "initial": 160.0,
-        "capacity": 320.0,
-        "daily_restock": 80.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
-      "price_multiplier": 0.95,
-      "inventory": {
-        "initial": 30.0,
-        "capacity": 60.0,
-        "daily_restock": 15.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 40.0,
-        "capacity": 80.0,
-        "daily_restock": 20.0
-      }
-    }
-  ],
-  "acquisitions": [
-    {
-      "cargo_good": "cargoverse:agriculture/bagged_wheat",
-      "price_multiplier": 1.0,
-      "daily_limit": 70
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
-      "price_multiplier": 1.0,
-      "daily_limit": 100
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/kiln_dried_planks",
-      "price_multiplier": 1.0,
-      "daily_limit": 50
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/durable_workwear",
-      "price_multiplier": 1.0,
-      "daily_limit": 20
-    }
-  ]
+  "schema_version": 3,
+  "sales": [],
+  "acquisitions": []
 }

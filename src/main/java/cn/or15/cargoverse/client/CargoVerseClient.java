@@ -46,7 +46,7 @@ public final class CargoVerseClient {
         event.registerReloadListener(cn.or15.cargoverse.client.handbook.HandbookClient.INSTANCE);
         event.registerReloadListener(TradeMapFillMaterialReloadListener.INSTANCE);
         event.registerReloadListener(TradeMapClimateTextureReloadListener.INSTANCE);
-        event.registerReloadListener(cn.or15.cargoverse.client.gui.CargoGoodIcon.RELOAD_LISTENER);
+        event.registerReloadListener(cn.or15.cargoverse.client.gui.ItemCargoIcon.RELOAD_LISTENER);
         event.registerReloadListener(cn.or15.cargoverse.client.worldui.WorldUiCacheLifecycle.RELOAD_LISTENER);
         event.registerReloadListener(cn.or15.cargoverse.client.worldui.WorldUiTextureAtlas.create(
             net.minecraft.client.Minecraft.getInstance().getTextureManager()));
@@ -78,8 +78,6 @@ public final class CargoVerseClient {
         standaloneBlockModel("cargo_manufacturing_platform/body");
     public static final ModelResourceLocation ITEM_VENDING_MACHINE_BODY =
         standaloneBlockModel("item_vending_machine/body");
-    public static final ModelResourceLocation PLAYER_WAREHOUSE_TERMINAL_BODY =
-        standaloneBlockModel("player_trade_inventory_terminal/body");
     public static final ModelResourceLocation PLAYER_TRADE_BEACON_BODY =
         standaloneBlockModel("player_trade_beacon/body");
     public static final ModelResourceLocation PLAYER_TRADE_BEACON_ROTOR =
@@ -123,7 +121,6 @@ public final class CargoVerseClient {
         event.register(CARGO_UNLOADER);
         event.register(CARGO_MANUFACTURING_PLATFORM_BODY);
         event.register(ITEM_VENDING_MACHINE_BODY);
-        event.register(PLAYER_WAREHOUSE_TERMINAL_BODY);
         event.register(PLAYER_TRADE_BEACON_BODY);
         event.register(PLAYER_TRADE_BEACON_ROTOR);
         event.register(PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY);
@@ -165,8 +162,21 @@ public final class CargoVerseClient {
                         new PlayerShippingProfileScreen(profile));
                 }
             });
-        event.register(ModMenus.PLAYER_TRADE_INVENTORY.get(),
+        event.<cn.or15.cargoverse.menu.PlayerTradeInventoryMenu,
+            net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<
+                cn.or15.cargoverse.menu.PlayerTradeInventoryMenu>>register(
+            ModMenus.PLAYER_TRADE_INVENTORY.get(),
             PlayerTradeInventoryScreen::new);
+        event.<cn.or15.cargoverse.menu.PlayerTradeCoreMenu,
+            net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<
+                cn.or15.cargoverse.menu.PlayerTradeCoreMenu>>register(
+            cn.or15.cargoverse.registry.ModMenus.PLAYER_TRADE_CORE.get(),
+            cn.or15.cargoverse.client.screen.PlayerTradeCoreScreen::new);
+        event.<cn.or15.cargoverse.menu.PlayerTradeBeaconMenu,
+            net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<
+                cn.or15.cargoverse.menu.PlayerTradeBeaconMenu>>register(
+            ModMenus.PLAYER_TRADE_BEACON.get(),
+            cn.or15.cargoverse.client.screen.PlayerTradeBeaconSettingsScreen::new);
     }
 
     @SubscribeEvent

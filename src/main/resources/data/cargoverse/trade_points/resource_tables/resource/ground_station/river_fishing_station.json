@@ -1,49 +1,5 @@
 {
-  "schema_version": 2,
-  "sales": [
-    {
-      "cargo_good": "cargoverse:aquatic/chilled_river_fish",
-      "price_multiplier": 0.95,
-      "inventory": {
-        "initial": 80.0,
-        "capacity": 160.0,
-        "daily_restock": 40.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 20.0,
-        "capacity": 40.0,
-        "daily_restock": 10.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/dried_organic_residue",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 20.0,
-        "capacity": 40.0,
-        "daily_restock": 10.0
-      }
-    }
-  ],
-  "acquisitions": [
-    {
-      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
-      "price_multiplier": 1.0,
-      "daily_limit": 60
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/durable_workwear",
-      "price_multiplier": 1.0,
-      "daily_limit": 30
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/civilian_lighting_kits",
-      "price_multiplier": 1.0,
-      "daily_limit": 30
-    }
-  ]
+  "schema_version": 3,
+  "sales": [],
+  "acquisitions": []
 }

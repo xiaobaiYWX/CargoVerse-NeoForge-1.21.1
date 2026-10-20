@@ -16,7 +16,7 @@ class CargoUnloaderDisplaySnapshotTest {
         assertEquals(snapshot, restored);
         assertEquals(0, restored.currentUnits());
         assertEquals(0, restored.maximumUnits());
-        assertEquals(1.0D, restored.integrityRatio());
+        assertEquals(0.0D, restored.fillRatio());
         assertEquals(0.0D, restored.priceModifier());
         assertEquals(0, restored.totalPrice());
         assertEquals("", restored.currencyName());

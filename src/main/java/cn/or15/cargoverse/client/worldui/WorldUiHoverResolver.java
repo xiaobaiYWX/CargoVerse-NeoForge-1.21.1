@@ -64,6 +64,7 @@ public final class WorldUiHoverResolver {
     public static Optional<WorldUiResolvedHit> resolveRay(
         WorldUiDefinitionRegistry definitions, WorldUiTargetSnapshot target,
         double maxDistance) {
+        if (disabledFacility(target.controllerPos())) return Optional.empty();
         var current = frame();
         if (current == null) return Optional.empty();
         var definition = definitions.get(target.definitionId()).orElse(null);
@@ -89,10 +90,19 @@ public final class WorldUiHoverResolver {
 
     /** Instrument anchors stay in plot space for rendering; intersect them with a matching ray. */
     public static Optional<SurfaceHit> hitSurface(SurfaceAnchor anchor, double maxDistance) {
+        if (disabledFacility(anchor.controllerPos())) return Optional.empty();
         var current = frame();
         return current == null ? Optional.empty() : current.hit(anchor, maxDistance);
     }
 
     private WorldUiHoverResolver() {
+    }
+
+    private static boolean disabledFacility(BlockPos pos) {
+        var level = Minecraft.getInstance().level;
+        return level != null
+            && cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess
+                .isFacility(level.getBlockState(pos))
+            && !cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess.isStatic(level, pos);
     }
 }

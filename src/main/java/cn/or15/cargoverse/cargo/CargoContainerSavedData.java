@@ -23,7 +23,7 @@ import java.util.UUID;
 /** The only persisted authority for container assets, cargo loads, and physical assemblies. */
 public final class CargoContainerSavedData extends SavedData {
     static final String DATA_NAME = "cargoverse_container_runtime_v2";
-    static final int DATA_VERSION = 4;
+    static final int DATA_VERSION = 5;
 
     private final TreeMap<Long, CargoContainerInstance> entries = new TreeMap<>();
     private final Map<UUID, Set<Long>> byOwner = new LinkedHashMap<>();
@@ -48,7 +48,7 @@ public final class CargoContainerSavedData extends SavedData {
         data.nextContainerId = Math.max(1L, tag.getLong("NextContainerId"));
         ListTag containers = tag.getList("Containers", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(containers.size(), SavedDataLimits.MAX_ENTRIES); i++) {
-            CargoContainerInstance value = CargoContainerInstanceCodec.decode(containers.getCompound(i));
+            CargoContainerInstance value = CargoContainerInstanceCodec.decode(containers.getCompound(i), registries);
             if (value != null && value.containerId() > 0L) data.putInternal(value);
             if (value != null && data.entries.containsKey(value.containerId())) {
                 data.activity.put(value.containerId(), CargoAssetActivity.decode(
@@ -126,7 +126,7 @@ public final class CargoContainerSavedData extends SavedData {
         boolean scheduleChanged = scheduled(previous) != scheduled(value)
             || previous != null && scheduled(value)
             && (!previous.load().goodId().equals(value.load().goodId())
-            || !previous.load().affixIdsRaw().equals(value.load().affixIdsRaw()));
+            || !previous.load().affixDefinitionsJson().equals(value.load().affixDefinitionsJson()));
         putInternal(value);
         if (scheduleChanged) affixScheduleVersion++;
         setDirty();

@@ -1,13 +1,8 @@
 package cn.or15.cargoverse.block;
 
-import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
-import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
-import cn.or15.cargoverse.playertrade.PlayerTradeListing;
-import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import java.util.List;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -86,56 +81,6 @@ public final class TerminalLifecycleGameTests {
             level.removeBlock(origin, false);
         }
         helper.succeed();
-    }
-
-    @GameTest(template = "rail_empty", timeoutTicks = 50,
-        batch = "terminal_warehouse_destruction")
-    public static void forcedWarehouseRemovalClearsStockOffersAndLegacyFallback(
-        GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos corePos = helper.absolutePos(new BlockPos(2, 1, 4));
-        BlockPos warehousePos = helper.absolutePos(new BlockPos(6, 1, 4));
-        place(level, corePos, ModBlocks.PLAYER_TRADE_POINT.get());
-        var core = (PlayerTradePointBlockEntity) level.getBlockEntity(corePos);
-        core.setOwner(UUID.randomUUID(), "Owner");
-        PlayerTradeListing offer = PlayerTradeListing.defaults("cargoverse:test/grain", 8)
-            .withSaleOffer(12, 100).withPurchaseOffer(7, 1000, 80).deposit(500, 0.9D);
-        // Conflicting old-save data must also be destroyed instead of migrating later.
-        core.putListing(offer);
-        place(level, warehousePos, ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get());
-        var warehouse = (PlayerTradePointAuxiliaryBlockEntity) level.getBlockEntity(warehousePos);
-        warehouse.putWarehouseListing(offer.withdraw(100));
-        helper.assertTrue(warehouse.bindTo(core), "Warehouse could not bind");
-        helper.assertTrue(core.hasPendingLegacyWarehouse(), "Legacy conflict fixture was lost");
-        BlockPos part = PlayerWarehouseTerminalBlock.Part.TOP_FRONT_LEFT
-            .position(warehousePos, net.minecraft.core.Direction.NORTH);
-        level.setBlock(part, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-        assertWarehouseDestroyed(helper, core, warehouse);
-        helper.assertTrue(level.getBlockState(warehousePos).isAir(),
-            "Force-removing a warehouse part left its controller");
-
-        place(level, warehousePos, ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get());
-        var replacement = (PlayerTradePointAuxiliaryBlockEntity) level.getBlockEntity(warehousePos);
-        helper.assertTrue(replacement.bindTo(core) && core.listingSnapshot().isEmpty(),
-            "Replacement warehouse recovered destroyed stock or offers");
-        core.putListing(offer);
-        replaceWithoutCallbacks(level, warehousePos, Blocks.AIR.defaultBlockState());
-        helper.runAfterDelay(22, () -> {
-            assertWarehouseDestroyed(helper, core, replacement);
-            helper.succeed();
-        });
-    }
-
-    private static void assertWarehouseDestroyed(GameTestHelper helper,
-        PlayerTradePointBlockEntity core, PlayerTradePointAuxiliaryBlockEntity warehouse) {
-        helper.assertTrue(warehouse.warehouseListingSnapshot().isEmpty()
-            && warehouse.tradePointId() == null, "Destroyed warehouse retained cargo or binding");
-        helper.assertTrue(!warehouse.saveWithoutMetadata(helper.getLevel().registryAccess())
-            .contains("WarehouseListings"), "Destroyed warehouse still serializes stock");
-        helper.assertTrue(core.listingSnapshot().isEmpty() && !core.hasPendingLegacyWarehouse(),
-            "Core retained ghost inventory or old-save fallback");
-        helper.assertTrue(core.componentPosition(PlayerTradePointComponentType.INVENTORY_TERMINAL)
-            == null, "Core retained the destroyed warehouse binding");
     }
 
     private static void place(ServerLevel level, BlockPos pos, Block block) {

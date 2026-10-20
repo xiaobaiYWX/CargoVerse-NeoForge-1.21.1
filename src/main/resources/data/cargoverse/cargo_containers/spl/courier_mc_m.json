@@ -11,12 +11,13 @@
   "empty_mass": 32,
   "allowed_cargo_classes": [
     "agriculture",
-    "aquatic",
+    "food",
     "general_supplies",
-    "medical_supply",
+    "chemical_material",
     "electronics",
     "tools_equipment",
-    "valuables"
+    "processed_resource",
+    "logistics_equipment"
   ],
   "special_designs": [],
   "design_defects": [],

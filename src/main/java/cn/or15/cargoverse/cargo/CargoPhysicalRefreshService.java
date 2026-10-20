@@ -44,6 +44,11 @@ public final class CargoPhysicalRefreshService {
             repository.completePhysicalRefresh(asset.containerId());
             return;
         }
+        if(asset.load().isQuarantined()) {
+            // Keep the last physical mass and decals; unknown content is not an empty cargo.
+            repository.completePhysicalRefresh(asset.containerId());
+            return;
+        }
         // Derived-state maintenance must not wake frozen assets just to refresh mass/decals.
         if (!CargoPhysicsAdapters.current().isContainerLoaded(level, asset.physical())) {
             repository.queuePhysicalRefresh(asset.containerId());

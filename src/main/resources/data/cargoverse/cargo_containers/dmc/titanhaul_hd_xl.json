@@ -13,7 +13,8 @@
     "raw_resource",
     "machinery",
     "vehicle",
-    "construction_material"
+    "construction_material",
+    "logistics_equipment"
   ],
   "special_designs": [],
   "design_defects": [],

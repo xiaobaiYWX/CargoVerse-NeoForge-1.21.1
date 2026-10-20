@@ -5,7 +5,7 @@ import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointDefinition;
 import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
@@ -236,7 +236,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
     private List<WarehouseInformationEntry> acquisitionEntries(
         TradePointState state, TradePointDefinition definition) {
         return state.resourceCatalog().acquisitionGoods().stream()
-            .map(CargoGood::normalize).distinct()
+            .map(ItemCargoKey::normalize).distinct()
             .map(good -> pricedEntry(state, definition, good,
                 0.0D, 0.0D, true, true))
             .filter(java.util.Objects::nonNull)
@@ -263,17 +263,17 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
                                                    double maxSupply,
                                                    boolean unlimited,
                                                    boolean acquisition) {
-        String good = CargoGood.normalize(rawGood);
-        if (CargoGood.NONE.id().equals(good)) return null;
+        String good = ItemCargoKey.normalize(rawGood);
+        if (ItemCargoKey.NONE.id().equals(good)) return null;
         ResourceLocation id = ResourceLocation.tryParse(good);
         var definition = CargoDataReloadListener.INSTANCE.get().good(id).orElse(null);
         if (definition == null) return null;
         double modifier = acquisition
             ? TradePointPricingService.currentSellModifier(state, tradePoint, good)
             : TradePointPricingService.currentBuyModifier(state, tradePoint, good);
-        int unitPrice = CargoNumbers.roundedNonNegativeInt(
-            definition.baseValue() * modifier);
-        int priceDelta = unitPrice - definition.baseValue();
+        int basePrice = TradePointPricingService.baseUnitPrice(state, good, acquisition);
+        int unitPrice = CargoNumbers.roundedNonNegativeInt(basePrice * modifier);
+        int priceDelta = unitPrice - basePrice;
         return new WarehouseInformationEntry(good, supply, maxSupply,
             unlimited, unitPrice, priceDelta,
             CurrencyService.displayAbbreviation(
@@ -284,7 +284,7 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         ListTag result = new ListTag();
         entries.forEach(entry -> {
             CompoundTag row = new CompoundTag();
-            row.putString("CargoGood", entry.cargoGood());
+            row.putString("ItemCargoKey", entry.cargoGood());
             row.putDouble("Supply", entry.supply());
             row.putDouble("MaxSupply", entry.maxSupply());
             row.putBoolean("Unlimited", entry.unlimited());
@@ -300,13 +300,13 @@ public final class WarehouseInformationCabinetBlockEntity extends BlockEntity
         List<WarehouseInformationEntry> result = new ArrayList<>();
         for (int index = 0; index < Math.min(tags.size(), MAX_SYNCED_ENTRIES); index++) {
             CompoundTag row = tags.getCompound(index);
-            result.add(new WarehouseInformationEntry(row.getString("CargoGood"),
+            result.add(new WarehouseInformationEntry(row.getString("ItemCargoKey"),
                 row.getDouble("Supply"), row.getDouble("MaxSupply"),
                 row.getBoolean("Unlimited"), row.getInt("UnitPrice"),
                 row.getInt("PriceDelta"), row.getString("CurrencyName")));
         }
         return result.stream()
-            .filter(entry -> !CargoGood.NONE.id().equals(entry.cargoGood()))
+            .filter(entry -> !ItemCargoKey.NONE.id().equals(entry.cargoGood()))
             .sorted(Comparator.comparing(WarehouseInformationEntry::cargoGood))
             .limit(MAX_SYNCED_ENTRIES).toList();
     }

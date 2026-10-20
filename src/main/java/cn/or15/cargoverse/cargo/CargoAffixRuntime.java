@@ -3,7 +3,7 @@ package cn.or15.cargoverse.cargo;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
-/** Mutation context for cargo-load affixes; all damage applies to the loaded cargo's integrity. */
+/** Mutation context for cargo-load affixes; fixed losses remove actual items. */
 public final class CargoAffixRuntime {
     private CargoContainerInstance asset;
     private CargoLoad load;
@@ -39,21 +39,42 @@ public final class CargoAffixRuntime {
         changed = true;
     }
 
-    public void damageIntegrity(double amount, String invalidReason) {
-        if (amount <= 0.0D || load.isInvalid()) return;
-        double next = Math.max(0.0D, load.integrity() - amount);
-        load = load.withIntegrity(next).withAffixState(affixState);
-        asset = asset.withLoad(load);
-        changed = true;
-        if (next <= 0.0D) setInvalid(invalidReason);
+    public void damageItems(int count) {
+        if(count <= 0 || load.isEmpty() || load.isInvalid()) return;
+        load=load.withItems(load.items().damage(count).load().orElse(null)).withAffixState(affixState);
+        if(load.units()==0) load=CargoLoad.EMPTY;
+        asset=asset.withLoad(load);
+        changed=true;
     }
 
-    public void destroyIntegrity(String invalidReason) {
-        if (load.isInvalid()) return;
-        load = load.withIntegrity(0.0D).withAffixState(affixState);
-        asset = asset.withLoad(load);
-        changed = true;
-        setInvalid(invalidReason);
+    private boolean lossObserved;
+    public void beginObservation() { lossObserved=false; }
+    public void endObservation(CargoAffixDefinition definition) {
+        String key="loss/"+definition.id();
+        if(!lossObserved && affixState.contains(key)) {
+            affixState.remove(key);
+            load=load.withAffixState(affixState);
+            asset=asset.withLoad(load);
+            changed=true;
+        }
+    }
+
+    /** Exposure uses sampled ticks only, never extrapolates unloaded environment or fractional items. */
+    public void applyLoss(CargoAffixDefinition definition, int elapsedTicks) {
+        lossObserved=true;
+        if(load.isEmpty() || load.isInvalid()) return;
+        int count=definition.paramAsInt("loss_count",0);
+        if(count<=0) throw new IllegalStateException("Missing integer item loss");
+        if("fragile".equals(definition.type())) { damageItems(count); return; }
+        long interval=definition.paramAsInt("loss_interval_ticks",0);
+        if(interval<=0) throw new IllegalStateException("Missing item loss interval");
+        String key="loss/"+definition.id();
+        long exposure=Math.clamp(affixState.getCompound(key).getLong("ExposureTicks"),0L,interval-1)+Math.max(0,elapsedTicks);
+        long events=exposure/interval;
+        CompoundTag state=new CompoundTag();
+        state.putLong("ExposureTicks",exposure%interval);
+        setAffixState(key,state);
+        if(events>0) damageItems((int)Math.min(load.units(),events*count));
     }
 
     public CompoundTag getAffixState(String key) {

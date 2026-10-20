@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/mechanical_parts/precision",
+  "cargo_class": "mechanical_parts",
+  "unit_mass": 0.1,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 3,
+      "loss_count": 1
+    }
+  ]
+}

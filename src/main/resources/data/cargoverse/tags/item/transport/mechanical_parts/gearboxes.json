@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "create:adjustable_chain_gearshift",
+    "create:brass_hand",
+    "create:clockwork_bearing",
+    "create:clutch",
+    "create:encased_chain_drive",
+    "create:gantry_carriage",
+    "create:gantry_shaft",
+    "create:gearbox",
+    "create:gearshift",
+    "create:linear_chassis",
+    "create:mechanical_bearing",
+    "create:radial_chassis",
+    "create:rotation_speed_controller",
+    "create:secondary_linear_chassis",
+    "create:sequenced_gearshift",
+    "create:vertical_gearbox",
+    "create:whisk",
+    "create:windmill_bearing",
+    "simulated:analog_transmission",
+    "simulated:auger_cog",
+    "simulated:auger_shaft",
+    "simulated:directional_gearshift",
+    "simulated:rope_coupling",
+    "simulated:spring",
+    "simulated:swivel_bearing",
+    "simulated:torsion_spring"
+  ]
+}

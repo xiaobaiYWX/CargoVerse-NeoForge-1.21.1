@@ -11,8 +11,7 @@
   "empty_mass": 57.2,
   "allowed_cargo_classes": [
     "raw_resource",
-    "processed_resource",
-    "refined_resource"
+    "processed_resource"
   ],
   "special_designs": [],
   "design_defects": [],

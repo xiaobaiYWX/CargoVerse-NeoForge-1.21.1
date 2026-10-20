@@ -47,7 +47,9 @@ public final class TerminalConnectionRenderer {
         Collection<BlockPos> targets;
         double bindingRange;
         if (controller instanceof PlayerTradePointBlockEntity playerCore) {
-            targets = playerCore.componentPositions().values();
+            if (!cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess
+                .isStatic(level, playerCore.getBlockPos())) return;
+            targets = playerCore.connectionTargets();
             bindingRange = TerminalConnectionSessionService.PLAYER_BINDING_RANGE;
         } else if (controller
             instanceof TradePointInformationCabinetBlockEntity regularCore) {

@@ -38,13 +38,14 @@ public final class CargoInfoService {
             : info.affixNameKeys();
 
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.name", info.title()));
-        lines.add(info.hasCargo()
+        lines.add(instance.load().isQuarantined()
+            ? CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.quarantined")
+            : info.hasCargo()
             ? CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.cargo", info.cargoName(), info.cargoUnits())
             : CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.empty_cargo"));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", info.purchasePrice()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.weight", CargoMassFormatter.format(info.mass())));
         lines.add("");
-        lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.integrity", info.integrityText()));
         lines.add(CargoInfoResponsePacket.trTicks("item.cargoverse.cargo_info.line.remaining_time",
             level == null ? -1L : info.remainingTimeTicks(level.getGameTime())));
         lines.add(CargoInfoResponsePacket.trList("item.cargoverse.cargo_info.line.affixes", affixKeys));

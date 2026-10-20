@@ -13,8 +13,6 @@ import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointSurfaces;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
-import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalSurfaces;
-import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetSurfaces;
 import cn.or15.cargoverse.worldui.terminal.TradePointInformationCabinetWorldUi;
 import cn.or15.cargoverse.worldui.terminal.WarehouseInformationCabinetSurfaces;
@@ -85,6 +83,9 @@ class WorldUiTerminalSurfaceMatrixTest {
 
     private static List<Terminal> terminals() {
         return List.of(
+            new Terminal("player_warehouse_terminal",
+                cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
+                facing -> cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalSurfaces.create(CONTROLLER, facing, 61.0D)),
             new Terminal("trade_point_information_cabinet",
                 TradePointInformationCabinetWorldUi.DEFINITION_ID,
                 facing -> TradePointInformationCabinetSurfaces.create(CONTROLLER, facing)),
@@ -106,10 +107,6 @@ class WorldUiTerminalSurfaceMatrixTest {
             new Terminal("player_trade_point",
                 PlayerTradePointWorldUi.DEFINITION_ID,
                 facing -> PlayerTradePointSurfaces.create(CONTROLLER, facing)),
-            new Terminal("player_warehouse_terminal",
-                PlayerWarehouseTerminalWorldUi.DEFINITION_ID,
-                facing -> PlayerWarehouseTerminalSurfaces.create(CONTROLLER,
-                    facing)),
             new Terminal("player_trade_beacon",
                 PlayerTradeBeaconWorldUi.DEFINITION_ID,
                 facing -> PlayerTradeBeaconSurfaces.create(CONTROLLER, facing)),

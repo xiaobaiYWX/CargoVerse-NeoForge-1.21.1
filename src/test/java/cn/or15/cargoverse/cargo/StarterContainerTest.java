@@ -12,7 +12,7 @@ class StarterContainerTest {
             source.statusSinceEpochMillis(), source.sourceTerminal(), true);
         var updated = starter.withLoad(CargoLoad.EMPTY).withContainer(source.container())
             .withPhysical(source.physical()).withStatus("invalid", "destroyed");
-        var restored = CargoContainerInstanceCodec.decode(CargoContainerInstanceCodec.encode(updated));
+        var restored = CargoContainerInstanceCodec.decode(CargoContainerInstanceCodec.encode(updated),null);
         assertNotNull(restored);
         assertTrue(restored.starterContainer());
         int points = CargoContainerDispatchPoints.pointsFor(source);
@@ -30,6 +30,7 @@ class StarterContainerTest {
     @Test void existingOrdinarySavesDoNotBecomeStarterEquipment() {
         var tag = CargoContainerInstanceCodec.encode(CargoContainerSavedDataTest.loaded(7L));
         tag.remove("StarterContainer");
-        assertFalse(CargoContainerInstanceCodec.decode(tag).starterContainer());
+        tag.remove("Load");
+        assertFalse(CargoContainerInstanceCodec.decode(tag,null).starterContainer());
     }
 }

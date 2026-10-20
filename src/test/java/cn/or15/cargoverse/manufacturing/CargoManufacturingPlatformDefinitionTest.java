@@ -61,7 +61,7 @@ class CargoManufacturingPlatformDefinitionTest {
     private static CargoDataSet cargoData() {
         ResourceLocation container = ResourceLocation.parse("test:maker/basic");
         ResourceLocation manufacturer = ResourceLocation.parse("test:maker");
-        return CargoDataSet.fromJson(Map.of(), Map.of(container,
+        return CargoDataSet.fromJson(Map.of(container,
             JsonParser.parseString("""
                 {
                   "schema_version": 1,

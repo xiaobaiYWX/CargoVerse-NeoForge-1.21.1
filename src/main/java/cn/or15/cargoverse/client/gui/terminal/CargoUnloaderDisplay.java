@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.client.CargoGoodNames;
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
+import cn.or15.cargoverse.client.ItemCargoNames;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
@@ -33,22 +33,22 @@ public final class CargoUnloaderDisplay {
     private static final SplitFlapDisplay CAPACITY = flap(15,
         SplitFlapDisplay.Alignment.RIGHT, "container_capacity");
     private static final PercentageMeter INTEGRITY = new PercentageMeter(
-        InstrumentInfo.localized("cargo_integrity"));
+        InstrumentInfo.localized("cargo_fill"));
     private static final PercentageMeter WAREHOUSE_INTEGRITY =
         new PercentageMeter(InstrumentInfo.localized(
-            "warehouse_cargo_integrity"));
-    private final PercentageMeter integrityMeter;
+            "warehouse_cargo_fill"));
+    private final PercentageMeter fillMeter;
     private final InstrumentStateCache<Animation> animations;
 
     public CargoUnloaderDisplay() {
         this(false);
     }
 
-    public CargoUnloaderDisplay(boolean warehouseIntegrity) {
-        this.integrityMeter = warehouseIntegrity
+    public CargoUnloaderDisplay(boolean warehouseFillRatio) {
+        this.fillMeter = warehouseFillRatio
             ? WAREHOUSE_INTEGRITY : INTEGRITY;
         this.animations = new InstrumentStateCache<>(
-            ignored -> new Animation(this.integrityMeter));
+            ignored -> new Animation(this.fillMeter));
     }
 
     public void render(WorldUiRenderContext context, CargoUnloaderViewState state) {
@@ -63,7 +63,7 @@ public final class CargoUnloaderDisplay {
         switch (context.surfaceId()) {
             case "cargo_icon" -> {
                 if (state.snapshot().sellable()) {
-                    ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(
+                    ICON.renderAnimated(context, ItemCargoIcon.monitorIcon(
                         state.snapshot().cargoGood()), full,
                         WorldUiRenderLayers.CONTENT, animation.icon);
                 } else {
@@ -106,11 +106,11 @@ public final class CargoUnloaderDisplay {
                 full, WorldUiRenderLayers.CONTENT, animation.capacity);
             case "integrity" -> {
                 if (state.snapshot().hasCargo()) {
-                    this.integrityMeter.renderAnimated(context,
-                        state.snapshot().integrityRatio(), full,
+                    this.fillMeter.renderAnimated(context,
+                        state.snapshot().fillRatio(), full,
                         WorldUiRenderLayers.CONTENT, animation.integrity);
                 } else {
-                    this.integrityMeter.renderEmpty(context, full,
+                    this.fillMeter.renderEmpty(context, full,
                         WorldUiRenderLayers.CONTENT);
                 }
             }
@@ -139,7 +139,7 @@ public final class CargoUnloaderDisplay {
                 WorldUiRenderLayers.CONTENT, animation.cargoName);
             case "capacity" -> CAPACITY.renderAnimated(context, "", full,
                 WorldUiRenderLayers.CONTENT, animation.capacity);
-            case "integrity" -> this.integrityMeter.renderAnimated(context,
+            case "integrity" -> this.fillMeter.renderAnimated(context,
                 0.0D, full,
                 WorldUiRenderLayers.CONTENT, animation.integrity);
             default -> { }
@@ -149,7 +149,7 @@ public final class CargoUnloaderDisplay {
     private static String cargoName(CargoUnloaderDisplaySnapshot snapshot) {
         if (!snapshot.hasCargo()) return "";
         return snapshot.cargoName().isBlank()
-            ? CargoGoodNames.name(snapshot.cargoGood()).getString()
+            ? ItemCargoNames.name(snapshot.cargoGood()).getString()
             : snapshot.cargoName();
     }
 
@@ -183,8 +183,8 @@ public final class CargoUnloaderDisplay {
         private final SplitFlapDisplay.AnimationState capacity = CAPACITY.createAnimationState();
         private final PercentageMeter.AnimationState integrity;
 
-        private Animation(PercentageMeter integrityMeter) {
-            this.integrity = integrityMeter.createAnimationState();
+        private Animation(PercentageMeter fillMeter) {
+            this.integrity = fillMeter.createAnimationState();
         }
     }
 }

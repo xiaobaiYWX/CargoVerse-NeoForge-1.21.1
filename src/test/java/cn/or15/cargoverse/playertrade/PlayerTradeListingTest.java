@@ -1,44 +1,39 @@
 package cn.or15.cargoverse.playertrade;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
+import cn.or15.cargoverse.playertrade.item.ItemTradeOffer;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTradeListingTest {
-    @Test
-    void depositsBlendIntegrityByUnitCount() {
-        PlayerTradeListing listing = new PlayerTradeListing(
-            "cargoverse:agriculture/test", 40, 100, 0.5D,
-            10, 12, true, true);
-        PlayerTradeListing updated = listing.deposit(60, 1.0D);
-        assertEquals(100, updated.units());
-        assertEquals(0.8D, updated.averageIntegrity(), 1.0E-9D);
+    @Test void tradingIsLimitedByActualStockAndPhysicalCapacityOnly() {
+        var row = new PlayerTradeListing("minecraft:iron_ingot", 800, 30000, 8000, 9000, true, true);
+        assertEquals(800, row.sellableUnits());
+        assertEquals(29200, row.purchasableUnits());
+        assertEquals(9000, row.salePrice());
+        assertEquals(8000, row.purchasePrice());
+        assertEquals(0, new ItemTradeOffer(3, 7, true, true).purchasable(80, 0));
+        assertEquals(9000, new ItemTradeOffer(3, 7, true, true).purchasable(80, 9000));
     }
-
-    @Test
-    void withdrawalsPreserveAverageAndEmptyStockResetsIt() {
-        PlayerTradeListing listing = new PlayerTradeListing(
-            "cargoverse:agriculture/test", 50, 100, 0.62D,
-            10, 12, true, true);
-        assertEquals(0.62D, listing.withdraw(20).averageIntegrity(), 1.0E-9D);
-        assertEquals(1.0D, listing.withdraw(50).averageIntegrity(), 1.0E-9D);
+    @Test void delistingOneModeClearsOnlyItsPriceAndPreservesOtherModeAndStock() {
+        var row = new PlayerTradeListing("minecraft:iron_ingot", 20, 64, 3, 7, true, true);
+        var sale = row.withSaleOffer(999, false);
+        assertFalse(sale.salesEnabled()); assertEquals(0, sale.salePrice());
+        assertTrue(sale.purchasesEnabled()); assertEquals(3, sale.purchasePrice());
+        assertEquals(20, sale.units()); assertEquals(44, sale.purchasableUnits());
+        var purchase = row.withPurchaseOffer(999, false);
+        assertFalse(purchase.purchasesEnabled()); assertEquals(0, purchase.purchasePrice());
+        assertTrue(purchase.salesEnabled()); assertEquals(7, purchase.salePrice());
+        assertEquals(20, purchase.sellableUnits());
     }
-
-    @Test
-    void rejectedDepositDoesNotPartiallyFillInventory() {
-        PlayerTradeListing listing = new PlayerTradeListing(
-            "cargoverse:agriculture/test", 4_990, 100, 0.75D,
-            10, 12, true, true);
-        assertEquals(listing, listing.deposit(11, 1.0D));
+    @Test void zeroPriceIsNotTheSameAsDisabledAndStockCannotGoNegative() {
+        var row = PlayerTradeListing.defaults("minecraft:stone").withSaleOffer(0, true).withPurchaseOffer(0, true);
+        assertTrue(row.salesEnabled()); assertTrue(row.purchasesEnabled());
+        assertEquals(5001, row.deposit(5001).sellableUnits());
+        assertThrows(IllegalArgumentException.class, () -> row.withdraw(1));
+        assertThrows(IllegalArgumentException.class, () -> new ItemTradeOffer(-1, 0, true, true));
     }
-
-    @Test
-    void purchaseAndSalePricesAreIndependent() {
-        PlayerTradeListing listing = PlayerTradeListing.defaults(
-            "cargoverse:agriculture/test", 10);
-        PlayerTradeListing configured = listing.withConfiguration(100,
-            25, 4, true, true);
-        assertEquals(25, configured.purchasePrice());
-        assertEquals(4, configured.salePrice());
+    @Test void unconfiguredItemsHaveNoImplicitPriceOrEnabledTrade() {
+        var row = PlayerTradeListing.defaults("minecraft:iron_ingot");
+        assertEquals(0, row.purchasePrice()); assertEquals(0, row.salePrice());
+        assertFalse(row.purchasesEnabled()); assertFalse(row.salesEnabled());
     }
 }

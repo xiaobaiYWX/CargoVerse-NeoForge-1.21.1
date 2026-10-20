@@ -30,8 +30,8 @@ public final class PlayerTradePointWorldUi {
             PlayerTradePointComponentType.LOADING_AREA),
         new ComponentInstrument("unloading_area_status",
             PlayerTradePointComponentType.UNLOADING_AREA),
-        new ComponentInstrument("inventory_status",
-            PlayerTradePointComponentType.INVENTORY_TERMINAL),
+        new ComponentInstrument("vault_receiver_status",
+            PlayerTradePointComponentType.VAULT_RECEIVER),
         new ComponentInstrument("information_cabinet_status",
             PlayerTradePointComponentType.INFORMATION_CABINET));
     public static final String THROUGHPUT = "throughput";

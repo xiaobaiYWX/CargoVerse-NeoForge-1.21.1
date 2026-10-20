@@ -1,55 +1,5 @@
 {
-  "schema_version": 2,
-  "sales": [
-    {
-      "cargo_good": "cargoverse:mechanical_parts/scrapped_electronic_components",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 20.0,
-        "capacity": 40.0,
-        "daily_restock": 10.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 20.0,
-        "capacity": 40.0,
-        "daily_restock": 10.0
-      }
-    }
-  ],
-  "acquisitions": [
-    {
-      "cargo_good": "cargoverse:electronics/industrial_sensors",
-      "price_multiplier": 1.0,
-      "daily_limit": 8
-    },
-    {
-      "cargo_good": "cargoverse:electronics/communication_relays",
-      "price_multiplier": 1.0,
-      "daily_limit": 8
-    },
-    {
-      "cargo_good": "cargoverse:tools_equipment/precision_measuring_instruments",
-      "price_multiplier": 1.0,
-      "daily_limit": 5
-    },
-    {
-      "cargo_good": "cargoverse:energy_fuel/industrial_energy_cells",
-      "price_multiplier": 1.0,
-      "daily_limit": 15
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
-      "price_multiplier": 1.0,
-      "daily_limit": 50
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
-      "price_multiplier": 1.0,
-      "daily_limit": 60
-    }
-  ]
+  "schema_version": 3,
+  "sales": [],
+  "acquisitions": []
 }

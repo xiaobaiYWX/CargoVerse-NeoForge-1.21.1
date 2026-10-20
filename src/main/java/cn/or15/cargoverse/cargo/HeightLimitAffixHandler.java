@@ -17,8 +17,8 @@ public final class HeightLimitAffixHandler implements CargoAffixHandler {
                      CargoPhysicsAdapter.CargoPhysicsState physicsState, int elapsedTicks) {
         BlockPos pos = CargoAffixPosition.sample(cargoBox, physicsState);
         if (pos.getY() > definition.paramAsDouble("height_threshold", 256.0D)) {
-            double damage = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damage * elapsedTicks / 20.0D, "height_limit_damage");
+
+            runtime.applyLoss(definition, elapsedTicks);
         }
     }
 }

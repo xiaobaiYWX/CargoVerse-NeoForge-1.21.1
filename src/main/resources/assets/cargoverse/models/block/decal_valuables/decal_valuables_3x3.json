@@ -1,1 +1,0 @@
-{"parent":"cargoverse:block/decal_base/decal_base_3x3","textures":{"decal":"cargoverse:block/decal/cargo_class/valuables"},"elements":[{"from":[-14.58824,-16,15],"to":[30.58824,32,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

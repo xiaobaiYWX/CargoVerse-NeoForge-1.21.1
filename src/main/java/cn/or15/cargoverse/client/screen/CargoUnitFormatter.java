@@ -2,9 +2,9 @@ package cn.or15.cargoverse.client.screen;
 
 import java.util.Locale;
 
-/** Canonical player-facing formatter for cargo quantities: one cargo unit is displayed as 1t. */
+/** Canonical player-facing formatter for cargo quantities: one unit is one actual item. */
 final class CargoUnitFormatter {
-    static final String SYMBOL = "t";
+    static final String SYMBOL = " 个";
 
     private CargoUnitFormatter() {}
 
@@ -18,8 +18,6 @@ final class CargoUnitFormatter {
 
     private static String number(double value) {
         double safe = Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
-        return safe == Math.rint(safe)
-            ? Long.toString(Math.round(safe))
-            : String.format(Locale.ROOT, "%.1f", safe);
+        return Long.toString((long)Math.floor(safe));
     }
 }

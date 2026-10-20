@@ -61,21 +61,21 @@ public final class CargoContainerOfferService {
         }
 
         public CargoDisplaySnapshot snapshot(String purchaseCurrencyId, int purchasePrice) {
-            return snapshot(0, 0.0D, purchaseCurrencyId, purchasePrice);
+            return snapshot(0, purchaseCurrencyId, purchasePrice);
         }
 
         public CargoDisplaySnapshot displaySnapshot() {
-            return snapshot(stats.capacity(), 0.0D, "", 0);
+            return snapshot(stats.capacity(), "", 0);
         }
 
-        private CargoDisplaySnapshot snapshot(int cargoUnits, double maxIntegrity,
+        private CargoDisplaySnapshot snapshot(int cargoUnits,
                                                String purchaseCurrencyId, int purchasePrice) {
             return new CargoDisplaySnapshot(
                 CargoDisplaySnapshot.CURRENT_VERSION,
                 displayName(),
                 description(),
                 container.template().toString(),
-                CargoGood.NONE.id(),
+                ItemCargoKey.NONE.id(),
                 cargoLevel,
                 cargoUnits,
                 0,
@@ -84,7 +84,6 @@ public final class CargoContainerOfferService {
                 0,
                 purchaseCurrencyId,
                 container.dispatchPoints(),
-                maxIntegrity,
                 stats.emptyMass(),
                 "",
                 "[]",

@@ -1,0 +1,32 @@
+package cn.or15.cargoverse.client.screen;
+
+/** All coordinates are native atlas pixels; the two visible rows scroll by one row. */
+public final class WarehouseInventoryLayout {
+    public static final int WIDTH = 256, PANEL_HEIGHT = 208, HEIGHT = 238;
+    public static final int COLUMNS = 5, VISIBLE_ROWS = 2;
+    public static final int GRID_X = 16, GRID_Y = 49, CELL_W = 40, CELL_H = 54, STEP_X = 44, STEP_Y = 58;
+    public static final int SCROLL_X = 241, SCROLL_Y = GRID_Y, SCROLL_H = 112;
+    public static final int SCROLL_W = 5, SCROLL_THUMB_H = 20, SCROLL_U = 130, SCROLL_V = 208;
+    public static final int TAB_W = 26, TAB_H = 30, SALE_TAB_U = 40, PURCHASE_TAB_U = 66, TAB_V = 226;
+    public static final int SEARCH_X = 20, SEARCH_Y = 24, SEARCH_W = 136;
+    public static final int PRICE_X = 23, PRICE_Y = 176, PRICE_W = 111;
+    private WarehouseInventoryLayout() {}
+    public static int x(int cell) { return GRID_X + cell % COLUMNS * STEP_X; }
+    public static int y(int cell) { return GRID_Y + cell / COLUMNS * STEP_Y; }
+    public static int maxScrollRow(int count) {
+        return Math.max(0, (count + COLUMNS - 1) / COLUMNS - VISIBLE_ROWS);
+    }
+    public static int scrollThumbOffset(int row, int count) {
+        int maximum = maxScrollRow(count);
+        return maximum == 0 ? 0 : Math.round(Math.clamp(row, 0, maximum) * (SCROLL_H - SCROLL_THUMB_H) / (float) maximum);
+    }
+    public static int scrollRowAt(double localY, int count) {
+        double fraction = (localY - SCROLL_Y - SCROLL_THUMB_H / 2.0) / (SCROLL_H - SCROLL_THUMB_H);
+        return (int) Math.round(Math.clamp(fraction, 0, 1) * maxScrollRow(count));
+    }
+    public static int hitCell(double x, double y) {
+        for (int i = 0; i < COLUMNS * VISIBLE_ROWS; i++)
+            if (x >= x(i) && x < x(i) + CELL_W && y >= y(i) && y < y(i) + CELL_H) return i;
+        return -1;
+    }
+}

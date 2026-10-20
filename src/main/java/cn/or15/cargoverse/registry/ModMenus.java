@@ -16,6 +16,14 @@ public final class ModMenus {
         PLAYER_TRADE_INVENTORY = MENUS.register("player_trade_inventory", () ->
             IMenuTypeExtension.create(PlayerTradeInventoryMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<cn.or15.cargoverse.menu.PlayerTradeCoreMenu>>
+        PLAYER_TRADE_CORE = MENUS.register("player_trade_core", () ->
+            IMenuTypeExtension.create(cn.or15.cargoverse.menu.PlayerTradeCoreMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<cn.or15.cargoverse.menu.PlayerTradeBeaconMenu>>
+        PLAYER_TRADE_BEACON = MENUS.register("player_trade_beacon", () ->
+            IMenuTypeExtension.create(cn.or15.cargoverse.menu.PlayerTradeBeaconMenu::new));
+
     private ModMenus() {
     }
 }

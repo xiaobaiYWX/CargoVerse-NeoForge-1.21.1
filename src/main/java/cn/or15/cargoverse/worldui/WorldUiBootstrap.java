@@ -9,7 +9,6 @@ import cn.or15.cargoverse.worldui.terminal.ItemVendingMachineWorldUi;
 import cn.or15.cargoverse.worldui.terminal.LicenseRegistrationTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerCargoTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
-import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradeBeaconWorldUi;
 import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseInformationCabinetWorldUi;
 import cn.or15.cargoverse.worldui.test.InstrumentTestWorldUi;
@@ -26,8 +25,8 @@ public final class WorldUiBootstrap {
         CargoUnloaderWorldUi.bootstrap();
         PlayerCargoTerminalWorldUi.bootstrap();
         PlayerTradePointWorldUi.bootstrap();
-        PlayerWarehouseTerminalWorldUi.bootstrap();
         PlayerTradeBeaconWorldUi.bootstrap();
+        cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTerminalWorldUi.bootstrap();
         PlayerWarehouseInformationCabinetWorldUi.bootstrap();
         CargoManufacturingPlatformWorldUi.bootstrap();
         ItemVendingMachineWorldUi.bootstrap();

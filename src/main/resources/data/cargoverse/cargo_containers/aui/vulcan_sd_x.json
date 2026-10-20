@@ -13,9 +13,10 @@
     "machinery",
     "mechanical_parts",
     "electronics",
-    "refined_resource",
+    "processed_resource",
     "tools_equipment",
-    "vehicle"
+    "vehicle",
+    "logistics_equipment"
   ],
   "special_designs": [
     "cargoverse:fragile",

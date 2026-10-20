@@ -27,7 +27,7 @@ public final class FragileAffixHandler implements CargoAffixHandler {
         double velY = physicsState.velY();
         double velZ = physicsState.velZ();
         double threshold = Math.max(0.0D, definition.paramAsDouble("speed_delta_threshold", definition.paramAsDouble("delta_threshold", 3.0D)));
-        double damageAmount = Math.max(0.0D, definition.paramAsDouble("damage_amount", 5.0D));
+
 
         long lastSampleGameTime = affixState.getLong("lastSampleGameTime");
         boolean initialized = affixState.getBoolean("initialized")
@@ -39,7 +39,7 @@ public final class FragileAffixHandler implements CargoAffixHandler {
             double lastVelZ = affixState.getDouble("lastVelZ");
             double deltaSpeed = length(velX - lastVelX, velY - lastVelY, velZ - lastVelZ);
             if (deltaSpeed >= threshold) {
-                runtime.damageIntegrity(damageAmount, "impact_damage");
+                runtime.applyLoss(definition, elapsedTicks);
             }
         }
 

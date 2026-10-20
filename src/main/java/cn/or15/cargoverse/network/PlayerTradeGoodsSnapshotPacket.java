@@ -1,0 +1,61 @@
+package cn.or15.cargoverse.network;
+
+import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
+import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/** Read-only goods projection sent only to the owner with an open editor, never BE-wide. */
+public record PlayerTradeGoodsSnapshotPacket(int containerId, List<PlayerWarehouseRow> rows,
+                                            boolean vaultAvailable) implements CustomPacketPayload {
+    public static final int MAX_ROWS = 512;
+    public static final Type<PlayerTradeGoodsSnapshotPacket> TYPE = new Type<>(
+        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "player_trade_goods_snapshot"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, PlayerTradeGoodsSnapshotPacket> STREAM_CODEC =
+        StreamCodec.of((buffer, packet) -> {
+            buffer.writeVarInt(packet.containerId);
+            buffer.writeBoolean(packet.vaultAvailable);
+            buffer.writeVarInt(packet.rows.size());
+            for (var row : packet.rows) {
+                buffer.writeUtf(row.cargoGoodId(), 256);
+                buffer.writeUtf(row.displayName(), 256);
+                buffer.writeVarInt(row.units());
+                buffer.writeVarInt(row.capacity());
+                buffer.writeVarInt(row.purchasePrice());
+                buffer.writeVarInt(row.salePrice());
+                buffer.writeBoolean(row.purchasesEnabled());
+                buffer.writeBoolean(row.salesEnabled());
+            }
+        }, buffer -> {
+            int menu = buffer.readVarInt();
+            boolean available = buffer.readBoolean();
+            int count = buffer.readVarInt();
+            if (count < 0 || count > MAX_ROWS) throw new IllegalArgumentException("Invalid goods row count");
+            var rows = new ArrayList<PlayerWarehouseRow>(count);
+            for (int i = 0; i < count; i++) {
+                String key = buffer.readUtf(256), name = buffer.readUtf(256);
+                rows.add(new PlayerWarehouseRow(key, buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readVarInt(), buffer.readVarInt(),
+                    buffer.readBoolean(), buffer.readBoolean(), name));
+            }
+            return new PlayerTradeGoodsSnapshotPacket(menu, rows, available);
+        });
+    public PlayerTradeGoodsSnapshotPacket {
+        rows = List.copyOf(rows);
+        if (rows.size() > MAX_ROWS) throw new IllegalArgumentException("Too many goods rows");
+    }
+    @Override public Type<PlayerTradeGoodsSnapshotPacket> type() { return TYPE; }
+    public static void handle(PlayerTradeGoodsSnapshotPacket packet, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player().containerMenu instanceof PlayerTradeInventoryMenu menu
+                && menu.containerId == packet.containerId)
+                menu.acceptSnapshot(packet.rows, packet.vaultAvailable);
+        });
+    }
+}

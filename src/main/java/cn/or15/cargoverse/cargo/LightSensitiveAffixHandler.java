@@ -18,8 +18,8 @@ public final class LightSensitiveAffixHandler implements CargoAffixHandler {
         BlockPos pos = CargoAffixPosition.sample(cargoBox, physicsState);
         int threshold = Math.max(0, Math.min(15, definition.paramAsInt("light_threshold", 7)));
         if (level.getMaxLocalRawBrightness(pos) > threshold) {
-            double damage = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damage * elapsedTicks / 20.0D, "light_damage");
+
+            runtime.applyLoss(definition, elapsedTicks);
         }
     }
 }

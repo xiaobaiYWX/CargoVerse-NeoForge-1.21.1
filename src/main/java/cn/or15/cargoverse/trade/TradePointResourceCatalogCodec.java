@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 
-/** NBT format accepting the catalogue identity fields from version 9 for concrete resource catalogues. */
+/** Current exact-item station quote snapshot, including local prices and acquisition experience. */
 final class TradePointResourceCatalogCodec {
     private TradePointResourceCatalogCodec() {}
 
@@ -21,16 +21,20 @@ final class TradePointResourceCatalogCodec {
             CompoundTag row = base(entry.ruleId(), entry.cargoGood(), entry.createInventory(), entry.initialAmount(), entry.capacityPerGood());
             row.putDouble("DailyRestock", entry.dailyRestockPerGood());
             row.putDouble("PriceMultiplier", entry.priceMultiplier());
+            row.putInt("UnitPrice", entry.unitPrice());
             sales.add(row);
         });
         ListTag acquisitions = new ListTag();
         catalog.acquisitions().forEach(entry -> {
             CompoundTag row = new CompoundTag();
             row.putString("RuleId", entry.ruleId());
-            row.putString("CargoGood", entry.cargoGood().toString());
+            row.putString("ItemCargoKey", entry.cargoGood().toString());
             row.putBoolean("DailyLimitEnabled", entry.dailyLimitEnabled());
             row.putInt("DailyLimitPerGood", entry.dailyLimitPerGood());
             row.putDouble("PriceMultiplier", entry.priceMultiplier());
+            row.putInt("UnitPrice", entry.unitPrice());
+            row.putInt("LicenseExperiencePerItem", entry.licenseExperiencePerItem());
+            row.putInt("ProsperityExperiencePerItem", entry.prosperityExperiencePerItem());
             acquisitions.add(row);
         });
         tag.put("Sales", sales);
@@ -47,19 +51,20 @@ final class TradePointResourceCatalogCodec {
             Base base = decodeBase(row);
             sales.add(new TradePointResourceCatalog.SaleEntry(base.ruleId, base.cargoGood, base.tracked,
                 base.initialAmount, base.capacity, requiredDouble(row, "DailyRestock"),
-                priceMultiplier(row)));
+                priceMultiplier(row), requiredInt(row, "UnitPrice")));
         }
         List<TradePointResourceCatalog.AcquisitionEntry> acquisitions = new ArrayList<>();
         for (Tag value : tag.getList("Acquisitions", Tag.TAG_COMPOUND)) {
             CompoundTag row = (CompoundTag)value;
-            // Version 9 inventory fields are intentionally discarded; sales stay intact.
+            // Acquisition quotas are separate from sale inventory.
             boolean limited = row.contains("DailyLimitEnabled", Tag.TAG_BYTE)
                 && row.getBoolean("DailyLimitEnabled");
             int dailyLimit = limited ? row.getInt("DailyLimitPerGood") : 0;
             acquisitions.add(new TradePointResourceCatalog.AcquisitionEntry(
                 row.getString("RuleId"),
-                ResourceLocation.parse(row.getString("CargoGood")), limited,
-                dailyLimit, priceMultiplier(row)));
+                ResourceLocation.parse(row.getString("ItemCargoKey")), limited,
+                dailyLimit, priceMultiplier(row), requiredInt(row, "UnitPrice"),
+                requiredInt(row, "LicenseExperiencePerItem"), requiredInt(row, "ProsperityExperiencePerItem")));
         }
         return new TradePointResourceCatalog(sales, acquisitions);
     }
@@ -67,7 +72,7 @@ final class TradePointResourceCatalogCodec {
     private static CompoundTag base(String ruleId, ResourceLocation cargoGood, boolean tracked, double initial, double capacity) {
         CompoundTag row = new CompoundTag();
         row.putString("RuleId", ruleId);
-        row.putString("CargoGood", cargoGood.toString());
+        row.putString("ItemCargoKey", cargoGood.toString());
         row.putBoolean("CreateInventory", tracked);
         row.putDouble("InitialAmount", initial);
         row.putDouble("Capacity", capacity);
@@ -75,7 +80,7 @@ final class TradePointResourceCatalogCodec {
     }
     private static Base decodeBase(CompoundTag row) {
         String rule = row.getString("RuleId");
-        ResourceLocation good = ResourceLocation.tryParse(row.getString("CargoGood"));
+        ResourceLocation good = ResourceLocation.tryParse(row.getString("ItemCargoKey"));
         if (!rule.matches("[a-z0-9_.-]+") || good == null || !row.contains("CreateInventory", Tag.TAG_BYTE))
             throw new IllegalArgumentException("Invalid resource catalog entry");
         return new Base(rule, good, row.getBoolean("CreateInventory"), requiredDouble(row, "InitialAmount"), requiredDouble(row, "Capacity"));
@@ -85,6 +90,11 @@ final class TradePointResourceCatalogCodec {
         double value = row.getDouble(name);
         if (!Double.isFinite(value) || value < 0) throw new IllegalArgumentException("Invalid " + name);
         return value;
+    }
+    private static int requiredInt(CompoundTag row, String name) {
+        if (!row.contains(name, Tag.TAG_INT) || row.getInt(name) < 0)
+            throw new IllegalArgumentException("Invalid/missing " + name);
+        return row.getInt(name);
     }
     private static double priceMultiplier(CompoundTag row) {
         if (!row.contains("PriceMultiplier")) return 1.0D;

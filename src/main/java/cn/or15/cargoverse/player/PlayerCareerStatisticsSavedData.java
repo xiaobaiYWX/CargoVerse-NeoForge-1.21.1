@@ -2,7 +2,7 @@ package cn.or15.cargoverse.player;
 
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import cn.or15.cargoverse.trade.CargoClass;
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 import cn.or15.cargoverse.trade.TradePointIds;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -160,8 +160,8 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
     private static List<RecentDelivery> withRecentDelivery(
         List<RecentDelivery> current, String rawCargoGoodId, long netProfit,
         long completedAtEpochMillis) {
-        String cargoGoodId = CargoGood.normalize(rawCargoGoodId);
-        if (CargoGood.NONE.id().equals(cargoGoodId)) return current;
+        String cargoGoodId = ItemCargoKey.normalize(rawCargoGoodId);
+        if (ItemCargoKey.NONE.id().equals(cargoGoodId)) return current;
         ArrayList<RecentDelivery> result = new ArrayList<>(
             MAX_RECENT_DELIVERIES);
         result.add(new RecentDelivery(completedAtEpochMillis, cargoGoodId,
@@ -390,7 +390,7 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
                 MAX_RECENT_DELIVERIES); index++) {
                 RecentDelivery delivery = RecentDelivery.fromTag(
                     recentTags.getCompound(index));
-                if (!CargoGood.NONE.id().equals(delivery.cargoGoodId())) {
+                if (!ItemCargoKey.NONE.id().equals(delivery.cargoGoodId())) {
                     recentDeliveries.add(delivery);
                 }
             }
@@ -420,20 +420,20 @@ public final class PlayerCareerStatisticsSavedData extends SavedData {
                                  String cargoGoodId, long netProfit) {
         public RecentDelivery {
             completedAtEpochMillis = Math.max(0L, completedAtEpochMillis);
-            cargoGoodId = CargoGood.normalize(cargoGoodId);
+            cargoGoodId = ItemCargoKey.normalize(cargoGoodId);
         }
 
         CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
             tag.putLong("CompletedAt", completedAtEpochMillis);
-            tag.putString("CargoGood", cargoGoodId);
+            tag.putString("ItemCargoKey", cargoGoodId);
             tag.putLong("NetProfit", netProfit);
             return tag;
         }
 
         static RecentDelivery fromTag(CompoundTag tag) {
             return new RecentDelivery(tag.getLong("CompletedAt"),
-                tag.getString("CargoGood"), tag.getLong("NetProfit"));
+                tag.getString("ItemCargoKey"), tag.getLong("NetProfit"));
         }
     }
 }

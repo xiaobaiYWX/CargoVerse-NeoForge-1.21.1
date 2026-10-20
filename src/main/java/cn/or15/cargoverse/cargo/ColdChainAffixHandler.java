@@ -17,8 +17,8 @@ public final class ColdChainAffixHandler implements CargoAffixHandler {
                      CargoPhysicsAdapter.CargoPhysicsState physicsState, int elapsedTicks) {
         BlockPos pos = CargoAffixPosition.sample(cargoBox, physicsState);
         if (!level.getBiome(pos).value().coldEnoughToSnow(pos)) {
-            double damage = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damage * elapsedTicks / 20.0D, "cold_chain_damage");
+
+            runtime.applyLoss(definition, elapsedTicks);
         }
     }
 }

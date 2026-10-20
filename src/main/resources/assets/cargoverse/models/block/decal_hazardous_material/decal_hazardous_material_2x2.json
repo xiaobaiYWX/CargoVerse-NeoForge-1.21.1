@@ -1,1 +1,0 @@
-{"parent":"cargoverse:block/decal_base/decal_base_2x2","textures":{"decal":"cargoverse:block/decal/cargo_class/hazardous_material"},"elements":[{"from":[-5.83784,-8,15],"to":[21.83784,24,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

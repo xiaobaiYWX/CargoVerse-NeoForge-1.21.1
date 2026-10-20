@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "create:cardboard",
+    "create:pulp",
+    "minecraft:feather",
+    "minecraft:leather",
+    "minecraft:paper",
+    "minecraft:rabbit_hide",
+    "minecraft:stick",
+    "minecraft:string"
+  ]
+}

@@ -153,7 +153,7 @@ public final class PlayerShippingProfileViewService {
         if (entitlement == null || registeredId <= 0L) return null;
         // Retain a deletable tombstone even if physical-loss handling removed the runtime asset.
         return new PlayerShippingProfileCargoContainerData(registeredId,
-            "基础货箱（登记记录）", "S", "none", false, "", null, 0, 0, 0, 0, 0,
+            "基础货箱（登记记录）", "S", "none", false, "", null, 0, 0, 0,
             0, 0, List.of(), List.of(), List.of(), CargoStructurePreviewSnapshot.EMPTY);
     }
 
@@ -162,7 +162,7 @@ public final class PlayerShippingProfileViewService {
         CargoDataSet definitions) {
                 var physical = instance.physical();
                 int capacity = instance.hasCargo()
-                    ? instance.container().capacityFor(instance.load().goodId())
+                    ? instance.container().capacityFor(instance.load().items() == null ? null : instance.load().items().transport())
                     : instance.container().capacity();
                 var affixes = resolvedAffixes(definitions,
                     instance.containerDefinitionId());
@@ -174,8 +174,6 @@ public final class PlayerShippingProfileViewService {
                     physical == null ? "" : physical.dimensionId(),
                     physical == null ? null : physical.center(),
                     CargoContainerDispatchPoints.pointsFor(instance),
-                    instance.hasCargo() ? instance.load().integrity() : 0.0D,
-                    instance.hasCargo() ? instance.load().maxIntegrity() : 0.0D,
                     instance.hasCargo() ? instance.load().units() : 0,
                     capacity, instance.container().emptyMass(),
                     instance.totalMass(), affixes.specialDesigns(),

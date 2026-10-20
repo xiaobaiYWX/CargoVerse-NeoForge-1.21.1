@@ -10,10 +10,10 @@
   "capacity": 360,
   "empty_mass": 288,
   "allowed_cargo_classes": [
-    "prefab_structure",
     "construction_material",
-    "weapon_armor",
-    "machinery"
+    "tools_equipment",
+    "machinery",
+    "logistics_equipment"
   ],
   "special_designs": [
     "cargoverse:fragile",

@@ -32,15 +32,6 @@ class PlayerProfileDefinitionTest {
         assertEquals(profile.radarChart(), PlayerProfileDefinition.DEFAULT.radarChart());
         assertEquals(0.4D, profile.radarChart().sizeFactor("M"));
         assertEquals(0, profile.cargoContainerPoints().budget("unknown"));
-        try (var reader = new InputStreamReader(getClass().getClassLoader().getResourceAsStream(
-            "data/cargoverse/cargo_goods/agriculture/bagged_wheat.json"), StandardCharsets.UTF_8)) {
-            var wheat = cn.or15.cargoverse.cargo.data.CargoGoodDefinition.fromJson(
-                ResourceLocation.parse("cargoverse:agriculture/bagged_wheat"),
-                JsonParser.parseReader(reader).getAsJsonObject());
-            // Capacity and thresholds both scale by five: preserve full-load trip count.
-            assertEquals(600.0D, profile.license().levels().get(1).requiredExperience()
-                / wheat.licenseExperiencePerUnit());
-        }
         assertEquals("S", CargoShippingLicense.progress(2399).currentLevel());
         assertEquals("M", CargoShippingLicense.progress(2400).currentLevel());
         assertEquals(6000, CargoShippingLicense.progress(2400).remainingScore());

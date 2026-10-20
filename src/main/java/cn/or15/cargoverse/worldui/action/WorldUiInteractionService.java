@@ -88,7 +88,8 @@ public final class WorldUiInteractionService {
         }
         BlockEntity blockEntity = level.getBlockEntity(controllerPos);
         if (!(blockEntity instanceof WorldUiController controller)
-            || !controller.isWorldUiStructureValid()) {
+            || !controller.isWorldUiStructureValid()
+            || !controller.isWorldUiInteractionAllowed(player)) {
             return WorldUiDispatchResult.rejected();
         }
         WorldUiTargetSnapshot target = controller.worldUiTargetSnapshot();

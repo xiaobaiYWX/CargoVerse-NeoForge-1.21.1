@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/food/dough",
+  "cargo_class": "food",
+  "unit_mass": 0.01,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:time_limit",
+      "protection_ticks": 12000,
+      "loss_interval_ticks": 1200,
+      "loss_count": 1
+    }
+  ]
+}

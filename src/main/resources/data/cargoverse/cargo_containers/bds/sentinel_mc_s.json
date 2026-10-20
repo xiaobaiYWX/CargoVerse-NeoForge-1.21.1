@@ -10,9 +10,8 @@
   "capacity": 40,
   "empty_mass": 28,
   "allowed_cargo_classes": [
-    "weapon_armor",
-    "electronics",
-    "tools_equipment"
+    "tools_equipment",
+    "electronics"
   ],
   "special_designs": [
     "cargoverse:fragile",

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/chemical_material/cold_materials",
+  "cargo_class": "chemical_material",
+  "unit_mass": 1,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:cold_chain",
+      "loss_interval_ticks": 1200,
+      "loss_count": 1
+    }
+  ]
+}

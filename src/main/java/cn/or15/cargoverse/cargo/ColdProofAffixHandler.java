@@ -25,8 +25,8 @@ public final class ColdProofAffixHandler implements CargoAffixHandler {
         boolean cold = isColdEnoughToSnow(level, pos);
 
         if (cold) {
-            double damagePerSecond = Math.max(0.0D, definition.paramAsDouble("damage_per_second", 1.0D));
-            runtime.damageIntegrity(damagePerSecond * elapsedTicks / 20.0D, "cold_damage");
+
+            runtime.applyLoss(definition, elapsedTicks);
         }
     }
 

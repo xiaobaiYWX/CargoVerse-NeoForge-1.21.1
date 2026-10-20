@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.client.CargoGoodNames;
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
+import cn.or15.cargoverse.client.ItemCargoNames;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
@@ -82,7 +82,7 @@ public final class WarehouseInformationCabinetDisplay {
                 entry == null
                     ? emptyName(state, target.row())
                     : TerminalDisplayText.fitWithSuffix(
-                        CargoGoodNames.name(entry.cargoGood()).getString(), "",
+                        ItemCargoNames.name(entry.cargoGood()).getString(), "",
                         NAME_SLOTS),
                 full, WorldUiRenderLayers.CONTENT, row.name);
             case "capacity" -> CAPACITY.renderAnimated(context,
@@ -108,7 +108,7 @@ public final class WarehouseInformationCabinetDisplay {
                         row.icon);
                 } else {
                     ICON.renderAnimated(context,
-                        CargoGoodIcon.monitorIcon(entry.cargoGood()), full,
+                        ItemCargoIcon.monitorIcon(entry.cargoGood()), full,
                         WorldUiRenderLayers.CONTENT, row.icon);
                 }
             }
@@ -150,7 +150,7 @@ public final class WarehouseInformationCabinetDisplay {
     static String priceValue(WarehouseInformationEntry entry) {
         if (entry == null) return "";
         String suffix = entry.currencyName().isBlank()
-            ? "/t" : entry.currencyName() + "/t";
+            ? "/U" : entry.currencyName() + "/U";
         return TerminalDisplayText.fitWithSuffix(
             Integer.toString(entry.unitPrice()), suffix, PRICE_SLOTS);
     }

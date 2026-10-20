@@ -1,0 +1,133 @@
+package cn.or15.cargoverse.trade;
+
+import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
+import cn.or15.cargoverse.cargo.CargoContainerInstance;
+import cn.or15.cargoverse.cargo.CargoInstanceRepository;
+import cn.or15.cargoverse.cargo.CargoLoadMutation;
+import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.cargo.data.ItemCargoOption;
+import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
+import cn.or15.cargoverse.playertrade.PlayerTradeListing;
+import cn.or15.cargoverse.playertrade.VaultItemTransfer;
+import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTransferSnapshot;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Free native-item transfers, intentionally separate from public trade and reward accounting. */
+public final class PlayerWarehouseManagementService {
+    private PlayerWarehouseManagementService() {}
+
+    public static Selection select(ServerLevel level, PlayerTradePointBlockEntity core,
+                                   boolean unloading, int preferredIndex) {
+        if (core == null || !core.isAvailable()) return new Selection(null, null, 0, 0);
+        var area = core.operationArea(unloading ? PlayerTradeAreaType.UNLOADING : PlayerTradeAreaType.LOADING);
+        var asset = area == null ? null : CargoTerminalDetectionService.detect(level, area.areaBounds());
+        var data = CargoDataReloadListener.INSTANCE.get();
+        List<ItemCargoOption> choices;
+        if (unloading) {
+            choices = asset == null || !asset.hasCargo() || asset.load().isInvalid()
+                ? List.of() : List.of(asset.load().option());
+        } else {
+            choices = core.listingSnapshot().stream().filter(row -> row.units() > 0)
+                .filter(row -> CargoLoadingRules.acceptsContainer(asset, row.cargoGoodId()))
+                .sorted(Comparator.comparing(PlayerTradeListing::cargoGoodId))
+                .map(row -> data.good(ResourceLocation.tryParse(row.cargoGoodId())).orElse(null))
+                .filter(Objects::nonNull).toList();
+        }
+        int index = choices.isEmpty() ? 0 : Math.floorMod(preferredIndex, choices.size());
+        return new Selection(asset, choices.isEmpty() ? null : choices.get(index), index, choices.size());
+    }
+
+    public static PlayerWarehouseTransferSnapshot preview(ServerLevel level, PlayerTradePointBlockEntity core,
+                                                           boolean unloading, int index, int count) {
+        var selection = select(level, core, unloading, index);
+        var asset = selection.container();
+        var good = selection.good();
+        var row = core == null || good == null ? null : core.listing(good.id().toString());
+        int units = asset == null || !asset.hasCargo() ? 0 : asset.load().units();
+        int capacity = asset == null ? 0 : asset.hasCargo() && !asset.load().isInvalid()
+            ? asset.container().capacityFor(asset.load().items().transport())
+            : good == null ? asset.container().capacity() : asset.container().capacityFor(good.transport());
+        String reason = validate(level, core, asset, good, row, unloading, count, capacity);
+        int warehouseCapacity = row != null ? row.capacity() : core != null && good != null
+            ? core.insertableWarehouseItems(good.identity(), Integer.MAX_VALUE) : 0;
+        return new PlayerWarehouseTransferSnapshot(asset == null ? "" : asset.displayName(),
+            good == null ? "" : good.id().toString(), good == null ? "" : good.displayName(),
+            selection.index(), selection.count(), row == null ? 0 : row.units(), warehouseCapacity,
+            units, capacity, count, unloading, asset != null, reason == null, reason == null ? "" : reason);
+    }
+
+    private static String validate(ServerLevel level, PlayerTradePointBlockEntity core, CargoContainerInstance asset,
+                                   ItemCargoOption good, PlayerTradeListing row, boolean unloading, int count, int capacity) {
+        if (core == null || !core.isAvailable() || !core.vaultAvailable()) return "stock_full";
+        if (asset == null) return "not_found";
+        if (!asset.isActive() || asset.isInvalid() || asset.load().isInvalid()) return "invalid";
+        if (good == null) return unloading ? "empty" : "stock_empty";
+        if (count <= 0 || count > 1_000_000) return "invalid_amount";
+        if (unloading) {
+            if (asset.load().units() < count) return "invalid_amount";
+            return core.insertableWarehouseItems(good.identity(), count) < count ? "stock_full" : null;
+        }
+        if (!asset.container().supports(good.transport())) return "incompatible_container";
+        if (!CargoLoadingRules.acceptsCurrentLoad(asset.load().goodId(), asset.load().units(), good.id().toString()))
+            return "other_cargo_loaded";
+        if (row == null || row.units() < count) return "stock_empty";
+        return asset.load().units() + (long) count > capacity ? "overload" : null;
+    }
+
+    public static boolean execute(ServerPlayer player, PlayerTradePointAuxiliaryBlockEntity terminal) {
+        if (player == null || terminal == null) return false;
+        var level = player.serverLevel();
+        return CargoTradeSerialExecutor.execute(level, () -> {
+            var core = terminal.core();
+            if (!terminal.isWarehouseTerminal() || core == null || !terminal.isWorldUiStructureValid()
+                || !terminal.requireWarehouseAccess(player)
+                || player.distanceToSqr(terminal.getBlockPos().getCenter()) > 64.0D) return false;
+            core.refreshVaultStock();
+            var preview = preview(level, core, terminal.warehouseUnloading(), terminal.warehouseCargoIndex(),
+                (int) terminal.warehouseRequestedUnits());
+            if (!preview.transferAllowed()) return reject(player, preview.reason());
+            // Re-resolve the one detected box. Never choose a different owner's box behind it.
+            var selection = select(level, core, preview.unloading(), preview.selectionIndex());
+            var asset = selection.container();
+            if (asset == null || !(asset.ownerId().equals(core.ownerId()) || asset.ownerId().equals(player.getUUID())))
+                return reject(player, "not_owner");
+            return commit(level, core, asset, selection.good(), preview.unloading(), preview.requestedUnits(), player);
+        });
+    }
+
+    static boolean commit(ServerLevel level, PlayerTradePointBlockEntity core, CargoContainerInstance asset,
+                          ItemCargoOption good, boolean unloading, int count, ServerPlayer player) {
+        VaultItemTransfer.Receipt receipt = null;
+        var repository = CargoInstanceRepository.get(level);
+        try {
+            var updated = unloading ? asset.withLoad(CargoLoadMutation.remove(asset.load(), count))
+                : CargoLoadAssembler.append(asset, CargoDataReloadListener.INSTANCE.get()
+                    .container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElseThrow(), good, count,
+                    cn.or15.cargoverse.currency.CurrencyService.DEFAULT_CURRENCY_ID, 0, level.getGameTime());
+            receipt = core.transferVaultItems(good.identity(), count, unloading);
+            repository.save(updated);
+            CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
+            core.refreshVaultStock();
+            receipt.complete();
+            return true;
+        } catch (RuntimeException failure) {
+            if (receipt != null) receipt.rollback();
+            repository.save(asset);
+            core.refreshVaultStock();
+            return reject(player, "transaction_failed");
+        }
+    }
+    private static boolean reject(ServerPlayer player, String reason) {
+        if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+            "message.cargoverse.player_trade_point.reason." + reason), true);
+        return false;
+    }
+    public record Selection(CargoContainerInstance container, ItemCargoOption good, int index, int count) {}
+}

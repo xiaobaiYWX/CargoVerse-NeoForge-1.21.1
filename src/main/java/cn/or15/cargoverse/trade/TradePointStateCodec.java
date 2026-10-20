@@ -15,15 +15,14 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    static final int DATA_VERSION = 13;
+    static final int DATA_VERSION = 15;
 
     private TradePointStateCodec() {
     }
 
     static Snapshot decode(CompoundTag tag) {
         int version = tag.getInt("DataVersion");
-        if (version != DATA_VERSION && version != 12 && version != 11
-            && version != 10 && version != 9) {
+        if (version != DATA_VERSION) {
             return new Snapshot(Map.of(), Map.of());
         }
         return new Snapshot(decodeStates(tag), decodeRegistrations(tag));
@@ -64,8 +63,8 @@ final class TradePointStateCodec {
         return tag;
     }
 
-    static CargoGoodEconomyState decodeCargoEconomy(CompoundTag tag) {
-        return new CargoGoodEconomyState(CargoGood.normalize(tag.getString("CargoGood")),
+    static ItemMarketEconomyState decodeCargoEconomy(CompoundTag tag) {
+        return new ItemMarketEconomyState(ItemCargoKey.normalize(tag.getString("ItemCargoKey")),
             tag.contains("BuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("BuyModifier") : 1.0D,
             tag.contains("SellModifier", Tag.TAG_DOUBLE) ? tag.getDouble("SellModifier") : 1.0D,
             tag.contains("PreviousBuyModifier", Tag.TAG_DOUBLE) ? tag.getDouble("PreviousBuyModifier") : 1.0D,
@@ -100,13 +99,13 @@ final class TradePointStateCodec {
         }
         if (!tag.contains("CurrentDayTradeValue",Tag.TAG_DOUBLE) || !tag.contains("LastActivityDay",Tag.TAG_LONG))
             throw new IllegalArgumentException("Missing daily activity state");
-        Map<String, CargoGoodEconomyState> economy = new LinkedHashMap<>();
+        Map<String, ItemMarketEconomyState> economy = new LinkedHashMap<>();
         if (tag.getList("CargoGoodEconomy",Tag.TAG_COMPOUND).size() > 512)
             throw new IllegalArgumentException("Too many saved cargo economies");
         for (Tag value : tag.getList("CargoGoodEconomy", Tag.TAG_COMPOUND)) {
             if (value instanceof CompoundTag row) {
-                CargoGoodEconomyState state = decodeCargoEconomy(row);
-                economy.put(CargoGood.normalize(state.cargoGood()), state);
+                ItemMarketEconomyState state = decodeCargoEconomy(row);
+                economy.put(ItemCargoKey.normalize(state.cargoGood()), state);
             }
         }
         return new TradePointState(tag.getString("TradePointId"), tag.getInt("ProsperityLevel"),
@@ -151,9 +150,9 @@ final class TradePointStateCodec {
         return tag;
     }
 
-    private static CompoundTag encodeCargoEconomy(CargoGoodEconomyState state) {
+    private static CompoundTag encodeCargoEconomy(ItemMarketEconomyState state) {
         CompoundTag tag = new CompoundTag();
-        tag.putString("CargoGood", CargoGood.normalize(state.cargoGood()));
+        tag.putString("ItemCargoKey", ItemCargoKey.normalize(state.cargoGood()));
         tag.putDouble("BuyModifier", state.buyModifier());
         tag.putDouble("SellModifier", state.sellModifier());
         tag.putDouble("PreviousBuyModifier", state.previousBuyModifier());
@@ -213,9 +212,9 @@ final class TradePointStateCodec {
         Map<String, Double> result = new LinkedHashMap<>();
         for (Tag value : rows) {
             if (value instanceof CompoundTag row) {
-                String good = row.getString("CargoGood");
+                String good = row.getString("ItemCargoKey");
                 double units = row.getDouble("Units");
-                if (good.equals("none") || !good.equals(CargoGood.normalize(good)) || !row.contains("Units",Tag.TAG_DOUBLE)
+                if (good.equals("none") || !good.equals(ItemCargoKey.normalize(good)) || !row.contains("Units",Tag.TAG_DOUBLE)
                     || !Double.isFinite(units) || units < 0 || result.containsKey(good))
                     throw new IllegalArgumentException("Invalid or duplicate saved inventory slot");
                 result.put(good,units);
@@ -232,9 +231,9 @@ final class TradePointStateCodec {
         Map<String, Integer> result = new LinkedHashMap<>();
         for (Tag value : rows) {
             if (!(value instanceof CompoundTag row)) continue;
-            String good = row.getString("CargoGood");
+            String good = row.getString("ItemCargoKey");
             int units = row.getInt("Units");
-            if (good.equals("none") || !good.equals(CargoGood.normalize(good))
+            if (good.equals("none") || !good.equals(ItemCargoKey.normalize(good))
                 || !row.contains("Units", Tag.TAG_INT) || units <= 0
                 || result.putIfAbsent(good, units) != null) {
                 throw new IllegalArgumentException(
@@ -273,7 +272,7 @@ final class TradePointStateCodec {
         ListTag rows = new ListTag();
         values.forEach((type, units) -> {
             CompoundTag row = new CompoundTag();
-            row.putString("CargoGood", CargoGood.normalize(type));
+            row.putString("ItemCargoKey", ItemCargoKey.normalize(type));
             row.putDouble("Units", Math.max(0.0D, units));
             rows.add(row);
         });
@@ -286,7 +285,7 @@ final class TradePointStateCodec {
         values.entrySet().stream().sorted(Map.Entry.comparingByKey())
             .forEach(entry -> {
                 CompoundTag row = new CompoundTag();
-                row.putString("CargoGood", CargoGood.normalize(entry.getKey()));
+                row.putString("ItemCargoKey", ItemCargoKey.normalize(entry.getKey()));
                 row.putInt("Units", Math.max(0, entry.getValue()));
                 rows.add(row);
             });

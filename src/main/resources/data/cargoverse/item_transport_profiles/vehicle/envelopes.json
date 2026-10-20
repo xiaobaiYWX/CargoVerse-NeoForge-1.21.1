@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/vehicle/envelopes",
+  "cargo_class": "vehicle",
+  "unit_mass": 0.25,
+  "transport_requirements": []
+}

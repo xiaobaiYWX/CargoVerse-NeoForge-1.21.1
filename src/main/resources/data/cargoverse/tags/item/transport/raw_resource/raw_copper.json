@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create:crushed_raw_copper",
+    "minecraft:raw_copper"
+  ]
+}

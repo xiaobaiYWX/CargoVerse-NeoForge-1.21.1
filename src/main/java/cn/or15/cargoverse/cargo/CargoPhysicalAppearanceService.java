@@ -4,7 +4,7 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapter;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import cn.or15.cargoverse.registry.ModBlocks;
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -45,13 +45,14 @@ public final class CargoPhysicalAppearanceService {
 
         CargoPhysicsAdapter.PhysicalBlockAccess access = optionalAccess.get();
         List<String> affixes = CargoAffixHelper.parseAffixIds(asset.load().affixIdsRaw());
-        String cargoGood = asset.hasCargo() ? asset.load().cargoGood() : CargoGood.NONE.id();
+        String cargoGood = asset.hasCargo() ? asset.load().cargoGood() : ItemCargoKey.NONE.id();
         int updated = 0;
         int conflicts = 0;
         for (MarkerSlot slot : markerSlots(optionalTemplate.get())) {
             BlockPos target = access.templateOrigin().offset(slot.relativePos());
             BlockState current = access.level().getBlockState(target);
-            BlockState desired = CargoDecalMarkerResolver.resolve(slot.templateState(), cargoGood, affixes);
+            BlockState desired = CargoDecalMarkerResolver.resolve(slot.templateState(), asset.hasCargo() && asset.load().items()!=null
+                ? asset.load().items().transport().cargoClass() : cn.or15.cargoverse.trade.CargoClass.NONE, affixes);
             if (current.equals(desired)) continue;
             if (!isManagedSlotState(current)) {
                 conflicts++;

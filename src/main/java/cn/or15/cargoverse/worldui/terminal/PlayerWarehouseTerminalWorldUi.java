@@ -27,7 +27,7 @@ public final class PlayerWarehouseTerminalWorldUi {
         "player_warehouse_terminal");
     public static final String CONTAINER_NAME = "container_name";
     public static final String CARGO_NAME = "cargo_name";
-    public static final String CARGO_INTEGRITY = "cargo_integrity";
+    public static final String LOAD_RATIO = "load_ratio";
     public static final String CARGO_ICON = "cargo_icon";
     public static final String PAGE = "page";
     public static final String CONTAINER_QUANTITY = "container_quantity";
@@ -75,7 +75,7 @@ public final class PlayerWarehouseTerminalWorldUi {
         List<WorldUiSurfaceDefinition> surfaces = new ArrayList<>();
         surfaces.add(WorldUiSurfaceDefinition.overlay(CONTAINER_NAME, 432, 32));
         surfaces.add(WorldUiSurfaceDefinition.overlay(CARGO_NAME, 208, 32));
-        surfaces.add(WorldUiSurfaceDefinition.overlay(CARGO_INTEGRITY, 70, 123));
+        surfaces.add(WorldUiSurfaceDefinition.overlay(LOAD_RATIO, 70, 123));
         surfaces.add(WorldUiSurfaceDefinition.overlay(CARGO_ICON, 48, 48));
         surfaces.add(WorldUiSurfaceDefinition.overlay(PAGE, 80, 32));
         surfaces.add(WorldUiSurfaceDefinition.overlay(CONTAINER_QUANTITY,

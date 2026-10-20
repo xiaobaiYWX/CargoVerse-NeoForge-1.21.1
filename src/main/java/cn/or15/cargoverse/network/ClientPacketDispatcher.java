@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.locator.CargoLocatorType;
-import cn.or15.cargoverse.playertrade.PlayerTradeManager;
 import net.minecraft.core.BlockPos;
 
 import java.util.List;
@@ -49,18 +48,8 @@ public final class ClientPacketDispatcher {
         handler.syncTradeMapTradePointMarkers(entries, removedMarkerIds, fullPlayerSnapshot);
     }
 
-    public static void openPlayerTradeBeaconSettings(BlockPos pos,
-                                                     String name) {
-        handler.openPlayerTradeBeaconSettings(pos, name);
-    }
-
     public static void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {
         handler.openNavigationGuideSettings(packet);
-    }
-
-    public static void openPlayerTradePermissions(BlockPos pos,
-        List<PlayerTradeManager> managers) {
-        handler.openPlayerTradePermissions(pos, managers);
     }
 
     public static void openCargoManufacturingOrder(
@@ -117,7 +106,9 @@ public final class ClientPacketDispatcher {
         }
         default void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {
         }
-        default void syncCargoGoodCatalog(CargoGoodCatalogPacket packet) {
+        default void syncCargoGoodCatalog(ItemCargoCatalogPacket packet) {
+        }
+        default void syncItemCargoClassifications(ItemCargoClassificationsPacket packet) {
         }
         default void updateCargoInfo(boolean found, List<String> lines) {
         }
@@ -132,14 +123,6 @@ public final class ClientPacketDispatcher {
         default void syncTradeMapTradePointMarkers(
             List<TradeMapTradePointMarkersPacket.Entry> entries,
             List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
-        }
-
-        default void openPlayerTradeBeaconSettings(BlockPos pos,
-                                                   String name) {
-        }
-
-        default void openPlayerTradePermissions(BlockPos pos,
-            List<PlayerTradeManager> managers) {
         }
 
         default void openCargoManufacturingOrder(
@@ -182,7 +165,11 @@ public final class ClientPacketDispatcher {
     private ClientPacketDispatcher() {
     }
 
-    public static void syncCargoGoodCatalog(CargoGoodCatalogPacket packet) {
+    public static void syncCargoGoodCatalog(ItemCargoCatalogPacket packet) {
         handler.syncCargoGoodCatalog(packet);
+    }
+
+    public static void syncItemCargoClassifications(ItemCargoClassificationsPacket packet) {
+        handler.syncItemCargoClassifications(packet);
     }
 }

@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.client.gui.CargoClassIcon;
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.TradePointDisplayValues;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsViewData;
 import cn.or15.cargoverse.player.PlayerShippingProfileViewData;
@@ -97,7 +97,7 @@ final class PlayerShippingProfileStatisticsPage {
                 + index * RECENT_DELIVERY_ROW_HEIGHT;
             centeredSmallValue(canvas,
                 formatDate(delivery.completedAtEpochMillis()), 22, y, 34);
-            CargoGoodIcon.render(canvas.graphics(), delivery.cargoGoodId(),
+            ItemCargoIcon.render(canvas.graphics(), delivery.cargoGoodId(),
                 canvas.screenX(60), canvas.screenY(y - 2), 10);
             centeredSmallValue(canvas, signedNumber(delivery.netProfit()),
                 111, y, 34);
@@ -133,7 +133,7 @@ final class PlayerShippingProfileStatisticsPage {
     }
 
     private static String units(long value) {
-        return number(value) + "t";
+        return number(value) + " 个";
     }
 
     private static String number(long value) {

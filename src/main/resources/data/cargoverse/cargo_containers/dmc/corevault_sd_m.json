@@ -10,10 +10,9 @@
   "capacity": 80,
   "empty_mass": 78,
   "allowed_cargo_classes": [
-    "special_resource",
-    "refined_resource",
-    "research_sample",
-    "valuables"
+    "raw_resource",
+    "processed_resource",
+    "chemical_material"
   ],
   "special_designs": [
     "cargoverse:fragile",

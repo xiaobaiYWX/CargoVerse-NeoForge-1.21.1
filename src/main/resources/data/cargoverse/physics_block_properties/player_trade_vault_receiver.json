@@ -1,0 +1,6 @@
+{
+  "selector": "cargoverse:player_trade_vault_receiver",
+  "properties": {
+    "sable:mass": 1000
+  }
+}

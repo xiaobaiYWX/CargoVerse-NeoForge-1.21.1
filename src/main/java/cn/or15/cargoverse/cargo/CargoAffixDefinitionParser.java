@@ -16,32 +16,21 @@ public final class CargoAffixDefinitionParser {
         JsonObject json = spec.parameters();
         JsonObject params = new JsonObject();
         switch (id) {
-            case "time_limit" -> params.addProperty("time_limit_ticks",
-                Math.max(20, optionalInt(json, "time_tick", optionalInt(json, "time_limit_ticks", 24000))));
-            case "moisture_proof", "cold_proof", "cold_chain" -> params.addProperty("damage_per_second",
-                Math.max(0.0D, optionalDouble(json, "damage_per_second", 1.0D)));
+            case "time_limit", "moisture_proof", "cold_proof", "cold_chain" -> {}
             case "keep_upright" -> {
-                params.addProperty("damage_per_second", Math.max(0.0D,
-                    optionalDouble(json, "damage_per_second", 1.0D)));
                 params.addProperty("min_up_dot", Math.max(-1.0D,
                     Math.min(1.0D, optionalDouble(json, "min_up_dot", 0.5D))));
             }
             case "fragile" -> {
                 params.addProperty("speed_delta_threshold", Math.max(0.0D,
                     optionalDouble(json, "speed_delta_threshold", optionalDouble(json, "delta_threshold", 3.0D))));
-                params.addProperty("damage_amount", Math.max(0.0D,
-                    optionalDouble(json, "damage_amount", 5.0D)));
             }
             case "height_limit" -> {
                 params.addProperty("height_threshold", optionalDouble(json, "height_threshold", 256.0D));
-                params.addProperty("damage_per_second", Math.max(0.0D,
-                    optionalDouble(json, "damage_per_second", 1.0D)));
             }
             case "light_sensitive" -> {
                 params.addProperty("light_threshold", Math.max(0,
                     Math.min(15, optionalInt(json, "light_threshold", 7))));
-                params.addProperty("damage_per_second", Math.max(0.0D,
-                    optionalDouble(json, "damage_per_second", 1.0D)));
             }
             case "radioactive" -> {
                 params.addProperty("radius", Math.max(2.0D,
@@ -81,11 +70,16 @@ public final class CargoAffixDefinitionParser {
                     optionalDouble(json, "cold_biome_cooling_per_second", 1.0D), 0.0D, 100_000.0D));
                 params.addProperty("shade_cooling_per_second", range(
                     optionalDouble(json, "shade_cooling_per_second", 0.5D), 0.0D, 100_000.0D));
-                params.addProperty("burning_damage_per_second", range(
-                    optionalDouble(json, "burning_damage_per_second", 2.0D), 0.0D, 100_000.0D));
             }
             default -> throw new IllegalArgumentException("Unsupported cargo affix " + affixId
                 + " referenced by " + ownerId);
+        }
+        for(String removed:new String[]{"damage_per_second","damage_amount","burning_damage_per_second","time_limit_ticks","time_tick"})
+            if(json.has(removed)) throw new IllegalArgumentException("Removed integrity field "+removed);
+        if(!"radioactive".equals(id)) {
+            params.addProperty("loss_count",cn.or15.cargoverse.cargo.data.CargoDataJson.requiredInt(json,"loss_count",1,Integer.MAX_VALUE,"affix "+affixId));
+            if(!"fragile".equals(id)) params.addProperty("loss_interval_ticks",cn.or15.cargoverse.cargo.data.CargoDataJson.requiredInt(json,"loss_interval_ticks",1,Integer.MAX_VALUE,"affix "+affixId));
+            if("time_limit".equals(id)) params.addProperty("protection_ticks",cn.or15.cargoverse.cargo.data.CargoDataJson.requiredInt(json,"protection_ticks",0,Integer.MAX_VALUE,"affix "+affixId));
         }
         return new CargoAffixDefinition(
             affixId,

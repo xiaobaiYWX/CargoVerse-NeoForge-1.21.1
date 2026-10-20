@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/general_supplies/decorations",
+  "cargo_class": "general_supplies",
+  "unit_mass": 0.25,
+  "transport_requirements": []
+}

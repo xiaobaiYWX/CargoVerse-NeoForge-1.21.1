@@ -22,7 +22,7 @@ class ContainerLoaderDisplayTest {
             100.0D));
         assertEquals("N/A", ContainerLoaderDisplay.stockValue(
             Double.MAX_VALUE, Double.MAX_VALUE));
-        assertEquals("1.5t", ContainerLoaderDisplay.unitMassValue(1_500.0D));
+        assertEquals("1.5KKpg", ContainerLoaderDisplay.unitMassValue(1_500.0D));
         assertEquals("999Kpg", ContainerLoaderDisplay.unitMassValue(999.0D));
         assertEquals("480终币", ContainerLoaderDisplay.priceValue(480, "终币"));
         assertEquals(28, ContainerLoaderDisplay.CONTAINER_NAME_SLOTS);
@@ -48,7 +48,7 @@ class ContainerLoaderDisplayTest {
         assertEquals(snapshot, restored);
         assertEquals(0, restored.currentUnits());
         assertEquals(0.0D, restored.containerMass());
-        assertEquals(1.0D, restored.cargoIntegrityRatio());
+        assertEquals(0.0D, restored.cargoFillRatio());
         assertEquals(0.0D, restored.tradePointStock());
         assertEquals(0.0D, restored.tradePointMaximumStock());
         assertEquals(0.0D, restored.cargoUnitMass());

@@ -11,7 +11,7 @@ final class TradePointStateSupport {
     static Map<String,Double> immutableCargoUnits(Map<String,Double> source) {
         Map<String,Double> values = new LinkedHashMap<>();
         source.forEach((id,amount) -> {
-            if (CargoGood.NONE.id().equals(CargoGood.normalize(id)) || amount == null || !Double.isFinite(amount) || amount < 0)
+            if (ItemCargoKey.NONE.id().equals(ItemCargoKey.normalize(id)) || amount == null || !Double.isFinite(amount) || amount < 0)
                 throw new IllegalArgumentException("Invalid stock " + id);
             values.put(id,amount);
         });

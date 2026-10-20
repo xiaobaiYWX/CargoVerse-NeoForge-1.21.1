@@ -1,45 +1,5 @@
 {
-  "schema_version": 2,
-  "sales": [
-    {
-      "cargo_good": "cargoverse:general_supplies/potable_water_crates",
-      "price_multiplier": 0.95,
-      "inventory": {
-        "initial": 200.0,
-        "capacity": 400.0,
-        "daily_restock": 100.0
-      }
-    },
-    {
-      "cargo_good": "cargoverse:processed_resource/sorted_packaging_scrap",
-      "price_multiplier": 0.5,
-      "inventory": {
-        "initial": 20.0,
-        "capacity": 40.0,
-        "daily_restock": 10.0
-      }
-    }
-  ],
-  "acquisitions": [
-    {
-      "cargo_good": "cargoverse:machinery/industrial_pump_sets",
-      "price_multiplier": 1.0,
-      "daily_limit": 5
-    },
-    {
-      "cargo_good": "cargoverse:chemical_material/sealing_resin",
-      "price_multiplier": 1.0,
-      "daily_limit": 20
-    },
-    {
-      "cargo_good": "cargoverse:general_supplies/shelf_stable_rations",
-      "price_multiplier": 1.0,
-      "daily_limit": 60
-    },
-    {
-      "cargo_good": "cargoverse:energy_fuel/biomass_briquettes",
-      "price_multiplier": 1.0,
-      "daily_limit": 60
-    }
-  ]
+  "schema_version": 3,
+  "sales": [],
+  "acquisitions": []
 }

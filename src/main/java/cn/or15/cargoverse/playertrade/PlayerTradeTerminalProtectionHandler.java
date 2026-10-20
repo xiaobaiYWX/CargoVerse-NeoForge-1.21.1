@@ -22,6 +22,19 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /** Enforces player-terminal ownership even for instant creative breaking. */
 public final class PlayerTradeTerminalProtectionHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+            || !(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+            || !PlayerTradeFacilityAccess.isFacility(level.getBlockState(event.getPos()))) return;
+        // Sneaking with a block places an adjacent block, not a facility operation.
+        if (player.isShiftKeyDown() && player.getItemInHand(event.getHand()).getItem()
+            instanceof net.minecraft.world.item.BlockItem) return;
+        if (PlayerTradeFacilityAccess.requireStatic(player, event.getPos())) return;
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         BlockEntity target = resolve(level, event.getPos(),
@@ -54,17 +67,12 @@ public final class PlayerTradeTerminalProtectionHandler {
 
     private static String denialReason(BlockEntity target, UUID playerId) {
         if (target instanceof PlayerTradePointBlockEntity core) {
-            if (!core.ownerId().equals(playerId)) return "owner_only";
-            return core.hasPendingLegacyWarehouse()
-                ? "warehouse_migration_pending" : null;
+            if (core.hasOwner() && !core.ownerId().equals(playerId)) return "owner_only";
+            return null;
         }
         if (!(target instanceof PlayerTradePointBoundComponent component)) {
             return null;
         }
-        if (target instanceof PlayerTradePointAuxiliaryBlockEntity warehouse
-            && warehouse.componentType()
-                == PlayerTradePointComponentType.INVENTORY_TERMINAL
-            && warehouse.hasWarehouseStock()) return "warehouse_not_empty";
         UUID ownerId = component.ownerId();
         return ownerId != null && !ownerId.equals(playerId)
             ? "owner_only" : null;
@@ -78,16 +86,17 @@ public final class PlayerTradeTerminalProtectionHandler {
         } else if (state.getBlock() instanceof PlayerCargoTerminalBlock) {
             controller = PlayerCargoTerminalBlock.controllerPosition(pos,
                 state);
-        } else if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
-            controller = PlayerWarehouseTerminalBlock.controllerPosition(pos,
-                state);
         } else if (state.getBlock()
             instanceof PlayerWarehouseInformationCabinetBlock) {
             controller = PlayerWarehouseInformationCabinetBlock
                 .controllerPosition(pos, state);
+        } else if (state.getBlock() instanceof PlayerWarehouseTerminalBlock) {
+            controller = PlayerWarehouseTerminalBlock.controllerPosition(pos, state);
         } else if (state.getBlock() instanceof PlayerTradeBeaconBlock) {
             controller = PlayerTradeBeaconBlock.controllerPosition(pos,
                 state);
+        } else if (state.getBlock() instanceof cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock) {
+            controller = pos;
         } else if (state.getBlock() instanceof PlayerTradeAreaMarkerBlock) {
             controller = pos;
         } else {

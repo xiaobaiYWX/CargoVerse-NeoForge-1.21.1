@@ -9,7 +9,7 @@ import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoContainerDefinition;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
+import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
@@ -91,9 +91,9 @@ public final class CargoLoadingService {
                 asset.containerDefinitionId()));
         }
 
-        String cargoGood = CargoGood.normalize(requestedCargoGood);
+        String cargoGood = ItemCargoKey.normalize(requestedCargoGood);
         ResourceLocation goodId = ResourceLocation.tryParse(cargoGood);
-        CargoGoodDefinition good = goodId == null ? null
+        ItemCargoOption good = goodId == null ? null
             : data.good(goodId).orElse(null);
         if (good == null) {
             return Result.failure(Component.translatable(
@@ -108,7 +108,7 @@ public final class CargoLoadingService {
 
         CargoLoad previousLoad = asset.load();
         String currentGood = asset.hasCargo() ? previousLoad.cargoGood()
-            : CargoGood.NONE.id();
+            : ItemCargoKey.NONE.id();
         int currentUnits = asset.hasCargo() ? previousLoad.units() : 0;
         if (!CargoLoadingRules.acceptsCurrentLoad(currentGood, currentUnits,
             cargoGood)) {
@@ -132,9 +132,7 @@ public final class CargoLoadingService {
 
         CargoContainerInstance updated;
         try {
-            data.resolveContainer(container.id(), good.id()).orElseThrow(
-                () -> new IllegalStateException(
-                    "Missing resolved container stats"));
+
             String currencyId = asset.hasCargo()
                 && !previousLoad.settlementCurrencyId().isBlank()
                 ? previousLoad.settlementCurrencyId()
@@ -166,7 +164,7 @@ public final class CargoLoadingService {
             return Result.failure(Component.translatable(
                 REASON + "license_required"));
         }
-        String cargoGood = CargoGood.normalize(requestedCargoGood);
+        String cargoGood = ItemCargoKey.normalize(requestedCargoGood);
         CargoContainerInstance asset = CargoInstanceRepository.get(level)
             .findById(containerId);
         LoadingContext loadingContext = context(level, tradePointId);
@@ -186,7 +184,7 @@ public final class CargoLoadingService {
                                       String tradePointId,
                                       CargoContainerInstance asset,
                                       CargoContainerDefinition container,
-                                      CargoGoodDefinition good,
+                                      ItemCargoOption good,
                                       String currencyId,
                                       int requestedUnits) {
         String cargoGood = good.id().toString();
@@ -203,7 +201,7 @@ public final class CargoLoadingService {
         if (quantity.effectiveUnits() <= 0) return Result.failure(Component.translatable(REASON + "stock_empty"));
         int addedUnits = quantity.effectiveUnits();
         int transactionPrice = CargoNumbers.roundedNonNegativeInt(
-            good.baseValue() * (double) addedUnits
+            TradePointPricingService.baseUnitPrice(level, tradePointId, cargoGood, false) * (double) addedUnits
             * TradePointPricingService.currentBuyModifier(level, tradePointId,
                 cargoGood)
             * ManufacturerTradeService.signedBuyModifier(level, tradePointId,
@@ -230,8 +228,7 @@ public final class CargoLoadingService {
                 () -> pointData.put(previousPoint));
 
             CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
-            data.resolveContainer(container.id(), good.id()).orElseThrow(
-                () -> new IllegalStateException("Missing resolved container stats"));
+
             updated = CargoLoadAssembler.append(asset, container, good,
                 addedUnits, currencyId, transactionPrice,
                 level.getGameTime());
@@ -309,7 +306,7 @@ public final class CargoLoadingService {
             level, tradePointId, cargoGood);
         CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
         ResourceLocation goodId = ResourceLocation.tryParse(cargoGood);
-        CargoGoodDefinition good = data.good(goodId).orElse(null);
+        ItemCargoOption good = data.good(goodId).orElse(null);
         String reason = null;
         int loadAmount = 0;
         int price = 0;
@@ -326,7 +323,7 @@ public final class CargoLoadingService {
         else if (!containerEval.instance().container().supports(goodId.toString())) reason = "incompatible_container";
         else {
             CargoContainerInstance current = containerEval.instance();
-            String currentType = current.hasCargo() ? current.load().cargoGood() : CargoGood.NONE.id();
+            String currentType = current.hasCargo() ? current.load().cargoGood() : ItemCargoKey.NONE.id();
             int currentUnits = current.hasCargo() ? current.load().units() : 0;
             if (!CargoLoadingRules.acceptsCurrentLoad(currentType, currentUnits, cargoGood)) reason = "other_cargo_loaded";
             else {
@@ -338,7 +335,7 @@ public final class CargoLoadingService {
                 else {
                     currencyId = resolveCurrency(current, good);
                     price = CargoNumbers.roundedNonNegativeInt(
-                        good.baseValue() * (double)loadAmount * marketModifier);
+                        TradePointPricingService.baseUnitPrice(pointState, cargoGood, false) * (double)loadAmount * marketModifier);
                     if (price > 0 && currencyId.isBlank()) reason = "missing_currency";
                     else if (price > 0 && !CurrencyService.isValid(currencyId)) reason = "invalid_currency";
                 }
@@ -355,7 +352,7 @@ public final class CargoLoadingService {
             && TradePointRegistrationService.isActive(level, normalized));
     }
 
-    private static String resolveCurrency(CargoContainerInstance asset, CargoGoodDefinition good) {
+    private static String resolveCurrency(CargoContainerInstance asset, ItemCargoOption good) {
         if (asset.hasCargo() && !asset.load().settlementCurrencyId().isBlank()) return asset.load().settlementCurrencyId();
         return good.tradeCurrency().toString();
     }
@@ -365,13 +362,13 @@ public final class CargoLoadingService {
     }
     private static String cargoName(String id) {
         return CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.tryParse(id))
-            .map(CargoGoodDefinition::displayName).orElse(id);
+            .map(ItemCargoOption::displayName).orElse(id);
     }
 
     private record ContainerEvaluation(CargoContainerInstance instance,
                                        CargoContainerDefinition container,
                                        boolean selectable, String reason) {}
-    private record OptionEvaluation(CargoGoodDefinition good, String currencyId,
+    private record OptionEvaluation(ItemCargoOption good, String currencyId,
                                     boolean selectable, String reason) {}
     private record LoadingContext(String tradePointId, boolean bound) {
         private LoadingContext {

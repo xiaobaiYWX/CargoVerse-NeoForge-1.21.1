@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.worldui.terminal;
 
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 
 /** One priced warehouse listing prepared by the server for the information cabinet. */
 public record WarehouseInformationEntry(
@@ -13,7 +13,7 @@ public record WarehouseInformationEntry(
     String currencyName
 ) {
     public WarehouseInformationEntry {
-        cargoGood = CargoGood.normalize(cargoGood);
+        cargoGood = ItemCargoKey.normalize(cargoGood);
         supply = finiteNonNegative(supply);
         maxSupply = finiteNonNegative(maxSupply);
         unitPrice = Math.max(0, unitPrice);

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "membership_tag": "cargoverse:transport/construction_material/windows",
+  "cargo_class": "construction_material",
+  "unit_mass": 1,
+  "transport_requirements": [
+    {
+      "id": "cargoverse:fragile",
+      "speed_delta_threshold": 3,
+      "loss_count": 10
+    }
+  ]
+}

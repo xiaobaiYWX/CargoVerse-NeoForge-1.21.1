@@ -16,6 +16,7 @@ public final class PlayerTradeAreaFormationService {
     public static final int MAX_SIDE = 18;
 
     public static Result form(ServerLevel level, BlockPos origin) {
+        if (!PlayerTradeFacilityAccess.isStatic(level, origin)) return Result.MOVING_STRUCTURE;
         PlayerTradeAreaMarkerBlockEntity first = marker(level, origin);
         if (first == null) return Result.INVALID_MARKER;
         if (first.isFormed()) return Result.ALREADY_FORMED;
@@ -46,6 +47,9 @@ public final class PlayerTradeAreaFormationService {
         if (candidates.size() > 1) return Result.AMBIGUOUS;
 
         Candidate selected = candidates.getFirst();
+        for (BlockPos corner : selected.corners()) {
+            if (!PlayerTradeFacilityAccess.isStatic(level, corner)) return Result.MOVING_STRUCTURE;
+        }
         if (PlayerTradeAreaSavedData.get(level).overlaps(level,
             PlayerTradeAreaGeometry.bounds(selected.corners()))) {
             return Result.OVERLAPS;
@@ -80,6 +84,7 @@ public final class PlayerTradeAreaFormationService {
 
     private static PlayerTradeAreaMarkerBlockEntity marker(ServerLevel level,
                                                             BlockPos pos) {
+        if (!level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return null;
         if (!(level.getBlockState(pos).getBlock()
             instanceof PlayerTradeAreaMarkerBlock)) return null;
         return level.getBlockEntity(pos)
@@ -96,7 +101,8 @@ public final class PlayerTradeAreaFormationService {
     public enum Result {
         SUCCESS("formed"), INVALID_MARKER("invalid_marker"),
         ALREADY_FORMED("already_formed"), NO_SQUARE("no_square"),
-        AMBIGUOUS("ambiguous"), OVERLAPS("overlaps");
+        AMBIGUOUS("ambiguous"), OVERLAPS("overlaps"),
+        MOVING_STRUCTURE("moving_structure");
 
         private final String translationSuffix;
         Result(String translationSuffix) {

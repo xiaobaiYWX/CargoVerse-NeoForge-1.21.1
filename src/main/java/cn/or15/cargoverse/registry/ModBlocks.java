@@ -38,7 +38,6 @@ import cn.or15.cargoverse.block.FoundationFillBlock;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
 import cn.or15.cargoverse.block.PlayerTradeBeaconBlock;
-import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.block.PlayerWarehouseInformationCabinetBlock;
 import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
 import cn.or15.cargoverse.locator.CargoLocatorType;
@@ -174,10 +173,8 @@ public final class ModBlocks {
         BLOCKS.register("player_cargo_unloader", () ->
             new PlayerCargoTerminalBlock(PlayerCargoTerminalType.UNLOADER));
 
-    public static final DeferredHolder<Block, Block>
-        PLAYER_TRADE_INVENTORY_TERMINAL = BLOCKS.register(
-            "player_trade_inventory_terminal",
-            PlayerWarehouseTerminalBlock::new);
+    public static final DeferredHolder<Block, Block> PLAYER_TRADE_INVENTORY_TERMINAL =
+        BLOCKS.register("player_trade_inventory_terminal", cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock::new);
 
     public static final DeferredHolder<Block, Block> PLAYER_TRADE_BEACON =
         BLOCKS.register("player_trade_beacon", PlayerTradeBeaconBlock::new);
@@ -191,6 +188,9 @@ public final class ModBlocks {
         PLAYER_LOADING_AREA_MARKER = BLOCKS.register(
             "player_loading_area_marker", () ->
                 new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.LOADING));
+
+    public static final DeferredHolder<Block, Block> PLAYER_TRADE_VAULT_RECEIVER = BLOCKS.register(
+        "player_trade_vault_receiver", cn.or15.cargoverse.block.PlayerTradeVaultReceiverBlock::new);
 
     public static final DeferredHolder<Block, Block>
         PLAYER_UNLOADING_AREA_MARKER = BLOCKS.register(

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create:sturdy_sheet",
+    "create:unprocessed_obsidian_sheet"
+  ]
+}

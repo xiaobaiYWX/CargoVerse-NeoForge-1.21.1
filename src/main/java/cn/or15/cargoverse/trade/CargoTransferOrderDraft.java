@@ -11,7 +11,7 @@ record CargoTransferOrderDraft(CargoTransferOrderPacket.Operation operation,
     CargoTransferOrderDraft {
         terminalPos = terminalPos.immutable();
         tradePointId = TradePointIds.normalize(tradePointId);
-        cargoGood = CargoGood.normalize(cargoGood);
+        cargoGood = ItemCargoKey.normalize(cargoGood);
         requestedUnits = Math.max(1, requestedUnits);
     }
 }

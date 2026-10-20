@@ -27,7 +27,7 @@ class SableGameTestIsolationArchitectureTest {
         int gameTestCount = 0;
 
         for (String sourceName : Set.of("CargoDockingGameTests.java", "RotaryDockingGameTests.java",
-                "MassTrimPhysicsGameTests.java")) {
+                "MassTrimPhysicsGameTests.java", "../rail/CargoRailGameTests.java")) {
             String source = Files.readString(root.resolve(sourceName));
             assertTrue(source.contains("SableTestHelper.spawnSubLevel("),
                 sourceName + " no longer creates Sable fixtures and should leave this isolation set");
@@ -36,6 +36,10 @@ class SableGameTestIsolationArchitectureTest {
                 gameTestCount++;
                 Matcher batch = BATCH.matcher(tests.group(1));
                 assertTrue(batch.find(), sourceName + " contains a Sable GameTest without an explicit batch");
+                if (sourceName.contains("CargoRailGameTests") && !batch.group(1).startsWith("sable_")) {
+                    gameTestCount--;
+                    continue; // Placement and power tests in the same file do not create physical fixtures.
+                }
                 assertTrue(tests.group(1).matches("(?s).*setupTicks\\s*=\\s*[1-9][0-9]*.*"),
                     sourceName + " contains a Sable GameTest without a post-cleanup setup window");
                 assertTrue(batches.add(batch.group(1)),

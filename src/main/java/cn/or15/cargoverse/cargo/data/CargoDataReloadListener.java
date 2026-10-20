@@ -28,13 +28,13 @@ import java.util.Map;
 public final class CargoDataReloadListener extends SimplePreparableReloadListener<CargoDataReloadListener.Definitions> {
     public static final CargoDataReloadListener INSTANCE = new CargoDataReloadListener();
 
-    private static final String GOOD_DIRECTORY = "cargo_goods";
     private static final String CONTAINER_DIRECTORY = "cargo_containers";
     private static final String MANUFACTURER_DIRECTORY = "manufacturers";
 
     private volatile Definitions definitions = new Definitions(CargoDataSet.EMPTY,
         ResourceTables.EMPTY, Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     private volatile long revision;
+    private volatile Definitions pending;
 
     private CargoDataReloadListener() {
     }
@@ -48,10 +48,10 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         profiler.push("cargoverse_cargo_data");
         try {
             CargoDataSet prepared = CargoDataSet.fromJson(
-                loadDirectory(resourceManager, GOOD_DIRECTORY),
                 loadDirectory(resourceManager, CONTAINER_DIRECTORY),
                 loadDirectory(resourceManager, MANUFACTURER_DIRECTORY)
             );
+            prepared.setProfiles(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.transport.ItemTransportProfile.DIRECTORY));
             validateComponents(prepared);
             validateTemplates(resourceManager, prepared);
             Map<ResourceLocation, RegistrationPointDefinition> registrations = new LinkedHashMap<>();
@@ -107,14 +107,33 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
 
     @Override
     protected void apply(Definitions prepared, ResourceManager resourceManager, ProfilerFiller profiler) {
+        // Item membership is compiled after the server has bound the newly loaded item tags.
+        this.pending=prepared;
+    }
+
+    public static void onTagsUpdated(net.neoforged.neoforge.event.TagsUpdatedEvent event) {
+        if(event.getUpdateCause()!=net.neoforged.neoforge.event.TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) return;
+        var candidate=INSTANCE.pending;
+        if(candidate==null) return;
+        try {
+            candidate.cargo().refreshTags();
+            INSTANCE.publish(candidate);
+            INSTANCE.pending=null;
+        } catch(RuntimeException error) {
+            INSTANCE.pending=null;
+            CargoVerseMod.LOGGER.error("Rejected item transport reload; retaining previous complete data generation",error);
+        }
+    }
+
+    private void publish(Definitions prepared) {
         this.definitions = prepared;
         ItemShopDefinitionReloadListener.INSTANCE.replace(
             prepared.shopDefinitions());
         CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.replace(
             prepared.manufacturingDefinitions());
         this.revision++;
-        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo goods, {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} resource tables, {} trade points and {} structure bindings",
-            prepared.cargo().goods().size(), prepared.cargo().containers().size(), prepared.cargo().manufacturers().size(),
+        CargoVerseMod.LOGGER.info("[CargoVerse] Loaded {} cargo containers, {} manufacturers, {} shop definitions, {} manufacturing definitions, {} resource tables, {} trade points and {} structure bindings",
+            prepared.cargo().containers().size(), prepared.cargo().manufacturers().size(),
             prepared.shopDefinitions().size(), prepared.manufacturingDefinitions().size(),
             prepared.resourceTables().all().size(), prepared.tradePoints().size(),
             prepared.structureBindings().size());

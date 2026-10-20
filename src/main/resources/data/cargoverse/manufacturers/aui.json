@@ -71,7 +71,9 @@
         "chemical_material": 1.5,
         "electronics": 1.5,
         "mechanical_parts": 1.5,
-        "refined_resource": 1.5
+        "processed_resource": 1.5,
+        "vehicle": 1.5,
+        "logistics_equipment": 1.5
       }
     }
   }

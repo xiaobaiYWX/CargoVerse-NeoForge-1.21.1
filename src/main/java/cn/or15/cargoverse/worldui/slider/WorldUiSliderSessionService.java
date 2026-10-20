@@ -110,7 +110,8 @@ public final class WorldUiSliderSessionService {
         }
         BlockEntity blockEntity = level.getBlockEntity(session.controllerPos());
         return blockEntity instanceof WorldUiController controller
-            && controller.isWorldUiStructureValid() ? controller : null;
+            && controller.isWorldUiStructureValid()
+            && controller.isWorldUiInteractionAllowed(player) ? controller : null;
     }
 
     private static void end(ServerPlayer player) {

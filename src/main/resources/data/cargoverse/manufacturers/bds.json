@@ -68,10 +68,11 @@
     "trade_contribution": {
       "value_per_point": 100,
       "cargo_class_preferences": {
-        "electronics": 1.5,
-        "prefab_structure": 1.5,
+        "tools_equipment": 1.5,
         "vehicle": 1.5,
-        "weapon_armor": 1.5
+        "mechanical_parts": 1.5,
+        "construction_material": 1.5,
+        "electronics": 1.5
       }
     }
   }

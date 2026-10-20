@@ -1,219 +1,130 @@
 package cn.or15.cargoverse.cargo.data;
 
-import cn.or15.cargoverse.currency.CurrencyIds;
+import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
+import cn.or15.cargoverse.cargo.transport.*;
+import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonElement;
+import java.util.*;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-
-/** Immutable, cross-validated snapshot of all first-generation cargo data definitions. */
+/** Equipment definitions and a derived real-item selection index. No abstract content registry. */
 public final class CargoDataSet {
-    public static final CargoDataSet EMPTY = new CargoDataSet(Map.of(), Map.of(), Map.of(), false);
-
-    private final Map<ResourceLocation, CargoGoodDefinition> goods;
+    public static final CargoDataSet EMPTY = new CargoDataSet(Map.of(), Map.of());
     private final Map<ResourceLocation, CargoContainerDefinition> containers;
     private final Map<ResourceLocation, ManufacturerDefinition> manufacturers;
-
-    private CargoDataSet(Map<ResourceLocation, CargoGoodDefinition> goods,
-                         Map<ResourceLocation, CargoContainerDefinition> containers,
-                         Map<ResourceLocation, ManufacturerDefinition> manufacturers,
-                         boolean validate) {
-        this.goods = Map.copyOf(goods);
+    private final Map<ResourceLocation, ItemCargoIdentity> variants = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<OptionKey,ItemCargoOption> optionCache=new java.util.concurrent.ConcurrentHashMap<>();
+    private record OptionKey(ItemCargoIdentity identity,ItemTransportSnapshot transport) {}
+    private List<ItemTransportProfile> profiles = List.of(new ItemTransportProfile(
+        ResourceLocation.parse("cargoverse:default"), CargoClass.GENERAL_SUPPLIES, 0.001, null, List.of()));
+    private volatile ItemTransportRules rules;
+    private volatile List<ItemCargoOption> defaultOptions;
+    private CargoDataSet(Map<ResourceLocation, CargoContainerDefinition> containers,
+                         Map<ResourceLocation, ManufacturerDefinition> manufacturers) {
         this.containers = Map.copyOf(containers);
         this.manufacturers = Map.copyOf(manufacturers);
-        if (validate) validate();
     }
-
-    public static CargoDataSet fromJson(Map<ResourceLocation, JsonElement> goodJson,
-                                        Map<ResourceLocation, JsonElement> containerJson,
+    public static CargoDataSet fromJson(Map<ResourceLocation, JsonElement> containerJson,
                                         Map<ResourceLocation, JsonElement> manufacturerJson) {
-        Map<ResourceLocation, CargoGoodDefinition> goods = parseDefinitions(
-            goodJson, "cargo good", CargoGoodDefinition::fromJson);
-        Map<ResourceLocation, ManufacturerDefinition> manufacturers = parseDefinitions(
-            manufacturerJson, "manufacturer", ManufacturerDefinition::fromJson);
-        Map<ResourceLocation, CargoContainerDefinition> containers = parseDefinitions(
-            containerJson, "cargo container", CargoContainerDefinition::fromJson);
-        return new CargoDataSet(goods, containers, manufacturers, true);
-    }
-
-    public Optional<CargoGoodDefinition> good(ResourceLocation id) {
-        return id == null ? Optional.empty() : Optional.ofNullable(this.goods.get(id));
-    }
-
-    public Optional<CargoContainerDefinition> container(ResourceLocation id) {
-        return Optional.ofNullable(this.containers.get(id));
-    }
-
-    public Optional<ManufacturerDefinition> manufacturer(ResourceLocation id) {
-        return Optional.ofNullable(this.manufacturers.get(id));
-    }
-
-    public Collection<CargoGoodDefinition> goods() {
-        return this.goods.values();
-    }
-
-    public Collection<CargoContainerDefinition> containers() {
-        return this.containers.values();
-    }
-
-    public Collection<ManufacturerDefinition> manufacturers() {
-        return this.manufacturers.values();
-    }
-
-    public Optional<ResolvedContainerStats> resolveContainer(ResourceLocation containerId,
-                                                             ResourceLocation cargoGoodId) {
-        CargoContainerDefinition container = this.containers.get(containerId);
-        CargoGoodDefinition good = this.goods.get(cargoGoodId);
-        if (container == null || good == null
-            || !container.supports(good.cargoClass())) {
-            return Optional.empty();
-        }
-        if (!this.manufacturers.containsKey(container.manufacturer())) return Optional.empty();
-        return Optional.of(resolve(container, good));
-    }
-
-    /** Resolves the equipment-only values used before a container has any cargo loaded. */
-    public Optional<ResolvedEmptyContainerStats> resolveEmptyContainer(ResourceLocation containerId) {
-        CargoContainerDefinition container = this.containers.get(containerId);
-        if (container == null) return Optional.empty();
-        if (!this.manufacturers.containsKey(container.manufacturer())) return Optional.empty();
-        return Optional.of(new ResolvedEmptyContainerStats(
-            container.id(),
-            container.manufacturer(),
-            container.capacity(),
-            container.emptyMass()
-        ));
-    }
-
-    private void validate() {
-        if (goods.size() > CargoGoodCatalog.MAX_GOODS) throw new IllegalArgumentException("Too many cargo goods");
-        for (CargoGoodDefinition good : this.goods.values()) {
-            if (!CurrencyIds.VOID_BYTE.equals(good.tradeCurrency())) {
-                throw new IllegalArgumentException("Unsupported currency " + good.tradeCurrency()
-                    + " referenced by cargo good " + good.id());
+        var containers = new LinkedHashMap<ResourceLocation, CargoContainerDefinition>();
+        containerJson.forEach((id,json) -> containers.put(id, CargoContainerDefinition.fromJson(id,json.getAsJsonObject())));
+        var manufacturers = new LinkedHashMap<ResourceLocation, ManufacturerDefinition>();
+        manufacturerJson.forEach((id,json) -> manufacturers.put(id, ManufacturerDefinition.fromJson(id,json.getAsJsonObject())));
+        var result = new CargoDataSet(containers, manufacturers);
+        Set<String> codes = new HashSet<>();
+        manufacturers.values().forEach(manufacturer -> {
+            if (!codes.add(manufacturer.code())) throw new IllegalArgumentException("Duplicate manufacturer code");
+            if (manufacturer.starterContainer() != null) {
+                var starter = containers.get(manufacturer.starterContainer());
+                if (starter == null || !starter.manufacturer().equals(manufacturer.id()))
+                    throw new IllegalArgumentException("Invalid starter container " + manufacturer.id());
             }
+        });
+        containers.values().forEach(container -> {
+            if (!manufacturers.containsKey(container.manufacturer())) throw new IllegalArgumentException("Unknown manufacturer");
+            if (!container.tradeCurrency().toString().equals("cargoverse:void_byte"))
+                throw new IllegalArgumentException("Unsupported container currency");
+        });
+        return result;
+    }
+    public void setProfiles(Map<ResourceLocation, JsonElement> definitions) {
+        if (definitions.isEmpty()) throw new IllegalArgumentException("Item transport default profile is required");
+        profiles = definitions.entrySet().stream().map(e -> ItemTransportProfile.fromJson(e.getKey(), e.getValue().getAsJsonObject())).toList();
+        rules = null;
+    }
+    public synchronized void refreshTags() {
+        var registered = Set.copyOf(BuiltInRegistries.ITEM.keySet());
+        var replacement = ItemTransportRules.compile(profiles, registered, id ->
+            BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id))
+                .map(tag -> tag.stream().map(holder -> BuiltInRegistries.ITEM.getKey(holder.value()))
+                    .collect(java.util.stream.Collectors.toSet())).orElse(Set.of()));
+        rules = replacement;
+        defaultOptions=null;
+        optionCache.clear();
+    }
+    public ItemTransportRules rules() {
+        if (rules == null) refreshTags();
+        return rules;
+    }
+    public HolderLookup.Provider registries() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return server == null ? HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM.asLookup()))
+            : server.registryAccess();
+    }
+    public Optional<ItemCargoOption> good(ResourceLocation key) {
+        if (key == null) return Optional.empty();
+        var identity = variants.get(key);
+        if (identity == null) {
+            if (!BuiltInRegistries.ITEM.containsKey(key) || key.toString().equals("minecraft:air")) return Optional.empty();
+            try { identity = ItemCargoIdentity.capture(new ItemStack(BuiltInRegistries.ITEM.get(key)), registries()); }
+            catch (RuntimeException error) { return Optional.empty(); }
         }
-
-        Set<String> manufacturerCodes = new LinkedHashSet<>();
-        for (ManufacturerDefinition manufacturer : this.manufacturers.values()) {
-            ResourceLocation starterId = manufacturer.starterContainer();
-            if (starterId != null) {
-                CargoContainerDefinition starter = this.containers.get(starterId);
-                if (starter == null) {
-                    throw new IllegalArgumentException("Unknown starter container " + starterId
-                        + " referenced by manufacturer " + manufacturer.id());
-                }
-                if (!manufacturer.id().equals(starter.manufacturer())) {
-                    throw new IllegalArgumentException("Starter container " + starterId
-                        + " must belong to manufacturer " + manufacturer.id());
-                }
-            }
-            if (!manufacturerCodes.add(manufacturer.code())) {
-                throw new IllegalArgumentException("Duplicate manufacturer code " + manufacturer.code());
-            }
-        }
-
-        for (CargoContainerDefinition container : this.containers.values()) {
-            if (!CurrencyIds.VOID_BYTE.equals(container.tradeCurrency())) {
-                throw new IllegalArgumentException("Unsupported currency " + container.tradeCurrency()
-                    + " referenced by cargo container " + container.id());
-            }
-            if (!this.manufacturers.containsKey(container.manufacturer())) {
-                throw new IllegalArgumentException("Unknown manufacturer " + container.manufacturer()
-                    + " referenced by cargo container " + container.id());
-            }
-            for (CargoGoodDefinition good : this.goods.values()) {
-                if (!container.supports(good.cargoClass())) continue;
-                validateResolvedAffixes(container, good);
-                resolve(container, good);
-            }
-            validateBaseResolvedValues(container);
-        }
+        return Optional.of(option(identity, rules().resolve(identity.itemId())));
     }
-
-    private static void validateResolvedAffixes(CargoContainerDefinition container,
-                                                CargoGoodDefinition good) {
-        Set<ResourceLocation> ids = new LinkedHashSet<>();
-        good.transportRequirements().forEach(spec -> ids.add(spec.id()));
-        ids.removeAll(container.specialDesigns());
-        container.designDefects().forEach(spec -> ids.add(spec.id()));
-        if (ids.size() > CargoAffixSpec.MAX_AFFIXES) {
-            throw new IllegalArgumentException("Resolved affix count exceeds " + CargoAffixSpec.MAX_AFFIXES
-                + " for container " + container.id() + " and cargo good " + good.id());
-        }
+    public ItemCargoOption option(ItemCargoIdentity identity, ItemTransportSnapshot transport) {
+        registerIdentity(identity);
+        return optionCache.computeIfAbsent(new OptionKey(identity,transport),ignored ->
+            new ItemCargoOption(identity, identity.restore(registries()).getHoverName().getString(), transport));
     }
-
-    private static void validateBaseResolvedValues(CargoContainerDefinition container) {
-        for (var entry : container.cargoClassCapacityModifiers().entrySet()) {
-            checkedProduct(container.capacity(), entry.getValue(), Integer.MAX_VALUE,
-                "cargo class capacity", container.id());
-        }
+    /** Quote validation registers exact identities before the new item tags are bound. */
+    public void registerIdentity(ItemCargoIdentity identity) {
+        ItemCargoIdentity previous = variants.putIfAbsent(identity.key(), identity);
+        if (previous != null && !previous.equals(identity)) throw new IllegalStateException("Item selector collision");
     }
-
-    private static ResolvedContainerStats resolve(CargoContainerDefinition container,
-                                                   CargoGoodDefinition good) {
-        double capacity = checkedProduct(
-            container.capacity(),
-            container.capacityMultiplier(good.cargoClass()),
-            Integer.MAX_VALUE,
-            "cargo capacity", container.id());
-        return new ResolvedContainerStats(
-            container.id(),
-            good.id(),
-            container.manufacturer(),
-            (int) Math.floor(capacity),
-            container.emptyMass()
-        );
+    public Collection<ItemCargoOption> goods() {
+        var cached=defaultOptions;
+        if(cached==null) defaultOptions=cached=BuiltInRegistries.ITEM.keySet().stream().map(this::good).flatMap(Optional::stream).toList();
+        return cached;
     }
-
-    private static double checkedProduct(double left, double right, double maximum,
-                                         String field, ResourceLocation containerId) {
-        double value = left * right;
-        if (!Double.isFinite(value) || value < 0.0D || value > maximum) {
-            throw new IllegalArgumentException("Resolved " + field + " is out of range for cargo container "
-                + containerId + ": " + value);
-        }
-        return value;
+    public List<ItemCargoOption> knownVariants() {
+        return variants.values().stream().filter(identity -> !identity.components().isEmpty())
+            .map(identity -> option(identity,rules().resolve(identity.itemId()))).toList();
     }
-
-    private static <T> Map<ResourceLocation, T> parseDefinitions(
-        Map<ResourceLocation, JsonElement> source,
-        String type,
-        DefinitionParser<T> parser) {
-        Map<ResourceLocation, T> values = new LinkedHashMap<>();
-        for (Map.Entry<ResourceLocation, JsonElement> entry : source.entrySet()) {
-            if (entry.getValue() == null || !entry.getValue().isJsonObject()) {
-                throw new IllegalArgumentException(type + " " + entry.getKey() + " must be a JSON object");
-            }
-            values.put(entry.getKey(), parser.parse(entry.getKey(), entry.getValue().getAsJsonObject()));
-        }
-        return values;
+    public ItemTransportSnapshot transportFor(ResourceLocation item, CargoContainerDefinition container) {
+        var base = rules().resolve(item);
+        Map<ResourceLocation, CargoAffixSpec> requirements = new LinkedHashMap<>();
+        base.requirements().forEach(element -> {
+            var json=element.getAsJsonObject().deepCopy();
+            var spec=CargoAffixSpec.fromJson(json,"item profile");
+            requirements.put(spec.id(),spec);
+        });
+        container.specialDesigns().forEach(requirements::remove);
+        container.designDefects().forEach(spec -> requirements.put(spec.id(),spec));
+        return new ItemTransportProfile(base.profileId(),base.cargoClass(),base.unitMass(),null,
+            List.copyOf(requirements.values())).snapshot();
     }
-
-    @FunctionalInterface
-    private interface DefinitionParser<T> {
-        T parse(ResourceLocation id, com.google.gson.JsonObject json);
+    public Optional<CargoContainerDefinition> container(ResourceLocation id) { return Optional.ofNullable(containers.get(id)); }
+    public Optional<ManufacturerDefinition> manufacturer(ResourceLocation id) { return Optional.ofNullable(manufacturers.get(id)); }
+    public Collection<CargoContainerDefinition> containers() { return containers.values(); }
+    public Collection<ManufacturerDefinition> manufacturers() { return manufacturers.values(); }
+    public Optional<ResolvedEmptyContainerStats> resolveEmptyContainer(ResourceLocation id) {
+        return container(id).map(c -> new ResolvedEmptyContainerStats(c.id(),c.manufacturer(),c.capacity(),c.emptyMass()));
     }
-
-    public record ResolvedContainerStats(
-        ResourceLocation containerId,
-        ResourceLocation cargoGoodId,
-        ResourceLocation manufacturerId,
-        int capacity,
-        double emptyMass
-    ) {
-    }
-
-    public record ResolvedEmptyContainerStats(
-        ResourceLocation containerId,
-        ResourceLocation manufacturerId,
-        int capacity,
-        double emptyMass
-    ) {
-    }
+    public record ResolvedEmptyContainerStats(ResourceLocation containerId, ResourceLocation manufacturerId, int capacity, double emptyMass) {}
 }

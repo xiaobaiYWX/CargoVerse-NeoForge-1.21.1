@@ -12,7 +12,7 @@ final class PlayerTerminalStructureTest {
     private static final BlockPos CONTROLLER = new BlockPos(10, 20, 30);
 
     @Test
-    void coreAndWarehouseTerminalsReserveTheirFrontRows() {
+    void coreReservesItsFrontRow() {
         assertFrontRow(
             PlayerTradePointBlock.Part.FRONT_EXTENSION_LEFT.position(
                 CONTROLLER, Direction.NORTH),
@@ -22,14 +22,6 @@ final class PlayerTerminalStructureTest {
                 CONTROLLER, Direction.NORTH));
         assertEquals(9, PlayerTradePointBlock.Part.values().length);
 
-        assertFrontRow(
-            PlayerWarehouseTerminalBlock.Part.FRONT_EXTENSION_LEFT.position(
-                CONTROLLER, Direction.NORTH),
-            PlayerWarehouseTerminalBlock.Part.FRONT_EXTENSION_CENTER.position(
-                CONTROLLER, Direction.NORTH),
-            PlayerWarehouseTerminalBlock.Part.FRONT_EXTENSION_RIGHT.position(
-                CONTROLLER, Direction.NORTH));
-        assertEquals(15, PlayerWarehouseTerminalBlock.Part.values().length);
     }
 
     @Test

@@ -187,7 +187,7 @@ final class TradeMapTradePointMarkerStore {
 
     private static List<String> readStrings(DataInputStream input) throws IOException {
         int count = input.readInt();
-        if (count < 0 || count > cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS) {
+        if (count < 0 || count > cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog.MAX_GOODS) {
             throw new java.io.IOException("Invalid goods count: " + count);
         }
         java.util.ArrayList<String> values = new java.util.ArrayList<>(count);

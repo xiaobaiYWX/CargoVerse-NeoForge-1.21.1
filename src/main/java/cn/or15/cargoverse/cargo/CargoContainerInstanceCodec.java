@@ -2,6 +2,8 @@ package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import cn.or15.cargoverse.cargo.item.ItemCargoLoadCodec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -13,11 +15,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
-/** Codec for the current runtime model with a narrow migration path from pre-removal durability data. */
+/** Current real-item format only. Development builds intentionally do not migrate abstract cargo saves. */
 final class CargoContainerInstanceCodec {
-    static final int FORMAT_VERSION = 6;
-    private static final int LEGACY_GOOD_CAPACITY_FORMAT_VERSION = 5;
-    private static final int LEGACY_DURABILITY_FORMAT_VERSION = 4;
+    static final int FORMAT_VERSION = 9;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     private CargoContainerInstanceCodec() {}
@@ -41,19 +41,17 @@ final class CargoContainerInstanceCodec {
         return tag;
     }
 
-    static CargoContainerInstance decode(CompoundTag tag) {
+    static CargoContainerInstance decode(CompoundTag tag, HolderLookup.Provider registries) {
         if (tag == null) return null;
         int formatVersion = tag.getInt("FormatVersion");
-        if (formatVersion != FORMAT_VERSION
-            && formatVersion != LEGACY_GOOD_CAPACITY_FORMAT_VERSION
-            && formatVersion != LEGACY_DURABILITY_FORMAT_VERSION) return null;
+        if (formatVersion != FORMAT_VERSION) return null;
         CargoContainerSnapshot equipment = decodeEquipment(compound(tag, "Equipment"),
             formatVersion);
         return new CargoContainerInstance(
             Math.max(0L, tag.getLong("ContainerId")),
             tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : NIL_UUID,
             string(tag, "InstanceId"), string(tag, "ContainerDefinitionId"), equipment,
-            tag.contains("Load", Tag.TAG_COMPOUND) ? decodeLoad(tag.getCompound("Load")) : CargoLoad.EMPTY,
+            tag.contains("Load") ? decodeLoad(tag.get("Load"), registries) : CargoLoad.EMPTY,
             tag.contains("Physical", Tag.TAG_COMPOUND) ? decodePhysical(tag.getCompound("Physical")) : null,
             string(tag, "Status"), string(tag, "InvalidReason"), tag.getLong("CreatedGameTime"),
             tag.getLong("StatusSinceEpochMillis"), BlockPos.of(tag.getLong("SourceTerminal")),
@@ -96,8 +94,7 @@ final class CargoContainerInstanceCodec {
             cn.or15.cargoverse.trade.CargoClass.values().length); i++) {
             allowedClasses.add(classList.getString(i));
         }
-        List<CargoClassCapacitySnapshot> capacities = formatVersion >= FORMAT_VERSION
-            ? decodeClassCapacities(tag) : migrateGoodCapacities(tag);
+        List<CargoClassCapacitySnapshot> capacities = decodeClassCapacities(tag);
         return new CargoContainerSnapshot(
             string(tag, "DisplayName"), string(tag, "Description"), string(tag, "TemplateId"),
             string(tag, "ManufacturerId"), string(tag, "SizeClass"),
@@ -121,68 +118,28 @@ final class CargoContainerInstanceCodec {
         return List.copyOf(capacities);
     }
 
-    /** V4/V5 stored one row per good; the highest class value preserves old specialist bonuses. */
-    private static List<CargoClassCapacitySnapshot> migrateGoodCapacities(
-        CompoundTag tag) {
-        Map<String, Integer> byClass = new TreeMap<>();
-        ListTag list = tag.getList("CargoCapacityProfiles", Tag.TAG_COMPOUND);
-        for (int i = 0; i < Math.min(list.size(),
-            cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS); i++) {
-            CompoundTag row = list.getCompound(i);
-            String cargoClass = cn.or15.cargoverse.trade.CargoGood
-                .cargoClass(string(row, "GoodId")).id();
-            if (!cn.or15.cargoverse.trade.CargoClass.NONE.id().equals(cargoClass)) {
-                byClass.merge(cargoClass, Math.max(0, row.getInt("Capacity")), Math::max);
+    private static Tag encodeLoad(CargoLoad value) {
+        if(value.isQuarantined()) return value.affixState().get("QuarantinedItemLoad").copy();
+        CompoundTag tag = new CompoundTag();
+        tag.put("Items", ItemCargoLoadCodec.encode(value.items()));
+        tag.put("AffixState", value.affixState());
+        tag.putInt("AcquisitionCost", value.acquisitionCost());
+        return tag;
+    }
+    private static CargoLoad decodeLoad(Tag original, HolderLookup.Provider registries) {
+        if(original instanceof CompoundTag tag
+            && java.util.Set.of("Items","AffixState","AcquisitionCost").containsAll(tag.getAllKeys())
+            && tag.contains("AffixState",Tag.TAG_COMPOUND) && tag.contains("AcquisitionCost",Tag.TAG_INT)
+            && tag.contains("Items", Tag.TAG_COMPOUND)) {
+            var decoded=ItemCargoLoadCodec.decode(tag.getCompound("Items"), registries);
+            if(decoded instanceof ItemCargoLoadCodec.Resolved resolved && tag.getInt("AcquisitionCost")>=0) {
+                return new CargoLoad(resolved.load(), compound(tag,"AffixState"),tag.getInt("AcquisitionCost"),
+                    "active","",0);
             }
         }
-        return byClass.entrySet().stream()
-            .map(entry -> new CargoClassCapacitySnapshot(entry.getKey(), entry.getValue()))
-            .toList();
-    }
-
-    private static CompoundTag encodeGood(CargoGoodSnapshot value) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("GoodId", value.goodId());
-        tag.putString("DisplayName", value.displayName());
-        tag.putDouble("UnitMass", value.unitMass());
-        tag.putInt("BaseValuePerUnit", value.baseValuePerUnit());
-        tag.putDouble("LicenseExperiencePerUnit", value.licenseExperiencePerUnit());
-        tag.putDouble("ProsperityExperiencePerUnit", value.prosperityExperiencePerUnit());
-        tag.putDouble("BaseIntegrity", value.baseIntegrity());
-        tag.putString("AffixIds", value.affixIdsRaw());
-        tag.putString("AffixDefinitions", value.affixDefinitionsJson());
-        return tag;
-    }
-
-    private static CargoGoodSnapshot decodeGood(CompoundTag tag) {
-        return new CargoGoodSnapshot(
-            string(tag, "GoodId"), string(tag, "DisplayName"), tag.getDouble("UnitMass"),
-            tag.getInt("BaseValuePerUnit"), tag.getDouble("LicenseExperiencePerUnit"),
-            tag.getDouble("ProsperityExperiencePerUnit"), tag.getDouble("BaseIntegrity"),
-            string(tag, "AffixIds"), string(tag, "AffixDefinitions"));
-    }
-
-    private static CompoundTag encodeLoad(CargoLoad value) {
-        CompoundTag tag = new CompoundTag();
-        tag.put("Good", encodeGood(value.good()));
-        tag.putInt("Units", value.units());
-        tag.putDouble("Integrity", value.integrity());
-        tag.put("AffixState", value.affixState());
-        tag.putString("SettlementCurrencyId", value.settlementCurrencyId());
-        tag.putInt("AcquisitionCost", value.acquisitionCost());
-        tag.putLong("LoadedGameTime", value.loadedGameTime());
-        tag.putString("Status", value.status());
-        tag.putString("InvalidReason", value.invalidReason());
-        tag.putLong("StatusSinceEpochMillis", value.statusSinceEpochMillis());
-        return tag;
-    }
-
-    private static CargoLoad decodeLoad(CompoundTag tag) {
-        return new CargoLoad(
-            decodeGood(compound(tag, "Good")), tag.getInt("Units"), tag.getDouble("Integrity"),
-            compound(tag, "AffixState"), string(tag, "SettlementCurrencyId"), tag.getInt("AcquisitionCost"),
-            tag.getLong("LoadedGameTime"), string(tag, "Status"), string(tag, "InvalidReason"),
-            tag.getLong("StatusSinceEpochMillis"));
+        CompoundTag state = new CompoundTag();
+        state.put("QuarantinedItemLoad",original.copy());
+        return new CargoLoad(null,state,0,"invalid","unresolved_item_load",0);
     }
 
     private static CompoundTag encodePhysical(CargoPhysicalState value) {

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "create:chromatic_compound",
+    "create:polished_rose_quartz",
+    "create:powdered_obsidian",
+    "create:refined_radiance",
+    "create:rose_quartz",
+    "create:shadow_steel",
+    "minecraft:brick",
+    "minecraft:clay_ball",
+    "minecraft:nether_brick"
+  ]
+}

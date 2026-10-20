@@ -7,7 +7,6 @@ public final class CargoAffixHandlers {
     private static final Map<String, CargoAffixHandler> HANDLERS = new LinkedHashMap<>();
 
     static {
-        register("time_limit", new TimeLimitAffixHandler());
         register("moisture_proof", new MoistureProofAffixHandler());
         register("cold_proof", new ColdProofAffixHandler());
         register("keep_upright", new KeepUprightAffixHandler());

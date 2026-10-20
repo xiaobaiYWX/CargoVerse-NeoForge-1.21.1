@@ -5,7 +5,7 @@ import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoLoad;
 import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
+import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.cargo.data.ManufacturerDefinition;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
@@ -58,8 +58,7 @@ final class CargoTransferPreviewService {
             afterWallet - before.walletCurrent(), before.currencyName(),
             before.thirdMetric(), before.thirdCurrent(),
             thirdAfter - before.thirdCurrent(), before.thirdMaximum(),
-            before.marketModifier(), before.signedModifier(),
-            before.integrityRatio(), before.licenseCurrent(),
+            before.marketModifier(), before.signedModifier(), before.licenseCurrent(),
             before.licenseDelta(), before.licenseMaximum(),
             before.tradePointContribution(), false,
             message);
@@ -98,7 +97,7 @@ final class CargoTransferPreviewService {
         CargoContainerInstance asset = CargoInstanceRepository.get(level)
             .findById(draft.containerId());
         ResourceLocation goodId = ResourceLocation.tryParse(draft.cargoGood());
-        CargoGoodDefinition good = goodId == null ? null
+        ItemCargoOption good = goodId == null ? null
             : CargoDataReloadListener.INSTANCE.get().good(goodId).orElse(null);
         if (asset == null || good == null) return null;
 
@@ -142,7 +141,7 @@ final class CargoTransferPreviewService {
             ? asset.load().settlementCurrencyId()
             : good.tradeCurrency().toString();
         long price = CargoNumbers.roundedNonNegativeInt(
-            good.baseValue() * (double)units * market * signed);
+            (sale == null ? 0 : sale.unitPrice()) * (double)units * market * signed);
         long wallet = CurrencyService.availableValue(player, currencyId);
         if (reason == null && price > 0 && !CurrencyService.isValid(currencyId)) {
             reason = "invalid_currency";
@@ -158,7 +157,7 @@ final class CargoTransferPreviewService {
                 : CargoTransferOrderPacket.Metric.UNLIMITED_STOCK,
             inventoryTracked ? stock : 0.0D,
             inventoryTracked ? -units : 0.0D, 0.0D,
-            market, signed, 1.0D, 0, 0, 0, 0.0D,
+            market, signed, 0, 0, 0, 0.0D,
             confirmable, Component.translatable(confirmable ? LANG + "ready"
                 : LOAD_REASON + reason), CargoDataReloadListener.INSTANCE.revision());
     }
@@ -170,6 +169,10 @@ final class CargoTransferPreviewService {
             .findById(draft.containerId());
         if (asset == null || !asset.hasCargo()) return null;
         CargoLoad load = asset.load();
+        // Quarantined loads deliberately have no decodable item identity. Do not
+        // attempt to resolve them through the item catalog while building a UI
+        // preview; recovery remains an administrative operation.
+        if (load.isInvalid()) return null;
         if (!load.cargoGood().equals(draft.cargoGood())) return null;
 
         TradePointState point = TradePointDayProcessor.recoveredState(level,
@@ -192,15 +195,13 @@ final class CargoTransferPreviewService {
         if (reason == null && units <= 0) reason = "invalid_amount";
         if (reason == null && !TradePointAcquisitionLimit.accepts(point,
             load.cargoGood(), units)) reason = "daily_limit_exceeded";
-        double integrity = load.maxIntegrity() <= 0.0D
-            ? 1.0D : load.integrityRatio();
         double market = TradePointPricingService.currentSellModifier(level,
             draft.tradePointId(), load.cargoGood());
         double signed = ManufacturerTradeService.signedSellModifier(level,
             draft.tradePointId(), player.getUUID());
-        long payout = CargoNumbers.roundedNonNegativeInt(
-            load.good().baseValuePerUnit() * (double)units * market * signed
-                * integrity);
+        var acquisition = point.resourceCatalog().acquisition(load.cargoGood()).orElse(null);
+        int unitPrice = acquisition == null ? 0 : acquisition.unitPrice();
+        long payout = CargoNumbers.roundedNonNegativeInt(unitPrice * (double)units * market * signed);
         String currencyId = load.currencyId();
         long wallet = CurrencyService.availableValue(player, currencyId);
         if (reason == null && payout > 0 && currencyId.isBlank()) {
@@ -231,11 +232,12 @@ final class CargoTransferPreviewService {
             metric = CargoTransferOrderPacket.Metric.TRADE_POINT_CONTRIBUTION;
             thirdCurrent = point.currentDayTradeValue();
             thirdDelta = tradePointContribution(level, draft.tradePointId(),
-                load.good().baseValuePerUnit(), units);
+                unitPrice, units);
             thirdMaximum = 0.0D;
         }
-        int licenseDelta = CargoNumbers.roundedNonNegativeInt(load.good()
-            .licenseExperiencePerUnit() * units * integrity);
+        var experience = reason == null ? NaturalTransportExperienceService.quote(level,
+            draft.tradePointId(), load, units, acquisition) : NaturalTransportExperienceService.Award.NONE;
+        int licenseDelta = experience.licenseExperience();
         int licenseCurrent = CargoShippingLicenseSavedData.get(level)
             .getExperience(player.getUUID());
         CargoShippingLicense.Progress licenseProgress =
@@ -244,15 +246,15 @@ final class CargoTransferPreviewService {
             : CargoNumbers.saturatedAdd(licenseCurrent,
                 licenseProgress.remainingScore());
         double contribution = tradePointContribution(level,
-            draft.tradePointId(), load.good().baseValuePerUnit(), units);
+            draft.tradePointId(), unitPrice, units);
         boolean confirmable = reason == null;
         return new CargoTransferPreview(
             CargoTransferOrderPacket.Operation.UNLOAD, load.cargoGood(),
-            load.good().displayName(), units, load.good().unitMass(),
+            load.option().displayName(), units, load.items().transport().unitMass(),
             load.units(), asset.container().capacityFor(load.goodId()), -units,
             wallet, payout, currencyId,
             CurrencyService.displayAbbreviation(currencyId), metric,
-            thirdCurrent, thirdDelta, thirdMaximum, market, signed, integrity,
+            thirdCurrent, thirdDelta, thirdMaximum, market, signed,
             licenseCurrent, licenseDelta, licenseMaximum, contribution,
             confirmable,
             Component.translatable(confirmable ? LANG + "ready"

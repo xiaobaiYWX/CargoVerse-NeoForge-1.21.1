@@ -1,544 +1,323 @@
 package cn.or15.cargoverse.client.screen;
 
-import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.client.CargoGoodNames;
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
-import cn.or15.cargoverse.client.gui.SegmentedTextureProgressBar;
+import cn.or15.cargoverse.client.CargoClassColors;
+import cn.or15.cargoverse.client.ClientItemCargoClassifications;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.menu.PlayerTradeInventoryMenu;
-import cn.or15.cargoverse.network.ClearPlayerWarehousePacket;
 import cn.or15.cargoverse.network.UpdatePlayerTradeListingPacket;
-import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
+import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.Util;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.lwjgl.glfw.GLFW;
+import static cn.or15.cargoverse.client.screen.WarehouseInventoryLayout.*;
 
-/** Paginated management editor for warehouse purchase and sale offers. */
-public final class PlayerTradeInventoryScreen
-    extends AbstractContainerScreen<PlayerTradeInventoryMenu> {
-    private static final int ROWS_PER_PAGE = 6;
-    private static final int TABLE_LEFT = 8;
-    private static final int TABLE_RIGHT = 392;
-    private static final int PRICE_DIVIDER = 79;
-    private static final int STOCK_DIVIDER = 291;
-    private static final int THRESHOLD_DIVIDER = 348;
-    private static final int HEADER_TOP = 24;
-    private static final int HEADER_HEIGHT = 13;
-    private static final int ROW_TOP = 39;
-    private static final int ROW_HEIGHT = 25;
-    private static final int ROW_CONTENT_HEIGHT = 23;
-    private static final int PANEL = 0xF020252B;
-    private static final int PANEL_ALT = 0xE62A3037;
-    private static final int BORDER = 0xFFB98A4A;
-    private static final int SELECTED = 0xFF6F8E52;
-    private static final int TEXT = 0xFFE8D7B2;
-    private static final int MUTED = 0xFFAAA28E;
-    private static final ResourceLocation SALE_ICON = ResourceLocation
-        .fromNamespaceAndPath("cargoverse",
-            "textures/gui/elements/player_trade_sale.png");
-    private static final ResourceLocation PURCHASE_ICON = ResourceLocation
-        .fromNamespaceAndPath("cargoverse",
-            "textures/gui/elements/player_trade_purchase.png");
-    private static final SegmentedTextureProgressBar STOCK_BAR =
-        new SegmentedTextureProgressBar(10, 6, 9, 1);
-    private static final ResourceLocation DELETE_BUTTON = ResourceLocation
-        .fromNamespaceAndPath(CargoVerseMod.MOD_ID,
-            "textures/gui/player_shipping_profile/delete_button.png");
-    private static final int DELETE_X = 9;
-    private static final int DELETE_Y = 3;
-    private static final int DELETE_WIDTH = 17;
-    private static final int DELETE_HEIGHT = 20;
+/** Explicit single-variant editor: choosing, searching, scrolling and closing never save implicitly. */
+public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<PlayerTradeInventoryMenu> {
+    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath("cargoverse",
+        "textures/gui/player_trade_inventory.png");
+    private static final String LANG = "screen.cargoverse.player_trade_inventory.";
+    static final int INPUT_TEXT_COLOR = 0xFFFFFF;
+    private EditBox searchBox, priceBox;
+    private AtlasButton saveButton, removeButton, saleButton, purchaseButton;
+    private final List<AtlasButton> sortButtons = new ArrayList<>();
+    private boolean saleMode = true, descending, dirty, draggingScroll;
+    private WarehouseGoodsView.Sort sort = WarehouseGoodsView.Sort.NAME;
+    private String selectedId = "", search = "";
+    private int scrollRow;
+    private PlayerWarehouseRow selectedSnapshot;
+    private List<PlayerWarehouseRow> cachedSource = List.of(), cachedVisible = List.of();
+    private String cachedSearch;
+    private WarehouseGoodsView.Sort cachedSort;
+    private boolean cachedDescending, cachedSale;
+    private long cachedClasses = Long.MIN_VALUE;
 
-    private EditBox priceBox;
-    private EditBox thresholdBox;
-    private EditBox minimumIntegrityBox;
-    private Button saleButton;
-    private Button purchaseButton;
-    private Button previousButton;
-    private Button nextButton;
-    private boolean saleMode = true;
-    private String selectedGoodId = "";
-    private int page;
-    private OfferDraft loadedDraft = OfferDraft.EMPTY;
-    private List<PlayerWarehouseRow> cachedSourceRows = List.of();
-    private List<PlayerWarehouseRow> cachedVisibleRows = List.of();
-    private boolean cachedSaleMode;
-    private boolean clearingWarehouse;
-    private long clearStartedAt;
-
-    public PlayerTradeInventoryScreen(PlayerTradeInventoryMenu menu,
-                                      Inventory inventory, Component title) {
+    public PlayerTradeInventoryScreen(PlayerTradeInventoryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 400;
-        imageHeight = 235;
+        imageWidth = WIDTH;
+        imageHeight = HEIGHT;
     }
 
     @Override protected void init() {
         super.init();
-        priceBox = numericBox(leftPos + 9, topPos + 207, 74,
-            Integer.MAX_VALUE,
-            Component.translatable(
-                "screen.cargoverse.player_trade_inventory.unit_price"));
-        thresholdBox = numericBox(leftPos + 115, topPos + 207, 74,
-            PlayerTradeListing.MAX_CAPACITY,
-            Component.translatable(
-                "screen.cargoverse.player_trade_inventory.sale_reserve"));
-        minimumIntegrityBox = numericBox(leftPos + 211, topPos + 207, 45,
-            100, Component.translatable(
-                "screen.cargoverse.player_trade_inventory.minimum_integrity"));
-        previousButton = addRenderableWidget(Button.builder(
-            Component.literal("<"), button -> changePage(-1))
-            .bounds(leftPos + 343, topPos + 5, 20, 18).build());
-        nextButton = addRenderableWidget(Button.builder(Component.literal(">"),
-            button -> changePage(1))
-            .bounds(leftPos + 371, topPos + 5, 20, 18).build());
-        saleButton = addRenderableWidget(Button.builder(Component.translatable(
-            "screen.cargoverse.player_trade_inventory.sale"),
-            button -> setSaleMode(true))
-            .bounds(leftPos + 278, topPos + 205, 53, 20).build());
-        purchaseButton = addRenderableWidget(Button.builder(
-            Component.translatable(
-                "screen.cargoverse.player_trade_inventory.purchase"),
-            button -> setSaleMode(false))
-            .bounds(leftPos + 337, topPos + 205, 54, 20).build());
-        ensureSelection();
-        updateButtonState();
-    }
-
-    private EditBox numericBox(int x, int y, int width, int maximum,
-                               Component hint) {
-        EditBox box = new EditBox(font, x, y, width, 18, hint);
-        box.setMaxLength(Integer.toString(maximum).length());
-        box.setFilter(value -> withinMaximum(value, maximum));
-        box.setTextColor(0xFFFFFFFF);
-        return addRenderableWidget(box);
-    }
-
-    @Override protected void renderBg(GuiGraphics graphics, float partialTick,
-                                      int mouseX, int mouseY) {
-        UiSkin.drawCargoVersePanel(graphics, leftPos, topPos, imageWidth,
-            imageHeight);
-        drawWarehouseClearButton(graphics, mouseX, mouseY);
-        drawHeader(graphics);
-        List<PlayerWarehouseRow> rows = visibleRows();
-        int first = page * ROWS_PER_PAGE;
-        for (int displayRow = 0; displayRow < ROWS_PER_PAGE; displayRow++) {
-            int index = first + displayRow;
-            int y = topPos + ROW_TOP + displayRow * ROW_HEIGHT;
-            PlayerWarehouseRow row = index < rows.size()
-                ? rows.get(index) : null;
-            drawRow(graphics, row, y);
+        sortButtons.clear();
+        searchBox = addRenderableWidget(new EditBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_W, 12, text("search")));
+        searchBox.setBordered(false);
+        searchBox.setTextColor(INPUT_TEXT_COLOR);
+        searchBox.setMaxLength(128);
+        searchBox.setHint(text("search_hint").withStyle(style -> style.withColor(INPUT_TEXT_COLOR)));
+        searchBox.setValue(search);
+        searchBox.setResponder(value -> {
+            search = value;
+            scrollRow = 0;
+            clearSelection();
+        });
+        for (var value : WarehouseGoodsView.Sort.values()) {
+            int i = value.ordinal();
+            var button = spriteButton(178 + i * 22, 20, 18, 18, 40 + i * 18, 208, 18, 18,
+                "sort_" + value.name().toLowerCase(java.util.Locale.ROOT), () -> setSort(value));
+            sortButtons.add(button);
         }
-        drawEditorLabels(graphics);
+        priceBox = addRenderableWidget(new EditBox(font, leftPos + PRICE_X, topPos + PRICE_Y, PRICE_W, 10, text("unit_price")));
+        priceBox.setBordered(false);
+        priceBox.setTextColor(INPUT_TEXT_COLOR);
+        priceBox.setTextColorUneditable(INPUT_TEXT_COLOR);
+        priceBox.setMaxLength(10);
+        priceBox.setFilter(PlayerTradeInventoryScreen::validPrice);
+        priceBox.setHint(text("price_hint").withStyle(style -> style.withColor(INPUT_TEXT_COLOR)));
+        priceBox.setResponder(value -> dirty = true);
+        saveButton = spriteButton(202, 172, 18, 18, 94, 208, 18, 18, "list_selected", () -> submit(true));
+        removeButton = spriteButton(224, 172, 18, 18, 112, 208, 18, 18, "delist_selected", () -> submit(false));
+        saleButton = spriteButton(0, PANEL_HEIGHT, TAB_W, TAB_H, SALE_TAB_U, TAB_V, TAB_W, TAB_H, "sale", () -> setMode(true));
+        purchaseButton = spriteButton(32, PANEL_HEIGHT, TAB_W, TAB_H, PURCHASE_TAB_U, TAB_V, TAB_W, TAB_H, "purchase", () -> setMode(false));
+        updateSortTooltips();
+        if (selectedSnapshot != null) loadEditor(selectedSnapshot);
+        reconcileSelection();
+        updateControls();
     }
 
-    private void drawWarehouseClearButton(GuiGraphics graphics, int mouseX,
-                                          int mouseY) {
-        int x = leftPos + DELETE_X;
-        int y = topPos + DELETE_Y;
-        graphics.blit(DELETE_BUTTON, x, y, DELETE_WIDTH, DELETE_HEIGHT,
-            0.0F, 0.0F, 21, 25, 21, 25);
-        if (!isOwner()) {
-            graphics.fill(x, y, x + DELETE_WIDTH, y + DELETE_HEIGHT,
-                0x80000000);
+    private AtlasButton spriteButton(int x, int y, int w, int h, int u, int v, int sw, int sh,
+                                      String label, Runnable action) {
+        var button = addRenderableWidget(new AtlasButton(leftPos + x, topPos + y, w, h, u, v, sw, sh,
+            text(label), action));
+        button.setTooltip(Tooltip.create(text(label)));
+        return button;
+    }
+
+    @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.blit(ATLAS, leftPos, topPos, 0, 0, WIDTH, PANEL_HEIGHT, 256, 256);
+        graphics.drawString(font, text(saleMode ? "sale" : "purchase"), leftPos + 8, topPos + 4, 0x333333, false);
+        var rows = visibleRows();
+        String count = rows.isEmpty() ? "0/0" : (scrollRow * COLUMNS + 1) + "-"
+            + Math.min(rows.size(), (scrollRow + VISIBLE_ROWS) * COLUMNS) + "/" + rows.size();
+        graphics.drawString(font, count, leftPos + WIDTH - 9 - font.width(count), topPos + 4, 0x333333, false);
+        for (int cell = 0; cell < COLUMNS * VISIBLE_ROWS; cell++) {
+            int x = leftPos + x(cell), y = topPos + y(cell);
+            graphics.blit(ATLAS, x, y, CELL_W, CELL_H, 0, 208, 40, 48, 256, 256);
+            int index = scrollRow * COLUMNS + cell;
+            if (index >= rows.size()) continue;
+            var row = rows.get(index);
+            if (row.cargoGoodId().equals(selectedId)) graphics.renderOutline(x, y, CELL_W, CELL_H, 0xFFE1C574);
+            else if (hitCell(mouseX - leftPos, mouseY - topPos) == cell)
+                graphics.renderOutline(x, y, CELL_W, CELL_H, 0xFFAAAAAA);
+            ItemCargoIcon.render(graphics, row.cargoGoodId(), x + 4, y + 4, 32);
+            String units = compact(row.units());
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 200);
+            graphics.drawString(font, units, x + CELL_W - 3 - font.width(units), y + 29, 0xFFFFFF, true);
+            graphics.pose().popPose();
+            boolean enabled = enabled(row);
+            if (enabled) {
+                graphics.blit(ATLAS, x + 3, y + 42, saleMode ? 136 : 144, 208, 7, 9, 256, 256);
+                graphics.drawString(font, compact(price(row)), x + 12, y + 43, 0xFFFFFF, false);
+            } else graphics.drawString(font, "--", x + 12, y + 43, 0x777777, false);
         }
-        if (clearingWarehouse) {
-            double progress = Math.clamp((Util.getMillis() - clearStartedAt)
-                / (double)ClearPlayerWarehousePacket.HOLD_MILLIS,
-                0.0D, 1.0D);
-            int filled = (int)Math.ceil(DELETE_HEIGHT * progress);
-            graphics.fill(x, y + DELETE_HEIGHT - filled,
-                x + DELETE_WIDTH, y + DELETE_HEIGHT, 0xA0C9382F);
+        if (rows.isEmpty()) {
+            graphics.drawCenteredString(font, text(!menu.vaultAvailable() ? "vault_unavailable"
+                : search.isBlank() ? "empty_stock" : "no_matches"), leftPos + 128, topPos + 92, 0xDDDDDD);
         }
-        if (isOverClearButton(mouseX, mouseY)) {
-            graphics.renderOutline(x, y, DELETE_WIDTH, DELETE_HEIGHT,
-                clearingWarehouse ? 0xFFFFC14D : 0xFFE05A4F);
-        }
-    }
-
-    private void drawHeader(GuiGraphics graphics) {
-        graphics.drawCenteredString(font, title, leftPos + imageWidth / 2,
-            topPos + 8, TEXT);
-        int pageCount = pageCount();
-        graphics.drawString(font, Component.literal((page + 1) + "/"
-            + pageCount), leftPos + 313, topPos + 10, MUTED, false);
-        int headerLeft = leftPos + TABLE_LEFT;
-        int headerTop = topPos + HEADER_TOP;
-        int headerRight = leftPos + TABLE_RIGHT;
-        graphics.fill(headerLeft, headerTop, headerRight,
-            headerTop + HEADER_HEIGHT, PANEL_ALT);
-        graphics.renderOutline(headerLeft, headerTop,
-            headerRight - headerLeft, HEADER_HEIGHT, BORDER);
-        verticalSeparator(graphics, leftPos + PRICE_DIVIDER, headerTop,
-            HEADER_HEIGHT);
-        verticalSeparator(graphics, leftPos + STOCK_DIVIDER, headerTop,
-            HEADER_HEIGHT);
-        verticalSeparator(graphics, leftPos + THRESHOLD_DIVIDER, headerTop,
-            HEADER_HEIGHT);
-        graphics.drawCenteredString(font, Component.translatable(
-            "screen.cargoverse.player_trade_inventory.unit_price"),
-            leftPos + 43, headerTop + 3, MUTED);
-        graphics.drawCenteredString(font, Component.translatable(
-            "screen.cargoverse.player_trade_inventory.cargo_stock"),
-            leftPos + 185, headerTop + 3, MUTED);
-        graphics.drawCenteredString(font, Component.translatable(saleMode
-            ? "screen.cargoverse.player_trade_inventory.sale_reserve"
-            : "screen.cargoverse.player_trade_inventory.purchase_target"),
-            leftPos + 319, headerTop + 3, MUTED);
-        graphics.drawCenteredString(font, Component.translatable(
-            "screen.cargoverse.player_trade_inventory.integrity"),
-            leftPos + 370, headerTop + 3, MUTED);
-    }
-
-    private void drawRow(GuiGraphics graphics, PlayerWarehouseRow row, int y) {
-        int outline = row != null && row.cargoGoodId().equals(selectedGoodId)
-            ? SELECTED : BORDER;
-        int rowLeft = leftPos + TABLE_LEFT;
-        int rowRight = leftPos + TABLE_RIGHT;
-        graphics.fill(rowLeft, y, rowRight, y + ROW_CONTENT_HEIGHT, PANEL);
-        graphics.renderOutline(rowLeft, y, rowRight - rowLeft,
-            ROW_CONTENT_HEIGHT, outline);
-        verticalSeparator(graphics, leftPos + PRICE_DIVIDER, y,
-            ROW_CONTENT_HEIGHT);
-        verticalSeparator(graphics, leftPos + STOCK_DIVIDER, y,
-            ROW_CONTENT_HEIGHT);
-        verticalSeparator(graphics, leftPos + THRESHOLD_DIVIDER, y,
-            ROW_CONTENT_HEIGHT);
-        if (row == null) return;
-
-        ResourceLocation priceIcon = saleMode ? SALE_ICON : PURCHASE_ICON;
-        int priceIconWidth = saleMode ? 155 : 148;
-        graphics.blit(priceIcon, leftPos + 11, y + 5, 13, 12, 0.0F, 0.0F,
-            priceIconWidth, 133, priceIconWidth, 133);
-        int price = saleMode ? row.salePrice() : row.purchasePrice();
-        graphics.drawString(font, compact(price) + " VB/t", leftPos + 27,
-            y + 7, 0xFFFFFFFF, false);
-
-        CargoGoodIcon.render(graphics, row.cargoGoodId(), leftPos + 83,
-            y + 2, 19);
-        String name = CargoGoodNames.name(row.cargoGoodId()).getString();
-        name = font.plainSubstrByWidth(name, 53);
-        graphics.drawString(font, name, leftPos + 104, y + 7,
-            0xFFFFFFFF, false);
-        STOCK_BAR.render(graphics, leftPos + 158, y + 7, row.units(),
-            row.capacity());
-        graphics.drawString(font, compact(row.units()) + "/"
-            + compact(row.capacity()),
-            leftPos + 230, y + 7, MUTED, false);
-
-        int threshold = saleMode ? row.saleReserveUnits()
-            : row.purchaseTargetUnits();
-        graphics.drawCenteredString(font, compact(threshold), leftPos + 319,
-            y + 7, 0xFFFFFFFF);
-        int integrity = (int)Math.round(row.averageIntegrity() * 100.0D);
-        int integrityColor = integrity >= 80 ? 0xFF79C35A
-            : integrity >= 50 ? 0xFFE3B653 : 0xFFD35A4A;
-        graphics.drawCenteredString(font, integrity + "%", leftPos + 370,
-            y + 7, integrityColor);
-    }
-
-    private static void verticalSeparator(GuiGraphics graphics, int x, int y,
-                                          int height) {
-        graphics.fill(x, y + 1, x + 1, y + height - 1, BORDER);
-    }
-
-    private void drawEditorLabels(GuiGraphics graphics) {
-        graphics.drawString(font, Component.translatable(
-            "screen.cargoverse.player_trade_inventory.unit_"
-                + (saleMode ? "sale_price" : "purchase_price")),
-            leftPos + 9, topPos + 194, TEXT, false);
-        graphics.drawString(font, "VB/t", leftPos + 86, topPos + 212,
-            0xFFFFFFFF, false);
-        graphics.drawString(font, Component.translatable(saleMode
-                ? "screen.cargoverse.player_trade_inventory.sale_reserve"
-                : "screen.cargoverse.player_trade_inventory.purchase_target"),
-            leftPos + 115, topPos + 194, TEXT, false);
-        if (!saleMode) {
-            graphics.drawString(font, Component.translatable(
-                "screen.cargoverse.player_trade_inventory.minimum_integrity"),
-                leftPos + 211, topPos + 194, TEXT, false);
-            graphics.drawString(font, "%", leftPos + 259, topPos + 212,
-                0xFFFFFFFF, false);
+        int maximum = maxScrollRow(rows.size());
+        if (maximum > 0) {
+            graphics.fill(leftPos + SCROLL_X, topPos + SCROLL_Y,
+                leftPos + SCROLL_X + SCROLL_W, topPos + SCROLL_Y + SCROLL_H, 0xFF252525);
+            int offset = scrollThumbOffset(scrollRow, rows.size());
+            graphics.blit(ATLAS, leftPos + SCROLL_X, topPos + SCROLL_Y + offset,
+                SCROLL_U, SCROLL_V, SCROLL_W, SCROLL_THUMB_H, 256, 256);
         }
     }
 
-    @Override protected void renderLabels(GuiGraphics graphics, int mouseX,
-                                          int mouseY) {
-        // All labels are positioned in renderBg to share the table coordinates.
-    }
+    @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {}
 
-    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY,
-                                 float partialTick) {
-        graphics.fill(0, 0, width, height, 0xB0000000);
-        boolean completeClear = updateWarehouseClearHold(mouseX, mouseY);
-        ensureSelection();
-        updateButtonState();
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        reconcileSelection();
+        updateControls();
         super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltip(graphics, mouseX, mouseY);
-        if (isOverClearButton(mouseX, mouseY)) {
-            graphics.renderComponentTooltip(font, List.of(
-                Component.translatable(
-                    "screen.cargoverse.player_trade_inventory.destroy.title"),
-                Component.translatable(isOwner()
-                    ? "screen.cargoverse.player_trade_inventory.destroy.hold"
-                    : "screen.cargoverse.player_trade_inventory.destroy.owner_only"),
-                Component.translatable(
-                    "screen.cargoverse.player_trade_inventory.destroy.warning")),
-                mouseX, mouseY);
-        }
-        if (completeClear) completeWarehouseClear();
+        int cell = hitCell(mouseX - leftPos, mouseY - topPos);
+        int index = scrollRow * COLUMNS + cell;
+        var rows = visibleRows();
+        if (cell >= 0 && index < rows.size()) renderGoodsTooltip(graphics, rows.get(index), mouseX, mouseY);
     }
 
-    @Override public boolean mouseClicked(double mouseX, double mouseY,
-                                          int button) {
-        if (button == 0 && isOverClearButton(mouseX, mouseY)) {
-            if (isOwner()) beginWarehouseClear();
-            return true;
-        }
-        if (button == 0 && mouseX >= leftPos + TABLE_LEFT
-            && mouseX < leftPos + TABLE_RIGHT && mouseY >= topPos + ROW_TOP
-            && mouseY < topPos + ROW_TOP + ROWS_PER_PAGE * ROW_HEIGHT) {
-            int displayRow = (int)(mouseY - topPos - ROW_TOP) / ROW_HEIGHT;
-            int index = page * ROWS_PER_PAGE + displayRow;
-            List<PlayerWarehouseRow> rows = visibleRows();
-            if (index < rows.size()) {
-                select(rows.get(index));
+    private void renderGoodsTooltip(GuiGraphics graphics, PlayerWarehouseRow row, int mouseX, int mouseY) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.literal(name(row)));
+        lines.add(Component.literal(row.cargoGoodId()).withStyle(ChatFormatting.DARK_GRAY));
+        var type = ClientItemCargoClassifications.resolve(ItemCargoIcon.itemId(row.cargoGoodId()));
+        if (type != null) lines.add(Component.translatable(type.translationKey())
+            .withStyle(style -> style.withColor(CargoClassColors.color(type))));
+        lines.add(Component.translatable(LANG + "stock_count", row.units()).withStyle(ChatFormatting.GRAY));
+        lines.add(enabled(row) ? Component.translatable(LANG + "offer_price", price(row)).withStyle(ChatFormatting.GOLD)
+            : text("not_listed").withStyle(ChatFormatting.GRAY));
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+    }
+
+    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            if (maxScrollRow(visibleRows().size()) > 0 && mouseX >= leftPos + SCROLL_X - 2
+                && mouseX < leftPos + SCROLL_X + SCROLL_W + 2 && mouseY >= topPos + SCROLL_Y
+                && mouseY < topPos + SCROLL_Y + SCROLL_H) {
+                draggingScroll = true;
+                dragScroll(mouseY);
+                return true;
+            }
+            int cell = hitCell(mouseX - leftPos, mouseY - topPos);
+            if (cell >= 0) {
+                int index = scrollRow * COLUMNS + cell;
+                if (index < visibleRows().size()) {
+                    var row = visibleRows().get(index);
+                    selectedId = row.cargoGoodId();
+                    loadEditor(row);
+                } else clearSelection();
+                updateControls();
                 return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    @Override public boolean mouseReleased(double mouseX, double mouseY,
-                                           int button) {
-        if (button == 0 && clearingWarehouse) {
-            cancelWarehouseClear(true);
-            return true;
-        }
+    @Override public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+        if (button == 0 && draggingScroll) { dragScroll(mouseY); return true; }
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+    }
+    @Override public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0) draggingScroll = false;
         return super.mouseReleased(mouseX, mouseY, button);
     }
-
-    @Override public boolean mouseScrolled(double mouseX, double mouseY,
-                                            double scrollX, double scrollY) {
-        if (mouseX >= leftPos + TABLE_LEFT && mouseX < leftPos + TABLE_RIGHT
-            && mouseY >= topPos + ROW_TOP
-            && mouseY < topPos + ROW_TOP + ROWS_PER_PAGE * ROW_HEIGHT
-            && scrollY != 0.0D) {
-            changePage(scrollY > 0.0D ? -1 : 1);
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        if (mouseX >= leftPos + 8 && mouseX < leftPos + 248 && mouseY >= topPos + 42
+            && mouseY < topPos + 168 && dy != 0) {
+            setScroll(scrollRow + (dy > 0 ? -1 : 1));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, dx, dy);
     }
-
-    @Override public boolean keyPressed(int keyCode, int scanCode,
-                                        int modifiers) {
-        if (keyCode == 257 || keyCode == 335) {
-            submitCurrent();
-            return true;
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if ((searchBox.isFocused() || priceBox.isFocused()) && keyCode != 256) {
+            if ((keyCode == 257 || keyCode == 335) && priceBox.isFocused()) { submit(true); return true; }
+            if (keyCode == 258) return super.keyPressed(keyCode, scanCode, modifiers);
+            (priceBox.isFocused() ? priceBox : searchBox).keyPressed(keyCode, scanCode, modifiers);
+            return true; // Typing the inventory key must not close this editor.
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    @Override public void removed() {
-        cancelWarehouseClear(true);
-        submitCurrent();
-        super.removed();
+    private void dragScroll(double mouseY) {
+        setScroll(scrollRowAt(mouseY - topPos, visibleRows().size()));
     }
-
-    private boolean isOverClearButton(double mouseX, double mouseY) {
-        int x = leftPos + DELETE_X;
-        int y = topPos + DELETE_Y;
-        return mouseX >= x && mouseX < x + DELETE_WIDTH
-            && mouseY >= y && mouseY < y + DELETE_HEIGHT;
+    private void setScroll(int row) {
+        int next = Math.clamp(row, 0, maxScrollRow(visibleRows().size()));
+        if (next != scrollRow) { scrollRow = next; clearSelection(); }
     }
-
-    private boolean isOwner() {
-        return minecraft != null && minecraft.player != null
-            && menu.terminal() != null && menu.terminal().ownerId() != null
-            && menu.terminal().ownerId().equals(minecraft.player.getUUID());
+    private void setMode(boolean sale) {
+        if (saleMode != sale) { saleMode = sale; scrollRow = 0; clearSelection(); }
     }
-
-    private void beginWarehouseClear() {
-        submitCurrent();
-        clearingWarehouse = true;
-        clearStartedAt = Util.getMillis();
-        PacketDistributor.sendToServer(new ClearPlayerWarehousePacket(
-            menu.blockPos(), ClearPlayerWarehousePacket.Action.START));
+    private void setSort(WarehouseGoodsView.Sort next) {
+        descending = next == sort ? !descending : next != WarehouseGoodsView.Sort.NAME;
+        sort = next;
+        updateSortTooltips();
+        scrollRow = 0;
+        clearSelection();
     }
-
-    private boolean updateWarehouseClearHold(int mouseX, int mouseY) {
-        if (!clearingWarehouse) return false;
-        if (!isOverClearButton(mouseX, mouseY) || minecraft == null
-            || GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(),
-                GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) {
-            cancelWarehouseClear(true);
-            return false;
-        }
-        return Util.getMillis() - clearStartedAt
-            >= ClearPlayerWarehousePacket.HOLD_MILLIS;
-    }
-
-    private void completeWarehouseClear() {
-        clearingWarehouse = false;
-        selectedGoodId = "";
-        loadedDraft = OfferDraft.EMPTY;
-        PacketDistributor.sendToServer(new ClearPlayerWarehousePacket(
-            menu.blockPos(), ClearPlayerWarehousePacket.Action.CONFIRM));
-        onClose();
-    }
-
-    private void cancelWarehouseClear(boolean notifyServer) {
-        if (!clearingWarehouse) return;
-        clearingWarehouse = false;
-        if (notifyServer) PacketDistributor.sendToServer(
-            new ClearPlayerWarehousePacket(menu.blockPos(),
-                ClearPlayerWarehousePacket.Action.CANCEL));
-    }
-
     private List<PlayerWarehouseRow> visibleRows() {
-        List<PlayerWarehouseRow> source = menu.rows();
-        if (source != cachedSourceRows || saleMode != cachedSaleMode) {
-            cachedSourceRows = source;
-            cachedSaleMode = saleMode;
-            cachedVisibleRows = source.stream()
-                .filter(row -> !saleMode || row.units() > 0)
-                .toList();
+        var source = menu.rows();
+        long revision = ClientItemCargoClassifications.revision();
+        if (source != cachedSource || !search.equals(cachedSearch) || sort != cachedSort
+            || descending != cachedDescending || saleMode != cachedSale || revision != cachedClasses) {
+            cachedSource = source; cachedSearch = search; cachedSort = sort;
+            cachedDescending = descending; cachedSale = saleMode; cachedClasses = revision;
+            cachedVisible = WarehouseGoodsView.rows(source, search, sort, descending, saleMode,
+                PlayerTradeInventoryScreen::name, PlayerTradeInventoryScreen::classification);
         }
-        return cachedVisibleRows;
+        return cachedVisible;
     }
-
-    private void ensureSelection() {
-        List<PlayerWarehouseRow> rows = visibleRows();
-        int pages = Math.max(1, (rows.size() + ROWS_PER_PAGE - 1)
-            / ROWS_PER_PAGE);
-        page = Math.clamp(page, 0, pages - 1);
-        PlayerWarehouseRow selected = rows.stream()
-            .filter(row -> row.cargoGoodId().equals(selectedGoodId))
-            .findFirst().orElse(null);
-        if (selected == null && !rows.isEmpty()) {
-            select(rows.get(Math.min(page * ROWS_PER_PAGE, rows.size() - 1)));
-        }
+    private void reconcileSelection() {
+        var rows = visibleRows();
+        scrollRow = Math.clamp(scrollRow, 0, maxScrollRow(rows.size()));
+        if (selectedId.isBlank()) return;
+        var row = rows.stream().skip((long)scrollRow * COLUMNS).limit(COLUMNS * VISIBLE_ROWS)
+            .filter(value -> value.cargoGoodId().equals(selectedId)).findFirst().orElse(null);
+        if (row == null) clearSelection();
+        else if (!row.equals(selectedSnapshot) && !dirty) loadEditor(row);
     }
-
-    private void select(PlayerWarehouseRow row) {
-        if (row == null || row.cargoGoodId().equals(selectedGoodId)) return;
-        submitCurrent();
-        selectedGoodId = row.cargoGoodId();
-        loadedDraft = OfferDraft.from(row, saleMode);
-        if (priceBox != null) {
-            priceBox.setValue(Integer.toString(loadedDraft.price()));
-        }
-        if (thresholdBox != null) {
-            thresholdBox.setValue(Integer.toString(loadedDraft.threshold()));
-        }
-        if (minimumIntegrityBox != null) {
-            minimumIntegrityBox.setValue(Integer.toString(
-                loadedDraft.minimumIntegrity()));
-        }
+    private void loadEditor(PlayerWarehouseRow row) {
+        selectedSnapshot = row;
+        priceBox.setValue(enabled(row) ? Integer.toString(price(row)) : "");
+        dirty = false;
     }
-
-    private void submitCurrent() {
-        if (selectedGoodId.isBlank() || priceBox == null
-            || thresholdBox == null) return;
-        int price = parseBounded(priceBox.getValue(), Integer.MAX_VALUE);
-        int threshold = parseBounded(thresholdBox.getValue(),
-            PlayerTradeListing.MAX_CAPACITY);
-        int minimumIntegrity = saleMode || minimumIntegrityBox == null
-            ? loadedDraft.minimumIntegrity()
-            : parseBounded(minimumIntegrityBox.getValue(), 100);
-        OfferDraft current = new OfferDraft(price, threshold,
-            minimumIntegrity);
-        if (current.equals(loadedDraft)) return;
-        PacketDistributor.sendToServer(new UpdatePlayerTradeListingPacket(
-            menu.blockPos(), selectedGoodId, saleMode, price, threshold,
-            minimumIntegrity));
-        loadedDraft = current;
+    private void clearSelection() {
+        selectedId = ""; selectedSnapshot = null; dirty = false;
+        if (priceBox != null) { priceBox.setValue(""); dirty = false; }
     }
-
-    private void setSaleMode(boolean sale) {
-        if (saleMode == sale) return;
-        submitCurrent();
-        saleMode = sale;
-        selectedGoodId = "";
-        page = 0;
-        loadedDraft = OfferDraft.EMPTY;
-        ensureSelection();
-        updateButtonState();
+    private void updateControls() {
+        boolean selected = selectedSnapshot != null && menu.vaultAvailable();
+        priceBox.setEditable(selected);
+        if (!selected && priceBox.isFocused()) priceBox.setFocused(false);
+        saveButton.active = selected && !priceBox.getValue().isBlank();
+        removeButton.active = selected && enabled(selectedSnapshot);
+        saleButton.selected = saleMode; purchaseButton.selected = !saleMode;
+        for (int i = 0; i < sortButtons.size(); i++) sortButtons.get(i).selected = sort.ordinal() == i;
     }
-
-    private void changePage(int delta) {
-        int pages = pageCount();
-        int next = Math.clamp(page + delta, 0, pages - 1);
-        if (next == page) return;
-        submitCurrent();
-        page = next;
-        selectedGoodId = "";
-        ensureSelection();
-        updateButtonState();
+    private void updateSortTooltips() {
+        for (int i = 0; i < sortButtons.size(); i++)
+            sortButtons.get(i).setTooltip(Tooltip.create(Component.translatable(LANG + "sort_"
+                + WarehouseGoodsView.Sort.values()[i].name().toLowerCase(java.util.Locale.ROOT))
+                .append(text(descending && sort.ordinal() == i ? "descending" : "ascending"))));
     }
-
-    private int pageCount() {
-        return Math.max(1, (visibleRows().size() + ROWS_PER_PAGE - 1)
-            / ROWS_PER_PAGE);
+    private void submit(boolean enable) {
+        reconcileSelection();
+        updateControls();
+        if (selectedSnapshot == null || (enable ? !saveButton.active : !removeButton.active)) return;
+        int price = enable ? Integer.parseInt(priceBox.getValue()) : 0;
+        PacketDistributor.sendToServer(new UpdatePlayerTradeListingPacket(menu.blockPos(), selectedId, saleMode, price, enable));
+        if (!enable) priceBox.setValue("");
+        dirty = false;
     }
-
-    private void updateButtonState() {
-        if (saleButton != null) saleButton.active = !saleMode;
-        if (purchaseButton != null) purchaseButton.active = saleMode;
-        if (previousButton != null) previousButton.active = page > 0;
-        if (nextButton != null) nextButton.active = page + 1 < pageCount();
-        if (thresholdBox != null) thresholdBox.setHint(Component.translatable(
-            saleMode
-                ? "screen.cargoverse.player_trade_inventory.sale_reserve"
-                : "screen.cargoverse.player_trade_inventory.purchase_target"));
-        if (minimumIntegrityBox != null) {
-            minimumIntegrityBox.visible = !saleMode;
-            minimumIntegrityBox.active = !saleMode;
-            if (saleMode) minimumIntegrityBox.setFocused(false);
-        }
+    private boolean enabled(PlayerWarehouseRow row) { return saleMode ? row.salesEnabled() : row.purchasesEnabled(); }
+    private int price(PlayerWarehouseRow row) { return saleMode ? row.salePrice() : row.purchasePrice(); }
+    private static String name(PlayerWarehouseRow row) {
+        if (row.cargoGoodId().contains("/variant/") && !row.displayName().isBlank()) return row.displayName();
+        return new ItemStack(BuiltInRegistries.ITEM.get(ItemCargoIcon.itemId(row.cargoGoodId()))).getHoverName().getString();
     }
-
-    private static boolean withinMaximum(String value, int maximum) {
+    private static String classification(String key) {
+        var type = ClientItemCargoClassifications.resolve(ItemCargoIcon.itemId(key));
+        return type == null ? "" : type.id() + " " + Component.translatable(type.translationKey()).getString();
+    }
+    static boolean validPrice(String value) {
         if (value.isEmpty()) return true;
-        if (!value.chars().allMatch(Character::isDigit)) return false;
-        try {
-            return Long.parseLong(value) <= maximum;
-        } catch (NumberFormatException ignored) {
-            return false;
-        }
+        if (!value.chars().allMatch(c -> c >= '0' && c <= '9')) return false;
+        try { return Long.parseLong(value) <= Integer.MAX_VALUE; }
+        catch (NumberFormatException invalid) { return false; }
     }
-
-    private static int parseBounded(String value, int maximum) {
-        try {
-            return (int)Math.clamp(Long.parseLong(value), 0L, maximum);
-        } catch (NumberFormatException ignored) {
-            return 0;
-        }
-    }
-
     private static String compact(int value) {
+        if (value >= 1_000_000_000) return value / 1_000_000_000 + "B";
         if (value >= 1_000_000) return value / 1_000_000 + "M";
-        if (value >= 10_000) return value / 1_000 + "K";
+        if (value >= 1_000) return value / 1_000 + "K";
         return Integer.toString(value);
     }
+    private static net.minecraft.network.chat.MutableComponent text(String key) { return Component.translatable(LANG + key); }
 
-    private record OfferDraft(int price, int threshold,
-                              int minimumIntegrity) {
-        private static final OfferDraft EMPTY = new OfferDraft(-1, -1, -1);
-
-        private static OfferDraft from(PlayerWarehouseRow row,
-                                       boolean saleMode) {
-            return new OfferDraft(saleMode ? row.salePrice()
-                : row.purchasePrice(), saleMode ? row.saleReserveUnits()
-                : row.purchaseTargetUnits(), row.minimumPurchaseIntegrity());
+    private static final class AtlasButton extends Button {
+        private final int u, v, sw, sh;
+        private boolean selected;
+        AtlasButton(int x, int y, int w, int h, int u, int v, int sw, int sh, Component name, Runnable action) {
+            super(x, y, w, h, name, button -> action.run(), DEFAULT_NARRATION);
+            this.u = u; this.v = v; this.sw = sw; this.sh = sh;
+        }
+        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            graphics.blit(ATLAS, getX(), getY(), width, height, u, v, sw, sh, 256, 256);
+            if (!active) graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x88000000);
+            if (selected || isHoveredOrFocused())
+                graphics.renderOutline(getX(), getY(), width, height, selected ? 0xFFE1C574 : 0xFFFFFFFF);
         }
     }
 }

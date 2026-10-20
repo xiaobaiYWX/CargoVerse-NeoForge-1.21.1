@@ -11,15 +11,15 @@
   "empty_mass": 44,
   "allowed_cargo_classes": [
     "agriculture",
+    "food",
     "raw_resource",
     "processed_resource",
-    "weapon_armor",
+    "tools_equipment",
     "mechanical_parts",
     "electronics",
     "general_supplies",
-    "medical_supply",
-    "valuables",
-    "research_sample"
+    "chemical_material",
+    "logistics_equipment"
   ],
   "special_designs": [],
   "design_defects": [],

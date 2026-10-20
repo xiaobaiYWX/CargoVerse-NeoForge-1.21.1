@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "create:clipboard",
+    "create:empty_schematic",
+    "create:schedule",
+    "create:schematic",
+    "create:schematic_and_quill",
+    "create:shopping_list",
+    "minecraft:book",
+    "minecraft:enchanted_book",
+    "minecraft:filled_map",
+    "minecraft:map",
+    "minecraft:name_tag",
+    "minecraft:writable_book",
+    "minecraft:written_book",
+    "simulated:contraption_diagram"
+  ]
+}

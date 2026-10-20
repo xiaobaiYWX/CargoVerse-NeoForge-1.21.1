@@ -32,7 +32,7 @@ public final class PlayerWarehouseTerminalSurfaces {
             PlayerWarehouseTerminalWorldUi.CONTAINER_NAME,
             -2, 28, 25, 30, 432, 32));
         result.add(main(controller, facing,
-            PlayerWarehouseTerminalWorldUi.CARGO_INTEGRITY,
+            PlayerWarehouseTerminalWorldUi.LOAD_RATIO,
             -2, 20, 2, 27, 70, 123));
         result.add(main(controller, facing,
             PlayerWarehouseTerminalWorldUi.CARGO_ICON,

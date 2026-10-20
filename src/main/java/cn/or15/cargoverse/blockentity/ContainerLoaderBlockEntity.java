@@ -5,12 +5,12 @@ import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
-import cn.or15.cargoverse.cargo.data.CargoGoodDefinition;
+import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.locator.CargoLocatorService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
-import cn.or15.cargoverse.trade.CargoGood;
+import cn.or15.cargoverse.trade.ItemCargoKey;
 import cn.or15.cargoverse.trade.CargoLoadingRules;
 import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
@@ -253,24 +253,24 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         int currentUnits = instance.hasCargo() ? instance.load().units() : 0;
         int capacity = selected == null
             ? instance.hasCargo()
-                ? instance.container().capacityFor(instance.load().goodId())
+                ? instance.container().capacityFor(instance.load().items() == null ? null : instance.load().items().transport())
                 : instance.container().capacity()
             : instance.container().capacityFor(selected.cargoGood());
         int requested = (int) Math.round(this.requestedUnits);
         boolean capacityExceeded = selected != null
             && (long) currentUnits + requested > capacity;
-        double cargoIntegrity = instance.hasCargo()
-            ? Math.max(0.0D, instance.load().integrityRatio()) : 0.0D;
+        double cargoFill = instance.hasCargo()
+            ? 1.0D : 0.0D;
         double selectedMass = selected == null ? 0.0D
             : selected.unitMass() * requested;
         String containerName = instance.displayName();
         return new ContainerLoaderDisplaySnapshot(
             instance.containerId(), containerName,
             instance.hasCargo() ? instance.load().cargoGood()
-                : CargoGood.NONE.id(),
+                : ItemCargoKey.NONE.id(),
             currentUnits, capacity,
-            instance.totalMass(), cargoIntegrity,
-            selected == null ? CargoGood.NONE.id() : selected.cargoGood(),
+            instance.totalMass(), cargoFill,
+            selected == null ? ItemCargoKey.NONE.id() : selected.cargoGood(),
             selected == null ? "" : selected.displayName(),
             selected == null ? "" : selected.affixIdsRaw(),
             selected == null ? 0.0D : selected.stock(),
@@ -311,7 +311,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
 
     private CargoOption option(ServerLevel level,
                                CargoContainerInstance container,
-                               CargoGoodDefinition good) {
+                               ItemCargoOption good) {
         String id = good.id().toString();
         double stock = TradePointInventoryService.outputUnits(level,
             tradePointId(), id);
@@ -332,15 +332,15 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             good.transportRequirements().stream()
                 .map(spec -> spec.id().toString()).toList());
         return new CargoOption(id, good.displayName(), good.unitMass(),
-            affixes, stock, maximumStock, good.baseValue(), priceModifier,
+            affixes, stock, maximumStock, listing.unitPrice(), priceModifier,
             CurrencyService.displayAbbreviation(currencyId));
     }
 
     private static ContainerLoaderDisplaySnapshot withoutContainer(
         CargoOption selected, int requested) {
         return new ContainerLoaderDisplaySnapshot(-1L, "",
-            CargoGood.NONE.id(), 0, 0, 0.0D, 0.0D,
-            selected == null ? CargoGood.NONE.id() : selected.cargoGood(),
+            ItemCargoKey.NONE.id(), 0, 0, 0.0D, 0.0D,
+            selected == null ? ItemCargoKey.NONE.id() : selected.cargoGood(),
             selected == null ? "" : selected.displayName(),
             selected == null ? "" : selected.affixIdsRaw(),
             selected == null ? 0.0D : selected.stock(),

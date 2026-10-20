@@ -6,13 +6,12 @@ import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.trademap.TradeMapDiscoveryInfo;
-import cn.or15.cargoverse.trademap.TradeMapWorldPosition;
+import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The single tower publishes an ordinary marker or a bound trade-point marker. */
@@ -31,14 +30,22 @@ public final class PlayerTradePointBeaconSync {
 
     private static void publish(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity beacon,
                                 boolean force) {
+        if (!PlayerTradeFacilityAccess.isStatic(level, beacon.getBlockPos())) {
+            suspend(level, beacon);
+            return;
+        }
         if (!PlayerTradeBeaconBlock.isComplete(level, beacon.getBlockPos(), beacon.getBlockState())) return;
+        BlockPos previousPosition = beacon.publishedBeaconPosition();
+        if (previousPosition != null && !previousPosition.equals(beacon.getBlockPos())) {
+            remove(level, previousPosition);
+        }
+        beacon.setPublishedBeaconPosition(beacon.getBlockPos());
         String id = markerId(level, beacon.getBlockPos());
         var data = TradeMapSharedMarkerSavedData.get(level.getServer());
         if (beacon.tradePointId() == null) {
             boolean changed = data.removePlayerTradePoint(id);
-            Vec3 projected = TradeMapWorldPosition.project(level, Vec3.atCenterOf(beacon.getBlockPos()));
             var marker = new TradeMapSharedMarkerSavedData.NavigationMarker(id,
-                level.dimension().location(), beacon.markerName(), BlockPos.containing(projected),
+                level.dimension().location(), beacon.markerName(), beacon.getBlockPos(),
                 null, beacon.beaconBroadcasting());
             changed |= data.upsertNavigation(marker);
             if (force || changed) {
@@ -58,6 +65,13 @@ public final class PlayerTradePointBeaconSync {
                     : new TradeMapTradePointMarkersPacket(List.of(), List.of(id)));
             }
         }
+    }
+
+    public static void suspend(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity beacon) {
+        BlockPos position = beacon.publishedBeaconPosition();
+        if (position == null) return;
+        remove(level, position);
+        beacon.setPublishedBeaconPosition(null);
     }
 
     public static void remove(ServerLevel level, BlockPos pos) {
@@ -94,9 +108,8 @@ public final class PlayerTradePointBeaconSync {
             output = listings.stream().filter(PlayerTradeListing::salesEnabled)
                 .map(PlayerTradeListing::cargoGoodId).toList();
         }
-        Vec3 projected = TradeMapWorldPosition.project(level, Vec3.atCenterOf(beacon.getBlockPos()));
         return new TradeMapSharedMarkerSavedData.PlayerTradePointMarker(id,
-            level.dimension().location(), beacon.markerName(), BlockPos.containing(projected),
+            level.dimension().location(), beacon.markerName(), beacon.getBlockPos(),
             beacon.ownerId(), beacon.beaconBroadcasting(), consumed, output);
     }
 

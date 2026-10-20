@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoManufacturingPlatformDisplayTest {
     @Test
-    void capacityUsesCargoMassUnit() {
-        assertEquals("10t", CargoManufacturingPlatformDisplay.capacityValue(10));
-        assertEquals("0t", CargoManufacturingPlatformDisplay.capacityValue(-1));
+    void capacityUsesActualItemUnits() {
+        assertEquals("10U", CargoManufacturingPlatformDisplay.capacityValue(10));
+        assertEquals("0U", CargoManufacturingPlatformDisplay.capacityValue(-1));
     }
 
     @Test

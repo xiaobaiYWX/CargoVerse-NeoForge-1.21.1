@@ -12,9 +12,16 @@ public final class CargoVerseConfig {
     public static final ModConfigSpec.DoubleValue dockingLinearCapacityPerConnector;
     public static final ModConfigSpec.DoubleValue dockingAngularCapacityPerConnector;
     public static final ModConfigSpec.IntValue dockingOverloadGraceTicks;
+    public static final ModConfigSpec.IntValue playerTradePointMaxPerOwner;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.push("playerTradePoint");
+        playerTradePointMaxPerOwner = builder
+            .comment("Maximum registered player trade-point cores per owner UUID across all dimensions. Unloaded, paused and vehicle-mounted cores still count. Existing registered cores are retained when lowering this limit.")
+            .defineInRange("maxPerOwner", 3, 1, Integer.MAX_VALUE);
+        builder.pop();
 
         builder.push("savedDataCleanup");
         savedDataCleanupIntervalTicks = builder
@@ -47,6 +54,10 @@ public final class CargoVerseConfig {
     }
 
     private CargoVerseConfig() {
+    }
+
+    public static int playerTradePointMaxPerOwner() {
+        return playerTradePointMaxPerOwner.get();
     }
 
     public static int savedDataCleanupIntervalTicks() {

@@ -1,9 +1,9 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
 import cn.or15.cargoverse.cargo.CargoAffixHelper;
-import cn.or15.cargoverse.client.CargoGoodNames;
+import cn.or15.cargoverse.client.ItemCargoNames;
 import cn.or15.cargoverse.client.gui.CargoAffixIcon;
-import cn.or15.cargoverse.client.gui.CargoGoodIcon;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
@@ -59,10 +59,10 @@ public final class ContainerLoaderDisplay {
     private static final SplitFlapDisplay STOCK = metric("trade_point_stock");
     private static final SplitFlapDisplay UNIT_MASS = metric("cargo_unit_mass");
     private static final SplitFlapDisplay PRICE = metric("loading_price");
-    private static final PercentageMeter CARGO_INTEGRITY = new PercentageMeter(
-        InstrumentInfo.localized("cargo_integrity"));
+    private static final PercentageMeter CARGO_FILL = new PercentageMeter(
+        InstrumentInfo.localized("cargo_fill"));
     private static final PercentageMeter WAREHOUSE_INTEGRITY = new PercentageMeter(
-        InstrumentInfo.localized("warehouse_cargo_integrity"));
+        InstrumentInfo.localized("warehouse_cargo_fill"));
     // Seven character slots fit the shortened 11 MCpx delta-meter recess.
     private static final DeltaIndicator UNIT_DELTA = new DeltaIndicator(6, 0,
         InstrumentInfo.localized("loading_amount"));
@@ -74,20 +74,20 @@ public final class ContainerLoaderDisplay {
         InstrumentInfo.localized("container_affix"));
     private static final double[] AFFIX_X = {0.0D, 40.0D, 80.0D, 120.0D, 160.0D};
 
-    private final boolean warehouseIntegrity;
-    private final PercentageMeter integrityMeter;
+    private final boolean warehouseFillRatio;
+    private final PercentageMeter fillMeter;
     private final InstrumentStateCache<AnimationState> animations;
 
     public ContainerLoaderDisplay() {
         this(false);
     }
 
-    public ContainerLoaderDisplay(boolean warehouseIntegrity) {
-        this.warehouseIntegrity = warehouseIntegrity;
-        this.integrityMeter = warehouseIntegrity
-            ? WAREHOUSE_INTEGRITY : CARGO_INTEGRITY;
+    public ContainerLoaderDisplay(boolean warehouseFillRatio) {
+        this.warehouseFillRatio = warehouseFillRatio;
+        this.fillMeter = warehouseFillRatio
+            ? WAREHOUSE_INTEGRITY : CARGO_FILL;
         this.animations = new InstrumentStateCache<>(
-            ignored -> new AnimationState(this.integrityMeter));
+            ignored -> new AnimationState(this.fillMeter));
     }
 
     public void render(WorldUiRenderContext context, ContainerLoaderViewState state) {
@@ -121,7 +121,7 @@ public final class ContainerLoaderDisplay {
             CAPACITY.renderAnimated(context, "",
                 new SurfaceRect(CAPACITY_X, 64, CAPACITY_WIDTH, 24),
                 WorldUiRenderLayers.CONTENT, animation.capacity);
-            this.integrityMeter.renderEmpty(context,
+            this.fillMeter.renderEmpty(context,
                 new SurfaceRect(296, 0, 56, 88), WorldUiRenderLayers.CONTENT);
             MASS_DELTA.renderAnimatedMessage(context, 0.0D, "",
                 new SurfaceRect(TOP_DELTA_X, 32, TOP_DELTA_WIDTH, 24),
@@ -171,14 +171,14 @@ public final class ContainerLoaderDisplay {
             WorldUiRenderLayers.CONTENT,
             animation.capacity);
         SurfaceRect integrityBounds = new SurfaceRect(296, 0, 56, 88);
-        if (this.warehouseIntegrity ? snapshot.hasCargo()
+        if (this.warehouseFillRatio ? snapshot.hasCargo()
             : snapshot.hasLoadedCargo()) {
-            this.integrityMeter.renderAnimated(context,
-                snapshot.cargoIntegrityRatio(),
+            this.fillMeter.renderAnimated(context,
+                snapshot.cargoFillRatio(),
                 integrityBounds, WorldUiRenderLayers.CONTENT,
-                animation.cargoIntegrity);
+                animation.cargoFill);
         } else {
-            this.integrityMeter.renderEmpty(context, integrityBounds,
+            this.fillMeter.renderEmpty(context, integrityBounds,
                 WorldUiRenderLayers.CONTENT);
         }
         int requestedUnits = snapshot.requestedUnits();
@@ -204,7 +204,7 @@ public final class ContainerLoaderDisplay {
                                       AnimationState animation) {
         SurfaceRect cargoIcon = new SurfaceRect(0, 0, 32, 32);
         if (snapshot.hasCargo()) {
-            CARGO_ICON.renderAnimated(context, CargoGoodIcon.monitorIcon(snapshot.cargoGood()),
+            CARGO_ICON.renderAnimated(context, ItemCargoIcon.monitorIcon(snapshot.cargoGood()),
                 cargoIcon, WorldUiRenderLayers.CONTENT, animation.cargoIcon);
         } else {
             CARGO_ICON.renderEmpty(context, cargoIcon, WorldUiRenderLayers.CONTENT,
@@ -258,7 +258,7 @@ public final class ContainerLoaderDisplay {
                 .getString();
         }
         return TerminalDisplayText.fitWithSuffix(
-            CargoGoodNames.name(snapshot.loadedCargoGood()).getString(), "",
+            ItemCargoNames.name(snapshot.loadedCargoGood()).getString(), "",
             LOADED_CARGO_NAME_SLOTS);
     }
 
@@ -270,7 +270,7 @@ public final class ContainerLoaderDisplay {
                 .getString(), "", CARGO_NAME_SLOTS);
         }
         String name = snapshot.cargoName().isBlank()
-            ? CargoGoodNames.name(snapshot.cargoGood()).getString()
+            ? ItemCargoNames.name(snapshot.cargoGood()).getString()
             : snapshot.cargoName();
         return TerminalDisplayText.fitWithSuffix(name, "", CARGO_NAME_SLOTS);
     }
@@ -287,10 +287,6 @@ public final class ContainerLoaderDisplay {
 
     static String unitMassValue(double value) {
         double safe = Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
-        if (safe >= 1_000.0D) {
-            return TerminalDisplayText.fitWithSuffix(compact(safe / 1_000.0D),
-                "t", METRIC_SLOTS);
-        }
         return TerminalDisplayText.fitWithSuffix(compact(safe), "Kpg",
             METRIC_SLOTS);
     }
@@ -327,7 +323,7 @@ public final class ContainerLoaderDisplay {
             LOADED_CARGO_NAME.createAnimationState();
         private final SplitFlapDisplay.AnimationState containerMass =
             MASS.createAnimationState();
-        private final PercentageMeter.AnimationState cargoIntegrity;
+        private final PercentageMeter.AnimationState cargoFill;
         private final DeltaIndicator.AnimationState unitDelta =
             UNIT_DELTA.createAnimationState();
         private final DeltaIndicator.AnimationState massDelta =
@@ -348,8 +344,8 @@ public final class ContainerLoaderDisplay {
         private final SplitFlapDisplay.AnimationState price =
             PRICE.createAnimationState();
 
-        private AnimationState(PercentageMeter integrityMeter) {
-            this.cargoIntegrity = integrityMeter.createAnimationState();
+        private AnimationState(PercentageMeter fillMeter) {
+            this.cargoFill = fillMeter.createAnimationState();
         }
     }
 }

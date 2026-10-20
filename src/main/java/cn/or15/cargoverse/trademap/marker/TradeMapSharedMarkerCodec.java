@@ -219,7 +219,7 @@ final class TradeMapSharedMarkerCodec {
     private static List<String> readStrings(ListTag values) {
         java.util.ArrayList<String> result = new java.util.ArrayList<>();
         for (int index = 0; index < Math.min(values.size(),
-            cn.or15.cargoverse.cargo.data.CargoGoodCatalog.MAX_GOODS); index++) {
+            cn.or15.cargoverse.cargo.data.ItemCargoPresentationCatalog.MAX_GOODS); index++) {
             result.add(values.getString(index));
         }
         return List.copyOf(result);

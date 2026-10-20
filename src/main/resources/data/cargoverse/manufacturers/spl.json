@@ -74,7 +74,9 @@
         "mechanical_parts": 1.5,
         "processed_resource": 1.5,
         "tools_equipment": 1.5,
-        "vehicle": 1.5
+        "vehicle": 1.5,
+        "food": 1.5,
+        "logistics_equipment": 1.5
       }
     }
   }

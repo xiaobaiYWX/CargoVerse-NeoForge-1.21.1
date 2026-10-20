@@ -82,9 +82,9 @@ public final class TradeMapGameTests {
         helper.assertTrue(data.playerTradePoint(id) != null, "Bound tower did not publish trade-point data");
         helper.assertTrue(data.navigationMarkers().stream().noneMatch(marker -> marker.markerId().equals(id)),
             "Binding left both ordinary and trade-point marks visible");
-        core.setOwner(java.util.UUID.randomUUID(), "Another Owner");
-        helper.assertTrue(!beacon.toggleBeaconBroadcast(player), "Non-manager could edit bound tower");
-        core.setOwner(player.getUUID(), "Owner");
+        var visitor = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+            new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "BeaconVisitor"));
+        helper.assertTrue(!beacon.toggleBeaconBroadcast(visitor), "Non-manager could edit bound tower");
         helper.assertTrue(beacon.toggleBeaconBroadcast(player), "Owner could not turn off bound broadcast");
         helper.assertTrue(!data.playerTradePoint(id).visibleTo(player.getUUID()), "Owner still sees disabled broadcast");
         beacon.unbind();

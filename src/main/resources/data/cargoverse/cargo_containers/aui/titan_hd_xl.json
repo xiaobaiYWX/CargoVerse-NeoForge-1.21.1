@@ -12,9 +12,8 @@
   "allowed_cargo_classes": [
     "raw_resource",
     "processed_resource",
-    "refined_resource",
     "construction_material",
-    "prefab_structure"
+    "logistics_equipment"
   ],
   "special_designs": [],
   "design_defects": [],

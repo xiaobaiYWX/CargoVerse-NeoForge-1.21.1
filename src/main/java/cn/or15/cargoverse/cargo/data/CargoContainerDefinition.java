@@ -98,11 +98,7 @@ public record CargoContainerDefinition(
         Set<CargoClass> result = new LinkedHashSet<>();
         for (String raw : CargoDataJson.stringSet(json,
             "allowed_cargo_classes", context)) {
-            CargoClass cargoClass = CargoClass.from(raw);
-            if (cargoClass == CargoClass.NONE && !CargoClass.NONE.id().equals(raw)) {
-                throw new IllegalArgumentException("Unknown cargo class " + raw
-                    + " in " + context);
-            }
+            CargoClass cargoClass = CargoClass.require(raw);
             result.add(cargoClass);
         }
         return Set.copyOf(result);

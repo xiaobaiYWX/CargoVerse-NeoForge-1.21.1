@@ -10,10 +10,11 @@
   "capacity": 260,
   "empty_mass": 168,
   "allowed_cargo_classes": [
-    "weapon_armor",
+    "tools_equipment",
     "vehicle",
     "general_supplies",
-    "mechanical_parts"
+    "mechanical_parts",
+    "logistics_equipment"
   ],
   "special_designs": [
     "cargoverse:fragile",
