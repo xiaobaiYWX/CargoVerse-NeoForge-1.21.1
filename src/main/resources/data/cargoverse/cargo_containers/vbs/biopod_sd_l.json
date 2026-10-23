@@ -1,28 +1,23 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/vbs/biopod/vbs_biopod_sd_l",
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS BioPod 生物物资舱 L 型",
-  "description": "§lVBS BioPod 生物物资舱 L 型\n§r§7通过固定与御寒设计承运农业物资、食品和药剂等实际物品，不支持活体实体或装有生物的容器。\n§r§l制造商：绿洲农业联盟 / Verdant BioSystems\n§r§l系列：BioPod 生物物资舱",
+  "display_name": "VBS BioPod 陆生活物舱 L 型",
+  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。 本期未开放该内容形态。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 160,
-  "empty_mass": 120,
+  "empty_mass": 150,
   "allowed_cargo_classes": [
-    "agriculture",
-    "food",
-    "chemical_material"
+    "living"
   ],
-  "special_designs": [
-    "cargoverse:cold_proof",
-    "cargoverse:keep_upright"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
-    "series.vbs.biopod"
+    "series.vbs.biopod",
+    "not_manufacturable",
+    "deferred_content"
   ],
-  "cargo_class_capacity_modifiers": {
-    "food": 1.25
-  }
+  "cargo_class_capacity_modifiers": {},
+  "capacity": 0
 }

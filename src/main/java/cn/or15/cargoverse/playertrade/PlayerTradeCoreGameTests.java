@@ -37,7 +37,7 @@ public final class PlayerTradeCoreGameTests {
             "A delegated manager opened the core editor");
         helper.assertTrue(!core.setOwner(manager.getUUID(),"CoreManager"),"Owner was overwritten without deregistration");
         helper.runAfterDelay(4, () -> {
-            helper.assertTrue(setup.receiver().bindTo(core),"Receiver did not bind");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver(), core),"Receiver did not bind");
             setup.vault().getInventoryOfBlock().setStackInSlot(0,new ItemStack(Items.WHEAT,32));
             var wheat = ItemCargoIdentity.capture(new ItemStack(Items.WHEAT),level.registryAccess());
             core.configureWarehouseItemOffer(wheat,new ItemTradeOffer(2,4,true,true));
@@ -55,7 +55,7 @@ public final class PlayerTradeCoreGameTests {
                 && PlayerTradePointSavedData.get(level).countOwned(oldOwner)==0,
                 "Deregistration left identity, permissions, bindings, quota or trading active");
             helper.assertTrue(setup.receiver().tradePointId()==null
-                && PlayerTradeVaultSavedData.get(level).resolve(level,oldId)==null
+                && PlayerTradeStorageSavedData.get(level).resolve(level,oldId, PlayerWarehouseType.SOLID).isEmpty()
                 && setup.vault().getInventoryOfBlock().getStackInSlot(0).getCount()==32,
                 "Vault items were deleted or receiver was still bound");
             helper.assertTrue(!staleMenu.stillValid(owner)

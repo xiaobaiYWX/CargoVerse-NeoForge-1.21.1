@@ -2,7 +2,7 @@ package cn.or15.cargoverse.worldui.terminal;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.blockentity.PlayerTradePointSurfaceController;
-import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
+import cn.or15.cargoverse.playertrade.PlayerTradePointReadiness;
 import cn.or15.cargoverse.worldui.WorldUiDefinition;
 import cn.or15.cargoverse.worldui.WorldUiDefinitionRegistry;
 import cn.or15.cargoverse.worldui.WorldUiSurfaceDefinition;
@@ -21,19 +21,13 @@ import java.util.List;
 public final class PlayerTradePointWorldUi {
     public static final ResourceLocation DEFINITION_ID = id("player_trade_point");
     public static final String STATUS = "trade_point_status";
-    public static final List<ComponentInstrument> COMPONENTS = List.of(
-        new ComponentInstrument("loader_status",
-            PlayerTradePointComponentType.LOADER),
-        new ComponentInstrument("unloader_status",
-            PlayerTradePointComponentType.UNLOADER),
-        new ComponentInstrument("loading_area_status",
-            PlayerTradePointComponentType.LOADING_AREA),
-        new ComponentInstrument("unloading_area_status",
-            PlayerTradePointComponentType.UNLOADING_AREA),
-        new ComponentInstrument("vault_receiver_status",
-            PlayerTradePointComponentType.VAULT_RECEIVER),
-        new ComponentInstrument("information_cabinet_status",
-            PlayerTradePointComponentType.INFORMATION_CABINET));
+    public static final List<ReadinessInstrument> READINESS = List.of(
+        new ReadinessInstrument("loader_status", PlayerTradePointReadiness.LOADER),
+        new ReadinessInstrument("unloader_status", PlayerTradePointReadiness.UNLOADER),
+        new ReadinessInstrument("loading_area_status", PlayerTradePointReadiness.LOADING_AREA),
+        new ReadinessInstrument("unloading_area_status", PlayerTradePointReadiness.UNLOADING_AREA),
+        new ReadinessInstrument("vault_receiver_status", PlayerTradePointReadiness.VAULT_RECEIVER),
+        new ReadinessInstrument("information_cabinet_status", PlayerTradePointReadiness.INFORMATION_CABINET));
     public static final String THROUGHPUT = "throughput";
     public static final String TOTAL_TRADE = "total_trade";
     public static final String OWNER = "owner";
@@ -59,7 +53,7 @@ public final class PlayerTradePointWorldUi {
         if (registered) return;
         List<WorldUiSurfaceDefinition> surfaces = new ArrayList<>();
         surfaces.add(WorldUiSurfaceDefinition.overlay(STATUS, 96, 16));
-        COMPONENTS.forEach(component -> surfaces.add(
+        READINESS.forEach(component -> surfaces.add(
             WorldUiSurfaceDefinition.overlay(component.surfaceId(), 80, 12)));
         surfaces.add(WorldUiSurfaceDefinition.overlay(THROUGHPUT, 112, 16));
         surfaces.add(WorldUiSurfaceDefinition.overlay(TOTAL_TRADE, 112, 16));
@@ -93,8 +87,8 @@ public final class PlayerTradePointWorldUi {
         return ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, path);
     }
 
-    public record ComponentInstrument(String surfaceId,
-                                      PlayerTradePointComponentType type) {}
+    public record ReadinessInstrument(String surfaceId,
+                                      PlayerTradePointReadiness type) {}
 
     private PlayerTradePointWorldUi() {}
 }

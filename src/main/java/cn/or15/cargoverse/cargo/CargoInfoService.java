@@ -41,7 +41,7 @@ public final class CargoInfoService {
         lines.add(instance.load().isQuarantined()
             ? CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.quarantined")
             : info.hasCargo()
-            ? CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.cargo", info.cargoName(), info.cargoUnits())
+            ? CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.cargo", info.cargoName(), cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(instance.load().goodId(), info.cargoUnits()))
             : CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.empty_cargo"));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.purchase_price", info.purchasePrice()));
         lines.add(CargoInfoResponsePacket.tr("item.cargoverse.cargo_info.line.weight", CargoMassFormatter.format(info.mass())));

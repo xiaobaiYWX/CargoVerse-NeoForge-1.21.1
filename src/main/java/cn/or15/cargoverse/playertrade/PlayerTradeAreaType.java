@@ -2,22 +2,26 @@ package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.locator.CargoLocatorType;
 
-/** The two independently marked operation areas of a player trade point. */
+/** The loading and unloading area types owned by their respective cargo terminals. */
 public enum PlayerTradeAreaType {
     LOADING(CargoLocatorType.LOADING,
-        PlayerTradePointComponentType.LOADING_AREA),
+        PlayerTradePointComponentType.LOADER, PlayerTradePointReadiness.LOADING_AREA),
     UNLOADING(CargoLocatorType.UNLOADING,
-        PlayerTradePointComponentType.UNLOADING_AREA);
+        PlayerTradePointComponentType.UNLOADER, PlayerTradePointReadiness.UNLOADING_AREA);
 
     private final CargoLocatorType locatorType;
-    private final PlayerTradePointComponentType componentType;
+    private final PlayerTradePointComponentType terminalComponent;
+    private final PlayerTradePointReadiness readiness;
 
     PlayerTradeAreaType(CargoLocatorType locatorType,
-                        PlayerTradePointComponentType componentType) {
+                        PlayerTradePointComponentType terminalComponent,
+                        PlayerTradePointReadiness readiness) {
         this.locatorType = locatorType;
-        this.componentType = componentType;
+        this.terminalComponent = terminalComponent;
+        this.readiness = readiness;
     }
 
     public CargoLocatorType locatorType() { return locatorType; }
-    public PlayerTradePointComponentType componentType() { return componentType; }
+    public PlayerTradePointComponentType terminalComponent() { return terminalComponent; }
+    public PlayerTradePointReadiness readiness() { return readiness; }
 }

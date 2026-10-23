@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "cargoverse:player_trade_logistics_tunnel",
     "cargoverse:player_trade_inventory_terminal",
     "cargoverse:mass_trim_block",
     "cargoverse:navigation_guide",

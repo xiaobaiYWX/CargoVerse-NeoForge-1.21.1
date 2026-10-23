@@ -3,6 +3,7 @@ package cn.or15.cargoverse.menu;
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.playertrade.PlayerWarehouseRow;
+import cn.or15.cargoverse.playertrade.PlayerWarehouseType;
 import cn.or15.cargoverse.registry.ModMenus;
 import java.util.List;
 import java.util.Objects;
@@ -23,6 +24,9 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
     private List<PlayerWarehouseRow> syncedRows = List.of();
     private List<PlayerWarehouseRow> lastSentRows;
     private boolean vaultAvailable;
+    private PlayerWarehouseType warehouseType = PlayerWarehouseType.SOLID;
+    private int connectedWarehouses;
+    private boolean snapshotReceived;
 
     public PlayerTradeInventoryMenu(int id, Inventory inventory,
                                     FriendlyByteBuf buffer) {
@@ -49,6 +53,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
         this.pos = pos.immutable();
         var core = terminal == null ? null : terminal.core();
         this.openedCoreId = core == null ? null : core.tradePointId();
+        if (terminal != null) warehouseType = terminal.warehouseType();
     }
 
     public BlockPos blockPos() { return pos; }
@@ -62,11 +67,29 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
     public List<PlayerWarehouseRow> rows() { return syncedRows; }
 
     public boolean vaultAvailable() { return vaultAvailable; }
+    public PlayerWarehouseType warehouseType() { return warehouseType; }
+    public boolean snapshotReceived() { return snapshotReceived; }
+    public boolean warehouseConnected(PlayerWarehouseType type) { return type.connected(connectedWarehouses); }
+    public boolean editingImplementedWarehouse() {
+        return terminal != null && (terminal.warehouseType()==PlayerWarehouseType.SOLID || terminal.warehouseType()==PlayerWarehouseType.LIQUID);
+    }
+    public boolean editingSolidWarehouse() {
+        return terminal != null && terminal.warehouseType() == PlayerWarehouseType.SOLID;
+    }
+    public void selectWarehouse(net.minecraft.server.level.ServerPlayer player, PlayerWarehouseType type) {
+        if (player != viewer || !stillValid(player) || !terminal.selectWarehouse(player, type)) return;
+        // Force an immediate acknowledgement even if rows stay empty across two disconnected types.
+        lastSentRows = null;
+        broadcastChanges();
+    }
 
-    public void acceptSnapshot(List<PlayerWarehouseRow> rows, boolean available) {
+    public void acceptSnapshot(List<PlayerWarehouseRow> rows, PlayerWarehouseType type, int connections) {
         if (!viewer.level().isClientSide) return;
         syncedRows = rows.stream().filter(row -> row.units() > 0).toList();
-        vaultAvailable = available;
+        warehouseType = type;
+        connectedWarehouses = connections;
+        vaultAvailable = type.connected(connections);
+        snapshotReceived = true;
     }
 
     @Override public void broadcastChanges() {
@@ -74,18 +97,25 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
         if (!(viewer instanceof net.minecraft.server.level.ServerPlayer player) || !stillValid(player)
             || lastSentRows != null && player.level().getGameTime() % 10 != 0) return;
         var core = core();
-        core.refreshWarehouseSnapshot();
-        var rows = core.warehouseRows().stream().filter(row -> row.units() > 0).toList();
-        boolean available = core.vaultAvailable();
-        if (lastSentRows != null && lastSentRows.equals(rows) && vaultAvailable == available) return;
+        var type = terminal.warehouseType();
+        int connections = core.connectedWarehouses();
+        if (type == PlayerWarehouseType.SOLID) core.refreshWarehouseSnapshot();
+        var rows = type == PlayerWarehouseType.SOLID && type.connected(connections)
+            ? core.warehouseRows().stream().filter(row -> row.units() > 0).toList()
+            : type == PlayerWarehouseType.LIQUID && type.connected(connections)
+                ? core.fluidWarehouseRows() : List.<PlayerWarehouseRow>of();
+        boolean available = type.connected(connections);
+        if (lastSentRows != null && lastSentRows.equals(rows) && warehouseType == type && connectedWarehouses == connections) return;
         lastSentRows = rows;
         vaultAvailable = available;
+        warehouseType = type;
+        connectedWarehouses = connections;
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
-            new cn.or15.cargoverse.network.PlayerTradeGoodsSnapshotPacket(containerId, rows, available));
+            new cn.or15.cargoverse.network.PlayerTradeGoodsSnapshotPacket(containerId, rows, type, connections));
     }
 
     @Override public boolean stillValid(Player player) {
-        return terminal != null
+        return !player.isSpectator() && terminal != null
             && cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess
                 .isStatic(player.level(), pos)
             && player.level().getBlockEntity(pos) == terminal

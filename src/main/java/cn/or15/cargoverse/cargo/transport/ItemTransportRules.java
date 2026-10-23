@@ -3,16 +3,14 @@ package cn.or15.cargoverse.cargo.transport;
 import cn.or15.cargoverse.cargo.data.ItemCargoClassifications;
 import cn.or15.cargoverse.trade.CargoClass;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
-import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
 
-/** Compiled after tags are ready. Resolution is a map lookup, not a registry/tag scan. */
+/** Validated direct item-ID map. No condition sets, tag membership expansion or per-tick file reads. */
 public final class ItemTransportRules {
     private final ItemTransportSnapshot fallback;
     private final Map<ResourceLocation, ItemTransportSnapshot> items;
@@ -22,45 +20,23 @@ public final class ItemTransportRules {
         this.items = Map.copyOf(items);
     }
 
-    public static ItemTransportRules compile(Collection<ItemTransportProfile> profiles,
+    public static ItemTransportRules compile(Collection<ItemPropertyDefinition> properties,
                                              Set<ResourceLocation> registeredItems,
-                                             Function<ResourceLocation, Set<ResourceLocation>> expandedTag) {
-        Objects.requireNonNull(expandedTag, "expandedTag");
-        if (profiles.isEmpty()) throw new IllegalArgumentException("Missing item transport profiles");
-        Map<ResourceLocation, ItemTransportProfile> definitions = new TreeMap<>();
-        ItemTransportProfile fallback = null;
-        for (ItemTransportProfile profile : profiles) {
-            if (definitions.putIfAbsent(profile.id(), profile) != null) {
-                throw new IllegalArgumentException("Duplicate transport profile " + profile.id());
-            }
-            if (profile.isDefault()) {
-                if (fallback != null) throw new IllegalArgumentException("Multiple default transport profiles");
-                fallback = profile;
-            }
+                                             Predicate<ResourceLocation> validDecal) {
+        Objects.requireNonNull(validDecal, "validDecal");
+        Map<ResourceLocation, ItemTransportSnapshot> snapshots = new TreeMap<>();
+        Map<ResourceLocation, ResourceLocation> sources = new TreeMap<>();
+        for (ItemPropertyDefinition property : properties) {
+            if (!registeredItems.contains(property.item()) || property.item().toString().equals("minecraft:air"))
+                throw new IllegalArgumentException("Unknown/non-cargo item " + property.item() + " in " + property.id());
+            if (!validDecal.test(property.decal()))
+                throw new IllegalArgumentException("Unknown/non-decal block " + property.decal() + " in " + property.id());
+            var previous = sources.putIfAbsent(property.item(), property.id());
+            if (previous != null) throw new IllegalArgumentException("Duplicate item properties for " + property.item()
+                + ": " + previous + " and " + property.id());
+            snapshots.put(property.item(), property.snapshot());
         }
-        if (fallback == null) throw new IllegalArgumentException("Missing default transport profile");
-        Map<ResourceLocation, ItemTransportProfile> membership = new TreeMap<>();
-        Map<ResourceLocation, Set<String>> conflicts = new TreeMap<>();
-        for (ItemTransportProfile profile : definitions.values()) {
-            if (profile.isDefault()) continue;
-            Set<ResourceLocation> members = expandedTag.apply(profile.membershipTag());
-            if (members == null) throw new IllegalArgumentException("Missing membership tag " + profile.membershipTag());
-            for (ResourceLocation item : new TreeSet<>(members)) {
-                if (!registeredItems.contains(item) || "minecraft:air".equals(item.toString())) {
-                    throw new IllegalArgumentException("Unknown/non-cargo item " + item + " in " + profile.membershipTag());
-                }
-                ItemTransportProfile previous = membership.putIfAbsent(item, profile);
-                if (previous != null) {
-                    Set<String> sources = conflicts.computeIfAbsent(item, ignored -> new TreeSet<>());
-                    sources.add(previous.id() + " (#" + previous.membershipTag() + ")");
-                    sources.add(profile.id() + " (#" + profile.membershipTag() + ")");
-                }
-            }
-        }
-        if (!conflicts.isEmpty()) throw new IllegalArgumentException("Conflicting item transport memberships: " + conflicts);
-        Map<ResourceLocation, ItemTransportSnapshot> snapshots = new LinkedHashMap<>();
-        membership.forEach((item, profile) -> snapshots.put(item, profile.snapshot()));
-        return new ItemTransportRules(fallback.snapshot(), snapshots);
+        return new ItemTransportRules(ItemPropertyDefinition.fallback(), snapshots);
     }
 
     public ItemTransportSnapshot resolve(ResourceLocation registeredItemId) {
@@ -70,12 +46,24 @@ public final class ItemTransportRules {
 
     public int classifiedItemCount() { return items.size(); }
 
-    /** Compact client display snapshot: only non-default item categories, no transport parameters. */
+    /** Compact client metadata: explicit form, admission and four risk bits; never prices or authority. */
     public ItemCargoClassifications classifications() {
         Map<ResourceLocation, CargoClass> overrides = new TreeMap<>();
+        Map<ResourceLocation, ItemCargoClassifications.Detail> details = new TreeMap<>();
         items.forEach((item, rules) -> {
-            if (rules.cargoClass() != fallback.cargoClass()) overrides.put(item, rules.cargoClass());
+            overrides.put(item, rules.cargoClass());
+            int mask = 0;
+            for (var element : rules.requirements()) {
+                mask |= switch (element.getAsJsonObject().get("id").getAsString()) {
+                    case "cargoverse:fragile" -> 1;
+                    case "cargoverse:moisture_proof" -> 2;
+                    case "cargoverse:keep_upright" -> 4;
+                    case "cargoverse:flammable" -> 8;
+                    default -> 0;
+                };
+            }
+            details.put(item, new ItemCargoClassifications.Detail(rules.admissionPolicy(), mask));
         });
-        return new ItemCargoClassifications(fallback.cargoClass(), overrides);
+        return new ItemCargoClassifications(fallback.cargoClass(), overrides, details);
     }
 }

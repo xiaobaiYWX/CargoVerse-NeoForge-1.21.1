@@ -162,7 +162,7 @@ public final class PlayerShippingProfileViewService {
         CargoDataSet definitions) {
                 var physical = instance.physical();
                 int capacity = instance.hasCargo()
-                    ? instance.container().capacityFor(instance.load().items() == null ? null : instance.load().items().transport())
+                    ? instance.load().capacityIn(instance.container())
                     : instance.container().capacity();
                 var affixes = resolvedAffixes(definitions,
                     instance.containerDefinitionId());

@@ -1,31 +1,25 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/vbs/eden/vbs_eden_hd_xl",
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_xl",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS Eden 生态工程舱 XL 型",
-  "description": "§lVBS Eden 生态工程舱 XL 型\n§r§7承运大型生态工程模块、活体及配套设备，采用缓冲、固定与御寒设计服务生态拓殖。\n§r§l制造商：绿洲农业联盟 / Verdant BioSystems\n§r§l系列：Eden 生态工程舱",
+  "display_name": "VBS Eden 大宗保鲜柜 XL 型",
+  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 480,
-  "empty_mass": 288,
+  "capacity": 800,
+  "empty_mass": 460,
   "allowed_cargo_classes": [
-    "construction_material",
-    "agriculture",
-    "food",
-    "machinery",
-    "logistics_equipment"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:fragile",
-    "cargoverse:keep_upright",
-    "cargoverse:cold_proof"
+    "cargoverse:moisture_proof"
   ],
   "design_defects": [],
   "tags": [
-    "series.vbs.eden"
+    "series.vbs.eden",
+    "not_manufacturable"
   ],
-  "cargo_class_capacity_modifiers": {
-    "agriculture": 1.25
-  }
+  "cargo_class_capacity_modifiers": {}
 }

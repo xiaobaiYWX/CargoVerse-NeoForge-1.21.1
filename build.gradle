@@ -71,6 +71,13 @@ abstract class TestClasspathJarTask extends DefaultTask {
     @PathSensitive(PathSensitivity.RELATIVE)
     abstract ConfigurableFileCollection getRuntimeClasspath()
 
+    // The manifest contains absolute locations, so relative file fingerprints alone
+    // cannot distinguish an isolated build directory from the normal build.
+    @Input
+    List<String> getRuntimeClasspathLocations() {
+        return runtimeClasspath.files.collect { it.toURI().toASCIIString() }
+    }
+
     @OutputFile
     abstract RegularFileProperty getOutputFile()
 
@@ -82,7 +89,7 @@ abstract class TestClasspathJarTask extends DefaultTask {
         Manifest manifest = new Manifest()
         manifest.mainAttributes.put(Attributes.Name.MANIFEST_VERSION, '1.0')
         manifest.mainAttributes.put(Attributes.Name.CLASS_PATH,
-                runtimeClasspath.files.collect { it.toURI().toASCIIString() }.join(' '))
+                runtimeClasspathLocations.join(' '))
 
         new JarOutputStream(Files.newOutputStream(target.toPath()), manifest).close()
     }
@@ -117,12 +124,30 @@ def generateGameTestStructures = tasks.register('generateGameTestStructures') {
         it.file('data/cargoverse/structure/rail_empty.nbt')
     }
     outputs.file(target)
+    def logisticsTarget = generatedGameTestResources.map {
+        it.file('data/cargoverse_logistics/structure/rail_empty.nbt')
+    }
+    outputs.file(logisticsTarget)
+    def transportTarget = generatedGameTestResources.map {
+        it.file('data/cargoverse_transport/structure/rail_empty.nbt')
+    }
+    outputs.file(transportTarget)
     doLast {
         File output = target.get().asFile
         output.parentFile.mkdirs()
         output.bytes = Base64.decoder.decode(
             'H4sIAAAAAAAEACWKuwqAMBAEV3wmIv6PtbWl/SknHMYoyVV+vQkWyzLMWKBEP5PSyiHK7YExGlRRXi6RJWDS6vwG7UOOVdkmLDpUC12M4RLPe6BDJ5KQ8mZz937GHCXq2Kuo8M/4ADfMyU9yAAAA'
         )
+        File logisticsOutput = logisticsTarget.get().asFile
+        logisticsOutput.parentFile.mkdirs()
+        // Horizontal warehouse layouts need room to route around terminals, not above them.
+        // Use a separate 24x5x24 scene so neighboring tests cannot occupy that routing space.
+        logisticsOutput.bytes = Base64.decoder.decode(
+            'H4sIAAAAAAACCiWKMQqDQBAAJ3iJniGkzVusrVPar7LCEj3D3VZ5fTishmGmh4b7KC6T5mJHgmeJhGI/bagRXsC1MtJ+ZVN37YFLR3jLrjx2S7pkWX0Qy0Ru83Ysn1InIp0mNzc9nT8XIfCncgAAAA=='
+        )
+        File transportOutput = transportTarget.get().asFile
+        transportOutput.parentFile.mkdirs()
+        transportOutput.bytes = logisticsOutput.bytes
     }
 }
 sourceSets.main.resources.srcDir(generatedGameTestResources)
@@ -182,7 +207,7 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = project.file('run-gametest')
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('gameTestNamespaces').getOrElse(project.mod_id + ',cargoverse_logistics,cargoverse_transport')
         }
 
         data {
@@ -365,9 +390,12 @@ def testClasspathJar = tasks.register('testClasspathJar', TestClasspathJarTask) 
     runtimeClasspath.from(sourceSets.test.output)
     runtimeClasspath.from(sourceSets.test.runtimeClasspath)
     runtimeClasspath.from(sourceSets.main.runtimeClasspath)
-    def projectKey = Integer.toUnsignedString(project.projectDir.absolutePath.hashCode())
-    outputFile.set(new File(gradle.gradleUserHomeDir,
-            "cargoverse/test-classpath/${project.name}-${projectKey}.jar"))
+    def cacheDirectory = new File(gradle.gradleUserHomeDir, 'cargoverse/test-classpath')
+    def projectName = project.name
+    outputFile.fileProvider(layout.buildDirectory.map { directory ->
+        def buildKey = Integer.toUnsignedString(directory.asFile.absolutePath.hashCode())
+        new File(cacheDirectory, "${projectName}-${buildKey}.jar")
+    })
 }
 
 tasks.named('test', Test).configure {

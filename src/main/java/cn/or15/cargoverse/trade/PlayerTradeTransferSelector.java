@@ -1,4 +1,5 @@
 package cn.or15.cargoverse.trade;
+import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
@@ -45,7 +46,7 @@ public final class PlayerTradeTransferSelector {
         var data = CargoDataReloadListener.INSTANCE.get();
         if (unloading) {
             if (container == null || !container.hasCargo()) return List.of();
-            return container.load().isInvalid() ? List.of() : List.of(container.load().option());
+            return container.load().isInvalid() ? List.of() : List.of(ItemCargoLoads.option(container.load()));
         }
         return core.listingSnapshot().stream()
             .filter(listing -> listing.sellableUnits() > 0)

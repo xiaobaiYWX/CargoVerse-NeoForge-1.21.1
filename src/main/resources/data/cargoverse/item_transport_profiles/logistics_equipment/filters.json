@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/logistics_equipment/filters",
-  "cargo_class": "logistics_equipment",
-  "unit_mass": 0.01,
-  "transport_requirements": []
-}

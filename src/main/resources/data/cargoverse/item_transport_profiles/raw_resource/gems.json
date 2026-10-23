@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/raw_resource/gems",
-  "cargo_class": "raw_resource",
-  "unit_mass": 0.111111,
-  "transport_requirements": []
-}

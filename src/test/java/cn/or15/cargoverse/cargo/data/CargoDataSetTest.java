@@ -9,7 +9,7 @@ class CargoDataSetTest {
         var containers=TradePointTestData.bundled("cargo_containers");
         var manufacturers=TradePointTestData.bundled("manufacturers");
         var data=CargoDataSet.fromJson(containers,manufacturers);
-        assertEquals(60,data.containers().size());
+        assertEquals(73,data.containers().size());
         assertEquals(manufacturers.size(),data.manufacturers().size());
         for(var container:data.containers()) {
             assertTrue(data.resolveEmptyContainer(container.id()).isPresent());
@@ -24,8 +24,9 @@ class CargoDataSetTest {
         var data=CargoDataSet.fromJson(Map.of(),Map.of());
         assertTrue(data.containers().isEmpty()); assertTrue(data.manufacturers().isEmpty());
     }
-    @Test void itemTransportRulesHaveASeparateRequiredDefault() {
+    @Test void absentItemPropertiesUseCodeOwnedDefaults() {
         var data=CargoDataSet.fromJson(Map.of(),Map.of());
-        assertThrows(IllegalArgumentException.class,()->data.setProfiles(Map.of()));
+        assertDoesNotThrow(()->data.setItemProperties(Map.of()));
+        assertEquals(0.1,cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fallback().unitMass());
     }
 }

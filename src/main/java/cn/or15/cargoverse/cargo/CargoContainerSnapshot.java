@@ -51,14 +51,23 @@ public record CargoContainerSnapshot(
     }
 
     public boolean supports(cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot transport) {
-        return transport != null && allowedCargoClasses.contains(transport.cargoClass().id());
+        return transport != null && (transport.schemaVersion() < 3 || transport.cargoClass() == cn.or15.cargoverse.trade.CargoClass.SOLID)
+            && transport.admissionPolicy() != cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.BLOCKED
+            && allowedCargoClasses.contains(transport.cargoClass().id());
     }
 
     public int capacityFor(cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot transport) {
         if (!supports(transport)) return 0;
-        return cargoClassCapacityProfiles.stream()
-            .filter(value -> value.cargoClassId().equals(transport.cargoClass().id()))
+        return capacityForForm(transport.cargoClass());
+    }
+
+    /** Raw native capacity only; a matching form alone does not enable a transport implementation. */
+    public int capacityForForm(CargoClass form) {
+        if (form == null || form == CargoClass.NONE || !allowedCargoClasses.contains(form.id())) return 0;
+        int defined = cargoClassCapacityProfiles.stream()
+            .filter(value -> value.cargoClassId().equals(form.id()))
             .mapToInt(CargoClassCapacitySnapshot::capacity).findFirst().orElse(capacity);
+        return form.current() ? cn.or15.cargoverse.cargo.content.CargoKind.require(form.id()).nativeCapacity(defined) : defined;
     }
 
     public int capacityFor(String goodId) {

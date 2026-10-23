@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /** Exact persistent item variant. Count, transport rules and market prices are not identity. */
-public final class ItemCargoIdentity {
+public final class ItemCargoIdentity implements cn.or15.cargoverse.cargo.content.CargoIdentity {
     public static final int MAX_COMPONENT_BYTES = 65_536;
     private final ResourceLocation itemId;
     private final CompoundTag components;
@@ -42,6 +42,7 @@ public final class ItemCargoIdentity {
     }
 
     public ResourceLocation itemId() { return itemId; }
+    @Override public cn.or15.cargoverse.cargo.content.CargoKind kind() { return cn.or15.cargoverse.cargo.content.CargoKind.SOLID; }
     public CompoundTag components() { return components.copy(); }
 
     /** Stable selector; components, not this digest, remain the authoritative identity. */

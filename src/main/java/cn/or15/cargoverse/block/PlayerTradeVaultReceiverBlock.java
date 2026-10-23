@@ -3,7 +3,7 @@ package cn.or15.cargoverse.block;
 import cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
-import com.simibubi.create.content.logistics.vault.ItemVaultBlock;
+import com.simibubi.create.AllBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Wall-mounted attachment; facing points away from its one authoritative vault block. */
+/** Storage behind the SOUTH model face; only the NORTH model face accepts a logistics tunnel. */
 public final class PlayerTradeVaultReceiverBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty BOUND = BooleanProperty.create("bound");
@@ -47,12 +47,15 @@ public final class PlayerTradeVaultReceiverBlock extends BaseEntityBlock {
         return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
     }
     @Override protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.relative(state.getValue(FACING).getOpposite())).getBlock() instanceof ItemVaultBlock;
+        return supports(level.getBlockState(pos.relative(state.getValue(FACING).getOpposite())));
+    }
+    private static boolean supports(BlockState state) {
+        return state.is(AllBlocks.ITEM_VAULT.get()) || state.is(AllBlocks.FLUID_TANK.get());
     }
     @Override protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
         LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         return direction == state.getValue(FACING).getOpposite() && level.hasChunk(neighborPos.getX() >> 4, neighborPos.getZ() >> 4)
-            && !(neighbor.getBlock() instanceof ItemVaultBlock) ? Blocks.AIR.defaultBlockState()
+            && !supports(neighbor) ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, direction, neighbor, level, pos, neighborPos);
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

@@ -1,0 +1,7 @@
+{
+  "parent": "cargoverse:block/player_trade_logistics_tunnel_corner",
+  "textures": {
+    "3": "cargoverse:block/logistics_tunnel/logistics_tunnel_side_on",
+    "particle": "cargoverse:block/logistics_tunnel/logistics_tunnel_side_on"
+  }
+}

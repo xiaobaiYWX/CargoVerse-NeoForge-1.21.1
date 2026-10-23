@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "create:attribute_filter",
-    "create:filter",
-    "create:package_filter"
-  ]
-}

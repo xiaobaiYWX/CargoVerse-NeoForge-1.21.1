@@ -78,7 +78,7 @@ public final class TradeMapGameTests {
         var data = TradeMapSharedMarkerSavedData.get(helper.getLevel().getServer());
         String id = data.navigationMarkers().stream()
             .filter(marker -> marker.position().equals(beacon.getBlockPos())).findFirst().orElseThrow().markerId();
-        helper.assertTrue(beacon.bindTo(core), "Beacon could not bind to core");
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(beacon, core), "Beacon could not bind to core");
         helper.assertTrue(data.playerTradePoint(id) != null, "Bound tower did not publish trade-point data");
         helper.assertTrue(data.navigationMarkers().stream().noneMatch(marker -> marker.markerId().equals(id)),
             "Binding left both ordinary and trade-point marks visible");

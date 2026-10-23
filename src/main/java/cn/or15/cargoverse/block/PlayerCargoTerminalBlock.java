@@ -47,6 +47,8 @@ import org.jetbrains.annotations.Nullable;
 /** Breakable player version of the cargo transfer terminal. */
 public final class PlayerCargoTerminalBlock extends BaseEntityBlock
     implements WorldUiPart {
+    private static final VoxelShape MAST_SHAPE = Shapes.or(
+        Block.box(5, 0, 5, 11, 2, 11), Block.box(7, 0, 7, 9, 15, 9)).optimize();
     public static final DirectionProperty FACING =
         BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part",
@@ -123,6 +125,11 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (stack.is(com.simibubi.create.AllItems.WRENCH.get())) {
+            var result = cn.or15.cargoverse.playertrade.PlayerTradeAreaFormationService.form(serverPlayer.serverLevel(), pos, player.getUUID());
+            player.displayClientMessage(Component.translatable(result.translationKey()), true);
+            return ItemInteractionResult.sidedSuccess(false);
+        }
         WorldUiDispatchResult result = WorldUiInteractionService.GLOBAL.dispatch(
             serverPlayer, pos, hit);
         return result.kind() == WorldUiDispatchResult.Kind.PASS
@@ -166,13 +173,13 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
                                              net.minecraft.world.level.BlockGetter level,
                                              BlockPos pos,
                                              CollisionContext context) {
-        return Shapes.block();
+        return state.getValue(PART) == Part.MAST ? MAST_SHAPE : Shapes.block();
     }
     @Override protected VoxelShape getCollisionShape(BlockState state,
                                                       net.minecraft.world.level.BlockGetter level,
                                                       BlockPos pos,
                                                       CollisionContext context) {
-        return Shapes.block();
+        return getShape(state, level, pos, context);
     }
 
     @Override protected void onRemove(BlockState state, Level level,
@@ -185,6 +192,7 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
             part -> part.position(controller, facing), () -> {
                 if (level.getBlockEntity(controller)
                     instanceof PlayerCargoTerminalBlockEntity terminal) {
+                    terminal.dissolveArea();
                     terminal.unbind();
                 }
             });
@@ -234,7 +242,8 @@ public final class PlayerCargoTerminalBlock extends BaseEntityBlock
         TOP_FRONT_RIGHT("top_front_right", 1, 1, 0),
         TOP_BACK_LEFT("top_back_left", -1, 1, -1),
         TOP_BACK_CENTER("top_back_center", 0, 1, -1),
-        TOP_BACK_RIGHT("top_back_right", 1, 1, -1);
+        TOP_BACK_RIGHT("top_back_right", 1, 1, -1),
+        MAST("mast", 1, 2, -1);
 
         private final String name;
         private final int localX, localY, localDepth;

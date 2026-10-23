@@ -41,6 +41,15 @@ public final class CargoLoadingService {
             || !(player.level() instanceof ServerLevel level)) {
             return Result.failure(Component.translatable(REASON + "not_found"));
         }
+        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(requestedCargoGood)==cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) {
+            return CargoTradeSerialExecutor.execute(level,()-> {
+                var asset=cn.or15.cargoverse.cargo.CargoInstanceRepository.get(level).findById(containerId);
+                var id=cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().fluid(net.minecraft.resources.ResourceLocation.tryParse(requestedCargoGood)).orElse(null);
+                var preview=LiquidCargoService.preview(level,player,null,tradePointId,asset,id,false,requestedUnits,false);
+                boolean success=preview.allowed() && LiquidCargoService.commit(level,player,null,tradePointId,preview,false,false);
+                return success?Result.success(Component.literal("+"+preview.amount()+" mB"),preview.amount()):Result.failure(Component.translatable(REASON+(preview.reason()==null?"transaction_failed":preview.reason())));
+            });
+        }
         return CargoTradeSerialExecutor.execute(level, () -> tryLoadExclusive(
             player, level, tradePointId, containerId, requestedCargoGood,
             requestedUnits));
@@ -100,7 +109,7 @@ public final class CargoLoadingService {
                 "command.cargoverse.container.add.unknown_good",
                 requestedCargoGood));
         }
-        if (!asset.container().supports(good.id().toString())) {
+        if (!CargoLoadingRules.acceptsContainer(asset, good.id().toString())) {
             return Result.failure(Component.translatable(
                 "command.cargoverse.container.add.incompatible",
                 cargoGood, containerId));
@@ -117,7 +126,7 @@ public final class CargoLoadingService {
                 currentGood));
         }
 
-        int capacity = asset.container().capacityFor(cargoGood);
+        int capacity = CargoLoadingRules.equipment(asset).capacityFor(cargoGood);
         int remaining = CargoLoadingRules.remainingCapacity(capacity,
             currentUnits);
         if (remaining <= 0) {
@@ -192,7 +201,7 @@ public final class CargoLoadingService {
 
         CargoLoad previousLoad = asset.load();
         int currentUnits = asset.hasCargo() ? previousLoad.units() : 0;
-        int capacity = asset.container().capacityFor(good.id().toString());
+        int capacity = CargoLoadingRules.equipment(asset).capacityFor(good.id().toString());
         CargoTransactionQuantity.Loading quantity = CargoTransactionQuantity.loading(
             requestedUnits, TradePointInventoryService.outputUnits(level,
                 tradePointId, cargoGood),
@@ -320,14 +329,15 @@ public final class CargoLoadingService {
         if (!containerEval.selectable()) reason = keyPath(containerEval.reason());
         else if (!soldHere) reason = "not_sold";
         else if (good == null) reason = "unknown_good";
-        else if (!containerEval.instance().container().supports(goodId.toString())) reason = "incompatible_container";
+        else if (CargoLoadingRules.loadingReason(containerEval.instance(), goodId.toString()) != null)
+            reason = CargoLoadingRules.loadingReason(containerEval.instance(), goodId.toString());
         else {
             CargoContainerInstance current = containerEval.instance();
             String currentType = current.hasCargo() ? current.load().cargoGood() : ItemCargoKey.NONE.id();
             int currentUnits = current.hasCargo() ? current.load().units() : 0;
             if (!CargoLoadingRules.acceptsCurrentLoad(currentType, currentUnits, cargoGood)) reason = "other_cargo_loaded";
             else {
-                int capacity = containerEval.instance().container().capacityFor(goodId.toString());
+                int capacity = CargoLoadingRules.equipment(containerEval.instance()).capacityFor(goodId.toString());
                 int remaining = CargoLoadingRules.remainingCapacity(capacity, currentUnits);
                 loadAmount = CargoLoadingRules.loadAmount(capacity, currentUnits, stock);
                 if (remaining <= 0) reason = "container_full";

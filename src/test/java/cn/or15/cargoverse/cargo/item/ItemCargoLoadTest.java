@@ -12,20 +12,34 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class ItemCargoLoadTest {
+    @Test void explicitDecalSurvivesSaveAndReloadInsteadOfFollowingLatestItemRules() {
+        var json=JsonParser.parseString("""
+            {"schema_version":1,"form":"solid","unit_mass":0.1,"decal":"cargoverse:decal_food",
+             "admission_policy":"standard","transport_requirements":[]}
+            """).getAsJsonObject();
+        var rules=cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fromJson(
+            ResourceLocation.parse("minecraft:solid/iron_ingot"),json).snapshot();
+        var loaded=ItemCargoLoad.load(new ItemCargoPayload(IRON,3),rules,CONTAINER,0);
+        var decoded=ItemCargoLoadCodec.decodeEnvelope(ItemCargoLoadCodec.encode(loaded));
+        assertEquals(loaded,decoded);assertEquals(ResourceLocation.parse("cargoverse:decal_food"),decoded.transport().decal());
+        json.addProperty("decal","cargoverse:decal_raw_resource");
+        assertNotEquals(decoded.transport(),cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fromJson(
+            ResourceLocation.parse("minecraft:solid/iron_ingot"),json).snapshot());
+    }
     private static final ItemCargoIdentity IRON = new ItemCargoIdentity(ResourceLocation.parse("minecraft:iron_ingot"), new CompoundTag());
     private static final ItemCargoIdentity COPPER = new ItemCargoIdentity(ResourceLocation.parse("minecraft:copper_ingot"), new CompoundTag());
     private static final CargoContainerSnapshot CONTAINER = new CargoContainerSnapshot("Test", "", "test:box", "",
-        "S", 1, 100, 5, List.of("processed_resource"), List.of(), "", 0);
+        "S", 1, 100, 5, List.of("solid"), List.of(), "", 0);
 
     private static ItemTransportSnapshot profile(double mass, boolean timed) {
         var json = JsonParser.parseString("""
-            {"schema_version":1,"cargo_class":"processed_resource","unit_mass":2,"transport_requirements":[]}
+            {"schema_version":2,"admission_policy":"standard","cargo_class":"solid","unit_mass":2,"transport_requirements":[]}
             """).getAsJsonObject();
         json.addProperty("unit_mass", mass);
         if (timed) json.add("transport_requirements", JsonParser.parseString("""
             [{"id":"cargoverse:time_limit","protection_ticks":100,"loss_interval_ticks":20,"loss_count":10}]
             """));
-        return ItemTransportProfile.fromJson(ResourceLocation.parse("test:metal"), json).snapshot();
+        return ItemTransportProfile.fromSnapshot(ResourceLocation.parse("test:metal"), json).snapshot();
     }
 
     @Test void explicitClassControlsCompatibilityAndIntegerCapacity() {
@@ -37,7 +51,7 @@ class ItemCargoLoadTest {
         assertThrows(IllegalArgumentException.class,
             () -> ItemCargoLoad.load(new ItemCargoPayload(IRON, 101), transport, CONTAINER, 0));
         var profiled = new CargoContainerSnapshot("", "", "", "", "S", 1, 100, 5,
-            List.of("processed_resource"), List.of(new CargoClassCapacitySnapshot("processed_resource", 75)), "", 0);
+            List.of("solid"), List.of(new CargoClassCapacitySnapshot("solid", 75)), "", 0);
         assertEquals(75, profiled.capacityFor(transport));
         assertEquals(0, CargoContainerSnapshot.EMPTY.capacityFor(transport));
     }
@@ -49,6 +63,21 @@ class ItemCargoLoadTest {
         assertEquals(160, damaged.cargoMass());
         assertEquals(5, CONTAINER.emptyMass());
         assertTrue(damaged.damage(100).load().isEmpty());
+    }
+    @Test void zeroMassCargoStillConsumesCapacityAndLosesItemsNormally() {
+        var zero = profile(0, false);
+        var load = ItemCargoLoad.load(new ItemCargoPayload(IRON, 100), zero, CONTAINER, 0);
+        assertEquals(0, load.cargoMass());
+        assertEquals(100, load.payload().count());
+        assertEquals(5, CONTAINER.emptyMass());
+        assertThrows(IllegalArgumentException.class,
+            () -> load.append(new ItemCargoPayload(IRON, 1), zero, CONTAINER, 1));
+        var damaged = load.damage(10).load().orElseThrow();
+        assertEquals(90, damaged.payload().count());
+        assertEquals(0, damaged.cargoMass());
+        assertEquals(10, damaged.withdraw(10, 2).output().count());
+        assertThrows(IllegalArgumentException.class,
+            () -> damaged.append(new ItemCargoPayload(IRON, 1), profile(0.1, false), CONTAINER, 2));
     }
 
     @Test void reloadAndVariantMismatchCannotChangeLoadedRules() {
@@ -95,7 +124,7 @@ class ItemCargoLoadTest {
         encoded.remove("Clock");
         assertThrows(IllegalArgumentException.class, () -> ItemCargoLoadCodec.decodeEnvelope(encoded));
         var mismatched = ItemCargoLoadCodec.encode(loaded);
-        mismatched.getCompound("Clock").putInt("ItemsPerInterval", 999);
+        mismatched.getCompound("Clock").putInt("AmountPerInterval", 999);
         assertThrows(IllegalArgumentException.class, () -> ItemCargoLoadCodec.decodeEnvelope(mismatched));
     }
 }

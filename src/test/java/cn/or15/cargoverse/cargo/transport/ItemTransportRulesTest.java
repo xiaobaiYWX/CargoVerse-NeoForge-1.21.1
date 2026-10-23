@@ -1,144 +1,100 @@
 package cn.or15.cargoverse.cargo.transport;
 
 import static org.junit.jupiter.api.Assertions.*;
+import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
 import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class ItemTransportRulesTest {
-    private static ResourceLocation id(String path) { return ResourceLocation.parse(path); }
-    private static final ResourceLocation IRON = id("minecraft:iron_ingot");
-    private static final ResourceLocation COPPER = id("minecraft:copper_ingot");
-    private static final ResourceLocation CUSTOM = id("addon:custom_part");
-    private static final Set<ResourceLocation> ITEMS = Set.of(IRON, COPPER, CUSTOM);
-
-    private static ItemTransportProfile fallback() {
-        return new ItemTransportProfile(id("test:default"), CargoClass.GENERAL_SUPPLIES, 1, null, List.of());
+    private static ResourceLocation id(String s) { return ResourceLocation.parse(s); }
+    private static final ResourceLocation CAKE=id("minecraft:cake"),POTATO=id("minecraft:potato"),CUSTOM=id("addon:new_item");
+    private static final Set<ResourceLocation> ITEMS=Set.of(CAKE,POTATO,CUSTOM);
+    private static JsonObject json() { return JsonParser.parseString("""
+        {"schema_version":1,"form":"solid","unit_mass":0.1,"decal":"cargoverse:decal_food",
+         "admission_policy":"standard","transport_requirements":[]}
+        """).getAsJsonObject(); }
+    private static ItemPropertyDefinition property(String item,JsonObject json) {
+        var parts=item.split(":");return ItemPropertyDefinition.fromJson(id(parts[0]+":"+json.get("form").getAsString()+"/"+parts[1]),json);
     }
-    private static ItemTransportProfile metal(String name, String tag, double mass) {
-        return new ItemTransportProfile(id(name), CargoClass.PROCESSED_RESOURCE, mass, id(tag), List.of());
+    private static ItemTransportRules compile(List<ItemPropertyDefinition> properties) {
+        return ItemTransportRules.compile(properties,ITEMS,decal->decal.toString().equals("cargoverse:decal_food"));
     }
-
-    @Test void tagMembershipAndFallbackDoNotRewriteItemIdentity() {
-        var metals = metal("test:metal", "test:metals", 2);
-        var rules = ItemTransportRules.compile(List.of(fallback(), metals), ITEMS,
-            tag -> Set.of(IRON, COPPER));
-        assertEquals(metals.snapshot(), rules.resolve(IRON));
-        assertEquals(metals.snapshot(), rules.resolve(COPPER));
-        assertEquals(fallback().snapshot(), rules.resolve(CUSTOM));
-        assertEquals(2, rules.classifiedItemCount());
-        assertEquals(200, rules.resolve(IRON).massFor(100));
+    @Test void oneFileControlsOnlyItsItemAndFallbackIsCodeOwned() {
+        var cake=property(CAKE.toString(),json());var rules=compile(List.of(cake));
+        assertEquals(cake.snapshot(),rules.resolve(CAKE));assertEquals(1,rules.classifiedItemCount());
+        var fallback=rules.resolve(POTATO);assertTrue(fallback.defaultSource());assertEquals(0.1,fallback.unitMass());
+        assertEquals(CargoClass.SOLID,fallback.cargoClass());assertEquals(ItemPropertyDefinition.DEFAULT_DECAL,fallback.decal());
+        assertEquals(0,compile(List.of()).classifiedItemCount());
     }
-
-    @Test void reportsAllConflictingProfilesAndTagSources() {
-        var error = assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(
-            List.of(fallback(), metal("test:a", "test:tag_a", 1), metal("test:b", "test:tag_b", 2)),
-            ITEMS, tag -> Set.of(IRON)));
-        for (String source : new String[]{"minecraft:iron_ingot", "test:a", "test:b", "test:tag_a", "test:tag_b"}) {
-            assertTrue(error.getMessage().contains(source), source);
+    @Test void namespaceAndNestedPathDetermineIdentityAndDirectoryMustMatchForm() {
+        var value=ItemPropertyDefinition.fromJson(id("addon:solid/nested/part"),json());assertEquals(id("addon:nested/part"),value.item());
+        assertThrows(IllegalArgumentException.class,()->ItemPropertyDefinition.fromJson(id("minecraft:powder/cake"),json()));
+        assertThrows(IllegalArgumentException.class,()->ItemPropertyDefinition.fromJson(id("minecraft:solid/air"),json()));
+    }
+    @Test void duplicateItemAcrossFormsIsRejectedInEitherOrder() {
+        var solid=property(CAKE.toString(),json());var liquid=json();liquid.addProperty("form","liquid");var other=property(CAKE.toString(),liquid);
+        var error=assertThrows(IllegalArgumentException.class,()->compile(List.of(solid,other)));
+        assertTrue(error.getMessage().contains("minecraft:solid/cake"));assertTrue(error.getMessage().contains("minecraft:liquid/cake"));
+        assertThrows(IllegalArgumentException.class,()->compile(List.of(other,solid)));
+    }
+    @Test void unknownItemsAndDecalsAreRejected() {
+        assertThrows(IllegalArgumentException.class,()->compile(List.of(property("missing:item",json()))));
+        var invalid=json();invalid.addProperty("decal","minecraft:stone");assertThrows(IllegalArgumentException.class,()->compile(List.of(property(CAKE.toString(),invalid))));
+    }
+    @Test void requiredFieldsRemovedFormsAndUnexpectedPropertiesFailClosed() {
+        for(String field:List.of("schema_version","form","unit_mass","decal","admission_policy","transport_requirements")){
+            var invalid=json();invalid.remove(field);assertThrows(RuntimeException.class,()->property(CAKE.toString(),invalid),field);
+        }
+        for(String field:List.of("price","experience","membership_tag","condition_set","capacity_cost")){
+            var invalid=json();invalid.addProperty(field,1);assertThrows(IllegalArgumentException.class,()->property(CAKE.toString(),invalid),field);
+        }
+        for(String form:List.of("none","food","bulk","powder","typo")){
+            var invalid=json();invalid.addProperty("form",form);assertThrows(IllegalArgumentException.class,()->property(CAKE.toString(),invalid),form);
         }
     }
-
-    @Test void classificationSnapshotCoversUntradedItemsWithoutSendingTransportParameters() {
-        var sameClass = new ItemTransportProfile(id("test:same_class"), CargoClass.GENERAL_SUPPLIES,
-            100, id("test:custom"), List.of());
-        var rules = ItemTransportRules.compile(List.of(fallback(), metal("test:metals", "test:metals", 2), sameClass),
-            ITEMS, tag -> tag.equals(id("test:custom")) ? Set.of(CUSTOM) : Set.of(IRON, COPPER));
-        var snapshot = rules.classifications();
-        assertEquals(CargoClass.GENERAL_SUPPLIES, snapshot.defaultClass());
-        assertEquals(Map.of(IRON, CargoClass.PROCESSED_RESOURCE, COPPER, CargoClass.PROCESSED_RESOURCE),
-            snapshot.overrides());
-        for (var item : ITEMS) assertEquals(rules.resolve(item).cargoClass(), snapshot.resolve(item));
-        assertEquals(CargoClass.GENERAL_SUPPLIES, snapshot.resolve(id("addon:unlisted_item")));
-    }
-
-    @Test void rejectsMissingDefaultsDuplicateIdsAndMissingTags() {
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(List.of(), ITEMS, tag -> Set.of()));
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(
-            List.of(metal("test:a", "test:tag", 1)), ITEMS, tag -> Set.of()));
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(
-            List.of(fallback(), fallback()), ITEMS, tag -> Set.of()));
-        var otherDefault = new ItemTransportProfile(id("test:other_default"), CargoClass.NONE, 0, null, List.of());
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(
-            List.of(fallback(), otherDefault), ITEMS, tag -> Set.of()));
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(
-            List.of(fallback(), metal("test:a", "test:tag", 1)), ITEMS, tag -> null));
-    }
-
-    @Test void rejectsUnknownAndAirMembersButAllowsAnExplicitEmptyTag() {
-        var profiles = List.of(fallback(), metal("test:a", "test:tag", 1));
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(profiles, ITEMS,
-            tag -> Set.of(id("missing:item"))));
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportRules.compile(profiles,
-            Set.of(id("minecraft:air")), tag -> Set.of(id("minecraft:air"))));
-        assertEquals(0, ItemTransportRules.compile(profiles, ITEMS, tag -> Set.of()).classifiedItemCount());
-    }
-
-    @Test void failedReloadPreservesPublishedGenerationAndLoadedSnapshot() {
-        var book = new ItemTransportRuleBook();
-        assertThrows(IllegalStateException.class, book::snapshot);
-        var first = book.publish(List.of(fallback(), metal("test:a", "test:tag", 2)), ITEMS, tag -> Set.of(IRON));
-        var loaded = first.rules().resolve(IRON);
-        assertThrows(IllegalArgumentException.class, () -> book.publish(
-            List.of(fallback(), metal("test:a", "test:tag", 5), metal("test:b", "test:other", 6)),
-            ITEMS, tag -> Set.of(IRON)));
-        assertSame(first, book.snapshot());
-        var next = book.publish(List.of(fallback(), metal("test:a", "test:tag", 5)), ITEMS, tag -> Set.of(IRON));
-        assertEquals(2, next.revision());
-        assertEquals(2, loaded.unitMass());
-        assertEquals(5, next.rules().resolve(IRON).unitMass());
-        assertNotEquals(loaded, next.rules().resolve(IRON));
-    }
-
-    @Test void profilesContainNoMarketOrCapacityWeightsAndRejectUnknownClasses() {
-        var json = profileJson();
-        var profile = ItemTransportProfile.fromJson(id("test:profile"), json);
-        assertEquals(CargoClass.GENERAL_SUPPLIES, profile.cargoClass());
-        assertTrue(profile.isDefault());
-        for (String removed : new String[]{"base_integrity", "base_value", "price", "capacity_cost"}) {
-            var invalid = json.deepCopy(); invalid.addProperty(removed, 1);
-            assertThrows(IllegalArgumentException.class, () -> ItemTransportProfile.fromJson(id("test:p"), invalid));
+    @Test void fourFormsDoNotPretendItemPayloadsAreLiquidGasOrLivingCreatures() {
+        var box=new CargoContainerSnapshot("","","","","S",1,100,5,List.of("solid","liquid","gas","living"),List.of(),"",0);
+        for(String form:List.of("solid","liquid","gas","living")){
+            var value=json();value.addProperty("form",form);var property=property(CAKE.toString(),value);
+            assertTrue(property.form().current());assertEquals(form.equals("solid"),box.supports(property.snapshot()));
         }
-        json.addProperty("cargo_class", "typo");
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportProfile.fromJson(id("test:p"), json));
     }
-
-    @Test void newLossParametersRequireIntegerCountsAndIntervals() {
-        var json = profileJson();
-        json.add("transport_requirements", JsonParser.parseString("""
+    @Test void clientMetadataIsClassificationOnly() {
+        var catalog=compile(List.of(property(CAKE.toString(),json()),property(POTATO.toString(),json()))).classifications();
+        assertEquals(Set.of(CAKE,POTATO),catalog.overrides().keySet());assertEquals(CargoClass.SOLID,catalog.resolve(CUSTOM));
+        assertEquals(ItemAdmissionPolicy.STANDARD,catalog.details().get(CAKE).admission());
+    }
+    @Test void failedReloadKeepsGenerationAndChangesDoNotMutateLoadedRules() {
+        var book=new ItemTransportRuleBook();assertThrows(IllegalStateException.class,book::snapshot);
+        var first=book.publish(List.of(property(CAKE.toString(),json())),ITEMS,x->true);var frozen=first.rules().resolve(CAKE);
+        assertThrows(IllegalArgumentException.class,()->book.publish(List.of(property("missing:item",json())),ITEMS,x->true));assertSame(first,book.snapshot());
+        var edit=json();edit.addProperty("unit_mass",0.3);edit.addProperty("decal","cargoverse:decal_general_supplies");
+        var next=book.publish(List.of(property(CAKE.toString(),edit)),ITEMS,x->true);assertEquals(2,next.revision());
+        assertEquals(0.1,frozen.unitMass());assertEquals(id("cargoverse:decal_food"),frozen.decal());assertNotEquals(frozen,next.rules().resolve(CAKE));
+    }
+    @Test void directConditionsKeepIntegerLossAndPerItemParameters() {
+        var timed=json();timed.add("transport_requirements",JsonParser.parseString("""
             [{"id":"cargoverse:time_limit","protection_ticks":100,"loss_interval_ticks":20,"loss_count":10}]
             """));
-        var snapshot = ItemTransportProfile.fromJson(id("test:p"), json).snapshot();
-        var changed = snapshot.requirements(); changed.get(0).getAsJsonObject().addProperty("loss_count", 999);
-        assertEquals(10, snapshot.requirements().get(0).getAsJsonObject().get("loss_count").getAsInt());
-        assertEquals(snapshot, ItemTransportProfile.fromJson(id("test:p"), json.deepCopy()).snapshot());
-        for (String value : new String[]{"0", "-1", "1.5", "\"10\""}) {
-            var invalid = json.deepCopy();
-            invalid.getAsJsonArray("transport_requirements").get(0).getAsJsonObject()
-                .add("loss_count", JsonParser.parseString(value));
-            assertThrows(IllegalArgumentException.class, () -> ItemTransportProfile.fromJson(id("test:p"), invalid));
-        }
-        var legacy = json.deepCopy();
-        legacy.getAsJsonArray("transport_requirements").get(0).getAsJsonObject().addProperty("damage_per_second", 0.5);
-        assertThrows(IllegalArgumentException.class, () -> ItemTransportProfile.fromJson(id("test:p"), legacy));
-    }
-
-    @Test void profileConfigurationRejectsRemovedAndEmptyClasses() {
-        for (String removed : List.of("none", "refined_resource", "aquatic", "special_resource")) {
-            var json = profileJson();
-            json.addProperty("cargo_class", removed);
-            assertThrows(IllegalArgumentException.class, () -> ItemTransportProfile.fromJson(id("test:p"), json));
+        var cake=property(CAKE.toString(),timed).snapshot();assertTrue(cake.timeLimit().isPresent());assertTrue(property(POTATO.toString(),json()).snapshot().timeLimit().isEmpty());
+        var copy=cake.requirements();copy.get(0).getAsJsonObject().addProperty("loss_count",999);assertEquals(10,cake.requirements().get(0).getAsJsonObject().get("loss_count").getAsInt());
+        for(String bad:List.of("0","-1","1.5","\"10\"")){
+            var invalid=timed.deepCopy();invalid.getAsJsonArray("transport_requirements").get(0).getAsJsonObject().add("loss_count",JsonParser.parseString(bad));
+            assertThrows(IllegalArgumentException.class,()->property(CAKE.toString(),invalid));
         }
     }
-
-    private static JsonObject profileJson() {
-        return JsonParser.parseString("""
-            {"schema_version":1,"cargo_class":"general_supplies","unit_mass":1,"transport_requirements":[]}
-            """).getAsJsonObject();
+    @Test void integerTenthsDoNotRoundFrozenLegacyPrecision() {
+        assertEquals(0.3,property(CAKE.toString(),json()).snapshot().massFor(3));var value=json();value.addProperty("unit_mass",0.3);
+        assertEquals(0.9,property(CAKE.toString(),value).snapshot().massFor(3));value.addProperty("unit_mass",1_000_000);
+        assertEquals(1_000_000D*Integer.MAX_VALUE,property(CAKE.toString(),value).snapshot().massFor(Integer.MAX_VALUE));
+        var old=JsonParser.parseString("""
+            {"schema_version":2,"cargo_class":"powder","unit_mass":0.055556,"admission_policy":"standard","transport_requirements":[]}
+            """).getAsJsonObject();var legacy=ItemTransportProfile.fromSnapshot(id("old:powder"),old).snapshot();
+        assertEquals(0.055556*81,legacy.massFor(81));assertEquals(CargoClass.POWDER,legacy.cargoClass());
     }
 }

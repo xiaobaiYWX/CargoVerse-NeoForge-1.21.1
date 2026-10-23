@@ -5,7 +5,7 @@
     {
       "id": "hec_apollo_sd_s",
       "min_prosperity_level": 0,
-      "required_license_level": "S",
+      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
@@ -41,7 +41,7 @@
     {
       "id": "hec_apollo_sd_m",
       "min_prosperity_level": 1,
-      "required_license_level": "M",
+      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
@@ -77,7 +77,7 @@
     {
       "id": "hec_apollo_sd_l",
       "min_prosperity_level": 2,
-      "required_license_level": "L",
+      "required_license_level": "X",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
@@ -105,150 +105,6 @@
         {
           "ingredient": {
             "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
-    },
-    {
-      "id": "hec_cryovault_sd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:hec/cryovault_sd_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 140
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:snow_block"
-          },
-          "count": 4
-        }
-      ]
-    },
-    {
-      "id": "hec_cryovault_sd_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hec/cryovault_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 280
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:snow_block"
-          },
-          "count": 8
-        }
-      ]
-    },
-    {
-      "id": "hec_cryovault_sd_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:hec/cryovault_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 560
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:snow_block"
-          },
-          "count": 16
-        }
-      ]
-    },
-    {
-      "id": "hec_reclaimer_sd_m",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hec/reclaimer_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 180
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
           },
           "count": 8
         }

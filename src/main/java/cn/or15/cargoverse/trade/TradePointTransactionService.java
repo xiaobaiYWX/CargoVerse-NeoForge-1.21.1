@@ -55,7 +55,7 @@ public final class TradePointTransactionService {
         var state = TradePointDayProcessor.recoveredState(level, id);
         var definition = CargoDataReloadListener.INSTANCE.get()
             .good(ResourceLocation.tryParse(good)).orElse(null);
-        if (definition == null || (input ? state.resourceCatalog().acquisition(good)
+        if (definition == null && CargoDataReloadListener.INSTANCE.get().fluid(ResourceLocation.tryParse(good)).isEmpty() || (input ? state.resourceCatalog().acquisition(good)
             : state.resourceCatalog().sale(good)).isEmpty()) return;
         data.put(applyCargoTrade(state, config, good, TradePointPricingService.baseUnitPrice(state, good, input),
             value, experience, units, input, level.getGameTime()));

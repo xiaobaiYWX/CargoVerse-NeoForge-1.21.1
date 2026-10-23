@@ -28,7 +28,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_transport")
 @PrefixGameTestTemplate(false)
 public final class NaturalTransportExperienceGameTests {
     private NaturalTransportExperienceGameTests() {}
@@ -163,7 +163,7 @@ public final class NaturalTransportExperienceGameTests {
         var level = helper.getLevel();
         String destination = station(helper, new BlockPos(7,1,6), true);
         helper.runAfterDelay(4, () -> {
-            helper.assertTrue(setup.receiver().bindTo(setup.core()), "Player warehouse setup failed");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver(), setup.core()), "Player warehouse setup failed");
             var core = setup.core();
             var bank = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
             VoidSettlementUnitItem.setBalance(bank, 1000);

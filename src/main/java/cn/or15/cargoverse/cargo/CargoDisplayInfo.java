@@ -25,7 +25,7 @@ public record CargoDisplayInfo(
         List<String> affixes = loaded ? CargoAffixHelper.parseAffixIds(load.affixIdsRaw()) : List.of();
         return new CargoDisplayInfo(
             asset.displayName(),
-            loaded && !load.isQuarantined() ? load.option().displayName() : "",
+            loaded && !load.isQuarantined() ? load.displayName() : "",
             loaded ? load.units() : 0,
             affixNameKeys(load, affixes),
             (long) asset.container().purchasePrice() + (loaded ? load.acquisitionCost() : 0L),
@@ -65,7 +65,7 @@ public record CargoDisplayInfo(
     }
 
     private static long timeLimitDeadline(CargoLoad load, List<String> affixes) {
-        var clock=load.items() == null ? null : load.items().clock();
+        var clock=load.content() == null ? null : load.content().clock();
         if(clock == null) return 0;
         long duration=clock.schedule().protectionTicks();
         return clock.refreshedAt() > Long.MAX_VALUE-duration ? Long.MAX_VALUE : clock.refreshedAt()+duration;

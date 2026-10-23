@@ -11,10 +11,12 @@ public final class ItemCargoClassificationCatalog {
     private ItemCargoClassifications current;
     private CargoClass pendingDefault;
     private Map<ResourceLocation, CargoClass> pending;
+    private Map<ResourceLocation, ItemCargoClassifications.Detail> pendingDetails;
 
     public void receive(ItemCargoClassifications chunk, boolean first, boolean last) {
         if (first) {
             pending = new LinkedHashMap<>();
+            pendingDetails = new LinkedHashMap<>();
             pendingDefault = chunk.defaultClass();
         }
         if (pending == null) return;
@@ -27,8 +29,9 @@ public final class ItemCargoClassificationCatalog {
             }
             if (pending.size() > ItemCargoClassifications.MAX_ITEMS)
                 throw new IllegalArgumentException("Item classifications exceed limit");
+            pendingDetails.putAll(chunk.details());
             if (last) {
-                current = new ItemCargoClassifications(pendingDefault, pending);
+                current = new ItemCargoClassifications(pendingDefault, pending, pendingDetails);
                 resetPending();
             }
         } catch (RuntimeException invalid) {
@@ -46,8 +49,13 @@ public final class ItemCargoClassificationCatalog {
         resetPending();
     }
 
+    public @Nullable ItemCargoClassifications.Detail detail(ResourceLocation itemId) {
+        return current == null ? null : current.details().get(itemId);
+    }
+
     private void resetPending() {
         pending = null;
+        pendingDetails = null;
         pendingDefault = null;
     }
 }

@@ -1,4 +1,5 @@
 package cn.or15.cargoverse.trade;
+import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 
 import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.blockentity.*;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_logistics")
 @PrefixGameTestTemplate(false)
 public final class PlayerWarehouseManagementGameTests {
     @GameTest(template="rail_empty", timeoutTicks=45, batch="warehouse_management")
@@ -40,12 +41,12 @@ public final class PlayerWarehouseManagementGameTests {
         for (var player : List.of(owner, manager, stranger)) player.setPos(Vec3.atCenterOf(terminalPos));
         bindArea(helper, setup.core(), false, new BlockPos(8, 1, 1));
         bindArea(helper, setup.core(), true, new BlockPos(8, 1, 9));
-        helper.assertTrue(terminal.bindTo(setup.core()), "Warehouse did not bind");
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(terminal, setup.core()), "Warehouse did not bind");
         helper.assertTrue(terminal.worldUiTargetSnapshot().requireSurface("settings") != null,
             "Warehouse SET surface was not available through its controller");
         helper.runAfterDelay(4, () -> {
             var core = setup.core();
-            helper.assertTrue(setup.receiver().bindTo(core), "Vault receiver did not bind");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver(), core), "Vault receiver did not bind");
             var inv = setup.vault().getInventoryOfBlock();
             inv.setStackInSlot(0, new ItemStack(Items.BREAD, 10));
             inv.setStackInSlot(1, new ItemStack(Items.CARROT, 8));
@@ -82,7 +83,7 @@ public final class PlayerWarehouseManagementGameTests {
             helper.assertTrue(!terminal.executeWarehouseTransfer(owner, true), "Inactive mode button executed");
             helper.assertTrue(terminal.executeWarehouseTransfer(owner, false), "Courier failed to load actual wheat");
             var loaded = repository.findById(id);
-            helper.assertTrue(loaded.load().units() == 5 && loaded.load().identity().itemId().equals(ResourceLocation.parse("minecraft:wheat"))
+            helper.assertTrue(loaded.load().units() == 5 && ItemCargoLoads.identity(loaded.load()).itemId().equals(ResourceLocation.parse("minecraft:wheat"))
                 && inv.getStackInSlot(2).getCount() == 4,
                 "Native items/count diverged");
             helper.assertTrue(core.walletBalance() == 0 && core.totalTradeValue() == 0 && core.totalCargoThroughput() == 0
@@ -118,15 +119,21 @@ public final class PlayerWarehouseManagementGameTests {
     }
     private static void bindArea(GameTestHelper helper, PlayerTradePointBlockEntity core, boolean unloading, BlockPos origin) {
         var level = helper.getLevel();
-        var type = unloading ? PlayerTradeAreaType.UNLOADING : PlayerTradeAreaType.LOADING;
-        var block = unloading ? ModBlocks.PLAYER_UNLOADING_AREA_MARKER.get() : ModBlocks.PLAYER_LOADING_AREA_MARKER.get();
-        BlockPos[] corners = { helper.absolutePos(origin), helper.absolutePos(origin.east(4)),
-            helper.absolutePos(origin.south(4)), helper.absolutePos(origin.east(4).south(4)) };
-        var areaId = UUID.randomUUID();
-        for (var pos : corners) level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL);
-        for (var pos : corners) ((PlayerTradeAreaMarkerBlockEntity)level.getBlockEntity(pos)).form(areaId, corners);
-        PlayerTradeAreaSavedData.get(level).register(areaId, type, level, corners);
-        helper.assertTrue(((PlayerTradeAreaMarkerBlockEntity)level.getBlockEntity(corners[0])).bindTo(core), "Area did not bind");
+        var component = unloading ? PlayerTradePointComponentType.UNLOADER : PlayerTradePointComponentType.LOADER;
+        var terminalPos = core.componentPosition(component);
+        if (terminalPos == null) {
+            terminalPos = helper.absolutePos(origin.west().north());
+            var terminalBlock = unloading ? ModBlocks.PLAYER_CARGO_UNLOADER.get() : ModBlocks.PLAYER_CONTAINER_LOADER.get();
+            level.setBlock(terminalPos, terminalBlock.defaultBlockState(), Block.UPDATE_ALL);
+            terminalBlock.setPlacedBy(level, terminalPos, terminalBlock.defaultBlockState(), null, ItemStack.EMPTY);
+            helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(level.getBlockEntity(terminalPos), core), "Main terminal did not bind");
+        }
+        var terminal = (PlayerCargoTerminalBlockEntity)level.getBlockEntity(terminalPos);
+        helper.assertTrue(terminal.markerGroundPosition().equals(helper.absolutePos(origin)), "Fixture corner did not match terminal mast");
+        var marker = unloading ? ModBlocks.PLAYER_UNLOADING_AREA_MARKER.get() : ModBlocks.PLAYER_LOADING_AREA_MARKER.get();
+        for (var local : List.of(origin.east(4), origin.south(4), origin.east(4).south(4)))
+            level.setBlock(helper.absolutePos(local), marker.defaultBlockState(), Block.UPDATE_ALL);
+        helper.assertTrue(PlayerTradeAreaFormationService.form(level, terminalPos) == PlayerTradeAreaFormationService.Result.SUCCESS, "Terminal plus three rods did not form");
     }
     private PlayerWarehouseManagementGameTests() {}
 }

@@ -18,8 +18,8 @@ import java.util.Objects;
 /** Four-row sale/purchase display for the player information cabinet. */
 public final class PlayerWarehouseInformationCabinetDisplay {
     private static final int NAME_SLOTS = 8;
-    private static final int CAPACITY_SLOTS = 12;
-    private static final int PRICE_SLOTS = 13;
+    private static final int CAPACITY_SLOTS = 19;
+    private static final int PRICE_SLOTS = 19;
     private static final SplitFlapDisplay NAME = flap(NAME_SLOTS,
         SplitFlapDisplay.Alignment.LEFT, "inventory_cargo_name");
     private static final SplitFlapDisplay CAPACITY = flap(CAPACITY_SLOTS,
@@ -68,11 +68,11 @@ public final class PlayerWarehouseInformationCabinetDisplay {
                 full, WorldUiRenderLayers.CONTENT, rowAnimation.name);
             case "capacity" -> CAPACITY.renderAnimated(context,
                 row == null ? "" : available(row, state.saleMode()) + "/"
-                    + row.capacity(),
+                    + row.capacity() + cn.or15.cargoverse.cargo.content.CargoSelectors.kind(row.cargoGoodId()).unit(),
                 full, WorldUiRenderLayers.CONTENT, rowAnimation.capacity);
             case "price" -> PRICE.renderAnimated(context,
                 row == null ? "" : TerminalDisplayText.fitWithSuffix(
-                    Integer.toString(price(row, state.saleMode())), "VB/U",
+                    Integer.toString(price(row, state.saleMode())), "VB/" + cn.or15.cargoverse.cargo.content.CargoSelectors.kind(row.cargoGoodId()).measure().operationUnit(),
                     PRICE_SLOTS), full, WorldUiRenderLayers.CONTENT,
                 rowAnimation.price);
             case "icon" -> {

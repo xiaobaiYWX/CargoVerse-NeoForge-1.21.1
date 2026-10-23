@@ -12,8 +12,19 @@ public final class ItemCargoAdmission {
 
     private ItemCargoAdmission() {}
 
+    public static void requirePackable(ItemStack stack, cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy policy) {
+        if(policy == cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.BLOCKED)
+            throw new ItemCargoAdmissionException("unsupported_item");
+        if (stack == null || stack.isEmpty()) throw new ItemCargoAdmissionException("empty_input");
+        if(policy == cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.EMPTY_STORAGE) ItemStorageAdapters.requireEmpty(stack);
+        requirePackable(stack);
+    }
+
     public static void requirePackable(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) throw new IllegalArgumentException("Empty cargo input");
+        if (stack == null || stack.isEmpty()) throw new ItemCargoAdmissionException("empty_input");
+        if (stack.has(DataComponents.CONTAINER_LOOT)) throw new ItemCargoAdmissionException("deferred_contents");
+        if (stack.has(DataComponents.BUCKET_ENTITY_DATA) || stack.has(DataComponents.ENTITY_DATA))
+            throw new ItemCargoAdmissionException("contained_creatures");
         if (stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
                 .nonEmptyItems().iterator().hasNext()
             || !stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY).isEmpty()
@@ -21,17 +32,17 @@ public final class ItemCargoAdmission {
             || stack.has(DataComponents.BUCKET_ENTITY_DATA)
             || stack.has(DataComponents.ENTITY_DATA)
             || hasNestedBlockEntityContents(stack)) {
-            throw new IllegalArgumentException("Nested or deferred contents are not supported cargo");
+            throw new ItemCargoAdmissionException("contained_items");
         }
         var inventory = stack.getCapability(Capabilities.ItemHandler.ITEM);
         if (inventory != null) {
             int slots = inventory.getSlots();
             if (slots < 0 || slots > MAX_STORAGE_SLOTS) {
-                throw new IllegalArgumentException("Unbounded nested item storage");
+                throw new ItemCargoAdmissionException("unverifiable_storage");
             }
             for (int slot = 0; slot < slots; slot++) {
                 if (!inventory.getStackInSlot(slot).isEmpty()) {
-                    throw new IllegalArgumentException("Nonempty nested item storage");
+                    throw new ItemCargoAdmissionException("contained_items");
                 }
             }
         }
@@ -39,11 +50,11 @@ public final class ItemCargoAdmission {
         if (fluids != null) {
             int tanks = fluids.getTanks();
             if (tanks < 0 || tanks > MAX_STORAGE_SLOTS) {
-                throw new IllegalArgumentException("Unbounded nested fluid storage");
+                throw new ItemCargoAdmissionException("unverifiable_storage");
             }
             for (int tank = 0; tank < tanks; tank++) {
                 if (!fluids.getFluidInTank(tank).isEmpty()) {
-                    throw new IllegalArgumentException("Nonempty nested fluid storage");
+                    throw new ItemCargoAdmissionException("contained_fluid");
                 }
             }
         }

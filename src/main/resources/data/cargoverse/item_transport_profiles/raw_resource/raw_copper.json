@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/raw_resource/raw_copper",
-  "cargo_class": "raw_resource",
-  "unit_mass": 0.222222,
-  "transport_requirements": []
-}

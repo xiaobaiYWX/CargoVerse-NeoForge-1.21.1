@@ -2,7 +2,7 @@ package cn.or15.cargoverse.trade;
 
 import net.minecraft.resources.ResourceLocation;
 
-/** Fourteen item transport categories for Minecraft, Create and Aeronautics; NONE is not cargo. */
+/** Four physical forms. Removed categories remain exclusively for frozen asset/statistic decoding. */
 public enum CargoClass {
     NONE("none", 34),
     AGRICULTURE("agriculture", 38),
@@ -18,7 +18,9 @@ public enum CargoClass {
     VEHICLE("vehicle", 35),
     LOGISTICS_EQUIPMENT("logistics_equipment", 37),
     TOOLS_EQUIPMENT("tools_equipment", 36),
-    GENERAL_SUPPLIES("general_supplies", 34);
+    GENERAL_SUPPLIES("general_supplies", 34),
+    SOLID("solid", 37), BULK("bulk", 35), POWDER("powder", 38),
+    LIQUID("liquid",38), GAS("gas",37), LIVING("living",38);
 
     private final String id;
     private final int decalHeight;
@@ -26,9 +28,10 @@ public enum CargoClass {
     public String id() { return id; }
     public String translationKey() { return "cargo_class.cargoverse." + id; }
 
-    /** V4 artwork is shared only by container decals in this class. */
-    public String decalId() { return id; }
-    public String decalTexturePath() { return "textures/block/decal/cargo_class/" + id + ".png"; }
+    /** Existing artwork for form icons and legacy snapshot decoding, not live cargo decal selection. */
+    public String decalId() { return switch(this) { case SOLID -> "construction_material"; case BULK -> "raw_resource"; case POWDER, LIQUID -> "chemical_material"; case GAS -> "energy_fuel"; case LIVING -> "agriculture"; default -> id; }; }
+    public String decalTexturePath() { return "textures/block/decal/cargo_class/" + decalId() + ".png"; }
+    public boolean current() { return this == SOLID || this == LIQUID || this == GAS || this == LIVING; }
     public int decalWidth() { return 32; }
     public int decalHeight() { return decalHeight; }
     public ResourceLocation iconTexture() {

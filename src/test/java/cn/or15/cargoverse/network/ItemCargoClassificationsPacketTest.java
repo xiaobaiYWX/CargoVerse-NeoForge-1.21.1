@@ -11,13 +11,28 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class ItemCargoClassificationsPacketTest {
+    @Test void currentFormAndAdmissionProtectionMetadataRoundTripWithoutOrdinals() {
+        var id = ResourceLocation.parse("minecraft:gunpowder");
+        var details = Map.of(id,new ItemCargoClassifications.Detail(
+            cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,10));
+        var packet = new ItemCargoClassificationsPacket(new ItemCargoClassifications(
+            CargoClass.SOLID,Map.of(id,CargoClass.GAS),details),true,true);
+        var buf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            packet.encode(buf);
+            assertEquals(packet,ItemCargoClassificationsPacket.decode(buf));
+            assertEquals(0,buf.readableBytes());
+            assertThrows(IllegalArgumentException.class, () -> new ItemCargoClassifications.Detail(
+                cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,16));
+        } finally { buf.release(); }
+    }
     @Test void roundTripsEveryCategoryInAFullChunkWithoutConsumingTrailingData() {
         var entries = new LinkedHashMap<ResourceLocation, CargoClass>();
-        var classes = CargoClass.values();
+        var classes = java.util.Arrays.stream(CargoClass.values()).filter(CargoClass::current).toArray(CargoClass[]::new);
         for (int i = 0; i < ItemCargoClassificationsPacket.CHUNK_SIZE; i++)
-            entries.put(ResourceLocation.parse("test:item_" + i), classes[1 + i % (classes.length - 1)]);
+            entries.put(ResourceLocation.parse("test:item_" + i), classes[i % classes.length]);
         var packet = new ItemCargoClassificationsPacket(
-            new ItemCargoClassifications(CargoClass.GENERAL_SUPPLIES, entries), true, false);
+            new ItemCargoClassifications(CargoClass.SOLID, entries), true, false);
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             packet.encode(buf);
@@ -30,7 +45,7 @@ class ItemCargoClassificationsPacketTest {
 
     @Test void emptySnapshotStillSynchronizesAChangedDefault() {
         var packet = new ItemCargoClassificationsPacket(
-            new ItemCargoClassifications(CargoClass.FOOD, Map.of()), true, true);
+            new ItemCargoClassifications(CargoClass.LIQUID, Map.of()), true, true);
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             packet.encode(buf);
@@ -43,14 +58,14 @@ class ItemCargoClassificationsPacketTest {
         for (int count : new int[]{-1, 257, Integer.MAX_VALUE}) {
             var buf = new FriendlyByteBuf(Unpooled.buffer());
             try {
-                buf.writeBoolean(true).writeBoolean(true).writeVarInt(CargoClass.FOOD.ordinal()).writeVarInt(count);
+                buf.writeBoolean(true).writeBoolean(true).writeUtf("solid").writeVarInt(count);
                 assertThrows(IllegalArgumentException.class, () -> ItemCargoClassificationsPacket.decode(buf));
             } finally { buf.release(); }
         }
-        for (int ordinal : new int[]{-1, 0, CargoClass.values().length, Integer.MAX_VALUE}) {
+        for (String invalid : new String[]{"none", "", "not_a_form"}) {
             var buf = new FriendlyByteBuf(Unpooled.buffer());
             try {
-                buf.writeBoolean(true).writeBoolean(true).writeVarInt(ordinal).writeVarInt(0);
+                buf.writeBoolean(true).writeBoolean(true).writeUtf(invalid).writeVarInt(0);
                 assertThrows(IllegalArgumentException.class, () -> ItemCargoClassificationsPacket.decode(buf));
             } finally { buf.release(); }
         }
@@ -59,14 +74,14 @@ class ItemCargoClassificationsPacketTest {
     @Test void rejectsDuplicateItemIdsAndOversizedConstruction() {
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            buf.writeBoolean(true).writeBoolean(true).writeVarInt(CargoClass.FOOD.ordinal()).writeVarInt(2);
-            for (int i = 0; i < 2; i++) buf.writeUtf("test:item").writeVarInt(CargoClass.FOOD.ordinal());
+            buf.writeBoolean(true).writeBoolean(true).writeUtf("solid").writeVarInt(2);
+            for (int i = 0; i < 2; i++) buf.writeUtf("test:item").writeUtf("solid").writeBoolean(false);
             assertThrows(IllegalArgumentException.class, () -> ItemCargoClassificationsPacket.decode(buf));
         } finally { buf.release(); }
         var entries = new LinkedHashMap<ResourceLocation, CargoClass>();
         for (int i = 0; i <= ItemCargoClassificationsPacket.CHUNK_SIZE; i++)
-            entries.put(ResourceLocation.parse("test:item_" + i), CargoClass.FOOD);
+            entries.put(ResourceLocation.parse("test:item_" + i), CargoClass.LIQUID);
         assertThrows(IllegalArgumentException.class, () -> new ItemCargoClassificationsPacket(
-            new ItemCargoClassifications(CargoClass.FOOD, entries), true, true));
+            new ItemCargoClassifications(CargoClass.LIQUID, entries), true, true));
     }
 }

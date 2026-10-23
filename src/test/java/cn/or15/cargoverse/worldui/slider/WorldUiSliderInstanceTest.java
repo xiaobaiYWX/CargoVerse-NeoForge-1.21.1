@@ -36,6 +36,17 @@ class WorldUiSliderInstanceTest {
     }
 
     @Test
+    void labelsFollowTheConfiguredStepWithoutBinaryTails() {
+        var decimal = COMPONENT.instance("decimal", 16, 0, 1, 0.1D);
+        assertEquals("0.3", decimal.formatValue(0.1D + 0.2D));
+        assertEquals("0", decimal.formatValue(1.42E-14D));
+        var fine = COMPONENT.instance("fine", 16, 0, 0.01D, 0.0001D);
+        assertEquals("0.0031", fine.formatValue(0.0031000000000000003D));
+        var count = COMPONENT.instance("count", 16, 0, 100, 1);
+        assertEquals("38", count.formatValue(37.7D));
+    }
+
+    @Test
     void movingHitPlaneFollowsThumbInsteadOfWholeTrack() {
         WorldUiSliderInstance slider = COMPONENT.instance("amount", 16.0D,
             0.0D, 100.0D, 1.0D);

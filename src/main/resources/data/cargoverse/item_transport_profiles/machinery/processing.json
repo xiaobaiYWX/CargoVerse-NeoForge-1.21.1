@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/machinery/processing",
-  "cargo_class": "machinery",
-  "unit_mass": 1,
-  "transport_requirements": []
-}

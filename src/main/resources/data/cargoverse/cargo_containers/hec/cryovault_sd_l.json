@@ -1,26 +1,24 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/hec/cryovault/hec_cryovault_sd_l",
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
   "manufacturer": "cargoverse:hec",
-  "display_name": "HEC CryoVault 遮光保存柜 L 型",
-  "description": "§lHEC CryoVault 遮光保存柜 L 型\n§r§7通过遮光、防潮与固定设计保存敏感试剂、药品和样本，适合需要被动环境保护的运输。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：CryoVault 遮光保存柜",
+  "display_name": "HEC CryoVault 冷冻保存柜 L 型",
+  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 160,
-  "empty_mass": 120,
+  "capacity": 210,
+  "empty_mass": 160,
   "allowed_cargo_classes": [
-    "chemical_material",
-    "food",
-    "agriculture"
+    "solid"
   ],
   "special_designs": [
-    "cargoverse:light_sensitive",
-    "cargoverse:moisture_proof",
-    "cargoverse:keep_upright"
+    "cargoverse:moisture_proof"
   ],
   "design_defects": [],
   "tags": [
-    "series.hec.cryovault"
-  ]
+    "series.hec.cryovault",
+    "not_manufacturable"
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

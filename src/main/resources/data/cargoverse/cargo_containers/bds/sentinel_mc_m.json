@@ -2,23 +2,24 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/bds/sentinel/bds_sentinel_mc_m",
   "manufacturer": "cargoverse:bds",
-  "display_name": "BDS Sentinel 安防装备柜 M 型",
-  "description": "§lBDS Sentinel 安防装备柜 M 型\n§r§7承运小批安防装备、电子器件与工具，以加固结构和缓冲、防潮设计保障航线补给。\n§r§l制造商：铁壁防务集团 / Bastion Defense Systems\n§r§l系列：Sentinel 安防装备柜",
+  "display_name": "BDS Sentinel 装备防护柜 M 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 80,
-  "empty_mass": 56,
+  "capacity": 95,
+  "empty_mass": 65,
   "allowed_cargo_classes": [
-    "tools_equipment",
-    "electronics"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:fragile",
-    "cargoverse:moisture_proof"
+    "cargoverse:moisture_proof",
+    "cargoverse:keep_upright"
   ],
   "design_defects": [],
   "tags": [
     "series.bds.sentinel"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

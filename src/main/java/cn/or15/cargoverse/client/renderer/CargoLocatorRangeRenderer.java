@@ -4,7 +4,6 @@ import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.locator.CargoOperationArea;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
-import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -87,8 +86,8 @@ public final class CargoLocatorRangeRenderer {
         for (CachedArea point : cachedPoints) {
             if (point.blockEntity().isRemoved()
                 || point.blockEntity().getLevel() != level) continue;
-            if (point.blockEntity() instanceof PlayerTradeAreaMarkerBlockEntity marker
-                && !marker.isUsable()) continue;
+            if (point.blockEntity() instanceof PlayerCargoTerminalBlockEntity terminal
+                && !terminal.isAreaUsable()) continue;
             AABB bounds = point.area().areaBounds();
             boolean targetVisible = isVisible(point.area().locatorType(), bounds,
                 viewer);
@@ -194,14 +193,9 @@ public final class CargoLocatorRangeRenderer {
                     ChunkStatus.FULL, false);
                 if (chunk == null) continue;
                 chunk.getBlockEntities().values().forEach(blockEntity -> {
-                    // Player terminals delegate to their marker area. Render
-                    // that logical area once at its canonical corner.
+                    // A player terminal is the single owner/renderer of its ground-plane area.
                     if (blockEntity instanceof CargoOperationArea area
-                        && !(blockEntity
-                            instanceof PlayerCargoTerminalBlockEntity)
-                        && (!(blockEntity
-                            instanceof PlayerTradeAreaMarkerBlockEntity marker)
-                            || marker.isUsable() && marker.isController())) {
+                        && (!(blockEntity instanceof PlayerCargoTerminalBlockEntity terminal) || terminal.isAreaUsable())) {
                         points.add(new CachedArea(blockEntity, area));
                         pointPositions.add(blockEntity.getBlockPos().immutable());
                     }

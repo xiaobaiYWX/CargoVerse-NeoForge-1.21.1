@@ -46,10 +46,9 @@ public final class CargoInstanceRepository {
 
     private CargoContainerInstance settle(CargoContainerInstance asset) {
         if(asset == null || !asset.hasCargo() || asset.load().isInvalid()) return asset;
-        var change=asset.load().items().settle(level.getServer().overworld().getGameTime());
-        var items=change.load().orElse(null);
-        if(!java.util.Objects.equals(items,asset.load().items())) {
-            asset=asset.withLoad(asset.load().withItems(items));
+        var content=asset.load().content().settled(level.getServer().overworld().getGameTime());
+        if(!java.util.Objects.equals(content,asset.load().content())) {
+            asset=asset.withLoad(asset.load().withContent(content));
             save(asset);
         }
         return asset;

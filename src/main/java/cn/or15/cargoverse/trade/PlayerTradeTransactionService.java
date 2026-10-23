@@ -1,4 +1,5 @@
 package cn.or15.cargoverse.trade;
+import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
@@ -38,14 +39,14 @@ public final class PlayerTradeTransactionService {
         CargoContainerInstance asset = nearbyContainer(level, terminal, player);
         if (asset == null) return new Preview(null, "", 0, 0, 0, 1.0D,
             0, false, "not_found");
-        if(asset.hasCargo() && !asset.load().isInvalid()) asset.load().option();
+        if(asset.hasCargo() && !asset.load().isInvalid()) ItemCargoLoads.option(asset.load());
         String goodId = locatorType == CargoLocatorType.UNLOADING
             && asset.hasCargo() ? asset.load().goodId()
             : ItemCargoKey.normalize(requestedGood);
         PlayerTradeListing listing = core.listing(goodId);
         int capacity = asset.hasCargo()
-            ? asset.container().capacityFor(asset.load().items() == null ? null : asset.load().items().transport())
-            : asset.container().capacityFor(goodId);
+            ? asset.load().capacityIn(asset.container())
+            : CargoLoadingRules.equipment(asset).capacityFor(goodId);
         int containerUnits = asset.hasCargo() ? asset.load().units() : 0;
         int units = Math.max(1, requestedUnits);
         String reason = validateCommon(core, asset, player);
@@ -57,7 +58,7 @@ public final class PlayerTradeTransactionService {
                 containerUnits, capacity, units);
         }
         if (reason == null && locatorType == CargoLocatorType.UNLOADING
-            && core.insertableWarehouseItems(asset.load().identity(), units) < units) reason = "stock_full";
+            && core.insertableWarehouseItems(ItemCargoLoads.identity(asset.load()), units) < units) reason = "stock_full";
         int price = quotedPrice(locatorType, listing, asset, units);
         if (reason == null) {
             if (locatorType == CargoLocatorType.LOADING) {
@@ -98,14 +99,14 @@ public final class PlayerTradeTransactionService {
             0, false, "not_found");
 
         CargoLocatorType locatorType = terminal.locatorType();
-        if(asset.hasCargo() && !asset.load().isInvalid()) asset.load().option();
+        if(asset.hasCargo() && !asset.load().isInvalid()) ItemCargoLoads.option(asset.load());
         String goodId = locatorType == CargoLocatorType.UNLOADING
             && asset.hasCargo() ? asset.load().goodId()
             : ItemCargoKey.normalize(requestedGood);
         PlayerTradeListing listing = core.listing(goodId);
         int capacity = asset.hasCargo()
-            ? asset.container().capacityFor(asset.load().items() == null ? null : asset.load().items().transport())
-            : asset.container().capacityFor(goodId);
+            ? asset.load().capacityIn(asset.container())
+            : CargoLoadingRules.equipment(asset).capacityFor(goodId);
         int containerUnits = asset.hasCargo() ? asset.load().units() : 0;
         int units = Math.max(1, requestedUnits);
         String reason = null;
@@ -117,7 +118,7 @@ public final class PlayerTradeTransactionService {
                 containerUnits, capacity, units);
         }
         if (reason == null && locatorType == CargoLocatorType.UNLOADING
-            && core.insertableWarehouseItems(asset.load().identity(), units) < units) reason = "stock_full";
+            && core.insertableWarehouseItems(ItemCargoLoads.identity(asset.load()), units) < units) reason = "stock_full";
         int price = quotedPrice(locatorType, listing, asset, units);
         return new Preview(asset, goodId, containerUnits, capacity,
             listing == null ? 0 : listing.units(),
@@ -201,7 +202,7 @@ public final class PlayerTradeTransactionService {
             }
             CargoContainerInstance updated = asset.withLoad(
                 CargoLoadMutation.remove(loaded, units));
-            transfer = core.transferVaultItems(loaded.identity(), units, true);
+            transfer = core.transferVaultItems(ItemCargoLoads.identity(loaded), units, true);
             CargoInstanceRepository.get(level).save(updated);
             CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
             core.recordTrade(price, -price, units);
@@ -260,9 +261,8 @@ public final class PlayerTradeTransactionService {
                                           int units) {
         if (!listing.salesEnabled()) return "sales_disabled";
         if (listing.sellableUnits() < units) return "stock_empty";
-        if (!asset.container().supports(goodId)) {
-            return "incompatible_container";
-        }
+        String loadingReason = CargoLoadingRules.loadingReason(asset, goodId);
+        if (loadingReason != null) return loadingReason;
         String loadedGood = asset.hasCargo()
             ? asset.load().cargoGood() : ItemCargoKey.NONE.id();
         if (!CargoLoadingRules.acceptsCurrentLoad(loadedGood, containerUnits,

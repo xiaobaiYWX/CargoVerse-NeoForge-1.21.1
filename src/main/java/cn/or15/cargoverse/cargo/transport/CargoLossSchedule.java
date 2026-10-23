@@ -1,9 +1,9 @@
 package cn.or15.cargoverse.cargo.transport;
 
-/** Fixed integer item loss, never a percentage or a fractional integrity value. */
-public record CargoLossSchedule(long protectionTicks, long intervalTicks, int itemsPerInterval) {
+/** Fixed integer native-amount loss, never trade steps, percentages or fractional integrity. */
+public record CargoLossSchedule(long protectionTicks, long intervalTicks, int amountPerInterval) {
     public CargoLossSchedule {
-        if (protectionTicks < 0 || intervalTicks <= 0 || itemsPerInterval <= 0) {
+        if (protectionTicks < 0 || intervalTicks <= 0 || amountPerInterval <= 0) {
             throw new IllegalArgumentException("Invalid cargo loss schedule");
         }
     }

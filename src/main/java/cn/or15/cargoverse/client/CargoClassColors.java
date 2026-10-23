@@ -8,6 +8,12 @@ public final class CargoClassColors {
 
     public static int color(CargoClass type) {
         return switch (type) {
+            case SOLID -> 0xE7C078;
+            case LIQUID -> 0x76BFEA;
+            case GAS -> 0x7FD9B2;
+            case LIVING -> 0x95D16B;
+            case BULK -> 0xB7A18A;
+            case POWDER -> 0x7FD9B2;
             case NONE -> 0xAAAAAA;
             case AGRICULTURE -> 0x95D16B;
             case RAW_RESOURCE -> 0xB7A18A;

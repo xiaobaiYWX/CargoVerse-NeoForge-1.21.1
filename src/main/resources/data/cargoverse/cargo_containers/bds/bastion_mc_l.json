@@ -2,26 +2,24 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/bds/bastion/bds_bastion_mc_l",
   "manufacturer": "cargoverse:bds",
-  "display_name": "BDS Bastion 驻防重装柜 L 型",
-  "description": "§lBDS Bastion 驻防重装柜 L 型\n§r§7面向驻防装备、巡逻载具与维护物资运输，以坚固外壳及缓冲、防潮设计保障驻地供给。\n§r§l制造商：铁壁防务集团 / Bastion Defense Systems\n§r§l系列：Bastion 驻防重装柜",
+  "display_name": "BDS Sentinel 装备防护柜 L 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 150,
-  "empty_mass": 96,
+  "capacity": 240,
+  "empty_mass": 135,
   "allowed_cargo_classes": [
-    "tools_equipment",
-    "vehicle",
-    "general_supplies",
-    "mechanical_parts",
-    "logistics_equipment"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:fragile",
-    "cargoverse:moisture_proof"
+    "cargoverse:moisture_proof",
+    "cargoverse:keep_upright"
   ],
   "design_defects": [],
   "tags": [
     "series.bds.bastion"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

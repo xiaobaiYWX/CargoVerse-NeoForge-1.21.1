@@ -4,9 +4,13 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 项目数据格式以当前源码和数据包定义为准。
 
-当前货物系统只使用实际物品：一柜一种完整组件变体，数量按个数、质量按 Kpg，运输损耗直接扣除物品。玩家贸易点以 Create 保险库为唯一库存，通过仓库收发器绑定；核心需手动注册，默认每位玩家最多 3 个。仓库管理终端提供免费管理装卸和所有者专用 SET，公共交易对所有身份正常收费。开发期破坏性重构不迁移旧抽象货物或自有仓库。
+当前货物系统使用实际物品与原生液体：一柜一种完整组件变体，数量按个数、质量按 Kpg，运输损耗直接扣除物品。玩家贸易点需手动注册管理核心，再沿实体物流隧道激活设备，默认路径上限 32 格、每位玩家最多 3 个核心。仓库收发器接入最多 3 个 Create 保险库和 5 个普通储罐；物品与液体均可交易和管理装卸；液体界面数量使用 mB，旋钮每档为1000mB。仓库管理终端提供免费管理装卸和所有者专用 SET，公共交易对所有身份正常收费。开发期破坏性重构不迁移旧抽象货物或自有仓库。
 
-报价与交付经验配置在具体站点，不属于物品运输参数。40 张正式自然站货物表尚待填充；A／B 指令测试站已覆盖 149 种实际物品，不能据此视为正式经济内容已完成。工程基线与剩余验收见外部文档[货物系统重构工程方案](../CargoVerse-Docs/docs/设计草案/货物系统重构工程方案.md)。
+报价与交付经验配置在具体站点，不属于物品运输参数。40 张正式自然站货物表尚待填充；A／B 指令测试站已覆盖 149 种实际物品，不能据此视为正式经济内容已完成。工程基线与剩余验收见外部文档[货物与贸易工程边界](../CargoVerse-Docs/docs/00一级系统总览/02_货物与贸易工程边界.md)。
+
+装卸区域由一个主装卸终端与三根同类标记杆形成，角点按终端长杆正下方的地面格计算；外围杆不接隧道，也不能独立成区。网络归属、区域几何和表面就绪状态分别维护，状态灯不是激活前置条件。核心安装的结算器直接使用物品模型，不维护几何和贴图副本。
+
+液体正式契约见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。气体与生物仍按独立专项推进，不添加空适配层；下一步重点验收客户端视觉、Sable 运动货柜及多人压力。
 
 ## 仓库导航
 
@@ -49,8 +53,9 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 ```text
 数据包定义
-├─ item_transport_profiles/<class>/<group>.json
-├─ tags/item/transport/<class>/<group>.json
+├─ cargoverse_item_properties/<form>/<物品路径>.json（位于物品自身命名空间）
+├─ cargoverse_fluid_properties/liquid/<流体路径>.json（位于流体自身命名空间）
+├─ cargoverse:item_storage_adapters.json（已验证空态适配器清单）
 ├─ cargo_containers
 ├─ manufacturers
 ├─ starter_containers
@@ -78,8 +83,8 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 ```text
 data/<namespace>/
-├─ item_transport_profiles/
-├─ tags/item/transport/
+├─ cargoverse_item_properties/<form>/<物品路径>.json
+├─ cargoverse_fluid_properties/liquid/<流体路径>.json
 ├─ cargo_containers/
 ├─ manufacturers/
 ├─ trade_points/
@@ -97,7 +102,7 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-物品运输属性由运输 JSON 与原版物品标签共同确定，装柜时冻结最终规则；当前采用 14 个业务分类及 V4.0 分类图标。自然贸易点引用 schema 3 资源表，按精确物品 ID、完整组件、本站单价及可选库存／收购额度交易；玩家贸易点使用所有者在仓库 SET 中配置的精确变体报价与实际保险库容量。价格和经验不写入物品运输配置。
+物品基础属性采用 schema 1 的逐物品 JSON，内置 2312 份，按“物品命名空间／四大形态／物品路径”维护。形态为独立固体 solid、液体 liquid、气体 gas、活体 living；本期实际物品均为 solid，物品与液体运输已开放，气体与生物业务仍待实现。质量、准入、运输条件和贴花直接在物品文件中声明，不再维护运输分组和成员标签；贴花不由分类推断。缺失定义采用源码默认值，装柜冻结 schema 3 规则及贴花，重载不改写途中货物。`tools/verify-item-properties.cjs` 只读核验；查阅表不是数据生成源。自然贸易点引用 schema 3 资源表，玩家贸易点使用仓库 SET 的精确变体报价与实际保险库容量，价格和经验不写入物品属性。货柜当前为 64 个主型号＋9 个历史 ID，共 73 份定义；本期 45 款采用实际结构，Silo 为 L／X／XL，Apollo 为 M／L／X。制造许可证与 size_class 一致；Silo／Reliquary 五款现有全型号测试配方，正式投放仍待平衡。4 款液体柜已开放基础业务并暂用同规格 AUI 结构，其余 15 款专项不制造，历史资产不自动换壳。实际模板清单及 SHA-256 由 tools/container-template-catalog.json 记录，tools/verify-container-templates.cjs 只读核验。详见外部文档[物品属性格式](../CargoVerse-Docs/docs/10数据包定义与模板/01_物品运输/README.md)及[现行实现与待验收](../CargoVerse-Docs/docs/14运输分类统计/08_现行实现与待验收.md)。
 
 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 
@@ -143,7 +148,7 @@ Windows：
 .\gradlew.bat build
 ```
 
-提交前完整回归使用 `.\gradlew.bat test jar runGameTestServer`；单元测试不替代 GameTest，自动回归也不替代客户端视觉与多人性能验收。当前货柜根版本 5、实例格式 9、经济版本 15、网络协议 64；客户端和服务端须使用同版。
+日常变更按影响范围选择测试，不默认运行全量回归；数据调整先做生成检查和相关单元测试，涉及服务端交互再增加相应 GameTest。发布或跨系统重构需要完整回归时使用 `.\gradlew.bat test jar runGameTestServer`。范围选择见[变更验证策略](../CargoVerse-Docs/docs/06开发与运维/06_变更验证策略.md)；自动回归不替代客户端视觉与多人性能验收。当前货柜根版本 5、实例格式 10、内容封套 1、物品包络 2、经济版本 15、网络协议 69；客户端和服务端须使用同版。开发期不迁移旧实例条目，测试货柜需重建。
 
 构建产物位于：
 

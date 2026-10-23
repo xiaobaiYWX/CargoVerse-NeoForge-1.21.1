@@ -178,6 +178,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         if (instance == null) {
             return CargoUnloaderDisplaySnapshot.empty(requested);
         }
+        if(cn.or15.cargoverse.trade.LiquidCargoService.handles(instance)) return cn.or15.cargoverse.trade.LiquidCargoService.unloaderDisplay(level,null,getTradePointId(),instance,requested);
         String containerName = instance.displayName();
         if (!instance.hasCargo()) {
             return new CargoUnloaderDisplaySnapshot(instance.containerId(),
@@ -223,7 +224,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
             requested, sellable);
     }
 
-    private CargoContainerInstance selectedContainer(ServerLevel level) {
+    public CargoContainerInstance selectedContainer(ServerLevel level) {
         List<CargoLocatorService.ResolvedLocator> points =
             CargoLocatorService.resolveAll(level, CargoLocatorType.UNLOADING,
                 this.unloadingPointIds, this.tradePointId);

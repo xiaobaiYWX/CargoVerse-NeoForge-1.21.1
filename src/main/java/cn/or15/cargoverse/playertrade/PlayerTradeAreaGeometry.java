@@ -3,8 +3,20 @@ package cn.or15.cargoverse.playertrade;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 
-/** Shared geometry rules for a formed four-marker operation area. */
+/** Shared geometry rules for a terminal corner and three passive marker corners. */
 public final class PlayerTradeAreaGeometry {
+    public static boolean isSquare(BlockPos[] corners) {
+        if (corners == null || corners.length != 4 || java.util.Arrays.stream(corners).anyMatch(java.util.Objects::isNull)
+            || java.util.Arrays.stream(corners).distinct().count() != 4) return false;
+        int minX = java.util.Arrays.stream(corners).mapToInt(BlockPos::getX).min().orElseThrow();
+        int maxX = java.util.Arrays.stream(corners).mapToInt(BlockPos::getX).max().orElseThrow();
+        int minZ = java.util.Arrays.stream(corners).mapToInt(BlockPos::getZ).min().orElseThrow();
+        int maxZ = java.util.Arrays.stream(corners).mapToInt(BlockPos::getZ).max().orElseThrow();
+        int side = maxX - minX;
+        return side >= PlayerTradeAreaFormationService.MIN_SIDE && side <= PlayerTradeAreaFormationService.MAX_SIDE
+            && side == maxZ - minZ && java.util.Arrays.stream(corners).allMatch(pos -> pos.getY() == corners[0].getY()
+                && (pos.getX() == minX || pos.getX() == maxX) && (pos.getZ() == minZ || pos.getZ() == maxZ));
+    }
     public static AABB bounds(BlockPos[] corners) {
         if (corners == null || corners.length != 4) {
             throw new IllegalArgumentException(

@@ -2,22 +2,20 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/titan/aui_titan_hd_x",
   "manufacturer": "cargoverse:aui",
-  "display_name": "AUI Titan 大宗结构柜 X 型",
-  "description": "§lAUI Titan 大宗结构柜 X 型\n§r§7面向金属、钢梁和结构模块的大宗运输，以较高装载容量承接大型工程货流。\n§r§l制造商：天穹联合工业 / Aether Union Industries\n§r§l系列：Titan 大宗结构柜",
+  "display_name": "AUI Titan 重型框架柜 X 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,
-  "capacity": 462,
-  "empty_mass": 175,
+  "capacity": 750,
+  "empty_mass": 235,
   "allowed_cargo_classes": [
-    "raw_resource",
-    "processed_resource",
-    "construction_material",
-    "logistics_equipment"
+    "solid"
   ],
   "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.aui.titan"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

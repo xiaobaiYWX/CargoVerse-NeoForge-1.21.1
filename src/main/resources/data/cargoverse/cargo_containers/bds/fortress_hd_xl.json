@@ -2,18 +2,15 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/bds/fortress/bds_fortress_hd_xl",
   "manufacturer": "cargoverse:bds",
-  "display_name": "BDS Fortress 工事运输堡 XL 型",
-  "description": "§lBDS Fortress 工事运输堡 XL 型\n§r§7承运大型防御工事、建材和配套装备，以加固结构、缓冲及固定设计保障工程交付。\n§r§l制造商：铁壁防务集团 / Bastion Defense Systems\n§r§l系列：Fortress 工事运输堡",
+  "display_name": "BDS Fortress 超规格固定柜 XL 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
-  "capacity": 360,
-  "empty_mass": 288,
+  "capacity": 1200,
+  "empty_mass": 555,
   "allowed_cargo_classes": [
-    "construction_material",
-    "tools_equipment",
-    "machinery",
-    "logistics_equipment"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:fragile",
@@ -22,5 +19,6 @@
   "design_defects": [],
   "tags": [
     "series.bds.fortress"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

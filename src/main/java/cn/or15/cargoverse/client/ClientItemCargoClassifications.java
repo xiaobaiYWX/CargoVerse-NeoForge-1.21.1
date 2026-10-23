@@ -18,6 +18,9 @@ public final class ClientItemCargoClassifications {
     private static long revision;
     private ClientItemCargoClassifications() {}
     public static @Nullable CargoClass resolve(ResourceLocation item) { return CATALOG.resolve(item); }
+    public static @Nullable cn.or15.cargoverse.cargo.data.ItemCargoClassifications.Detail detail(ResourceLocation item) {
+        return CATALOG.detail(item);
+    }
     public static long revision() { return revision; }
     public static void receive(ItemCargoClassificationsPacket packet) {
         CATALOG.receive(packet.classifications(), packet.first(), packet.last());

@@ -128,6 +128,10 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             return false;
         }
         CargoContainerInstance container = selectedContainer(serverLevel);
+        if(cn.or15.cargoverse.trade.LiquidCargoService.handles(container)) {
+            int count=cn.or15.cargoverse.trade.LiquidCargoService.select(serverLevel,null,tradePointId(),container,false,selectedCargoIndex,false).count();
+            if(count<=1) return false; selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count); refreshDisplay(); markUpdated(); return true;
+        }
         List<CargoOption> options = availableOptions(serverLevel, container);
         if (options.size() <= 1) return false;
         this.selectedCargoIndex = Math.floorMod(
@@ -243,6 +247,10 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             return withoutContainer(selected,
                 (int)Math.round(this.requestedUnits));
         }
+        if(cn.or15.cargoverse.trade.LiquidCargoService.handles(instance)) {
+            var choice=cn.or15.cargoverse.trade.LiquidCargoService.select(serverLevel,null,tradePointId(),instance,false,selectedCargoIndex,false); selectedCargoIndex=choice.index();
+            return cn.or15.cargoverse.trade.LiquidCargoService.loaderDisplay(serverLevel,null,tradePointId(),instance,selectedCargoIndex,(int)requestedUnits);
+        }
         List<CargoOption> options = availableOptions(serverLevel, instance);
         if (options.isEmpty()) this.selectedCargoIndex = 0;
         else this.selectedCargoIndex = Math.min(this.selectedCargoIndex,
@@ -253,7 +261,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
         int currentUnits = instance.hasCargo() ? instance.load().units() : 0;
         int capacity = selected == null
             ? instance.hasCargo()
-                ? instance.container().capacityFor(instance.load().items() == null ? null : instance.load().items().transport())
+                ? instance.load().capacityIn(instance.container())
                 : instance.container().capacity()
             : instance.container().capacityFor(selected.cargoGood());
         int requested = (int) Math.round(this.requestedUnits);
@@ -281,7 +289,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             requested, selectedMass, capacityExceeded);
     }
 
-    private CargoContainerInstance selectedContainer(ServerLevel serverLevel) {
+    public CargoContainerInstance selectedContainer(ServerLevel serverLevel) {
         List<CargoLocatorService.ResolvedLocator> points =
             CargoLocatorService.resolveAll(serverLevel, CargoLocatorType.LOADING,
                 this.loadingPointIds, tradePointId());

@@ -46,6 +46,7 @@ public final class PlayerCargoTerminalRenderer
     private static final CargoUnloaderDisplay UNLOADER_DISPLAY =
         new CargoUnloaderDisplay(true);
     private final Font font;
+    private final PlayerTradeAreaMarkerVisual markerVisual = new PlayerTradeAreaMarkerVisual();
 
     public PlayerCargoTerminalRenderer(BlockEntityRendererProvider.Context context) {
         this.font = context.getFont();
@@ -61,6 +62,12 @@ public final class PlayerCargoTerminalRenderer
                 != PlayerCargoTerminalBlock.Part.CONTROLLER) return;
         renderTerminalBody(terminal.terminalType(), state, poseStack, buffers,
             packedLight);
+        var mast = PlayerCargoTerminalBlock.Part.MAST.position(terminal.getBlockPos(), state.getValue(PlayerCargoTerminalBlock.FACING));
+        poseStack.pushPose();
+        poseStack.translate(mast.getX() - terminal.getBlockPos().getX(), 2, mast.getZ() - terminal.getBlockPos().getZ());
+        markerVisual.render(terminal, terminal.areaType(), terminal.isAreaFormed(), partialTick,
+            poseStack, buffers, packedLight, packedOverlay);
+        poseStack.popPose();
         WorldUiTargetSnapshot target = terminal.worldUiTargetSnapshot();
         if (terminal.getLevel() instanceof ClientLevel clientLevel) {
             if (terminal.terminalType() == PlayerCargoTerminalType.LOADER) {
@@ -98,7 +105,9 @@ public final class PlayerCargoTerminalRenderer
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
             state.getValue(PlayerCargoTerminalBlock.FACING))));
-        poseStack.translate(-0.5D, 0.0D, -0.5D);
+        // Authored body is lowered by 16px to keep the added mast inside JSON
+        // vertex limits. Apply that offset here, not to the baked vertices/UI.
+        poseStack.translate(-0.5D, 1.0D, -0.5D);
         CachedBuffers.partial(model, state)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
@@ -204,6 +213,6 @@ public final class PlayerCargoTerminalRenderer
                     terminal.getBlockPos(), facing)));
             }
         }
-        return bounds.inflate(0.125D);
+        return bounds.inflate(0.4D);
     }
 }

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:hri",
+  "trade_currency": "cargoverse:void_byte",
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
+  "display_name": "HRI Crucible 衬层液体罐柜 L 型",
+  "description": "液体运输罐柜；容量按1000mB为一个单位，实际载荷与保护由数据包定义。",
+  "size_class": "L",
+  "dispatch_points": 4,
+  "empty_mass": 170,
+  "allowed_cargo_classes": [
+    "liquid"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "series.hri.crucible"
+  ],
+  "capacity": 240
+}

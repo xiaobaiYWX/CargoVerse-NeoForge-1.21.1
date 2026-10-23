@@ -2,18 +2,15 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_s",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS Harvest 农鲜周转柜 S 型",
-  "description": "§lVBS Harvest 农鲜周转柜 S 型\n§r§7面向农鲜供应链的周转货柜，提供防潮保护，并发挥绿洲农业联盟的农业装载专长。\n§r§l制造商：绿洲农业联盟 / Verdant BioSystems\n§r§l系列：Harvest 农鲜周转柜",
+  "display_name": "VBS Harvest 围护周转柜 S 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
   "capacity": 60,
-  "empty_mass": 24,
+  "empty_mass": 26,
   "allowed_cargo_classes": [
-    "agriculture",
-    "food",
-    "processed_resource",
-    "general_supplies"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:moisture_proof"
@@ -22,7 +19,5 @@
   "tags": [
     "series.vbs.harvest"
   ],
-  "cargo_class_capacity_modifiers": {
-    "agriculture": 1.25
-  }
+  "cargo_class_capacity_modifiers": {}
 }

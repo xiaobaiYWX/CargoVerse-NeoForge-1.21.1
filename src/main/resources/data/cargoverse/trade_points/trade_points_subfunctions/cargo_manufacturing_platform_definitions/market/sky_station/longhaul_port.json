@@ -75,42 +75,6 @@
       ]
     },
     {
-      "id": "spl_cargo_mc_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:spl/cargo_mc_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 140
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 24
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 24
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        }
-      ]
-    },
-    {
       "id": "spl_cargo_mc_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
@@ -179,42 +143,6 @@
             "item": "minecraft:repeater"
           },
           "count": 1
-        }
-      ]
-    },
-    {
-      "id": "aui_nomad_hd_m",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:aui/nomad_hd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 280
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 40
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 2
         }
       ]
     },

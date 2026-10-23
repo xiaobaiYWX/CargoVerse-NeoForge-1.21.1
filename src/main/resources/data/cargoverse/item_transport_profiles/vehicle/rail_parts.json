@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/vehicle/rail_parts",
-  "cargo_class": "vehicle",
-  "unit_mass": 0.5,
-  "transport_requirements": []
-}

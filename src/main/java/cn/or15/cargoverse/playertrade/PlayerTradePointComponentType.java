@@ -1,29 +1,25 @@
 package cn.or15.cargoverse.playertrade;
 
-/** Functional blocks attached to one player trade-point core. */
+/** Actual functional endpoints attached to one player trade-point core. */
 public enum PlayerTradePointComponentType {
-    LOADER("loader", true),
-    UNLOADER("unloader", true),
-    LOADING_AREA("loading_area", true),
-    UNLOADING_AREA("unloading_area", true),
-    BEACON("beacon", false),
-    INFORMATION_CABINET("information_cabinet", true),
-    VAULT_RECEIVER("vault_receiver", true),
-    INVENTORY_TERMINAL("inventory_terminal", false);
+    LOADER(PlayerTradePointReadiness.LOADER),
+    UNLOADER(PlayerTradePointReadiness.UNLOADER),
+    BEACON(PlayerTradePointReadiness.BEACON),
+    INFORMATION_CABINET(PlayerTradePointReadiness.INFORMATION_CABINET),
+    VAULT_RECEIVER(PlayerTradePointReadiness.VAULT_RECEIVER),
+    INVENTORY_TERMINAL(PlayerTradePointReadiness.INVENTORY_TERMINAL);
 
-    private final String serializedName;
-    private final boolean required;
+    private final PlayerTradePointReadiness readiness;
 
-    PlayerTradePointComponentType(String serializedName, boolean required) {
-        this.serializedName = serializedName;
-        this.required = required;
+    PlayerTradePointComponentType(PlayerTradePointReadiness readiness) {
+        this.readiness = readiness;
     }
 
     public String serializedName() {
-        return serializedName;
+        return readiness.id();
     }
 
-    public boolean required() {
-        return required;
+    public PlayerTradePointReadiness readiness() {
+        return readiness;
     }
 }

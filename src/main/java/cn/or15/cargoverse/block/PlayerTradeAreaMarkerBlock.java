@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** A corner rod that joins three peers only after a successful wrench scan. */
+/** A passive corner: a valid square must include one matching terminal and two more rods. */
 public final class PlayerTradeAreaMarkerBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
         box(5, 0, 5, 11, 16, 11), box(3, 0, 3, 13, 3, 13));
@@ -69,7 +69,7 @@ public final class PlayerTradeAreaMarkerBlock extends BaseEntityBlock {
             return ItemInteractionResult.FAIL;
         }
         PlayerTradeAreaFormationService.Result result =
-            PlayerTradeAreaFormationService.form(serverLevel, pos);
+            PlayerTradeAreaFormationService.form(serverLevel, pos, serverPlayer.getUUID());
         player.displayClientMessage(Component.translatable(
             result.translationKey()), true);
         return ItemInteractionResult.sidedSuccess(false);

@@ -1,7 +1,10 @@
 package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
+import cn.or15.cargoverse.cargo.data.ItemCargoClassifications;
+import cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -21,12 +24,27 @@ public final class ItemCargoClassificationTooltip {
         // Search-tree/tooltips built without a live player must not gain worn-goggle metadata.
         if (player == null || !player.level().isClientSide || event.getItemStack().isEmpty()
             || !GogglesItem.isWearingGoggles(player)) return;
-        var type = ClientItemCargoClassifications.resolve(BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()));
-        if (type == null) return;
-        var category = Component.translatable(type.translationKey())
-            .withStyle(style -> style.withColor(CargoClassColors.color(type)));
-        event.getToolTip().add(Component.translatable("tooltip.cargoverse.transport_class", category)
-            .withStyle(ChatFormatting.GRAY));
+        var itemId = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+        appendTo(event.getToolTip(), ClientItemCargoClassifications.detail(itemId));
+    }
+
+    static void appendTo(List<Component> tooltip, ItemCargoClassifications.Detail detail) {
+        if (detail == null) return;
+        // Inventory items do not need a form label; show only admission and transport requirements.
+        if (detail.admission() == ItemAdmissionPolicy.BLOCKED) {
+            tooltip.add(Component.translatable("tooltip.cargoverse.transport_blocked").withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (detail.admission() == ItemAdmissionPolicy.EMPTY_STORAGE) {
+            tooltip.add(Component.translatable("tooltip.cargoverse.transport_empty_storage")
+                .withStyle(ChatFormatting.YELLOW));
+        }
+        String[] protections = {"fragile", "moisture_proof", "keep_upright", "flammable"};
+        for (int i = 0; i < protections.length; i++) {
+            if ((detail.protections() & (1 << i)) != 0)
+                tooltip.add(Component.translatable("tooltip.cargoverse.transport_protection",
+                    Component.translatable("affix.cargoverse." + protections[i] + ".name")).withStyle(ChatFormatting.GRAY));
+        }
     }
 
 }

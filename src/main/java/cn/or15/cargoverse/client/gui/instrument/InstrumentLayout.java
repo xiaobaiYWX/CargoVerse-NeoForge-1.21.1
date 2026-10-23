@@ -27,9 +27,13 @@ record InstrumentLayout(double x, double y, double scale) {
             Math.min(width / nativeWidth, height / nativeHeight));
         double drawWidth = nativeWidth * scale;
         double drawHeight = nativeHeight * scale;
+        // A fitted dimension can exceed its container by an ULP after multiplication.
+        // Padding cannot be negative; do not round the scale or valid fractional origins.
+        double horizontalPadding = Math.max(0.0D, width - drawWidth) * 0.5D;
+        double verticalPadding = Math.max(0.0D, height - drawHeight) * 0.5D;
         return new InstrumentLayout(centerHorizontally
-            ? x + (width - drawWidth) * 0.5D : x,
-            y + (height - drawHeight) * 0.5D, scale);
+            ? x + horizontalPadding : x,
+            y + verticalPadding, scale);
     }
 
     SurfaceRect bounds(double nativeX, double nativeY,

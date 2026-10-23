@@ -4,6 +4,19 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 class ResourceTablesTest {
+    @Test void nativeQuoteDiscriminatorIsExplicitAndUnsupportedKindsNeverResolveAsItems() {
+        var id = TradePointTestData.id("test:typed");
+        var solid = TradePointTestData.json("""
+            {"schema_version":3,"sales":[{"rule_id":"stone","type":"solid","item":"minecraft:stone","unit_price":3}],"acquisitions":[]}
+            """);
+        var table = ResourceTableDefinition.fromJson(id, solid);
+        assertEquals(cn.or15.cargoverse.cargo.content.CargoKind.SOLID, table.sales().getFirst().subject().kind());
+        for (var kind : java.util.List.of("liquid", "gas", "living", "unknown")) {
+            var unsupported = solid.deepCopy();
+            unsupported.getAsJsonArray("sales").get(0).getAsJsonObject().addProperty("type", kind);
+            assertThrows(IllegalArgumentException.class, () -> ResourceTableDefinition.fromJson(id, unsupported));
+        }
+    }
     @Test void naturalTablesRemainEmptyAndTestStationsHaveReciprocalActualItemQuotes() throws Exception {
         var source=TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY);
         var tables=ResourceTables.fromJson(source);
@@ -23,11 +36,11 @@ class ResourceTablesTest {
             var sourceTable = pair.getFirst();
             var destination = pair.getLast();
             var received = destination.acquisitions().stream().collect(java.util.stream.Collectors.toMap(
-                row -> row.item().key(), row -> row));
+                row -> row.identity().key(), row -> row));
             assertEquals(sourceTable.sales().size(), received.size());
             for (var sale : sourceTable.sales()) {
-                assertTrue(allItems.add(sale.item().key()));
-                var acquisition = received.get(sale.item().key());
+                assertTrue(allItems.add(sale.identity().key()));
+                var acquisition = received.get(sale.identity().key());
                 assertNotNull(acquisition);
                 assertTrue(acquisition.unitPrice() > sale.unitPrice());
                 assertEquals(0, acquisition.dailyLimit());

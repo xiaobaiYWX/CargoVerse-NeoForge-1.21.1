@@ -1,18 +1,8 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
-import cn.or15.cargoverse.locator.CargoLocatorType;
-import cn.or15.cargoverse.locator.CargoOperationArea;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaGeometry;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaSavedData;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
-import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
-import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
-import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
-import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
+import cn.or15.cargoverse.playertrade.*;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -23,238 +13,71 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 
-/** One corner of a four-marker player trade operation area. */
-public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity
-    implements CargoOperationArea, PlayerTradePointBoundComponent {
-    private UUID tradePointId;
-    private UUID ownerId;
+/** Passive corner of a terminal-owned area; never a logistics endpoint or independent area controller. */
+public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity {
     private UUID areaId;
-    private BlockPos[] corners = new BlockPos[0];
+    private BlockPos terminalPosition;
 
     public PlayerTradeAreaMarkerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PLAYER_TRADE_AREA_MARKER.get(), pos, state);
     }
-
     public PlayerTradeAreaType areaType() {
-        return getBlockState().getBlock() instanceof PlayerTradeAreaMarkerBlock block
-            ? block.areaType() : PlayerTradeAreaType.LOADING;
+        return getBlockState().getBlock() instanceof PlayerTradeAreaMarkerBlock block ? block.areaType() : PlayerTradeAreaType.LOADING;
     }
-
-    @Override public CargoLocatorType locatorType() {
-        return areaType().locatorType();
-    }
-
-    @Override public PlayerTradePointComponentType componentType() {
-        return areaType().componentType();
-    }
-
-    @Override public UUID tradePointId() { return tradePointId; }
-    @Override public UUID ownerId() { return ownerId; }
     public UUID areaId() { return areaId; }
-    public boolean isFormed() { return areaId != null
-        && corners.length == 4; }
-
-    public boolean isUsable() {
-        return isFormed() && !isRemoved()
-            && PlayerTradeFacilityAccess.isStatic(level, worldPosition)
-            && Arrays.stream(corners).allMatch(pos ->
-                PlayerTradeFacilityAccess.isStatic(level, pos));
+    public BlockPos terminalPosition() { return terminalPosition; }
+    public boolean isFormed() { return areaId != null && terminalPosition != null; }
+    public PlayerCargoTerminalBlockEntity terminal() {
+        if (!isFormed() || level == null || !PlayerTradeFacilityAccess.isStatic(level, worldPosition)
+            || level instanceof ServerLevel server && !PlayerTradeLogisticsEndpoints.loaded(server, terminalPosition)) return null;
+        return level.getBlockEntity(terminalPosition) instanceof PlayerCargoTerminalBlockEntity terminal
+            && areaId.equals(terminal.areaId()) ? terminal : null;
     }
-
-    public BlockPos controllerPosition() {
-        return Arrays.stream(corners).min(Comparator.<BlockPos>comparingInt(
-            BlockPos::getX).thenComparingInt(BlockPos::getZ))
-            .orElse(worldPosition);
+    /** Derived from the main terminal, including the saved core index while that terminal's chunk is unloaded. */
+    public UUID tradePointId() {
+        var terminal = terminal();
+        if (terminal != null) return terminal.tradePointId();
+        if (!(level instanceof ServerLevel server)) return null;
+        var entry = PlayerTradeAreaSavedData.get(server).entry(areaId);
+        return entry == null ? null : entry.coreId();
     }
-
-    public boolean isController() {
-        return isFormed() && worldPosition.equals(controllerPosition());
+    public UUID ownerId() {
+        if (!(level instanceof ServerLevel server)) return null;
+        return PlayerTradePointSavedData.get(server).ownerOf(tradePointId());
     }
-
-    public BlockPos[] cornerSnapshot() {
-        return Arrays.stream(corners).map(BlockPos::immutable)
-            .toArray(BlockPos[]::new);
+    public void form(UUID id, BlockPos terminal) {
+        areaId = id; terminalPosition = terminal.immutable(); markUpdated();
     }
-
-    /** Height is half the marker-to-marker side length, rounded up. */
-    @Override public AABB areaBounds() {
-        if (corners.length != 4) return new AABB(worldPosition);
-        return PlayerTradeAreaGeometry.bounds(corners);
+    public void clearArea(UUID expected) {
+        if (expected != null && !expected.equals(areaId)) return;
+        areaId = null; terminalPosition = null; markUpdated();
     }
-
-    public void form(UUID formedAreaId, BlockPos[] areaCorners) {
-        tradePointId = null;
-        ownerId = null;
-        areaId = formedAreaId;
-        corners = Arrays.stream(areaCorners).map(BlockPos::immutable)
-            .toArray(BlockPos[]::new);
-        markUpdated();
-    }
-
-    public boolean bindTo(PlayerTradePointBlockEntity core) {
-        if (!(level instanceof ServerLevel serverLevel) || core == null
-            || !isUsable() || !core.isAvailable() || tradePointId != null) return false;
-        BlockPos controller = controllerPosition();
-        PlayerTradeAreaMarkerBlockEntity[] markers = areaMarkers(serverLevel);
-        if (markers == null || !core.bindComponent(componentType(), controller)) {
-            return false;
-        }
-        if (!PlayerTradeAreaSavedData.get(serverLevel).bind(areaId,
-            core.tradePointId())) {
-            core.unbindComponent(componentType(), controller);
-            return false;
-        }
-        for (PlayerTradeAreaMarkerBlockEntity marker : markers) {
-            marker.tradePointId = core.tradePointId();
-            marker.ownerId = core.ownerId();
-            marker.markUpdated();
-        }
-        return true;
-    }
-
-    public void unbind() {
-        if (!(level instanceof ServerLevel serverLevel) || !isFormed()
-            || tradePointId == null) return;
-        UUID oldCoreId = tradePointId;
-        PlayerTradePointBlockEntity core = PlayerTradePointSavedData.get(
-            serverLevel).resolve(serverLevel, oldCoreId);
-        if (core != null) {
-            core.unbindComponent(componentType(), controllerPosition());
-        }
-        PlayerTradeAreaSavedData.get(serverLevel).unbind(areaId, oldCoreId);
-        clearBindingOnLoadedMarkers(serverLevel, oldCoreId);
-    }
-
-    public void clearBindingFromCore(UUID coreId) {
-        if (!(level instanceof ServerLevel serverLevel) || coreId == null
-            || !coreId.equals(tradePointId)) return;
-        PlayerTradeAreaSavedData.get(serverLevel).unbind(areaId, coreId);
-        clearBindingOnLoadedMarkers(serverLevel, coreId);
-    }
-
-    public void clearArea(UUID expectedAreaId) {
-        if (expectedAreaId != null && !expectedAreaId.equals(areaId)) return;
-        tradePointId = null;
-        ownerId = null;
-        areaId = null;
-        corners = new BlockPos[0];
-        markUpdated();
-    }
-
-    /** Removes the logical area as a whole while leaving the other rods. */
     public void dissolve() {
-        if (!(level instanceof ServerLevel serverLevel) || areaId == null) return;
-        UUID oldAreaId = areaId;
-        UUID oldCoreId = tradePointId;
-        BlockPos controller = controllerPosition();
-        BlockPos[] oldCorners = cornerSnapshot();
-        PlayerTradePointBlockEntity core = PlayerTradePointSavedData.get(
-            serverLevel).resolve(serverLevel, oldCoreId);
-        PlayerTradeAreaSavedData.get(serverLevel).remove(oldAreaId);
-        if (core != null) core.unbindComponent(componentType(), controller);
-        for (BlockPos corner : oldCorners) {
-            if (!serverLevel.getChunkSource().hasChunk(corner.getX() >> 4,
-                corner.getZ() >> 4)) continue;
-            if (serverLevel.getBlockEntity(corner)
-                instanceof PlayerTradeAreaMarkerBlockEntity marker) {
-                marker.clearArea(oldAreaId);
-            }
-        }
+        if (level instanceof ServerLevel server && areaId != null) PlayerTradeAreaFormationService.dissolve(server, areaId);
     }
-
     @Override public void onLoad() {
         super.onLoad();
-        if (!(level instanceof ServerLevel serverLevel) || areaId == null) return;
-        if (!PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
-        PlayerTradeAreaSavedData.Entry entry = PlayerTradeAreaSavedData.get(
-            serverLevel).entry(areaId);
-        if (entry == null) {
-            clearArea(areaId);
-            return;
-        }
-        UUID registeredCore = entry.coreId();
-        if (registeredCore != null
-            && !PlayerTradePointSavedData.get(serverLevel).contains(
-                registeredCore)) {
-            PlayerTradeAreaSavedData.get(serverLevel).unbind(areaId,
-                registeredCore);
-            registeredCore = null;
-        }
-        tradePointId = registeredCore;
-        ownerId = PlayerTradePointSavedData.get(serverLevel).ownerOf(
-            registeredCore);
-        markUpdated();
+        if (!(level instanceof ServerLevel server) || !isFormed()) return;
+        var entry = PlayerTradeAreaSavedData.get(server).entry(areaId);
+        if (entry == null || !entry.terminal().equals(terminalPosition)
+            || java.util.Arrays.stream(entry.corners()).noneMatch(worldPosition::equals)) { clearArea(areaId); return; }
+        // A loaded chunk can still be adding its block entities. The main
+        // terminal reconciles live members after loading, not from this callback.
     }
-
-    @Override protected void saveAdditional(CompoundTag tag,
-                                             HolderLookup.Provider registries) {
+    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (tradePointId != null) tag.putUUID("TradePointId", tradePointId);
-        if (ownerId != null) tag.putUUID("OwnerId", ownerId);
-        if (areaId != null) tag.putUUID("AreaId", areaId);
-        long[] encoded = Arrays.stream(corners).mapToLong(BlockPos::asLong)
-            .toArray();
-        tag.putLongArray("Corners", encoded);
+        if (isFormed()) { tag.putUUID("AreaId", areaId); tag.putLong("Terminal", terminalPosition.asLong()); }
     }
-
-    @Override protected void loadAdditional(CompoundTag tag,
-                                             HolderLookup.Provider registries) {
+    @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        tradePointId = tag.hasUUID("TradePointId")
-            ? tag.getUUID("TradePointId") : null;
-        ownerId = tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : null;
-        areaId = tag.hasUUID("AreaId") ? tag.getUUID("AreaId") : null;
-        long[] encoded = tag.getLongArray("Corners");
-        corners = encoded.length == 4 ? Arrays.stream(encoded)
-            .mapToObj(BlockPos::of).toArray(BlockPos[]::new) : new BlockPos[0];
+        areaId = tag.hasUUID("AreaId") && tag.contains("Terminal") ? tag.getUUID("AreaId") : null;
+        terminalPosition = areaId == null ? null : BlockPos.of(tag.getLong("Terminal"));
     }
-
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Override public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
-
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public Packet<ClientGamePacketListener> getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     private void markUpdated() {
         setChanged();
-        if (level != null) level.sendBlockUpdated(worldPosition,
-            getBlockState(), getBlockState(), 3);
-    }
-
-    private PlayerTradeAreaMarkerBlockEntity[] areaMarkers(
-        ServerLevel serverLevel) {
-        if (!isFormed()) return null;
-        PlayerTradeAreaMarkerBlockEntity[] result =
-            new PlayerTradeAreaMarkerBlockEntity[corners.length];
-        for (int index = 0; index < corners.length; index++) {
-            BlockPos corner = corners[index];
-            if (!serverLevel.getChunkSource().hasChunk(corner.getX() >> 4,
-                corner.getZ() >> 4)
-                || !(serverLevel.getBlockEntity(corner)
-                    instanceof PlayerTradeAreaMarkerBlockEntity marker)
-                || !areaId.equals(marker.areaId)) return null;
-            result[index] = marker;
-        }
-        return result;
-    }
-
-    private void clearBindingOnLoadedMarkers(ServerLevel serverLevel,
-                                              UUID expectedCoreId) {
-        for (BlockPos corner : cornerSnapshot()) {
-            if (!serverLevel.getChunkSource().hasChunk(corner.getX() >> 4,
-                corner.getZ() >> 4)) continue;
-            if (serverLevel.getBlockEntity(corner)
-                instanceof PlayerTradeAreaMarkerBlockEntity marker
-                && areaId.equals(marker.areaId)
-                && expectedCoreId.equals(marker.tradePointId)) {
-                marker.tradePointId = null;
-                marker.ownerId = null;
-                marker.markUpdated();
-            }
-        }
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 }

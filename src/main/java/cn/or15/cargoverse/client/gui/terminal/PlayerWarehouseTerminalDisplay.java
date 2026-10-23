@@ -21,8 +21,8 @@ public final class PlayerWarehouseTerminalDisplay {
         "container_name", flap(38, "container_name"),
         "cargo_name", flap(17, "selected_cargo"),
         "page", flap(5, "inventory_page"),
-        "container_quantity", flap(13, "container_capacity"),
-        "change", flap(7, "loading_amount"),
+        "container_quantity", flap(19, "container_capacity"),
+        "change", flap(11, "loading_amount"),
         "inventory", flap(19, "trade_point_stock"),
         "transfer_status", flap(10, "warehouse_transfer_status"),
         "transfer_amount", flap(10, "loading_amount"));
@@ -36,16 +36,22 @@ public final class PlayerWarehouseTerminalDisplay {
         var animation = animations.stateFor(view.animationKey());
         String id = context.surfaceId();
         boolean selected = view.bound() && !data.cargoGoodId().isBlank();
+        boolean solid = view.warehouseType() == cn.or15.cargoverse.playertrade.PlayerWarehouseType.SOLID;
+        boolean supported=solid || view.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIQUID;
+        var kind=cn.or15.cargoverse.cargo.content.CargoKind.require(view.warehouseType().id());
+        String unit=kind.unit();
+        int requested=kind.measure().nativeAmount(data.requestedUnits());
         String text = switch (id) {
             case "container_name" -> !view.bound() ? TerminalDisplayText.unbound()
+                : !supported ? Component.translatable(view.warehouseType().translationKey()).getString()
                 : data.containerPresent() ? data.containerName() : TerminalDisplayText.noContainer();
             case "cargo_name" -> selected ? data.cargoName() : "";
             case "page" -> selected ? (data.selectionIndex() + 1) + "/" + data.selectionCount() : "";
-            case "container_quantity" -> selected && data.containerPresent() ? data.containerUnits() + "/" + data.containerCapacity() : "";
-            case "change" -> selected ? (data.unloading() ? "-" : "+") + data.requestedUnits() : "";
-            case "inventory" -> selected ? data.warehouseUnits() + "/" + data.warehouseCapacity() : "";
-            case "transfer_status" -> selected ? data.transferAllowed() ? "READY" : "BLOCKED" : "";
-            case "transfer_amount" -> selected ? Integer.toString(data.requestedUnits()) : "";
+            case "container_quantity" -> selected && data.containerPresent() ? data.containerUnits() + "/" + data.containerCapacity() + unit : "";
+            case "change" -> selected && supported ? (data.unloading() ? "-" : "+") + requested + unit : "";
+            case "inventory" -> selected ? data.warehouseUnits() + "/" + data.warehouseCapacity() + unit : "";
+            case "transfer_status" -> view.bound() && !supported ? "---" : selected ? data.transferAllowed() ? "READY" : "BLOCKED" : "";
+            case "transfer_amount" -> selected && supported ? requested + unit : "";
             default -> null;
         };
         if (text != null) {
@@ -59,10 +65,11 @@ public final class PlayerWarehouseTerminalDisplay {
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.fill);
         } else if (id.equals(PlayerWarehouseTerminalWorldUi.CARGO_ICON)) {
             if (!selected) ICON.renderEmpty(context, context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.icon);
-            else ICON.renderAnimated(context, ItemCargoIcon.monitorIcon(data.cargoGoodId()), context.canvasBounds(),
+            else ICON.renderAnimated(context, solid ? ItemCargoIcon.monitorIcon(data.cargoGoodId())
+                : cn.or15.cargoverse.client.gui.FluidWarehouseIcon.monitorIcon(data.cargoGoodId()), context.canvasBounds(),
                 WorldUiRenderLayers.CONTENT, animation.icon);
         } else if (id.equals("load_status") || id.equals("unload_status")) {
-            boolean active = view.bound() && (id.equals("unload_status") == data.unloading());
+            boolean active = view.bound() && supported && (id.equals("unload_status") == data.unloading());
             MODE.render(context, Component.translatable("instrument.cargoverse.player_warehouse.mode."
                 + (id.equals("unload_status") ? "unload" : "load")), active ? StatusLight.State.GREEN : StatusLight.State.OFF,
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT);

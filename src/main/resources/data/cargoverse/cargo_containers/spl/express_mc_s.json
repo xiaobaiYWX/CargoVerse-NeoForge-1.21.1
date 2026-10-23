@@ -2,24 +2,24 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/spl/express/spl_express_mc_s",
   "manufacturer": "cargoverse:spl",
-  "display_name": "SPL Express 特快专递舱 S 型",
-  "description": "§lSPL Express 特快专递舱 S 型\n§r§7保留原有特快专递产品线，承运精密小件与高价值急件；货物原有运输要求仍需遵守。\n§r§l制造商：云港物流集团\n§r§l系列：Express 特快专递舱",
+  "display_name": "SPL Express 防护快件舱 S 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
-  "capacity": 40,
-  "empty_mass": 18,
+  "capacity": 30,
+  "empty_mass": 14,
   "allowed_cargo_classes": [
-    "mechanical_parts",
-    "chemical_material",
-    "processed_resource",
-    "electronics",
-    "tools_equipment",
-    "general_supplies"
+    "solid"
   ],
-  "special_designs": [],
+  "special_designs": [
+    "cargoverse:fragile",
+    "cargoverse:moisture_proof",
+    "cargoverse:keep_upright"
+  ],
   "design_defects": [],
   "tags": [
     "series.spl.express"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

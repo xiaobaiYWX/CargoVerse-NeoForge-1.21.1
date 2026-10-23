@@ -20,8 +20,9 @@ final class InstrumentTextureRenderer {
         }
         double scale = Math.min(viewport.width() / textureWidth,
             viewport.height() / textureHeight);
-        double width = textureWidth * scale;
-        double height = textureHeight * scale;
+        // Keep the fitted result inside the viewport even when multiplication rounds up.
+        double width = Math.min(viewport.width(), textureWidth * scale);
+        double height = Math.min(viewport.height(), textureHeight * scale);
         return new SurfaceRect(
             viewport.x() + (viewport.width() - width) * 0.5D,
             viewport.y() + (viewport.height() - height) * 0.5D,

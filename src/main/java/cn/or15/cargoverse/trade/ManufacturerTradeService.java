@@ -45,9 +45,10 @@ public final class ManufacturerTradeService {
             tradePoint.manufacturer()).orElse(null);
         ItemCargoOption good = data.good(ResourceLocation.tryParse(
             cargoGoodId)).orElse(null);
-        if (manufacturer == null || good == null) return Contribution.NONE;
+        var fluid = data.fluid(ResourceLocation.tryParse(cargoGoodId)).orElse(null);
+        if (manufacturer == null || good == null && fluid == null) return Contribution.NONE;
         double points = manufacturer.reputation().tradeContribution()
-            .reputationFor(cargoAmount, TradePointPricingService.baseUnitPrice(level, tradePointId, cargoGoodId, true), good.cargoClass());
+            .reputationFor(cargoAmount, TradePointPricingService.baseUnitPrice(level, tradePointId, cargoGoodId, true), good != null ? good.cargoClass() : CargoClass.LIQUID);
         return points <= 0.0D ? Contribution.NONE
             : new Contribution(manufacturer.id(), points);
     }

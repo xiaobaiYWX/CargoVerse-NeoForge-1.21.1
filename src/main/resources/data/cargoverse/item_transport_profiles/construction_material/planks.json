@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/construction_material/planks",
-  "cargo_class": "construction_material",
-  "unit_mass": 0.5,
-  "transport_requirements": []
-}

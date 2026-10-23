@@ -122,8 +122,8 @@ class TradePointStructureResourcesTest {
             registrationStations++;
             assertFalse(point.modules().containsKey("shop"), "Do not invent item-shop catalogues");
         }
-        assertEquals(93, recipes);
-        assertEquals(60, models.size());
+        assertEquals(66, recipes);
+        assertEquals(40, models.size());
         assertEquals(24, registrationStations);
         assertEquals(16, groundStations);
         var formal = new HashSet<>(points.keySet());
@@ -252,7 +252,8 @@ class TradePointStructureResourcesTest {
         var manufacturing = CargoManufacturingPlatformDefinitionReloadListener.parseDefinitions(
             directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
         var recipes = manufacturing.get(catalogId).recipes();
-        assertEquals(directory("cargo_containers").keySet(), recipes.stream()
+        assertEquals(cargo.containers().stream().filter(cn.or15.cargoverse.cargo.data.CargoContainerDefinition::manufacturable)
+            .map(cn.or15.cargoverse.cargo.data.CargoContainerDefinition::id).collect(java.util.stream.Collectors.toSet()), recipes.stream()
             .map(CargoManufacturingPlatformDefinition.Recipe::cargoContainerDefinition)
             .collect(java.util.stream.Collectors.toSet()));
         var formalRecipes = new HashMap<ResourceLocation, CargoManufacturingPlatformDefinition.Recipe>();
@@ -262,8 +263,12 @@ class TradePointStructureResourcesTest {
                 if (previous != null) assertEquals(previous, recipe);
             });
         });
-        recipes.forEach(recipe -> assertEquals(formalRecipes.get(recipe.cargoContainerDefinition()), recipe,
-            "Test manufacturing keeps the formal materials, fees and license requirements"));
+        recipes.forEach(recipe -> {
+            var formal = formalRecipes.get(recipe.cargoContainerDefinition());
+            if (formal != null) assertEquals(formal, recipe,
+                "Existing manufacturing keeps formal materials, fees and license requirements");
+            else assertTrue(recipe.id().startsWith("test_"), "New models have explicitly test-only recipes");
+        });
 
         Set<String> testStructures = new HashSet<>();
         for (var id : Set.of(aId, bId)) {

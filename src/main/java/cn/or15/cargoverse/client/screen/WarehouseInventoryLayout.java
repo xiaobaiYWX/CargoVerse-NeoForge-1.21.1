@@ -6,13 +6,19 @@ public final class WarehouseInventoryLayout {
     public static final int COLUMNS = 5, VISIBLE_ROWS = 2;
     public static final int GRID_X = 16, GRID_Y = 49, CELL_W = 40, CELL_H = 54, STEP_X = 44, STEP_Y = 58;
     public static final int SCROLL_X = 241, SCROLL_Y = GRID_Y, SCROLL_H = 112;
-    public static final int SCROLL_W = 5, SCROLL_THUMB_H = 20, SCROLL_U = 130, SCROLL_V = 208;
+    public static final int SCROLL_W = 5, SCROLL_THUMB_H = 18, SCROLL_U = 112, SCROLL_V = 208;
     public static final int TAB_W = 26, TAB_H = 30, SALE_TAB_U = 40, PURCHASE_TAB_U = 66, TAB_V = 226;
     public static final int SEARCH_X = 20, SEARCH_Y = 24, SEARCH_W = 136;
     public static final int PRICE_X = 23, PRICE_Y = 176, PRICE_W = 111;
+    public static final int TYPE_PANEL_X = 148, TYPE_PANEL_U = 93, TYPE_PANEL_V = 226, TYPE_PANEL_W = 108, TYPE_PANEL_H = 30;
+    public static final int TYPE_BUTTON_Y = PANEL_HEIGHT + 2, TYPE_BUTTON_SIZE = 18;
+    public static final int TYPE_ICON_U = 40, TYPE_ICON_V = 208, TYPE_ICON_STEP = 18;
+    public static final int SALE_ARROW_U = 118, PURCHASE_ARROW_U = 126, STATUS_V = 208;
+    public static final int DISCONNECTED_U = 133, DISCONNECTED_W = 9, CONNECTED_U = 143, CONNECTED_W = 11, STATUS_H = 10;
     private WarehouseInventoryLayout() {}
     public static int x(int cell) { return GRID_X + cell % COLUMNS * STEP_X; }
     public static int y(int cell) { return GRID_Y + cell / COLUMNS * STEP_Y; }
+    public static int typeButtonX(int index) { return TYPE_PANEL_X + 10 + index * 23; }
     public static int maxScrollRow(int count) {
         return Math.max(0, (count + COLUMNS - 1) / COLUMNS - VISIBLE_ROWS);
     }

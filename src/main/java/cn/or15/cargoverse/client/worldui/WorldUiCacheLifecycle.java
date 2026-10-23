@@ -24,10 +24,12 @@ public final class WorldUiCacheLifecycle {
     private static int ticks;
 
     @SubscribeEvent public static void beginFrame(RenderFrameEvent.Pre event) {
+        cn.or15.cargoverse.client.gui.instrument.MonitorIconTextures.beginFrame();
         WorldUiHoverResolver.beginFrame(event.getPartialTick().getGameTimeDeltaPartialTick(false));
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        cn.or15.cargoverse.client.screen.CargoTransferOrderScreen.REPLIES.clear();
         clearWorld();
         previous = new WeakReference<>(null);
         ticks = 0;
@@ -50,6 +52,7 @@ public final class WorldUiCacheLifecycle {
 
     /** Asset-derived data is invalidated without restarting otherwise valid animations. */
     private static void clearResources() {
+        cn.or15.cargoverse.client.gui.instrument.MonitorIconTextures.clear();
         WorldUiSurfaceGeometry.clear();
         WorldUiTextCache.clear();
         WorldUiHoverResolver.clear();

@@ -1,42 +1,5 @@
 {
   "schema_version": 2,
   "display_name": "虚空相位研究站 · 相位站应急封装舱",
-  "recipes": [
-    {
-      "id": "hri_archive_si_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:hri/archive_si_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:amethyst_shard"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:comparator"
-          },
-          "count": 1
-        }
-      ]
-    }
-  ]
+  "recipes": []
 }

@@ -15,6 +15,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class CargoClassResourcesTest {
     private static final Path ROOT = CargoVerseTestKit.projectRoot().resolve("src/main/resources");
     private static final Path ASSETS = ROOT.resolve("assets/cargoverse");
+    @Test void containerDefinitionsRejectMissingMultipleAndOverflowingMedia() throws Exception {
+        var entry=TradePointTestData.bundled("cargo_containers").entrySet().iterator().next();
+        var json=entry.getValue().getAsJsonObject().deepCopy();
+        for(String declaration:List.of("[]","[\"solid\",\"liquid\"]","[\"solid\",\"solid\"]")) {
+            json.add("allowed_cargo_classes",JsonParser.parseString(declaration));
+            assertThrows(IllegalArgumentException.class,()->cn.or15.cargoverse.cargo.data.CargoContainerDefinition.fromJson(entry.getKey(),json));
+        }
+        json.add("allowed_cargo_classes",JsonParser.parseString("[\"liquid\"]"));
+        json.remove("cargo_class_capacity_modifiers"); json.addProperty("capacity",Integer.MAX_VALUE);
+        assertThrows(ArithmeticException.class,()->cn.or15.cargoverse.cargo.data.CargoContainerDefinition.fromJson(entry.getKey(),json));
+    }
     @Test
     void allClassTexturesMatchDeclaredDimensions() throws Exception {
         for (CargoClass cargoClass : CargoClass.values()) {
@@ -24,7 +35,7 @@ class CargoClassResourcesTest {
             assertEquals(cargoClass.decalHeight(), image.getHeight(), cargoClass.id());
         }
         try (var files = Files.list(ASSETS.resolve("textures/block/decal/cargo_class"))) {
-            assertEquals(CargoClass.values().length,
+            assertEquals(15,
                 files.filter(path -> path.toString().endsWith(".png")).count());
         }
     }
@@ -33,7 +44,7 @@ class CargoClassResourcesTest {
     void everyClassHasCompleteBlockItemPhysicsAndLanguageResources() throws Exception {
         for (CargoClass cargoClass : CargoClass.values()) {
             String id = "decal_" + cargoClass.decalId();
-            String texture = "cargoverse:block/decal/cargo_class/" + cargoClass.id();
+            String texture = "cargoverse:block/decal/cargo_class/" + cargoClass.decalId();
             var variants = json(ASSETS.resolve("blockstates/" + id + ".json")).getAsJsonObject("variants");
             assertEquals(12, variants.size());
             for (int size = 1; size <= 3; size++) {
@@ -74,11 +85,11 @@ class CargoClassResourcesTest {
     }
 
     @Test
-    void fourteenBusinessClassesAreStrictAndRemovedClassesHaveNoResources() throws Exception {
+    void legacyNamesAreReadOnlyAndUnknownNamesHaveNoResources() throws Exception {
         var expected = java.util.Set.of("agriculture", "raw_resource", "processed_resource",
             "construction_material", "food", "energy_fuel", "chemical_material", "mechanical_parts",
-            "machinery", "electronics", "vehicle", "logistics_equipment", "tools_equipment", "general_supplies");
-        assertEquals(expected, java.util.Arrays.stream(CargoClass.values()).filter(type -> type != CargoClass.NONE)
+            "machinery", "electronics", "vehicle", "logistics_equipment", "tools_equipment", "general_supplies", "bulk", "powder");
+        assertEquals(expected, java.util.Arrays.stream(CargoClass.values()).filter(type -> type != CargoClass.NONE && !type.current())
             .map(CargoClass::id).collect(java.util.stream.Collectors.toSet()));
         for (String id : expected) assertEquals(id, CargoClass.require(id).id());
         for (String removed : List.of("aquatic", "livestock", "refined_resource", "hazardous_material",
@@ -106,14 +117,14 @@ class CargoClassResourcesTest {
     }
 
     @Test
-    void currentContainersCoverAllFourteenCategoriesAndNeverUseRemovedNames() throws Exception {
+    void everyContainerDeclaresExactlyOneCurrentMedium() throws Exception {
         var containers = cn.or15.cargoverse.trade.TradePointTestData.bundled("cargo_containers");
         var covered = new java.util.HashSet<CargoClass>();
-        assertEquals(60, containers.size());
+        assertEquals(73, containers.size());
         for (var entry : containers.entrySet()) {
             var definition = cn.or15.cargoverse.cargo.data.CargoContainerDefinition.fromJson(
                 entry.getKey(), entry.getValue().getAsJsonObject());
-            assertFalse(definition.allowedCargoClasses().isEmpty(), entry.getKey().toString());
+            assertEquals(1, definition.allowedCargoClasses().size());
             assertFalse(definition.allowedCargoClasses().contains(CargoClass.NONE));
             covered.addAll(definition.allowedCargoClasses());
             assertTrue(definition.allowedCargoClasses().containsAll(definition.cargoClassCapacityModifiers().keySet()));
@@ -133,7 +144,7 @@ class CargoClassResourcesTest {
                 }
             }
         }
-        assertEquals(CargoClass.values().length - 1, covered.size());
+        assertEquals(java.util.Set.of(CargoClass.SOLID,CargoClass.LIQUID,CargoClass.GAS,CargoClass.LIVING), covered);
     }
 
     private static JsonObject json(Path path) throws Exception {

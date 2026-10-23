@@ -23,9 +23,14 @@ public final class ItemCargoCatalogSync {
         for (int offset = 0; offset < Math.max(1, items.size()); offset += ItemCargoClassificationsPacket.CHUNK_SIZE) {
             int end = Math.min(items.size(), offset + ItemCargoClassificationsPacket.CHUNK_SIZE);
             var entries = new LinkedHashMap<ResourceLocation, CargoClass>();
+            var details = new LinkedHashMap<ResourceLocation, ItemCargoClassifications.Detail>();
             for (int i = offset; i < end; i++) entries.put(items.get(i).getKey(), items.get(i).getValue());
+            entries.keySet().forEach(id -> {
+                var detail = classifications.details().get(id);
+                if (detail != null) details.put(id, detail);
+            });
             var packet = new ItemCargoClassificationsPacket(
-                new ItemCargoClassifications(classifications.defaultClass(), entries), offset == 0, end == items.size());
+                new ItemCargoClassifications(classifications.defaultClass(), entries, details), offset == 0, end == items.size());
             for (var player : players) PacketDistributor.sendToPlayer(player, packet);
         }
         List<ItemCargoOption> goods = new ArrayList<>(CargoDataReloadListener.INSTANCE.get().knownVariants());

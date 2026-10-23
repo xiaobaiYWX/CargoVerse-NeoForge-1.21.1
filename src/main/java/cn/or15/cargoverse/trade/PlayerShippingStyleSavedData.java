@@ -315,16 +315,16 @@ public final class PlayerShippingStyleSavedData extends SavedData {
                                   long gameTime) {
             int units = instance.hasCargo() ? instance.load().units() : 0;
             int capacity = instance.hasCargo()
-                ? instance.container().capacityFor(instance.load().items() == null ? null : instance.load().items().transport()) : 0;
+                ? instance.load().capacityIn(instance.container()) : 0;
             return new PendingLeg(instance.containerId(), ownerId,
                 TradePointIds.normalize(pointId), instance.container().sizeClass(),
                 instance.hasCargo() ? instance.load().cargoGood() : "",
                 instance.hasCargo()
-                    ? instance.load().items().transport().cargoClass().id()
+                    ? instance.load().content().transport().cargoClass().id()
                     : CargoClass.NONE.id(),
                 units, units <= 0 ? 0.0D : instance.load().acquisitionCost() / (double) units,
                 instance.hasCargo()
-                    ? instance.load().items().transport().unitMass() : 0.0D,
+                    ? instance.load().content().transport().unitMass() : 0.0D,
                 capacity <= 0 ? 0.0D : clamp(units / (double) capacity),
                 Math.max(0L, gameTime));
         }

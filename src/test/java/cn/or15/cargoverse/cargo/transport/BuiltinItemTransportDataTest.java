@@ -1,166 +1,60 @@
 package cn.or15.cargoverse.cargo.transport;
 
 import static org.junit.jupiter.api.Assertions.*;
-
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
-import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
-import cn.or15.cargoverse.cargo.item.ItemCargoLoad;
-import cn.or15.cargoverse.cargo.item.ItemCargoPayload;
 import cn.or15.cargoverse.test.CargoVerseTestKit;
 import cn.or15.cargoverse.trade.CargoClass;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import net.minecraft.nbt.CompoundTag;
+import java.nio.file.*;
+import java.util.*;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
-/** Exercises the shipped data through the real compiler, not a second classification algorithm. */
 class BuiltinItemTransportDataTest {
-    private static final Path DATA = CargoVerseTestKit.projectRoot()
-        .resolve("src/main/resources/data/cargoverse");
-
-    private record Catalog(List<ItemTransportProfile> profiles,
-                           Map<ResourceLocation, Set<ResourceLocation>> tags,
-                           ItemTransportRules rules) {}
-
+    private static final Path DATA=CargoVerseTestKit.projectRoot().resolve("src/main/resources/data");
+    private record Catalog(List<ItemPropertyDefinition> properties,ItemTransportRules rules) {}
+    private static ResourceLocation id(String s){return ResourceLocation.parse(s);}
     private static Catalog catalog() throws Exception {
-        var profiles = new ArrayList<ItemTransportProfile>();
-        var tags = new HashMap<ResourceLocation, Set<ResourceLocation>>();
-        var registered = new HashSet<ResourceLocation>();
-        Path directory = DATA.resolve(ItemTransportProfile.DIRECTORY);
-        try (var files = Files.walk(directory)) {
-            for (Path file : files.filter(path -> path.toString().endsWith(".json")).sorted().toList()) {
-                String name = directory.relativize(file).toString().replace('\\', '/').replace(".json", "");
-                JsonObject json = json(file);
-                assertEquals(Set.of("schema_version", "cargo_class", "unit_mass", "transport_requirements"),
-                    json.keySet().stream().filter(key -> !key.equals("membership_tag")).collect(Collectors.toSet()));
-                var profile = ItemTransportProfile.fromJson(id("cargoverse:" + name), json);
-                profiles.add(profile);
-                if (profile.isDefault()) continue;
-                assertEquals(id("cargoverse:transport/" + name), profile.membershipTag());
-                assertEquals(profile.cargoClass().id(), name.substring(0, name.indexOf('/')));
-                assertTrue(profile.unitMass() > 0, name);
-                var tagJson = json(DATA.resolve("tags/item/" + profile.membershipTag().getPath() + ".json"));
-                assertFalse(tagJson.get("replace").getAsBoolean());
-                var values = new HashSet<ResourceLocation>();
-                for (var value : tagJson.getAsJsonArray("values")) {
-                    assertTrue(value.isJsonPrimitive() && value.getAsJsonPrimitive().isString(), name);
-                    String item = value.getAsString();
-                    assertFalse(item.startsWith("#"), "First-batch membership is explicit, not broad third-party tags");
-                    assertTrue(values.add(id(item)), "Repeated item in " + name + ": " + item);
-                }
-                assertFalse(values.isEmpty(), "Empty transport group " + name);
-                assertNull(tags.put(profile.membershipTag(), Set.copyOf(values)));
-                registered.addAll(values);
-            }
+        var properties=new ArrayList<ItemPropertyDefinition>();var items=new HashSet<ResourceLocation>();
+        try(var namespaces=Files.list(DATA)){for(Path namespace:namespaces.filter(Files::isDirectory).toList()){
+            var root=namespace.resolve(ItemPropertyDefinition.DIRECTORY);if(!Files.isDirectory(root))continue;
+            try(var files=Files.walk(root)){for(Path file:files.filter(f->f.toString().endsWith(".json")).toList()){
+                String relative=root.relativize(file).toString().replace('\\','/').replace(".json","");var json=JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                assertEquals(Set.of("schema_version","form","unit_mass","decal","admission_policy","transport_requirements"),json.keySet());
+                var property=ItemPropertyDefinition.fromJson(id(namespace.getFileName()+":"+relative),json);assertTrue(items.add(property.item()),property.item().toString());properties.add(property);
+                assertTrue(property.decal().getNamespace().equals("cargoverse"));
+                assertTrue(Files.exists(DATA.getParent().resolve("assets/cargoverse/blockstates/"+property.decal().getPath()+".json")),property.decal().toString());
+            }}
+        }}
+        return new Catalog(properties,ItemTransportRules.compile(properties,items,x->true));
+    }
+    @Test void everyItemHasOneDefinitionWithoutGroupTagsOrDatapackDefaults() throws Exception {
+        var c=catalog();assertEquals(2312,c.properties.size());assertEquals(2312,c.rules.classifiedItemCount());
+        var policies=new HashMap<String,Integer>();for(var p:c.properties){assertEquals(CargoClass.SOLID,p.form());policies.merge(p.admission().id(),1,Integer::sum);assertEquals(p.snapshot(),c.rules.resolve(p.item()));}
+        assertEquals(Map.of("standard",2114,"empty_storage",61,"blocked",137),policies);assertEquals(ItemPropertyDefinition.fallback(),c.rules.resolve(id("addon:unconfigured")));
+        assertFalse(Files.exists(DATA.resolve("cargoverse/item_transport_profiles/default.json")));assertFalse(Files.exists(DATA.resolve("cargoverse/transport_item_manifest.json")));
+    }
+    @Test void powdersAndGranulesAreSolidsButUnsafeContentsRemainBlocked() throws Exception {
+        var r=catalog().rules;var box=new CargoContainerSnapshot("","","","","S",1,100,5,List.of("solid"),List.of(),"",0);
+        for(String item:List.of("minecraft:glass_bottle","minecraft:potion","create:crushed_raw_iron","create:wheat_flour","minecraft:gunpowder","minecraft:bucket")){
+            assertEquals(CargoClass.SOLID,r.resolve(id(item)).cargoClass());assertTrue(box.supports(r.resolve(id(item))),item);
         }
-        long tagCount;
-        try (var files = Files.walk(DATA.resolve("tags/item/transport"))) {
-            tagCount = files.filter(path -> path.toString().endsWith(".json")).count();
-        }
-        assertEquals(tags.size(), tagCount, "Orphan membership tag without a transport profile");
-        return new Catalog(List.copyOf(profiles), Map.copyOf(tags),
-            ItemTransportRules.compile(profiles, registered, tags::get));
+        for(String item:List.of("minecraft:water_bucket","minecraft:cod_bucket","minecraft:knowledge_book"))assertFalse(box.supports(r.resolve(id(item))),item);
     }
-
-    @Test void allFourteenClassesHaveExplicitNonConflictingMembershipAndNoEconomyFields() throws Exception {
-        var catalog = catalog();
-        assertEquals(1, catalog.profiles().stream().filter(ItemTransportProfile::isDefault).count());
-        assertEquals(Arrays.stream(CargoClass.values()).filter(type -> type != CargoClass.NONE).collect(Collectors.toSet()),
-            catalog.profiles().stream().filter(profile -> !profile.isDefault())
-                .map(ItemTransportProfile::cargoClass).collect(Collectors.toSet()));
-        assertTrue(catalog.rules().classifiedItemCount() >= 1100, "First-batch item coverage regressed");
-        assertEquals(Set.of("minecraft", "create", "aeronautics", "simulated", "offroad"),
-            catalog.tags().values().stream().flatMap(Set::stream).map(ResourceLocation::getNamespace).collect(Collectors.toSet()));
-        assertEquals(id("cargoverse:default"), catalog.rules().resolve(id("other_mod:unconfigured")).profileId());
-        assertEquals(0.001, catalog.rules().resolve(id("other_mod:unconfigured")).unitMass());
+    @Test void massDistributionAndZeroAdmissionAreUnchanged() throws Exception {
+        var counts=new HashMap<Double,Integer>();int admittedZero=0;
+        for(var p:catalog().properties){assertTrue(p.unitMass()>=0&&p.unitMass()<=1&&p.unitMass()*10==Math.rint(p.unitMass()*10));counts.merge(p.unitMass(),1,Integer::sum);if(p.unitMass()==0&&p.admission()!=ItemAdmissionPolicy.BLOCKED)admittedZero++;}
+        assertEquals(Map.of(0.0,664,0.1,1301,0.2,147,0.3,155,0.4,11,0.5,32,0.8,1,1.0,1),counts);assertEquals(549,admittedZero);
     }
-
-    @Test void boundaryExamplesUsePurposeRatherThanNamesOrModNamespaces() throws Exception {
-        var rules = catalog().rules();
-        Map<String, CargoClass> examples = Map.ofEntries(
-            Map.entry("minecraft:wheat", CargoClass.AGRICULTURE),
-            Map.entry("minecraft:sugar", CargoClass.FOOD),
-            Map.entry("create:wheat_flour", CargoClass.FOOD),
-            Map.entry("create:cinder_flour", CargoClass.CHEMICAL_MATERIAL),
-            Map.entry("create:blaze_cake", CargoClass.ENERGY_FUEL),
-            Map.entry("create:electron_tube", CargoClass.ELECTRONICS),
-            Map.entry("create:precision_mechanism", CargoClass.MECHANICAL_PARTS),
-            Map.entry("create:steam_engine", CargoClass.MACHINERY),
-            Map.entry("create:packager", CargoClass.LOGISTICS_EQUIPMENT),
-            Map.entry("aeronautics:levitite", CargoClass.RAW_RESOURCE),
-            Map.entry("aeronautics:white_envelope", CargoClass.VEHICLE),
-            Map.entry("simulated:engine_assembly", CargoClass.MECHANICAL_PARTS),
-            Map.entry("simulated:white_portable_engine", CargoClass.MACHINERY),
-            Map.entry("simulated:velocity_sensor", CargoClass.ELECTRONICS),
-            Map.entry("offroad:tire", CargoClass.VEHICLE),
-            Map.entry("create:goggles", CargoClass.TOOLS_EQUIPMENT),
-            Map.entry("minecraft:filled_map", CargoClass.GENERAL_SUPPLIES));
-        examples.forEach((item, type) -> assertEquals(type, rules.resolve(id(item)).cargoClass(), item));
+    @Test void declarationsChooseDifferentDecalsForTheSameSolidForm() throws Exception {
+        var r=catalog().rules;assertEquals(id("cargoverse:decal_food"),r.resolve(id("minecraft:cake")).decal());assertEquals(id("cargoverse:decal_chemical_material"),r.resolve(id("minecraft:gunpowder")).decal());
+        assertEquals(r.resolve(id("minecraft:cake")).cargoClass(),r.resolve(id("minecraft:gunpowder")).cargoClass());
+        assertNotEquals(r.resolve(id("minecraft:cake")).decal(),r.resolve(id("minecraft:gunpowder")).decal());assertEquals(ItemPropertyDefinition.DEFAULT_DECAL,r.resolve(id("addon:new_item")).decal());
     }
-
-    @Test void materialMassRatiosAndGlassSizesAreExplicit() throws Exception {
-        var rules = catalog().rules();
-        for (String metal : List.of("iron", "gold", "copper")) {
-            String nugget = metal.equals("copper") ? "create:copper_nugget" : "minecraft:" + metal + "_nugget";
-            double ingot = rules.resolve(id("minecraft:" + metal + "_ingot")).unitMass();
-            assertEquals(rules.resolve(id("minecraft:" + metal + "_block")).unitMass(), ingot * 9, 0.0001);
-            assertEquals(ingot, rules.resolve(id(nugget)).unitMass() * 9, 0.0001);
-        }
-        assertEquals(1, rules.resolve(id("minecraft:glass")).unitMass());
-        assertEquals(0.25, rules.resolve(id("minecraft:glass_pane")).unitMass());
-        assertEquals(rules.resolve(id("minecraft:glass")), rules.resolve(id("minecraft:red_stained_glass")));
-    }
-
-    @Test void freshFoodUsesIntegerLossAndReplenishmentRefreshesProtection() throws Exception {
-        var transport = catalog().rules().resolve(id("minecraft:beef"));
-        var payload = new ItemCargoPayload(new ItemCargoIdentity(id("minecraft:beef"), new CompoundTag()), 100);
-        var container = new CargoContainerSnapshot("Test", "", "test:box", "", "S", 1, 200, 5,
-            List.of("food"), List.of(), "", 0);
-        var load = ItemCargoLoad.load(payload, transport, container, 0);
-        assertEquals(0, load.settle(12000).lostItems());
-        assertEquals(0, load.settle(13199).lostItems());
-        assertEquals(1, load.settle(13200).lostItems());
-        var replenished = load.append(new ItemCargoPayload(payload.identity(), 1), transport, container, 13200);
-        assertEquals(1, replenished.lostItems());
-        assertEquals(100, replenished.load().orElseThrow().payload().count());
-        assertEquals(0, replenished.load().orElseThrow().settle(26399).lostItems());
-        assertEquals(1, replenished.load().orElseThrow().settle(26400).lostItems());
-    }
-
-    @Test void environmentalIntervalsMatchSamplingAndHazardsAreNotInventedForEveryItem() throws Exception {
-        var catalog = catalog();
-        for (var profile : catalog.profiles()) {
-            for (var spec : profile.requirements()) {
-                var params = spec.parameters();
-                if (params.has("loss_interval_ticks")) {
-                    int interval = params.get("loss_interval_ticks").getAsInt();
-                    assertTrue(interval >= 100 && interval % 100 == 0, profile.id().toString());
-                }
-            }
-        }
-        assertTrue(catalog.rules().resolve(id("minecraft:iron_ingot")).requirements().isEmpty());
-        assertTrue(catalog.rules().resolve(id("aeronautics:levitite")).requirements().isEmpty());
-        assertEquals("cargoverse:fragile", catalog.rules().resolve(id("minecraft:glass"))
-            .requirements().get(0).getAsJsonObject().get("id").getAsString());
-        assertEquals(10, catalog.rules().resolve(id("minecraft:glass"))
-            .requirements().get(0).getAsJsonObject().get("loss_count").getAsInt());
-    }
-
-    private static ResourceLocation id(String value) { return ResourceLocation.parse(value); }
-    private static JsonObject json(Path path) throws Exception {
-        try (var reader = Files.newBufferedReader(path)) {
-            return JsonParser.parseReader(reader).getAsJsonObject();
-        }
+    @Test void activeRisksRemainDirectWithoutPretendingTemperatureMechanicsExist() throws Exception {
+        var c=catalog();assertTrue(c.rules.resolve(id("minecraft:beef")).timeLimit().isEmpty());
+        for(var p:c.properties)for(var risk:p.requirements()){assertTrue(Set.of("fragile","moisture_proof","keep_upright","flammable").contains(risk.id().getPath()));assertEquals(1,risk.parameters().get("loss_count").getAsInt());}
+        for(String item:List.of("minecraft:stone","minecraft:glass","minecraft:potion"))assertEquals(500,c.rules.resolve(id(item)).massFor(5000));
+        for(String item:List.of("minecraft:paper","minecraft:coal","minecraft:gunpowder"))assertEquals(0,c.rules.resolve(id(item)).massFor(5000));
     }
 }

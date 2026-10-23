@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/tools_equipment/hand_tools",
-  "cargo_class": "tools_equipment",
-  "unit_mass": 0.1,
-  "transport_requirements": []
-}

@@ -1,6 +1,9 @@
 package cn.or15.cargoverse.worldui.terminal;
 
+import cn.or15.cargoverse.cargo.content.CargoKind;
+import cn.or15.cargoverse.cargo.content.CargoSelectors;
 import cn.or15.cargoverse.trade.ItemCargoKey;
+import java.util.Objects;
 import net.minecraft.nbt.CompoundTag;
 
 /** Compact, client-synchronised projection used by the container-loader instruments. */
@@ -22,8 +25,12 @@ public record ContainerLoaderDisplaySnapshot(
     String currencyName,
     int requestedUnits,
     double requestedMass,
-    boolean capacityExceeded
-) {
+    boolean capacityExceeded,
+    CargoKind kind) {
+    public ContainerLoaderDisplaySnapshot(long containerId, String containerName, String loadedCargoGood, int currentUnits, int maximumUnits, double containerMass, double cargoFillRatio, String cargoGood, String cargoName, String affixIdsRaw, double tradePointStock, double tradePointMaximumStock, double cargoUnitMass, int cargoTotalPrice, String currencyName, int requestedUnits, double requestedMass, boolean capacityExceeded) {
+        this(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, CargoSelectors.kind(cargoGood));
+    }
+    public ContainerLoaderDisplaySnapshot withKind(CargoKind value) { return new ContainerLoaderDisplaySnapshot(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, value); }
     public static final ContainerLoaderDisplaySnapshot EMPTY =
         new ContainerLoaderDisplaySnapshot(-1L, "", ItemCargoKey.NONE.id(),
             0, 0, 0.0D, 0.0D,
@@ -31,6 +38,7 @@ public record ContainerLoaderDisplaySnapshot(
             1, 0.0D, false);
 
     public ContainerLoaderDisplaySnapshot {
+        Objects.requireNonNull(kind, "kind");
         containerId = Math.max(-1L, containerId);
         containerName = safe(containerName);
         loadedCargoGood = ItemCargoKey.normalize(loadedCargoGood);
@@ -50,6 +58,7 @@ public record ContainerLoaderDisplaySnapshot(
         requestedMass = finite(requestedMass);
     }
 
+    public int requestedNativeAmount() { return kind().measure().nativeAmount(requestedUnits); }
     public boolean hasContainer() {
         return this.containerId >= 0L;
     }
@@ -72,6 +81,7 @@ public record ContainerLoaderDisplaySnapshot(
 
     public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
+        tag.putString("Medium", kind.id());
         tag.putLong("ContainerId", this.containerId);
         tag.putString("ContainerName", this.containerName);
         tag.putString("LoadedCargoGood", this.loadedCargoGood);
@@ -106,7 +116,8 @@ public record ContainerLoaderDisplaySnapshot(
             tag.getDouble("CargoUnitMass"),
             tag.getInt("CargoTotalPrice"), tag.getString("CurrencyName"),
             tag.getInt("RequestedUnits"), tag.getDouble("RequestedMass"),
-            tag.getBoolean("CapacityExceeded"));
+            tag.getBoolean("CapacityExceeded"), tag.contains("Medium") ? CargoKind.require(tag.getString("Medium"))
+                : CargoSelectors.kind(tag.getString("ItemCargoKey")));
     }
 
     private static double finite(double value) {

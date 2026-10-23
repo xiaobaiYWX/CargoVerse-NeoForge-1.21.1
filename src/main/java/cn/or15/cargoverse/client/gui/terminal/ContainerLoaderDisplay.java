@@ -26,10 +26,10 @@ import net.minecraft.network.chat.Component;
 public final class ContainerLoaderDisplay {
     static final int CONTAINER_NAME_SLOTS = 28;
     static final int LOADED_CARGO_NAME_SLOTS = 9;
-    static final int CAPACITY_SLOTS = 9;
+    static final int CAPACITY_SLOTS = 17;
     static final int MASS_SLOTS = 18;
     static final int CARGO_NAME_SLOTS = 16;
-    static final int METRIC_SLOTS = 12;
+    static final int METRIC_SLOTS = 19;
     static final int TOP_SHORT_VALUE_X = 32;
     static final int TOP_SHORT_VALUE_WIDTH = 160;
     static final int TOP_LONG_VALUE_X = 0;
@@ -64,7 +64,7 @@ public final class ContainerLoaderDisplay {
     private static final PercentageMeter WAREHOUSE_INTEGRITY = new PercentageMeter(
         InstrumentInfo.localized("warehouse_cargo_fill"));
     // Seven character slots fit the shortened 11 MCpx delta-meter recess.
-    private static final DeltaIndicator UNIT_DELTA = new DeltaIndicator(6, 0,
+    private static final DeltaIndicator UNIT_DELTA = new DeltaIndicator(6, 3,
         InstrumentInfo.localized("loading_amount"));
     private static final DeltaIndicator MASS_DELTA = new DeltaIndicator(3, 3,
         InstrumentInfo.localized("loading_mass"));
@@ -193,7 +193,7 @@ public final class ContainerLoaderDisplay {
                 WorldUiRenderLayers.CONTENT, animation.unitDelta);
         } else {
             UNIT_DELTA.renderAnimated(context,
-                requestedUnits / 100.0D, requestedUnits, "",
+                requestedUnits / 100.0D, snapshot.requestedNativeAmount(), snapshot.kind().unit(),
                 new SurfaceRect(TOP_DELTA_X, 64, TOP_DELTA_WIDTH, 24),
                 WorldUiRenderLayers.CONTENT, animation.unitDelta);
         }
@@ -231,10 +231,10 @@ public final class ContainerLoaderDisplay {
         }
 
         STOCK.renderAnimated(context, stockValue(snapshot.tradePointStock(),
-                snapshot.tradePointMaximumStock()),
+                snapshot.tradePointMaximumStock()) + snapshot.kind().unit(),
             new SurfaceRect(200, 0, 120, 24), WorldUiRenderLayers.CONTENT,
             animation.stock);
-        UNIT_MASS.renderAnimated(context, unitMassValue(snapshot.cargoUnitMass()),
+        UNIT_MASS.renderAnimated(context, unitMassValue(snapshot.cargoUnitMass()*snapshot.kind().measure().transferStep()) + "/" + snapshot.kind().measure().operationUnit(),
             new SurfaceRect(200, 32, 120, 24), WorldUiRenderLayers.CONTENT,
             animation.cargoMass);
         PRICE.renderAnimated(context, priceValue(snapshot.cargoTotalPrice(),
@@ -247,7 +247,7 @@ public final class ContainerLoaderDisplay {
         if (snapshot == null || !snapshot.hasContainer()) return "";
         return TerminalDisplayText.fitWithSuffix(
             Integer.toString(snapshot.currentUnits()),
-            "/" + snapshot.maximumUnits(), CAPACITY_SLOTS);
+            "/" + snapshot.maximumUnits() + snapshot.kind().unit(), CAPACITY_SLOTS);
     }
 
     static String loadedCargoName(ContainerLoaderDisplaySnapshot snapshot) {

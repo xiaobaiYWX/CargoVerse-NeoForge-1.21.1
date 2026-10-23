@@ -16,27 +16,27 @@ class ItemCargoClassificationCatalogTest {
     @Test void waitsForACompleteServerSnapshotAndUsesItsDefault() {
         var catalog = new ItemCargoClassificationCatalog();
         assertNull(catalog.resolve(WHEAT));
-        catalog.receive(chunk(CargoClass.GENERAL_SUPPLIES, Map.of(WHEAT, CargoClass.AGRICULTURE)), true, false);
+        catalog.receive(chunk(CargoClass.SOLID, Map.of(WHEAT, CargoClass.LIVING)), true, false);
         assertNull(catalog.resolve(WHEAT));
-        catalog.receive(chunk(CargoClass.GENERAL_SUPPLIES, Map.of(BREAD, CargoClass.FOOD)), false, true);
-        assertEquals(CargoClass.AGRICULTURE, catalog.resolve(WHEAT));
-        assertEquals(CargoClass.FOOD, catalog.resolve(BREAD));
-        assertEquals(CargoClass.GENERAL_SUPPLIES, catalog.resolve(ResourceLocation.parse("addon:new_item")));
+        catalog.receive(chunk(CargoClass.SOLID, Map.of(BREAD, CargoClass.LIQUID)), false, true);
+        assertEquals(CargoClass.LIVING, catalog.resolve(WHEAT));
+        assertEquals(CargoClass.LIQUID, catalog.resolve(BREAD));
+        assertEquals(CargoClass.SOLID, catalog.resolve(ResourceLocation.parse("addon:new_item")));
     }
 
     @Test void reloadAtomicallyReplacesRemovedItemsAndChangedDefault() {
         var catalog = new ItemCargoClassificationCatalog();
-        catalog.receive(chunk(CargoClass.GENERAL_SUPPLIES, Map.of(WHEAT, CargoClass.AGRICULTURE)), true, true);
-        catalog.receive(chunk(CargoClass.RAW_RESOURCE, Map.of()), true, false);
-        assertEquals(CargoClass.AGRICULTURE, catalog.resolve(WHEAT));
-        catalog.receive(chunk(CargoClass.RAW_RESOURCE, Map.of(BREAD, CargoClass.FOOD)), false, true);
-        assertEquals(CargoClass.RAW_RESOURCE, catalog.resolve(WHEAT));
-        assertEquals(CargoClass.FOOD, catalog.resolve(BREAD));
+        catalog.receive(chunk(CargoClass.SOLID, Map.of(WHEAT, CargoClass.LIVING)), true, true);
+        catalog.receive(chunk(CargoClass.GAS, Map.of()), true, false);
+        assertEquals(CargoClass.LIVING, catalog.resolve(WHEAT));
+        catalog.receive(chunk(CargoClass.GAS, Map.of(BREAD, CargoClass.LIQUID)), false, true);
+        assertEquals(CargoClass.GAS, catalog.resolve(WHEAT));
+        assertEquals(CargoClass.LIQUID, catalog.resolve(BREAD));
     }
 
     @Test void interruptedOrOutOfOrderSnapshotCannotLeakAcrossServers() {
         var catalog = new ItemCargoClassificationCatalog();
-        var data = chunk(CargoClass.GENERAL_SUPPLIES, Map.of(WHEAT, CargoClass.AGRICULTURE));
+        var data = chunk(CargoClass.SOLID, Map.of(WHEAT, CargoClass.LIVING));
         catalog.receive(data, false, true);
         assertNull(catalog.resolve(WHEAT));
         catalog.receive(data, true, true);
@@ -44,35 +44,35 @@ class ItemCargoClassificationCatalogTest {
         catalog.clear();
         catalog.receive(data, false, true);
         assertNull(catalog.resolve(WHEAT));
-        catalog.receive(chunk(CargoClass.FOOD, Map.of()), true, true);
-        assertEquals(CargoClass.FOOD, catalog.resolve(WHEAT));
+        catalog.receive(chunk(CargoClass.LIQUID, Map.of()), true, true);
+        assertEquals(CargoClass.LIQUID, catalog.resolve(WHEAT));
     }
 
     @Test void rejectsDuplicatesOrMixedDefaultsWithoutReplacingTheLastGoodSnapshot() {
         var catalog = new ItemCargoClassificationCatalog();
-        var data = chunk(CargoClass.GENERAL_SUPPLIES, Map.of(WHEAT, CargoClass.AGRICULTURE));
+        var data = chunk(CargoClass.SOLID, Map.of(WHEAT, CargoClass.LIVING));
         catalog.receive(data, true, true);
         catalog.receive(data, true, false);
         assertThrows(IllegalArgumentException.class, () -> catalog.receive(data, false, true));
-        assertEquals(CargoClass.AGRICULTURE, catalog.resolve(WHEAT));
+        assertEquals(CargoClass.LIVING, catalog.resolve(WHEAT));
         catalog.receive(data, true, false);
-        assertThrows(IllegalArgumentException.class, () -> catalog.receive(chunk(CargoClass.FOOD, Map.of()), false, true));
-        assertEquals(CargoClass.AGRICULTURE, catalog.resolve(WHEAT));
+        assertThrows(IllegalArgumentException.class, () -> catalog.receive(chunk(CargoClass.LIQUID, Map.of()), false, true));
+        assertEquals(CargoClass.LIVING, catalog.resolve(WHEAT));
     }
 
     @Test void classificationsAreImmutableAndRejectInvalidEntries() {
         var entries = new java.util.HashMap<ResourceLocation, CargoClass>();
-        entries.put(WHEAT, CargoClass.AGRICULTURE);
-        var data = chunk(CargoClass.GENERAL_SUPPLIES, entries);
+        entries.put(WHEAT, CargoClass.LIVING);
+        var data = chunk(CargoClass.SOLID, entries);
         entries.clear();
-        assertEquals(CargoClass.AGRICULTURE, data.resolve(WHEAT));
+        assertEquals(CargoClass.LIVING, data.resolve(WHEAT));
         assertThrows(UnsupportedOperationException.class, () -> data.overrides().clear());
         assertThrows(IllegalArgumentException.class, () -> chunk(CargoClass.NONE, Map.of()));
-        assertThrows(IllegalArgumentException.class, () -> chunk(CargoClass.FOOD, Map.of(WHEAT, CargoClass.NONE)));
-        assertThrows(IllegalArgumentException.class, () -> chunk(CargoClass.FOOD,
-            Map.of(ResourceLocation.parse("minecraft:air"), CargoClass.FOOD)));
-        assertThrows(IllegalArgumentException.class, () -> chunk(CargoClass.FOOD,
-            Map.of(ResourceLocation.parse("test:" + "a".repeat(256)), CargoClass.FOOD)));
+        assertThrows(IllegalArgumentException.class, () -> chunk(CargoClass.LIQUID, Map.of(WHEAT, CargoClass.NONE)));
+        assertThrows(IllegalArgumentException.class, () -> chunk(CargoClass.LIQUID,
+            Map.of(ResourceLocation.parse("minecraft:air"), CargoClass.LIQUID)));
+        assertThrows(IllegalArgumentException.class, () -> chunk(CargoClass.LIQUID,
+            Map.of(ResourceLocation.parse("test:" + "a".repeat(256)), CargoClass.LIQUID)));
     }
 
     @Test void boundsTheTotalSnapshotAcrossChunks() {
@@ -80,11 +80,11 @@ class ItemCargoClassificationCatalogTest {
         for (int offset = 0; offset < ItemCargoClassifications.MAX_ITEMS; offset += 256) {
             var entries = new java.util.HashMap<ResourceLocation, CargoClass>();
             for (int i = offset; i < offset + 256; i++)
-                entries.put(ResourceLocation.parse("test:item_" + i), CargoClass.RAW_RESOURCE);
-            catalog.receive(chunk(CargoClass.GENERAL_SUPPLIES, entries), offset == 0, false);
+                entries.put(ResourceLocation.parse("test:item_" + i), CargoClass.GAS);
+            catalog.receive(chunk(CargoClass.SOLID, entries), offset == 0, false);
         }
         assertThrows(IllegalArgumentException.class, () -> catalog.receive(
-            chunk(CargoClass.GENERAL_SUPPLIES, Map.of(WHEAT, CargoClass.AGRICULTURE)), false, true));
+            chunk(CargoClass.SOLID, Map.of(WHEAT, CargoClass.LIVING)), false, true));
         assertNull(catalog.resolve(WHEAT));
     }
 }

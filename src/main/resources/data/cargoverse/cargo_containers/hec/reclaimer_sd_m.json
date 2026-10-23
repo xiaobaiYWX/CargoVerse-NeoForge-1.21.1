@@ -1,25 +1,23 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/hec/reclaimer/hec_reclaimer_sd_m",
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Reclaimer 工业废料柜 M 型",
-  "description": "§lHEC Reclaimer 工业废料柜 M 型\n§r§7承运工业回收料与低单价大宗废物，提供固定设计及经济的大容量周转方案。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：Reclaimer 工业废料柜",
+  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。 本期未开放该内容形态。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 120,
   "empty_mass": 64,
   "allowed_cargo_classes": [
-    "chemical_material",
-    "energy_fuel",
-    "raw_resource",
-    "processed_resource"
+    "solid"
   ],
-  "special_designs": [
-    "cargoverse:keep_upright"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
-    "series.hec.reclaimer"
-  ]
+    "series.hec.reclaimer",
+    "not_manufacturable",
+    "deferred_content"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "capacity": 0
 }

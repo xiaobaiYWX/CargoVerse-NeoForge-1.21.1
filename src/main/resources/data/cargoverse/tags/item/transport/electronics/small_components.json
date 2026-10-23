@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "create:electron_tube",
-    "create:transmitter",
-    "minecraft:redstone"
-  ]
-}

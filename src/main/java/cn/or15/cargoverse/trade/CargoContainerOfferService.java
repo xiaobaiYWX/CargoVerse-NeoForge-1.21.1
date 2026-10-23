@@ -20,6 +20,7 @@ public final class CargoContainerOfferService {
 
     public static List<String> containerIds() {
         return CargoDataReloadListener.INSTANCE.get().containers().stream()
+            .filter(CargoContainerDefinition::manufacturable)
             .map(CargoContainerDefinition::id)
             .sorted(Comparator.comparing(ResourceLocation::toString))
             .map(ResourceLocation::toString)
@@ -32,7 +33,7 @@ public final class CargoContainerOfferService {
         CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
         CargoContainerDefinition container = data.container(id).orElse(null);
         CargoDataSet.ResolvedEmptyContainerStats stats = data.resolveEmptyContainer(id).orElse(null);
-        if (container == null || stats == null) return Optional.empty();
+        if (container == null || stats == null || !container.manufacturable()) return Optional.empty();
         ManufacturerDefinition manufacturer = data.manufacturer(container.manufacturer()).orElse(null);
         if (manufacturer == null) return Optional.empty();
         return Optional.of(new Offer(container, manufacturer, stats,

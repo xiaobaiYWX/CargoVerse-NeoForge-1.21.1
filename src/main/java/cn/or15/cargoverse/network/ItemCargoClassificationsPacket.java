@@ -15,7 +15,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record ItemCargoClassificationsPacket(ItemCargoClassifications classifications, boolean first, boolean last)
     implements CustomPacketPayload {
     public static final int CHUNK_SIZE = 256;
-    private static final CargoClass[] CLASSES = CargoClass.values();
     public static final Type<ItemCargoClassificationsPacket> TYPE = new Type<>(
         ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "item_cargo_classifications"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemCargoClassificationsPacket> STREAM_CODEC =
@@ -29,11 +28,17 @@ public record ItemCargoClassificationsPacket(ItemCargoClassifications classifica
     void encode(FriendlyByteBuf buf) {
         buf.writeBoolean(first);
         buf.writeBoolean(last);
-        buf.writeVarInt(classifications.defaultClass().ordinal());
+        buf.writeUtf(classifications.defaultClass().id(), 64);
         buf.writeVarInt(classifications.overrides().size());
         classifications.overrides().forEach((item, type) -> {
             buf.writeUtf(item.toString(), ItemCargoClassifications.MAX_ID_LENGTH);
-            buf.writeVarInt(type.ordinal());
+            buf.writeUtf(type.id(), 64);
+            var detail = classifications.details().get(item);
+            buf.writeBoolean(detail != null);
+            if (detail != null) {
+                buf.writeUtf(detail.admission().id(), 32);
+                buf.writeByte(detail.protections());
+            }
         });
     }
 
@@ -43,18 +48,19 @@ public record ItemCargoClassificationsPacket(ItemCargoClassifications classifica
         int count = buf.readVarInt();
         if (count < 0 || count > CHUNK_SIZE) throw new IllegalArgumentException("Invalid classification count");
         var entries = new LinkedHashMap<ResourceLocation, CargoClass>();
+        var details = new LinkedHashMap<ResourceLocation, ItemCargoClassifications.Detail>();
         for (int i = 0; i < count; i++) {
             var item = ResourceLocation.parse(buf.readUtf(ItemCargoClassifications.MAX_ID_LENGTH));
             if (entries.put(item, readClass(buf)) != null) throw new IllegalArgumentException("Duplicate classification item");
+            if (buf.readBoolean()) details.put(item, new ItemCargoClassifications.Detail(
+                cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.require(buf.readUtf(32)),
+                buf.readUnsignedByte()));
         }
-        return new ItemCargoClassificationsPacket(new ItemCargoClassifications(fallback, entries), first, last);
+        return new ItemCargoClassificationsPacket(new ItemCargoClassifications(fallback, entries, details), first, last);
     }
 
     private static CargoClass readClass(FriendlyByteBuf buf) {
-        int ordinal = buf.readVarInt();
-        if (ordinal <= CargoClass.NONE.ordinal() || ordinal >= CLASSES.length)
-            throw new IllegalArgumentException("Invalid cargo classification");
-        return CLASSES[ordinal];
+        return CargoClass.require(buf.readUtf(64));
     }
 
     @Override public Type<ItemCargoClassificationsPacket> type() { return TYPE; }

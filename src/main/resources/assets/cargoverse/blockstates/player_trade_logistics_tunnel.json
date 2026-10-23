@@ -1,0 +1,6080 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "shape": "isolated_x",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "isolated_x",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "isolated_x"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "isolated_x"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "isolated_z",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "isolated_z",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "isolated_z"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "isolated_z"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap"
+      }
+    },
+    {
+      "when": {
+        "shape": "north",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "north",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "north",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap"
+      }
+    },
+    {
+      "when": {
+        "shape": "east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "south"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "west"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "north_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "north_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "east_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "east_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "north_east_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "east_south_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "cross",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_north",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_north",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_2"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_4"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_6"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_8"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_10"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_12"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_north_14"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_1"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_2"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_3"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_8"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_9"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_10"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_north_11"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_1"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_4"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_5"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_8"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_9"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_12"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_east_13"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_1"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_2"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_3"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_4"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_5"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_6"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_east_7"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp"
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_1"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_2"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_3"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_8"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_9"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_10"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_south_11"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_2"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_4"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_6"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_8"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_10"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_12"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_south_14"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint"
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "rising_west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_ramp_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_1"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_2",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_2",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_2"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_3"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_4"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_5"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_6"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "lower_west_7"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_0",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_0",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_0"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_1",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_1",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_1"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_corner_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_4",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_4",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_4"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_5"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_straight_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_8",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_8",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_8"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_9"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_tee_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_12"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_cross_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on"
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "false"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13",
+        "active": "true"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_connector_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "shape": "upper_west_13"
+      },
+      "apply": {
+        "model": "cargoverse:block/player_trade_logistics_tunnel_joint",
+        "y": 90
+      }
+    }
+  ]
+}

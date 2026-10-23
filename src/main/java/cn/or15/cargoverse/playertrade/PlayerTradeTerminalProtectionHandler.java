@@ -37,6 +37,7 @@ public final class PlayerTradeTerminalProtectionHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (denyTunnel(level, event.getPos(), event.getPlayer())) { event.setCanceled(true); return; }
         BlockEntity target = resolve(level, event.getPos(),
             level.getBlockState(event.getPos()));
         if (target == null) return;
@@ -50,6 +51,7 @@ public final class PlayerTradeTerminalProtectionHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (denyTunnel(level, event.getPos(), event.getEntity())) { event.setCanceled(true); return; }
         BlockEntity target = resolve(level, event.getPos(),
             level.getBlockState(event.getPos()));
         if (target == null) return;
@@ -63,6 +65,13 @@ public final class PlayerTradeTerminalProtectionHandler {
                              String reason) {
         player.displayClientMessage(Component.translatable(
             "message.cargoverse.player_trade_terminal." + reason), true);
+    }
+    private static boolean denyTunnel(ServerLevel level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
+        if (!(level.getBlockState(pos).getBlock() instanceof cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock)) return false;
+        var coreId = PlayerTradeLogisticsNetwork.get(level).ownerAt(pos);
+        var owner = PlayerTradePointSavedData.get(level).ownerOf(coreId);
+        if (owner == null || owner.equals(player.getUUID())) return false;
+        deny(player, "owner_only"); return true;
     }
 
     private static String denialReason(BlockEntity target, UUID playerId) {

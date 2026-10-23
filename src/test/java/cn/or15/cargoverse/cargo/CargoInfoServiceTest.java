@@ -11,4 +11,10 @@ class CargoInfoServiceTest {
         assertEquals("69 Kpg",CargoMassFormatter.format(69)); assertEquals("1.60 Kpg",CargoMassFormatter.format(1.6));
         assertEquals("0 Kpg",CargoMassFormatter.format(Double.NaN));
     }
+    @Test void massTextNeverLeaksBinaryRoundingTailsOrScientificNotation() {
+        assertEquals("0.30 Kpg", CargoMassFormatter.format(0.1D + 0.2D));
+        assertEquals("0 Kpg", CargoMassFormatter.format(1.42E-14D));
+        assertEquals("0 Kpg", CargoMassFormatter.format(-1.42E-14D));
+        assertEquals("1.23 Kpg", CargoMassFormatter.format(1.23456789012345D));
+    }
 }

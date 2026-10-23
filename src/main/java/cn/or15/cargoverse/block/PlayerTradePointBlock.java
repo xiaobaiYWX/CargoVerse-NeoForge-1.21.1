@@ -329,7 +329,7 @@ public final class PlayerTradePointBlock extends BaseEntityBlock
 
     private static boolean isSettlementSlotPart(BlockState state) {
         // Positive local X is the upper-left block when looking at the
-        // terminal's front, and it contains the authored wallet model group.
+        // terminal's front, and contains the socket for the rendered wallet item.
         return state.getValue(PART) == Part.TOP_RIGHT;
     }
 

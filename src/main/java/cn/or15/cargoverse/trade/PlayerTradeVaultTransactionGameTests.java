@@ -20,7 +20,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Integration coverage of the commit phase after public/management preview validation. */
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_transport")
 @PrefixGameTestTemplate(false)
 public final class PlayerTradeVaultTransactionGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 50, batch = "vault_trade_commit")
@@ -28,7 +28,7 @@ public final class PlayerTradeVaultTransactionGameTests {
         var setup = PlayerTradeVaultGameTests.setup(helper);
         var level = helper.getLevel();
         helper.runAfterDelay(4, () -> {
-            helper.assertTrue(setup.receiver().bindTo(setup.core()), "Storage setup failed");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver(), setup.core()), "Storage setup failed");
             var core = setup.core();
             var player = FakePlayerFactory.get(level, new GameProfile(core.ownerId(), "VaultOwner"));
             var wallet = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());

@@ -12,8 +12,11 @@ class WarehouseGuiAtlasTest {
             var image = ImageIO.read(input);
             assertEquals(256, image.getWidth()); assertEquals(256, image.getHeight());
             int[][] sprites = {{0,0,256,208}, {0,208,40,48}, {40,208,18,18}, {58,208,18,18},
-                {76,208,18,18}, {94,208,18,18}, {112,208,18,18}, {SCROLL_U,SCROLL_V,SCROLL_W,SCROLL_THUMB_H},
-                {136,208,7,9}, {144,208,7,9}, {SALE_TAB_U,TAB_V,TAB_W,TAB_H}, {PURCHASE_TAB_U,TAB_V,TAB_W,TAB_H}};
+                {76,208,18,18}, {94,208,18,18}, {SCROLL_U,SCROLL_V,SCROLL_W,SCROLL_THUMB_H},
+                {SALE_ARROW_U,208,7,9}, {PURCHASE_ARROW_U,208,7,9},
+                {DISCONNECTED_U,STATUS_V,DISCONNECTED_W,STATUS_H}, {CONNECTED_U,STATUS_V,CONNECTED_W,STATUS_H},
+                {TYPE_PANEL_U,TYPE_PANEL_V,TYPE_PANEL_W,TYPE_PANEL_H},
+                {SALE_TAB_U,TAB_V,TAB_W,TAB_H}, {PURCHASE_TAB_U,TAB_V,TAB_W,TAB_H}};
             for (var rect : sprites) {
                 assertTrue(rect[0] + rect[2] <= image.getWidth() && rect[1] + rect[3] <= image.getHeight());
                 boolean visible = false;
@@ -28,11 +31,24 @@ class WarehouseGuiAtlasTest {
         }
     }
 
+    @Test void typeButtonsAndConnectionOverlaysStayInsideTheBottomPanel() {
+        assertEquals(WIDTH, TYPE_PANEL_X + TYPE_PANEL_W);
+        for (var type : cn.or15.cargoverse.playertrade.PlayerWarehouseType.values()) {
+            int x = typeButtonX(type.ordinal());
+            assertTrue(x >= TYPE_PANEL_X);
+            assertTrue(x + 10 + CONNECTED_W <= WIDTH);
+            assertTrue(TYPE_BUTTON_Y + 11 + STATUS_H <= HEIGHT);
+        }
+        assertTrue(typeButtonX(0) > 32 + TAB_W);
+        assertEquals(java.util.List.of("solid", "liquid", "living", "gas"), java.util.Arrays.stream(
+            cn.or15.cargoverse.playertrade.PlayerWarehouseType.values()).map(cn.or15.cargoverse.playertrade.PlayerWarehouseType::id).toList());
+    }
+
     @Test void scrollbarAndTabsKeepTheirCompleteNativeBordersWithoutAdjacentSprites() throws Exception {
         try (var input = getClass().getResourceAsStream("/assets/cargoverse/textures/gui/player_trade_inventory.png")) {
             assertNotNull(input);
             var image = ImageIO.read(input);
-            assertEquals(5, SCROLL_W); assertEquals(20, SCROLL_THUMB_H);
+            assertEquals(5, SCROLL_W); assertEquals(18, SCROLL_THUMB_H);
             int border = image.getRGB(SCROLL_U, SCROLL_V);
             for (int y = 0; y < SCROLL_THUMB_H; y++) {
                 assertEquals(border, image.getRGB(SCROLL_U, SCROLL_V + y));

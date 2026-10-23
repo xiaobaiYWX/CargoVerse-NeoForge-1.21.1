@@ -1,0 +1,7 @@
+{
+  "parent": "cargoverse:block/player_trade_logistics_tunnel_ramp",
+  "textures": {
+    "2": "cargoverse:block/logistics_tunnel/logistics_tunnel_oblique_on",
+    "particle": "cargoverse:block/logistics_tunnel/logistics_tunnel_oblique_on"
+  }
+}

@@ -51,7 +51,8 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 loadDirectory(resourceManager, CONTAINER_DIRECTORY),
                 loadDirectory(resourceManager, MANUFACTURER_DIRECTORY)
             );
-            prepared.setProfiles(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.transport.ItemTransportProfile.DIRECTORY));
+            prepared.setItemProperties(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.DIRECTORY));
+            prepared.setFluidProperties(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.DIRECTORY));
             validateComponents(prepared);
             validateTemplates(resourceManager, prepared);
             Map<ResourceLocation, RegistrationPointDefinition> registrations = new LinkedHashMap<>();
@@ -107,7 +108,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
 
     @Override
     protected void apply(Definitions prepared, ResourceManager resourceManager, ProfilerFiller profiler) {
-        // Item membership is compiled after the server has bound the newly loaded item tags.
+        // Publish together with tag-dependent manufacturing and trade definitions, never a partial generation.
         this.pending=prepared;
     }
 
@@ -116,7 +117,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
         var candidate=INSTANCE.pending;
         if(candidate==null) return;
         try {
-            candidate.cargo().refreshTags();
+            candidate.cargo().refreshItemProperties();
             INSTANCE.publish(candidate);
             INSTANCE.pending=null;
         } catch(RuntimeException error) {

@@ -11,8 +11,8 @@ public record CargoLossClock(CargoLossSchedule schedule, long refreshedAt, long 
         if (refreshedAt < 0 || settledIntervals < 0) throw new IllegalArgumentException("Negative cargo clock");
     }
 
-    public Settlement settle(long gameTime, int remainingItems) {
-        if (gameTime < refreshedAt || remainingItems < 0) {
+    public Settlement settle(long gameTime, int remainingAmount) {
+        if (gameTime < refreshedAt || remainingAmount < 0) {
             throw new IllegalArgumentException("Invalid cargo clock settlement");
         }
         long elapsed = gameTime - refreshedAt;
@@ -21,28 +21,28 @@ public record CargoLossClock(CargoLossSchedule schedule, long refreshedAt, long 
         if (due < settledIntervals) throw new IllegalArgumentException("Cargo time moved backwards");
         long unpaid = due - settledIntervals;
         // Bound before multiplying: arbitrarily long chunk unloads cannot overflow or loop.
-        long intervalsToEmpty = (remainingItems + (long)schedule.itemsPerInterval() - 1)
-            / schedule.itemsPerInterval();
-        int lost = unpaid >= intervalsToEmpty ? remainingItems
-            : Math.toIntExact(unpaid * schedule.itemsPerInterval());
+        long intervalsToEmpty = (remainingAmount + (long)schedule.amountPerInterval() - 1)
+            / schedule.amountPerInterval();
+        int lost = unpaid >= intervalsToEmpty ? remainingAmount
+            : Math.toIntExact(unpaid * schedule.amountPerInterval());
         return new Settlement(new CargoLossClock(schedule, refreshedAt, due),
-            remainingItems - lost, lost);
+            remainingAmount - lost, lost);
     }
 
-    /** Settle OLD items first; an actual successful positive append alone starts fresh protection. */
-    public Replenishment replenish(long gameTime, int remainingItems, int addedItems, int capacity) {
-        if (addedItems <= 0 || capacity < 0) throw new IllegalArgumentException("Not an actual replenishment");
-        Settlement settled = settle(gameTime, remainingItems);
-        int combined = Math.addExact(settled.remainingItems(), addedItems);
+    /** Settle the old native amount first; an actual successful append alone starts fresh protection. */
+    public Replenishment replenish(long gameTime, int remainingAmount, int addedAmount, int capacity) {
+        if (addedAmount <= 0 || capacity < 0) throw new IllegalArgumentException("Not an actual replenishment");
+        Settlement settled = settle(gameTime, remainingAmount);
+        int combined = Math.addExact(settled.remainingAmount(), addedAmount);
         if (combined > capacity) throw new IllegalArgumentException("Cargo capacity exceeded");
-        return new Replenishment(schedule.start(gameTime), combined, settled.lostItems());
+        return new Replenishment(schedule.start(gameTime), combined, settled.lostAmount());
     }
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putLong("ProtectionTicks", schedule.protectionTicks());
         tag.putLong("IntervalTicks", schedule.intervalTicks());
-        tag.putInt("ItemsPerInterval", schedule.itemsPerInterval());
+        tag.putInt("AmountPerInterval", schedule.amountPerInterval());
         tag.putLong("RefreshedAt", refreshedAt);
         tag.putLong("SettledIntervals", settledIntervals);
         return tag;
@@ -52,12 +52,12 @@ public record CargoLossClock(CargoLossSchedule schedule, long refreshedAt, long 
         for (String field : new String[]{"ProtectionTicks", "IntervalTicks", "RefreshedAt", "SettledIntervals"}) {
             if (!tag.contains(field, Tag.TAG_LONG)) throw new IllegalArgumentException("Missing cargo clock " + field);
         }
-        if (!tag.contains("ItemsPerInterval", Tag.TAG_INT)) throw new IllegalArgumentException("Missing loss count");
+        if (!tag.contains("AmountPerInterval", Tag.TAG_INT)) throw new IllegalArgumentException("Missing loss count");
         return new CargoLossClock(new CargoLossSchedule(tag.getLong("ProtectionTicks"),
-            tag.getLong("IntervalTicks"), tag.getInt("ItemsPerInterval")),
+            tag.getLong("IntervalTicks"), tag.getInt("AmountPerInterval")),
             tag.getLong("RefreshedAt"), tag.getLong("SettledIntervals"));
     }
 
-    public record Settlement(CargoLossClock clock, int remainingItems, int lostItems) {}
-    public record Replenishment(CargoLossClock clock, int remainingItems, int lostItems) {}
+    public record Settlement(CargoLossClock clock, int remainingAmount, int lostAmount) {}
+    public record Replenishment(CargoLossClock clock, int remainingAmount, int lostAmount) {}
 }

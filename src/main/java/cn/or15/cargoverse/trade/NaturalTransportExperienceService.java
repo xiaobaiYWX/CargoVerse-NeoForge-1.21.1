@@ -18,7 +18,9 @@ public final class NaturalTransportExperienceService {
             || !load.goodId().equals(offer.cargoGood().toString())) return Award.NONE;
         if (transferredUnits <= 0 || transferredUnits > load.units())
             throw new IllegalArgumentException("Invalid transport experience quantity");
-        return calculate(transferredUnits, isGeneratedDestination(level, destinationId),
+        int operations=load.content().measure().wholeUnits(transferredUnits);
+        if(operations==0) return Award.NONE;
+        return calculate(operations, isGeneratedDestination(level, destinationId),
             offer.licenseExperiencePerItem(), offer.prosperityExperiencePerItem());
     }
 

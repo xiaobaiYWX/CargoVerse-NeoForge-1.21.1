@@ -5,7 +5,8 @@ import net.minecraft.nbt.ListTag;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Compact client-synced row shown in the warehouse goods editor and public cabinet. */
+/** Type-scoped display projection, not cargo identity or storage. Solid units are items; liquid units are mB.
+ * Liquid rows have no enabled offers and are never consumed by item transaction handlers. */
 public record PlayerWarehouseRow(String cargoGoodId, int units, int capacity,
                                  int purchasePrice, int salePrice,
                                  boolean purchasesEnabled,

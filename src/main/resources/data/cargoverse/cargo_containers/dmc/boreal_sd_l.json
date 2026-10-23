@@ -2,23 +2,20 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_l",
   "manufacturer": "cargoverse:dmc",
-  "display_name": "DMC Boreal 矿冶散料柜 L 型",
-  "description": "§lDMC Boreal 矿冶散料柜 L 型\n§r§7承运原矿、精矿和冶炼材料，结合矿业承载设计与耐用结构服务矿冶供应链。\n§r§l制造商：深岩矿业集团 / Deepcore Mining Corporation\n§r§l系列：Boreal 矿冶散料柜",
+  "display_name": "DMC Boreal 封闭散料柜 L 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 240,
-  "empty_mass": 114.4,
+  "capacity": 375,
+  "empty_mass": 140,
   "allowed_cargo_classes": [
-    "raw_resource",
-    "processed_resource"
+    "solid"
   ],
   "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.dmc.boreal"
   ],
-  "cargo_class_capacity_modifiers": {
-    "raw_resource": 1.3
-  }
+  "cargo_class_capacity_modifiers": {}
 }

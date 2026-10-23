@@ -117,11 +117,11 @@ public final class PlayerTradeFacilityGameTests {
             Block.UPDATE_ALL);
         var receiver = (cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity)
             level.getBlockEntity(vaultPos.north());
-        helper.assertTrue(receiver.bindTo(core), "Static receiver did not bind");
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receiver, core), "Static receiver did not bind");
         var id = core.tradePointId();
         place(level, warehousePos, ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get());
         var warehouse = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity)level.getBlockEntity(warehousePos);
-        helper.assertTrue(warehouse.bindTo(core), "Static warehouse terminal did not bind");
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(warehouse, core), "Static warehouse terminal did not bind");
         // Connect all terminal parts so Sable cannot split this fixture into independent bodies.
         for (BlockPos floor : BlockPos.betweenClosed(corePos.offset(-2, -1, -2), warehousePos.offset(2, -1, 4))) {
             level.setBlock(floor, Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
@@ -152,9 +152,9 @@ public final class PlayerTradeFacilityGameTests {
                 && PlayerTradePointSavedData.get(level).countOwned(owner.getUUID()) == 1,
                 "Assembly changed core identity or freed its quota");
             helper.assertTrue(movedVault.getInventoryOfBlock().getStackInSlot(0).getCount() == 24
-                && !movedCore.isWarehouseInventoryUsable() && id.equals(movedReceiver.tradePointId())
+                && !movedCore.isWarehouseInventoryUsable() && movedReceiver.tradePointId() == null
                 && !movedReceiver.bindTo(movedCore)
-                && PlayerTradeVaultSavedData.get(level).resolve(level, id) == null,
+                && PlayerTradeStorageSavedData.get(level).resolve(level, id, PlayerWarehouseType.SOLID).isEmpty(),
                 "Suspension lost Create items/receiver bindings or allowed warehouse use");
             helper.succeed();
         });

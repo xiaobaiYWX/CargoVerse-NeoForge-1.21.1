@@ -73,8 +73,8 @@ public record CargoManufacturingPlatformDefinition(
             json.get("display_name"), "display_name", context);
 
         JsonArray recipeArray = requiredArray(json, "recipes", context);
-        if (recipeArray.isEmpty() || recipeArray.size() > MAX_RECIPES) {
-            throw new IllegalArgumentException("recipes must contain 1.."
+        if (recipeArray.size() > MAX_RECIPES) {
+            throw new IllegalArgumentException("recipes must contain 0.."
                 + MAX_RECIPES + " entries in " + context);
         }
         List<Recipe> recipes = new ArrayList<>();

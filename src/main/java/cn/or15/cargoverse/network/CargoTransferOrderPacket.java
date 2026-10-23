@@ -149,6 +149,14 @@ public record CargoTransferOrderPacket(
         STOCK,
         UNLIMITED_STOCK,
         REPUTATION,
-        TRADE_POINT_CONTRIBUTION
+        TRADE_POINT_CONTRIBUTION,
+        PLAYER_STOCK
+    }
+
+    public static CargoTransferOrderPacket unavailable(BlockPos pos, UUID token,
+        Operation operation, Component reason) {
+        return new CargoTransferOrderPacket(pos, token, operation, Phase.FAILURE,
+            "", "---", 0, 0, 0, 0, 0, 0, 0, "VB", Metric.STOCK,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, false, reason);
     }
 }

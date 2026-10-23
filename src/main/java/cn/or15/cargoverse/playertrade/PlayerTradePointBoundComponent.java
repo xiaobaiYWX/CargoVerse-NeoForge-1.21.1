@@ -7,4 +7,6 @@ public interface PlayerTradePointBoundComponent {
     PlayerTradePointComponentType componentType();
     UUID tradePointId();
     UUID ownerId();
+    boolean bindTo(cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity core);
+    void clearBindingFromCore(UUID coreId);
 }

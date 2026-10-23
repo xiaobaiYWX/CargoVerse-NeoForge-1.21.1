@@ -83,7 +83,7 @@ public final class IconMonitor {
                               int x, int y, int width, int height,
                               AnimationState state, long nowNanos) {
         Objects.requireNonNull(state, "state");
-        renderGui(graphics, icon.itemId()!=null ? DisplayFrame.stable(icon) : state.frame(icon, nowNanos),
+        renderGui(graphics, state.frame(icon, nowNanos),
             x, y, width, height, nowNanos);
     }
 
@@ -147,7 +147,7 @@ public final class IconMonitor {
                               SurfaceRect bounds, double outward,
                               AnimationState state, long nowNanos) {
         Objects.requireNonNull(state, "state");
-        renderWorld(context, icon.itemId()!=null ? DisplayFrame.stable(icon) : state.frame(icon, nowNanos),
+        renderWorld(context, state.frame(icon, nowNanos),
             bounds, outward, nowNanos);
     }
 
@@ -204,16 +204,8 @@ public final class IconMonitor {
     private static void drawGuiIcon(GuiGraphics graphics, Icon icon,
                                     SurfaceRect viewport, SurfaceRect clip,
                                     int tint) {
-        if(icon.itemId()!=null) {
-            var stack=new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(icon.itemId()));
-            graphics.pose().pushPose();
-            graphics.pose().translate(viewport.x(),viewport.y(),0);
-            float scale=(float)(Math.min(viewport.width(),viewport.height())/16.0);
-            graphics.pose().scale(scale,scale,1);
-            graphics.renderItem(stack,0,0);
-            graphics.pose().popPose();
-            return;
-        }
+        icon=MonitorIconTextures.resolve(icon);
+        if(icon==null) return;
         InstrumentTextureRenderer.drawGuiFragment(graphics, icon.texture(),
             icon.width(), icon.height(),
             InstrumentTextureRenderer.fitAspect(viewport,
@@ -224,11 +216,8 @@ public final class IconMonitor {
     private static void drawWorldIcon(WorldUiRenderContext context, Icon icon,
                                       SurfaceRect viewport, SurfaceRect clip,
                                       double outward, int tint) {
-        if(icon.itemId()!=null) {
-            context.drawItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(icon.itemId())),
-                viewport,outward,15728880);
-            return;
-        }
+        icon=MonitorIconTextures.resolve(icon);
+        if(icon==null) return;
         InstrumentTextureRenderer.drawWorldFragment(context, icon.texture(),
             InstrumentTextureRenderer.fitAspect(viewport,
                 icon.width(), icon.height()),
@@ -242,10 +231,14 @@ public final class IconMonitor {
     }
 
     /** Immutable texture reference with the dimensions needed for aspect fitting. */
-    public record Icon(ResourceLocation texture, int width, int height, ResourceLocation itemId) {
+    public record Icon(ResourceLocation texture, int width, int height, ResourceLocation itemId, MonitorIconSource source) {
+        public Icon(ResourceLocation texture,int width,int height,ResourceLocation itemId) {
+            this(texture,width,height,itemId,itemId==null?null:new MonitorIconSource.Item(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId))));
+        }
+        public static Icon content(MonitorIconSource source) { return new Icon(null,16,16,null,java.util.Objects.requireNonNull(source)); }
         public Icon(ResourceLocation texture,int width,int height) { this(texture,width,height,null); }
         public Icon {
-            if(texture==null && itemId==null) throw new IllegalArgumentException("Icon content required");
+            if(texture==null && source==null) throw new IllegalArgumentException("Icon content required");
             if (width <= 0 || height <= 0) {
                 throw new IllegalArgumentException("Icon texture size must be positive");
             }

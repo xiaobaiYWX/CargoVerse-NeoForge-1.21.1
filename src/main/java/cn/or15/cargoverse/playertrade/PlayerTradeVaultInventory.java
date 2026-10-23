@@ -25,6 +25,8 @@ public final class PlayerTradeVaultInventory {
     private final Map<ItemCargoIdentity, ItemTradeOffer> offers = new LinkedHashMap<>();
     private long sampledAt = Long.MIN_VALUE;
     private Object sampledHandler;
+    private List<IItemHandlerModifiable> delegates = List.of();
+    private IItemHandlerModifiable combined;
     private List<PlayerTradeListing> sampledRows = List.of();
     private String error = "";
     private CompoundTag invalidOffers;
@@ -32,11 +34,22 @@ public final class PlayerTradeVaultInventory {
     public void invalidate() { sampledAt = Long.MIN_VALUE; sampledHandler = null; }
     public IItemHandlerModifiable resolve(ServerLevel level, UUID core) {
         if (level == null || core == null) return null;
-        var vault = PlayerTradeVaultSavedData.get(level).resolve(level, core);
-        if (vault == null) return null;
-        var handler = level.getCapability(Capabilities.ItemHandler.BLOCK, vault.getBlockPos(), Direction.UP);
-        return handler instanceof IItemHandlerModifiable modifiable
-            && handler.getSlots() <= 16384 ? modifiable : null;
+        var handlers = new ArrayList<IItemHandlerModifiable>();
+        int slots = 0;
+        for (var vault : PlayerTradeStorageSavedData.get(level).resolve(level, core, PlayerWarehouseType.SOLID)) {
+            var handler = level.getCapability(Capabilities.ItemHandler.BLOCK, vault.getBlockPos(), Direction.UP);
+            if (!(handler instanceof IItemHandlerModifiable modifiable) || handler.getSlots() < 0) continue;
+            slots += handler.getSlots();
+            if (slots > 16384) return null;
+            handlers.add(modifiable);
+        }
+        if (handlers.isEmpty()) return null;
+        if (!handlers.equals(delegates)) {
+            delegates = List.copyOf(handlers);
+            combined = new net.neoforged.neoforge.items.wrapper.CombinedInvWrapper(
+                handlers.toArray(IItemHandlerModifiable[]::new));
+        }
+        return combined;
     }
     public void configure(ItemCargoIdentity identity, ItemTradeOffer offer) {
         if (!error.isEmpty()) throw new IllegalStateException(error);

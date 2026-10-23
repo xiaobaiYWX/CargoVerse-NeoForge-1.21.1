@@ -1,26 +1,25 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_m",
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
   "manufacturer": "cargoverse:hec",
-  "display_name": "HEC Reactor 屏蔽危货柜 M 型",
-  "description": "§lHEC Reactor 屏蔽危货柜 M 型\n§r§7以屏蔽与固定结构承运退役放射源等危险货物，较低容量换取屏蔽与放射性防护。\n§r§l制造商：赫利俄斯能源集团 / Helios Energy Corporation\n§r§l系列：Reactor 屏蔽危货柜",
+  "display_name": "HEC Reactor 屏蔽封装柜 M 型",
+  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 60,
-  "empty_mass": 60,
+  "capacity": 65,
+  "empty_mass": 90,
   "allowed_cargo_classes": [
-    "chemical_material",
-    "energy_fuel",
-    "raw_resource",
-    "processed_resource"
+    "solid"
   ],
   "special_designs": [
-    "cargoverse:radioactive",
+    "cargoverse:moisture_proof",
     "cargoverse:keep_upright"
   ],
   "design_defects": [],
   "tags": [
-    "series.hec.reactor"
-  ]
+    "series.hec.reactor",
+    "not_manufacturable"
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

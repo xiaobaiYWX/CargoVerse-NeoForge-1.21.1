@@ -62,7 +62,7 @@ public final class CargoAffixScheduler {
                     (handler.category()==CargoAffixCategory.PHYSICS ? phys : env).add(new Affix(definition,handler));
                 }
                 // Time-only loads still receive a bounded periodic settlement, even without a physical structure.
-                if(!env.isEmpty() || asset.load().items().clock()!=null)
+                if(!env.isEmpty() || asset.load().content().clock()!=null)
                     environment.get(Math.floorMod(Long.hashCode(asset.containerId()),100)).add(new Task(asset.containerId(),List.copyOf(env)));
                 if(!phys.isEmpty()) physics.get(Math.floorMod(Long.hashCode(asset.containerId()),20)).add(new Task(asset.containerId(),List.copyOf(phys)));
             }

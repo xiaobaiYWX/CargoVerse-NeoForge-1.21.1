@@ -7,6 +7,7 @@ import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTransferSnapshot;
 public record PlayerWarehouseManagementViewState(
     long revision,
     boolean bound,
+    cn.or15.cargoverse.playertrade.PlayerWarehouseType warehouseType,
     PlayerWarehouseTransferSnapshot snapshot,
     long animationKey
 ) implements WorldUiViewState {

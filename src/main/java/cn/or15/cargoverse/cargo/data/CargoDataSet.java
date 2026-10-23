@@ -7,13 +7,10 @@ import com.google.gson.JsonElement;
 import java.util.*;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 
-/** Equipment definitions and a derived real-item selection index. No abstract content registry. */
+/** Equipment definitions, transport properties and derived native cargo selectors. No abstract goods registry. */
 public final class CargoDataSet {
     public static final CargoDataSet EMPTY = new CargoDataSet(Map.of(), Map.of());
     private final Map<ResourceLocation, CargoContainerDefinition> containers;
@@ -21,8 +18,47 @@ public final class CargoDataSet {
     private final Map<ResourceLocation, ItemCargoIdentity> variants = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<OptionKey,ItemCargoOption> optionCache=new java.util.concurrent.ConcurrentHashMap<>();
     private record OptionKey(ItemCargoIdentity identity,ItemTransportSnapshot transport) {}
-    private List<ItemTransportProfile> profiles = List.of(new ItemTransportProfile(
-        ResourceLocation.parse("cargoverse:default"), CargoClass.GENERAL_SUPPLIES, 0.001, null, List.of()));
+    private final Map<ResourceLocation, cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition> fluidProperties = new LinkedHashMap<>();
+    private final Map<ResourceLocation, cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity> fluidVariants = new java.util.concurrent.ConcurrentHashMap<>();
+    public void setFluidProperties(Map<ResourceLocation, JsonElement> definitions) {
+        fluidProperties.clear();
+        definitions.forEach((id,json) -> {
+            var definition = cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.fromJson(id,json.getAsJsonObject());
+            if (!BuiltInRegistries.FLUID.containsKey(definition.fluid())) throw new IllegalArgumentException("Unknown fluid " + definition.fluid());
+            var decal=definition.snapshot().decal();
+            if(!BuiltInRegistries.BLOCK.containsKey(decal) || !cn.or15.cargoverse.cargo.CargoDecalMarkerResolver.isDisplayDecal(BuiltInRegistries.BLOCK.get(decal)))
+                throw new IllegalArgumentException("Unknown fluid decal " + decal);
+            if (fluidProperties.putIfAbsent(definition.fluid(), definition) != null) throw new IllegalArgumentException("Duplicate fluid properties");
+        });
+    }
+    public cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity registerFluid(cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity identity) {
+        var previous = fluidVariants.putIfAbsent(identity.key(),identity);
+        if (previous != null && !previous.equals(identity)) throw new IllegalArgumentException("Fluid selector collision");
+        return identity;
+    }
+    public java.util.Optional<cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity> fluid(ResourceLocation key) {
+        if(key==null || cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key.toString()) != cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) return Optional.empty();
+        var known=fluidVariants.get(key); if(known!=null) return Optional.of(known);
+        if(key.getPath().contains("/variant/")) return Optional.empty();
+        var id=cn.or15.cargoverse.cargo.content.CargoSelectors.fluidId(key.toString());
+        if(!BuiltInRegistries.FLUID.containsKey(id) || id.toString().equals("minecraft:empty")) return Optional.empty();
+        try {
+            var identity=cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity.capture(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(id),1),registries());
+            return Optional.of(registerFluid(identity));
+        } catch(RuntimeException unsupported) { return Optional.empty(); }
+    }
+    public cn.or15.cargoverse.cargo.fluid.FluidTransportSnapshot fluidTransport(ResourceLocation fluid, CargoContainerDefinition container) {
+        var definition=fluidProperties.get(fluid);
+        var base=definition==null ? cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.fallback() : definition.snapshot();
+        if(container==null) return base;
+        var specs=new LinkedHashMap<ResourceLocation,CargoAffixSpec>();
+        base.rules().requirements().forEach(e -> {var spec=CargoAffixSpec.fromJson(e.getAsJsonObject(),"fluid"); specs.put(spec.id(),spec);});
+        container.specialDesigns().forEach(specs::remove);
+        container.designDefects().forEach(spec -> specs.put(spec.id(),spec));
+        return new cn.or15.cargoverse.cargo.fluid.FluidTransportSnapshot(new ItemTransportProfile(base.rules().profileId(),CargoClass.LIQUID,
+            base.massPerBucket(),List.copyOf(specs.values()),3,ItemAdmissionPolicy.STANDARD,base.decal()).snapshot());
+    }
+    private List<ItemPropertyDefinition> properties = List.of();
     private volatile ItemTransportRules rules;
     private volatile List<ItemCargoOption> defaultOptions;
     private CargoDataSet(Map<ResourceLocation, CargoContainerDefinition> containers,
@@ -53,28 +89,28 @@ public final class CargoDataSet {
         });
         return result;
     }
-    public void setProfiles(Map<ResourceLocation, JsonElement> definitions) {
-        if (definitions.isEmpty()) throw new IllegalArgumentException("Item transport default profile is required");
-        profiles = definitions.entrySet().stream().map(e -> ItemTransportProfile.fromJson(e.getKey(), e.getValue().getAsJsonObject())).toList();
+    public void setItemProperties(Map<ResourceLocation, JsonElement> definitions) {
+        properties = definitions.entrySet().stream().map(e -> ItemPropertyDefinition.fromJson(e.getKey(), e.getValue().getAsJsonObject())).toList();
         rules = null;
+        defaultOptions = null;
+        optionCache.clear();
     }
-    public synchronized void refreshTags() {
+    public synchronized void refreshItemProperties() {
         var registered = Set.copyOf(BuiltInRegistries.ITEM.keySet());
-        var replacement = ItemTransportRules.compile(profiles, registered, id ->
-            BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id))
-                .map(tag -> tag.stream().map(holder -> BuiltInRegistries.ITEM.getKey(holder.value()))
-                    .collect(java.util.stream.Collectors.toSet())).orElse(Set.of()));
+        var replacement = ItemTransportRules.compile(properties, registered, id ->
+            BuiltInRegistries.BLOCK.containsKey(id)
+                && cn.or15.cargoverse.cargo.CargoDecalMarkerResolver.isDisplayDecal(BuiltInRegistries.BLOCK.get(id)));
         rules = replacement;
         defaultOptions=null;
         optionCache.clear();
     }
     public ItemTransportRules rules() {
-        if (rules == null) refreshTags();
+        if (rules == null) refreshItemProperties();
         return rules;
     }
     public HolderLookup.Provider registries() {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        return server == null ? HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM.asLookup()))
+        return server == null ? HolderLookup.Provider.create(java.util.stream.Stream.of(BuiltInRegistries.ITEM.asLookup(),BuiltInRegistries.FLUID.asLookup()))
             : server.registryAccess();
     }
     public Optional<ItemCargoOption> good(ResourceLocation key) {
@@ -116,8 +152,8 @@ public final class CargoDataSet {
         });
         container.specialDesigns().forEach(requirements::remove);
         container.designDefects().forEach(spec -> requirements.put(spec.id(),spec));
-        return new ItemTransportProfile(base.profileId(),base.cargoClass(),base.unitMass(),null,
-            List.copyOf(requirements.values())).snapshot();
+        return new ItemTransportProfile(base.profileId(),base.cargoClass(),base.unitMass(),
+            List.copyOf(requirements.values()),base.schemaVersion(),base.admissionPolicy(),base.decal()).snapshot();
     }
     public Optional<CargoContainerDefinition> container(ResourceLocation id) { return Optional.ofNullable(containers.get(id)); }
     public Optional<ManufacturerDefinition> manufacturer(ResourceLocation id) { return Optional.ofNullable(manufacturers.get(id)); }

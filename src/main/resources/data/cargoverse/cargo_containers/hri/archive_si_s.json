@@ -1,27 +1,26 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/hri/archive/hri_archive_si_s",
+  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
   "manufacturer": "cargoverse:hri",
-  "display_name": "HRI Archive 资料封存柜 S 型",
-  "description": "§lHRI Archive 资料封存柜 S 型\n§r§7为地平线研究院封存资料、文物与异常介质，采用缓冲、防潮、遮光及固定设计。\n§r§l制造商：地平线研究院 / Horizon Research Institute\n§r§l系列：Archive 资料封存柜",
+  "display_name": "HRI Explorer 科考防护柜 S 型",
+  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
-  "capacity": 32,
-  "empty_mass": 33,
+  "capacity": 35,
+  "empty_mass": 26,
   "allowed_cargo_classes": [
-    "electronics",
-    "processed_resource",
-    "general_supplies"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:fragile",
     "cargoverse:moisture_proof",
-    "cargoverse:light_sensitive",
     "cargoverse:keep_upright"
   ],
   "design_defects": [],
   "tags": [
-    "series.hri.archive"
-  ]
+    "series.hri.explorer",
+    "not_manufacturable"
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

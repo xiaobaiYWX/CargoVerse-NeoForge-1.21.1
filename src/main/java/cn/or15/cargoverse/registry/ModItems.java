@@ -108,6 +108,8 @@ public final class ModItems {
 
     public static final DeferredHolder<Item, Item> PLAYER_TRADE_POINT =
         registerBlockItem("player_trade_point", ModBlocks.PLAYER_TRADE_POINT);
+    public static final DeferredHolder<Item, Item> PLAYER_TRADE_LOGISTICS_TUNNEL =
+        registerBlockItem("player_trade_logistics_tunnel", ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL);
     public static final DeferredHolder<Item, Item> PLAYER_CONTAINER_LOADER =
         registerBlockItem("player_container_loader",
             ModBlocks.PLAYER_CONTAINER_LOADER);

@@ -9,10 +9,12 @@ import net.neoforged.bus.api.IEventBus;
 public final class PlayerTradePointSystem {
     public static void registerGameEvents(IEventBus gameBus) {
         gameBus.register(PlayerTradeTerminalProtectionHandler.class);
+        gameBus.register(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsEvents.class);
     }
 
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(ModItems.PLAYER_TRADE_POINT.get());
+        output.accept(ModItems.PLAYER_TRADE_LOGISTICS_TUNNEL.get());
         output.accept(ModItems.PLAYER_TRADE_INVENTORY_TERMINAL.get());
         output.accept(ModItems.PLAYER_CONTAINER_LOADER.get());
         output.accept(ModItems.PLAYER_CARGO_UNLOADER.get());

@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Persists exact items, frozen transport rules and settled time in one new-format envelope. */
 public final class ItemCargoLoadCodec {
-    public static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 2;
     private ItemCargoLoadCodec() {}
 
     public static CompoundTag encode(ItemCargoLoad load) {
@@ -20,7 +20,9 @@ public final class ItemCargoLoadCodec {
         tag.putInt("Version", FORMAT_VERSION);
         tag.put("Payload", ItemCargoPayloadCodec.encode(load.payload()));
         JsonObject rules = new JsonObject();
-        rules.addProperty("schema_version", 1);
+        rules.addProperty("schema_version", load.transport().schemaVersion());
+        if (load.transport().schemaVersion() >= 2) rules.addProperty("admission_policy", load.transport().admissionPolicy().id());
+        if (load.transport().schemaVersion() >= 3) rules.addProperty("decal", load.transport().decal().toString());
         rules.addProperty("cargo_class", load.transport().cargoClass().id());
         rules.addProperty("unit_mass", load.transport().unitMass());
         rules.add("transport_requirements", load.transport().requirements());
@@ -53,7 +55,7 @@ public final class ItemCargoLoadCodec {
         }
         String rules = tag.getString("Transport");
         if (rules.length() > 65_536) throw new IllegalArgumentException("Oversized transport snapshot");
-        var transport = ItemTransportProfile.fromJson(ResourceLocation.parse(tag.getString("Profile")),
+        var transport = ItemTransportProfile.fromSnapshot(ResourceLocation.parse(tag.getString("Profile")),
             JsonParser.parseString(rules).getAsJsonObject()).snapshot();
         if (tag.contains("Clock") && !tag.contains("Clock", Tag.TAG_COMPOUND)) {
             throw new IllegalArgumentException("Invalid cargo clock type");

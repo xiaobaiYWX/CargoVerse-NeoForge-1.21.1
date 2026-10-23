@@ -75,42 +75,6 @@
       ]
     },
     {
-      "id": "dmc_titanhaul_hd_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 560
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 112
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 4
-        }
-      ]
-    },
-    {
       "id": "dmc_titanhaul_hd_x",
       "min_prosperity_level": 3,
       "required_license_level": "X",

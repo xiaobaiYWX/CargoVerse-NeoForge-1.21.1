@@ -102,7 +102,7 @@ public final class CargoUnloaderDisplay {
                 state.snapshot().hasContainer()
                     ? TerminalDisplayText.fitWithSuffix(Integer.toString(
                         state.snapshot().currentUnits()),
-                        "/" + state.snapshot().maximumUnits(), 15) : "",
+                        "/" + state.snapshot().maximumUnits() + state.snapshot().kind().unit(), 15) : "",
                 full, WorldUiRenderLayers.CONTENT, animation.capacity);
             case "integrity" -> {
                 if (state.snapshot().hasCargo()) {

@@ -8,48 +8,48 @@ class CargoLossClockTest {
 
     @Test void firstLossWaitsForFullIntervalAfterProtection() {
         var clock = schedule.start(50);
-        assertEquals(100, clock.settle(149, 100).remainingItems());
-        assertEquals(100, clock.settle(150, 100).remainingItems());
-        assertEquals(100, clock.settle(169, 100).remainingItems());
-        assertEquals(90, clock.settle(170, 100).remainingItems());
-        assertEquals(80, clock.settle(190, 100).remainingItems());
+        assertEquals(100, clock.settle(149, 100).remainingAmount());
+        assertEquals(100, clock.settle(150, 100).remainingAmount());
+        assertEquals(100, clock.settle(169, 100).remainingAmount());
+        assertEquals(90, clock.settle(170, 100).remainingAmount());
+        assertEquals(80, clock.settle(190, 100).remainingAmount());
     }
 
     @Test void repeatedSettlementDoesNotRepeatLoss() {
         var first = schedule.start(0).settle(140, 100);
-        assertEquals(80, first.remainingItems());
-        var repeat = first.clock().settle(140, first.remainingItems());
-        assertEquals(0, repeat.lostItems());
-        assertEquals(80, repeat.remainingItems());
+        assertEquals(80, first.remainingAmount());
+        var repeat = first.clock().settle(140, first.remainingAmount());
+        assertEquals(0, repeat.lostAmount());
+        assertEquals(80, repeat.remainingAmount());
     }
 
     @Test void chunkUnloadCatchUpIsBoundedAndCannotOverflow() {
         var first = schedule.start(0).settle(Long.MAX_VALUE, Integer.MAX_VALUE);
-        assertEquals(0, first.remainingItems());
-        assertEquals(Integer.MAX_VALUE, first.lostItems());
-        assertEquals(0, first.clock().settle(Long.MAX_VALUE, 0).lostItems());
+        assertEquals(0, first.remainingAmount());
+        assertEquals(Integer.MAX_VALUE, first.lostAmount());
+        assertEquals(0, first.clock().settle(Long.MAX_VALUE, 0).lostAmount());
     }
 
     @Test void partialWithdrawalDoesNotRefreshClock() {
         var first = schedule.start(0).settle(120, 100);
-        var next = first.clock().settle(140, first.remainingItems() - 20);
-        assertEquals(60, next.remainingItems());
+        var next = first.clock().settle(140, first.remainingAmount() - 20);
+        assertEquals(60, next.remainingAmount());
         assertEquals(0, next.clock().refreshedAt());
     }
 
     @Test void replenishmentSettlesOldLossBeforeRefreshingWholeLoad() {
         var refreshed = schedule.start(0).replenish(140, 100, 1, 101);
-        assertEquals(81, refreshed.remainingItems());
-        assertEquals(20, refreshed.lostItems());
+        assertEquals(81, refreshed.remainingAmount());
+        assertEquals(20, refreshed.lostAmount());
         assertEquals(140, refreshed.clock().refreshedAt());
-        assertEquals(81, refreshed.clock().settle(259, 81).remainingItems());
-        assertEquals(71, refreshed.clock().settle(260, 81).remainingItems());
+        assertEquals(81, refreshed.clock().settle(259, 81).remainingAmount());
+        assertEquals(71, refreshed.clock().settle(260, 81).remainingAmount());
     }
 
     @Test void fullLossDoesNotHarmTheNewSupplyRetroactively() {
         var refreshed = schedule.start(0).replenish(1_000, 7, 5, 10);
-        assertEquals(7, refreshed.lostItems());
-        assertEquals(5, refreshed.remainingItems());
+        assertEquals(7, refreshed.lostAmount());
+        assertEquals(5, refreshed.remainingAmount());
     }
 
     @Test void failedOrZeroReplenishmentCannotMutateTheClock() {
@@ -65,8 +65,8 @@ class CargoLossClockTest {
         var first = schedule.start(0).settle(120, 100);
         var reloaded = CargoLossClock.load(first.clock().save());
         assertEquals(first.clock(), reloaded);
-        assertEquals(90, reloaded.settle(120, 90).remainingItems());
-        assertEquals(80, reloaded.settle(140, 90).remainingItems());
+        assertEquals(90, reloaded.settle(120, 90).remainingAmount());
+        assertEquals(80, reloaded.settle(140, 90).remainingAmount());
     }
 
     @Test void validatesSchedulesTimesAndPersistedFields() {
@@ -83,8 +83,8 @@ class CargoLossClockTest {
 
     @Test void zeroProtectionStillWaitsOneInterval() {
         var clock = new CargoLossSchedule(0, 20, 3).start(0);
-        assertEquals(5, clock.settle(19, 5).remainingItems());
-        assertEquals(2, clock.settle(20, 5).remainingItems());
-        assertEquals(0, clock.settle(40, 5).remainingItems());
+        assertEquals(5, clock.settle(19, 5).remainingAmount());
+        assertEquals(2, clock.settle(20, 5).remainingAmount());
+        assertEquals(0, clock.settle(40, 5).remainingAmount());
     }
 }

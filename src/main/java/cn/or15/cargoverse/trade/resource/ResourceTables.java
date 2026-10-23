@@ -19,12 +19,8 @@ public final class ResourceTables {
                                           cn.or15.cargoverse.cargo.data.CargoDataSet cargo) {
         var parsed = fromJson(source);
         var validated = new LinkedHashMap<ResourceLocation, ResourceTableDefinition>();
-        parsed.all().forEach(table -> validated.put(table.id(), table.mapItems(identity -> {
-            var canonical = cn.or15.cargoverse.cargo.item.ItemCargoIdentity.capture(
-                identity.restore(cargo.registries()), cargo.registries());
-            cargo.registerIdentity(canonical);
-            return canonical;
-        })));
+        parsed.all().forEach(table -> validated.put(table.id(),
+            table.mapIdentities(identity -> CargoQuoteIdentities.validate(identity, cargo))));
         return new ResourceTables(validated);
     }
     public Optional<ResourceTableDefinition> get(ResourceLocation id) { return Optional.ofNullable(definitions.get(id)); }

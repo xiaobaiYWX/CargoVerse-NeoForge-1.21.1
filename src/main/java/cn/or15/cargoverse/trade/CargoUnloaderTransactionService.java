@@ -1,4 +1,5 @@
 package cn.or15.cargoverse.trade;
+import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
@@ -32,6 +33,13 @@ public final class CargoUnloaderTransactionService {
             || !(player.level() instanceof ServerLevel level)) {
             return failure("not_found");
         }
+        var detected=CargoInstanceRepository.get(level).findById(containerId);
+        if(LiquidCargoService.handles(detected)) return CargoTradeSerialExecutor.execute(level,()-> {
+            var id=detected.load().content() instanceof cn.or15.cargoverse.cargo.fluid.FluidCargoLoad fluid?fluid.identity():null;
+            var preview=LiquidCargoService.preview(level,player,null,tradePointId,detected,id,true,requestedUnits,false);
+            boolean success=preview.allowed() && LiquidCargoService.commit(level,player,null,tradePointId,preview,true,false);
+            return success?Result.success(Component.literal("-"+preview.amount()+" mB")):failure(preview.reason()==null?"transaction_failed":preview.reason());
+        });
         return CargoTradeSerialExecutor.execute(level, () -> tryUnloadExclusive(
             player, level, tradePointId, containerId, requestedUnits));
     }
@@ -60,11 +68,10 @@ public final class CargoUnloaderTransactionService {
         }
         if (!asset.hasCargo()) return failure("empty");
         CargoLoad loaded = asset.load();
-        if (CargoDataReloadListener.INSTANCE.get().good(
-            ResourceLocation.tryParse(loaded.goodId())).isEmpty()) {
+        if (ItemCargoLoads.option(loaded) == null) {
             return failure("unknown_good");
         }
-        if (!asset.container().supports(loaded.goodId())) {
+        if (loaded.capacityIn(asset.container()) <= 0) {
             return failure("incompatible_container");
         }
         TradePointDefinition definition =

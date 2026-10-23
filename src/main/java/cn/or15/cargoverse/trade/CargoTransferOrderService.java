@@ -2,6 +2,7 @@ package cn.or15.cargoverse.trade;
 
 import cn.or15.cargoverse.blockentity.CargoUnloaderBlockEntity;
 import cn.or15.cargoverse.blockentity.ContainerLoaderBlockEntity;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
@@ -19,6 +20,7 @@ import java.util.UUID;
 
 /** Owns short-lived, player-bound loading and unloading confirmations. */
 public final class CargoTransferOrderService {
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
     private static final long SESSION_LIFETIME_MILLIS = 30_000L;
     private static final double MAX_DISTANCE_SQUARED = 64.0D;
     private static final String LOAD_REASON =
@@ -54,7 +56,7 @@ public final class CargoTransferOrderService {
                 LOAD_REASON + "overload"), true);
             return false;
         }
-        return open(player, new CargoTransferOrderDraft(
+        return open(player, CargoTransferOrderDraft.forSelection(
             CargoTransferOrderPacket.Operation.LOAD,
             loader.getBlockPos(), loader.tradePointId(), display.containerId(),
             display.cargoGood(), display.requestedUnits()), level);
@@ -70,11 +72,34 @@ public final class CargoTransferOrderService {
                 UNLOAD_REASON + "empty"), true);
             return false;
         }
-        return open(player, new CargoTransferOrderDraft(
+        return open(player, CargoTransferOrderDraft.forSelection(
             CargoTransferOrderPacket.Operation.UNLOAD,
             unloader.getBlockPos(), unloader.getTradePointId(),
             display.containerId(), display.cargoGood(),
             display.requestedUnits()), level);
+    }
+
+    public static boolean openLoading(ServerPlayer player, PlayerCargoTerminalBlockEntity loader) {
+        if (player == null || loader == null || loader.core() == null
+            || !loader.isWorldUiInteractionAllowed(player) || !loader.isWorldUiStructureValid()) return false;
+        var display = loader.loaderDisplay();
+        if (!display.hasContainer() || !display.hasCargo()) {
+            player.displayClientMessage(Component.translatable(
+                "display.cargoverse.container_loader.no_compatible_cargo"), true);
+            return false;
+        }
+        return open(player, CargoTransferOrderDraft.forSelection(CargoTransferOrderPacket.Operation.LOAD,
+            loader.getBlockPos(), loader.core().tradePointId().toString(), display.containerId(),
+            display.cargoGood(), display.requestedUnits()), player.serverLevel());
+    }
+
+    public static boolean openUnloading(ServerPlayer player, PlayerCargoTerminalBlockEntity terminal) {
+        if(player==null || terminal==null || terminal.core()==null || !terminal.isWorldUiStructureValid()
+            || !terminal.isWorldUiInteractionAllowed(player)) return false;
+        var display=terminal.unloaderDisplay();
+        if(!display.hasContainer() || !display.hasCargo()) return false;
+        return open(player,CargoTransferOrderDraft.forSelection(CargoTransferOrderPacket.Operation.UNLOAD,terminal.getBlockPos(),
+            terminal.core().tradePointId().toString(),display.containerId(),display.cargoGood(),display.requestedUnits()),player.serverLevel());
     }
 
     private static boolean open(ServerPlayer player,
@@ -97,7 +122,7 @@ public final class CargoTransferOrderService {
                 return false;
             }
             Session session = new Session(token, player.getUUID(), draft,
-                preview.fingerprint(), assetKey, expiresAt);
+                preview, assetKey, expiresAt);
             SESSIONS.put(player.getUUID(), session);
             if (preview.confirmable()) {
                 CLAIMS.put(assetKey, new Claim(token, player.getUUID(), expiresAt));
@@ -117,13 +142,19 @@ public final class CargoTransferOrderService {
             session = SESSIONS.get(player.getUUID());
         }
         if (!valid(player, terminalPos, token, session)) {
-            expire(player, token);
+            expire(player, terminalPos, token);
             return;
         }
 
         ServerLevel level = player.serverLevel();
-        CargoTransferPreview current = CargoTransferPreviewService.create(
-            player, level, session.draft());
+        CargoTransferPreview current;
+        try {
+            current = CargoTransferPreviewService.create(player, level, session.draft());
+        } catch (RuntimeException exception) {
+            LOGGER.warn("Could not refresh cargo confirmation {}", token, exception);
+            failAndRelease(player, session, Component.translatable(LANG + "failed"));
+            return;
+        }
         if (current == null) {
             failAndRelease(player, session, Component.translatable(
                 LANG + "expired"));
@@ -133,7 +164,7 @@ public final class CargoTransferOrderService {
             refresh(player, session, current);
             return;
         }
-        if (!current.fingerprint().equals(session.previewFingerprint())) {
+        if (!current.fingerprint().equals(session.preview().fingerprint())) {
             refresh(player, session, current.withStatus(Component.translatable(
                 LANG + "conditions_changed")));
             return;
@@ -141,33 +172,31 @@ public final class CargoTransferOrderService {
 
         boolean success;
         Component message;
-        if (session.draft().operation()
-            == CargoTransferOrderPacket.Operation.LOAD) {
-            CargoLoadingService.Result result =
-                CargoLoadingService.tryLoadAtTradePoint(player,
-                    session.draft().tradePointId(),
-                    session.draft().containerId(), session.draft().cargoGood(),
-                    session.draft().requestedUnits());
+        try {
+            var result = CargoTransferPreviewService.commit(player, level, session.draft());
             success = result.success();
             message = result.message();
-        } else {
-            CargoUnloaderTransactionService.Result result =
-                CargoUnloaderTransactionService.tryUnload(player,
-                    session.draft().tradePointId(),
-                    session.draft().containerId(),
-                    session.draft().requestedUnits());
-            success = result.success();
-            message = result.message();
+        } catch (RuntimeException exception) {
+            LOGGER.warn("Cargo confirmation {} did not complete normally", token, exception);
+            failAndRelease(player, session, Component.translatable(LANG + "failed"));
+            return;
         }
 
         if (!success) {
             failAndRelease(player, session, message);
             return;
         }
-        CargoTransferOrderPacket resultPacket =
-            CargoTransferPreviewService.resultPacket(player, level,
-                session.draft(), session.token(), current, message);
         release(session);
+        CargoTransferOrderPacket resultPacket;
+        try {
+            resultPacket = CargoTransferPreviewService.resultPacket(player, level,
+                session.draft(), session.token(), current, message);
+        } catch (RuntimeException exception) {
+            // The transaction is already committed. Never retry or report it as rolled back.
+            LOGGER.warn("Cargo transaction {} committed but result projection failed", token, exception);
+            resultPacket = current.withStatus(message).packet(terminalPos, token,
+                CargoTransferOrderPacket.Phase.RESULT);
+        }
         PacketDistributor.sendToPlayer(player, resultPacket);
         refreshTerminal(level, session);
     }
@@ -176,6 +205,13 @@ public final class CargoTransferOrderService {
         if (player == null || token == null) return;
         synchronized (SESSION_LOCK) {
             removeSession(player.getUUID(), token);
+        }
+    }
+
+    static UUID pendingToken(ServerPlayer player) {
+        synchronized (SESSION_LOCK) {
+            var session = SESSIONS.get(player.getUUID());
+            return session == null ? null : session.token();
         }
     }
 
@@ -192,7 +228,7 @@ public final class CargoTransferOrderService {
                     LANG + "asset_busy"));
             }
             Session updated = new Session(old.token(), old.playerId(),
-                old.draft(), delivered.fingerprint(), old.assetKey(), expiresAt);
+                old.draft(), delivered, old.assetKey(), expiresAt);
             SESSIONS.put(player.getUUID(), updated);
             if (delivered.confirmable()) {
                 CLAIMS.put(updated.assetKey(), new Claim(updated.token(),
@@ -219,7 +255,16 @@ public final class CargoTransferOrderService {
             || player.distanceToSqr(terminalPos.getX() + 0.5D,
                 terminalPos.getY() + 0.5D, terminalPos.getZ() + 0.5D)
                 > MAX_DISTANCE_SQUARED) return false;
+        if (!player.serverLevel().getChunkSource().hasChunk(terminalPos.getX() >> 4, terminalPos.getZ() >> 4)) return false;
         BlockEntity blockEntity = player.serverLevel().getBlockEntity(terminalPos);
+        if (blockEntity instanceof PlayerCargoTerminalBlockEntity loader) {
+            return (session.draft().operation() == CargoTransferOrderPacket.Operation.LOAD
+                ? loader.terminalType() == cn.or15.cargoverse.playertrade.PlayerCargoTerminalType.LOADER
+                : loader.terminalType() == cn.or15.cargoverse.playertrade.PlayerCargoTerminalType.UNLOADER)
+                && loader.isWorldUiStructureValid() && loader.isWorldUiInteractionAllowed(player)
+                && loader.core() != null
+                && session.draft().tradePointId().equals(loader.core().tradePointId().toString());
+        }
         if (session.draft().operation()
             == CargoTransferOrderPacket.Operation.LOAD) {
             return blockEntity instanceof ContainerLoaderBlockEntity loader
@@ -231,24 +276,23 @@ public final class CargoTransferOrderService {
                 TradePointIds.normalize(unloader.getTradePointId()));
     }
 
-    private static void expire(ServerPlayer player, UUID token) {
+    private static void expire(ServerPlayer player, BlockPos terminalPos, UUID token) {
         synchronized (SESSION_LOCK) {
             removeSession(player.getUUID(), token);
         }
         player.displayClientMessage(Component.translatable(LANG + "expired"),
             true);
+        PacketDistributor.sendToPlayer(player, CargoTransferOrderPacket.unavailable(terminalPos, token,
+            player.serverLevel().getChunkSource().hasChunk(terminalPos.getX() >> 4, terminalPos.getZ() >> 4)
+                && player.serverLevel().getBlockEntity(terminalPos) instanceof CargoUnloaderBlockEntity
+                ? CargoTransferOrderPacket.Operation.UNLOAD : CargoTransferOrderPacket.Operation.LOAD,
+            Component.translatable(LANG + "expired")));
     }
 
     private static void failAndRelease(ServerPlayer player, Session session,
                                        Component message) {
         release(session);
-        CargoTransferPreview preview = CargoTransferPreviewService.create(
-            player, player.serverLevel(), session.draft());
-        if (preview == null) {
-            player.displayClientMessage(message, true);
-            return;
-        }
-        PacketDistributor.sendToPlayer(player, preview.withStatus(message).packet(
+        PacketDistributor.sendToPlayer(player, session.preview().unavailable(message).packet(
             session.draft().terminalPos(), session.token(),
             CargoTransferOrderPacket.Phase.FAILURE));
     }
@@ -291,12 +335,14 @@ public final class CargoTransferOrderService {
             loader.refreshTransferDisplay();
         } else if (blockEntity instanceof CargoUnloaderBlockEntity unloader) {
             unloader.refreshTransferDisplay();
+        } else if (blockEntity instanceof PlayerCargoTerminalBlockEntity loader) {
+            loader.refreshTransferDisplay();
         }
     }
 
     private record Session(UUID token, UUID playerId,
                            CargoTransferOrderDraft draft,
-                           String previewFingerprint, AssetKey assetKey,
+                           CargoTransferPreview preview, AssetKey assetKey,
                            long expiresAtMillis) {
     }
 

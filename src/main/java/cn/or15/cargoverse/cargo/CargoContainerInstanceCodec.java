@@ -3,7 +3,7 @@ package cn.or15.cargoverse.cargo;
 import cn.or15.cargoverse.maintenance.SavedDataLimits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import cn.or15.cargoverse.cargo.item.ItemCargoLoadCodec;
+import cn.or15.cargoverse.cargo.content.CargoContentCodec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -15,9 +15,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
-/** Current real-item format only. Development builds intentionally do not migrate abstract cargo saves. */
+/** Typed native-content format. Development builds intentionally do not migrate old asset formats. */
 final class CargoContainerInstanceCodec {
-    static final int FORMAT_VERSION = 9;
+    static final int FORMAT_VERSION = 10;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     private CargoContainerInstanceCodec() {}
@@ -119,27 +119,26 @@ final class CargoContainerInstanceCodec {
     }
 
     private static Tag encodeLoad(CargoLoad value) {
-        if(value.isQuarantined()) return value.affixState().get("QuarantinedItemLoad").copy();
+        if(value.isQuarantined()) return value.affixState().get("QuarantinedCargoLoad").copy();
         CompoundTag tag = new CompoundTag();
-        tag.put("Items", ItemCargoLoadCodec.encode(value.items()));
+        tag.put("Content", CargoContentCodec.encode(value.content()));
         tag.put("AffixState", value.affixState());
         tag.putInt("AcquisitionCost", value.acquisitionCost());
         return tag;
     }
     private static CargoLoad decodeLoad(Tag original, HolderLookup.Provider registries) {
         if(original instanceof CompoundTag tag
-            && java.util.Set.of("Items","AffixState","AcquisitionCost").containsAll(tag.getAllKeys())
+            && java.util.Set.of("Content","AffixState","AcquisitionCost").equals(tag.getAllKeys())
             && tag.contains("AffixState",Tag.TAG_COMPOUND) && tag.contains("AcquisitionCost",Tag.TAG_INT)
-            && tag.contains("Items", Tag.TAG_COMPOUND)) {
-            var decoded=ItemCargoLoadCodec.decode(tag.getCompound("Items"), registries);
-            if(decoded instanceof ItemCargoLoadCodec.Resolved resolved && tag.getInt("AcquisitionCost")>=0) {
-                return new CargoLoad(resolved.load(), compound(tag,"AffixState"),tag.getInt("AcquisitionCost"),
-                    "active","",0);
-            }
+            && tag.contains("Content", Tag.TAG_COMPOUND) && tag.getInt("AcquisitionCost") >= 0) {
+            try {
+                return new CargoLoad(CargoContentCodec.decode(tag.getCompound("Content"), registries),
+                    compound(tag,"AffixState"),tag.getInt("AcquisitionCost"), "active","",0);
+            } catch (RuntimeException invalid) { /* Preserve the entire unresolved envelope below. */ }
         }
         CompoundTag state = new CompoundTag();
-        state.put("QuarantinedItemLoad",original.copy());
-        return new CargoLoad(null,state,0,"invalid","unresolved_item_load",0);
+        state.put("QuarantinedCargoLoad",original.copy());
+        return new CargoLoad(null,state,0,"invalid","unresolved_cargo_load",0);
     }
 
     private static CompoundTag encodePhysical(CargoPhysicalState value) {

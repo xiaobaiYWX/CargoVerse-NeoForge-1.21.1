@@ -1,27 +1,23 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/spl/courier/spl_courier_mc_m",
+  "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_m",
   "manufacturer": "cargoverse:spl",
   "display_name": "SPL Courier 轻型配送柜 M 型",
-  "description": "§lSPL Courier 轻型配送柜 M 型\n§r§7为偏远聚落配送和独立运输者设计的轻型货柜，空重较低，适合小批物资周转。\n§r§l制造商：云港物流集团 / Skyport Logistics\n§r§l系列：Courier 轻型配送柜",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 100,
-  "empty_mass": 32,
+  "capacity": 120,
+  "empty_mass": 36,
   "allowed_cargo_classes": [
-    "agriculture",
-    "food",
-    "general_supplies",
-    "chemical_material",
-    "electronics",
-    "tools_equipment",
-    "processed_resource",
-    "logistics_equipment"
+    "solid"
   ],
-  "special_designs": [],
+  "special_designs": [
+    "cargoverse:moisture_proof"
+  ],
   "design_defects": [],
   "tags": [
     "series.spl.courier"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

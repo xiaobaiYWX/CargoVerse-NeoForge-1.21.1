@@ -3,7 +3,7 @@ package cn.or15.cargoverse.cargo;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 
-/** Mutation context for cargo-load affixes; fixed losses remove actual items. */
+/** Mutation context for cargo-load affixes; losses remove native amounts, never trade steps. */
 public final class CargoAffixRuntime {
     private CargoContainerInstance asset;
     private CargoLoad load;
@@ -39,9 +39,9 @@ public final class CargoAffixRuntime {
         changed = true;
     }
 
-    public void damageItems(int count) {
+    public void damageAmount(int count) {
         if(count <= 0 || load.isEmpty() || load.isInvalid()) return;
-        load=load.withItems(load.items().damage(count).load().orElse(null)).withAffixState(affixState);
+        load=load.withContent(load.content().removeAmount(Math.min(load.units(), count))).withAffixState(affixState);
         if(load.units()==0) load=CargoLoad.EMPTY;
         asset=asset.withLoad(load);
         changed=true;
@@ -64,17 +64,17 @@ public final class CargoAffixRuntime {
         lossObserved=true;
         if(load.isEmpty() || load.isInvalid()) return;
         int count=definition.paramAsInt("loss_count",0);
-        if(count<=0) throw new IllegalStateException("Missing integer item loss");
-        if("fragile".equals(definition.type())) { damageItems(count); return; }
+        if(count<=0) throw new IllegalStateException("Missing integer native cargo loss");
+        if("fragile".equals(definition.type())) { damageAmount(count); return; }
         long interval=definition.paramAsInt("loss_interval_ticks",0);
-        if(interval<=0) throw new IllegalStateException("Missing item loss interval");
+        if(interval<=0) throw new IllegalStateException("Missing cargo loss interval");
         String key="loss/"+definition.id();
         long exposure=Math.clamp(affixState.getCompound(key).getLong("ExposureTicks"),0L,interval-1)+Math.max(0,elapsedTicks);
         long events=exposure/interval;
         CompoundTag state=new CompoundTag();
         state.putLong("ExposureTicks",exposure%interval);
         setAffixState(key,state);
-        if(events>0) damageItems((int)Math.min(load.units(),events*count));
+        if(events>0) damageAmount((int)Math.min(load.units(),events*count));
     }
 
     public CompoundTag getAffixState(String key) {

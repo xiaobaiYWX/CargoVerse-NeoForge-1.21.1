@@ -2,26 +2,22 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_l",
   "manufacturer": "cargoverse:spl",
-  "display_name": "SPL Cargo 干线周转柜 L 型",
-  "description": "§lSPL Cargo 干线周转柜 L 型\n§r§7面向区域集散与干线周转，以较低空重和制造费提高常规干货运输效率。\n§r§l制造商：云港物流集团 / Skyport Logistics\n§r§l系列：Cargo 干线周转柜",
+  "display_name": "SPL Courier 轻型配送柜 L 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 220,
-  "empty_mass": 72,
+  "capacity": 300,
+  "empty_mass": 76,
   "allowed_cargo_classes": [
-    "agriculture",
-    "food",
-    "raw_resource",
-    "processed_resource",
-    "mechanical_parts",
-    "construction_material",
-    "logistics_equipment",
-    "general_supplies"
+    "solid"
   ],
-  "special_designs": [],
+  "special_designs": [
+    "cargoverse:moisture_proof"
+  ],
   "design_defects": [],
   "tags": [
     "series.spl.cargo"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

@@ -57,7 +57,7 @@ public final class PlayerTradeVaultGameTests {
     public static void nativeVaultOwnsExactItemsAndTerminalsOnlySaveOffers(GameTestHelper helper) {
         var setup = setup(helper);
         helper.runAfterDelay(4, () -> {
-            helper.assertTrue(setup.receiver.bindTo(setup.core), "Receiver failed to bind its native vault");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver, setup.core), "Receiver failed to bind its native vault");
             var registries = helper.getLevel().registryAccess();
             ItemStack named = new ItemStack(Items.DIAMOND_SWORD);
             named.set(DataComponents.CUSTOM_NAME, Component.literal("Trade blade"));
@@ -92,7 +92,7 @@ public final class PlayerTradeVaultGameTests {
     public static void vaultCapacityIsPhysicalAndSimulatedAdmissionDoesNotMutate(GameTestHelper helper) {
         var setup = setup(helper);
         helper.runAfterDelay(4, () -> {
-            helper.assertTrue(setup.receiver.bindTo(setup.core), "Receiver did not bind");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver, setup.core), "Receiver did not bind");
             var iron = ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT), helper.getLevel().registryAccess());
             var sword = ItemCargoIdentity.capture(new ItemStack(Items.IRON_SWORD), helper.getLevel().registryAccess());
             var handler = setup.vault.getInventoryOfBlock();
@@ -131,7 +131,7 @@ public final class PlayerTradeVaultGameTests {
         level.removeBlock(setup.receiver.getBlockPos(), false);
         var receiver = receiver(level, left.east(2).north(), Direction.NORTH);
         helper.runAfterDelay(8, () -> {
-            helper.assertTrue(receiver.bindTo(setup.core), "Multi-vault receiver could not bind");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receiver, setup.core), "Multi-vault receiver could not bind");
             var right = (ItemVaultBlockEntity)level.getBlockEntity(left.east(2));
             setup.vault.getInventoryOfBlock().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 10));
             right.getInventoryOfBlock().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 30));
@@ -166,18 +166,18 @@ public final class PlayerTradeVaultGameTests {
         secondCore.setOwner(UUID.randomUUID(), "OtherVault");
         var otherReceiver = receiver(level, left.east(2).north(), Direction.NORTH);
         helper.runAfterDelay(6, () -> {
-            helper.assertTrue(setup.receiver.bindTo(setup.core), "First vault could not bind");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver, setup.core), "First vault could not bind");
             var extra = receiver(level, left.south(), Direction.SOUTH);
-            helper.assertTrue(!extra.bindTo(secondCore), "One vault was claimed by two cores");
+            helper.assertTrue(!cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(extra, secondCore), "One vault was claimed by two cores");
             level.removeBlock(extra.getBlockPos(), false);
-            helper.assertTrue(otherReceiver.bindTo(secondCore), "Rejected duplicate claim leaked the second core's binding");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(otherReceiver, secondCore), "Rejected duplicate claim leaked the second core's binding");
             level.setBlock(left.east(), AllBlocks.ITEM_VAULT.getDefaultState().setValue(axis, Direction.Axis.X), Block.UPDATE_ALL);
             helper.runAfterDelay(8, () -> {
-                var bindings = PlayerTradeVaultSavedData.get(level);
-                helper.assertTrue(bindings.resolve(level, setup.core.tradePointId()) == null
-                    && bindings.resolve(level, secondCore.tradePointId()) == null, "Merged shared vault remained tradable");
-                otherReceiver.unbind();
-                helper.assertTrue(bindings.resolve(level, setup.core.tradePointId()) != null,
+                var bindings = PlayerTradeStorageSavedData.get(level);
+                helper.assertTrue(bindings.resolve(level, setup.core.tradePointId(), PlayerWarehouseType.SOLID).isEmpty()
+                    && bindings.resolve(level, secondCore.tradePointId(), PlayerWarehouseType.SOLID).isEmpty(), "Merged shared vault remained tradable");
+                PlayerTradeLogisticsTestFixture.disconnect(otherReceiver);
+                helper.assertTrue(!bindings.resolve(level, setup.core.tradePointId(), PlayerWarehouseType.SOLID).isEmpty(),
                     "Removing competing receiver did not restore original receiver's access");
                 helper.succeed();
             });
@@ -200,7 +200,7 @@ public final class PlayerTradeVaultGameTests {
             helper.assertTrue(placed != null && placed.getValue(PlayerTradeVaultReceiverBlock.FACING) == facing,
                 "Receiver placement ignored clicked face");
             var receiver = receiver(level, pos, facing);
-            helper.assertTrue(receiver.vaultPosition().equals(support)
+            helper.assertTrue(receiver.storagePosition().equals(support)
                 && !receiver.getBlockState().getValue(PlayerTradeVaultReceiverBlock.BOUND), "Receiver anchor or default texture state is wrong");
             level.removeBlock(pos, false);
             level.removeBlock(support, false);
@@ -251,7 +251,7 @@ public final class PlayerTradeVaultGameTests {
     public static void editorRequiresStockedVariantAndDelistsOnlySelectedMode(GameTestHelper helper) {
         var setup = setup(helper);
         helper.runAfterDelay(4, () -> {
-            helper.assertTrue(setup.receiver.bindTo(setup.core), "Vault receiver did not bind");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver, setup.core), "Vault receiver did not bind");
             var core = setup.core;
             var inventory = setup.vault.getInventoryOfBlock();
             inventory.setStackInSlot(0, new ItemStack(Items.WHEAT, 2));
@@ -311,7 +311,7 @@ public final class PlayerTradeVaultGameTests {
         BlockPos warehousePos = helper.absolutePos(new BlockPos(2, 1, 6));
         place(level, warehousePos, ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get());
         var warehouse = (cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity) level.getBlockEntity(warehousePos);
-        helper.assertTrue(warehouse.bindTo(core), "Warehouse terminal did not bind");
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(warehouse, core), "Warehouse terminal did not bind");
         for (var player : java.util.List.of(owner, manager, stranger)) player.setPos(Vec3.atCenterOf(warehousePos));
         helper.assertTrue(!core.vaultAvailable() && warehouse.openSettings(owner),
             "Owner could not configure goods before binding a vault");

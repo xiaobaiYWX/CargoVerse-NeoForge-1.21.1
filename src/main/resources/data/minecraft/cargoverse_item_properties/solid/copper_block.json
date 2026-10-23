@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "form": "solid",
+  "unit_mass": 0.5,
+  "decal": "cargoverse:decal_processed_resource",
+  "admission_policy": "standard",
+  "transport_requirements": []
+}

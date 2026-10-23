@@ -2,28 +2,24 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/hri/explorer/hri_explorer_si_l",
   "manufacturer": "cargoverse:hri",
-  "display_name": "HRI Explorer 科考样本舱 L 型",
-  "description": "§lHRI Explorer 科考样本舱 L 型\n§r§7面向科考样本和采样器材往返，通过缓冲、防潮与遮光设计保护研究物资。\n§r§l制造商：地平线研究院 / Horizon Research Institute\n§r§l系列：Explorer 科考样本舱",
+  "display_name": "HRI Explorer 科考防护柜 L 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 128,
-  "empty_mass": 105.6,
+  "capacity": 210,
+  "empty_mass": 125,
   "allowed_cargo_classes": [
-    "raw_resource",
-    "processed_resource",
-    "tools_equipment",
-    "chemical_material",
-    "electronics",
-    "general_supplies"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:fragile",
     "cargoverse:moisture_proof",
-    "cargoverse:light_sensitive"
+    "cargoverse:keep_upright"
   ],
   "design_defects": [],
   "tags": [
     "series.hri.explorer"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

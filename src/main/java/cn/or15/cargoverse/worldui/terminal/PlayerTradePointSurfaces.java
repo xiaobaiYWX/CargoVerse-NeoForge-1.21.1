@@ -27,9 +27,9 @@ public final class PlayerTradePointSurfaces {
         List<SurfaceAnchor> out = new ArrayList<>();
         out.add(main(controller, facing, PlayerTradePointWorldUi.STATUS,
             14.1D, 30.0D, 12.0D, 2.0D, 96, 16));
-        for (int index = 0; index < PlayerTradePointWorldUi.COMPONENTS.size(); index++) {
+        for (int index = 0; index < PlayerTradePointWorldUi.READINESS.size(); index++) {
             out.add(main(controller, facing,
-                PlayerTradePointWorldUi.COMPONENTS.get(index).surfaceId(),
+                PlayerTradePointWorldUi.READINESS.get(index).surfaceId(),
                 -3.9D, 28.5D - index * 2.0D, 10.0D, 1.5D, 80, 12));
         }
         out.add(main(controller, facing, PlayerTradePointWorldUi.THROUGHPUT,

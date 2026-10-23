@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "form": "solid",
+  "unit_mass": 0,
+  "decal": "cargoverse:decal_electronics",
+  "admission_policy": "standard",
+  "transport_requirements": [
+    {
+      "id": "cargoverse:moisture_proof",
+      "loss_interval_ticks": 1200,
+      "loss_count": 1
+    }
+  ]
+}

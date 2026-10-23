@@ -5,10 +5,10 @@ class CargoContainerLifecycleTest {
     @Test void fixedLossShrinksActualQuantityAndMassWithoutInvalidatingTheContainer() {
         var original=CargoContainerSavedDataTest.loaded(1);
         var runtime=new CargoAffixRuntime(original);
-        runtime.damageItems(10);
+        runtime.damageAmount(10);
         assertEquals(2,runtime.load().units());
         assertEquals(49,runtime.asset().totalMass());
-        runtime.damageItems(10);
+        runtime.damageAmount(10);
         assertFalse(runtime.asset().hasCargo());
         assertTrue(runtime.asset().isActive());
         assertEquals(45,runtime.asset().totalMass());

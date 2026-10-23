@@ -21,7 +21,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Registry-backed contracts: real components, strict codecs and nested content rejection. */
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_transport")
 @PrefixGameTestTemplate(false)
 public final class ItemCargoGameTests {
     private ItemCargoGameTests() {}
@@ -99,7 +99,7 @@ public final class ItemCargoGameTests {
     public static void frozenLoadAndProtectionSurviveSaveReload(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         var payload = new ItemCargoPayload(ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT), registries), 100);
-        var rules = ItemTransportProfile.fromJson(ResourceLocation.parse("test:metal"), JsonParser.parseString("""
+        var rules = ItemTransportProfile.fromSnapshot(ResourceLocation.parse("test:metal"), JsonParser.parseString("""
             {"schema_version":1,"cargo_class":"processed_resource","unit_mass":2,
              "transport_requirements":[{"id":"cargoverse:time_limit","protection_ticks":100,
               "loss_interval_ticks":20,"loss_count":10}]}

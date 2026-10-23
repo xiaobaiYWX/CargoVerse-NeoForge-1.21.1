@@ -88,7 +88,10 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
             screen.update(packet);
             return;
         }
-        minecraft.setScreen(new CargoTransferOrderScreen(packet));
+        if (CargoTransferOrderScreen.REPLIES.mayOpen(packet.token(),
+            packet.phase() == CargoTransferOrderPacket.Phase.PREVIEW)) {
+            minecraft.setScreen(new CargoTransferOrderScreen(packet));
+        }
     }
 
     @Override

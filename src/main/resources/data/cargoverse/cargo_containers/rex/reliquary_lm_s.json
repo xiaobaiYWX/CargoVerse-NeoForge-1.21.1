@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:rex",
+  "trade_currency": "cargoverse:void_byte",
+  "template": "cargoverse:cargo/rex/recycle/rex_recycle_lm_s",
+  "display_name": "REX Reliquary 翻修封存柜 S 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "size_class": "S",
+  "dispatch_points": 1,
+  "empty_mass": 36,
+  "allowed_cargo_classes": [
+    "solid"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "special_designs": [
+    "cargoverse:fragile",
+    "cargoverse:moisture_proof",
+    "cargoverse:keep_upright"
+  ],
+  "design_defects": [],
+  "tags": [
+    "series.rex.reliquary"
+  ],
+  "capacity": 35
+}

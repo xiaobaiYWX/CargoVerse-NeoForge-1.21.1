@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.client.gui.instrument.CompactPercentageBar;
 import cn.or15.cargoverse.client.gui.instrument.DeltaIndicator;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentInfo;
@@ -11,7 +10,7 @@ import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
 import cn.or15.cargoverse.client.worldui.terminal.PlayerTradePointViewState;
 import cn.or15.cargoverse.item.VoidSettlementUnitItem;
-import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
+import cn.or15.cargoverse.playertrade.PlayerTradePointReadiness;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
 import net.minecraft.network.chat.Component;
 
@@ -49,13 +48,12 @@ public final class PlayerTradePointDisplay {
                 animation.status);
             return;
         }
-        PlayerTradePointComponentType type = PlayerTradePointWorldUi.COMPONENTS
+        PlayerTradePointReadiness type = PlayerTradePointWorldUi.READINESS
             .stream().filter(component -> component.surfaceId().equals(surface))
-            .map(PlayerTradePointWorldUi.ComponentInstrument::type)
+            .map(PlayerTradePointWorldUi.ReadinessInstrument::type)
             .findFirst().orElse(null);
         if (type != null) {
-            boolean ready = (state.readinessMask()
-                & PlayerTradePointBlockEntity.componentBit(type)) != 0;
+            boolean ready = type.present(state.readinessMask());
             COMPONENT.render(context, componentLabel(type), ready
                     ? StatusLight.State.GREEN : StatusLight.State.RED,
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT);
@@ -115,16 +113,14 @@ public final class PlayerTradePointDisplay {
         return String.format(Locale.ROOT, "%d", Math.max(0L, value));
     }
 
-    private static Component componentLabel(PlayerTradePointComponentType type) {
+    private static Component componentLabel(PlayerTradePointReadiness type) {
         return Component.translatable(
             "instrument.cargoverse.player_trade_point.component."
-                + type.serializedName());
+                + type.id());
     }
 
     private static String tradePointStatus(PlayerTradePointViewState state) {
-        String key = !PlayerTradePointBlockEntity.hasRequiredComponents(
-            state.readinessMask())
-            ? "construction" : state.open() ? "trading" : "paused";
+        String key = state.open() ? "trading" : "paused";
         return Component.translatable(
             "instrument.cargoverse.player_trade_point.status." + key).getString();
     }

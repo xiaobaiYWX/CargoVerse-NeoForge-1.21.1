@@ -34,6 +34,14 @@ public record CargoContainerDefinition(
         displayName = displayName.trim();
         description = description.trim();
         allowedCargoClasses = Set.copyOf(allowedCargoClasses);
+        if (allowedCargoClasses.size() != 1) throw new IllegalArgumentException("Container must declare exactly one transport medium: " + id);
+        var medium = cn.or15.cargoverse.cargo.content.CargoKind.require(allowedCargoClasses.iterator().next().id());
+        medium.nativeCapacity(capacity);
+        for (double modifier : cargoClassCapacityModifiers.values()) {
+            long adjusted = (long)Math.floor(capacity * modifier);
+            if (adjusted > Integer.MAX_VALUE) throw new IllegalArgumentException("Container capacity overflow");
+            medium.nativeCapacity((int)adjusted);
+        }
         cargoClassCapacityModifiers = Map.copyOf(cargoClassCapacityModifiers);
         specialDesigns = Set.copyOf(specialDesigns);
         designDefects = List.copyOf(designDefects);
@@ -59,6 +67,8 @@ public record CargoContainerDefinition(
             throw new IllegalArgumentException(
                 "Missing required array field allowed_cargo_classes in " + context);
         }
+        if (!json.get("allowed_cargo_classes").isJsonArray() || json.getAsJsonArray("allowed_cargo_classes").size() != 1)
+            throw new IllegalArgumentException("allowed_cargo_classes must declare exactly one medium in " + context);
         Set<ResourceLocation> specialDesigns = CargoDataJson.resourceLocationSet(json, "special_designs", context);
         specialDesigns.forEach(affix -> CargoAffixSpec.requireSupported(affix, context));
         Set<CargoClass> allowedCargoClasses = cargoClasses(json, context);
@@ -88,6 +98,8 @@ public record CargoContainerDefinition(
         return cargoClass != null && this.allowedCargoClasses.contains(cargoClass);
     }
 
+    public boolean manufacturable() { return !tags.contains("not_manufacturable"); }
+
     public double capacityMultiplier(CargoClass cargoClass) {
         return cargoClass == null ? 1.0D
             : cargoClassCapacityModifiers.getOrDefault(cargoClass, 1.0D);
@@ -99,6 +111,8 @@ public record CargoContainerDefinition(
         for (String raw : CargoDataJson.stringSet(json,
             "allowed_cargo_classes", context)) {
             CargoClass cargoClass = CargoClass.require(raw);
+            if (!cargoClass.current()) throw new IllegalArgumentException(
+                "Historical purpose class is not a current container loading form: " + raw + " in " + context);
             result.add(cargoClass);
         }
         return Set.copyOf(result);

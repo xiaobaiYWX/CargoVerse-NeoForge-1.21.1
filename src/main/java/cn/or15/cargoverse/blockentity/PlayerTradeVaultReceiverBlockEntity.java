@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Stable trade binding point. Never owns item contents, copies vault controllers or projects coordinates. */
+/** Stable storage binding point. Never owns contents, copies Create controllers or projects coordinates. */
 public final class PlayerTradeVaultReceiverBlockEntity extends BlockEntity implements PlayerTradePointBoundComponent {
     private UUID coreId;
     private UUID ownerId;
@@ -24,14 +24,25 @@ public final class PlayerTradeVaultReceiverBlockEntity extends BlockEntity imple
     @Override public PlayerTradePointComponentType componentType() { return PlayerTradePointComponentType.VAULT_RECEIVER; }
     @Override public UUID tradePointId() { return coreId; }
     @Override public UUID ownerId() { return ownerId; }
-    public BlockPos vaultPosition() { return worldPosition.relative(getBlockState().getValue(PlayerTradeVaultReceiverBlock.FACING).getOpposite()); }
+    public BlockPos storagePosition() { return worldPosition.relative(getBlockState().getValue(PlayerTradeVaultReceiverBlock.FACING).getOpposite()); }
+    public PlayerTradeStorageSavedData.Binding storageBinding(ServerLevel server) {
+        return new PlayerTradeStorageSavedData.Binding(server.dimension().location().toString(), worldPosition,
+            storagePosition(), PlayerTradeStorageSavedData.typeAt(server, storagePosition()));
+    }
+    public String bindingRejection(PlayerTradePointBlockEntity core) {
+        return level instanceof ServerLevel server && core != null
+            ? PlayerTradeStorageSavedData.get(server).rejection(server, core.tradePointId(), storageBinding(server))
+            : "vault_unavailable";
+    }
     public boolean bindTo(PlayerTradePointBlockEntity core) {
         if (!(level instanceof ServerLevel server) || coreId != null || core == null || !core.isAvailable()
+            || isRemoved() || server.getBlockEntity(worldPosition) != this
             || !PlayerTradeFacilityAccess.isStatic(level, worldPosition)
             || !getBlockState().canSurvive(server, worldPosition)
+            || !bindingRejection(core).isEmpty()
             || !core.bindComponent(componentType(), worldPosition)) return false;
-        var binding = new PlayerTradeVaultSavedData.Binding(server.dimension().location().toString(), worldPosition, vaultPosition());
-        if (!PlayerTradeVaultSavedData.get(server).bind(server, core.tradePointId(), binding)) {
+        var binding = storageBinding(server);
+        if (!PlayerTradeStorageSavedData.get(server).bind(server, core.tradePointId(), binding)) {
             core.unbindComponent(componentType(), worldPosition);
             return false;
         }
@@ -46,9 +57,8 @@ public final class PlayerTradeVaultReceiverBlockEntity extends BlockEntity imple
     public void clearBindingFromCore(UUID expected) {
         if (expected == null || !expected.equals(coreId)) return;
         if (level instanceof ServerLevel server) {
-            var data = PlayerTradeVaultSavedData.get(server);
-            var binding = data.binding(coreId);
-            if (binding != null && binding.receiver().equals(worldPosition)) data.unbind(coreId);
+            var data = PlayerTradeStorageSavedData.get(server);
+            data.unbind(coreId, worldPosition);
         }
         coreId = null; ownerId = null; changed();
     }
@@ -76,7 +86,7 @@ public final class PlayerTradeVaultReceiverBlockEntity extends BlockEntity imple
         if (!receiver.hasRegisteredBinding(server)) receiver.clearBindingFromCore(receiver.coreId);
     }
     private boolean hasRegisteredBinding(ServerLevel server) {
-        var binding = PlayerTradeVaultSavedData.get(server).binding(coreId);
+        var binding = PlayerTradeStorageSavedData.get(server).binding(coreId, worldPosition);
         return PlayerTradePointSavedData.get(server).contains(coreId)
             && binding != null && worldPosition.equals(binding.receiver());
     }

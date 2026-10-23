@@ -8,10 +8,11 @@ class CargoContainerSavedDataTest {
     private static final UUID OWNER=UUID.fromString("11111111-2222-3333-4444-555555555555");
     @Test void savedContentHasNoAbstractSnapshotOrIntegrity() {
         var raw=CargoContainerInstanceCodec.encode(loaded(7)).getCompound("Load");
-        assertTrue(raw.contains("Items")); assertFalse(raw.contains("Good")); assertFalse(raw.contains("Integrity"));
+        assertTrue(raw.contains("Content")); assertEquals("solid", raw.getCompound("Content").getString("Type"));
+        assertFalse(raw.contains("Items")); assertFalse(raw.contains("Good")); assertFalse(raw.contains("Integrity"));
     }
     @Test void oldAbstractFormatIsNotMigrated() {
-        for(int version:new int[]{1,2,3,4,5,6}) {
+        for(int version:new int[]{1,2,3,4,5,6,7,8,9}) {
             var tag=CargoContainerInstanceCodec.encode(loaded(1)); tag.putInt("FormatVersion",version);
             assertNull(CargoContainerInstanceCodec.decode(tag,null));
         }

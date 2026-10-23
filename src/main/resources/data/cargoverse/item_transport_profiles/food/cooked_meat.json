@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "membership_tag": "cargoverse:transport/food/cooked_meat",
-  "cargo_class": "food",
-  "unit_mass": 0.01,
-  "transport_requirements": []
-}

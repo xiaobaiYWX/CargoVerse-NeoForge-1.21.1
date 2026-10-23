@@ -2,26 +2,20 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_l",
   "manufacturer": "cargoverse:rex",
-  "display_name": "REX Salvage 旧世打捞柜 L 型",
-  "description": "§lREX Salvage 旧世打捞柜 L 型\n§r§7由遗民贸易协会筛选翻修的旧世打捞柜，提供基础缓冲，以较低成本承运遗物和特殊材料。\n§r§l制造商：遗民贸易协会 / Remnant Exchange\n§r§l系列：Salvage 旧世打捞柜",
+  "display_name": "REX Salvage 翻修通用柜 L 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
-  "capacity": 180,
-  "empty_mass": 88,
+  "capacity": 270,
+  "empty_mass": 145,
   "allowed_cargo_classes": [
-    "raw_resource",
-    "processed_resource",
-    "mechanical_parts",
-    "electronics",
-    "general_supplies",
-    "vehicle"
+    "solid"
   ],
-  "special_designs": [
-    "cargoverse:fragile"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.rex.salvage"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

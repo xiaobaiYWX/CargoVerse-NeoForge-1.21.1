@@ -164,6 +164,8 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> PLAYER_TRADE_POINT =
         BLOCKS.register("player_trade_point", PlayerTradePointBlock::new);
+    public static final DeferredHolder<Block, Block> PLAYER_TRADE_LOGISTICS_TUNNEL = BLOCKS.register(
+        "player_trade_logistics_tunnel", cn.or15.cargoverse.block.PlayerTradeLogisticsTunnelBlock::new);
 
     public static final DeferredHolder<Block, Block> PLAYER_CONTAINER_LOADER =
         BLOCKS.register("player_container_loader", () ->
@@ -269,7 +271,7 @@ public final class ModBlocks {
         registerCargoPerforatedPlates(true);
 
     public static final List<String> DECAL_TYPES = java.util.Arrays.stream(
-        cn.or15.cargoverse.trade.CargoClass.values()).map(cn.or15.cargoverse.trade.CargoClass::decalId).toList();
+        cn.or15.cargoverse.trade.CargoClass.values()).map(cn.or15.cargoverse.trade.CargoClass::decalId).distinct().toList();
     public static final List<String> MANUFACTURER_DECAL_TYPES = List.of(
         "manufacturer_aether_union", "manufacturer_skyport", "manufacturer_deepcore", "manufacturer_verdant",
         "manufacturer_helios", "manufacturer_horizon", "manufacturer_bastion", "manufacturer_remnant"

@@ -13,6 +13,7 @@ public final class CargoVerseConfig {
     public static final ModConfigSpec.DoubleValue dockingAngularCapacityPerConnector;
     public static final ModConfigSpec.IntValue dockingOverloadGraceTicks;
     public static final ModConfigSpec.IntValue playerTradePointMaxPerOwner;
+    public static final ModConfigSpec.IntValue playerTradeLogisticsRange;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -21,6 +22,8 @@ public final class CargoVerseConfig {
         playerTradePointMaxPerOwner = builder
             .comment("Maximum registered player trade-point cores per owner UUID across all dimensions. Unloaded, paused and vehicle-mounted cores still count. Existing registered cores are retained when lowering this limit.")
             .defineInRange("maxPerOwner", 3, 1, Integer.MAX_VALUE);
+        playerTradeLogisticsRange = builder.comment("Maximum logistics tunnel blocks along the shortest path from an activated management core.")
+            .defineInRange("logisticsRange", 32, 1, 128);
         builder.pop();
 
         builder.push("savedDataCleanup");

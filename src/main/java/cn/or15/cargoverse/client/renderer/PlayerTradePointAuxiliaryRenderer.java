@@ -129,6 +129,7 @@ public final class PlayerTradePointAuxiliaryRenderer
         WorldUiWorldRenderer.render(target,
             new PlayerWarehouseManagementViewState(terminal.uiRevision(),
                 terminal.tradePointId() != null,
+                terminal.warehouseType(),
                 terminal.warehouseTransfer(),
                 terminal.getBlockPos().asLong()),
             partialTick, poseStack, buffers, font, origin, packedLight,

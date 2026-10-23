@@ -95,7 +95,7 @@ public final class BeaconCompassGameTests {
         var setup = PlayerTradeVaultGameTests.setup(helper);
         var tower = place(helper,setup.core().getBlockPos().east(4));
         var manager = player(helper,tower.getBlockPos());
-        helper.assertTrue(tower.bindTo(setup.core()),"Beacon did not bind to core");
+        helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(tower, setup.core()),"Beacon did not bind to core");
         var denied = new PlayerTradeBeaconMenu(33,manager.getInventory(),tower);
         helper.assertTrue(!denied.stillValid(manager) && !denied.bindCompass(manager),"Visitor bypassed management access");
         setup.core().addManager(manager.getUUID(),"CompassTester");

@@ -1,118 +1,132 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.block.PlayerTradeAreaMarkerBlock;
+import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
+import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 
-/** Validates four equal-sided marker corners and forms an unbound area. */
+/** Bounded same-height square search: exactly one terminal's ground anchor and three passive rods. */
 public final class PlayerTradeAreaFormationService {
-    public static final int MIN_SIDE = 2;
-    public static final int MAX_SIDE = 18;
+    public static final int MIN_SIDE = 2, MAX_SIDE = 18;
 
-    public static Result form(ServerLevel level, BlockPos origin) {
-        if (!PlayerTradeFacilityAccess.isStatic(level, origin)) return Result.MOVING_STRUCTURE;
-        PlayerTradeAreaMarkerBlockEntity first = marker(level, origin);
+    public static Result form(ServerLevel level, BlockPos clicked) { return form(level, clicked, null); }
+    public static Result form(ServerLevel level, BlockPos clicked, UUID player) {
+        if (!PlayerTradeFacilityAccess.isStatic(level, clicked)) return Result.MOVING_STRUCTURE;
+        var first = at(level, clicked);
+        if (first == null && level.getBlockState(clicked).getBlock() instanceof PlayerCargoTerminalBlock) {
+            var root = PlayerCargoTerminalBlock.controllerPosition(clicked, level.getBlockState(clicked));
+            if (PlayerTradeLogisticsEndpoints.loaded(level, root)
+                && level.getBlockEntity(root) instanceof PlayerCargoTerminalBlockEntity terminal) first = terminalCorner(terminal);
+        }
         if (first == null) return Result.INVALID_MARKER;
-        if (first.isFormed()) return Result.ALREADY_FORMED;
-
-        List<Candidate> candidates = new ArrayList<>();
-        Direction[] horizontal = { Direction.NORTH, Direction.EAST,
-            Direction.SOUTH, Direction.WEST };
-        for (int i = 0; i < horizontal.length; i++) {
-            PlayerTradeAreaMarkerBlockEntity a = nearest(level, first,
-                horizontal[i]);
-            PlayerTradeAreaMarkerBlockEntity b = nearest(level, first,
-                horizontal[(i + 1) % horizontal.length]);
+        if (first.formed()) return Result.ALREADY_FORMED;
+        var candidates = new ArrayList<List<Corner>>();
+        boolean rodsOnly = false;
+        var directions = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (int i = 0; i < 4; i++) {
+            var a = nearest(level, first, directions[i]); var b = nearest(level, first, directions[(i + 1) % 4]);
             if (a == null || b == null) continue;
-            int sideA = axisDistance(origin, a.getBlockPos());
-            int sideB = axisDistance(origin, b.getBlockPos());
-            if (sideA != sideB || sideA < MIN_SIDE || sideA > MAX_SIDE) continue;
-            BlockPos fourthPos = a.getBlockPos().offset(
-                b.getBlockPos().getX() - origin.getX(), 0,
-                b.getBlockPos().getZ() - origin.getZ());
-            PlayerTradeAreaMarkerBlockEntity fourth = marker(level, fourthPos);
+            int side = first.pos.distManhattan(a.pos);
+            if (side != first.pos.distManhattan(b.pos)) continue;
+            var fourth = at(level, a.pos.offset(b.pos.getX() - first.pos.getX(), 0, b.pos.getZ() - first.pos.getZ()));
             if (!eligible(first, fourth)) continue;
-            candidates.add(new Candidate(sideA, new BlockPos[] {
-                origin, a.getBlockPos(), b.getBlockPos(), fourthPos
-            }));
+            var corners = List.of(first, a, b, fourth);
+            long terminals = corners.stream().filter(c -> c.terminal != null).count();
+            if (terminals == 0) { rodsOnly = true; continue; }
+            if (terminals == 1) candidates.add(corners);
         }
-        candidates.sort(Comparator.comparingInt(Candidate::side));
-        if (candidates.isEmpty()) return Result.NO_SQUARE;
-        if (candidates.size() > 1) return Result.AMBIGUOUS;
-
-        Candidate selected = candidates.getFirst();
-        for (BlockPos corner : selected.corners()) {
-            if (!PlayerTradeFacilityAccess.isStatic(level, corner)) return Result.MOVING_STRUCTURE;
-        }
-        if (PlayerTradeAreaSavedData.get(level).overlaps(level,
-            PlayerTradeAreaGeometry.bounds(selected.corners()))) {
-            return Result.OVERLAPS;
-        }
-        UUID areaId = UUID.randomUUID();
-        for (BlockPos corner : selected.corners()) {
-            PlayerTradeAreaMarkerBlockEntity marker = marker(level, corner);
-            if (marker == null || marker.isFormed()) return Result.INVALID_MARKER;
-            marker.form(areaId, selected.corners());
-        }
-        PlayerTradeAreaSavedData.get(level).register(areaId,
-            first.areaType(), level, selected.corners());
+        if (candidates.isEmpty()) return rodsOnly ? Result.REQUIRES_TERMINAL : Result.NO_SQUARE;
+        if (candidates.size() != 1) return Result.AMBIGUOUS;
+        var selected = candidates.getFirst();
+        var main = selected.stream().filter(c -> c.terminal != null).findFirst().orElseThrow();
+        if (player != null && main.terminal.ownerId() != null && !player.equals(main.terminal.ownerId())) return Result.FORBIDDEN;
+        for (var corner : selected) if (!PlayerTradeFacilityAccess.isStatic(level, corner.pos)) return Result.MOVING_STRUCTURE;
+        var positions = new ArrayList<BlockPos>(); positions.add(main.pos);
+        selected.stream().filter(c -> c.terminal == null).map(c -> c.pos).forEach(positions::add);
+        var corners = positions.toArray(BlockPos[]::new);
+        if (PlayerTradeAreaSavedData.get(level).overlaps(level, PlayerTradeAreaGeometry.bounds(corners))) return Result.OVERLAPS;
+        var id = UUID.randomUUID();
+        PlayerTradeAreaSavedData.get(level).register(id, main.type(), level, main.terminal.getBlockPos(), corners);
+        main.terminal.formArea(id, corners);
+        for (var corner : selected) if (corner.marker != null) corner.marker.form(id, main.terminal.getBlockPos());
         return Result.SUCCESS;
     }
-
-    private static PlayerTradeAreaMarkerBlockEntity nearest(ServerLevel level,
-        PlayerTradeAreaMarkerBlockEntity origin, Direction direction) {
+    private static Corner nearest(ServerLevel level, Corner origin, Direction direction) {
         for (int distance = MIN_SIDE; distance <= MAX_SIDE; distance++) {
-            PlayerTradeAreaMarkerBlockEntity found = marker(level,
-                origin.getBlockPos().relative(direction, distance));
-            if (eligible(origin, found)) return found;
+            var corner = at(level, origin.pos.relative(direction, distance));
+            if (eligible(origin, corner)) return corner;
         }
         return null;
     }
-
-    private static boolean eligible(PlayerTradeAreaMarkerBlockEntity origin,
-                                    PlayerTradeAreaMarkerBlockEntity other) {
-        return other != null && !other.isFormed()
-            && other.areaType() == origin.areaType()
-            && other.getBlockPos().getY() == origin.getBlockPos().getY();
+    private static boolean eligible(Corner origin, Corner other) {
+        return other != null && !other.formed() && origin.type() == other.type() && origin.pos.getY() == other.pos.getY();
     }
-
-    private static PlayerTradeAreaMarkerBlockEntity marker(ServerLevel level,
-                                                            BlockPos pos) {
-        if (!level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return null;
-        if (!(level.getBlockState(pos).getBlock()
-            instanceof PlayerTradeAreaMarkerBlock)) return null;
-        return level.getBlockEntity(pos)
-            instanceof PlayerTradeAreaMarkerBlockEntity marker ? marker : null;
+    private static Corner at(ServerLevel level, BlockPos pos) {
+        if (!PlayerTradeLogisticsEndpoints.loaded(level, pos)) return null;
+        if (level.getBlockEntity(pos) instanceof PlayerTradeAreaMarkerBlockEntity marker) return new Corner(pos.immutable(), null, marker);
+        var state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof PlayerCargoTerminalBlock)
+            || state.getValue(PlayerCargoTerminalBlock.PART) != PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT) return null;
+        var root = PlayerCargoTerminalBlock.controllerPosition(pos, state);
+        return PlayerTradeLogisticsEndpoints.loaded(level, root) && level.getBlockEntity(root) instanceof PlayerCargoTerminalBlockEntity terminal
+            && terminal.markerGroundPosition().equals(pos) ? terminalCorner(terminal) : null;
     }
-
-    private static int axisDistance(BlockPos a, BlockPos b) {
-        return Math.max(Math.abs(a.getX() - b.getX()),
-            Math.abs(a.getZ() - b.getZ()));
+    private static Corner terminalCorner(PlayerCargoTerminalBlockEntity terminal) {
+        return new Corner(terminal.markerGroundPosition(), terminal, null);
     }
-
-    private record Candidate(int side, BlockPos[] corners) {}
-
+    /** Fail closed without mutating topology from transaction/readiness queries. */
+    public static boolean usable(PlayerCargoTerminalBlockEntity terminal) {
+        var corners = terminal.areaCorners();
+        if (!terminal.isAreaFormed() || terminal.isRemoved() || terminal.getLevel() == null
+            || !terminal.isWorldUiStructureValid()
+            || !corners[0].equals(terminal.markerGroundPosition())
+            || !PlayerTradeFacilityAccess.isStatic(terminal.getLevel(), terminal.getBlockPos())) return false;
+        if (!(terminal.getLevel() instanceof ServerLevel level)) return true;
+        var entry = PlayerTradeAreaSavedData.get(level).entry(terminal.areaId());
+        if (entry == null || !entry.terminal().equals(terminal.getBlockPos())
+            || !Arrays.equals(entry.corners(), corners)) return false;
+        for (var corner : corners) {
+            if (!PlayerTradeLogisticsEndpoints.loaded(level, corner) || !PlayerTradeFacilityAccess.isStatic(level, corner)) return false;
+            if (corner.equals(terminal.markerGroundPosition())) continue;
+            if (!(level.getBlockEntity(corner) instanceof PlayerTradeAreaMarkerBlockEntity marker)
+                || !terminal.areaId().equals(marker.areaId()) || !terminal.getBlockPos().equals(marker.terminalPosition())
+                || terminal.areaType() != marker.areaType()) return false;
+        }
+        return true;
+    }
+    /** Reconcile loaded missing members, but never dissolve an area merely because a chunk unloaded. */
+    public static void reconcile(PlayerCargoTerminalBlockEntity terminal) {
+        if (!(terminal.getLevel() instanceof ServerLevel level) || !terminal.isAreaFormed()) return;
+        if (PlayerTradeAreaSavedData.get(level).entry(terminal.areaId()) == null) { terminal.clearArea(terminal.areaId()); return; }
+        if (Arrays.stream(terminal.areaCorners()).allMatch(pos -> PlayerTradeLogisticsEndpoints.loaded(level, pos)) && !usable(terminal))
+            dissolve(level, terminal.areaId());
+    }
+    public static void dissolve(ServerLevel level, UUID id) {
+        var data = PlayerTradeAreaSavedData.get(level); var entry = data.entry(id);
+        if (entry == null) return;
+        data.remove(id);
+        if (PlayerTradeLogisticsEndpoints.loaded(level, entry.terminal())
+            && level.getBlockEntity(entry.terminal()) instanceof PlayerCargoTerminalBlockEntity terminal) terminal.clearArea(id);
+        for (var pos : entry.corners()) if (PlayerTradeLogisticsEndpoints.loaded(level, pos)
+            && level.getBlockEntity(pos) instanceof PlayerTradeAreaMarkerBlockEntity marker) marker.clearArea(id);
+    }
+    private record Corner(BlockPos pos, PlayerCargoTerminalBlockEntity terminal, PlayerTradeAreaMarkerBlockEntity marker) {
+        PlayerTradeAreaType type() { return terminal == null ? marker.areaType() : terminal.areaType(); }
+        boolean formed() { return terminal == null ? marker.isFormed() : terminal.isAreaFormed(); }
+    }
     public enum Result {
-        SUCCESS("formed"), INVALID_MARKER("invalid_marker"),
-        ALREADY_FORMED("already_formed"), NO_SQUARE("no_square"),
-        AMBIGUOUS("ambiguous"), OVERLAPS("overlaps"),
+        SUCCESS("formed"), INVALID_MARKER("invalid_marker"), ALREADY_FORMED("already_formed"), NO_SQUARE("no_square"),
+        REQUIRES_TERMINAL("requires_terminal"), FORBIDDEN("forbidden"), AMBIGUOUS("ambiguous"), OVERLAPS("overlaps"),
         MOVING_STRUCTURE("moving_structure");
-
-        private final String translationSuffix;
-        Result(String translationSuffix) {
-            this.translationSuffix = translationSuffix;
-        }
-        public String translationKey() {
-            return "message.cargoverse.player_trade_area."
-                + translationSuffix;
-        }
+        private final String suffix;
+        Result(String suffix) { this.suffix = suffix; }
+        public String translationKey() { return "message.cargoverse.player_trade_area." + suffix; }
     }
-
     private PlayerTradeAreaFormationService() {}
 }

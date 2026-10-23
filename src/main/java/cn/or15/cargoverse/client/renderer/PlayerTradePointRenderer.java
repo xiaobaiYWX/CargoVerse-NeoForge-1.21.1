@@ -3,7 +3,6 @@ package cn.or15.cargoverse.client.renderer;
 import cn.or15.cargoverse.block.PlayerTradePointBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
 import cn.or15.cargoverse.client.gui.terminal.PlayerTradePointDisplay;
-import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRendererRegistry;
 import cn.or15.cargoverse.client.worldui.WorldUiWorldRenderer;
@@ -13,15 +12,14 @@ import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
 import cn.or15.cargoverse.worldui.terminal.PlayerTradePointWorldUi;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.render.CachedBuffers;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,8 +29,6 @@ public final class PlayerTradePointRenderer
     implements BlockEntityRenderer<PlayerTradePointBlockEntity> {
     private static final PlayerTradePointDisplay DISPLAY =
         new PlayerTradePointDisplay();
-    private static final PartialModel SETTLEMENT_UNIT_MODEL =
-        ModPartialModels.block("player_trade_point/settlement_unit");
     private final Font font;
 
     public PlayerTradePointRenderer(BlockEntityRendererProvider.Context context) {
@@ -50,7 +46,7 @@ public final class PlayerTradePointRenderer
         WorldUiTargetSnapshot target = core.worldUiTargetSnapshot();
         Vec3 origin = Vec3.atLowerCornerOf(core.getBlockPos());
         if (core.hasSettlementUnit()) {
-            renderSettlementUnit(state, poseStack, buffers, packedLight);
+            renderSettlementUnit(core, state, poseStack, buffers, packedLight, packedOverlay);
         }
         if (core.getLevel() instanceof ClientLevel level) {
             for (var button : PlayerTradePointWorldUi.LARGE_BUTTONS) {
@@ -67,18 +63,25 @@ public final class PlayerTradePointRenderer
             packedOverlay);
     }
 
-    private static void renderSettlementUnit(BlockState state,
+    private static void renderSettlementUnit(PlayerTradePointBlockEntity core,
+                                             BlockState state,
                                              PoseStack poseStack,
                                              MultiBufferSource buffers,
-                                             int packedLight) {
+                                             int packedLight,
+                                             int packedOverlay) {
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
             state.getValue(PlayerTradePointBlock.FACING))));
         poseStack.translate(-0.5D, 0.0D, -0.5D);
-        CachedBuffers.partial(SETTLEMENT_UNIT_MODEL, state)
-            .light(packedLight)
-            .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
+        // ItemRenderer centers models around (8,8,8). This anchor preserves the
+        // socket's authored position, with the item's bottom at Y=15px.
+        // NONE avoids applying the item-frame/hand display offsets to the dock.
+        poseStack.translate(24.0D / 16.0D, 23.0D / 16.0D, 12.0D / 16.0D);
+        Minecraft.getInstance().getItemRenderer().renderStatic(
+            core.settlementUnitForDisplay(), ItemDisplayContext.NONE,
+            packedLight, packedOverlay, poseStack, buffers, core.getLevel(),
+            core.getBlockPos().hashCode());
         poseStack.popPose();
     }
 

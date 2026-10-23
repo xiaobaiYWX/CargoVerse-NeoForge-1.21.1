@@ -2,17 +2,15 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/dmc/corevault/dmc_corevault_sd_m",
   "manufacturer": "cargoverse:dmc",
-  "display_name": "DMC CoreVault 稀材防护柜 M 型",
-  "description": "§lDMC CoreVault 稀材防护柜 M 型\n§r§7通过缓冲和防潮封装承运稀有矿材、贵重品及研究样本，适合高价值矿业交接。\n§r§l制造商：深岩矿业集团 / Deepcore Mining Corporation\n§r§l系列：CoreVault 稀材防护柜",
+  "display_name": "DMC CoreVault 小批固体防护柜 M 型",
+  "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,
-  "capacity": 80,
-  "empty_mass": 78,
+  "capacity": 110,
+  "empty_mass": 72,
   "allowed_cargo_classes": [
-    "raw_resource",
-    "processed_resource",
-    "chemical_material"
+    "solid"
   ],
   "special_designs": [
     "cargoverse:fragile",
@@ -21,5 +19,6 @@
   "design_defects": [],
   "tags": [
     "series.dmc.corevault"
-  ]
+  ],
+  "cargo_class_capacity_modifiers": {}
 }

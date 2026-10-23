@@ -10,6 +10,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IconMonitorTest {
+    @Test void nonTextureSourcesUseTheSameScanAnimationAndValueIdentity() {
+        var state=new IconMonitor().createAnimationState();
+        var first=IconMonitor.Icon.content(new MonitorIconSource.Entity(ResourceLocation.parse("minecraft:cow")));
+        var same=IconMonitor.Icon.content(new MonitorIconSource.Entity(ResourceLocation.parse("minecraft:cow")));
+        var second=IconMonitor.Icon.content(new MonitorIconSource.Entity(ResourceLocation.parse("minecraft:pig")));
+        assertEquals(first,same);
+        assertFalse(state.frame(first,0).transitioning());
+        assertFalse(state.frame(same,1).transitioning());
+        assertTrue(state.frame(second,2).transitioning());
+        assertFalse(state.frame(second,2+IconMonitor.SCAN_DURATION_NANOS).transitioning());
+    }
     @Test
     void settledFramesAreReusedAndResetStillInvalidatesThem() {
         var state = new IconMonitor().createAnimationState();

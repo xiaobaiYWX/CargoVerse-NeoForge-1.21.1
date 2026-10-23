@@ -1,4 +1,5 @@
 package cn.or15.cargoverse.trade;
+import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
 
 import cn.or15.cargoverse.blockentity.PlayerTradePointAuxiliaryBlockEntity;
 import cn.or15.cargoverse.blockentity.PlayerTradePointBlockEntity;
@@ -31,8 +32,8 @@ public final class PlayerWarehouseManagementService {
         var data = CargoDataReloadListener.INSTANCE.get();
         List<ItemCargoOption> choices;
         if (unloading) {
-            choices = asset == null || !asset.hasCargo() || asset.load().isInvalid()
-                ? List.of() : List.of(asset.load().option());
+            choices = asset == null || !asset.hasCargo() || asset.load().isInvalid() || !(asset.load().content() instanceof cn.or15.cargoverse.cargo.item.ItemCargoLoad)
+                ? List.of() : List.of(ItemCargoLoads.option(asset.load()));
         } else {
             choices = core.listingSnapshot().stream().filter(row -> row.units() > 0)
                 .filter(row -> CargoLoadingRules.acceptsContainer(asset, row.cargoGoodId()))
@@ -52,8 +53,9 @@ public final class PlayerWarehouseManagementService {
         var row = core == null || good == null ? null : core.listing(good.id().toString());
         int units = asset == null || !asset.hasCargo() ? 0 : asset.load().units();
         int capacity = asset == null ? 0 : asset.hasCargo() && !asset.load().isInvalid()
-            ? asset.container().capacityFor(asset.load().items().transport())
-            : good == null ? asset.container().capacity() : asset.container().capacityFor(good.transport());
+            ? asset.load().capacityIn(asset.container())
+            : good == null ? CargoLoadingRules.equipment(asset).capacity()
+                : CargoLoadingRules.equipment(asset).capacityFor(good.transport());
         String reason = validate(level, core, asset, good, row, unloading, count, capacity);
         int warehouseCapacity = row != null ? row.capacity() : core != null && good != null
             ? core.insertableWarehouseItems(good.identity(), Integer.MAX_VALUE) : 0;
@@ -74,7 +76,8 @@ public final class PlayerWarehouseManagementService {
             if (asset.load().units() < count) return "invalid_amount";
             return core.insertableWarehouseItems(good.identity(), count) < count ? "stock_full" : null;
         }
-        if (!asset.container().supports(good.transport())) return "incompatible_container";
+        String loadingReason = CargoLoadingRules.loadingReason(asset, good.id().toString());
+        if (loadingReason != null) return loadingReason;
         if (!CargoLoadingRules.acceptsCurrentLoad(asset.load().goodId(), asset.load().units(), good.id().toString()))
             return "other_cargo_loaded";
         if (row == null || row.units() < count) return "stock_empty";
@@ -83,12 +86,15 @@ public final class PlayerWarehouseManagementService {
 
     public static boolean execute(ServerPlayer player, PlayerTradePointAuxiliaryBlockEntity terminal) {
         if (player == null || terminal == null) return false;
+        if(terminal.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIQUID) return LiquidCargoService.warehouseExecute(player,terminal);
         var level = player.serverLevel();
         return CargoTradeSerialExecutor.execute(level, () -> {
             var core = terminal.core();
             if (!terminal.isWarehouseTerminal() || core == null || !terminal.isWorldUiStructureValid()
                 || !terminal.requireWarehouseAccess(player)
                 || player.distanceToSqr(terminal.getBlockPos().getCenter()) > 64.0D) return false;
+            if (terminal.warehouseType() != cn.or15.cargoverse.playertrade.PlayerWarehouseType.SOLID)
+                return reject(player, "warehouse_disconnected");
             core.refreshVaultStock();
             var preview = preview(level, core, terminal.warehouseUnloading(), terminal.warehouseCargoIndex(),
                 (int) terminal.warehouseRequestedUnits());

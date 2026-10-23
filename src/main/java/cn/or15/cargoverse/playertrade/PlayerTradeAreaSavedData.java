@@ -14,10 +14,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 
-/** Persistent registry for formed four-marker operation areas. */
+/** Persistent overlap and unloaded-membership index for terminal-owned operation areas. */
 public final class PlayerTradeAreaSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_trade_areas";
-    private static final int DATA_VERSION = 1;
+    private static final int DATA_VERSION = 2;
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
 
     public static PlayerTradeAreaSavedData get(ServerLevel level) {
@@ -26,7 +26,7 @@ public final class PlayerTradeAreaSavedData extends SavedData {
                 PlayerTradeAreaSavedData::load), DATA_NAME);
     }
 
-    private static PlayerTradeAreaSavedData load(CompoundTag tag,
+    static PlayerTradeAreaSavedData load(CompoundTag tag,
         HolderLookup.Provider registries) {
         PlayerTradeAreaSavedData data = new PlayerTradeAreaSavedData();
         if (tag.getInt("DataVersion") != DATA_VERSION) return data;
@@ -40,11 +40,11 @@ public final class PlayerTradeAreaSavedData extends SavedData {
     }
 
     public synchronized void register(UUID areaId, PlayerTradeAreaType type,
-        ServerLevel level, BlockPos[] corners) {
+        ServerLevel level, BlockPos terminal, BlockPos[] corners) {
         if (areaId == null || type == null || level == null
-            || corners == null || corners.length != 4) return;
+            || terminal == null || !PlayerTradeAreaGeometry.isSquare(corners)) return;
         Entry next = new Entry(areaId, null, type,
-            level.dimension().location().toString(), copy(corners));
+            level.dimension().location().toString(), terminal.immutable(), copy(corners));
         if (!next.equals(entries.put(areaId, next))) setDirty();
     }
 
@@ -92,6 +92,13 @@ public final class PlayerTradeAreaSavedData extends SavedData {
 
     public synchronized boolean overlaps(ServerLevel level, AABB candidate) {
         String dimension = level.dimension().location().toString();
+        // A forced controller deletion must not reserve a ghost volume forever.
+        // Only inspect overlapping entries whose controller chunk is already loaded.
+        for (var entry : java.util.List.copyOf(entries.values())) if (dimension.equals(entry.dimensionId())
+            && candidate.intersects(entry.bounds()) && PlayerTradeLogisticsEndpoints.loaded(level, entry.terminal())) {
+            if (!(level.getBlockEntity(entry.terminal()) instanceof cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity terminal)
+                || !entry.areaId().equals(terminal.areaId())) PlayerTradeAreaFormationService.dissolve(level, entry.areaId());
+        }
         return entries.values().stream()
             .filter(entry -> dimension.equals(entry.dimensionId()))
             .map(Entry::bounds).anyMatch(candidate::intersects);
@@ -113,7 +120,9 @@ public final class PlayerTradeAreaSavedData extends SavedData {
     }
 
     public record Entry(UUID areaId, UUID coreId, PlayerTradeAreaType type,
-                        String dimensionId, BlockPos[] corners) {
+                        String dimensionId, BlockPos terminal, BlockPos[] corners) {
+        public Entry { terminal = terminal.immutable(); corners = copy(corners); }
+        @Override public BlockPos[] corners() { return copy(corners); }
         public AABB bounds() {
             return PlayerTradeAreaGeometry.bounds(corners);
         }
@@ -124,13 +133,14 @@ public final class PlayerTradeAreaSavedData extends SavedData {
             if (coreId != null) tag.putUUID("CoreId", coreId);
             tag.putString("Type", type.name());
             tag.putString("Dimension", dimensionId);
+            tag.putLong("Terminal", terminal.asLong());
             tag.putLongArray("Corners", Arrays.stream(corners)
                 .mapToLong(BlockPos::asLong).toArray());
             return tag;
         }
 
         private static Entry read(CompoundTag tag) {
-            if (!tag.hasUUID("AreaId")) return null;
+            if (!tag.hasUUID("AreaId") || !tag.contains("Terminal")) return null;
             PlayerTradeAreaType type;
             try {
                 type = PlayerTradeAreaType.valueOf(tag.getString("Type"));
@@ -141,14 +151,14 @@ public final class PlayerTradeAreaSavedData extends SavedData {
             if (encoded.length != 4) return null;
             BlockPos[] corners = Arrays.stream(encoded).mapToObj(BlockPos::of)
                 .toArray(BlockPos[]::new);
+            if (!PlayerTradeAreaGeometry.isSquare(corners)) return null;
             return new Entry(tag.getUUID("AreaId"), tag.hasUUID("CoreId")
                 ? tag.getUUID("CoreId") : null,
-                type, tag.getString("Dimension"), corners);
+                type, tag.getString("Dimension"), BlockPos.of(tag.getLong("Terminal")), corners);
         }
 
         private Entry withCore(UUID nextCoreId) {
-            return new Entry(areaId, nextCoreId, type, dimensionId,
-                copy(corners));
+            return new Entry(areaId, nextCoreId, type, dimensionId, terminal, corners);
         }
     }
 }
