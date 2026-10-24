@@ -12,7 +12,7 @@ const entries = [
   { folder: '玩家货柜装载机', source: 'player_container_loader', id: 'player_container_loader', offset: [0, 0, 16], parts: ['complete'] },
   { folder: '玩家货物卸载机', source: 'player_container_unloader', id: 'player_cargo_unloader', parts: ['complete'] },
   { folder: '玩家贸易点终端', source: 'player_trade_point', id: 'player_trade_point', parts: ['complete'] },
-  { folder: '玩家仓库终端', source: 'player_warehouse_terminal', id: 'player_trade_inventory_terminal', texture: 'player_warehouse_terminal', parts: ['body'] },
+  { folder: '玩家仓库终端', source: 'player_warehouse_terminal', id: 'player_trade_inventory_terminal', texture: 'player_warehouse_terminal', parts: ['body'], authoredDisplay: true },
   { folder: '玩家仓库信息柜', source: 'player_warehouse_information_cabinet', id: 'player_warehouse_information_cabinet', parts: ['body', 'complete'] },
   { folder: '玩家贸易点航标塔', source: 'player_navigation_mark', id: 'player_trade_beacon', parts: ['body', 'rotor', 'complete'] }
 ];
@@ -57,7 +57,8 @@ for (const entry of entries.filter(entry => !selected || entry.id === selected))
       return result;
     });
     // Existing hand/item framing is independent from the source's world-space origin.
-    if (previous.display) model.display = previous.display;
+    if (!entry.authoredDisplay && previous.display) model.display = previous.display;
+    if (entry.authoredDisplay && model.display) delete model.display.on_shelf;
     fs.writeFileSync(target, JSON.stringify(model, null, 2) + '\n');
   }
   console.log('Imported ' + entry.id);

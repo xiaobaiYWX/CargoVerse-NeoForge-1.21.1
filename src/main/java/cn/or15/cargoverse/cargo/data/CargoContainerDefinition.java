@@ -28,8 +28,21 @@ public record CargoContainerDefinition(
     Map<CargoClass, Double> cargoClassCapacityModifiers,
     Set<ResourceLocation> specialDesigns,
     List<CargoAffixSpec> designDefects,
-    Set<String> tags
+    Set<String> tags,
+    cn.or15.cargoverse.cargo.transport.model.TransportCapabilities transportCapabilities,
+    cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.ThermalControl thermalControl
 ) {
+    public CargoContainerDefinition(ResourceLocation id,int schemaVersion,ResourceLocation template,ResourceLocation manufacturer,
+        String displayName,String description,SizeClass sizeClass,ResourceLocation tradeCurrency,int dispatchPoints,int capacity,
+        double emptyMass,Set<CargoClass> allowedCargoClasses,Map<CargoClass,Double> cargoClassCapacityModifiers,
+        Set<ResourceLocation> specialDesigns,List<CargoAffixSpec> designDefects,Set<String> tags) {
+        this(id,schemaVersion,template,manufacturer,displayName,description,sizeClass,tradeCurrency,dispatchPoints,capacity,emptyMass,
+            allowedCargoClasses,cargoClassCapacityModifiers,specialDesigns,designDefects,tags,
+            defaults(allowedCargoClasses),null);
+    }
+    private static cn.or15.cargoverse.cargo.transport.model.TransportCapabilities defaults(Set<CargoClass> media) {
+        return new cn.or15.cargoverse.cargo.transport.model.TransportCapabilities(0,media.contains(CargoClass.LIQUID)?1:0,0,0,0,0,0);
+    }
     public CargoContainerDefinition {
         displayName = displayName.trim();
         description = description.trim();
@@ -46,6 +59,10 @@ public record CargoContainerDefinition(
         specialDesigns = Set.copyOf(specialDesigns);
         designDefects = List.copyOf(designDefects);
         tags = Set.copyOf(tags);
+        if (allowedCargoClasses.contains(CargoClass.LIQUID)) transportCapabilities.requireLiquidChamber();
+        new cn.or15.cargoverse.cargo.transport.model.TransportSnapshot(1,
+            cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE,transportCapabilities,thermalControl,
+            cn.or15.cargoverse.cargo.transport.model.TransportCalibration.V0);
     }
 
     public static CargoContainerDefinition fromJson(ResourceLocation id, JsonObject json) {
@@ -74,6 +91,11 @@ public record CargoContainerDefinition(
         Set<CargoClass> allowedCargoClasses = cargoClasses(json, context);
         Map<CargoClass, Double> capacityModifiers = cargoClassCapacityModifiers(
             json, allowedCargoClasses, context);
+        var capabilities=json.has("transport_capabilities")
+            ? cn.or15.cargoverse.cargo.transport.model.TransportJson.capabilities(json.getAsJsonObject("transport_capabilities"),context).value()
+            : defaults(allowedCargoClasses);
+        var control=json.has("thermal_control")
+            ? cn.or15.cargoverse.cargo.transport.model.TransportJson.thermalControl(json.getAsJsonObject("thermal_control"),context+".thermal_control") : null;
         return new CargoContainerDefinition(
             id,
             CargoDataJson.SCHEMA_VERSION,
@@ -90,7 +112,7 @@ public record CargoContainerDefinition(
             capacityModifiers,
             specialDesigns,
             CargoDataJson.affixSpecs(json, "design_defects", context),
-            CargoDataJson.stringSet(json, "tags", context)
+            CargoDataJson.stringSet(json, "tags", context), capabilities, control
         );
     }
 

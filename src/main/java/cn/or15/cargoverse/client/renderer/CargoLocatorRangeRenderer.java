@@ -86,7 +86,7 @@ public final class CargoLocatorRangeRenderer {
         for (CachedArea point : cachedPoints) {
             if (point.blockEntity().isRemoved()
                 || point.blockEntity().getLevel() != level) continue;
-            if (point.blockEntity() instanceof PlayerCargoTerminalBlockEntity terminal
+            if (point.blockEntity() instanceof cn.or15.cargoverse.playertrade.PlayerTradeAreaController terminal
                 && !terminal.isAreaUsable()) continue;
             AABB bounds = point.area().areaBounds();
             boolean targetVisible = isVisible(point.area().locatorType(), bounds,
@@ -103,7 +103,9 @@ public final class CargoLocatorRangeRenderer {
                 if (!targetVisible) animations.remove(key);
                 continue;
             }
-            Color color = colorFor(point.area().locatorType());
+            Color color = point.area() instanceof cn.or15.cargoverse.playertrade.PlayerTradeAreaController terminal
+                && terminal.areaType() == cn.or15.cargoverse.playertrade.PlayerTradeAreaType.MANAGEMENT
+                ? new Color(0.25F, 0.9F, 0.35F) : colorFor(point.area().locatorType());
             AABB relative = scaleFromCenter(bounds, scale)
                 .move(-camera.x, -camera.y, -camera.z)
                 .inflate(SURFACE_OFFSET);
@@ -195,7 +197,7 @@ public final class CargoLocatorRangeRenderer {
                 chunk.getBlockEntities().values().forEach(blockEntity -> {
                     // A player terminal is the single owner/renderer of its ground-plane area.
                     if (blockEntity instanceof CargoOperationArea area
-                        && (!(blockEntity instanceof PlayerCargoTerminalBlockEntity terminal) || terminal.isAreaUsable())) {
+                        && (!(blockEntity instanceof cn.or15.cargoverse.playertrade.PlayerTradeAreaController terminal) || terminal.isAreaUsable())) {
                         points.add(new CachedArea(blockEntity, area));
                         pointPositions.add(blockEntity.getBlockPos().immutable());
                     }

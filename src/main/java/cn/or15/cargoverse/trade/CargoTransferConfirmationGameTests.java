@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder("cargoverse_logistics")
+@GameTestHolder("cargoverse_transport")
 @PrefixGameTestTemplate(false)
 public final class CargoTransferConfirmationGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "player_transfer_confirmation")
@@ -67,6 +67,7 @@ public final class CargoTransferConfirmationGameTests {
             loader.setRequestedUnits(5);
             helper.assertTrue(loader.executeTransaction(player), "Loader did not open confirmation");
             var cancelled = CargoTransferOrderService.pendingToken(player);
+            helper.assertTrue(!CargoTransferOrderService.availableForImmediateTransfer(level, id), "Management could bypass a pending confirmation");
             helper.assertTrue(cancelled != null && !repository.findById(id).hasCargo()
                 && inv.getStackInSlot(0).getCount() == 30, "Opening confirmation already moved stock");
             var preview = CargoTransferPreviewService.create(player, level, CargoTransferOrderDraft.forSelection(
@@ -83,6 +84,7 @@ public final class CargoTransferConfirmationGameTests {
                     "Player confirmation stock/money or unavailable modifiers did not round-trip");
             } finally { wire.release(); }
             CargoTransferOrderService.cancel(player, cancelled);
+            helper.assertTrue(CargoTransferOrderService.availableForImmediateTransfer(level, id), "Cancellation leaked cargo occupancy");
             CargoTransferOrderService.confirm(player, pos, cancelled);
             helper.assertTrue(!repository.findById(id).hasCargo() && core.walletBalance() == 100,
                 "Cancelled confirmation executed");

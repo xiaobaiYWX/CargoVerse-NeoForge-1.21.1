@@ -165,7 +165,7 @@ public final class PlayerTradeTransactionService {
                 return failure("point_wallet_full");
             }
             CargoContainerInstance updated = CargoLoadAssembler.append(
-                asset, container, good, units,
+                level, asset, container, good, units,
                 CurrencyService.DEFAULT_CURRENCY_ID, price, level.getGameTime());
             transfer = core.transferVaultItems(good.identity(), units, false);
             CargoInstanceRepository.get(level).save(updated);

@@ -11,11 +11,15 @@ import net.minecraft.resources.ResourceLocation;
 /** One file owns one registered item. The namespace and form/path identify its item, not a membership tag. */
 public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item, CargoClass form,
     double unitMass, ResourceLocation decal, ItemAdmissionPolicy admission,
-    List<CargoAffixSpec> requirements) {
+    List<CargoAffixSpec> requirements, cn.or15.cargoverse.cargo.transport.model.TransportProperties properties) {
+    public ItemPropertyDefinition(ResourceLocation id, ResourceLocation item, CargoClass form, double unitMass,
+        ResourceLocation decal, ItemAdmissionPolicy admission, List<CargoAffixSpec> requirements) {
+        this(id,item,form,unitMass,decal,admission,requirements,cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
+    }
     public static final String DIRECTORY = "cargoverse_item_properties";
     public static final ResourceLocation DEFAULT_DECAL = cn.or15.cargoverse.cargo.CargoDecalMarkerResolver.NONE_DECAL;
     private static final Set<String> FIELDS = Set.of("schema_version", "form", "unit_mass", "decal",
-        "admission_policy", "transport_requirements");
+        "admission_policy", "transport_requirements", "transport");
 
     public ItemPropertyDefinition {
         java.util.Objects.requireNonNull(id);
@@ -33,14 +37,16 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
         String context = "item properties " + fileId;
         for (String field : json.keySet()) if (!FIELDS.contains(field))
             throw new IllegalArgumentException("Unknown field " + field + " in " + context);
-        CargoDataJson.requiredInt(json, "schema_version", 1, 1, context);
+        int version=CargoDataJson.requiredInt(json, "schema_version", 1, 2, context);
         CargoClass form = CargoClass.require(CargoDataJson.requiredString(json, "form", context));
         if (!form.current()) throw new IllegalArgumentException("Removed form in " + context);
         String prefix = form.id() + "/";
         if (!fileId.getPath().startsWith(prefix) || fileId.getPath().length() <= prefix.length())
             throw new IllegalArgumentException("Form directory mismatch in " + context);
-        if (!json.has("transport_requirements"))
+        if (version==1 && !json.has("transport_requirements"))
             throw new IllegalArgumentException("Missing transport_requirements in " + context);
+        if (version==2 && json.has("transport_requirements")) throw new IllegalArgumentException("Use transport, not transport_requirements in "+context);
+        if (version==1 && json.has("transport")) throw new IllegalArgumentException("Numeric transport requires schema_version 2 in "+context);
         ResourceLocation item = ResourceLocation.fromNamespaceAndPath(fileId.getNamespace(),
             fileId.getPath().substring(prefix.length()));
         if (item.toString().equals("minecraft:air")) throw new IllegalArgumentException("Air is not cargo");
@@ -48,11 +54,13 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
             CargoDataJson.requiredDouble(json, "unit_mass", 0, 1_000_000, context),
             CargoDataJson.requiredResourceLocation(json, "decal", context),
             ItemAdmissionPolicy.require(CargoDataJson.requiredString(json, "admission_policy", context)),
-            CargoDataJson.affixSpecs(json, "transport_requirements", context));
+            CargoDataJson.affixSpecs(json, "transport_requirements", context),
+            json.has("transport") ? cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.getAsJsonObject("transport"),context+".transport")
+                : cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
     }
 
     public ItemTransportSnapshot snapshot() {
-        return new ItemTransportProfile(id, form, unitMass, requirements, 3, admission, decal).snapshot();
+        return new ItemTransportProfile(id, form, unitMass, requirements, 3, admission, decal, properties).snapshot();
     }
 
     /** Intentionally code-owned: absence of an addon definition does not require a fallback datapack file. */

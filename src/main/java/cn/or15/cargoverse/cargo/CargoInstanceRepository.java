@@ -45,13 +45,18 @@ public final class CargoInstanceRepository {
     }
 
     private CargoContainerInstance settle(CargoContainerInstance asset) {
-        if(asset == null || !asset.hasCargo() || asset.load().isInvalid()) return asset;
-        var content=asset.load().content().settled(level.getServer().overworld().getGameTime());
-        if(!java.util.Objects.equals(content,asset.load().content())) {
-            asset=asset.withLoad(asset.load().withContent(content));
-            save(asset);
-        }
-        return asset;
+        if(!cn.or15.cargoverse.cargo.transport.CargoTransportService.needsUpdates(asset)) return asset;
+        var previous=asset.load().content().session().state().previous();
+        long now=level.getServer().overworld().getGameTime();
+        if(!cn.or15.cargoverse.cargo.transport.CargoTransportService.inTransfer()
+            && previous!=null && now-previous.tick()<20) return asset;
+        var physical=asset.physical();
+        var dimension=physical==null?null:net.minecraft.resources.ResourceLocation.tryParse(physical.dimensionId());
+        var ownerLevel=dimension==null?null:level.getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,dimension));
+        var updated=ownerLevel==null?asset.withLoad(asset.load().withContent(asset.load().content().withSession(asset.load().content().session().paused())))
+            :cn.or15.cargoverse.cargo.transport.CargoTransportService.beforeTransfer(ownerLevel,asset);
+        if(!updated.equals(asset)) save(updated);
+        return updated;
     }
 
     public List<CargoSpatialIndex.IndexedCargo> queryPhysicalBounds(double minX, double minY, double minZ,
@@ -60,26 +65,29 @@ public final class CargoInstanceRepository {
     }
 
     public List<CargoContainerInstance> ownedBy(UUID ownerId) { return data.ownedBy(ownerId); }
-    public List<CargoContainerInstance> scheduledAffixes() { return data.scheduledAffixes(); }
+    public List<CargoContainerInstance> scheduledTransports() { return data.scheduledTransports(); }
     public List<CargoContainerInstance> invalid() { return data.invalid(); }
-    public List<CargoContainerInstance> burning() { return data.burning(); }
     public List<CargoContainerInstance> pollMaintenance(int budget) { return data.pollMaintenance(budget); }
     public boolean isRemovalPending(long id) { return data.isRemovalPending(id); }
     public CargoAssetActivity observeActivity(long id, long now, boolean unloaded, boolean ownerOnline) {
         return data.observeActivity(id, now, unloaded, ownerOnline);
     }
     public void recordOwnerOnline(UUID owner, long now) { data.recordOwnerOnline(owner, now); }
-    public long affixScheduleVersion() { return data.affixScheduleVersion(); }
+    public long transportScheduleVersion() { return data.transportScheduleVersion(); }
     public CargoContainerDispatchPoints.Usage dispatchPointUsage(UUID ownerId, String licenseLevel) {
         return CargoContainerDispatchPoints.usage(data.ownedBy(ownerId), licenseLevel);
     }
 
     public void save(CargoContainerInstance asset) {
         CargoContainerInstance previous = asset == null ? null : data.get(asset.containerId());
+        if(previous!=null && asset.load().content()!=null && (!java.util.Objects.equals(previous.physical(),asset.physical())
+            || previous.isActive()!=asset.isActive() || previous.load().isActive()!=asset.load().isActive()))
+            asset=asset.withLoad(asset.load().withContent(asset.load().content().withSession(asset.load().content().session().paused())));
         data.put(asset);
         if (asset == null || asset.containerId() <= 0L) return;
         if (asset.physical() == null) CargoSpatialIndex.remove(level, asset.containerId());
-        else CargoSpatialIndex.upsert(level, asset.containerId(), asset.physical());
+        else if(previous==null || !java.util.Objects.equals(previous.physical(),asset.physical()))
+            CargoSpatialIndex.upsert(level, asset.containerId(), asset.physical());
         if (derivedPhysicalStateChanged(previous, asset)) {
             data.queuePhysicalRefresh(asset.containerId());
         }

@@ -78,12 +78,16 @@ public final class PlayerTradeLogisticsTunnelBlock extends Block {
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
         super.onPlace(state, level, pos, old, moving);
         if (!old.is(this) && level instanceof ServerLevel server) {
-            schedule(server, pos); PlayerTradeLogisticsNetwork.get(server).changed(server, pos);
+            var network = PlayerTradeLogisticsNetwork.get(server);
+            network.rejectTunnelPlacement(server, pos, null);
+            schedule(server, pos); network.changed(server, pos);
         }
     }
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
         if (!replacement.is(this) && level instanceof ServerLevel server) {
-            schedule(server, pos); PlayerTradeLogisticsNetwork.get(server).changed(server, pos);
+            var network = PlayerTradeLogisticsNetwork.get(server);
+            network.tunnelRemoved(pos);
+            schedule(server, pos); network.changed(server, pos);
         }
         super.onRemove(state, level, pos, replacement, moving);
     }

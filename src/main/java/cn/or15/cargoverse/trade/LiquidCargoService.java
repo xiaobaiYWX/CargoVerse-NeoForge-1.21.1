@@ -64,6 +64,7 @@ public final class LiquidCargoService {
             var definition=data.container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElse(null);
             if(definition==null) reason="incompatible_container";
             else if(asset.hasCargo() && !asset.load().content().transport().equals(data.fluidTransport(id.fluidId(),definition))) reason="transport_changed";
+            else if(asset.hasCargo() && !cn.or15.cargoverse.cargo.transport.CargoTransportService.compatible(asset,definition,data.fluidTransport(id.fluidId(),definition).properties())) reason="transport_changed";
         }
         int amount=reason==null?MEASURE.transferableAmount(requested,available,space):0;
         // A final damaged remainder can only be recovered for free by the warehouse administrator.
@@ -111,6 +112,7 @@ public final class LiquidCargoService {
         if(asset.hasCargo() && !asset.load().identity().equals(id)) throw new IllegalArgumentException("Different fluid variant");
         var content=asset.hasCargo()?((FluidCargoLoad)asset.load().content()).append(amount,rules,asset.container(),level.getGameTime())
             :FluidCargoLoad.load(id,amount,rules,asset.container(),level.getGameTime());
+        content=(FluidCargoLoad)cn.or15.cargoverse.cargo.transport.CargoTransportService.prepare(level,asset,content,definition);
         return asset.withLoad(new CargoLoad(content,asset.hasCargo()?asset.load().affixState():new CompoundTag(),
             Math.addExact(asset.hasCargo()?asset.load().acquisitionCost():0,cost),"active","",0));
     }
@@ -190,21 +192,26 @@ public final class LiquidCargoService {
         return new CargoUnloaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),id==null?ItemCargoKey.NONE.id():p.key(),p.name(level),
             p.current(),p.capacity(),1,p.market(),p.price(),CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),requested,p.allowed()).withKind(CargoKind.LIQUID);
     }
-    public static PlayerWarehouseTransferSnapshot warehousePreview(ServerLevel level,PlayerTradePointBlockEntity core,boolean unloading,int index,int requested) {
+    public static PlayerWarehouseTransferSnapshot warehousePreview(ServerLevel level,PlayerTradePointAuxiliaryBlockEntity terminal,boolean unloading,int index,int requested) {
+        var core=terminal==null?null:terminal.core();
         if(core==null || !core.fluidWarehouseAvailable()) return new PlayerWarehouseTransferSnapshot("","","",0,0,0,0,0,0,requested,unloading,false,false,"warehouse_disconnected");
-        var area=core==null?null:core.operationArea(unloading?PlayerTradeAreaType.UNLOADING:PlayerTradeAreaType.LOADING);
+        var area=terminal.operationArea();
         var asset=area==null?null:CargoTerminalDetectionService.detect(level,area.areaBounds());
         var choice=select(level,core,"",asset,unloading,index,true);
         var p=preview(level,null,core,"",asset,choice.identity(),unloading,requested,true);
         return new PlayerWarehouseTransferSnapshot(asset==null?"":asset.displayName(),p.key(),p.name(level),choice.index(),choice.count(),p.stock(),p.stockCapacity(),
-            p.current(),p.capacity(),requested,unloading,asset!=null,p.allowed(),p.reason()==null?"":p.reason());
+            p.current(),p.capacity(),requested,unloading,asset!=null,area!=null && p.allowed(),area==null?"area_incomplete":p.reason()==null?"":p.reason());
     }
     public static boolean warehouseExecute(ServerPlayer player,PlayerTradePointAuxiliaryBlockEntity terminal) {
         return CargoTradeSerialExecutor.execute(player.serverLevel(),()-> {
             var core=terminal.core(); if(core==null || !terminal.isWorldUiStructureValid() || !terminal.requireWarehouseAccess(player)
                 || player.distanceToSqr(terminal.getBlockPos().getCenter())>64) return false;
-            var area=core.operationArea(terminal.warehouseUnloading()?PlayerTradeAreaType.UNLOADING:PlayerTradeAreaType.LOADING);
+            var area=terminal.operationArea();
+            if(area==null) {player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason.area_incomplete"),true);return false;}
             var asset=area==null?null:CargoTerminalDetectionService.detect(player.serverLevel(),area.areaBounds());
+            if(asset!=null && !CargoTransferOrderService.availableForImmediateTransfer(player.serverLevel(),asset.containerId())) {
+                player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason.asset_busy"),true); return false;
+            }
             var choice=select(player.serverLevel(),core,"",asset,terminal.warehouseUnloading(),terminal.warehouseCargoIndex(),true);
             var p=preview(player.serverLevel(),player,core,"",asset,choice.identity(),terminal.warehouseUnloading(),(int)terminal.warehouseRequestedUnits(),true);
             if(!p.allowed()) {player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason."+p.reason()),true);return false;}

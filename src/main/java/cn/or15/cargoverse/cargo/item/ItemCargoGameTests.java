@@ -106,14 +106,14 @@ public final class ItemCargoGameTests {
             """).getAsJsonObject()).snapshot();
         var container = new CargoContainerSnapshot("Test", "", "test:box", "", "S", 1, 100, 5,
             List.of("processed_resource"), List.of(), "", 0);
-        var load = ItemCargoLoad.load(payload, rules, container, 0).settle(120).load().orElseThrow();
+        var load = ItemCargoLoad.load(payload, rules, container, 0);
         var raw = ItemCargoLoadCodec.encode(load);
         var decoded = ItemCargoLoadCodec.decode(raw, registries);
         helper.assertTrue(decoded instanceof ItemCargoLoadCodec.Resolved, "Frozen item load could not be restored");
         var restored = ((ItemCargoLoadCodec.Resolved)decoded).load();
-        helper.assertTrue(restored.equals(load), "Reload changed item, mass rules or settled clock");
-        helper.assertTrue(restored.settle(140).load().orElseThrow().payload().count() == 80,
-            "Reload refreshed protection or repeated settled loss");
+        helper.assertTrue(restored.payload().equals(load.payload()) && restored.transport().equals(load.transport()) && restored.session().equals(load.session().paused()), "Reload changed item, mass rules or settled clock");
+        helper.assertTrue(restored.payload().count() == 100,
+            "Reload or a read invented elapsed-time loss");
         raw.getCompound("Payload").putString("Item", "missing:original_item");
         var unresolved = ItemCargoLoadCodec.decode(raw, registries);
         helper.assertTrue(unresolved instanceof ItemCargoLoadCodec.Quarantined,

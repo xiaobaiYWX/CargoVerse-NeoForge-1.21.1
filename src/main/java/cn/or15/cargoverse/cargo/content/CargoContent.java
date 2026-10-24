@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.cargo.content;
 
 import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
-import cn.or15.cargoverse.cargo.transport.CargoLossClock;
+import cn.or15.cargoverse.cargo.transport.model.TransportSession;
 
 /** One real loaded representation. Append/extraction and native storage transactions remain type-specific. */
 public interface CargoContent {
@@ -9,12 +9,12 @@ public interface CargoContent {
     int amount();
     CargoMeasure measure();
     CargoTransportRules transport();
-    CargoLossClock clock();
+    TransportSession session();
+    CargoContent withSession(TransportSession session);
     double cargoMass();
     String displayName();
     int capacityIn(CargoContainerSnapshot container);
-    /** Returns null only when the real amount is exhausted. */
-    CargoContent settled(long gameTime);
+    /** Returns null only when the real amount is exhausted; never settles time implicitly. */
     CargoContent removeAmount(int nativeAmount);
     default CargoKind kind() { return identity().kind(); }
 }

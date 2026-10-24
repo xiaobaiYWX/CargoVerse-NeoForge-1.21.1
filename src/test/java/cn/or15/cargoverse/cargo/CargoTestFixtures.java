@@ -20,7 +20,8 @@ public final class CargoTestFixtures {
     public static CargoLoad load(int count,int cost) {
         var identity=new ItemCargoIdentity(ResourceLocation.parse("minecraft:iron_ingot"),new CompoundTag());
         var transport=new ItemTransportProfile(ResourceLocation.parse("test:raw"),CargoClass.RAW_RESOURCE,2.0,null,List.of()).snapshot();
-        return new CargoLoad(new ItemCargoLoad(new ItemCargoPayload(identity,count),transport,null),
+        return new CargoLoad(new ItemCargoLoad(new ItemCargoPayload(identity,count),transport,
+            cn.or15.cargoverse.cargo.transport.model.TransportSession.draft(transport.properties())),
             new CompoundTag(),cost,"active","",0);
     }
 }

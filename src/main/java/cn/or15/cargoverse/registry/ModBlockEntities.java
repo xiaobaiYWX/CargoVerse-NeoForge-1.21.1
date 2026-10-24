@@ -153,7 +153,8 @@ public final class ModBlockEntities {
             "player_trade_area_marker", () -> BlockEntityType.Builder.of(
                 PlayerTradeAreaMarkerBlockEntity::new,
                 ModBlocks.PLAYER_LOADING_AREA_MARKER.get(),
-                ModBlocks.PLAYER_UNLOADING_AREA_MARKER.get()).build(null));
+                ModBlocks.PLAYER_UNLOADING_AREA_MARKER.get(),
+                ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>,
         BlockEntityType<cn.or15.cargoverse.blockentity.PlayerTradeVaultReceiverBlockEntity>>

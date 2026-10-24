@@ -68,7 +68,7 @@ public final class CargoTransportUpgradeGameTests {
         helper.assertTrue(CargoLoadingRules.loadingReason(source, glass.id().toString()) == null, "Legacy empty box could not prepare");
         helper.assertTrue(source.container().emptyMass() == 999 && source.container().capacity() == 200,
             "Preview mutated original equipment");
-        var upgraded = CargoLoadAssembler.append(source, definition, glass, 10, "cargoverse:void_byte", 3, 0);
+        var upgraded = CargoLoadAssembler.append(helper.getLevel(), source, definition, glass, 10, "cargoverse:void_byte", 3, 0);
         helper.assertTrue(upgraded.container().emptyMass() == definition.emptyMass()
             && upgraded.container().capacity() == definition.capacity() && ItemCargoLoads.require(upgraded.load()).transport().schemaVersion() == 3,
             "Successful load did not atomically adopt new equipment/rules");
@@ -97,15 +97,15 @@ public final class CargoTransportUpgradeGameTests {
         helper.succeed();
     }
     @GameTest(template="rail_empty",timeoutTicks=25,batch="transport_v2_contract")
-    public static void siloLoadsPowderAndItsMoistureProtectionDoesNotGrantFlameProtection(GameTestHelper helper) {
+    public static void siloPreservesIntrinsicPropertiesInsteadOfRemovingRiskIds(GameTestHelper helper) {
         var data = CargoDataReloadListener.INSTANCE.get();
         var definition = data.container(id("cargoverse:dmc/silo_sd_l")).orElseThrow();
         var source = legacy(definition.id().toString());
         var powder = data.good(id("minecraft:gunpowder")).orElseThrow();
         helper.assertTrue(powder.cargoClass() == CargoClass.SOLID, "Gunpowder not independent solid");
-        var loaded = CargoLoadAssembler.append(source, definition, powder, 10, "cargoverse:void_byte", 0, 0);
+        var loaded = CargoLoadAssembler.append(helper.getLevel(), source, definition, powder, 10, "cargoverse:void_byte", 0, 0);
         helper.assertTrue(loaded.load().units() == 10 && loaded.load().content().transport().affixIdsRaw().contains("flammable")
-            && !loaded.load().content().transport().affixIdsRaw().contains("moisture_proof"), "Protection/remaining risk was wrong");
+            && loaded.load().content().transport().equals(powder.transport()), "Container rewrote intrinsic transport properties");
         var atlas = legacy("cargoverse:aui/atlas_sd_s");
         helper.assertTrue(CargoLoadingRules.loadingReason(atlas,powder.id().toString()) == null,
             "Independent-solid container rejected gunpowder despite matching form");

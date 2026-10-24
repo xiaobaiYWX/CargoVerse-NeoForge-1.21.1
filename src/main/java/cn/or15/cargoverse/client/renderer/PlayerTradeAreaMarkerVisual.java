@@ -1,21 +1,22 @@
 package cn.or15.cargoverse.client.renderer;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
-import cn.or15.cargoverse.client.effect.animation.ModPartialModels;
 import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import java.util.Map;
+import java.util.Arrays;
 import java.util.WeakHashMap;
+import java.util.stream.Collectors;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Animates the shared loading/unloading area-marker mechanism. */
+/** Animates the shared loading, unloading and management area-marker mechanism. */
 public final class PlayerTradeAreaMarkerVisual {
     private static final float ROTATION_DEGREES_PER_TICK = 1.5F;
     private static final float RETURN_DEGREES_PER_TICK = 6.0F;
@@ -31,8 +32,9 @@ public final class PlayerTradeAreaMarkerVisual {
     private static final double DIAGONAL_ARM_TRAVEL =
         2.0D / 16.0D / Math.sqrt(2.0D);
 
-    private static final MarkerModels LOADING = models("loading");
-    private static final MarkerModels UNLOADING = models("unloading");
+    private static final Map<PlayerTradeAreaType, MarkerModels> MODELS =
+        Arrays.stream(PlayerTradeAreaType.values()).collect(Collectors.toUnmodifiableMap(
+            type -> type, PlayerTradeAreaMarkerVisual::models));
 
     private final Map<BlockEntity, AnimationState>
         animations = new WeakHashMap<>();
@@ -47,8 +49,7 @@ public final class PlayerTradeAreaMarkerVisual {
             ignored -> AnimationState.initial(formed, renderTime));
         animation.update(formed, renderTime);
 
-        MarkerModels models = type == PlayerTradeAreaType.LOADING
-            ? LOADING : UNLOADING;
+        MarkerModels models = MODELS.get(type);
         float extension = smoothStep(animation.extension);
         var consumer = buffers.getBuffer(RenderType.cutout());
         var blockState = marker.getBlockState();
@@ -93,14 +94,11 @@ public final class PlayerTradeAreaMarkerVisual {
         return clamped * clamped * (3.0F - 2.0F * clamped);
     }
 
-    private static MarkerModels models(String type) {
-        String root = "player_trade_area_marker/" + type + "/";
+    private static MarkerModels models(PlayerTradeAreaType type) {
+        var parts = PlayerTradeAreaMarkerModels.parts(type).stream()
+            .map(PartialModel::of).toList();
         return new MarkerModels(
-            ModPartialModels.block(root + "rotor_core"),
-            ModPartialModels.block(root + "arm_0"),
-            ModPartialModels.block(root + "arm_1"),
-            ModPartialModels.block(root + "arm_2"),
-            ModPartialModels.block(root + "arm_3"));
+            parts.get(0), parts.get(1), parts.get(2), parts.get(3), parts.get(4));
     }
 
     private record MarkerModels(PartialModel core, PartialModel positiveA,

@@ -10,7 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 /** Exact items only; no synthetic snapshots, integrity averaging or conversion. */
 final class CargoLoadAssembler {
     private CargoLoadAssembler() {}
-    static CargoContainerInstance append(CargoContainerInstance asset, CargoContainerDefinition container,
+    static CargoContainerInstance append(net.minecraft.server.level.ServerLevel level,CargoContainerInstance asset, CargoContainerDefinition container,
         ItemCargoOption option, int count, String currency, int cost, long gameTime) {
         String reason = CargoLoadingRules.loadingReason(asset, option.id().toString());
         if (reason != null) throw new IllegalArgumentException(reason);
@@ -25,6 +25,7 @@ final class CargoLoadAssembler {
         ItemCargoLoad items = asset.hasCargo()
             ? ItemCargoLoads.require(asset.load()).append(payload, transport, asset.container(), gameTime).load().orElseThrow()
             : ItemCargoLoad.load(payload, transport, asset.container(), gameTime);
+        items=(ItemCargoLoad)cn.or15.cargoverse.cargo.transport.CargoTransportService.prepare(level,asset,items,container);
         return asset.withLoad(new CargoLoad(items,
             asset.hasCargo() ? asset.load().affixState() : new CompoundTag(),
             Math.addExact(asset.hasCargo() ? asset.load().acquisitionCost() : 0, cost),

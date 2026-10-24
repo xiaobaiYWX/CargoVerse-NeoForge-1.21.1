@@ -52,7 +52,7 @@ class BuiltinItemTransportDataTest {
         assertNotEquals(r.resolve(id("minecraft:cake")).decal(),r.resolve(id("minecraft:gunpowder")).decal());assertEquals(ItemPropertyDefinition.DEFAULT_DECAL,r.resolve(id("addon:new_item")).decal());
     }
     @Test void activeRisksRemainDirectWithoutPretendingTemperatureMechanicsExist() throws Exception {
-        var c=catalog();assertTrue(c.rules.resolve(id("minecraft:beef")).timeLimit().isEmpty());
+        var c=catalog();assertNull(c.rules.resolve(id("minecraft:beef")).properties().aging());
         for(var p:c.properties)for(var risk:p.requirements()){assertTrue(Set.of("fragile","moisture_proof","keep_upright","flammable").contains(risk.id().getPath()));assertEquals(1,risk.parameters().get("loss_count").getAsInt());}
         for(String item:List.of("minecraft:stone","minecraft:glass","minecraft:potion"))assertEquals(500,c.rules.resolve(id(item)).massFor(5000));
         for(String item:List.of("minecraft:paper","minecraft:coal","minecraft:gunpowder"))assertEquals(0,c.rules.resolve(id(item)).massFor(5000));

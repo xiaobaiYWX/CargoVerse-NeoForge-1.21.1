@@ -15,6 +15,7 @@ import cn.or15.cargoverse.worldui.SurfaceRect;
 import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 
 import java.util.Objects;
+import net.minecraft.network.chat.Component;
 
 /** Instruments fitted to the model's named cargo-unloader recesses. */
 public final class CargoUnloaderDisplay {
@@ -91,7 +92,7 @@ public final class CargoUnloaderDisplay {
                 }
             }
             case "container_name" -> CONTAINER_NAME.renderAnimated(context,
-                state.snapshot().hasContainer()
+                !state.areaReady() ? Component.translatable("message.cargoverse.player_trade_point.reason.area_incomplete").getString() : state.snapshot().hasContainer()
                     ? state.snapshot().containerName()
                         : TerminalDisplayText.noContainer(), full,
                 WorldUiRenderLayers.CONTENT, animation.containerName);

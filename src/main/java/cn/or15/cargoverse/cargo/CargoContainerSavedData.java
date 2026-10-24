@@ -32,7 +32,7 @@ public final class CargoContainerSavedData extends SavedData {
     private final Map<Long, CargoAssetActivity> activity = new LinkedHashMap<>();
     private long maintenanceCursor;
     private long nextContainerId = 1L;
-    private long affixScheduleVersion;
+    private long transportScheduleVersion;
 
     public CargoContainerSavedData() {}
 
@@ -126,9 +126,9 @@ public final class CargoContainerSavedData extends SavedData {
         boolean scheduleChanged = scheduled(previous) != scheduled(value)
             || previous != null && scheduled(value)
             && (!previous.load().goodId().equals(value.load().goodId())
-            || !previous.load().affixDefinitionsJson().equals(value.load().affixDefinitionsJson()));
+            || !previous.load().content().session().rules().equals(value.load().content().session().rules()));
         putInternal(value);
-        if (scheduleChanged) affixScheduleVersion++;
+        if (scheduleChanged) transportScheduleVersion++;
         setDirty();
     }
 
@@ -139,18 +139,15 @@ public final class CargoContainerSavedData extends SavedData {
         pendingRemovals.remove(id);
         pendingPhysicalRefreshes.remove(id);
         activity.remove(id);
-        if (scheduled(previous)) affixScheduleVersion++;
+        if (scheduled(previous)) transportScheduleVersion++;
         setDirty();
     }
 
-    public List<CargoContainerInstance> scheduledAffixes() {
+    public List<CargoContainerInstance> scheduledTransports() {
         return entries.values().stream().filter(CargoContainerSavedData::scheduled).toList();
     }
     public List<CargoContainerInstance> invalid() {
         return entries.values().stream().filter(value -> value.hasCargo() && value.load().isInvalid()).toList();
-    }
-    public List<CargoContainerInstance> burning() {
-        return entries.values().stream().filter(CargoContainerSavedData::burning).toList();
     }
     /** Every inspected asset consumes budget, including active and pending assets. */
     public List<CargoContainerInstance> pollMaintenance(int budget) {
@@ -185,7 +182,7 @@ public final class CargoContainerSavedData extends SavedData {
     public boolean isRemovalPending(long id) {
         return pendingRemovals.containsKey(id);
     }
-    public long affixScheduleVersion() { return affixScheduleVersion; }
+    public long transportScheduleVersion() { return transportScheduleVersion; }
 
     public List<Map.Entry<Long, CargoPhysicalState>> physicalEntriesAfter(long exclusiveId, int limit,
                                                                           String dimensionId) {
@@ -260,8 +257,10 @@ public final class CargoContainerSavedData extends SavedData {
             CargoAssetActivity observed = activity.get(value.containerId());
             if (observed != null) activity.put(value.containerId(), new CargoAssetActivity(0, observed.ownerLastOnline()));
         }
-        if (previous != null) removeOwner(previous.ownerId(), previous.containerId());
-        byOwner.computeIfAbsent(value.ownerId(), ignored -> new LinkedHashSet<>()).add(value.containerId());
+        if (previous == null || !Objects.equals(previous.ownerId(),value.ownerId())) {
+            if (previous != null) removeOwner(previous.ownerId(),previous.containerId());
+            byOwner.computeIfAbsent(value.ownerId(),ignored -> new LinkedHashSet<>()).add(value.containerId());
+        }
         nextContainerId = Math.max(nextContainerId, value.containerId() + 1L);
     }
 
@@ -273,16 +272,9 @@ public final class CargoContainerSavedData extends SavedData {
     }
 
     private static boolean scheduled(CargoContainerInstance value) {
-        return value != null && value.isActive() && value.hasCargo() && value.load().isActive()
-            && !value.load().affixIdsRaw().isBlank();
+        return cn.or15.cargoverse.cargo.transport.CargoTransportService.needsUpdates(value);
     }
 
-    private static boolean burning(CargoContainerInstance value) {
-        if (!scheduled(value)) return false;
-        CompoundTag state = value.load().affixState();
-        return state.contains("cargoverse:flammable", Tag.TAG_COMPOUND)
-            && state.getCompound("cargoverse:flammable").getBoolean("burning");
-    }
 
     private static boolean sameDimension(CargoPhysicalState physical, String dimensionId) {
         return physical.dimensionId().isBlank() || physical.dimensionId().equals(safe(dimensionId));

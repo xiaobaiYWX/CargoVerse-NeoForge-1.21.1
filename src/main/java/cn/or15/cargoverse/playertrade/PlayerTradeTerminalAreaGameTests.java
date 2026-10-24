@@ -99,14 +99,14 @@ public final class PlayerTradeTerminalAreaGameTests {
         helper.assertTrue(terminal.operationArea() == null, "Unbound terminal supplied a usable operation area");
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(terminal, core), "Main terminal did not attach to core");
-            helper.assertTrue(core.operationArea(PlayerTradeAreaType.LOADING) == terminal
+            helper.assertTrue(terminal.operationArea() == terminal
                 && core.connectionTargets().equals(java.util.List.of(terminal.getBlockPos()))
-                && PlayerTradePointReadiness.LOADING_AREA.present(core.readinessMask()), "Area retained independent endpoint identity or lost derived readiness");
+                && PlayerTradePointReadiness.LOADER.present(core.readinessMask()), "Area retained independent endpoint identity or lost terminal readiness");
             for (var pos : rods) helper.assertTrue(core.ownerId().equals(((PlayerTradeAreaMarkerBlockEntity)level.getBlockEntity(pos)).ownerId()), "Rod owner did not follow terminal");
             var id = terminal.areaId();
             PlayerTradeLogisticsTestFixture.disconnect(terminal);
             helper.assertTrue(terminal.isAreaFormed() && terminal.areaId().equals(id)
-                && core.operationArea(PlayerTradeAreaType.LOADING) == null, "Network cut destroyed geometry or retained usable area");
+                && terminal.operationArea() == null, "Network cut destroyed geometry or retained usable area");
             helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(terminal, core) && terminal.operationArea() == terminal, "Reconnected main terminal did not restore area");
             level.removeBlockEntity(rods.getFirst()); // special deletion bypassing marker.onRemove
             PlayerTradeAreaFormationService.reconcile(terminal);

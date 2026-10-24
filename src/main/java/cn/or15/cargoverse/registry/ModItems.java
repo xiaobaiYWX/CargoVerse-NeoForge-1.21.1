@@ -131,6 +131,8 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> PLAYER_UNLOADING_AREA_MARKER =
         registerBlockItem("player_unloading_area_marker",
             ModBlocks.PLAYER_UNLOADING_AREA_MARKER);
+    public static final DeferredHolder<Item, Item> PLAYER_MANAGEMENT_AREA_MARKER =
+        registerBlockItem("player_management_area_marker", ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER);
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =
         registerBlockItem("item_vending_machine", ModBlocks.ITEM_VENDING_MACHINE);
 

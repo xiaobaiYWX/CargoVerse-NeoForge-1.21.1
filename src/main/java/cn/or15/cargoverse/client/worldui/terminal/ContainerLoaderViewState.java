@@ -7,8 +7,12 @@ public record ContainerLoaderViewState(
     long revision,
     boolean bound,
     ContainerLoaderDisplaySnapshot snapshot,
-    long animationKey
+    long animationKey,
+    boolean areaReady
 ) implements WorldUiViewState {
+    public ContainerLoaderViewState(long revision, boolean bound, ContainerLoaderDisplaySnapshot snapshot, long animationKey) {
+        this(revision, bound, snapshot, animationKey, true);
+    }
     public ContainerLoaderViewState {
         snapshot = snapshot == null
             ? ContainerLoaderDisplaySnapshot.EMPTY : snapshot;

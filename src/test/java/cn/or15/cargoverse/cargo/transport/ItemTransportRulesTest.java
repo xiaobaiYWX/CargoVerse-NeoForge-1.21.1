@@ -81,7 +81,7 @@ class ItemTransportRulesTest {
         var timed=json();timed.add("transport_requirements",JsonParser.parseString("""
             [{"id":"cargoverse:time_limit","protection_ticks":100,"loss_interval_ticks":20,"loss_count":10}]
             """));
-        var cake=property(CAKE.toString(),timed).snapshot();assertTrue(cake.timeLimit().isPresent());assertTrue(property(POTATO.toString(),json()).snapshot().timeLimit().isEmpty());
+        var cake=property(CAKE.toString(),timed).snapshot();assertNull(cake.properties().aging());assertNull(property(POTATO.toString(),json()).snapshot().properties().aging());
         var copy=cake.requirements();copy.get(0).getAsJsonObject().addProperty("loss_count",999);assertEquals(10,cake.requirements().get(0).getAsJsonObject().get("loss_count").getAsInt());
         for(String bad:List.of("0","-1","1.5","\"10\"")){
             var invalid=timed.deepCopy();invalid.getAsJsonArray("transport_requirements").get(0).getAsJsonObject().add("loss_count",JsonParser.parseString(bad));

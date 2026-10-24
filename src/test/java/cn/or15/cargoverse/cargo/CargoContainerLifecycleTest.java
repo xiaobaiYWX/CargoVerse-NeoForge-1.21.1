@@ -4,14 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class CargoContainerLifecycleTest {
     @Test void fixedLossShrinksActualQuantityAndMassWithoutInvalidatingTheContainer() {
         var original=CargoContainerSavedDataTest.loaded(1);
-        var runtime=new CargoAffixRuntime(original);
-        runtime.damageAmount(10);
-        assertEquals(2,runtime.load().units());
-        assertEquals(49,runtime.asset().totalMass());
-        runtime.damageAmount(10);
-        assertFalse(runtime.asset().hasCargo());
-        assertTrue(runtime.asset().isActive());
-        assertEquals(45,runtime.asset().totalMass());
+        var damaged=original.withLoad(CargoLoadMutation.remove(original.load(),10));
+        assertEquals(2,damaged.load().units());
+        assertEquals(49,damaged.totalMass());
+        damaged=damaged.withLoad(CargoLoadMutation.remove(damaged.load(),damaged.load().units()));
+        assertFalse(damaged.hasCargo());
+        assertTrue(damaged.isActive());
+        assertEquals(45,damaged.totalMass());
     }
     @Test void partialWithdrawalPreservesVariantAndAllocatesAcquisitionCost() {
         var original=CargoTestFixtures.load(12,240);

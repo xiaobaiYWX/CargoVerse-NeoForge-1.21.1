@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.playertrade;
 
+import cn.or15.cargoverse.client.renderer.PlayerTradeAreaMarkerModels;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
@@ -9,6 +10,49 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTradeTerminalModelResourcesTest {
+    @Test void everyRenderedMarkerPartIsIncludedInTheBakingManifest() throws Exception {
+        var registered = PlayerTradeAreaMarkerModels.modelLocations();
+        assertEquals(PlayerTradeAreaType.values().length * 5, registered.size());
+        assertEquals(registered.size(), new java.util.HashSet<>(registered).size());
+        for (var type : PlayerTradeAreaType.values()) {
+            var parts = PlayerTradeAreaMarkerModels.parts(type);
+            assertEquals(5, parts.size());
+            for (int i = 0; i < parts.size(); i++) {
+                var id = parts.get(i);
+                String part = i == 0 ? "rotor_core" : "arm_" + (i - 1);
+                assertEquals("block/player_trade_area_marker/"
+                    + type.name().toLowerCase(java.util.Locale.ROOT) + "/" + part, id.getPath());
+                assertTrue(registered.contains(id), "Rendered partial missing from baking manifest: " + id);
+                var variant = model(id.getPath().substring("block/".length()));
+                var parent = variant.get("parent").getAsString();
+                model(parent.substring("cargoverse:block/".length()));
+                String texture = variant.getAsJsonObject("textures").get("marker").getAsString();
+                assertNotNull(getClass().getClassLoader().getResource("assets/cargoverse/textures/"
+                    + texture.substring("cargoverse:".length()) + ".png"), texture);
+            }
+        }
+    }
+
+    @Test void warehouseMastAndGreenMarkerReuseBoundedSharedGeometry() throws Exception {
+        var body = model("player_trade_inventory_terminal/body");
+        assertFalse(body.getAsJsonObject("display").has("on_shelf"));
+        boolean mast = false;
+        for (var raw : body.getAsJsonArray("elements")) {
+            var element = raw.getAsJsonObject();
+            for (String key : java.util.List.of("from", "to")) for (var value : element.getAsJsonArray(key))
+                assertTrue(value.getAsDouble() >= -16 && value.getAsDouble() <= 32, "Warehouse vertex exceeds vanilla bounds");
+            mast |= element.get("from").toString().equals("[23,16,23]")
+                && element.get("to").toString().equals("[25,32,25]");
+        }
+        assertTrue(mast, "Warehouse source mast missing or baked one block too high");
+        for (String part : java.util.List.of("rotor_core", "arm_0", "arm_1", "arm_2", "arm_3")) {
+            var variant = model("player_trade_area_marker/management/" + part);
+            assertEquals("cargoverse:block/player_trade_area_marker/" + part, variant.get("parent").getAsString());
+            assertEquals("cargoverse:block/player_management_area_marker", variant.getAsJsonObject("textures").get("marker").getAsString());
+        }
+        assertNotNull(getClass().getClassLoader().getResource("assets/cargoverse/textures/block/player_management_area_marker.png"));
+    }
+
     @Test void receiverUsesTheNewSelfContainedModelAndMatchingActiveTextureSlots() throws Exception {
         var off = model("player_trade_vault_receiver_off");
         var on = model("player_trade_vault_receiver_on");
@@ -68,7 +112,7 @@ class PlayerTradeTerminalModelResourcesTest {
     }
     @Test void refreshedBodiesKeepTheirInstrumentsAndSeparateRuntimeParts() throws Exception {
         var counts = Map.of("player_container_loader/complete", 23, "player_cargo_unloader/complete", 15,
-            "player_trade_point/complete", 22, "player_trade_inventory_terminal/body", 20,
+            "player_trade_point/complete", 22, "player_trade_inventory_terminal/body", 22,
             "player_warehouse_information_cabinet/body", 24, "player_warehouse_information_cabinet/complete", 28,
             "player_trade_beacon/body", 11, "player_trade_beacon/rotor", 9, "player_trade_beacon/complete", 22);
         for (var entry : counts.entrySet()) {

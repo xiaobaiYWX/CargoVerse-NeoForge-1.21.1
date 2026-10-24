@@ -99,7 +99,7 @@ public final class ContainerLoaderDisplay {
             return;
         }
         if ("top".equals(context.surfaceId())) {
-            renderTop(context, state.snapshot(), animation);
+            renderTop(context, state.snapshot(), animation, state.areaReady());
         } else if ("console".equals(context.surfaceId())) {
             renderConsole(context, state.snapshot(), animation);
         }
@@ -152,8 +152,8 @@ public final class ContainerLoaderDisplay {
 
     private void renderTop(WorldUiRenderContext context,
                            ContainerLoaderDisplaySnapshot snapshot,
-                           AnimationState animation) {
-        CONTAINER_NAME.renderAnimated(context, snapshot.hasContainer()
+                           AnimationState animation, boolean areaReady) {
+        CONTAINER_NAME.renderAnimated(context, !areaReady ? Component.translatable("message.cargoverse.player_trade_point.reason.area_incomplete").getString() : snapshot.hasContainer()
                 ? snapshot.containerName() : TerminalDisplayText.noContainer(),
             new SurfaceRect(32, 0, 256, 24), WorldUiRenderLayers.CONTENT,
             animation.containerName);

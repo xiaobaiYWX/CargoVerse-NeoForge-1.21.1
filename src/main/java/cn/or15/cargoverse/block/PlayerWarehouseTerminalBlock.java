@@ -42,7 +42,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Breakable 3x2x2 warehouse terminal for a player-operated trade point. */
+/** Warehouse console with a third-layer visual mast and a ground-level management corner. */
 public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
     implements WorldUiPart {
     public static final DirectionProperty FACING =
@@ -57,6 +57,7 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
         0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
     private static final VoxelShape FRONT_PLACEHOLDER_WEST = Block.box(
         8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape MAST_SHAPE = Block.box(6, 0, 6, 10, 16, 10);
 
     public PlayerWarehouseTerminalBlock() {
         super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 1200.0F)
@@ -105,6 +106,7 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
                                              BlockPos pos,
                                              CollisionContext context) {
         Part part = state.getValue(PART);
+        if (part == Part.MAST) return MAST_SHAPE;
         if (part.depth != -1) return Shapes.block();
         return switch (state.getValue(FACING)) {
             case NORTH -> FRONT_PLACEHOLDER_NORTH;
@@ -146,6 +148,14 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
                                                          Player player,
                                                          InteractionHand hand,
                                                          BlockHitResult hit) {
+        if (stack.is(com.simibubi.create.AllItems.WRENCH.get())) {
+            if (level.isClientSide) return ItemInteractionResult.sidedSuccess(true);
+            if (player instanceof ServerPlayer serverPlayer) {
+                var result = cn.or15.cargoverse.playertrade.PlayerTradeAreaFormationService.form(serverPlayer.serverLevel(), pos, player.getUUID());
+                player.displayClientMessage(Component.translatable(result.translationKey()), true);
+            }
+            return ItemInteractionResult.sidedSuccess(false);
+        }
         if (level.isClientSide) return ItemInteractionResult.sidedSuccess(true);
         WorldUiDispatchResult result = dispatch(player, pos, hit);
         return result.kind() == WorldUiDispatchResult.Kind.PASS
@@ -199,6 +209,7 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
             part -> part.position(controller, facing), () -> {
                 if (level.getBlockEntity(controller)
                     instanceof PlayerTradePointAuxiliaryBlockEntity terminal) {
+                    terminal.dissolveArea();
                     terminal.unbind();
                 }
             });
@@ -252,7 +263,8 @@ public final class PlayerWarehouseTerminalBlock extends BaseEntityBlock
         TOP_FRONT_RIGHT("top_front_right", 1, 1, 0),
         TOP_BACK_LEFT("top_back_left", -1, 1, 1),
         TOP_BACK_CENTER("top_back_center", 0, 1, 1),
-        TOP_BACK_RIGHT("top_back_right", 1, 1, 1);
+        TOP_BACK_RIGHT("top_back_right", 1, 1, 1),
+        MAST("mast", 1, 2, 1);
 
         private final String name;
         private final int localX;

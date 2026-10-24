@@ -517,7 +517,7 @@ public final class PlayerTradeLogisticsGameTests {
         helper.succeed();
     }
     @GameTest(template="rail_empty", timeoutTicks=45)
-    public static void existingActiveNetworksKeepTheirClaimsWhenJoined(GameTestHelper helper) {
+    public static void joiningActiveNetworksDropsOnlyTheLastPlacedBridge(GameTestHelper helper) {
         var first = core(helper, new BlockPos(2, 1, 2)); var second = core(helper, new BlockPos(6, 1, 2));
         pipe(helper, 3, 1, 3); pipe(helper, 7, 1, 3);
         helper.assertTrue(first.enableTrading() && second.enableTrading(), "Independent cores could not activate");
@@ -526,6 +526,13 @@ public final class PlayerTradeLogisticsGameTests {
         var network = PlayerTradeLogisticsNetwork.get(helper.getLevel()); network.tick(helper.getLevel());
         helper.assertTrue(first.isOpen() && second.isOpen() && first.tradePointId().equals(network.ownerAt(left))
             && second.tradePointId().equals(network.ownerAt(right)), "Joining active networks stole existing territory");
+        var bridge = helper.absolutePos(new BlockPos(6, 1, 3));
+        helper.assertTrue(helper.getLevel().getBlockState(bridge).isAir()
+            && helper.getLevel().getBlockState(left.east()).is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get())
+            && helper.getLevel().getBlockState(left.east(2)).is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get()), "Conflict did not break only the newly placed connecting block");
+        var drops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(bridge));
+        helper.assertTrue(drops.stream().filter(drop -> drop.getItem().is(ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get().asItem()))
+            .mapToInt(drop -> drop.getItem().getCount()).sum() == 1, "Bridge break did not drop exactly one tunnel");
         helper.succeed();
     }
     @GameTest(template="rail_empty", timeoutTicks=45, batch="logistics_range_config")

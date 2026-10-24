@@ -11,6 +11,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class PlayerTerminalStructureTest {
     private static final BlockPos CONTROLLER = new BlockPos(10, 20, 30);
 
+    @Test void warehouseMastKeepsItsCornerOnTheGroundForEveryFacing() {
+        for (var facing : Direction.Plane.HORIZONTAL) {
+            var ground = PlayerWarehouseTerminalBlock.Part.BOTTOM_BACK_RIGHT.position(CONTROLLER, facing);
+            assertEquals(ground.above(2), PlayerWarehouseTerminalBlock.Part.MAST.position(CONTROLLER, facing));
+            var positions = new java.util.HashSet<BlockPos>();
+            for (var part : PlayerWarehouseTerminalBlock.Part.values()) {
+                var pos = part.position(CONTROLLER, facing);
+                assertTrue(positions.add(pos), "Duplicate warehouse member");
+                assertTrue(pos.getY() >= CONTROLLER.getY() && pos.getY() <= CONTROLLER.getY() + 2);
+            }
+            assertEquals(16, positions.size());
+        }
+    }
+
     @Test
     void coreReservesItsFrontRow() {
         assertFrontRow(

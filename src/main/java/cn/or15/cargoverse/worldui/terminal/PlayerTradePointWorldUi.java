@@ -24,8 +24,8 @@ public final class PlayerTradePointWorldUi {
     public static final List<ReadinessInstrument> READINESS = List.of(
         new ReadinessInstrument("loader_status", PlayerTradePointReadiness.LOADER),
         new ReadinessInstrument("unloader_status", PlayerTradePointReadiness.UNLOADER),
-        new ReadinessInstrument("loading_area_status", PlayerTradePointReadiness.LOADING_AREA),
-        new ReadinessInstrument("unloading_area_status", PlayerTradePointReadiness.UNLOADING_AREA),
+        new ReadinessInstrument("inventory_terminal_status", PlayerTradePointReadiness.INVENTORY_TERMINAL),
+        new ReadinessInstrument("beacon_status", PlayerTradePointReadiness.BEACON),
         new ReadinessInstrument("vault_receiver_status", PlayerTradePointReadiness.VAULT_RECEIVER),
         new ReadinessInstrument("information_cabinet_status", PlayerTradePointReadiness.INFORMATION_CABINET));
     public static final String THROUGHPUT = "throughput";

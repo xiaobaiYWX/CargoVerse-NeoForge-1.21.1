@@ -188,7 +188,7 @@ public final class NaturalTransportExperienceGameTests {
             long id = repository.allocateId();
             var empty = new CargoContainerInstance(id, player.getUUID(), "warehouse-xp", definition.id().toString(),
                 equipment, CargoLoad.EMPTY, null, "active", "", 0, 0, BlockPos.ZERO);
-            var natural = CargoLoadAssembler.append(empty, definition, good, 5, CurrencyService.DEFAULT_CURRENCY_ID, 0,
+            var natural = CargoLoadAssembler.append(level, empty, definition, good, 5, CurrencyService.DEFAULT_CURRENCY_ID, 0,
                 level.getGameTime());
             repository.save(natural);
             var inventory = setup.vault().getInventoryOfBlock();
@@ -251,7 +251,7 @@ public final class NaturalTransportExperienceGameTests {
             List.of(), CurrencyService.DEFAULT_CURRENCY_ID, 0);
         var empty = new CargoContainerInstance(987654321, playerId, "cost-test", definition.id().toString(),
             equipment, CargoLoad.EMPTY, null, "active", "", 0, 0, BlockPos.ZERO);
-        var loaded = CargoLoadAssembler.append(empty, definition, good, 4, CurrencyService.DEFAULT_CURRENCY_ID,
+        var loaded = CargoLoadAssembler.append(level, empty, definition, good, 4, CurrencyService.DEFAULT_CURRENCY_ID,
             39, level.getGameTime());
         var style = new PlayerShippingStyleSavedData();
         style.recordPortMutation(level, playerId, "cost-origin", empty, loaded);

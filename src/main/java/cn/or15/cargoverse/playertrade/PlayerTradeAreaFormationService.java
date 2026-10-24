@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.playertrade;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
-import cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity;
+import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,10 +19,11 @@ public final class PlayerTradeAreaFormationService {
     public static Result form(ServerLevel level, BlockPos clicked, UUID player) {
         if (!PlayerTradeFacilityAccess.isStatic(level, clicked)) return Result.MOVING_STRUCTURE;
         var first = at(level, clicked);
-        if (first == null && level.getBlockState(clicked).getBlock() instanceof PlayerCargoTerminalBlock) {
-            var root = PlayerCargoTerminalBlock.controllerPosition(clicked, level.getBlockState(clicked));
+        if (first == null && (level.getBlockState(clicked).getBlock() instanceof PlayerCargoTerminalBlock
+            || level.getBlockState(clicked).getBlock() instanceof PlayerWarehouseTerminalBlock)) {
+            var root = PlayerTradeLogisticsEndpoints.controller(clicked, level.getBlockState(clicked));
             if (PlayerTradeLogisticsEndpoints.loaded(level, root)
-                && level.getBlockEntity(root) instanceof PlayerCargoTerminalBlockEntity terminal) first = terminalCorner(terminal);
+                && level.getBlockEntity(root) instanceof PlayerTradeAreaController terminal) first = terminalCorner(terminal);
         }
         if (first == null) return Result.INVALID_MARKER;
         if (first.formed()) return Result.ALREADY_FORMED;
@@ -72,16 +73,16 @@ public final class PlayerTradeAreaFormationService {
         if (level.getBlockEntity(pos) instanceof PlayerTradeAreaMarkerBlockEntity marker) return new Corner(pos.immutable(), null, marker);
         var state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof PlayerCargoTerminalBlock)
-            || state.getValue(PlayerCargoTerminalBlock.PART) != PlayerCargoTerminalBlock.Part.BOTTOM_BACK_RIGHT) return null;
-        var root = PlayerCargoTerminalBlock.controllerPosition(pos, state);
-        return PlayerTradeLogisticsEndpoints.loaded(level, root) && level.getBlockEntity(root) instanceof PlayerCargoTerminalBlockEntity terminal
+            && !(state.getBlock() instanceof PlayerWarehouseTerminalBlock)) return null;
+        var root = PlayerTradeLogisticsEndpoints.controller(pos, state);
+        return PlayerTradeLogisticsEndpoints.loaded(level, root) && level.getBlockEntity(root) instanceof PlayerTradeAreaController terminal
             && terminal.markerGroundPosition().equals(pos) ? terminalCorner(terminal) : null;
     }
-    private static Corner terminalCorner(PlayerCargoTerminalBlockEntity terminal) {
+    private static Corner terminalCorner(PlayerTradeAreaController terminal) {
         return new Corner(terminal.markerGroundPosition(), terminal, null);
     }
     /** Fail closed without mutating topology from transaction/readiness queries. */
-    public static boolean usable(PlayerCargoTerminalBlockEntity terminal) {
+    public static boolean usable(PlayerTradeAreaController terminal) {
         var corners = terminal.areaCorners();
         if (!terminal.isAreaFormed() || terminal.isRemoved() || terminal.getLevel() == null
             || !terminal.isWorldUiStructureValid()
@@ -89,7 +90,7 @@ public final class PlayerTradeAreaFormationService {
             || !PlayerTradeFacilityAccess.isStatic(terminal.getLevel(), terminal.getBlockPos())) return false;
         if (!(terminal.getLevel() instanceof ServerLevel level)) return true;
         var entry = PlayerTradeAreaSavedData.get(level).entry(terminal.areaId());
-        if (entry == null || !entry.terminal().equals(terminal.getBlockPos())
+        if (entry == null || entry.type() != terminal.areaType() || !entry.terminal().equals(terminal.getBlockPos())
             || !Arrays.equals(entry.corners(), corners)) return false;
         for (var corner : corners) {
             if (!PlayerTradeLogisticsEndpoints.loaded(level, corner) || !PlayerTradeFacilityAccess.isStatic(level, corner)) return false;
@@ -101,7 +102,7 @@ public final class PlayerTradeAreaFormationService {
         return true;
     }
     /** Reconcile loaded missing members, but never dissolve an area merely because a chunk unloaded. */
-    public static void reconcile(PlayerCargoTerminalBlockEntity terminal) {
+    public static void reconcile(PlayerTradeAreaController terminal) {
         if (!(terminal.getLevel() instanceof ServerLevel level) || !terminal.isAreaFormed()) return;
         if (PlayerTradeAreaSavedData.get(level).entry(terminal.areaId()) == null) { terminal.clearArea(terminal.areaId()); return; }
         if (Arrays.stream(terminal.areaCorners()).allMatch(pos -> PlayerTradeLogisticsEndpoints.loaded(level, pos)) && !usable(terminal))
@@ -112,11 +113,11 @@ public final class PlayerTradeAreaFormationService {
         if (entry == null) return;
         data.remove(id);
         if (PlayerTradeLogisticsEndpoints.loaded(level, entry.terminal())
-            && level.getBlockEntity(entry.terminal()) instanceof PlayerCargoTerminalBlockEntity terminal) terminal.clearArea(id);
+            && level.getBlockEntity(entry.terminal()) instanceof PlayerTradeAreaController terminal) terminal.clearArea(id);
         for (var pos : entry.corners()) if (PlayerTradeLogisticsEndpoints.loaded(level, pos)
             && level.getBlockEntity(pos) instanceof PlayerTradeAreaMarkerBlockEntity marker) marker.clearArea(id);
     }
-    private record Corner(BlockPos pos, PlayerCargoTerminalBlockEntity terminal, PlayerTradeAreaMarkerBlockEntity marker) {
+    private record Corner(BlockPos pos, PlayerTradeAreaController terminal, PlayerTradeAreaMarkerBlockEntity marker) {
         PlayerTradeAreaType type() { return terminal == null ? marker.areaType() : terminal.areaType(); }
         boolean formed() { return terminal == null ? marker.isFormed() : terminal.isAreaFormed(); }
     }

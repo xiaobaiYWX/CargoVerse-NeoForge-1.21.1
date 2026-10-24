@@ -1,0 +1,280 @@
+package cn.or15.cargoverse.cargo.transport.model;
+
+import com.google.gson.*;
+import java.math.BigDecimal;
+import java.util.*;
+import static cn.or15.cargoverse.cargo.transport.model.TransportProperties.*;
+import static cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.*;
+
+/** Strict, versioned transport-only author/save codec shared by native contents and live definitions. */
+public final class TransportJson {
+    private TransportJson() {}
+    public static TransportProperties properties(JsonObject json, String path) {
+        return checked(path, () -> {
+            fields(json, path, "containment", "sealing", "impact", "water_exposure", "light_exposure", "temperature", "pressure", "aging");
+            var impact = optionalObject(json, "impact", path);
+            if (impact != null) fields(impact, path + ".impact", "tolerance", "damage_amount");
+            var water = optionalObject(json, "water_exposure", path);
+            if (water != null) fields(water, path + ".water_exposure", "loss");
+            var light = optionalObject(json, "light_exposure", path);
+            if (light != null) fields(light, path + ".light_exposure", "max", "loss");
+            var aging = optionalObject(json, "aging", path);
+            Aging a = null;
+            if (aging != null) {
+                String p = path + ".aging";
+                fields(aging, p, "budget_ticks", "temperature_rates", "loss");
+                var curve = object(aging, "temperature_rates", p);
+                fields(curve, p + ".temperature_rates", "breakpoints", "rates");
+                a = new Aging(integer(aging, "budget_ticks", p),
+                    new Rates(numbers(curve, "breakpoints", p), numbers(curve, "rates", p)),
+                    loss(object(aging, "loss", p), p + ".loss", true));
+            }
+            return new TransportProperties(levelLoss(json, "containment", path), levelLoss(json, "sealing", path),
+                impact == null ? null : new Impact(number(impact, "tolerance", path + ".impact"), intValue(impact, "damage_amount", path + ".impact")),
+                water == null ? null : loss(object(water, "loss", path + ".water_exposure"), path + ".water_exposure.loss", false),
+                light == null ? null : new Light(intValue(light, "max", path + ".light_exposure"), loss(object(light, "loss", path + ".light_exposure"), path + ".light_exposure.loss", false)),
+                range(json, "temperature", path), range(json, "pressure", path), a);
+        });
+    }
+    private static LevelLoss levelLoss(JsonObject parent, String name, String path) {
+        JsonObject o = optionalObject(parent, name, path); if (o == null) return null;
+        String p = path + "." + name; fields(o, p, "required_level", "loss");
+        return new LevelLoss(intValue(o, "required_level", p), loss(object(o, "loss", p), p + ".loss", false));
+    }
+    private static Range range(JsonObject parent, String name, String path) {
+        JsonObject o = optionalObject(parent, name, path); if (o == null) return null;
+        String p = path + "." + name; fields(o, p, "min", "max", "loss");
+        return new Range(optionalNumber(o, "min", p), optionalNumber(o, "max", p), loss(object(o, "loss", p), p + ".loss", false));
+    }
+    private static Loss loss(JsonObject o, String path, boolean aging) {
+        if (aging) fields(o, path, "interval_ticks", "amount"); else fields(o, path, "grace_ticks", "interval_ticks", "amount");
+        return new Loss(aging ? 0 : integer(o, "grace_ticks", path), integer(o, "interval_ticks", path), intValue(o, "amount", path));
+    }
+    private static final String[] CAPABILITY_FIELDS = {"containment_level", "sealing_level", "cushioning_level", "insulation_level", "thermal_control_level", "light_blocking_level", "pressure_resistance_level"};
+    public record ParsedCapabilities(TransportCapabilities value, Set<String> omittedFields) {
+        public ParsedCapabilities { omittedFields = Set.copyOf(omittedFields); }
+    }
+    /** Addon omissions are explicit diagnostics, not silently invisible defaults. */
+    public static ParsedCapabilities capabilities(JsonObject json, String path) {
+        return checked(path, () -> {
+            fields(json, path, CAPABILITY_FIELDS); int[] v = new int[7]; Set<String> omitted = new LinkedHashSet<>();
+            for (int i = 0; i < v.length; i++) if (json.has(CAPABILITY_FIELDS[i])) v[i] = intValue(json, CAPABILITY_FIELDS[i], path); else omitted.add(CAPABILITY_FIELDS[i]);
+            return new ParsedCapabilities(new TransportCapabilities(v[0], v[1], v[2], v[3], v[4], v[5], v[6]), omitted);
+        });
+    }
+    public static ThermalControl thermalControl(JsonObject o, String path) {
+        return checked(path, () -> {
+            fields(o, path, "supported_modes", "target_min", "target_max", "default_mode", "default_target");
+            Set<Mode> supported = EnumSet.noneOf(Mode.class);
+            for (JsonElement element : array(o, "supported_modes", path)) {
+                Mode mode = mode(string(element, path + ".supported_modes"), path);
+                if (!supported.add(mode)) throw error(path, "Duplicate thermal mode");
+            }
+            return new ThermalControl(supported, number(o, "target_min", path), number(o, "target_max", path),
+                new Settings(o.has("default_mode") ? mode(text(o, "default_mode", path), path) : Mode.OFF, number(o, "default_target", path)));
+        });
+    }
+
+    public static JsonObject writeProperties(TransportProperties p) {
+        JsonObject o = new JsonObject();
+        if (p.containment() != null) o.add("containment", writeLevel(p.containment()));
+        if (p.sealing() != null) o.add("sealing", writeLevel(p.sealing()));
+        if (p.impact() != null) { var i = new JsonObject(); i.addProperty("tolerance", p.impact().tolerance()); i.addProperty("damage_amount", p.impact().damageAmount()); o.add("impact", i); }
+        if (p.waterExposure() != null) { var w = new JsonObject(); w.add("loss", writeLoss(p.waterExposure(), false)); o.add("water_exposure", w); }
+        if (p.lightExposure() != null) { var l = new JsonObject(); l.addProperty("max", p.lightExposure().max()); l.add("loss", writeLoss(p.lightExposure().loss(), false)); o.add("light_exposure", l); }
+        if (p.temperature() != null) o.add("temperature", writeRange(p.temperature()));
+        if (p.pressure() != null) o.add("pressure", writeRange(p.pressure()));
+        if (p.aging() != null) {
+            var a = new JsonObject(); a.addProperty("budget_ticks", p.aging().budgetTicks());
+            var curve = new JsonObject(); curve.add("breakpoints", list(p.aging().temperatureRates().breakpoints())); curve.add("rates", list(p.aging().temperatureRates().rates()));
+            a.add("temperature_rates", curve); a.add("loss", writeLoss(p.aging().loss(), true)); o.add("aging", a);
+        }
+        return o;
+    }
+    private static JsonObject writeLevel(LevelLoss l) { var o = new JsonObject(); o.addProperty("required_level", l.requiredLevel()); o.add("loss", writeLoss(l.loss(), false)); return o; }
+    private static JsonObject writeRange(Range r) {
+        var o = new JsonObject(); if (r.min() != null) o.addProperty("min", r.min()); if (r.max() != null) o.addProperty("max", r.max()); o.add("loss", writeLoss(r.loss(), false)); return o;
+    }
+    private static JsonObject writeLoss(Loss l, boolean aging) {
+        var o = new JsonObject(); if (!aging) o.addProperty("grace_ticks", l.graceTicks()); o.addProperty("interval_ticks", l.intervalTicks()); o.addProperty("amount", l.amount()); return o;
+    }
+    private static JsonObject writeCapabilities(TransportCapabilities c) {
+        int[] v = {c.containmentLevel(), c.sealingLevel(), c.cushioningLevel(), c.insulationLevel(), c.thermalControlLevel(), c.lightBlockingLevel(), c.pressureResistanceLevel()};
+        var o = new JsonObject(); for (int i = 0; i < v.length; i++) o.addProperty(CAPABILITY_FIELDS[i], v[i]); return o;
+    }
+    private static JsonObject writeControl(ThermalControl c) {
+        var o = new JsonObject(); var modes = new JsonArray(); c.supportedModes().stream().sorted().forEach(m -> modes.add(m.name().toLowerCase(Locale.ROOT)));
+        o.add("supported_modes", modes); o.addProperty("target_min", c.targetMin()); o.addProperty("target_max", c.targetMax());
+        o.addProperty("default_mode", c.defaults().mode().name().toLowerCase(Locale.ROOT)); o.addProperty("default_target", c.defaults().target()); return o;
+    }
+    public static JsonObject writeSnapshot(TransportSnapshot snapshot) {
+        var o = new JsonObject(); o.addProperty("format_version", 1); o.addProperty("semantics_version", snapshot.semanticsVersion());
+        o.add("transport", writeProperties(snapshot.properties())); o.add("transport_capabilities", writeCapabilities(snapshot.capabilities()));
+        if (snapshot.thermalControl() != null) o.add("thermal_control", writeControl(snapshot.thermalControl()));
+        o.add("calibration", writeCalibration(snapshot.calibration())); return o;
+    }
+    private static JsonObject writeCalibration(TransportCalibration c) {
+        var o = new JsonObject(); o.addProperty("version", c.version());
+        o.add("impact_transmission", list(c.impactTransmission())); o.add("thermal_tau_ticks", list(c.thermalTauTicks()));
+        o.add("thermal_speed_per_second", list(c.thermalSpeedPerSecond())); o.add("light_reduction", list(c.lightReduction())); o.add("max_pressure_difference", list(c.maxPressureDifference()));
+        o.addProperty("pressure_release_tau_ticks", c.pressureReleaseTauTicks()); o.addProperty("reseal_ratio", c.resealRatio());
+        var e = c.environment(); var env = new JsonObject();
+        String[] fields = {"base", "biome_scale", "biome_min", "biome_max", "solar_gain", "rain_cooling", "contact_heat"};
+        double[] values = {e.base(), e.biomeScale(), e.biomeMin(), e.biomeMax(), e.solarGain(), e.rainCooling(), e.contactHeat()};
+        for (int i = 0; i < fields.length; i++) env.addProperty(fields[i], values[i]);
+        var overrides = new JsonObject(); e.dimensionBases().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> overrides.addProperty(entry.getKey(), entry.getValue()));
+        env.add("dimension_bases", overrides); o.add("environment", env);
+        var j = c.impulse(); var impulse = new JsonObject(); impulse.addProperty("noise", j.noise()); impulse.addProperty("reference", j.reference());
+        impulse.addProperty("start", j.start()); impulse.addProperty("end", j.end()); impulse.addProperty("quiet_ticks", j.quietTicks()); o.add("impulse", impulse); return o;
+    }
+    public static TransportSnapshot snapshot(JsonObject o, String path) {
+        return checked(path, () -> {
+            fields(o, path, "format_version", "semantics_version", "transport", "transport_capabilities", "thermal_control", "calibration");
+            version(o, path);
+            var parsed = capabilities(object(o, "transport_capabilities", path), path + ".transport_capabilities");
+            if (!parsed.omittedFields().isEmpty()) throw error(path, "Saved capabilities cannot omit fields");
+            return new TransportSnapshot(intValue(o, "semantics_version", path), properties(object(o, "transport", path), path + ".transport"),
+                parsed.value(), o.has("thermal_control") ? thermalControl(object(o, "thermal_control", path), path + ".thermal_control") : null,
+                calibration(object(o, "calibration", path), path + ".calibration"));
+        });
+    }
+    private static TransportCalibration calibration(JsonObject o, String path) {
+        fields(o, path, "version", "impact_transmission", "thermal_tau_ticks", "thermal_speed_per_second", "light_reduction", "max_pressure_difference", "pressure_release_tau_ticks", "reseal_ratio", "environment", "impulse");
+        var e = object(o, "environment", path); var j = object(o, "impulse", path);
+        fields(e, path + ".environment", "base", "biome_scale", "biome_min", "biome_max", "solar_gain", "rain_cooling", "contact_heat", "dimension_bases");
+        fields(j, path + ".impulse", "noise", "reference", "start", "end", "quiet_ticks");
+        List<Integer> light = new ArrayList<>(); for (JsonElement element : array(o, "light_reduction", path)) light.add(Math.toIntExact(exact(element, path + ".light_reduction")));
+        Map<String, Double> dimensionBases = new HashMap<>();
+        object(e, "dimension_bases", path + ".environment").entrySet().forEach(entry -> dimensionBases.put(entry.getKey(), numeric(entry.getValue(), path + ".environment.dimension_bases." + entry.getKey())));
+        return new TransportCalibration(text(o, "version", path), numbers(o, "impact_transmission", path), numbers(o, "thermal_tau_ticks", path),
+            numbers(o, "thermal_speed_per_second", path), light, numbers(o, "max_pressure_difference", path), number(o, "pressure_release_tau_ticks", path), number(o, "reseal_ratio", path),
+            new TransportCalibration.Environment(number(e, "base", path), number(e, "biome_scale", path), number(e, "biome_min", path), number(e, "biome_max", path), number(e, "solar_gain", path), number(e, "rain_cooling", path), number(e, "contact_heat", path), dimensionBases),
+            new TransportCalibration.Impulse(number(j, "noise", path), number(j, "reference", path), number(j, "start", path), number(j, "end", path), intValue(j, "quiet_ticks", path)));
+    }
+
+    public static JsonObject writeState(TransportState state) {
+        var o = new JsonObject(); o.addProperty("format_version", 1);
+        if (state.internalTemperature() != null) o.addProperty("internal_temperature", state.internalTemperature());
+        if (state.internalPressure() != null) o.addProperty("internal_pressure", state.internalPressure());
+        o.addProperty("pressure_releasing", state.pressureReleasing()); o.addProperty("effective_age_ticks", state.effectiveAgeTicks());
+        o.addProperty("impact_sequence", state.impactSequence()); o.addProperty("impact_settled", state.impactSettled());
+        var counters = new JsonObject(); state.exposure().forEach((factor, counter) -> {
+            var c = new JsonObject(); c.addProperty("grace_remaining", counter.graceRemaining()); c.addProperty("remainder_ticks", counter.remainderTicks());
+            counters.add(factor.name().toLowerCase(Locale.ROOT), c);
+        }); o.add("exposure_ticks", counters);
+        // No velocity/observation baseline: restart must NOT advance now-last_sample_tick.
+        return o;
+    }
+    public static TransportState state(JsonObject o, TransportSnapshot snapshot, String path) {
+        return checked(path, () -> {
+            fields(o, path, "format_version", "internal_temperature", "internal_pressure", "pressure_releasing", "effective_age_ticks", "impact_sequence", "impact_settled", "exposure_ticks"); version(o, path);
+            Map<TransportState.Factor, TransportState.Exposure> counters = new EnumMap<>(TransportState.Factor.class);
+            var source = object(o, "exposure_ticks", path);
+            for (var entry : source.entrySet()) {
+                var factor = TransportState.Factor.valueOf(entry.getKey().toUpperCase(Locale.ROOT));
+                if (!entry.getKey().equals(factor.name().toLowerCase(Locale.ROOT))) throw error(path, "Non-canonical exposure key");
+                var c = requireObject(entry.getValue(), path); fields(c, path, "grace_remaining", "remainder_ticks");
+                var counter = new TransportState.Exposure(number(c, "grace_remaining", path), number(c, "remainder_ticks", path));
+                Loss rule = lossFor(snapshot.properties(), factor);
+                if (rule == null) throw error(path, "Counter without a material property: " + factor);
+                counter.advance(0, rule, 0); counters.put(factor, counter);
+            }
+            var result = new TransportState(optionalNumber(o, "internal_temperature", path), optionalNumber(o, "internal_pressure", path),
+                bool(o, "pressure_releasing", path), number(o, "effective_age_ticks", path), counters, integer(o, "impact_sequence", path), bool(o, "impact_settled", path), null);
+            if (result.internalTemperature() != null != snapshot.properties().needsTemperature()
+                || result.internalPressure() != null != snapshot.needsPressure()
+                || result.pressureReleasing() && !snapshot.capabilities().holdsPressure()
+                || snapshot.properties().aging() == null && result.effectiveAgeTicks() != 0
+                || snapshot.properties().impact() == null && result.impactSequence() != 0)
+                throw error(path, "Saved state does not match frozen rules");
+            return result;
+        });
+    }
+    static Loss lossFor(TransportProperties p, TransportState.Factor f) {
+        return switch (f) {
+            case CONTAINMENT -> p.containment() == null ? null : p.containment().loss();
+            case SEALING -> p.sealing() == null ? null : p.sealing().loss();
+            case WATER -> p.waterExposure(); case LIGHT -> p.lightExposure() == null ? null : p.lightExposure().loss();
+            case TEMPERATURE -> p.temperature() == null ? null : p.temperature().loss();
+            case PRESSURE -> p.pressure() == null ? null : p.pressure().loss();
+            case AGING -> p.aging() == null ? null : p.aging().schedule(); case IMPACT -> null;
+        };
+    }
+    /** Caller can retain the EXACT raw envelope, including unknown fields/versions, rather than emptying cargo. */
+    public record Restore<T>(T value, JsonObject raw, String error) {
+        public Restore { raw = raw.deepCopy(); }
+        @Override public JsonObject raw() { return raw.deepCopy(); }
+        public boolean quarantined() { return value == null; }
+    }
+    public static Restore<TransportSnapshot> restoreSnapshot(JsonObject raw, String path) { return restore(raw, () -> snapshot(raw, path)); }
+    public static Restore<TransportState> restoreState(JsonObject raw, TransportSnapshot snapshot, String path) { return restore(raw, () -> state(raw, snapshot, path)); }
+    public static JsonObject writeSession(TransportSession session) {
+        var o = new JsonObject(); o.addProperty("format_version", 1); o.add("rules", writeSnapshot(session.rules()));
+        var settings = new JsonObject(); settings.addProperty("mode", session.settings().mode().name().toLowerCase(Locale.ROOT)); settings.addProperty("target", session.settings().target());
+        o.add("settings", settings); o.add("state", writeState(session.state())); o.add("impact_sampler", writeImpactState(session.impactSampler())); return o;
+    }
+    public static Restore<TransportSession> restoreSession(JsonObject raw, String path) {
+        return restore(raw, () -> checked(path, () -> {
+            fields(raw, path, "format_version", "rules", "settings", "state", "impact_sampler"); version(raw, path);
+            var rules = snapshot(object(raw, "rules", path), path + ".rules");
+            var settings = object(raw, "settings", path); fields(settings, path + ".settings", "mode", "target");
+            var motion = restoreImpactState(object(raw, "impact_sampler", path), path + ".impact_sampler");
+            if (motion.quarantined()) throw error(path, motion.error());
+            return new TransportSession(rules, new Settings(mode(text(settings, "mode", path), path), number(settings, "target", path)),
+                state(object(raw, "state", path), rules, path + ".state"), motion.value());
+        }));
+    }
+    public static JsonObject writeImpactState(TransportImpactSampler.State state) {
+        var o = new JsonObject(); o.addProperty("format_version", 1); o.addProperty("event_sequence", state.eventSequence());
+        o.addProperty("peak", state.peak()); o.addProperty("active", state.active()); o.addProperty("armed", state.armed()); o.addProperty("quiet_ticks", state.quietTicks());
+        return o;
+    }
+    public static Restore<TransportImpactSampler.State> restoreImpactState(JsonObject raw, String path) {
+        return restore(raw, () -> checked(path, () -> {
+            fields(raw, path, "format_version", "event_sequence", "peak", "active", "armed", "quiet_ticks"); version(raw, path);
+            // Preserve the event sequence/peak, but NEVER restore a continuous velocity baseline or rearm on restart.
+            return new TransportImpactSampler.State(integer(raw, "event_sequence", path), number(raw, "peak", path), bool(raw, "active", path),
+                bool(raw, "armed", path), intValue(raw, "quiet_ticks", path), null).paused();
+        }));
+    }
+    private static <T> Restore<T> restore(JsonObject raw, java.util.function.Supplier<T> reader) {
+        try { return new Restore<>(reader.get(), raw, ""); } catch (RuntimeException e) { return new Restore<>(null, raw, e.getMessage()); }
+    }
+    private static void version(JsonObject o, String path) { if (integer(o, "format_version", path) != 1) throw error(path, "Unsupported transport save format"); }
+    private static JsonArray list(Collection<? extends Number> values) { var a = new JsonArray(); values.forEach(a::add); return a; }
+    private static Mode mode(String value, String path) {
+        try { var m = Mode.valueOf(value.toUpperCase(Locale.ROOT)); if (!value.equals(m.name().toLowerCase(Locale.ROOT))) throw error(path, "Non-canonical mode"); return m; }
+        catch (IllegalArgumentException e) { throw error(path, "Unknown thermal mode " + value); }
+    }
+    private static void fields(JsonObject o, String path, String... allowed) {
+        Set<String> keys = Set.of(allowed); for (String key : o.keySet()) if (!keys.contains(key)) throw error(path + "." + key, "Unknown field");
+    }
+    private static JsonElement required(JsonObject o, String key, String path) {
+        if (!o.has(key) || o.get(key).isJsonNull()) throw error(path + "." + key, "Missing/non-null value required"); return o.get(key);
+    }
+    private static JsonObject requireObject(JsonElement e, String path) { if (!e.isJsonObject()) throw error(path, "Object required"); return e.getAsJsonObject(); }
+    private static JsonObject object(JsonObject o, String key, String path) { return requireObject(required(o, key, path), path + "." + key); }
+    private static JsonObject optionalObject(JsonObject o, String key, String path) { return o.has(key) ? object(o, key, path) : null; }
+    private static JsonArray array(JsonObject o, String key, String path) { var e = required(o, key, path); if (!e.isJsonArray()) throw error(path + "." + key, "Array required"); return e.getAsJsonArray(); }
+    private static double numeric(JsonElement e, String path) {
+        if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) throw error(path, "Number required");
+        double value = e.getAsDouble(); TransportProperties.finite(value); return value;
+    }
+    private static double number(JsonObject o, String key, String path) { return numeric(required(o, key, path), path + "." + key); }
+    private static Double optionalNumber(JsonObject o, String key, String path) { return o.has(key) ? number(o, key, path) : null; }
+    private static long exact(JsonElement e, String path) { numeric(e, path); try { return new BigDecimal(e.getAsString()).longValueExact(); } catch (ArithmeticException ex) { throw error(path, "Exact integer required"); } }
+    private static long integer(JsonObject o, String key, String path) { return exact(required(o, key, path), path + "." + key); }
+    private static int intValue(JsonObject o, String key, String path) { return Math.toIntExact(integer(o, key, path)); }
+    private static List<Double> numbers(JsonObject o, String key, String path) {
+        var source = array(o, key, path);
+        if (source.size() > 33) throw error(path + "." + key, "Numerical table exceeds bounded model");
+        List<Double> values = new ArrayList<>(); for (JsonElement e : source) values.add(numeric(e, path + "." + key)); return values;
+    }
+    private static String string(JsonElement e, String path) { if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString()) throw error(path, "String required"); return e.getAsString(); }
+    private static String text(JsonObject o, String key, String path) { return string(required(o, key, path), path + "." + key); }
+    private static boolean bool(JsonObject o, String key, String path) { var e = required(o, key, path); if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) throw error(path, "Boolean required"); return e.getAsBoolean(); }
+    private static IllegalArgumentException error(String path, String message) { return new IllegalArgumentException(path + ": " + message); }
+    private static <T> T checked(String path, java.util.function.Supplier<T> read) {
+        try { return read.get(); } catch (RuntimeException e) { throw error(path, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()); }
+    }
+}

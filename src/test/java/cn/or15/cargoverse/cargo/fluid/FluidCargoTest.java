@@ -33,16 +33,16 @@ class FluidCargoTest {
         assertEquals(CargoKind.LIQUID,cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot.read(unloader.write()).kind());
         assertEquals(1000,loader.requestedNativeAmount()); assertEquals(1000,unloader.requestedNativeAmount());
     }
-    @Test void timeLossUsesMbAndOnlyReplenishmentResetsTheClock() {
+    @Test void numericalLossUsesMbAndReplenishmentKeepsTheSession() {
         var property=FluidPropertyDefinition.fromJson(ResourceLocation.parse("test:liquid/water"),JsonParser.parseString("""
-            {"schema_version":1,"form":"liquid","mass_per_bucket":2,"decal":"cargoverse:decal_none",
-             "transport_requirements":[{"id":"cargoverse:time_limit","protection_ticks":20,"loss_interval_ticks":10,"loss_count":300}]}
+            {"schema_version":2,"form":"liquid","mass_per_bucket":2,"decal":"cargoverse:decal_none",
+             "transport":{"water_exposure":{"loss":{"grace_ticks":0,"interval_ticks":10,"amount":300}}}}
             """).getAsJsonObject());
         var load=FluidCargoLoad.load(water(),2300,property.snapshot(),equipment(),0);
-        var reduced=load.settled(30); assertEquals(2000,reduced.amount()); assertEquals(4,reduced.cargoMass());
-        assertEquals(reduced.clock(),reduced.removeAmount(1000).clock());
+        var reduced=load.removeAmount(300); assertEquals(2000,reduced.amount()); assertEquals(4,reduced.cargoMass());
+        assertEquals(reduced.session(),reduced.removeAmount(1000).session());
         var replenished=reduced.append(1000,property.snapshot(),equipment(),30);
-        assertEquals(3000,replenished.amount()); assertEquals(30,replenished.clock().refreshedAt());
+        assertEquals(3000,replenished.amount()); assertEquals(load.session(),replenished.session());
     }
     @Test void propertyFilesRejectAmbiguousUnitsAndPathMismatches() {
         var json=JsonParser.parseString("""

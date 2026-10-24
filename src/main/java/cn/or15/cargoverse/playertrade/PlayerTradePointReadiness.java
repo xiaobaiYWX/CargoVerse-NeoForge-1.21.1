@@ -4,8 +4,6 @@ package cn.or15.cargoverse.playertrade;
 public enum PlayerTradePointReadiness {
     LOADER("loader", 0),
     UNLOADER("unloader", 1),
-    LOADING_AREA("loading_area", 2),
-    UNLOADING_AREA("unloading_area", 3),
     BEACON("beacon", 4),
     INFORMATION_CABINET("information_cabinet", 5),
     VAULT_RECEIVER("vault_receiver", 6),

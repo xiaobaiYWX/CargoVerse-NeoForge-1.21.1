@@ -12,7 +12,30 @@ import static cn.or15.cargoverse.playertrade.PlayerTradeTunnelShape.Kind.*;
 /** Shared geometric ports for model selection, network traversal and permissions. Never loads chunks. */
 public final class PlayerTradeTunnelConnections {
     public static boolean loaded(BlockGetter level, BlockPos pos) {
+        if (level instanceof PlacementView view) return loaded(view.source, pos);
         return !(level instanceof ServerLevel server) || PlayerTradeLogisticsEndpoints.loaded(server, pos);
+    }
+    /** Preview the new piece's settled shape without mutating scheduled neighbor geometry. */
+    static BlockGetter placementView(ServerLevel level, BlockPos pos) {
+        var actual = at(level, pos);
+        var predicted = effective(level, pos);
+        return predicted == null || predicted == actual ? level : new PlacementView(level, pos.immutable(), predicted);
+    }
+    private record PlacementView(ServerLevel source, BlockPos placed, PlayerTradeTunnelShape shape) implements BlockGetter {
+        @Override public net.minecraft.world.level.block.state.BlockState getBlockState(BlockPos pos) {
+            if (!loaded(source, pos)) return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            var state = source.getBlockState(pos);
+            return pos.equals(placed) && state.getBlock() instanceof PlayerTradeLogisticsTunnelBlock
+                ? state.setValue(PlayerTradeLogisticsTunnelBlock.SHAPE, shape) : state;
+        }
+        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
+            return loaded(source, pos) ? source.getBlockEntity(pos) : null;
+        }
+        @Override public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
+            return loaded(source, pos) ? source.getFluidState(pos) : net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState();
+        }
+        @Override public int getHeight() { return source.getHeight(); }
+        @Override public int getMinBuildHeight() { return source.getMinBuildHeight(); }
     }
     public static PlayerTradeTunnelShape at(BlockGetter level, BlockPos pos) {
         if (!loaded(level, pos)) return null;

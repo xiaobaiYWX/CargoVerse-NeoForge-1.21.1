@@ -13,7 +13,7 @@ class PlayerTradePointComponentTypeTest {
             assertTrue(status.present(status.bit()));
             assertFalse(status.present(0));
         }
-        assertEquals(0x1ff, combined);
+        assertEquals(0x1f3, combined);
         assertEquals(1 << 4, PlayerTradePointComponentType.BEACON.readiness().bit());
         assertEquals(1 << 8, PlayerTradePointReadiness.SETTLEMENT_UNIT.bit());
     }
@@ -25,10 +25,9 @@ class PlayerTradePointComponentTypeTest {
             assertEquals(type.serializedName(), type.readiness().id());
             assertTrue(endpoints.add(type.readiness()));
         }
-        assertFalse(endpoints.contains(PlayerTradePointReadiness.LOADING_AREA));
-        assertFalse(endpoints.contains(PlayerTradePointReadiness.UNLOADING_AREA));
+        assertTrue(java.util.Arrays.stream(PlayerTradePointReadiness.values()).noneMatch(type -> type.id().endsWith("_area")));
         assertFalse(endpoints.contains(PlayerTradePointReadiness.SETTLEMENT_UNIT));
-        assertEquals(PlayerTradePointComponentType.LOADER, PlayerTradeAreaType.LOADING.terminalComponent());
-        assertEquals(PlayerTradePointComponentType.UNLOADER, PlayerTradeAreaType.UNLOADING.terminalComponent());
+        assertEquals(java.util.Set.of("LOADING", "UNLOADING", "MANAGEMENT"),
+            java.util.Arrays.stream(PlayerTradeAreaType.values()).map(Enum::name).collect(java.util.stream.Collectors.toSet()));
     }
 }

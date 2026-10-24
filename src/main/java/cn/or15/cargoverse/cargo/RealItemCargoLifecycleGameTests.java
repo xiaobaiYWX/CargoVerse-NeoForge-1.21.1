@@ -82,7 +82,7 @@ public final class RealItemCargoLifecycleGameTests {
     }
 
     @GameTest(template="rail_empty",timeoutTicks=25,batch="real_item_lifecycle")
-    public static void authoritativeReadsSettleTimedItemLossWithoutInvalidatingTheContainer(GameTestHelper helper) {
+    public static void unobservedLoadsDoNotAccrueWallClockLoss(GameTestHelper helper) {
         var source=asset(helper);
         var spec=cn.or15.cargoverse.cargo.data.CargoAffixSpec.fromJson(com.google.gson.JsonParser.parseString(
             "{\"id\":\"cargoverse:time_limit\",\"protection_ticks\":0,\"loss_interval_ticks\":1,\"loss_count\":3}").getAsJsonObject(),"test");
@@ -97,7 +97,7 @@ public final class RealItemCargoLifecycleGameTests {
         helper.assertTrue(repository.findById(id).load().units()==12,"Time loss occurred before a full interval");
         helper.runAfterDelay(6,()->{
             var remaining=repository.findById(id);
-            helper.assertTrue(remaining.isActive() && !remaining.hasCargo(),"Time loss retained invalid ghost cargo");
+            helper.assertTrue(remaining.isActive() && remaining.load().units()==12,"Unobserved load accrued offline/legacy time loss");
             repository.remove(id);
             helper.succeed();
         });
@@ -123,8 +123,8 @@ public final class RealItemCargoLifecycleGameTests {
         var restored = CargoContainerInstanceCodec.decode(encoded, helper.getLevel().registryAccess());
         var remaining = CargoLoadMutation.remove(restored.load(), 8);
         helper.assertTrue(remaining.units() == 4 && remaining.identity().equals(original.load().identity())
-            && remaining.acquisitionCost() == 80 && Objects.equals(remaining.content().clock(), original.load().content().clock()),
-            "Partial withdrawal lost exact items, proportional cost or transport clock");
+            && remaining.acquisitionCost() == 80 && Objects.equals(remaining.content().session(), restored.load().content().session()),
+            "Partial withdrawal lost exact items, proportional cost or numerical transport session");
         var malformed = encoded.copy();
         malformed.getCompound("Load").getCompound("Content").getCompound("Data").getCompound("Payload").putInt("Count", 0);
         var quarantined = CargoContainerInstanceCodec.decode(malformed, helper.getLevel().registryAccess());

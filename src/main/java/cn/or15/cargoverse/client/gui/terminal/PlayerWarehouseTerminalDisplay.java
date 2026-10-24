@@ -44,6 +44,7 @@ public final class PlayerWarehouseTerminalDisplay {
         String text = switch (id) {
             case "container_name" -> !view.bound() ? TerminalDisplayText.unbound()
                 : !supported ? Component.translatable(view.warehouseType().translationKey()).getString()
+                : data.reason().equals("area_incomplete") ? Component.translatable("message.cargoverse.player_trade_point.reason.area_incomplete").getString()
                 : data.containerPresent() ? data.containerName() : TerminalDisplayText.noContainer();
             case "cargo_name" -> selected ? data.cargoName() : "";
             case "page" -> selected ? (data.selectionIndex() + 1) + "/" + data.selectionCount() : "";

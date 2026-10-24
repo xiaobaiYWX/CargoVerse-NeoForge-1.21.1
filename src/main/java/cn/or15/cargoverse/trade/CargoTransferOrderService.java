@@ -102,6 +102,14 @@ public final class CargoTransferOrderService {
             terminal.core().tradePointId().toString(),display.containerId(),display.cargoGood(),display.requestedUnits()),player.serverLevel());
     }
 
+    /** Immediate management operations must not bypass a pending public confirmation, even for its owner. */
+    public static boolean availableForImmediateTransfer(ServerLevel level, long containerId) {
+        synchronized (SESSION_LOCK) {
+            purgeExpired(System.currentTimeMillis());
+            return !CLAIMS.containsKey(new AssetKey(level.dimension().location(), containerId));
+        }
+    }
+
     private static boolean open(ServerPlayer player,
                                 CargoTransferOrderDraft draft,
                                 ServerLevel level) {

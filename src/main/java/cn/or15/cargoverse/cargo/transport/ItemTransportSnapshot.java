@@ -6,7 +6,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 
 /** Value-equal frozen rules; a later reload cannot silently change a loaded container. */
@@ -22,10 +21,12 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
     private final ItemAdmissionPolicy admissionPolicy;
     private final boolean defaultSource;
     private final ResourceLocation decal;
+    private final cn.or15.cargoverse.cargo.transport.model.TransportProperties properties;
 
     ItemTransportSnapshot(ResourceLocation profileId, CargoClass cargoClass, double unitMass,
                           List<CargoAffixSpec> specs, int schemaVersion, ItemAdmissionPolicy admissionPolicy, boolean defaultSource,
-                          ResourceLocation decal) {
+                          ResourceLocation decal, cn.or15.cargoverse.cargo.transport.model.TransportProperties properties) {
+        this.properties=Objects.requireNonNull(properties);
         this.schemaVersion=schemaVersion; this.admissionPolicy=admissionPolicy; this.defaultSource=defaultSource;
         this.decal=Objects.requireNonNull(decal);
         this.profileId = profileId;
@@ -46,6 +47,7 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
     }
 
     public ResourceLocation profileId() { return profileId; }
+    public cn.or15.cargoverse.cargo.transport.model.TransportProperties properties() { return properties; }
     public int schemaVersion() { return schemaVersion; }
     public ItemAdmissionPolicy admissionPolicy() { return admissionPolicy; }
     public boolean defaultSource() { return defaultSource; }
@@ -57,17 +59,6 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
     public String affixIdsRaw() { return affixIds; }
     public String affixDefinitionsJson() { return affixJson; }
 
-    public Optional<CargoLossSchedule> timeLimit() {
-        for (var element : requirements) {
-            JsonObject json = element.getAsJsonObject();
-            if ("cargoverse:time_limit".equals(json.get("id").getAsString())) {
-                return Optional.of(new CargoLossSchedule(json.get("protection_ticks").getAsLong(),
-                    json.get("loss_interval_ticks").getAsLong(), json.get("loss_count").getAsInt()));
-            }
-        }
-        return Optional.empty();
-    }
-
     public double massFor(int count) {
         if (count < 0) throw new IllegalArgumentException("Negative item count");
         return unitMassTenths >= 0 ? unitMassTenths * (long) count / 10.0D : unitMass * count;
@@ -78,9 +69,9 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
         return this == other || other instanceof ItemTransportSnapshot snapshot
             && schemaVersion == snapshot.schemaVersion && admissionPolicy == snapshot.admissionPolicy
             && profileId.equals(snapshot.profileId) && cargoClass == snapshot.cargoClass && decal.equals(snapshot.decal)
-            && Double.compare(unitMass, snapshot.unitMass) == 0 && requirements.equals(snapshot.requirements);
+            && Double.compare(unitMass, snapshot.unitMass) == 0 && properties.equals(snapshot.properties);
     }
 
     @Override
-    public int hashCode() { return Objects.hash(profileId, cargoClass, unitMass, requirements, schemaVersion, admissionPolicy, decal); }
+    public int hashCode() { return Objects.hash(profileId, cargoClass, unitMass, properties, schemaVersion, admissionPolicy, decal); }
 }

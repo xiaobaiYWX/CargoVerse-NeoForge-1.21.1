@@ -57,6 +57,7 @@ public final class PlayerTradePointAuxiliaryRenderer
     private static final PartialModel BODY = ModPartialModels.block("player_trade_inventory_terminal/body");
     private static final PlayerWarehouseTerminalDisplay DISPLAY = new PlayerWarehouseTerminalDisplay();
     private final Font font;
+    private final PlayerTradeAreaMarkerVisual markerVisual = new PlayerTradeAreaMarkerVisual();
 
     public PlayerTradePointAuxiliaryRenderer(
         BlockEntityRendererProvider.Context context) {
@@ -92,9 +93,17 @@ public final class PlayerTradePointAuxiliaryRenderer
         poseStack.translate(0.5D, 0.0D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(rotationDegrees(
             state.getValue(PlayerWarehouseTerminalBlock.FACING))));
-        poseStack.translate(-0.5D, 0.0D, -0.5D);
+        // Source body is lowered 16px to keep the new mast inside vanilla JSON bounds.
+        poseStack.translate(-0.5D, 1.0D, -0.5D);
         CachedBuffers.partial(BODY, state).light(packedLight).renderInto(
             poseStack, buffers.getBuffer(RenderType.cutout()));
+        poseStack.popPose();
+
+        var mast = PlayerWarehouseTerminalBlock.Part.MAST.position(terminal.getBlockPos(), state.getValue(PlayerWarehouseTerminalBlock.FACING));
+        poseStack.pushPose();
+        poseStack.translate(mast.getX() - terminal.getBlockPos().getX(), 2, mast.getZ() - terminal.getBlockPos().getZ());
+        markerVisual.render(terminal, terminal.areaType(), terminal.isAreaFormed(), partialTick,
+            poseStack, buffers, packedLight, packedOverlay);
         poseStack.popPose();
 
         var target = terminal.worldUiTargetSnapshot();

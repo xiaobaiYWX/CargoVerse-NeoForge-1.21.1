@@ -2,7 +2,7 @@ package cn.or15.cargoverse.system;
 
 import cn.or15.cargoverse.block.CargoDockingConnectorInteractionHandler;
 import cn.or15.cargoverse.block.DecalInteractionHandler;
-import cn.or15.cargoverse.cargo.CargoAffixScheduler;
+import cn.or15.cargoverse.cargo.transport.CargoTransportScheduler;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.CargoProtectionHandler;
@@ -33,7 +33,7 @@ public final class CargoSystem {
     public static void tick(MinecraftServer server) {
         CargoInstanceRepository.tickSpatialIndexes(server);
         CargoPhysicalRefreshService.tick(server);
-        CargoAffixScheduler.tick(server);
+        CargoTransportScheduler.tick(server);
         CargoVisualEffects.tick(server);
     }
 

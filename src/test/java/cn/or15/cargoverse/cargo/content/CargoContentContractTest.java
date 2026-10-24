@@ -2,7 +2,7 @@ package cn.or15.cargoverse.cargo.content;
 
 import cn.or15.cargoverse.cargo.*;
 import cn.or15.cargoverse.cargo.item.ItemCargoLoads;
-import cn.or15.cargoverse.cargo.transport.CargoLossClock;
+import cn.or15.cargoverse.cargo.transport.model.*;
 import cn.or15.cargoverse.trade.CargoClass;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +16,8 @@ class CargoContentContractTest {
         public CargoIdentity identity() { return new NativeIdentity(kind, ResourceLocation.parse("test:water")); }
         public CargoMeasure measure() { return CargoMeasure.LIQUID; }
         public CargoTransportRules transport() { return RULES; }
-        public CargoLossClock clock() { return null; }
+        public TransportSession session() { return TransportSession.draft(TransportProperties.NONE); }
+        public CargoContent withSession(TransportSession session) { return this; }
         public double cargoMass() { return measure().massFor(amount, 1); }
         public String displayName() { return "Test water"; }
         public int capacityIn(CargoContainerSnapshot container) { return 5000; }
@@ -29,6 +30,7 @@ class CargoContentContractTest {
     private static final CargoTransportRules RULES = new CargoTransportRules() {
         public CargoClass cargoClass() { return CargoClass.LIQUID; }
         public ResourceLocation decal() { return ResourceLocation.parse("test:liquid"); }
+        public TransportProperties properties() { return TransportProperties.NONE; }
         public double unitMass() { return .001; }
         public double massFor(int amount) { return CargoMeasure.LIQUID.massFor(amount, 1); }
         public String affixIdsRaw() { return ""; }

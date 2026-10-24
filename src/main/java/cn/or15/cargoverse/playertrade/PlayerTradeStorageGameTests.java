@@ -134,7 +134,7 @@ public final class PlayerTradeStorageGameTests {
                     + tanks.get(0).getTankInventory().getCapacity());
             helper.assertTrue(menu.warehouseConnected(PlayerWarehouseType.LIQUID) && menu.warehouseConnected(PlayerWarehouseType.SOLID)
                 && !menu.editingSolidWarehouse() && !terminal.executeWarehouseTransfer(owner, false)
-                && terminal.warehouseTransfer().reason().equals("not_found"), "Fluid route bypassed container detection or exposed incorrect state");
+                && terminal.warehouseTransfer().reason().equals("area_incomplete"), "Fluid route bypassed its own missing marker area or exposed incorrect state");
             helper.assertTrue(terminal.changeWarehouseCargo(owner, 1), "Fluid surface could not browse multiple fluids");
             var index = new CompoundTag();
             PlayerTradeStorageSavedData.get(level).save(index, level.registryAccess());

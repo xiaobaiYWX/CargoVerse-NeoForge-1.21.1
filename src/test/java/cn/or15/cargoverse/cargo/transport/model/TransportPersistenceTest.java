@@ -1,0 +1,118 @@
+package cn.or15.cargoverse.cargo.transport.model;
+
+import com.google.gson.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static cn.or15.cargoverse.cargo.transport.model.TransportModelFixtures.*;
+import static cn.or15.cargoverse.cargo.transport.model.TransportState.Factor.*;
+
+class TransportPersistenceTest {
+    @Test void changingOnlyManufacturingDefaultsDoesNotInvalidateRunningCompatibility() {
+        var rules = snapshot(TransportProperties.NONE, new TransportCapabilities(0, 0, 0, 0, 1, 0, 0));
+        var support = rules.thermalControl();
+        var other = new TransportSnapshot(1, rules.properties(), rules.capabilities(),
+            new TransportCapabilities.ThermalControl(support.supportedModes(), support.targetMin(), support.targetMax(),
+                new TransportCapabilities.Settings(TransportCapabilities.Mode.COOLING, 20)), rules.calibration());
+        assertNotEquals(rules, other); assertTrue(rules.compatibleWith(other));
+    }
+    @Test void atomicSessionRestoresBothEventSequenceAndEnvironmentAsPaused() {
+        var p = new TransportProperties(null, null, new TransportProperties.Impact(3, 10), null, null, null, null,
+            new TransportProperties.Aging(100, new TransportProperties.Rates(List.of(), List.of(.5)), loss(20, 1)));
+        var rules = snapshot(p);
+        var state = new TransportState(15.0, null, false, 50.5, Map.of(AGING, new TransportState.Exposure(49.5, 0)), 42, true, at(100));
+        var sampler = new TransportImpactSampler.State(42, 5, true, true, 0, null);
+        var session = new TransportSession(rules, OFF, state, sampler);
+        var raw = TransportJson.writeSession(session);
+        var restored = TransportJson.restoreSession(raw, "container.transport");
+        assertFalse(restored.quarantined()); assertEquals(session.paused(), restored.value());
+        assertTrue(restored.value().compatibleWith(rules));
+        var changed = TransportJson.writeSnapshot(rules); changed.getAsJsonObject("transport").getAsJsonObject("impact").addProperty("tolerance", 4);
+        assertFalse(restored.value().compatibleWith(TransportJson.snapshot(changed, "changed")));
+        raw.getAsJsonObject("impact_sampler").addProperty("event_sequence", 41);
+        var broken = TransportJson.restoreSession(raw, "broken");
+        assertTrue(broken.quarantined()); assertEquals(raw, broken.raw());
+    }
+    @Test void dimensionCalibrationOverridesAreFrozenAlongsideTheActualConversionTable() {
+        var k = TransportCalibration.V0; var e = k.environment();
+        var altered = new TransportCalibration(k.version(), k.impactTransmission(), k.thermalTauTicks(), k.thermalSpeedPerSecond(),
+            k.lightReduction(), k.maxPressureDifference(), k.pressureReleaseTauTicks(), k.resealRatio(),
+            new TransportCalibration.Environment(e.base(), e.biomeScale(), e.biomeMin(), e.biomeMax(), e.solarGain(), e.rainCooling(), e.contactHeat(), Map.of("test:world", 70.0)), k.impulse());
+        var rules = new TransportSnapshot(1, TransportProperties.NONE, TransportCapabilities.NONE, null, altered);
+        var restored = TransportJson.snapshot(TransportJson.writeSnapshot(rules), "frozen");
+        var raw = new TransportEnvironmentSampler.Raw(0, "test:world", 1, 2, 3, 0.0, 0, false, false, false, 0, 1.0);
+        assertEquals(70, raw.temperature(restored.calibration()));
+        assertEquals(20, raw.temperature(TransportCalibration.V0));
+    }
+    @Test void snapshotRoundTripRestoresActualTablesAndCalibrationNotOnlyVersion() {
+        var p = properties("""
+            {"temperature":{"min":10,"max":60,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
+             "aging":{"budget_ticks":100,"temperature_rates":{"breakpoints":[20,40],"rates":[0.2,0.5,1]},"loss":{"interval_ticks":20,"amount":1}}}
+            """);
+        var r = snapshot(p, new TransportCapabilities(2, 1, 2, 2, 2, 3, 0));
+        var json = TransportJson.writeSnapshot(r);
+        var restored = TransportJson.restoreSnapshot(json, "saved-container.rules");
+        assertFalse(restored.quarantined()); assertEquals(r, restored.value());
+        assertEquals(List.of(1.0, .7, .4, .2), restored.value().calibration().impactTransmission());
+        var altered = json.deepCopy(); altered.getAsJsonObject("calibration").getAsJsonArray("thermal_tau_ticks").set(0, new JsonPrimitive(1000));
+        assertNotEquals(r, TransportJson.snapshot(altered, "altered"));
+        assertEquals(1200, r.calibration().thermalTauTicks().getFirst());
+    }
+    @Test void unknownSaveOrSemanticsVersionsRetainOriginalFieldsForQuarantine() {
+        var raw = TransportJson.writeSnapshot(snapshot(TransportProperties.NONE));
+        raw.addProperty("format_version", 999); raw.addProperty("future_payload", "do-not-delete");
+        var restored = TransportJson.restoreSnapshot(raw, "cargo-1.rules");
+        assertTrue(restored.quarantined()); assertEquals(raw, restored.raw());
+        restored.raw().remove("future_payload"); assertTrue(restored.raw().has("future_payload"));
+        assertTrue(restored.error().contains("cargo-1.rules"));
+        raw = TransportJson.writeSnapshot(snapshot(TransportProperties.NONE)); raw.addProperty("semantics_version", 999);
+        assertTrue(TransportJson.restoreSnapshot(raw, "cargo-2.rules").quarantined());
+    }
+    @Test void counterStateSurvivesButOldObservationDoesNotSurviveRestart() {
+        var p = new TransportProperties(null, new TransportProperties.LevelLoss(2, loss(20, 1)), null, null, null, null, null, null);
+        var r = snapshot(p); var first = TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, at(0)), at(10), 100);
+        var restored = TransportJson.restoreState(TransportJson.writeState(first.state()), r, "saved-state");
+        assertFalse(restored.quarantined()); assertNull(restored.value().previous());
+        assertEquals(10, restored.value().exposure().get(SEALING).remainderTicks());
+        var baseline = TransportEvaluator.observe(r, OFF, restored.value(), at(1_000_000), 100); assertEquals(0, baseline.lostAmount());
+        var next = TransportEvaluator.observe(r, OFF, baseline.state(), at(1_000_010), 100); assertEquals(1, next.lostAmount());
+    }
+    @Test void internalTemperaturePressureReleaseAndEventDedupSurviveRestart() {
+        var p = new TransportProperties(null, null, new TransportProperties.Impact(3, 10), null, null,
+            new TransportProperties.Range(10.0, 60.0, loss(20, 1)), null, null);
+        var r = snapshot(p, new TransportCapabilities(0, 2, 0, 2, 0, 0, 2));
+        var s = new TransportState(23.4, .7, true, 0, Map.of(), 42, true, at(100));
+        var result = TransportJson.restoreState(TransportJson.writeState(s), r, "state");
+        assertFalse(result.quarantined()); assertEquals(s.paused(), result.value());
+        assertTrue(result.value().impactSettled()); assertTrue(result.value().pressureReleasing());
+    }
+    @Test void badRemainderOrStateFromDifferentRulesIsQuarantined() {
+        var p = new TransportProperties(null, new TransportProperties.LevelLoss(2, loss(20, 1)), null, null, null, null, null, null);
+        var r = snapshot(p);
+        var state = new TransportState(null, null, false, 0, Map.of(SEALING, new TransportState.Exposure(0, 20)), 0, false, null);
+        var raw = TransportJson.writeState(state);
+        assertTrue(TransportJson.restoreState(raw, r, "bad").quarantined());
+        var other = snapshot(TransportProperties.NONE);
+        assertTrue(TransportJson.restoreState(raw, other, "wrong-property").quarantined());
+        raw = TransportJson.writeState(TransportState.EMPTY); raw.addProperty("effective_age_ticks", 123);
+        assertTrue(TransportJson.restoreState(raw, other, "unexpected-age").quarantined());
+    }
+    @Test void identityPresentationAndReloadAreNotAllowedToRejuvenateTheModel() {
+        var p = new TransportProperties(null, null, null, null, null, null, null,
+            new TransportProperties.Aging(100, new TransportProperties.Rates(List.of(), List.of(.5)), loss(20, 1)));
+        var r = snapshot(p); var state = new TransportState(15.0, null, false, 50.5, Map.of(AGING, new TransportState.Exposure(49.5, 0)), 0, false, null);
+        var copy = TransportJson.state(TransportJson.writeState(state), r, "reload");
+        assertEquals(state, copy); assertEquals(copy, copy.afterAppend()); assertEquals(copy, copy.afterPartialWithdrawal());
+        assertEquals(r, TransportJson.snapshot(TransportJson.writeSnapshot(r), "reload"));
+    }
+    @Test void everyFirstRoundTestFixtureIsAValidStandalonePropertyObject() throws Exception {
+        try (var in = getClass().getResourceAsStream("/transport-model/representative-materials.json")) {
+            assertNotNull(in); var fixtures = JsonParser.parseString(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            assertEquals(7, fixtures.size());
+            for (var entry : fixtures.entrySet()) {
+                var p = TransportJson.properties(entry.getValue().getAsJsonObject(), "fixture:" + entry.getKey());
+                assertEquals(p, TransportJson.properties(TransportJson.writeProperties(p), "roundtrip"));
+            }
+        }
+    }
+}

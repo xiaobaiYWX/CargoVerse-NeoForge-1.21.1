@@ -12,7 +12,13 @@ import net.minecraft.resources.ResourceLocation;
 /** Frozen transport-rule codec and builder. Live datapacks use one ItemPropertyDefinition per item. */
 public record ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, double unitMass,
                                    List<CargoAffixSpec> requirements,
-                                   int schemaVersion, ItemAdmissionPolicy admissionPolicy, ResourceLocation decal) {
+                                   int schemaVersion, ItemAdmissionPolicy admissionPolicy, ResourceLocation decal,
+                                   cn.or15.cargoverse.cargo.transport.model.TransportProperties properties) {
+    public ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, double unitMass, List<CargoAffixSpec> requirements,
+        int schemaVersion, ItemAdmissionPolicy admissionPolicy, ResourceLocation decal) {
+        this(id,cargoClass,unitMass,requirements,schemaVersion,admissionPolicy,decal,
+            cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
+    }
     public ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, double unitMass,
         ResourceLocation membershipTag, List<CargoAffixSpec> requirements, int schemaVersion,
         ItemAdmissionPolicy admissionPolicy) {
@@ -24,13 +30,14 @@ public record ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, d
         this(id,cargoClass,unitMass,membershipTag,requirements,cargoClass.current()?2:1,ItemAdmissionPolicy.STANDARD);
     }
     private static final Set<String> FIELDS = Set.of("schema_version", "cargo_class", "unit_mass",
-        "transport_requirements", "admission_policy", "decal");
+        "transport_requirements", "admission_policy", "decal", "transport");
 
     public ItemTransportProfile {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(cargoClass, "cargoClass");
         Objects.requireNonNull(admissionPolicy, "admissionPolicy");
         Objects.requireNonNull(decal, "decal");
+        Objects.requireNonNull(properties, "properties");
         if (schemaVersion < 1 || schemaVersion > 3 || schemaVersion == 3 && !cargoClass.current())
             throw new IllegalArgumentException("Invalid transport schema/class");
         if (!Double.isFinite(unitMass) || unitMass < 0 || unitMass > 1_000_000) {
@@ -67,12 +74,14 @@ public record ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, d
             schema == 1 ? ItemAdmissionPolicy.STANDARD : ItemAdmissionPolicy.require(
                 CargoDataJson.requiredString(json,"admission_policy",context)),
             schema == 3 ? CargoDataJson.requiredResourceLocation(json,"decal",context)
-                : ResourceLocation.parse("cargoverse:decal_" + cargoClass.decalId()));
+                : ResourceLocation.parse("cargoverse:decal_" + cargoClass.decalId()),
+            json.has("transport") ? cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.getAsJsonObject("transport"),context+".transport")
+                : cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
     }
 
     public ItemTransportSnapshot snapshot() {
         return new ItemTransportSnapshot(id, cargoClass, unitMass, requirements, schemaVersion, admissionPolicy,
-            id.toString().equals("cargoverse:default"), decal);
+            id.toString().equals("cargoverse:default"), decal, properties);
     }
 
     private static void validateLossParameters(CargoAffixSpec spec) {

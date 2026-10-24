@@ -199,6 +199,9 @@ public final class ModBlocks {
             "player_unloading_area_marker", () ->
                 new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.UNLOADING));
 
+    public static final DeferredHolder<Block, Block> PLAYER_MANAGEMENT_AREA_MARKER = BLOCKS.register(
+        "player_management_area_marker", () -> new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.MANAGEMENT));
+
     public static final DeferredHolder<Block, Block> ITEM_VENDING_MACHINE =
         BLOCKS.register("item_vending_machine", ItemVendingMachineBlock::new);
 

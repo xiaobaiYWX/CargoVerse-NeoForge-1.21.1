@@ -19,12 +19,11 @@ public final class PlayerTradePointBindingService {
     public static void use(ServerPlayer player, BlockPos pos, BlockState state) {
         if (!PlayerTradeFacilityAccess.requireStatic(player, pos)) return;
         var level = player.serverLevel(); var network = PlayerTradeLogisticsNetwork.get(level);
-        network.tick(level);
         var entity = PlayerTradeLogisticsEndpoints.resolve(level, pos);
         boolean passiveRod = false;
         if (level.getBlockEntity(pos) instanceof PlayerTradeAreaMarkerBlockEntity marker) {
             passiveRod = true;
-            entity = marker.terminal();
+            entity = marker.terminal() instanceof net.minecraft.world.level.block.entity.BlockEntity terminal ? terminal : null;
         }
         if (entity instanceof PlayerTradePointBoundComponent component && component.tradePointId() == null
             && !passiveRod

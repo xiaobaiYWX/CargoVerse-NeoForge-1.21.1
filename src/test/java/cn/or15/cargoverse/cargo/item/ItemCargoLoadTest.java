@@ -6,6 +6,7 @@ import cn.or15.cargoverse.cargo.CargoContainerSnapshot;
 import cn.or15.cargoverse.cargo.transport.ItemTransportProfile;
 import cn.or15.cargoverse.cargo.transport.ItemTransportSnapshot;
 import com.google.gson.JsonParser;
+import cn.or15.cargoverse.cargo.transport.model.*;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +22,7 @@ class ItemCargoLoadTest {
             ResourceLocation.parse("minecraft:solid/iron_ingot"),json).snapshot();
         var loaded=ItemCargoLoad.load(new ItemCargoPayload(IRON,3),rules,CONTAINER,0);
         var decoded=ItemCargoLoadCodec.decodeEnvelope(ItemCargoLoadCodec.encode(loaded));
-        assertEquals(loaded,decoded);assertEquals(ResourceLocation.parse("cargoverse:decal_food"),decoded.transport().decal());
+        assertEquals(loaded.payload(),decoded.payload()); assertEquals(loaded.session().paused(),decoded.session());assertEquals(ResourceLocation.parse("cargoverse:decal_food"),decoded.transport().decal());
         json.addProperty("decal","cargoverse:decal_raw_resource");
         assertNotEquals(decoded.transport(),cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fromJson(
             ResourceLocation.parse("minecraft:solid/iron_ingot"),json).snapshot());
@@ -36,8 +37,9 @@ class ItemCargoLoadTest {
             {"schema_version":2,"admission_policy":"standard","cargo_class":"solid","unit_mass":2,"transport_requirements":[]}
             """).getAsJsonObject();
         json.addProperty("unit_mass", mass);
-        if (timed) json.add("transport_requirements", JsonParser.parseString("""
-            [{"id":"cargoverse:time_limit","protection_ticks":100,"loss_interval_ticks":20,"loss_count":10}]
+        if (timed) json.add("transport", JsonParser.parseString("""
+            {"aging":{"budget_ticks":100,"temperature_rates":{"breakpoints":[],"rates":[1]},
+             "loss":{"interval_ticks":20,"amount":10}}}
             """));
         return ItemTransportProfile.fromSnapshot(ResourceLocation.parse("test:metal"), json).snapshot();
     }
@@ -90,18 +92,19 @@ class ItemCargoLoadTest {
         assertEquals(100, load.cargoMass());
     }
 
-    @Test void timedAppendSettlesThenRefreshesAndPartialWithdrawalDoesNot() {
-        var transport = profile(2, true);
-        var load = ItemCargoLoad.load(new ItemCargoPayload(IRON, 100), transport, CONTAINER, 0);
-        var appended = load.append(new ItemCargoPayload(IRON, 5), transport, CONTAINER, 140);
-        assertEquals(20, appended.lostItems());
-        var refreshed = appended.load().orElseThrow();
-        assertEquals(85, refreshed.payload().count());
-        var taken = refreshed.withdraw(5, 200);
-        assertEquals(5, taken.output().count());
-        assertEquals(80, taken.remaining().orElseThrow().payload().count());
-        assertEquals(140, taken.remaining().orElseThrow().clock().refreshedAt());
-        assertEquals(70, taken.remaining().orElseThrow().settle(260).load().orElseThrow().payload().count());
+    @Test void appendAndPartialWithdrawalKeepNumericalAgeAndExposure() {
+        var transport=profile(2,true);
+        var draft=ItemCargoLoad.load(new ItemCargoPayload(IRON,80),transport,CONTAINER,0);
+        var state=new TransportState(40.0,null,false,90,java.util.Map.of(
+            TransportState.Factor.AGING,new TransportState.Exposure(10,0)),0,false,null);
+        var session=new TransportSession(draft.session().rules(),draft.session().settings(),state,TransportImpactSampler.State.INITIAL);
+        var original=draft.withSession(session);
+        var appended=original.append(new ItemCargoPayload(IRON,5),transport,CONTAINER,140).load().orElseThrow();
+        assertEquals(85,appended.amount()); assertSame(session,appended.session());
+        var taken=appended.withdraw(5,100_000);
+        assertEquals(80,taken.remaining().orElseThrow().amount());
+        assertSame(session,taken.remaining().orElseThrow().session());
+        assertEquals(0,taken.lostItems());
     }
 
     @Test void noExtraRoundingDamageAtTransferAndEmptyHasNoClock() {
@@ -111,20 +114,26 @@ class ItemCargoLoadTest {
         assertEquals(0, result.lostItems());
         assertTrue(result.remaining().isEmpty());
         var timed = ItemCargoLoad.load(new ItemCargoPayload(IRON, 3), profile(2, true), CONTAINER, 0);
-        assertTrue(timed.settle(120).load().isEmpty());
+        assertEquals(3,timed.withdraw(3,Long.MAX_VALUE).output().count());
     }
 
-    @Test void newLoadEnvelopeRestoresFrozenRulesAndClockTogether() {
-        var loaded = ItemCargoLoad.load(new ItemCargoPayload(IRON, 100), profile(2, true), CONTAINER, 0)
-            .settle(120).load().orElseThrow();
-        var encoded = ItemCargoLoadCodec.encode(loaded);
-        var decoded = ItemCargoLoadCodec.decodeEnvelope(encoded);
-        assertEquals(loaded, decoded);
-        assertEquals(80, decoded.settle(140).load().orElseThrow().payload().count());
-        encoded.remove("Clock");
-        assertThrows(IllegalArgumentException.class, () -> ItemCargoLoadCodec.decodeEnvelope(encoded));
-        var mismatched = ItemCargoLoadCodec.encode(loaded);
-        mismatched.getCompound("Clock").putInt("AmountPerInterval", 999);
-        assertThrows(IllegalArgumentException.class, () -> ItemCargoLoadCodec.decodeEnvelope(mismatched));
+    @Test void newLoadEnvelopeRestoresSessionAndRejectsMissingFutureAndLegacyFormats() {
+        var loaded=ItemCargoLoad.load(new ItemCargoPayload(IRON,100),profile(2,true),CONTAINER,0);
+        var session=loaded.session();
+        loaded=loaded.withSession(new TransportSession(session.rules(),session.settings(),
+            TransportEvaluator.initialize(session.rules(),new TransportObservation(0,"test",40.0,1.0,false,0,false,null)),session.impactSampler()));
+        var encoded=ItemCargoLoadCodec.encode(loaded);
+        var decoded=ItemCargoLoadCodec.decodeEnvelope(encoded);
+        assertEquals(loaded.payload(),decoded.payload());
+        assertEquals(loaded.transport(),decoded.transport());
+        assertEquals(loaded.session().paused(),decoded.session());
+        encoded.remove("TransportSession");
+        assertThrows(IllegalArgumentException.class,()->ItemCargoLoadCodec.decodeEnvelope(encoded));
+        var future=ItemCargoLoadCodec.encode(loaded);
+        var json=JsonParser.parseString(future.getString("TransportSession")).getAsJsonObject();
+        json.addProperty("format_version",99); future.putString("TransportSession",json.toString());
+        assertThrows(IllegalArgumentException.class,()->ItemCargoLoadCodec.decodeEnvelope(future));
+        var legacy=ItemCargoLoadCodec.encode(loaded); legacy.putInt("Version",2);
+        assertThrows(IllegalArgumentException.class,()->ItemCargoLoadCodec.decodeEnvelope(legacy));
     }
 }

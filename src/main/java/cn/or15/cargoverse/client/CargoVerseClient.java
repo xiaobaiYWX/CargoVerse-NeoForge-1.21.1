@@ -21,6 +21,7 @@ import cn.or15.cargoverse.client.renderer.PlayerCargoTerminalRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradePointAuxiliaryRenderer;
 import cn.or15.cargoverse.client.renderer.PlayerTradeAreaMarkerRenderer;
+import cn.or15.cargoverse.client.renderer.PlayerTradeAreaMarkerModels;
 import cn.or15.cargoverse.network.ClientPacketDispatcher;
 import cn.or15.cargoverse.worldui.control.WorldUiControlComponents;
 import net.neoforged.api.distmarker.Dist;
@@ -85,12 +86,6 @@ public final class CargoVerseClient {
     public static final ModelResourceLocation
         PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY = standaloneBlockModel(
             "player_warehouse_information_cabinet/body");
-    private static final String[] PLAYER_TRADE_AREA_MARKER_TYPES = {
-        "loading", "unloading"
-    };
-    private static final String[] PLAYER_TRADE_AREA_MARKER_PARTS = {
-        "rotor_core", "arm_0", "arm_1", "arm_2", "arm_3"
-    };
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET_BODY =
         standaloneBlockModel("warehouse_information_cabinet/body");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
@@ -124,11 +119,8 @@ public final class CargoVerseClient {
         event.register(PLAYER_TRADE_BEACON_BODY);
         event.register(PLAYER_TRADE_BEACON_ROTOR);
         event.register(PLAYER_WAREHOUSE_INFORMATION_CABINET_BODY);
-        for (String type : PLAYER_TRADE_AREA_MARKER_TYPES) {
-            for (String part : PLAYER_TRADE_AREA_MARKER_PARTS) {
-                event.register(standaloneBlockModel(
-                    "player_trade_area_marker/" + type + "/" + part));
-            }
+        for (var model : PlayerTradeAreaMarkerModels.modelLocations()) {
+            event.register(ModelResourceLocation.standalone(model));
         }
         for (var model : WorldUiControlComponents.modelLocations()) {
             event.register(ModelResourceLocation.standalone(model));

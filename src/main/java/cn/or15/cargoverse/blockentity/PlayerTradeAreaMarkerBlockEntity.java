@@ -28,10 +28,10 @@ public final class PlayerTradeAreaMarkerBlockEntity extends BlockEntity {
     public UUID areaId() { return areaId; }
     public BlockPos terminalPosition() { return terminalPosition; }
     public boolean isFormed() { return areaId != null && terminalPosition != null; }
-    public PlayerCargoTerminalBlockEntity terminal() {
+    public PlayerTradeAreaController terminal() {
         if (!isFormed() || level == null || !PlayerTradeFacilityAccess.isStatic(level, worldPosition)
             || level instanceof ServerLevel server && !PlayerTradeLogisticsEndpoints.loaded(server, terminalPosition)) return null;
-        return level.getBlockEntity(terminalPosition) instanceof PlayerCargoTerminalBlockEntity terminal
+        return level.getBlockEntity(terminalPosition) instanceof PlayerTradeAreaController terminal
             && areaId.equals(terminal.areaId()) ? terminal : null;
     }
     /** Derived from the main terminal, including the saved core index while that terminal's chunk is unloaded. */

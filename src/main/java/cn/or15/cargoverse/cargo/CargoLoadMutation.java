@@ -1,5 +1,5 @@
 package cn.or15.cargoverse.cargo;
-/** Exact integer withdrawal. Callers settle the clock before choosing the quantity. */
+/** Exact integer withdrawal. Callers apply valid numerical observations before choosing quantity. */
 public final class CargoLoadMutation {
     private CargoLoadMutation() {}
     public static CargoLoad remove(CargoLoad load, int count) {

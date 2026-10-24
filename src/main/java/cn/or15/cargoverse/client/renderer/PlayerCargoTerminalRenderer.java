@@ -82,13 +82,13 @@ public final class PlayerCargoTerminalRenderer
         if (terminal.terminalType() == PlayerCargoTerminalType.LOADER) {
             WorldUiWorldRenderer.render(target, new ContainerLoaderViewState(
                 terminal.uiRevision(), terminal.hasTradePointBinding(),
-                terminal.loaderDisplay(), terminal.getBlockPos().asLong()),
+                terminal.loaderDisplay(), terminal.getBlockPos().asLong(), terminal.isAreaUsable()),
                 partialTick, poseStack, buffers, font, origin, packedLight,
                 packedOverlay);
         } else {
             WorldUiWorldRenderer.render(target, new CargoUnloaderViewState(
                 terminal.uiRevision(), terminal.hasTradePointBinding(),
-                terminal.unloaderDisplay(), terminal.getBlockPos().asLong()),
+                terminal.unloaderDisplay(), terminal.getBlockPos().asLong(), terminal.isAreaUsable()),
                 partialTick, poseStack, buffers, font, origin, packedLight,
                 packedOverlay);
         }

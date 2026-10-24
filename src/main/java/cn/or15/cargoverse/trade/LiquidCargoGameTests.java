@@ -136,6 +136,10 @@ public final class LiquidCargoGameTests {
         var managerPos=helper.absolutePos(new BlockPos(1,1,18));var block=ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL.get();
         level.setBlock(managerPos,block.defaultBlockState(),Block.UPDATE_ALL);block.setPlacedBy(level,managerPos,block.defaultBlockState(),null,ItemStack.EMPTY);
         var manager=(PlayerTradePointAuxiliaryBlockEntity)level.getBlockEntity(managerPos);
+        var managementCorner=manager.markerGroundPosition();
+        for(var pos:List.of(managementCorner.west(4),managementCorner.north(4),managementCorner.west(4).north(4)))
+            level.setBlock(pos,ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER.get().defaultBlockState(),Block.UPDATE_ALL);
+        helper.assertTrue(PlayerTradeAreaFormationService.form(level,managerPos)==PlayerTradeAreaFormationService.Result.SUCCESS,"Management area did not form");
         helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(manager,core),"Warehouse terminal did not connect");
         helper.runAfterDelay(5,()-> {
             helper.assertTrue(PlayerTradeLogisticsTestFixture.connect(level.getBlockEntity(receiverPos),core),"Tank did not connect");
@@ -160,6 +164,7 @@ public final class LiquidCargoGameTests {
             helper.assertTrue(unloader.executeTransaction(owner),"Liquid unloader did not open confirmation");
             token=CargoTransferOrderService.pendingToken(owner);helper.assertTrue(token!=null,"Missing unload token");CargoTransferOrderService.confirm(owner,unloader.getBlockPos(),token);
             helper.assertTrue(repo.findById(asset.containerId()).load().units()==1000 && tank.getFluidAmount()==4300,"Unloader still routed fluid through item service");
+            repo.save(repo.findById(asset.containerId()).withPhysical(new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",managementCorner.west(2).north(2),1,1,1,1)));
             owner.setPos(managerPos.getCenter());helper.assertTrue(manager.selectWarehouse(owner,PlayerWarehouseType.LIQUID) && manager.toggleWarehouseMode(owner),"Liquid management mode not editable");
             helper.assertTrue(manager.executeWarehouseTransfer(owner,true) && !repo.findById(asset.containerId()).hasCargo() && tank.getFluidAmount()==5300,"Free management unload failed");
             helper.succeed();

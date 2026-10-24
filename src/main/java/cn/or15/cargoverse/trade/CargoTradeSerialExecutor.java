@@ -26,7 +26,7 @@ final class CargoTradeSerialExecutor {
             lock = LOCKS.computeIfAbsent(serverIdentity, ignored -> new Object());
         }
         synchronized (lock) {
-            return operation.get();
+            return cn.or15.cargoverse.cargo.transport.CargoTransportService.duringTransfer(operation);
         }
     }
 }

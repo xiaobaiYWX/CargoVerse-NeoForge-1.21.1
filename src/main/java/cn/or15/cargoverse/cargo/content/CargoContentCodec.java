@@ -11,7 +11,7 @@ import net.minecraft.nbt.Tag;
 public final class CargoContentCodec {
     public static CompoundTag encode(CargoContent content) {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("Version", 1);
+        tag.putInt("Version", 2);
         tag.putString("Type", content.kind().id());
         if (content instanceof ItemCargoLoad items) tag.put("Data", ItemCargoLoadCodec.encode(items));
         else if (content instanceof cn.or15.cargoverse.cargo.fluid.FluidCargoLoad fluid) tag.put("Data", cn.or15.cargoverse.cargo.fluid.FluidCargoLoadCodec.encode(fluid));
@@ -20,7 +20,7 @@ public final class CargoContentCodec {
     }
     public static CargoContent decode(CompoundTag tag, HolderLookup.Provider registries) {
         if (!Set.of("Version", "Type", "Data").equals(tag.getAllKeys())
-            || !tag.contains("Version", Tag.TAG_INT) || tag.getInt("Version") != 1
+            || !tag.contains("Version", Tag.TAG_INT) || tag.getInt("Version") != 2
             || !tag.contains("Type", Tag.TAG_STRING) || !tag.contains("Data", Tag.TAG_COMPOUND))
             throw new IllegalArgumentException("Unsupported cargo content envelope");
         var kind = CargoKind.require(tag.getString("Type"));

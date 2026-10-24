@@ -61,6 +61,7 @@ public final class CargoLoadingRules {
             var definition = data.container(net.minecraft.resources.ResourceLocation.tryParse(prepared.containerDefinitionId())).orElse(null);
             if (definition == null || !prepared.load().content().transport().equals(
                 data.transportFor(option.identity().itemId(), definition))) return "transport_changed";
+            if(!cn.or15.cargoverse.cargo.transport.CargoTransportService.compatible(prepared,definition,option.transport().properties())) return "transport_changed";
         }
         return null;
     }

@@ -50,13 +50,7 @@ public final class CargoDataSet {
     public cn.or15.cargoverse.cargo.fluid.FluidTransportSnapshot fluidTransport(ResourceLocation fluid, CargoContainerDefinition container) {
         var definition=fluidProperties.get(fluid);
         var base=definition==null ? cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.fallback() : definition.snapshot();
-        if(container==null) return base;
-        var specs=new LinkedHashMap<ResourceLocation,CargoAffixSpec>();
-        base.rules().requirements().forEach(e -> {var spec=CargoAffixSpec.fromJson(e.getAsJsonObject(),"fluid"); specs.put(spec.id(),spec);});
-        container.specialDesigns().forEach(specs::remove);
-        container.designDefects().forEach(spec -> specs.put(spec.id(),spec));
-        return new cn.or15.cargoverse.cargo.fluid.FluidTransportSnapshot(new ItemTransportProfile(base.rules().profileId(),CargoClass.LIQUID,
-            base.massPerBucket(),List.copyOf(specs.values()),3,ItemAdmissionPolicy.STANDARD,base.decal()).snapshot());
+        return base; // Intrinsic properties no longer disappear when a container provides protection.
     }
     private List<ItemPropertyDefinition> properties = List.of();
     private volatile ItemTransportRules rules;
@@ -143,17 +137,7 @@ public final class CargoDataSet {
             .map(identity -> option(identity,rules().resolve(identity.itemId()))).toList();
     }
     public ItemTransportSnapshot transportFor(ResourceLocation item, CargoContainerDefinition container) {
-        var base = rules().resolve(item);
-        Map<ResourceLocation, CargoAffixSpec> requirements = new LinkedHashMap<>();
-        base.requirements().forEach(element -> {
-            var json=element.getAsJsonObject().deepCopy();
-            var spec=CargoAffixSpec.fromJson(json,"item profile");
-            requirements.put(spec.id(),spec);
-        });
-        container.specialDesigns().forEach(requirements::remove);
-        container.designDefects().forEach(spec -> requirements.put(spec.id(),spec));
-        return new ItemTransportProfile(base.profileId(),base.cargoClass(),base.unitMass(),
-            List.copyOf(requirements.values()),base.schemaVersion(),base.admissionPolicy(),base.decal()).snapshot();
+        return rules().resolve(item);
     }
     public Optional<CargoContainerDefinition> container(ResourceLocation id) { return Optional.ofNullable(containers.get(id)); }
     public Optional<ManufacturerDefinition> manufacturer(ResourceLocation id) { return Optional.ofNullable(manufacturers.get(id)); }

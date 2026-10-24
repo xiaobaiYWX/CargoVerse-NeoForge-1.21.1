@@ -65,10 +65,7 @@ public record CargoDisplayInfo(
     }
 
     private static long timeLimitDeadline(CargoLoad load, List<String> affixes) {
-        var clock=load.content() == null ? null : load.content().clock();
-        if(clock == null) return 0;
-        long duration=clock.schedule().protectionTicks();
-        return clock.refreshedAt() > Long.MAX_VALUE-duration ? Long.MAX_VALUE : clock.refreshedAt()+duration;
+        return 0; // Numerical effective age is not a wall-clock deadline. Presentation is switched in round three.
     }
 
     private static String firstNonBlank(String... values) {

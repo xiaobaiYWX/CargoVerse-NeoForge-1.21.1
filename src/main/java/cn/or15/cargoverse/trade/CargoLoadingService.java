@@ -146,7 +146,7 @@ public final class CargoLoadingService {
                 && !previousLoad.settlementCurrencyId().isBlank()
                 ? previousLoad.settlementCurrencyId()
                 : good.tradeCurrency().toString();
-            updated = CargoLoadAssembler.append(asset, container, good,
+            updated = CargoLoadAssembler.append(level, asset, container, good,
                 requestedUnits, currencyId, 0, level.getGameTime());
             repository.save(updated);
         } catch (RuntimeException exception) {
@@ -238,7 +238,7 @@ public final class CargoLoadingService {
 
             CargoDataSet data = CargoDataReloadListener.INSTANCE.get();
 
-            updated = CargoLoadAssembler.append(asset, container, good,
+            updated = CargoLoadAssembler.append(level, asset, container, good,
                 addedUnits, currencyId, transactionPrice,
                 level.getGameTime());
             PlayerShippingStyleSavedData shippingStyle =

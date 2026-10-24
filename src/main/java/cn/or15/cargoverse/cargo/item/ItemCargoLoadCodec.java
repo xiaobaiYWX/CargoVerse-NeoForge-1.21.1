@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.cargo.item;
 
-import cn.or15.cargoverse.cargo.transport.CargoLossClock;
 import cn.or15.cargoverse.cargo.transport.ItemTransportProfile;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -12,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Persists exact items, frozen transport rules and settled time in one new-format envelope. */
 public final class ItemCargoLoadCodec {
-    public static final int FORMAT_VERSION = 2;
+    public static final int FORMAT_VERSION = 3;
     private ItemCargoLoadCodec() {}
 
     public static CompoundTag encode(ItemCargoLoad load) {
@@ -26,9 +25,10 @@ public final class ItemCargoLoadCodec {
         rules.addProperty("cargo_class", load.transport().cargoClass().id());
         rules.addProperty("unit_mass", load.transport().unitMass());
         rules.add("transport_requirements", load.transport().requirements());
+        rules.add("transport", cn.or15.cargoverse.cargo.transport.model.TransportJson.writeProperties(load.transport().properties()));
         tag.putString("Profile", load.transport().profileId().toString());
         tag.putString("Transport", rules.toString());
-        if (load.clock() != null) tag.put("Clock", load.clock().save());
+        cn.or15.cargoverse.cargo.transport.TransportSessionCodec.write(tag,load.session());
         return tag;
     }
 
@@ -46,7 +46,7 @@ public final class ItemCargoLoadCodec {
     }
 
     static ItemCargoLoad decodeEnvelope(CompoundTag tag) {
-        if(!java.util.Set.of("Version","Payload","Profile","Transport","Clock").containsAll(tag.getAllKeys()))
+        if(!java.util.Set.of("Version","Payload","Profile","Transport","TransportSession").equals(tag.getAllKeys()))
             throw new IllegalArgumentException("Unknown item cargo load fields");
         if (!tag.contains("Version", Tag.TAG_INT) || tag.getInt("Version") != FORMAT_VERSION
             || !tag.contains("Payload", Tag.TAG_COMPOUND) || !tag.contains("Profile", Tag.TAG_STRING)
@@ -57,11 +57,8 @@ public final class ItemCargoLoadCodec {
         if (rules.length() > 65_536) throw new IllegalArgumentException("Oversized transport snapshot");
         var transport = ItemTransportProfile.fromSnapshot(ResourceLocation.parse(tag.getString("Profile")),
             JsonParser.parseString(rules).getAsJsonObject()).snapshot();
-        if (tag.contains("Clock") && !tag.contains("Clock", Tag.TAG_COMPOUND)) {
-            throw new IllegalArgumentException("Invalid cargo clock type");
-        }
         return new ItemCargoLoad(ItemCargoPayloadCodec.decodeEnvelope(tag.getCompound("Payload")), transport,
-            tag.contains("Clock", Tag.TAG_COMPOUND) ? CargoLossClock.load(tag.getCompound("Clock")) : null);
+            cn.or15.cargoverse.cargo.transport.TransportSessionCodec.read(tag));
     }
 
     public sealed interface DecodeResult permits Resolved, Quarantined {}

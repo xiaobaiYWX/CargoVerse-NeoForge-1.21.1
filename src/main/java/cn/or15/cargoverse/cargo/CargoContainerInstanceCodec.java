@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /** Typed native-content format. Development builds intentionally do not migrate old asset formats. */
 final class CargoContainerInstanceCodec {
-    static final int FORMAT_VERSION = 10;
+    static final int FORMAT_VERSION = 11;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     private CargoContainerInstanceCodec() {}
@@ -38,13 +38,17 @@ final class CargoContainerInstanceCodec {
         tag.putLong("StatusSinceEpochMillis", value.statusSinceEpochMillis());
         tag.putLong("SourceTerminal", value.sourceTerminal().asLong());
         tag.putBoolean("StarterContainer", value.starterContainer());
+        if(value.thermalSettings()!=null) {
+            var settings=new CompoundTag(); settings.putString("Mode",value.thermalSettings().mode().name()); settings.putDouble("Target",value.thermalSettings().target());
+            tag.put("ThermalSettings",settings);
+        }
         return tag;
     }
 
     static CargoContainerInstance decode(CompoundTag tag, HolderLookup.Provider registries) {
         if (tag == null) return null;
         int formatVersion = tag.getInt("FormatVersion");
-        if (formatVersion != FORMAT_VERSION) return null;
+        if (formatVersion != FORMAT_VERSION && formatVersion != 10) return null;
         CargoContainerSnapshot equipment = decodeEquipment(compound(tag, "Equipment"),
             formatVersion);
         return new CargoContainerInstance(
@@ -55,8 +59,14 @@ final class CargoContainerInstanceCodec {
             tag.contains("Physical", Tag.TAG_COMPOUND) ? decodePhysical(tag.getCompound("Physical")) : null,
             string(tag, "Status"), string(tag, "InvalidReason"), tag.getLong("CreatedGameTime"),
             tag.getLong("StatusSinceEpochMillis"), BlockPos.of(tag.getLong("SourceTerminal")),
-            tag.getBoolean("StarterContainer")
+            tag.getBoolean("StarterContainer"), decodeSettings(tag)
         );
+    }
+    private static cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings decodeSettings(CompoundTag tag) {
+        if(!tag.contains("ThermalSettings",Tag.TAG_COMPOUND)) return null;
+        var settings=tag.getCompound("ThermalSettings");
+        return new cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings(
+            cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Mode.valueOf(settings.getString("Mode")),settings.getDouble("Target"));
     }
 
     private static CompoundTag encodeEquipment(CargoContainerSnapshot value) {

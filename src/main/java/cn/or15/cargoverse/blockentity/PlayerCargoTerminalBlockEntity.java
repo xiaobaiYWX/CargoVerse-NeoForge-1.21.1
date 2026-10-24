@@ -7,10 +7,8 @@ import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.currency.CurrencyService;
 import cn.or15.cargoverse.locator.CargoLocatorType;
-import cn.or15.cargoverse.locator.CargoOperationArea;
 import cn.or15.cargoverse.playertrade.PlayerCargoTerminalType;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
-import cn.or15.cargoverse.playertrade.PlayerTradePointBoundComponent;
 import cn.or15.cargoverse.playertrade.PlayerTradePointComponentType;
 import cn.or15.cargoverse.playertrade.PlayerTradePointSavedData;
 import cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess;
@@ -42,7 +40,7 @@ import net.minecraft.world.phys.AABB;
 /** Player-operated cargo terminal and its server-authoritative surface UI. */
 public final class PlayerCargoTerminalBlockEntity
     extends PlayerCargoTerminalSurfaceController
-    implements CargoOperationArea, PlayerTradePointBoundComponent {
+    implements cn.or15.cargoverse.playertrade.PlayerTradeAreaController {
     private static final int REFRESH_INTERVAL = 10;
     private UUID tradePointId;
     private UUID ownerId;
@@ -205,6 +203,11 @@ public final class PlayerCargoTerminalBlockEntity
 
     public boolean executeTransaction(ServerPlayer player) {
         if (!PlayerTradeFacilityAccess.requireStatic(player, worldPosition)) return false;
+        if (!isAreaUsable()) {
+            if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                "message.cargoverse.player_trade_point.reason.area_incomplete"), true);
+            return false;
+        }
         refreshDisplay();
         if (terminalType() == PlayerCargoTerminalType.LOADER) {
             refreshDisplay();
@@ -213,6 +216,12 @@ public final class PlayerCargoTerminalBlockEntity
         PlayerTradePointBlockEntity core = core();
         if (player == null || core == null) return false;
         if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(unloaderDisplay.cargoGood())==cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) return cn.or15.cargoverse.trade.CargoTransferOrderService.openUnloading(player,this);
+        var detected = level instanceof ServerLevel server ? CargoTerminalDetectionService.detect(server, this) : null;
+        if (detected != null && !cn.or15.cargoverse.trade.CargoTransferOrderService.availableForImmediateTransfer(player.serverLevel(), detected.containerId())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                "message.cargoverse.player_trade_point.reason.asset_busy"), true);
+            return false;
+        }
         PlayerTradeTransactionService.Result result =
             PlayerTradeTransactionService.transact(player, core, this,
                 selectedGoodId(), (int)Math.round(requestedUnits));

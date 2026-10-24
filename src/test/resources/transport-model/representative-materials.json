@@ -1,0 +1,21 @@
+{
+  "ordinary_stone": {},
+  "coarse_rubble": {
+    "containment": {"required_level": 1, "loss": {"grace_ticks": 0, "interval_ticks": 1200, "amount": 1}}
+  },
+  "water_sensitive_powder": {
+    "containment": {"required_level": 2, "loss": {"grace_ticks": 0, "interval_ticks": 1200, "amount": 1}},
+    "water_exposure": {"loss": {"grace_ticks": 200, "interval_ticks": 400, "amount": 1}}
+  },
+  "fragile_material": {"impact": {"tolerance": 3, "damage_amount": 10}},
+  "perishable_material": {
+    "temperature": {"min": 10, "max": 60, "loss": {"grace_ticks": 200, "interval_ticks": 400, "amount": 1}},
+    "aging": {"budget_ticks": 36000, "temperature_rates": {"breakpoints": [20, 40], "rates": [0.2, 0.5, 1]}, "loss": {"interval_ticks": 400, "amount": 1}}
+  },
+  "water_native_mb": {"sealing": {"required_level": 1, "loss": {"grace_ticks": 0, "interval_ticks": 400, "amount": 100}}},
+  "test_sensitive_sample": {
+    "sealing": {"required_level": 2, "loss": {"grace_ticks": 0, "interval_ticks": 400, "amount": 1}},
+    "light_exposure": {"max": 5, "loss": {"grace_ticks": 0, "interval_ticks": 400, "amount": 1}},
+    "pressure": {"min": 0.8, "max": 1.2, "loss": {"grace_ticks": 0, "interval_ticks": 400, "amount": 1}}
+  }
+}

@@ -14,7 +14,6 @@ import java.util.WeakHashMap;
 
 public final class CargoVisualEffects {
     private static final int SMOKE_INTERVAL_TICKS = 10;
-    private static final int FIRE_INTERVAL_TICKS = 5;
     private static final double DAMAGE_FLASH_RANGE_SQUARED = 96.0D * 96.0D;
     private static final long DAMAGE_FLASH_SEQUENCE_AND_COOLDOWN_TICKS = 85L;
     private static final Map<ServerLevel, Map<Long, Long>> DAMAGE_FLASH_COOLDOWNS = new WeakHashMap<>();
@@ -28,30 +27,9 @@ public final class CargoVisualEffects {
         }
         for (ServerLevel level : server.getAllLevels()) {
             long gameTime = level.getGameTime();
-            if (Math.floorMod(gameTime, FIRE_INTERVAL_TICKS) == 0L) {
-                emitBurningCargoParticles(level);
-            }
             if (Math.floorMod(gameTime, SMOKE_INTERVAL_TICKS) == 0L) {
                 emitInvalidCargoSmoke(level);
             }
-        }
-    }
-
-    private static void emitBurningCargoParticles(ServerLevel level) {
-        for (CargoContainerInstance instance : CargoInstanceRepository.get(level).burning()) {
-            CargoPhysicalState cargoBox = instance.physical();
-            if (cargoBox == null) continue;
-            CargoPhysicsAdapter.CargoPhysicsState state = CargoPhysicsSnapshotCache
-                .get(level, instance.containerId(), cargoBox)
-                .orElse(null);
-            if (state == null) continue;
-
-            double[] origin = topParticleOrigin(cargoBox, state);
-            double spreadX = Math.max(0.25D, cargoBox.sizeX() * 0.18D);
-            double spreadZ = Math.max(0.25D, cargoBox.sizeZ() * 0.18D);
-            level.sendParticles(ParticleTypes.FLAME, origin[0], origin[1], origin[2], 10, spreadX, 0.20D, spreadZ, 0.08D);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, origin[0], origin[1] + 0.15D, origin[2], 12, spreadX, 0.30D, spreadZ, 0.06D);
-            level.sendParticles(ParticleTypes.SMOKE, origin[0], origin[1] + 0.25D, origin[2], 16, spreadX, 0.40D, spreadZ, 0.08D);
         }
     }
 

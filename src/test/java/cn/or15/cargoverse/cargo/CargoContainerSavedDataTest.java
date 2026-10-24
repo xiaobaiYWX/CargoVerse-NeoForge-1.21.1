@@ -28,6 +28,25 @@ class CargoContainerSavedDataTest {
         var restored=CargoTestFixtures.roundTripEquipment(data);
         assertEquals(List.of(43L),restored.pollPendingPhysicalRefreshes(10));
     }
+    @Test void numericalRuleChangesRescheduleButStateAndQuantityWritesDoNotReindexOwners() {
+        var data=new CargoContainerSavedData(); var base=loaded(1); data.put(base); data.put(loaded(2));
+        var original=(cn.or15.cargoverse.cargo.item.ItemCargoLoad)base.load().content();
+        var water=new cn.or15.cargoverse.cargo.transport.model.TransportProperties(null,null,null,
+            new cn.or15.cargoverse.cargo.transport.model.TransportProperties.Loss(0,20,1),null,null,null,null);
+        var profile=new cn.or15.cargoverse.cargo.transport.ItemTransportProfile(
+            original.transport().profileId(),original.transport().cargoClass(),2,List.of(),1,
+            cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,original.transport().decal(),water);
+        var content=new cn.or15.cargoverse.cargo.item.ItemCargoLoad(original.payload(),profile.snapshot(),
+            cn.or15.cargoverse.cargo.transport.model.TransportSession.draft(water));
+        long before=data.transportScheduleVersion();
+        var tracked=base.withLoad(base.load().withContent(content)); data.put(tracked);
+        assertTrue(data.transportScheduleVersion()>before);
+        assertEquals(List.of(1L),data.scheduledTransports().stream().map(CargoContainerInstance::containerId).toList());
+        long scheduled=data.transportScheduleVersion();
+        data.put(tracked.withLoad(CargoLoadMutation.remove(tracked.load(),1)));
+        assertEquals(scheduled,data.transportScheduleVersion());
+        assertEquals(List.of(1L,2L),data.ownedBy(OWNER).stream().map(CargoContainerInstance::containerId).toList());
+    }
     static CargoContainerInstance loaded(long id) {
         var equipment=new CargoContainerSnapshot("Atlas M","Container","cargoverse:cargo/aui/atlas/aui_atlas_sd_m","cargoverse:aui",
             "M",2,22,45,List.of("raw_resource"),List.of(new CargoClassCapacitySnapshot("raw_resource",28)),"cargoverse:void_byte",800);

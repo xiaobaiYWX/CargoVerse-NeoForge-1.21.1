@@ -96,7 +96,7 @@ public final class PlayerTradeAreaSavedData extends SavedData {
         // Only inspect overlapping entries whose controller chunk is already loaded.
         for (var entry : java.util.List.copyOf(entries.values())) if (dimension.equals(entry.dimensionId())
             && candidate.intersects(entry.bounds()) && PlayerTradeLogisticsEndpoints.loaded(level, entry.terminal())) {
-            if (!(level.getBlockEntity(entry.terminal()) instanceof cn.or15.cargoverse.blockentity.PlayerCargoTerminalBlockEntity terminal)
+            if (!(level.getBlockEntity(entry.terminal()) instanceof PlayerTradeAreaController terminal)
                 || !entry.areaId().equals(terminal.areaId())) PlayerTradeAreaFormationService.dissolve(level, entry.areaId());
         }
         return entries.values().stream()

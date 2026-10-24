@@ -9,7 +9,6 @@ import cn.or15.cargoverse.cargo.CargoLoadMutation;
 import cn.or15.cargoverse.cargo.CargoPhysicalRefreshService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
-import cn.or15.cargoverse.playertrade.PlayerTradeAreaType;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import cn.or15.cargoverse.playertrade.VaultItemTransfer;
 import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTransferSnapshot;
@@ -24,10 +23,11 @@ import net.minecraft.server.level.ServerPlayer;
 public final class PlayerWarehouseManagementService {
     private PlayerWarehouseManagementService() {}
 
-    public static Selection select(ServerLevel level, PlayerTradePointBlockEntity core,
+    public static Selection select(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity terminal,
                                    boolean unloading, int preferredIndex) {
+        var core = terminal == null ? null : terminal.core();
         if (core == null || !core.isAvailable()) return new Selection(null, null, 0, 0);
-        var area = core.operationArea(unloading ? PlayerTradeAreaType.UNLOADING : PlayerTradeAreaType.LOADING);
+        var area = terminal.operationArea();
         var asset = area == null ? null : CargoTerminalDetectionService.detect(level, area.areaBounds());
         var data = CargoDataReloadListener.INSTANCE.get();
         List<ItemCargoOption> choices;
@@ -45,9 +45,10 @@ public final class PlayerWarehouseManagementService {
         return new Selection(asset, choices.isEmpty() ? null : choices.get(index), index, choices.size());
     }
 
-    public static PlayerWarehouseTransferSnapshot preview(ServerLevel level, PlayerTradePointBlockEntity core,
+    public static PlayerWarehouseTransferSnapshot preview(ServerLevel level, PlayerTradePointAuxiliaryBlockEntity terminal,
                                                            boolean unloading, int index, int count) {
-        var selection = select(level, core, unloading, index);
+        var core = terminal == null ? null : terminal.core();
+        var selection = select(level, terminal, unloading, index);
         var asset = selection.container();
         var good = selection.good();
         var row = core == null || good == null ? null : core.listing(good.id().toString());
@@ -57,6 +58,7 @@ public final class PlayerWarehouseManagementService {
             : good == null ? CargoLoadingRules.equipment(asset).capacity()
                 : CargoLoadingRules.equipment(asset).capacityFor(good.transport());
         String reason = validate(level, core, asset, good, row, unloading, count, capacity);
+        if (core != null && terminal.operationArea() == null) reason = "area_incomplete";
         int warehouseCapacity = row != null ? row.capacity() : core != null && good != null
             ? core.insertableWarehouseItems(good.identity(), Integer.MAX_VALUE) : 0;
         return new PlayerWarehouseTransferSnapshot(asset == null ? "" : asset.displayName(),
@@ -96,14 +98,15 @@ public final class PlayerWarehouseManagementService {
             if (terminal.warehouseType() != cn.or15.cargoverse.playertrade.PlayerWarehouseType.SOLID)
                 return reject(player, "warehouse_disconnected");
             core.refreshVaultStock();
-            var preview = preview(level, core, terminal.warehouseUnloading(), terminal.warehouseCargoIndex(),
+            var preview = preview(level, terminal, terminal.warehouseUnloading(), terminal.warehouseCargoIndex(),
                 (int) terminal.warehouseRequestedUnits());
             if (!preview.transferAllowed()) return reject(player, preview.reason());
             // Re-resolve the one detected box. Never choose a different owner's box behind it.
-            var selection = select(level, core, preview.unloading(), preview.selectionIndex());
+            var selection = select(level, terminal, preview.unloading(), preview.selectionIndex());
             var asset = selection.container();
             if (asset == null || !(asset.ownerId().equals(core.ownerId()) || asset.ownerId().equals(player.getUUID())))
                 return reject(player, "not_owner");
+            if (!CargoTransferOrderService.availableForImmediateTransfer(level, asset.containerId())) return reject(player, "asset_busy");
             return commit(level, core, asset, selection.good(), preview.unloading(), preview.requestedUnits(), player);
         });
     }
@@ -114,7 +117,7 @@ public final class PlayerWarehouseManagementService {
         var repository = CargoInstanceRepository.get(level);
         try {
             var updated = unloading ? asset.withLoad(CargoLoadMutation.remove(asset.load(), count))
-                : CargoLoadAssembler.append(asset, CargoDataReloadListener.INSTANCE.get()
+                : CargoLoadAssembler.append(level, asset, CargoDataReloadListener.INSTANCE.get()
                     .container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElseThrow(), good, count,
                     cn.or15.cargoverse.currency.CurrencyService.DEFAULT_CURRENCY_ID, 0, level.getGameTime());
             receipt = core.transferVaultItems(good.identity(), count, unloading);

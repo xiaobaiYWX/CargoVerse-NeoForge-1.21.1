@@ -10,6 +10,7 @@ public interface CargoTransportRules {
     /** Mass per one native amount unit, not per UI/quote step. */
     double unitMass();
     double massFor(int nativeAmount);
+    cn.or15.cargoverse.cargo.transport.model.TransportProperties properties();
     String affixIdsRaw();
     String affixDefinitionsJson();
 }
