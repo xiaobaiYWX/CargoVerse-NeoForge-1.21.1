@@ -7,8 +7,8 @@ import net.minecraft.world.entity.player.Player;
 public final class CargoInfoAccess {
     private CargoInfoAccess() {}
 
-    public static boolean isHoldingShippingProfile(Player player) {
-        return player != null && (player.getMainHandItem().is(ModItems.PLAYER_SHIPPING_PROFILE.get())
-            || player.getOffhandItem().is(ModItems.PLAYER_SHIPPING_PROFILE.get()));
+    public static boolean isHoldingPda(Player player) {
+        return player != null && (player.getMainHandItem().is(ModItems.CARGO_INFORMATION_PDA.get())
+            || player.getOffhandItem().is(ModItems.CARGO_INFORMATION_PDA.get()));
     }
 }

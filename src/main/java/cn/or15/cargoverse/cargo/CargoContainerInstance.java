@@ -19,9 +19,18 @@ public record CargoContainerInstance(
     long statusSinceEpochMillis,
     BlockPos sourceTerminal,
     boolean starterContainer,
-    cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings thermalSettings
+    cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings thermalSettings,
+    long transportLoss
 ) {
     private static final UUID NIL_UUID = new UUID(0L, 0L);
+
+    public CargoContainerInstance(long containerId, UUID ownerId, String instanceId, String containerDefinitionId,
+        CargoContainerSnapshot container, CargoLoad load, CargoPhysicalState physical, String status, String invalidReason,
+        long createdGameTime, long statusSinceEpochMillis, BlockPos sourceTerminal, boolean starterContainer,
+        cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings thermalSettings) {
+        this(containerId, ownerId, instanceId, containerDefinitionId, container, load, physical, status, invalidReason,
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, 0);
+    }
 
     public CargoContainerInstance(long containerId, UUID ownerId, String instanceId, String containerDefinitionId,
         CargoContainerSnapshot container, CargoLoad load, CargoPhysicalState physical, String status, String invalidReason,
@@ -41,6 +50,7 @@ public record CargoContainerInstance(
 
     public CargoContainerInstance {
         containerId = Math.max(0L, containerId);
+        transportLoss = Math.max(0L, transportLoss);
         ownerId = ownerId == null ? NIL_UUID : ownerId;
         instanceId = safe(instanceId);
         containerDefinitionId = safe(containerDefinitionId);
@@ -71,32 +81,34 @@ public record CargoContainerInstance(
     public CargoContainerInstance withStatus(String status, String reason) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, reason, createdGameTime,
-            statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings);
+            statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss);
     }
 
     public CargoContainerInstance withStatusSince(long epochMillis) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, invalidReason,
-            createdGameTime, epochMillis, sourceTerminal, starterContainer, thermalSettings);
+            createdGameTime, epochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss);
     }
 
     public CargoContainerInstance withLoad(CargoLoad load) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, invalidReason,
             createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer,
-            load != null && load.content()!=null ? load.content().session().settings() : thermalSettings);
+            load != null && load.content()!=null ? load.content().session().settings() : thermalSettings,
+            load != null && load.content()!=null && (load.units() > this.load.units()
+                || this.load.content()==null || !load.identity().equals(this.load.identity())) ? 0 : transportLoss);
     }
 
     public CargoContainerInstance withContainer(CargoContainerSnapshot container) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, invalidReason,
-            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings);
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss);
     }
 
     public CargoContainerInstance withPhysical(CargoPhysicalState physical) {
         return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId,
             container, load, physical, status, invalidReason,
-            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings);
+            createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, transportLoss);
     }
 
     /** Empty assets retain operating settings; loaded settings are bounded by the frozen support. */
@@ -109,7 +121,12 @@ public record CargoContainerInstance(
                 session.rules(),settings,session.state(),session.impactSampler())));
         }
         return new CargoContainerInstance(containerId,ownerId,instanceId,containerDefinitionId,container,updated,physical,status,invalidReason,
-            createdGameTime,statusSinceEpochMillis,sourceTerminal,starterContainer,settings);
+            createdGameTime,statusSinceEpochMillis,sourceTerminal,starterContainer,settings,transportLoss);
+    }
+
+    public CargoContainerInstance withTransportLoss(long loss) {
+        return new CargoContainerInstance(containerId, ownerId, instanceId, containerDefinitionId, container, load, physical,
+            status, invalidReason, createdGameTime, statusSinceEpochMillis, sourceTerminal, starterContainer, thermalSettings, loss);
     }
 
     private static String safe(String value) { return value == null ? "" : value.trim(); }

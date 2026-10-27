@@ -53,6 +53,13 @@ record InstrumentTextureFragment(SurfaceRect bounds,
         return sourceCoordinate(this.u0, textureWidth);
     }
 
+    /** Compose scan/clip UVs with a source rectangle inside an atlas. */
+    InstrumentTextureFragment within(int u,int v,int width,int height,int textureWidth,int textureHeight) {
+        return new InstrumentTextureFragment(bounds,
+            (u+u0*width)/textureWidth,(v+v0*height)/textureHeight,
+            (u+u1*width)/textureWidth,(v+v1*height)/textureHeight);
+    }
+
     int sourceTop(int textureHeight) {
         return sourceCoordinate(this.v0, textureHeight);
     }

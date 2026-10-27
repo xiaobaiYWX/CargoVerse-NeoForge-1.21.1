@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /** Typed native-content format. Development builds intentionally do not migrate old asset formats. */
 final class CargoContainerInstanceCodec {
-    static final int FORMAT_VERSION = 11;
+    static final int FORMAT_VERSION = 12;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     private CargoContainerInstanceCodec() {}
@@ -26,6 +26,7 @@ final class CargoContainerInstanceCodec {
         CompoundTag tag = new CompoundTag();
         tag.putInt("FormatVersion", FORMAT_VERSION);
         tag.putLong("ContainerId", value.containerId());
+        tag.putLong("TransportLoss", value.transportLoss());
         tag.putUUID("OwnerId", value.ownerId());
         tag.putString("InstanceId", value.instanceId());
         tag.putString("ContainerDefinitionId", value.containerDefinitionId());
@@ -48,9 +49,8 @@ final class CargoContainerInstanceCodec {
     static CargoContainerInstance decode(CompoundTag tag, HolderLookup.Provider registries) {
         if (tag == null) return null;
         int formatVersion = tag.getInt("FormatVersion");
-        if (formatVersion != FORMAT_VERSION && formatVersion != 10) return null;
-        CargoContainerSnapshot equipment = decodeEquipment(compound(tag, "Equipment"),
-            formatVersion);
+        if (formatVersion != FORMAT_VERSION) return null;
+        CargoContainerSnapshot equipment = decodeEquipment(compound(tag, "Equipment"));
         return new CargoContainerInstance(
             Math.max(0L, tag.getLong("ContainerId")),
             tag.hasUUID("OwnerId") ? tag.getUUID("OwnerId") : NIL_UUID,
@@ -59,7 +59,7 @@ final class CargoContainerInstanceCodec {
             tag.contains("Physical", Tag.TAG_COMPOUND) ? decodePhysical(tag.getCompound("Physical")) : null,
             string(tag, "Status"), string(tag, "InvalidReason"), tag.getLong("CreatedGameTime"),
             tag.getLong("StatusSinceEpochMillis"), BlockPos.of(tag.getLong("SourceTerminal")),
-            tag.getBoolean("StarterContainer"), decodeSettings(tag)
+            tag.getBoolean("StarterContainer"), decodeSettings(tag), Math.max(0L, tag.getLong("TransportLoss"))
         );
     }
     private static cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings decodeSettings(CompoundTag tag) {
@@ -96,8 +96,7 @@ final class CargoContainerInstanceCodec {
         return tag;
     }
 
-    private static CargoContainerSnapshot decodeEquipment(CompoundTag tag,
-                                                           int formatVersion) {
+    private static CargoContainerSnapshot decodeEquipment(CompoundTag tag) {
         List<String> allowedClasses = new ArrayList<>();
         ListTag classList = tag.getList("AllowedCargoClasses", Tag.TAG_STRING);
         for (int i = 0; i < Math.min(classList.size(),
@@ -163,6 +162,7 @@ final class CargoContainerInstanceCodec {
         tag.putInt("SizeY", value.sizeY());
         tag.putInt("SizeZ", value.sizeZ());
         tag.putInt("BlockCount", value.blockCount());
+        tag.put("Layout",value.layout().save());
         return tag;
     }
 
@@ -170,7 +170,8 @@ final class CargoContainerInstanceCodec {
         return new CargoPhysicalState(
             string(tag, "DimensionId"), string(tag, "PhysicsProvider"), string(tag, "PhysicsId"),
             tag.getInt("PhysicsRuntimeId"), string(tag, "TemplateId"), BlockPos.of(tag.getLong("Origin")),
-            tag.getInt("SizeX"), tag.getInt("SizeY"), tag.getInt("SizeZ"), tag.getInt("BlockCount"));
+            tag.getInt("SizeX"), tag.getInt("SizeY"), tag.getInt("SizeZ"), tag.getInt("BlockCount"),
+            CargoPhysicalLayout.load(tag.getCompound("Layout")));
     }
 
     private static CompoundTag compound(CompoundTag tag, String key) { return SavedDataLimits.compound(tag, key); }

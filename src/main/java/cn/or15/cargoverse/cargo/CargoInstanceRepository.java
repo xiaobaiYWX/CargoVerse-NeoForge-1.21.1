@@ -44,6 +44,12 @@ public final class CargoInstanceRepository {
         return found == null ? null : findById(found.getKey());
     }
 
+    /** Inspection does not advance environmental/impact simulation. */
+    public CargoContainerInstance peekAt(BlockPos pos) {
+        var found = CargoPhysicsAdapters.current().findContainerAt(level, data, pos);
+        return found == null ? null : data.get(found.getKey());
+    }
+
     private CargoContainerInstance settle(CargoContainerInstance asset) {
         if(!cn.or15.cargoverse.cargo.transport.CargoTransportService.needsUpdates(asset)) return asset;
         var previous=asset.load().content().session().state().previous();
@@ -85,6 +91,7 @@ public final class CargoInstanceRepository {
             asset=asset.withLoad(asset.load().withContent(asset.load().content().withSession(asset.load().content().session().paused())));
         data.put(asset);
         if (asset == null || asset.containerId() <= 0L) return;
+        cn.or15.cargoverse.cargo.transport.CargoTransportService.onSaved(level,asset);
         if (asset.physical() == null) CargoSpatialIndex.remove(level, asset.containerId());
         else if(previous==null || !java.util.Objects.equals(previous.physical(),asset.physical()))
             CargoSpatialIndex.upsert(level, asset.containerId(), asset.physical());
@@ -95,6 +102,7 @@ public final class CargoInstanceRepository {
 
     // Called by the deletion service after it has selected the physical owning level.
     void remove(long containerId) {
+        cn.or15.cargoverse.cargo.transport.CargoTransportService.forgetMotion(level,containerId);
         CargoContainerInstance asset = data.get(containerId);
         boolean requested = data.isRemovalPending(containerId);
         CargoSpatialIndex.remove(level, containerId);
@@ -141,8 +149,9 @@ public final class CargoInstanceRepository {
                                                        CargoContainerInstance current) {
         if (current == null || current.physical() == null) return false;
         if (previous == null || !java.util.Objects.equals(previous.physical(), current.physical())) return true;
-        return Double.compare(previous.totalMass(), current.totalMass()) != 0
-            || !previous.load().cargoGood().equals(current.load().cargoGood())
-            || !previous.load().affixIdsRaw().equals(current.load().affixIdsRaw());
+        if(Double.compare(previous.totalMass(),current.totalMass())!=0) return true;
+        if(previous.load()==current.load() || previous.load().content()!=null && current.load().content()!=null
+            && previous.load().content().transport()==current.load().content().transport()) return false;
+        return !CargoDecalPresentation.of(previous).equals(CargoDecalPresentation.of(current));
     }
 }

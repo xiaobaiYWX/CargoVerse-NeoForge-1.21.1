@@ -28,6 +28,7 @@ import java.util.UUID;
 final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     static final SableCargoPhysicsAdapter INSTANCE = new SableCargoPhysicsAdapter();
     private static final String PROVIDER = "sable";
+    private final java.util.Set<ServerSubLevel> pendingMassPublications=java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     private SableCargoPhysicsAdapter() {
     }
@@ -186,6 +187,8 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             CargoPhysicsAdapter.super.assignMass(level, entry, containerMass,
                 cargoMass);
         if (assignment.isEmpty() || subLevel == null) return assignment;
+        if(!assignment.get().changed() && !pendingMassPublications.contains(subLevel)) return assignment;
+        pendingMassPublications.add(subLevel);
         try {
             // AssignedMass lives in a block entity, so changing it does not emit
             // a vanilla block-state event. Rebuild and publish Sable's mass data
@@ -195,6 +198,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             subLevel.updateMergedMassData((float) physicsSystem.getPartialPhysicsTick());
             physicsSystem.getPipeline().onStatsChanged(subLevel);
             physicsSystem.getPipeline().wakeUp(subLevel);
+            pendingMassPublications.remove(subLevel);
             return assignment;
         } catch (RuntimeException exception) {
             CargoVerseMod.LOGGER.warn("Unable to publish refreshed mass for cargo box {}",

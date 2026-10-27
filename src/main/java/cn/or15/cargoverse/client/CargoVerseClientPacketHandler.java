@@ -55,6 +55,10 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         CargoInfoHud.update(found, lines);
     }
 
+    @Override public void inspectCargo(cn.or15.cargoverse.network.CargoInspectionPacket packet) {
+        cn.or15.cargoverse.client.screen.CargoInspectionScreen.receive(packet);
+    }
+
     @Override
     public void flashCargoDamage(CargoDamageFlashPacket packet) {
         CargoDamageFlashRenderer.receive(packet);

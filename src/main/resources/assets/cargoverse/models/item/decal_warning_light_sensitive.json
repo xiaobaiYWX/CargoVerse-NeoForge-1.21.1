@@ -1,1 +1,1 @@
-﻿{"parent":"minecraft:item/generated","textures":{"layer0":"cargoverse:block/decal/warning_light_sensitive"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"cargoverse:block/decal/transport/light_sensitive"}}

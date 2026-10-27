@@ -3,17 +3,28 @@ package cn.or15.cargoverse.cargo.transport.model;
 import java.util.Map;
 
 /** Immutable per-load state. The previous observation is transient and deliberately not restored. */
-public record TransportState(Double internalTemperature, Double internalPressure, boolean pressureReleasing,
+public record TransportState(TransportInteriorState interior, boolean pressureReleasing,
                              double effectiveAgeTicks, Map<Factor, Exposure> exposure,
                              long impactSequence, boolean impactSettled, TransportObservation previous) {
-    public enum Factor { CONTAINMENT, SEALING, IMPACT, WATER, LIGHT, TEMPERATURE, PRESSURE, AGING }
-    public static final TransportState EMPTY = new TransportState(null, null, false, 0, Map.of(), 0, false, null);
+    public enum Factor { CONTAINMENT, SEALING, IMPACT, WATER, LIGHT, TEMPERATURE, PRESSURE, AGING,
+                         TEMPERATURE_LOWER, TEMPERATURE_UPPER, HUMIDITY, LIGHT_LOWER, TILT }
+    public static final TransportState EMPTY = new TransportState(TransportInteriorState.UNKNOWN, false, 0, Map.of(), 0, false, null);
+    public TransportState(Double temperature, Double pressure, boolean releasing, double age,
+                          Map<Factor, Exposure> exposure, long sequence, boolean settled, TransportObservation previous) {
+        this(new TransportInteriorState(temperature, pressure, null, null, TransportInteriorState.Structure.UNKNOWN),
+            releasing, age, exposure, sequence, settled, previous);
+    }
+    public Double internalTemperature() { return interior.temperature(); }
+    public Double internalPressure() { return interior.pressure(); }
+    public TransportState withStructure(TransportInteriorState.Structure structure) {
+        var next = new TransportInteriorState(interior.temperature(), interior.pressure(), interior.humidity(), interior.light(), structure);
+        return new TransportState(next, pressureReleasing, effectiveAgeTicks, exposure, impactSequence, impactSettled, previous);
+    }
     public TransportState {
-        if (internalTemperature != null) TransportProperties.finite(internalTemperature);
-        if (internalPressure != null) { TransportProperties.finite(internalPressure); if (internalPressure < 0) throw new IllegalArgumentException("Negative internal pressure"); }
+        java.util.Objects.requireNonNull(interior);
         TransportProperties.finite(effectiveAgeTicks);
         if (effectiveAgeTicks < 0 || impactSequence < 0 || impactSettled && impactSequence == 0
-            || pressureReleasing && internalPressure == null) throw new IllegalArgumentException("Invalid transport state");
+            || pressureReleasing && interior.pressure() == null) throw new IllegalArgumentException("Invalid transport state");
         exposure = Map.copyOf(exposure);
         if (exposure.containsKey(Factor.IMPACT)) throw new IllegalArgumentException("Impacts use event state, not exposure timers");
     }
@@ -21,7 +32,7 @@ public record TransportState(Double internalTemperature, Double internalPressure
     public TransportState afterAppend() { return this; }
     public TransportState afterPartialWithdrawal() { return this; }
     public TransportState paused() {
-        return new TransportState(internalTemperature, internalPressure, pressureReleasing, effectiveAgeTicks, exposure, impactSequence, impactSettled, null);
+        return new TransportState(interior.paused(), pressureReleasing, effectiveAgeTicks, exposure, impactSequence, impactSettled, null);
     }
     public record Exposure(double graceRemaining, double remainderTicks) {
         public Exposure {

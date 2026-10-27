@@ -283,11 +283,9 @@ public final class ModBlocks {
         "letter_aether_union", "letter_skyport", "letter_deepcore", "letter_verdant",
         "letter_helios", "letter_horizon", "letter_bastion", "letter_remnant"
     );
-    public static final List<String> WARNING_DECAL_TYPES = List.of(
-        "warning_time_limit", "warning_moisture_proof", "warning_cold_proof",
-        "warning_keep_upright", "warning_fragile", "warning_cold_chain",
-        "warning_height_limit", "warning_light_sensitive", "warning_radioactive", "warning_flammable"
-    );
+    public static final List<String> WARNING_DECAL_TYPES =
+        cn.or15.cargoverse.cargo.transport.model.TransportTypes.CONDITIONS.stream()
+            .map(type -> "warning_" + type.name()).toList();
     public static final Map<String, DeferredHolder<Block, Block>> DECALS = registerDecals();
     public static final DeferredHolder<Block, Block> CARGO_CLASS_DECAL_MARKER = BLOCKS.register("cargo_type_decal_marker", CargoClassDecalMarkerBlock::new);
     public static final DeferredHolder<Block, Block> AFFIX_DECAL_MARKER = BLOCKS.register("affix_decal_marker", AffixDecalMarkerBlock::new);

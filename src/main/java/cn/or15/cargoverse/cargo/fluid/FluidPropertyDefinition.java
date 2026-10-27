@@ -13,9 +13,9 @@ public record FluidPropertyDefinition(ResourceLocation fluid, FluidTransportSnap
     public static final String DIRECTORY = "cargoverse_fluid_properties";
     public static FluidPropertyDefinition fromJson(ResourceLocation file, JsonObject json) {
         String context = "fluid properties " + file;
-        if (!Set.of("schema_version", "form", "mass_per_bucket", "decal", "transport_requirements", "transport").containsAll(json.keySet()))
+        if (!Set.of("schema_version", "form", "mass_per_bucket", "decal", "transport_requirements", "transport", "transport_conditions").containsAll(json.keySet()))
             throw new IllegalArgumentException("Unknown fields in " + context);
-        int version=CargoDataJson.requiredInt(json,"schema_version",1,2,context);
+        int version=CargoDataJson.requiredInt(json,"schema_version",1,3,context);
         if (!"liquid".equals(CargoDataJson.requiredString(json,"form",context)) || !file.getPath().startsWith("liquid/"))
             throw new IllegalArgumentException("Fluid form/path mismatch");
         if (version==1 && !json.has("transport_requirements")) throw new IllegalArgumentException("Missing transport_requirements");
@@ -27,8 +27,7 @@ public record FluidPropertyDefinition(ResourceLocation fluid, FluidTransportSnap
             CargoDataJson.requiredDouble(json,"mass_per_bucket",0,1_000_000,context),
             CargoDataJson.affixSpecs(json,"transport_requirements",context),3,ItemAdmissionPolicy.STANDARD,
             CargoDataJson.requiredResourceLocation(json,"decal",context),
-            json.has("transport") ? cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.getAsJsonObject("transport"),context+".transport")
-                : cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE).snapshot()));
+            cn.or15.cargoverse.cargo.transport.model.TransportConfiguration.authoredProperties(json,version,context)).snapshot()));
     }
     public static FluidTransportSnapshot fallback() {
         return new FluidTransportSnapshot(new ItemTransportProfile(ResourceLocation.parse("cargoverse:default_liquid"),

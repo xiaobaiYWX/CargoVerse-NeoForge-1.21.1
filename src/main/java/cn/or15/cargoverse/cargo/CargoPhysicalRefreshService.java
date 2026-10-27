@@ -40,6 +40,10 @@ public final class CargoPhysicalRefreshService {
                                       CargoContainerInstance asset) {
         if (level == null || asset == null || asset.physical() == null) return;
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        // Requests carry only the ID. Always project the latest committed Load, never a caller's stale snapshot.
+        var committed=CargoContainerSavedData.get(level).get(asset.containerId());
+        if(committed!=null) asset=committed;
+        if(asset.physical()==null) return;
         if (repository.isRemovalPending(asset.containerId())) {
             repository.completePhysicalRefresh(asset.containerId());
             return;
@@ -59,7 +63,7 @@ public final class CargoPhysicalRefreshService {
         CargoPhysicalAppearanceService.RefreshResult appearance =
             CargoPhysicalAppearanceService.refresh(level, asset);
         if (!mass.retry()
-            && Double.compare(asset.container().emptyMass(), mass.containerMass()) != 0) {
+            && Math.abs(asset.container().emptyMass()-mass.containerMass())>Math.max(1.0E-8D,Math.ulp(mass.containerMass())*4)) {
             asset = asset.withContainer(asset.container().withEmptyMass(
                 mass.containerMass()));
             repository.save(asset);
@@ -74,6 +78,11 @@ public final class CargoPhysicalRefreshService {
                 "Skipped {} occupied decal slots while refreshing cargo container {}",
                 appearance.conflicts(), asset.containerId());
         }
+        if(appearance.updated()>0 && appearance.missingConditionSlots()>0)
+            CargoVerseMod.LOGGER.warn("Cargo container {} has {} conditions without authored display slots; all transport conditions remain active",
+                asset.containerId(),appearance.missingConditionSlots());
+        if("mass_anchor_conflict".equals(mass.reason()))
+            CargoVerseMod.LOGGER.warn("Cargo container {} has missing or foreign mass anchors; retained the previous physical mass",asset.containerId());
     }
 
     public static void tick(MinecraftServer server) {

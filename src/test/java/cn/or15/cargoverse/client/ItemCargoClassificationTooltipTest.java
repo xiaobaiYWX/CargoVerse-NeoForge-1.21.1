@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class ItemCargoClassificationTooltipTest {
     @Test void blockedItemsOnlyShowTheRejectionWithoutClassOrRequirements() {
-        var lines = lines(new ItemCargoClassifications.Detail(ItemAdmissionPolicy.BLOCKED, 15));
+        var lines = lines(new ItemCargoClassifications.Detail(ItemAdmissionPolicy.BLOCKED, 4095));
         assertEquals(List.of("tooltip.cargoverse.transport_blocked"), keys(lines));
         assertEquals(ChatFormatting.RED.getColor(), lines.getFirst().getStyle().getColor().getValue());
     }
@@ -27,16 +27,16 @@ class ItemCargoClassificationTooltipTest {
         assertEquals(ChatFormatting.YELLOW.getColor(), lines.getFirst().getStyle().getColor().getValue());
     }
 
-    @Test void requirementsOnlyPassTheirNamesToTheCompactLabel() {
-        var lines = lines(new ItemCargoClassifications.Detail(ItemAdmissionPolicy.STANDARD, 15));
-        assertEquals(4, lines.size());
-        String[] risks = {"fragile", "moisture_proof", "keep_upright", "flammable"};
-        for (int i = 0; i < risks.length; i++) {
+    @Test void numericalTraitsOnlyPassTheirNamesWithoutOldProtectionBitsOrTruncation() {
+        var lines = lines(new ItemCargoClassifications.Detail(ItemAdmissionPolicy.STANDARD, 4095));
+        assertEquals(12, lines.size());
+        var names = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.traitKeys(4095);
+        for (int i = 0; i < names.size(); i++) {
             var line = (TranslatableContents) lines.get(i).getContents();
             assertEquals("tooltip.cargoverse.transport_protection", line.getKey());
             assertEquals(1, line.getArgs().length);
             var name = (TranslatableContents) ((Component) line.getArgs()[0]).getContents();
-            assertEquals("affix.cargoverse." + risks[i] + ".name", name.getKey());
+            assertEquals(names.get(i), name.getKey());
         }
     }
 

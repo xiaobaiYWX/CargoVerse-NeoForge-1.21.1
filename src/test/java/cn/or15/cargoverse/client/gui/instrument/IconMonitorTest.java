@@ -10,6 +10,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IconMonitorTest {
+    @Test void changingRegionsWithinOneAtlasStillStartsAScan() {
+        var atlas=ResourceLocation.parse("cargoverse:textures/gui/transport/icons.png");
+        var first=IconMonitor.Icon.region(atlas,0,67,28,27,252,126);
+        var second=IconMonitor.Icon.region(atlas,32,67,28,27,252,126);
+        var state=new IconMonitor().createAnimationState();
+        assertFalse(state.frame(first,0).transitioning());
+        assertTrue(state.frame(second,1).transitioning());
+        assertThrows(IllegalArgumentException.class,()->IconMonitor.Icon.region(atlas,240,0,28,27,252,126));
+    }
     @Test void nonTextureSourcesUseTheSameScanAnimationAndValueIdentity() {
         var state=new IconMonitor().createAnimationState();
         var first=IconMonitor.Icon.content(new MonitorIconSource.Entity(ResourceLocation.parse("minecraft:cow")));

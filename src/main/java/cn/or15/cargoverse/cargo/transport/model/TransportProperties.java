@@ -2,17 +2,71 @@ package cn.or15.cargoverse.cargo.transport.model;
 
 import java.util.List;
 
-/** Cargo material properties, independent of medium, container and presentation names. */
-public record TransportProperties(LevelLoss containment, LevelLoss sealing, Impact impact,
-                                  Loss waterExposure, Light lightExposure, Range temperature,
-                                  Range pressure, Aging aging) {
+/** Cargo-side conditions and loss schedules, independent of container abilities and presentation names. */
+public record TransportProperties(DirectRequirements direct, StateConditions conditions,
+                                  TransportTypes.Conditions declarations) {
+    public TransportProperties(DirectRequirements direct, StateConditions conditions) { this(direct,conditions,null); }
+    public record DirectRequirements(LevelLoss containment, LevelLoss sealing) {
+        public DirectRequirements {
+            if (containment != null && containment.requiredLevel() == 0) containment = null;
+            if (sealing != null && sealing.requiredLevel() == 0) sealing = null;
+        }
+    }
+    /** Compiled cargo conditions. Velocity-window events and tilt exposure are independent. */
+    public record StateConditions(Range temperature, Range pressure, Light light, Aging aging,
+                                  Loss liquidWaterContact, Impact impact, Range humidity, Light minimumLight, Range tilt) {
+        public StateConditions(Range temperature, Range pressure, Light light, Aging aging,
+                               Loss water, Impact impact) { this(temperature,pressure,light,aging,water,impact,null,null,null); }
+        public StateConditions(Range temperature,Range pressure,Light light,Aging aging,Loss water,Impact impact,Range humidity,Light minimumLight) {
+            this(temperature,pressure,light,aging,water,impact,humidity,minimumLight,null);
+        }
+        public StateConditions {
+            if (light != null && light.max() == 15) light = null;
+            if (minimumLight != null && minimumLight.max() == 0) minimumLight = null;
+            if (pressure != null && (pressure.min() != null && pressure.min() < 0
+                || pressure.max() != null && pressure.max() < 0)) throw new IllegalArgumentException("Negative pressure boundary");
+        }
+    }
+    public TransportProperties(LevelLoss containment, LevelLoss sealing, Impact impact, Loss waterExposure,
+                               Light lightExposure, Range temperature, Range pressure, Aging aging) {
+        this(new DirectRequirements(containment, sealing),
+            new StateConditions(temperature, pressure, lightExposure, aging, waterExposure, impact));
+    }
+    public LevelLoss containment() { return direct.containment(); }
+    public LevelLoss sealing() { return direct.sealing(); }
+    public Impact impact() { return conditions.impact(); }
+    public Loss waterExposure() { return conditions.liquidWaterContact(); }
+    public Light lightExposure() { return conditions.light(); }
+    public Range temperature() { return conditions.temperature(); }
+    public Range pressure() { return conditions.pressure(); }
+    public Aging aging() { return conditions.aging(); }
+    public Range humidity() { return conditions.humidity(); }
+    public Light minimumLight() { return conditions.minimumLight(); }
+    public boolean needsHumidity() { return humidity() != null; }
+    public Range tilt() { return conditions.tilt(); }
+    /** Registered boundaries own independent schedules, but still share ONE physical temperature. */
+    public Loss temperatureBoundaryLoss(boolean upper) {
+        if (temperature()==null || (upper?temperature().max():temperature().min())==null) return null;
+        if (declarations!=null) {
+            String slot=upper?"temperature.max":"temperature.min";
+            return declarations.entries().stream().filter(e->e.type().slots().contains(slot))
+                .map(e->((TransportTypes.Bound)e.parameters()).loss()).findFirst().orElseThrow();
+        }
+        return temperature().loss();
+    }
     public static final TransportProperties NONE = new TransportProperties(null, null, null, null, null, null, null, null);
     public static final long MAX_TICKS = 1_000_000_000_000L;
     public TransportProperties {
-        if (pressure != null && (pressure.min() != null && pressure.min() < 0
-            || pressure.max() != null && pressure.max() < 0)) throw new IllegalArgumentException("Negative pressure boundary");
+        java.util.Objects.requireNonNull(direct);
+        java.util.Objects.requireNonNull(conditions);
+        if (declarations != null) {
+            var compiled = TransportConfiguration.compileValues(declarations);
+            if (compiled.equals(NONE)) throw new IllegalArgumentException("Inactive conditions must canonicalize to NONE");
+            if (!direct.equals(compiled.direct()) || !conditions.equals(compiled.conditions()))
+                throw new IllegalArgumentException("Registered conditions and compiled requirements disagree");
+        }
     }
-    public boolean needsTemperature() { return temperature != null || aging != null; }
+    public boolean needsTemperature() { return temperature() != null || aging() != null; }
     public record Loss(long graceTicks, long intervalTicks, int amount) {
         public Loss {
             if (graceTicks < 0 || graceTicks > MAX_TICKS || intervalTicks <= 0 || intervalTicks > MAX_TICKS || amount <= 0)
@@ -20,13 +74,14 @@ public record TransportProperties(LevelLoss containment, LevelLoss sealing, Impa
         }
     }
     public record LevelLoss(int requiredLevel, Loss loss) {
-        public LevelLoss { level(requiredLevel, 1, 2); java.util.Objects.requireNonNull(loss); }
+        public LevelLoss { level(requiredLevel, 0, 2); if (requiredLevel > 0) java.util.Objects.requireNonNull(loss); }
     }
+    /** Maximum short-window velocity-vector change in blocks/game-second, before additive cushioning. */
     public record Impact(double tolerance, int damageAmount) {
         public Impact { positive(tolerance); if (damageAmount <= 0) throw new IllegalArgumentException("Invalid impact damage"); }
     }
     public record Light(int max, Loss loss) {
-        public Light { level(max, 0, 14); java.util.Objects.requireNonNull(loss); }
+        public Light { level(max, 0, 15); if (max < 15) java.util.Objects.requireNonNull(loss); }
     }
     public record Range(Double min, Double max, Loss loss) {
         public Range {

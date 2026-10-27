@@ -140,6 +140,10 @@ def generateGameTestStructures = tasks.register('generateGameTestStructures') {
         it.file('data/cargoverse_transport_model/structure/rail_empty.nbt')
     }
     outputs.file(transportModelTarget)
+    def inspectionTarget = generatedGameTestResources.map {
+        it.file('data/cargoverse_inspection/structure/rail_empty.nbt')
+    }
+    outputs.file(inspectionTarget)
     doLast {
         File output = target.get().asFile
         output.parentFile.mkdirs()
@@ -162,6 +166,9 @@ def generateGameTestStructures = tasks.register('generateGameTestStructures') {
         File transportModelOutput = transportModelTarget.get().asFile
         transportModelOutput.parentFile.mkdirs()
         transportModelOutput.bytes = logisticsOutput.bytes
+        File inspectionOutput = inspectionTarget.get().asFile
+        inspectionOutput.parentFile.mkdirs()
+        inspectionOutput.bytes = output.bytes
     }
 }
 sourceSets.main.resources.srcDir(generatedGameTestResources)
@@ -221,7 +228,7 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = project.file('run-gametest')
-            systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('gameTestNamespaces').getOrElse(project.mod_id + ',cargoverse_logistics,cargoverse_transport,cargoverse_logistics_budget,cargoverse_transport_model')
+            systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('gameTestNamespaces').getOrElse(project.mod_id + ',cargoverse_logistics,cargoverse_transport,cargoverse_logistics_budget,cargoverse_transport_model,cargoverse_inspection')
         }
 
         data {

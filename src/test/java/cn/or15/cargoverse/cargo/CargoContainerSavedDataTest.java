@@ -12,7 +12,7 @@ class CargoContainerSavedDataTest {
         assertFalse(raw.contains("Items")); assertFalse(raw.contains("Good")); assertFalse(raw.contains("Integrity"));
     }
     @Test void oldAbstractFormatIsNotMigrated() {
-        for(int version:new int[]{1,2,3,4,5,6,7,8,9}) {
+        for(int version:new int[]{1,2,3,4,5,6,7,8,9,10,11}) {
             var tag=CargoContainerInstanceCodec.encode(loaded(1)); tag.putInt("FormatVersion",version);
             assertNull(CargoContainerInstanceCodec.decode(tag,null));
         }

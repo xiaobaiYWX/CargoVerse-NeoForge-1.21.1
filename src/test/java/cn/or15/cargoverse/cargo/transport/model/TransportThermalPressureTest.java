@@ -94,7 +94,9 @@ class TransportThermalPressureTest {
             var r = snapshot(p, new TransportCapabilities(0, seal, 0, 0, 0, 0, resistance));
             var state = new TransportState(null, 1.0, false, 0, Map.of(), 0, false, observation(0, null, .3, false, 0, false));
             var result = TransportEvaluator.observe(r, OFF, state, observation(20, null, .3, false, 0, false), 100);
-            assertEquals(seal == 2 && resistance == 3 ? 0 : 1, result.lostAmount());
+            assertEquals(0,result.lostAmount());
+            double halfLife=r.calibration().exchange().pressureHalfLifeTicks().get(seal);
+            assertEquals(.3+.7*Math.pow(2,-20/halfLife),result.state().internalPressure(),1e-12);
         }
     }
     @Test void pressureReleaseOpensTheEffectiveBarrierThenResealsWithHysteresis() {
@@ -102,14 +104,15 @@ class TransportThermalPressureTest {
         var r = snapshot(p, new TransportCapabilities(0, 2, 0, 0, 0, 0, 2));
         var state = new TransportState(null, 1.0, false, 0, Map.of(), 0, false, observation(0, null, .3, true, 0, false));
         int totalLost = 0;
-        for (int tick = 20; tick <= 60; tick += 20) {
+        for (int tick = 20; tick <= 100; tick += 20) {
             var result = TransportEvaluator.observe(r, OFF, state, observation(tick, null, .3, true, 0, false), 1000 - totalLost);
             state = result.state(); totalLost += result.lostAmount();
-            if (tick < 60) assertTrue(state.pressureReleasing());
+            if (tick <= 80) assertTrue(state.pressureReleasing());
         }
-        assertFalse(state.pressureReleasing()); assertEquals(.7, state.internalPressure(), 1e-12);
+        assertFalse(state.pressureReleasing());
+        assertTrue(state.internalPressure()<.7 && state.internalPressure()>.699);
         assertTrue(totalLost > 0);
-        var safe = TransportEvaluator.observe(r, OFF, state, observation(80, null, .3, true, 0, false), 1000 - totalLost);
+        var safe = TransportEvaluator.observe(r, OFF, state, observation(120, null, .3, true, 0, false), 1000 - totalLost);
         assertEquals(0, safe.lostAmount());
     }
     @Test void actualZeroPressureIsValidButUnknownPressureDoesNotBecomeVacuum() {

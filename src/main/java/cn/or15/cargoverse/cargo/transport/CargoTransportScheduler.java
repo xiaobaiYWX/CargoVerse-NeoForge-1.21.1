@@ -14,7 +14,7 @@ public final class CargoTransportScheduler {
     public static void tick(MinecraftServer server) {
         var repository=CargoInstanceRepository.get(server.overworld());
         var schedule=SCHEDULES.computeIfAbsent(server,ignored->new Schedule());
-        if(schedule.version!=repository.transportScheduleVersion()) schedule.rebuild(repository);
+        if(schedule.version!=repository.transportScheduleVersion()) { schedule.rebuild(repository); CargoTransportService.retainMotion(server,schedule.impacts); }
         long time=server.overworld().getGameTime();
         var ids=new LinkedHashSet<>(schedule.environment.get((int)(time%20))); ids.addAll(schedule.impacts);
         for(long id:ids) {
@@ -46,7 +46,7 @@ public final class CargoTransportScheduler {
         void rebuild(CargoInstanceRepository repository) {
             environment.forEach(List::clear); impacts.clear();
             for(var asset:repository.scheduledTransports()) {
-                environment.get(Math.floorMod(Long.hashCode(asset.containerId()),20)).add(asset.containerId());
+                if(CargoTransportService.needsEnvironmentUpdates(asset)) environment.get(Math.floorMod(Long.hashCode(asset.containerId()),20)).add(asset.containerId());
                 if(asset.load().content().session().rules().properties().impact()!=null) impacts.add(asset.containerId());
             }
             version=repository.transportScheduleVersion();

@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
-import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
@@ -350,9 +349,7 @@ public final class PlayerCargoTerminalBlockEntity
             return ContainerLoaderDisplaySnapshot.emptyWithRequestedUnits(requested);
         }
         PlayerTradeListing listing = core.listing(goodId);
-        String affixes = good == null ? "" : CargoAffixHelper.serializeAffixIds(
-            good.transportRequirements().stream()
-                .map(spec -> spec.id().toString()).toList());
+        String affixes = good == null ? "" : good.transport().affixIdsRaw();
         int currentUnits = container.hasCargo() ? container.load().units() : 0;
         int capacity = preview.containerCapacity();
         double unitMass = good == null ? 0.0D : good.unitMass();
@@ -380,9 +377,7 @@ public final class PlayerCargoTerminalBlockEntity
         }
         String goodId = good.id().toString();
         PlayerTradeListing listing = core.listing(goodId);
-        String affixes = CargoAffixHelper.serializeAffixIds(
-            good.transportRequirements().stream()
-                .map(spec -> spec.id().toString()).toList());
+        String affixes = good.transport().affixIdsRaw();
         int price = listing == null ? 0 : (int)Math.min(Integer.MAX_VALUE,
             requested * (long)listing.salePrice());
         return new ContainerLoaderDisplaySnapshot(-1L, "",

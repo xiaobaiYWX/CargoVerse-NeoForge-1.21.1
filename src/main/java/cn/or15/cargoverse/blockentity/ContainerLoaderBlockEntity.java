@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
-import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
@@ -16,7 +15,6 @@ import cn.or15.cargoverse.trade.CargoTerminalDetectionService;
 import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointInventoryService;
 import cn.or15.cargoverse.trade.TradePointIds;
-import cn.or15.cargoverse.trade.TradePointDefinitionResolver;
 import cn.or15.cargoverse.trade.TradePointPricingService;
 import cn.or15.cargoverse.trade.CargoTransferOrderService;
 import cn.or15.cargoverse.trade.ManufacturerTradeService;
@@ -336,9 +334,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             && !container.load().settlementCurrencyId().isBlank()
             ? container.load().settlementCurrencyId()
             : good.tradeCurrency().toString();
-        String affixes = CargoAffixHelper.serializeAffixIds(
-            good.transportRequirements().stream()
-                .map(spec -> spec.id().toString()).toList());
+        String affixes = good.transport().affixIdsRaw();
         return new CargoOption(id, good.displayName(), good.unitMass(),
             affixes, stock, maximumStock, listing.unitPrice(), priceModifier,
             CurrencyService.displayAbbreviation(currencyId));

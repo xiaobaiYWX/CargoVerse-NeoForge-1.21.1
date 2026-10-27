@@ -16,7 +16,6 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
     private final long unitMassTenths;
     private final JsonArray requirements;
     private final String affixIds;
-    private final String affixJson;
     private final int schemaVersion;
     private final ItemAdmissionPolicy admissionPolicy;
     private final boolean defaultSource;
@@ -41,9 +40,8 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
             json.addProperty("id", spec.id().toString());
             requirements.add(json);
         }
-        affixIds=specs.stream().map(spec -> spec.id().toString()).collect(java.util.stream.Collectors.joining(","));
-        affixJson=cn.or15.cargoverse.cargo.CargoAffixSerialization.encode(specs.stream()
-            .map(spec -> cn.or15.cargoverse.cargo.CargoAffixDefinitionParser.parse(profileId,spec)).toList());
+        // Historical field names remain in a few view envelopes; their values are now numerical display tokens only.
+        affixIds=String.join(",",cn.or15.cargoverse.cargo.transport.model.TransportLabels.properties(properties));
     }
 
     public ResourceLocation profileId() { return profileId; }
@@ -57,7 +55,7 @@ public final class ItemTransportSnapshot implements cn.or15.cargoverse.cargo.con
     public JsonArray requirements() { return requirements.deepCopy(); }
 
     public String affixIdsRaw() { return affixIds; }
-    public String affixDefinitionsJson() { return affixJson; }
+    public String affixDefinitionsJson() { return "[]"; }
 
     public double massFor(int count) {
         if (count < 0) throw new IllegalArgumentException("Negative item count");

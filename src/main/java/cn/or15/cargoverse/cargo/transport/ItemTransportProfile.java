@@ -75,7 +75,7 @@ public record ItemTransportProfile(ResourceLocation id, CargoClass cargoClass, d
                 CargoDataJson.requiredString(json,"admission_policy",context)),
             schema == 3 ? CargoDataJson.requiredResourceLocation(json,"decal",context)
                 : ResourceLocation.parse("cargoverse:decal_" + cargoClass.decalId()),
-            json.has("transport") ? cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.getAsJsonObject("transport"),context+".transport")
+            json.has("transport") ? cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.get("transport"),context+".transport")
                 : cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
     }
 

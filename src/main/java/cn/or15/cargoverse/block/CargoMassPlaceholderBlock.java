@@ -56,6 +56,8 @@ public final class CargoMassPlaceholderBlock extends BaseEntityBlock implements 
                           BlockState originalState,
                           BlockPos originalPos,
                           BlockPos resultingPos) {
+        if(resultingLevel.getBlockEntity(resultingPos) instanceof CargoMassPlaceholderBlockEntity component && component.containerId()>0)
+            resultingLevel.scheduleTick(resultingPos,this,1);
         if (!(resultingLevel.getBlockEntity(resultingPos) instanceof CargoMassPlaceholderBlockEntity placeholder)
             || placeholder.getAssignedMass() <= 0.0D) {
             return;
@@ -71,5 +73,18 @@ public final class CargoMassPlaceholderBlock extends BaseEntityBlock implements 
             resultingLevel.getBlockState(resultingPos),
             true
         );
+    }
+
+    @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,net.minecraft.util.RandomSource random) {
+        if(level.getBlockEntity(pos) instanceof CargoMassPlaceholderBlockEntity anchor && anchor.containerId()>0
+            && !cn.or15.cargoverse.cargo.CargoPhysicalComponents.belongsTo(level,anchor,anchor.containerId(),true)) {
+            anchor.unbind();
+            SubLevel body=Sable.HELPER.getContaining(level,pos);
+            if(body instanceof ServerSubLevel sub) {
+                var physics=SubLevelContainer.getContainer(level).physicsSystem();
+                sub.buildMassTracker(); sub.updateMergedMassData((float)physics.getPartialPhysicsTick());
+                physics.getPipeline().onStatsChanged(sub); physics.getPipeline().wakeUp(sub);
+            }
+        }
     }
 }

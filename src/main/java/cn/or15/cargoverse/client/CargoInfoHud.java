@@ -2,13 +2,13 @@ package cn.or15.cargoverse.client;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.CargoInfoAccess;
-import cn.or15.cargoverse.network.CargoInfoResponsePacket;
+import cn.or15.cargoverse.cargo.CargoInspectionView;
+import cn.or15.cargoverse.client.gui.ItemCargoIcon;
+import cn.or15.cargoverse.network.CargoInspectionPacket;
 import cn.or15.cargoverse.network.RequestCargoInfoPacket;
-import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
@@ -17,177 +17,52 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-
-import java.util.ArrayList;
 import java.util.List;
 
-@EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
+/** PDA summary only. Detailed rules are requested only when the player opens the PDA. */
+@EventBusSubscriber(modid=CargoVerseMod.MOD_ID,value=Dist.CLIENT)
 public final class CargoInfoHud {
-    private static final int DISPLAY_TTL_TICKS = 80;
-    private static final int QUERY_INTERVAL_TICKS = 60;
-
-    private static List<HudLine> lines = List.of();
-    private static int displayTicks = 0;
-    private static int queryTicks = 0;
-    private static BlockPos lastRequestedPos = null;
-
-    private CargoInfoHud() {
+    private static CargoInspectionView view;
+    private static BlockPos requested;
+    private static net.minecraft.resources.ResourceLocation dimension;
+    private static int remaining,queryTicks,refreshTicks;
+    private CargoInfoHud(){}
+    /** Legacy diagnostic replies no longer populate the runtime HUD. */
+    public static void update(boolean found,List<String> ignored){}
+    public static void receive(CargoInspectionPacket packet) {
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||mc.level==null||!CargoInfoAccess.isHoldingPda(mc.player)
+            ||!packet.dimension().equals(mc.level.dimension().location())||!packet.pos().equals(requested))return;
+        view=packet.view();remaining=view==null?0:80;
     }
-
-    public static void update(boolean found, List<String> newLines) {
-        if (!found || newLines == null || newLines.isEmpty()) {
-            clear();
-            return;
+    private static void clear(){view=null;requested=null;dimension=null;remaining=0;queryTicks=0;refreshTicks=0;}
+    @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||mc.level==null||mc.screen!=null||!CargoInfoAccess.isHoldingPda(mc.player)
+            ||!(mc.hitResult instanceof BlockHitResult hit)||hit.getType()!=HitResult.Type.BLOCK){clear();return;}
+        if(!hit.getBlockPos().equals(requested)||!mc.level.dimension().location().equals(dimension)) {
+            view=null;remaining=0;refreshTicks=0;
+            requested=hit.getBlockPos().immutable();dimension=mc.level.dimension().location();
         }
-        lines = new ArrayList<>();
-        for (String line : newLines) {
-            lines.add(new HudLine(line, new ClientTerminalClock(), colorFor(line)));
-        }
-        displayTicks = DISPLAY_TTL_TICKS;
+        if(remaining>0)remaining--;
+        if(queryTicks>0)queryTicks--;
+        if(refreshTicks>0)refreshTicks--;
+        if(queryTicks>0||refreshTicks>0)return;
+        queryTicks=2;refreshTicks=view==null?4:10;
+        PacketDistributor.sendToServer(new RequestCargoInfoPacket(requested));
     }
-
-    @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null) {
-            clear();
-            return;
-        }
-        if (!CargoInfoAccess.isHoldingShippingProfile(minecraft.player)) {
-            clear();
-            return;
-        }
-        if (minecraft.screen != null) {
-            return;
-        }
-
-        queryLookedCargo(minecraft);
-
-        if (displayTicks > 0) {
-            displayTicks--;
-        }
-    }
-
-    @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Post event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.screen != null || displayTicks <= 0 || lines.isEmpty()) {
-            return;
-        }
-        if (!CargoInfoAccess.isHoldingShippingProfile(minecraft.player)) {
-            return;
-        }
-
-        GuiGraphics graphics = event.getGuiGraphics();
-        Font font = minecraft.font;
-        int centerX = graphics.guiWidth() / 2;
-        int centerY = graphics.guiHeight() / 2;
-        List<String> renderedLines = lines.stream().map(HudLine::text).toList();
-        int maxWidth = Math.max(1, Math.min(260, graphics.guiWidth() - 18));
-        int width = 0;
-        for (String line : renderedLines) {
-            width = Math.max(width, font.width(line));
-        }
-        width = Math.min(width, maxWidth);
-        int height = lines.size() * 10 + 6;
-        int x = Math.max(6, Math.min(centerX + 12, graphics.guiWidth() - width - 8));
-        int y = Math.max(6, Math.min(centerY - Math.min(42, lines.size() * 5),
-            graphics.guiHeight() - height - 6));
-
-        graphics.fill(x - 4, y - 4, x + width + 6, y + height, 0xAA101014);
-        graphics.fill(x - 4, y - 4, x - 2, y + height, 0xFF5CB6FF);
-        for (int i = 0; i < lines.size(); i++) {
-            HudLine hudLine = lines.get(i);
-            String line = renderedLines.get(i);
-            if (font.width(line) > maxWidth) {
-                line = font.plainSubstrByWidth(line, Math.max(0, maxWidth - font.width("..."))) + "...";
-            }
-            if (!line.isBlank()) {
-                graphics.drawString(font, line, x, y + i * 10, hudLine.color(), false);
-            }
-        }
-    }
-
-    private static void clear() {
-        lines = List.of();
-        displayTicks = 0;
-        queryTicks = 0;
-        lastRequestedPos = null;
-    }
-
-    private static void queryLookedCargo(Minecraft minecraft) {
-        if (!(minecraft.hitResult instanceof BlockHitResult blockHit) || blockHit.getType() != HitResult.Type.BLOCK) {
-            lines = List.of();
-            displayTicks = 0;
-            lastRequestedPos = null;
-            queryTicks = 0;
-            return;
-        }
-
-        BlockPos pos = blockHit.getBlockPos();
-        if (lastRequestedPos != null && !pos.equals(lastRequestedPos)) {
-            lines = List.of();
-            displayTicks = 0;
-        }
-        if (queryTicks > 0 && pos.equals(lastRequestedPos)) {
-            queryTicks--;
-            return;
-        }
-
-        PacketDistributor.sendToServer(new RequestCargoInfoPacket(pos));
-        lastRequestedPos = pos;
-        queryTicks = QUERY_INTERVAL_TICKS;
-    }
-
-    private static String resolveLine(String line) {
-        if (CargoInfoResponsePacket.isTranslationListLine(line)) {
-            String key = CargoInfoResponsePacket.translationKey(line);
-            List<String> translatedItems = new ArrayList<>();
-            for (String itemKey : CargoInfoResponsePacket.translationArgs(line)) {
-                translatedItems.add(I18n.get(itemKey));
-            }
-            String separator = I18n.get("item.cargoverse.cargo_info.affix_separator");
-            return I18n.get(key, String.join(separator, translatedItems));
-        }
-        if (CargoInfoResponsePacket.isTranslationLine(line)) {
-            String key = CargoInfoResponsePacket.translationKey(line);
-            List<String> args = CargoInfoResponsePacket.translationArgs(line);
-            Object[] translatedArgs = new Object[args.size()];
-            for (int i = 0; i < args.size(); i++) {
-                String arg = args.get(i);
-                translatedArgs[i] = CargoInfoResponsePacket.isArgKey(arg)
-                    ? I18n.get(CargoInfoResponsePacket.argKeyValue(arg))
-                    : arg;
-            }
-            return I18n.get(key, translatedArgs);
-        }
-        return line == null ? "" : line;
-    }
-
-    private static int colorFor(String line) {
-        if (!CargoInfoResponsePacket.isTranslationLine(line) && !CargoInfoResponsePacket.isTranslationListLine(line) && !CargoInfoResponsePacket.isTranslationTicksLine(line)) {
-            return 0xFFE7E7E7;
-        }
-        return switch (CargoInfoResponsePacket.translationKey(line)) {
-            case "item.cargoverse.cargo_info.line.name" -> 0xFFDFAF5A;
-            case "item.cargoverse.cargo_info.line.weight" -> 0xFF9ED9E8;
-            case "item.cargoverse.cargo_info.line.remaining_time" -> 0xFFFFD166;
-            case "item.cargoverse.cargo_info.line.affixes" -> 0xFFC8A8FF;
-            case "item.cargoverse.cargo_info.line.owner" -> 0xFF75C9FF;
-            default -> 0xFFE7E7E7;
-        };
-    }
-
-    private record HudLine(String rawLine, ClientTerminalClock clock, int color) {
-        private String text() {
-            if (CargoInfoResponsePacket.isTranslationTicksLine(this.rawLine)) {
-                String key = CargoInfoResponsePacket.translationKey(this.rawLine);
-                long syncedTicks = CargoInfoResponsePacket.translationTicks(this.rawLine);
-                String text = syncedTicks < 0L ? "-" : ClientTerminalClock.formatTicks(this.clock.remainingTicks(syncedTicks));
-                return I18n.get(key, text);
-            }
-            return resolveLine(this.rawLine);
-        }
+    @SubscribeEvent public static void render(RenderGuiEvent.Post e) {
+        var mc=Minecraft.getInstance();
+        if(view==null||remaining<=0||mc.player==null||mc.screen!=null||!CargoInfoAccess.isHoldingPda(mc.player))return;
+        if(!(mc.hitResult instanceof BlockHitResult hit)||!hit.getBlockPos().equals(requested))return;
+        var g=e.getGuiGraphics();int x=Math.max(5,Math.min(g.guiWidth()-170,g.guiWidth()/2+12));
+        int y=Math.max(8,g.guiHeight()/2-30);
+        g.fill(x-4,y-4,x+164,y+43,0xBB101014);
+        g.drawString(mc.font,mc.font.plainSubstrByWidth(view.name(),160),x,y,0xFFDFAF5A,false);
+        ItemCargoIcon.render(g,view.good(),x,y+12,16);
+        g.drawString(mc.font,view.quantity(),x+21,y+16,0xFFE7E7E7,false);
+        g.drawString(mc.font,mc.font.plainSubstrByWidth(Component.translatable("screen.cargoverse.cargo_pda.owner",view.owner()).getString(),160),
+            x,y+33,0xFF75C9FF,false);
     }
 }
 

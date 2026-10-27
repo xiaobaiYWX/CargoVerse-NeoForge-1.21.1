@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.ship;
 
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
-import cn.or15.cargoverse.cargo.CargoDecalMarkerResolver;
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoPhysicalState;
 import cn.or15.cargoverse.physics.CargoMassPlaceholderHelper;
@@ -41,6 +40,8 @@ public final class CargoContainerSpawner {
             return CargoContainerSpawnResult.failure("Template not found: " + templateId);
         StructureTemplate template = optionalTemplate.get();
         Vec3i size = template.getSize();
+        if(template.filterBlocks(BlockPos.ZERO,new StructurePlaceSettings(),cn.or15.cargoverse.registry.ModBlocks.CARGO_MASS_PLACEHOLDER.get()).isEmpty())
+            return CargoContainerSpawnResult.failure("Template has no mass anchors: "+templateId);
         if (size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0)
             return CargoContainerSpawnResult.failure("Template has invalid size: " + templateId);
 
@@ -57,19 +58,28 @@ public final class CargoContainerSpawner {
             return CargoContainerSpawnResult.failure("Template placement failed: " + templateId);
 
         sanitizeTemplatePlacedBlocks(level, origin, size);
-        resolveEmptyDecals(level, origin, size);
         List<BlockPos> placedBlocks = collectPlacedBlocks(level, origin, size);
         if (placedBlocks.isEmpty())
             return CargoContainerSpawnResult.failure("No cargo blocks found after placement: " + templateId);
+        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        var layout=cn.or15.cargoverse.cargo.CargoPhysicalLayout.capture(level,origin,placedBlocks);
+        var picture=cn.or15.cargoverse.cargo.CargoDecalPresentation.of(asset);
+        for(var slot:layout.displays()) {
+            if(level.getBlockEntity(origin.offset(slot.position())) instanceof cn.or15.cargoverse.blockentity.CargoDecalAnchorBlockEntity anchor) {
+                anchor.bind(asset.containerId()); anchor.updateDisplay(asset.containerId(),picture.artwork(slot.condition(),slot.slot()));
+            }
+        }
+        for(var pos:layout.massAnchors()) {
+            if(level.getBlockEntity(origin.offset(pos)) instanceof cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity anchor) anchor.bind(asset.containerId());
+        }
         CargoMassPlaceholderHelper.MassAssignment mass = CargoMassPlaceholderHelper.assign(
             level, placedBlocks, offer.stats().emptyMass(), 0.0D);
         CargoContainerInstance resolvedAsset = asset.withContainer(
             asset.container().withEmptyMass(mass.containerMass()));
 
-        CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         CargoPhysicalState entry = new CargoPhysicalState(
             level.dimension().location().toString(), "", "", 0, templateId.toString(), origin.immutable(),
-            size.getX(), size.getY(), size.getZ(), placedBlocks.size());
+            size.getX(), size.getY(), size.getZ(), placedBlocks.size(),layout);
         long cargoBoxId = asset.containerId();
         CargoPhysicsAdapter.AssemblyResult physics = CargoPhysicsAdapters.current().assembleContainer(
             level, cargoBoxId, entry, placedBlocks);
@@ -99,16 +109,6 @@ public final class CargoContainerSpawner {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                     level.setBlock(pos, state, Block.UPDATE_ALL);
                 }
-            }
-    }
-
-    private static void resolveEmptyDecals(ServerLevel level, BlockPos origin, Vec3i size) {
-        for (int x = 0; x < size.getX(); x++) for (int y = 0; y < size.getY(); y++)
-            for (int z = 0; z < size.getZ(); z++) {
-                BlockPos pos = origin.offset(x, y, z);
-                BlockState current = level.getBlockState(pos);
-                BlockState resolved = CargoDecalMarkerResolver.resolve(current, CargoDecalMarkerResolver.NONE_DECAL, List.of());
-                if (resolved != current) level.setBlock(pos, resolved, Block.UPDATE_ALL);
             }
     }
 

@@ -35,7 +35,6 @@ class ContainerLoaderDisplayTest {
         assertEquals(96, ContainerLoaderDisplay.CAPACITY_WIDTH);
         assertEquals(200, ContainerLoaderDisplay.TOP_DELTA_X);
         assertEquals(88, ContainerLoaderDisplay.TOP_DELTA_WIDTH);
-        assertEquals(5, cn.or15.cargoverse.cargo.CargoAffixHelper.MAX_AFFIXES);
     }
 
     @Test

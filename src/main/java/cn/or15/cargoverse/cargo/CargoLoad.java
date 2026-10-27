@@ -35,7 +35,6 @@ public record CargoLoad(CargoContent content, CompoundTag affixState, int acquis
     public int purchasePrice() { return acquisitionCost; }
     public String affixIdsRaw() { return content == null ? "" : content.transport().affixIdsRaw(); }
     public String affixDefinitionsJson() { return content == null ? "[]" : content.transport().affixDefinitionsJson(); }
-    public CargoAffixDefinition affixDefinition(String id) { return CargoAffixSerialization.find(affixDefinitionsJson(), id); }
     public boolean isActive() { return !isInvalid(); }
     public boolean isInvalid() { return "invalid".equals(status); }
     public CargoLoad withContent(CargoContent value) {

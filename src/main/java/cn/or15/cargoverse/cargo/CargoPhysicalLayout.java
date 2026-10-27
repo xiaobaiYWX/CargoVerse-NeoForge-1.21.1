@@ -1,0 +1,78 @@
+package cn.or15.cargoverse.cargo;
+
+import cn.or15.cargoverse.block.AffixDecalMarkerBlock;
+import cn.or15.cargoverse.block.StaticDecalBlock;
+import cn.or15.cargoverse.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.*;
+
+/** Authored component positions frozen at assembly, independent of subsequent template reloads. */
+public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, List<BlockPos> massAnchors) {
+    public static final CargoPhysicalLayout UNRECORDED = new CargoPhysicalLayout(false,List.of(),List.of());
+    public static final int MAX_COMPONENTS=4096;
+    public CargoPhysicalLayout {
+        displays=List.copyOf(displays);
+        massAnchors=massAnchors.stream().map(BlockPos::immutable).toList();
+        if(displays.size()+massAnchors.size()>MAX_COMPONENTS) throw new IllegalArgumentException("Too many cargo components");
+        var positions=new HashSet<BlockPos>();
+        for(var slot:displays) if(!positions.add(slot.position())) throw new IllegalArgumentException("Duplicate cargo component");
+        for(var pos:massAnchors) if(!positions.add(pos)) throw new IllegalArgumentException("Duplicate cargo component");
+    }
+    public record DisplaySlot(BlockPos position, boolean condition, Direction facing, StaticDecalBlock.DecalSize size, int slot) {
+        public DisplaySlot {
+            position=position.immutable();
+            if(!facing.getAxis().isHorizontal() || slot<0 || slot>15) throw new IllegalArgumentException("Invalid display layout");
+            Objects.requireNonNull(size);
+        }
+        public BlockState state() {
+            var state=(condition?ModBlocks.AFFIX_DECAL_MARKER:ModBlocks.CARGO_CLASS_DECAL_MARKER).get().defaultBlockState()
+                .setValue(StaticDecalBlock.FACING,facing).setValue(StaticDecalBlock.SIZE,size);
+            return condition?state.setValue(AffixDecalMarkerBlock.SLOT,slot):state;
+        }
+    }
+    public static CargoPhysicalLayout capture(BlockGetter level,BlockPos origin,List<BlockPos> blocks) {
+        var displays=new ArrayList<DisplaySlot>(); var masses=new ArrayList<BlockPos>();
+        for(var pos:blocks) {
+            var state=level.getBlockState(pos); var relative=pos.subtract(origin);
+            if(state.is(ModBlocks.CARGO_MASS_PLACEHOLDER.get())) masses.add(relative);
+            else if(state.is(ModBlocks.CARGO_CLASS_DECAL_MARKER.get()) || state.is(ModBlocks.AFFIX_DECAL_MARKER.get())) {
+                boolean condition=state.is(ModBlocks.AFFIX_DECAL_MARKER.get());
+                displays.add(new DisplaySlot(relative,condition,state.getValue(StaticDecalBlock.FACING),
+                    state.getValue(StaticDecalBlock.SIZE),condition?state.getValue(AffixDecalMarkerBlock.SLOT):0));
+            }
+        }
+        return new CargoPhysicalLayout(true,displays,masses);
+    }
+    public void validateBounds(int x,int y,int z) {
+        for(var pos:java.util.stream.Stream.concat(displays.stream().map(DisplaySlot::position),massAnchors.stream()).toList())
+            if(pos.getX()<0 || pos.getY()<0 || pos.getZ()<0 || pos.getX()>=x || pos.getY()>=y || pos.getZ()>=z)
+                throw new IllegalArgumentException("Cargo component outside physical bounds");
+    }
+    public CompoundTag save() {
+        var tag=new CompoundTag(); tag.putBoolean("Captured",captured);
+        var slots=new ListTag();
+        for(var s:displays) {
+            var row=new CompoundTag(); row.putLong("Pos",s.position().asLong()); row.putBoolean("Condition",s.condition());
+            row.putString("Facing",s.facing().getName()); row.putString("Size",s.size().getSerializedName()); row.putInt("Slot",s.slot()); slots.add(row);
+        }
+        tag.put("Displays",slots); tag.putLongArray("MassAnchors",massAnchors.stream().mapToLong(BlockPos::asLong).toArray()); return tag;
+    }
+    public static CargoPhysicalLayout load(CompoundTag tag) {
+        var rows=tag.getList("Displays",Tag.TAG_COMPOUND); var masses=tag.getLongArray("MassAnchors");
+        if(rows.size()+masses.length>MAX_COMPONENTS) throw new IllegalArgumentException("Too many saved cargo components");
+        var slots=new ArrayList<DisplaySlot>();
+        for(int i=0;i<rows.size();i++) {
+            var row=rows.getCompound(i); var facing=Direction.byName(row.getString("Facing"));
+            var size=Arrays.stream(StaticDecalBlock.DecalSize.values()).filter(s->s.getSerializedName().equals(row.getString("Size"))).findFirst().orElseThrow();
+            if(facing==null) throw new IllegalArgumentException("Invalid cargo display direction");
+            slots.add(new DisplaySlot(BlockPos.of(row.getLong("Pos")),row.getBoolean("Condition"),facing,size,row.getInt("Slot")));
+        }
+        return new CargoPhysicalLayout(tag.getBoolean("Captured"),slots,Arrays.stream(masses).mapToObj(BlockPos::of).toList());
+    }
+}

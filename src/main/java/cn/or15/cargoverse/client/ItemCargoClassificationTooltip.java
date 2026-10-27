@@ -39,12 +39,9 @@ public final class ItemCargoClassificationTooltip {
             tooltip.add(Component.translatable("tooltip.cargoverse.transport_empty_storage")
                 .withStyle(ChatFormatting.YELLOW));
         }
-        String[] protections = {"fragile", "moisture_proof", "keep_upright", "flammable"};
-        for (int i = 0; i < protections.length; i++) {
-            if ((detail.protections() & (1 << i)) != 0)
-                tooltip.add(Component.translatable("tooltip.cargoverse.transport_protection",
-                    Component.translatable("affix.cargoverse." + protections[i] + ".name")).withStyle(ChatFormatting.GRAY));
-        }
+        for (String key : cn.or15.cargoverse.cargo.transport.model.TransportPresentation.traitKeys(detail.traits()))
+            tooltip.add(Component.translatable("tooltip.cargoverse.transport_protection",
+                Component.translatable(key)).withStyle(ChatFormatting.GRAY));
     }
 
 }

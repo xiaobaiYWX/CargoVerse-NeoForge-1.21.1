@@ -1,6 +1,5 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.client.gui.CargoAffixIcon;
 import cn.or15.cargoverse.client.gui.instrument.*;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderContext;
 import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
@@ -107,9 +106,11 @@ public final class CargoManufacturingPlatformDisplay {
             }
         }
         for (int i=0;i<5;i++) if (CargoManufacturingPlatformWorldUi.SPECIAL_DESIGNS.get(i).equals(id)) {
-            var icon = populated && i < snapshot.specialDesigns().size()
-                ? CargoAffixIcon.monitorIcon(snapshot.specialDesigns().get(i)) : java.util.Optional.<IconMonitor.Icon>empty();
-            if (icon.isPresent()) TRANSPORT_REQUIREMENT_ICON.renderAnimated(
+            String label = populated ? cn.or15.cargoverse.cargo.transport.model.TransportLabels.visible(snapshot.protectionLevels(),i,5,
+                net.minecraft.client.Minecraft.getInstance().level==null?0:net.minecraft.client.Minecraft.getInstance().level.getGameTime()) : null;
+            var icon = label==null ? java.util.Optional.<IconMonitor.Icon>empty()
+                : cn.or15.cargoverse.client.gui.TransportLabelIcon.monitorIcon(label);
+            if (icon.isPresent()) cn.or15.cargoverse.client.gui.TransportLabelIcon.monitor(label).renderAnimated(
                 context, icon.get(), context.canvasBounds(),
                 WorldUiRenderLayers.CONTENT, animation.transportRequirements[i]);
             else TRANSPORT_REQUIREMENT_ICON.renderEmpty(context,

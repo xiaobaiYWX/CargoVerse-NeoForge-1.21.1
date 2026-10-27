@@ -9,7 +9,6 @@ import cn.or15.cargoverse.trade.resource.ResourceTableDefinition;
 import cn.or15.cargoverse.trade.resource.ResourceTables;
 import cn.or15.cargoverse.registration.RegistrationPointDefinition;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -208,7 +207,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
             ResourceLocation fileId = entry.getKey();
             ResourceLocation definitionId = definitionId(fileId, directory);
             try (InputStreamReader reader = new InputStreamReader(entry.getValue().open(), StandardCharsets.UTF_8)) {
-                values.put(definitionId, JsonParser.parseReader(reader));
+                values.put(definitionId, StrictDataJson.read(reader));
             } catch (IOException | RuntimeException exception) {
                 throw new IllegalArgumentException("Unable to read " + directory + " definition " + fileId,
                     exception);

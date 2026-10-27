@@ -102,9 +102,9 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-物品基础属性采用 schema 1 的逐物品 JSON，内置 2312 份，按“物品命名空间／四大形态／物品路径”维护。形态为独立固体 solid、液体 liquid、气体 gas、活体 living；本期实际物品均为 solid，物品与液体运输已开放，气体与生物业务仍待实现。质量、准入、运输条件和贴花直接在物品文件中声明，不再维护运输分组和成员标签；贴花不由分类推断。缺失定义采用源码默认值，装柜冻结 schema 3 规则及贴花，重载不改写途中货物。`tools/verify-item-properties.cjs` 只读核验；查阅表不是数据生成源。自然贸易点引用 schema 3 资源表，玩家贸易点使用仓库 SET 的精确变体报价与实际保险库容量，价格和经验不写入物品属性。货柜当前为 64 个主型号＋9 个历史 ID，共 73 份定义；本期 45 款采用实际结构，Silo 为 L／X／XL，Apollo 为 M／L／X。制造许可证与 size_class 一致；Silo／Reliquary 五款现有全型号测试配方，正式投放仍待平衡。4 款液体柜已开放基础业务并暂用同规格 AUI 结构，其余 15 款专项不制造，历史资产不自动换壳。实际模板清单及 SHA-256 由 tools/container-template-catalog.json 记录，tools/verify-container-templates.cjs 只读核验。详见外部文档[物品属性格式](../CargoVerse-Docs/docs/10数据包定义与模板/01_物品运输/README.md)及[现行实现与待验收](../CargoVerse-Docs/docs/14运输分类统计/08_现行实现与待验收.md)。
+物品基础属性使用逐物品 JSON，内置 2315 份；新运输条件使用 schema 3，现有旧资源仍按实际 schema 读取，按“物品命名空间／四大形态／物品路径”维护。形态为独立固体 solid、液体 liquid、气体 gas、活体 living；本期实际物品均为 solid，物品与液体运输已开放，气体与生物业务仍待实现。质量、准入、运输条件和贴花直接在物品文件中声明，不再维护运输分组和成员标签；贴花不由分类推断。缺失定义采用源码默认值，装柜冻结 schema 3 规则及贴花，重载不改写途中货物。Java 解析／资源测试及真实注册 GameTest 核验实际数据；查阅表不是数据生成源。自然贸易点引用 schema 3 资源表，玩家贸易点使用仓库 SET 的精确变体报价与实际保险库容量，价格和经验不写入物品属性。货柜当前为 64 个主型号＋9 个历史 ID，共 73 份定义；本期 45 款采用实际结构，Silo 为 L／X／XL，Apollo 为 M／L／X。制造许可证与 size_class 一致；Silo／Reliquary 五款现有全型号测试配方，正式投放仍待平衡。4 款液体柜已开放基础业务并暂用同规格 AUI 结构，其余 15 款专项不制造，历史资产不自动换壳。实际模板清单及 SHA-256 由 tools/container-template-catalog.json 记录，tools/verify-container-templates.cjs 只读核验。详见外部文档[物品属性格式](../CargoVerse-Docs/docs/10数据包定义与模板/01_物品运输/README.md)及[现行实现与待验收](../CargoVerse-Docs/docs/14运输分类统计/08_现行实现与待验收.md)。
 
-`cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。装载、卸载和生成范围由独立定位点提供；业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
+`cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。普通贸易点的装载、卸载和生成范围由定位点提供；玩家装卸／仓库管理终端使用自身主角与三根被动杆形成的独立区域。业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 
 交易币种固定为 `cargoverse:void_byte`。玩家必须携带 `cargoverse:void_settlement_unit` 才能完成需要付款或收款的业务；终端价格仪表统一显示缩写 `VB`。虚空混合物保留异常物质设定，不再提供抽象货物定义、世界流体或配套流体储运，也不会自动转换为交易余额。
 
@@ -148,7 +148,7 @@ Windows：
 .\gradlew.bat build
 ```
 
-日常变更按影响范围选择测试，不默认运行全量回归；数据调整先做生成检查和相关单元测试，涉及服务端交互再增加相应 GameTest。发布或跨系统重构需要完整回归时使用 `.\gradlew.bat test jar runGameTestServer`。范围选择见[变更验证策略](../CargoVerse-Docs/docs/06开发与运维/06_变更验证策略.md)；自动回归不替代客户端视觉与多人性能验收。当前货柜根版本 5、实例格式 10、内容封套 1、物品包络 2、经济版本 15、网络协议 69；客户端和服务端须使用同版。开发期不迁移旧实例条目，测试货柜需重建。
+日常变更按影响范围选择测试，不默认运行全量回归；数据调整先做生成检查和相关单元测试，涉及服务端交互再增加相应 GameTest。发布或跨系统重构需要完整回归时使用 `.\gradlew.bat test jar runGameTestServer`。范围选择见[变更验证策略](../CargoVerse-Docs/docs/06开发与运维/06_变更验证策略.md)；自动回归不替代客户端视觉与多人性能验收。现行版本与保存边界见[运输运行时](../CargoVerse-Docs/docs/01货柜系统/01核心系统/14_运输数值运行时.md#保存采样与性能)；客户端和服务端须使用同版。开发期不猜测迁移旧载荷，异常原文保留隔离，不覆盖为空柜。
 
 构建产物位于：
 

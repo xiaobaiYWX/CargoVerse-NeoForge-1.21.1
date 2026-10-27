@@ -2,7 +2,6 @@ package cn.or15.cargoverse.player;
 
 import cn.or15.cargoverse.cargo.CargoInstanceRepository;
 import cn.or15.cargoverse.cargo.CargoContainerDispatchPoints;
-import cn.or15.cargoverse.cargo.data.CargoAffixSpec;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.CargoDataSet;
 import cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot;
@@ -14,9 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.TreeSet;
 
 /**
  * Builds the authoritative snapshot consumed by every shipping-profile page.
@@ -163,9 +160,13 @@ public final class PlayerShippingProfileViewService {
                 var physical = instance.physical();
                 int capacity = instance.hasCargo()
                     ? instance.load().capacityIn(instance.container())
-                    : instance.container().capacity();
-                var affixes = resolvedAffixes(definitions,
-                    instance.containerDefinitionId());
+                    : instance.container().allowedCargoClasses().size()==1
+                        ? instance.container().capacityForForm(cn.or15.cargoverse.trade.CargoClass.from(instance.container().allowedCargoClasses().getFirst()))
+                        : instance.container().capacity();
+                var numericSession = instance.load().content()==null?null:instance.load().content().session();
+                var definition = definitions.container(ResourceLocation.tryParse(instance.containerDefinitionId())).orElse(null);
+                var capabilities = numericSession!=null?numericSession.rules().capabilities()
+                    :definition==null?cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.NONE:definition.transportCapabilities();
                 return new PlayerShippingProfileCargoContainerData(
                     instance.containerId(), instance.container().displayName(),
                     instance.container().sizeClass(),
@@ -176,31 +177,10 @@ public final class PlayerShippingProfileViewService {
                     CargoContainerDispatchPoints.pointsFor(instance),
                     instance.hasCargo() ? instance.load().units() : 0,
                     capacity, instance.container().emptyMass(),
-                    instance.totalMass(), affixes.specialDesigns(),
-                    affixes.designDefects(),
+                    instance.totalMass(), cn.or15.cargoverse.cargo.transport.model.TransportLabels.capabilities(capabilities,true),
+                    numericSession==null?List.of():cn.or15.cargoverse.cargo.transport.model.TransportLabels.properties(numericSession.rules().properties()),
                     instance.container().allowedCargoClasses(),
                     CargoStructurePreviewSnapshot.read(level, instance));
     }
 
-    private static ContainerAffixes resolvedAffixes(CargoDataSet definitions,
-                                                    String definitionId) {
-        var id = net.minecraft.resources.ResourceLocation.tryParse(
-            definitionId);
-        var container = definitions.container(id).orElse(null);
-        if (container == null) return ContainerAffixes.EMPTY;
-        TreeSet<String> specialDesigns = new TreeSet<>();
-        LinkedHashSet<String> designDefects = new LinkedHashSet<>();
-        container.specialDesigns().stream().map(Object::toString)
-            .forEach(specialDesigns::add);
-        container.designDefects().stream().map(CargoAffixSpec::id)
-            .map(Object::toString).forEach(designDefects::add);
-        return new ContainerAffixes(List.copyOf(specialDesigns),
-            List.copyOf(designDefects));
-    }
-
-    private record ContainerAffixes(List<String> specialDesigns,
-                                    List<String> designDefects) {
-        private static final ContainerAffixes EMPTY =
-            new ContainerAffixes(List.of(), List.of());
-    }
 }

@@ -16,6 +16,14 @@ public final class CargoPhysicalMassService {
             return RefreshResult.complete(0.0D, 0.0D, 0.0D, 0,
                 "no_physical_structure");
         }
+        if(asset.physical().layout().captured()) {
+            var access=CargoPhysicsAdapters.current().blockAccess(level,asset.physical());
+            if(access.isEmpty()) return RefreshResult.deferred("physical_structure_unavailable");
+            for(var pos:asset.physical().layout().massAnchors())
+                if(!(access.get().level().getBlockEntity(access.get().templateOrigin().offset(pos))
+                    instanceof cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity anchor) || anchor.containerId()!=asset.containerId())
+                    return RefreshResult.complete(0,asset.container().emptyMass(),asset.totalMass(),0,"mass_anchor_conflict");
+        }
         Optional<CargoMassPlaceholderHelper.MassAssignment> assignment =
             CargoPhysicsAdapters.current().assignMass(level, asset.physical(),
                 asset.container().emptyMass(),

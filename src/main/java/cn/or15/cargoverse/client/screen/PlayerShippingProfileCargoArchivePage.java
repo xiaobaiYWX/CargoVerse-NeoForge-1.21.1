@@ -2,7 +2,6 @@ package cn.or15.cargoverse.client.screen;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.client.ItemCargoNames;
-import cn.or15.cargoverse.client.gui.CargoAffixIcon;
 import cn.or15.cargoverse.client.gui.CargoClassIcon;
 import cn.or15.cargoverse.client.preview.CargoStructurePreview;
 import cn.or15.cargoverse.player.PlayerShippingProfileCargoContainerData;
@@ -67,20 +66,20 @@ final class PlayerShippingProfileCargoArchivePage {
             Component.literal(Integer.toString(container.dispatchPoints())),
             128);
         field(canvas, "current_load", Component.literal(
-            container.cargoUnits() + "/" + container.capacity()), 138);
+            container.cargoUnits() + "/" + container.capacity()+" "+container.cargoUnit()), 138);
         field(canvas, "registered_cargo", container.cargoUnits() <= 0
             ? Component.translatable(LANG + "none")
             : ItemCargoNames.name(container.cargoGoodId()), 143);
         field(canvas, "empty_mass", mass(container.emptyMass()), 148);
         field(canvas, "weighed_mass", mass(container.totalMass()), 153);
-        affixRow(canvas, "special_designs", container.specialDesigns(),
+        labelRow(canvas, "protection_levels", container.protectionLevels(),
             164 + TRAITS_OFFSET_Y);
-        affixRow(canvas, "design_defects", container.designDefects(),
+        labelRow(canvas, "cargo_properties", container.cargoProperties(),
             172 + TRAITS_OFFSET_Y);
-        label(canvas, "allowed_cargo", 10, 184 + TRAITS_OFFSET_Y);
+        label(canvas, "allowed_cargo", 10, 195 + TRAITS_OFFSET_Y);
         CargoClassIcon.renderGrid(canvas.graphics(),
             container.allowedCargoClasses(), canvas.screenX(VALUE_X),
-            canvas.screenY(180 + TRAITS_OFFSET_Y),
+            canvas.screenY(191 + TRAITS_OFFSET_Y),
             canvas.width() - VALUE_X, 8, 2);
     }
 
@@ -145,7 +144,7 @@ final class PlayerShippingProfileCargoArchivePage {
         canvas.drawScaled(value, VALUE_X, y, FIELD_SCALE, COLOR);
     }
 
-    private static void affixRow(
+    private static void labelRow(
         PlayerShippingProfileContent.PageCanvas canvas, String key,
         List<String> affixIds, int y) {
         label(canvas, key, 10, y);
@@ -154,10 +153,7 @@ final class PlayerShippingProfileCargoArchivePage {
                 VALUE_X, y, FIELD_SCALE, COLOR);
             return;
         }
-        List<Component> tooltips = affixIds.stream()
-            .map(PlayerShippingProfileCargoArchivePage::affixName)
-            .toList();
-        CargoAffixIcon.renderGrid(canvas.graphics(), affixIds, tooltips,
+        cn.or15.cargoverse.client.gui.TransportLabelIcon.renderGrid(canvas.graphics(), affixIds,
             canvas.screenX(VALUE_X), canvas.screenY(y - 2),
             canvas.width() - VALUE_X, 8, 2);
     }
@@ -189,10 +185,4 @@ final class PlayerShippingProfileCargoArchivePage {
         return String.format(Locale.ROOT, "%.1f", value);
     }
 
-    private static Component affixName(String rawId) {
-        ResourceLocation id = ResourceLocation.tryParse(rawId);
-        return id == null ? Component.literal(rawId)
-            : Component.translatable("affix." + id.getNamespace() + "."
-                + id.getPath() + ".name");
-    }
 }

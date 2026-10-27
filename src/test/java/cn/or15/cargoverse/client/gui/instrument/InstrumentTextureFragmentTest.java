@@ -7,6 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class InstrumentTextureFragmentTest {
+    @Test void partialScanMapsIntoItsOwnAtlasRegion() {
+        var fragment=InstrumentTextureFragment.clip(new SurfaceRect(0,0,28,28),new SurfaceRect(7,0,14,14))
+            .within(96,66,28,28,252,126);
+        assertEquals(103,fragment.sourceLeft(252));
+        assertEquals(117,fragment.sourceRight(252));
+        assertEquals(66,fragment.sourceTop(126));
+        assertEquals(80,fragment.sourceBottom(126));
+        assertEquals(103F/252,fragment.u0(),0.000001F);
+        assertEquals(80F/126,fragment.v1(),0.000001F);
+    }
     @Test
     void clippingPreservesNormalizedTextureCoordinates() {
         InstrumentTextureFragment fragment = InstrumentTextureFragment.clip(

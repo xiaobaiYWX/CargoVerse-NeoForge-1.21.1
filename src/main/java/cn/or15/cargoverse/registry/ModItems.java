@@ -25,6 +25,10 @@ public final class ModItems {
             () -> new PlayerShippingProfileItem(new Item.Properties()
                 .stacksTo(1)));
 
+    public static final DeferredHolder<Item, Item> CARGO_INFORMATION_PDA =
+        ITEMS.register("cargo_information_pda",
+            () -> new cn.or15.cargoverse.item.CargoInformationPdaItem(new Item.Properties().stacksTo(1)));
+
     public static final DeferredHolder<Item, Item> TERMINAL_CONNECTION_TOOL =
         ITEMS.register("player_trade_point_connector",
             () -> new TerminalConnectionToolItem(new Item.Properties()));

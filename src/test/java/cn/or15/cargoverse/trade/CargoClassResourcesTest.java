@@ -85,6 +85,61 @@ class CargoClassResourcesTest {
     }
 
     @Test
+    void everyConditionHasIndependentWarningTexturesOutsideTheGuiAtlas() throws Exception {
+        var conditions=cn.or15.cargoverse.cargo.transport.model.TransportTypes.CONDITIONS;
+        var expected=new java.util.HashSet<String>();
+        for(var type:conditions) {
+            String id="decal_warning_"+type.name();
+            expected.add(id+".json");
+            var art=type.decalArtwork();
+            assertNotNull(art,type.id());
+            String texture=art.texture().getNamespace()+":"+art.texture().getPath()
+                .replaceFirst("^textures/","").replaceFirst("\\.png$","");
+            assertTrue(texture.startsWith("cargoverse:block/decal/transport/"),texture);
+            var image=ImageIO.read(ASSETS.resolve(art.texture().getPath()).toFile());
+            assertEquals(art.width(),image.getWidth());
+            assertEquals(art.height(),image.getHeight());
+            var variants=json(ASSETS.resolve("blockstates/"+id+".json")).getAsJsonObject("variants");
+            assertEquals(12,variants.size(),id);
+            for(var variant:variants.entrySet()) {
+                var modelId=variant.getValue().getAsJsonObject().get("model").getAsString();
+                var model=json(ASSETS.resolve("models/"+modelId.substring("cargoverse:".length())+".json"));
+                assertEquals(texture,model.getAsJsonObject("textures").get("decal").getAsString(),id);
+                var element=model.getAsJsonArray("elements").get(0).getAsJsonObject();
+                var from=element.getAsJsonArray("from"); var to=element.getAsJsonArray("to");
+                double ratio=(to.get(0).getAsDouble()-from.get(0).getAsDouble())
+                    /(to.get(1).getAsDouble()-from.get(1).getAsDouble());
+                assertEquals(art.width()/(double)art.height(),ratio,0.0001,id);
+            }
+            assertEquals(texture,json(ASSETS.resolve("models/item/"+id+".json"))
+                .getAsJsonObject("textures").get("layer0").getAsString(),id);
+            assertEquals(0.0,json(ROOT.resolve("data/cargoverse/physics_block_properties/"+id+".json"))
+                .getAsJsonObject("properties").get("sable:mass").getAsDouble(),id);
+            for(String locale:List.of("zh_cn","en_us")) {
+                var language=json(ASSETS.resolve("lang/"+locale+".json"));
+                assertTrue(language.get("block.cargoverse."+id).getAsString()
+                    .startsWith(language.get(type.nameKey()).getAsString()),id);
+            }
+        }
+        try(var files=Files.list(ASSETS.resolve("blockstates"))) {
+            assertEquals(expected,files.map(p->p.getFileName().toString())
+                .filter(p->p.startsWith("decal_warning_")).collect(java.util.stream.Collectors.toSet()));
+        }
+    }
+
+    @Test
+    void allSixteenAnchorSlotsHaveModelsForEverySupportedSquareSizeAndFacing() throws Exception {
+        var variants=json(ASSETS.resolve("blockstates/affix_decal_marker.json")).getAsJsonObject("variants");
+        assertEquals(16*3*4,variants.size());
+        for(int slot=0;slot<16;slot++) for(int size=1;size<=3;size++) for(String facing:List.of("north","east","south","west")) {
+            var variant=variants.getAsJsonObject("facing="+facing+",size="+size+"x"+size+",slot="+slot);
+            assertNotNull(variant);
+            var id=variant.get("model").getAsString();
+            assertTrue(Files.isRegularFile(ASSETS.resolve("models/"+id.substring("cargoverse:".length())+".json")),id);
+        }
+    }
+
+    @Test
     void legacyNamesAreReadOnlyAndUnknownNamesHaveNoResources() throws Exception {
         var expected = java.util.Set.of("agriculture", "raw_resource", "processed_resource",
             "construction_material", "food", "energy_fuel", "chemical_material", "mechanical_parts",

@@ -21,8 +21,8 @@ public record PlayerShippingProfileCargoContainerData(
     int capacity,
     double emptyMass,
     double totalMass,
-    List<String> specialDesigns,
-    List<String> designDefects,
+    List<String> protectionLevels,
+    List<String> cargoProperties,
     List<String> allowedCargoClasses,
     CargoStructurePreviewSnapshot preview
 ) {
@@ -42,8 +42,8 @@ public record PlayerShippingProfileCargoContainerData(
         capacity = Math.max(0, capacity);
         emptyMass = finite(emptyMass);
         totalMass = finite(totalMass);
-        specialDesigns = normalizedList(specialDesigns, MAX_TRAITS);
-        designDefects = normalizedList(designDefects, MAX_TRAITS);
+        protectionLevels = normalizedList(protectionLevels, MAX_TRAITS);
+        cargoProperties = normalizedList(cargoProperties, MAX_TRAITS);
         allowedCargoClasses = normalizedList(allowedCargoClasses,
             MAX_CARGO_CLASSES);
         preview = preview == null ? CargoStructurePreviewSnapshot.EMPTY
@@ -59,6 +59,13 @@ public record PlayerShippingProfileCargoContainerData(
             case "XL" -> 4;
             default -> 5;
         };
+    }
+
+    public String cargoUnit() {
+        if (allowedCargoClasses.size()==1)
+            for (var kind : cn.or15.cargoverse.cargo.content.CargoKind.values())
+                if (kind.id().equals(allowedCargoClasses.getFirst())) return kind.unit();
+        return cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGoodId).unit();
     }
 
     private static List<String> normalizedList(List<String> values,

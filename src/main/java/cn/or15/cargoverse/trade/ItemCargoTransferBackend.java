@@ -229,15 +229,24 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         var data = CargoDataReloadListener.INSTANCE.get();
         var definition = data.container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElse(null);
         if (definition == null) return Component.translatable(LANG + "ready");
-        var missing = data.transportFor(good.identity().itemId(), definition).requirements();
-        if (missing.isEmpty()) return Component.translatable(LANG + "ready");
+        var properties = data.transportFor(good.identity().itemId(), definition).properties();
+        var gaps = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.loadingGaps(properties,definition.transportCapabilities());
+        var traits = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.compactTraitKeys(properties);
+        if (traits.isEmpty()) return Component.translatable(LANG + "ready");
         var names = Component.empty();
-        for (int index = 0; index < missing.size(); index++) {
-            if (index > 0) names.append(", ");
-            String key = ResourceLocation.parse(missing.get(index).getAsJsonObject().get("id").getAsString()).getPath();
-            names.append(Component.translatable("affix.cargoverse." + key + ".name"));
+        if (!gaps.isEmpty()) {
+            for (int index=0;index<gaps.size();index++) {
+                if(index>0) names.append("; ");
+                var line=gaps.get(index);
+                names.append(Component.translatable(line.key(),line.arguments().toArray()));
+            }
+            return Component.translatable("transport.cargoverse.loading.gaps",names);
         }
-        return Component.translatable(LANG + "unprotected", names);
+        for(int index=0;index<traits.size();index++) {
+            if(index>0) names.append(", ");
+            names.append(Component.translatable(traits.get(index)));
+        }
+        return Component.translatable("transport.cargoverse.loading.advisory",names);
     }
 
     private static CargoTransferPreview unloading(ServerPlayer player,

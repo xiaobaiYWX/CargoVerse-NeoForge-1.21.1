@@ -104,7 +104,7 @@ public final class CargoTransportUpgradeGameTests {
         var powder = data.good(id("minecraft:gunpowder")).orElseThrow();
         helper.assertTrue(powder.cargoClass() == CargoClass.SOLID, "Gunpowder not independent solid");
         var loaded = CargoLoadAssembler.append(helper.getLevel(), source, definition, powder, 10, "cargoverse:void_byte", 0, 0);
-        helper.assertTrue(loaded.load().units() == 10 && loaded.load().content().transport().affixIdsRaw().contains("flammable")
+        helper.assertTrue(loaded.load().units() == 10 && !loaded.load().content().transport().affixIdsRaw().contains("flammable")
             && loaded.load().content().transport().equals(powder.transport()), "Container rewrote intrinsic transport properties");
         var atlas = legacy("cargoverse:aui/atlas_sd_s");
         helper.assertTrue(CargoLoadingRules.loadingReason(atlas,powder.id().toString()) == null,

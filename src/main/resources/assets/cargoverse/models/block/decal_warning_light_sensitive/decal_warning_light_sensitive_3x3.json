@@ -1,1 +1,1 @@
-﻿{"parent":"cargoverse:block/decal_base/decal_base_3x3","textures":{"decal":"cargoverse:block/decal/warning_light_sensitive"}}
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"#decal","decal":"cargoverse:block/decal/transport/light_sensitive"},"elements":[{"from":[-16,-16,15],"to":[32,32,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

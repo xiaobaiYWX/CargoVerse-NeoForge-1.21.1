@@ -38,10 +38,7 @@ public record CargoContainerDefinition(
         Set<ResourceLocation> specialDesigns,List<CargoAffixSpec> designDefects,Set<String> tags) {
         this(id,schemaVersion,template,manufacturer,displayName,description,sizeClass,tradeCurrency,dispatchPoints,capacity,emptyMass,
             allowedCargoClasses,cargoClassCapacityModifiers,specialDesigns,designDefects,tags,
-            defaults(allowedCargoClasses),null);
-    }
-    private static cn.or15.cargoverse.cargo.transport.model.TransportCapabilities defaults(Set<CargoClass> media) {
-        return new cn.or15.cargoverse.cargo.transport.model.TransportCapabilities(0,media.contains(CargoClass.LIQUID)?1:0,0,0,0,0,0);
+            cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.NONE,null);
     }
     public CargoContainerDefinition {
         displayName = displayName.trim();
@@ -62,12 +59,16 @@ public record CargoContainerDefinition(
         if (allowedCargoClasses.contains(CargoClass.LIQUID)) transportCapabilities.requireLiquidChamber();
         new cn.or15.cargoverse.cargo.transport.model.TransportSnapshot(1,
             cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE,transportCapabilities,thermalControl,
-            cn.or15.cargoverse.cargo.transport.model.TransportCalibration.V0);
+            cn.or15.cargoverse.cargo.transport.model.TransportCalibration.DEFAULT);
     }
 
     public static CargoContainerDefinition fromJson(ResourceLocation id, JsonObject json) {
         String context = "cargo container " + id;
         CargoDataJson.requireSchemaVersion(json, context);
+        if (!Set.of("schema_version","template","manufacturer","display_name","description","size_class","trade_currency",
+            "dispatch_points","capacity","empty_mass","allowed_cargo_classes","cargo_class_capacity_modifiers","special_designs",
+            "design_defects","tags","transport_capabilities","thermal_control","abilities").containsAll(json.keySet()))
+            throw new IllegalArgumentException("Unknown cargo container fields in " + context);
         if (json.has("base_value")) {
             throw new IllegalArgumentException("Removed cargo container field base_value in " + context
                 + "; manufacturing price belongs to cargo_manufacturing_platform currency_cost");
@@ -93,9 +94,15 @@ public record CargoContainerDefinition(
             json, allowedCargoClasses, context);
         var capabilities=json.has("transport_capabilities")
             ? cn.or15.cargoverse.cargo.transport.model.TransportJson.capabilities(json.getAsJsonObject("transport_capabilities"),context).value()
-            : defaults(allowedCargoClasses);
+            : cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.NONE;
         var control=json.has("thermal_control")
             ? cn.or15.cargoverse.cargo.transport.model.TransportJson.thermalControl(json.getAsJsonObject("thermal_control"),context+".thermal_control") : null;
+        if(json.has("abilities")) {
+            if(json.has("transport_capabilities") || json.has("thermal_control"))
+                throw new IllegalArgumentException("Use abilities OR legacy transport_capabilities/thermal_control in "+context);
+            var compiled=cn.or15.cargoverse.cargo.transport.model.TransportConfiguration.abilities(json.get("abilities"),context+".abilities").compile();
+            capabilities=compiled.capabilities(); control=compiled.thermalControl();
+        }
         return new CargoContainerDefinition(
             id,
             CargoDataJson.SCHEMA_VERSION,

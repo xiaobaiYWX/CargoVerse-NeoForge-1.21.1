@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.menu;
 
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
-import cn.or15.cargoverse.cargo.CargoDecalMarkerResolver;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -32,7 +31,9 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
     public static final int MAX_PREVIEW_BLOCKS = 65_536;
     public static final int MAX_DIMENSION = 4096;
     private static final int FORMAT = -1;
-    private static final Map<String, CargoStructurePreviewSnapshot> CACHE = new LinkedHashMap<>();
+    private static final Map<String, CargoStructurePreviewSnapshot> CACHE = new LinkedHashMap<>(64,0.75f,true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String,CargoStructurePreviewSnapshot> eldest) { return size()>128; }
+    };
 
     public CargoStructurePreviewSnapshot {
         validateDimensions(sizeX, sizeY, sizeZ);
@@ -53,7 +54,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
         }
         CargoStructurePreviewSnapshot loaded = load(
             level, templateId, snapshot.cargoGood(),
-            cn.or15.cargoverse.cargo.CargoAffixHelper.parseAffixIds(snapshot.affixIdsRaw()), snapshot.mass()
+            cn.or15.cargoverse.cargo.transport.model.TransportLabels.parse(snapshot.affixIdsRaw()), snapshot.mass()
         );
         synchronized (CACHE) {
             CACHE.put(key, loaded);
@@ -66,18 +67,40 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
         ResourceLocation templateId = ResourceLocation.tryParse(asset.container().templateId());
         if (templateId == null) return EMPTY;
         String cargoGood = asset.hasCargo() ? asset.load().cargoGood() : "none";
-        String affixIds = asset.hasCargo() ? asset.load().affixIdsRaw() : "";
         ResourceLocation decal = asset.hasCargo() && asset.load().content() != null
             ? asset.load().content().transport().decal() : cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.DEFAULT_DECAL;
-        String key = "container|" + templateId + "|" + cargoGood + "|" + affixIds + "|" + asset.totalMass() + "|" + decal;
+        var presentation=cn.or15.cargoverse.cargo.CargoDecalPresentation.of(asset);
+        var physics=cn.or15.cargoverse.physics.CargoPhysicsAdapters.current();
+        boolean live=asset.physical()!=null && physics.isContainerLoaded(level,asset.physical());
+        String key = "container|" + asset.containerId()+"|"+templateId + "|" + cargoGood + "|" + presentation.conditions() + "|" + asset.totalMass() + "|" + decal
+            +"|"+live+"|"+(asset.physical()==null?"":asset.physical().physicsId());
         synchronized (CACHE) {
             CargoStructurePreviewSnapshot cached = CACHE.get(key);
             if (cached != null) return cached;
         }
-        CargoStructurePreviewSnapshot loaded = load(level, templateId, decal,
-            cn.or15.cargoverse.cargo.CargoAffixHelper.parseAffixIds(affixIds), asset.totalMass());
+        CargoStructurePreviewSnapshot loaded = live?readPhysical(level,asset,presentation):load(level, templateId, presentation, asset.totalMass());
         synchronized (CACHE) { CACHE.put(key, loaded); }
         return loaded;
+    }
+
+    private static CargoStructurePreviewSnapshot readPhysical(ServerLevel level,CargoContainerInstance asset,cn.or15.cargoverse.cargo.CargoDecalPresentation picture) {
+        var physical=asset.physical();
+        if((long)physical.sizeX()*physical.sizeY()*physical.sizeZ()>MAX_PREVIEW_BLOCKS) return EMPTY;
+        var access=cn.or15.cargoverse.physics.CargoPhysicsAdapters.current().blockAccess(level,physical);
+        if(access.isEmpty()) return EMPTY;
+        var blocks=access.get(); var out=new ArrayList<PreviewBlock>();
+        for(int x=0;x<physical.sizeX();x++) for(int y=0;y<physical.sizeY();y++) for(int z=0;z<physical.sizeZ();z++) {
+            var pos=blocks.templateOrigin().offset(x,y,z); var state=blocks.level().getBlockState(pos);
+            if(blocks.level().getBlockEntity(pos) instanceof cn.or15.cargoverse.blockentity.CargoDecalAnchorBlockEntity anchor
+                && anchor.containerId()==asset.containerId()) {
+                boolean condition=state.is(cn.or15.cargoverse.registry.ModBlocks.AFFIX_DECAL_MARKER.get());
+                state=cn.or15.cargoverse.cargo.CargoDecalPresentation.resolve(state,picture.artwork(condition,
+                    condition?state.getValue(cn.or15.cargoverse.block.AffixDecalMarkerBlock.SLOT):0));
+            }
+            if(!isHiddenBlock(state)) out.add(new PreviewBlock(x,y,z,Block.getId(state)));
+        }
+        out.sort(Comparator.comparingInt((PreviewBlock b)->b.x()+b.z()).thenComparingInt(PreviewBlock::y));
+        return new CargoStructurePreviewSnapshot(physical.sizeX(),physical.sizeY(),physical.sizeZ(),asset.totalMass(),out);
     }
 
     /** Reads a bare structure through the same server-side preview pipeline used by GUI menus. */
@@ -114,6 +137,12 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
     }
 
     private static CargoStructurePreviewSnapshot load(ServerLevel level, ResourceLocation templateId, ResourceLocation decal, List<String> affixes, double configuredMass) {
+        var names=affixes.stream().map(cn.or15.cargoverse.cargo.transport.model.TransportLabels::decalArtwork)
+            .filter(name->!name.isEmpty()).distinct().sorted().toList();
+        return load(level,templateId,new cn.or15.cargoverse.cargo.CargoDecalPresentation(decal,names),configuredMass);
+    }
+
+    private static CargoStructurePreviewSnapshot load(ServerLevel level, ResourceLocation templateId, cn.or15.cargoverse.cargo.CargoDecalPresentation picture, double configuredMass) {
         if (level == null || templateId == null) {
             return EMPTY;
         }
@@ -139,7 +168,11 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompound(i);
                 BlockState state = blockState(level, palette, block.getInt("state"));
-                state = CargoDecalMarkerResolver.resolve(state, decal, affixes);
+                if(state.is(cn.or15.cargoverse.registry.ModBlocks.CARGO_CLASS_DECAL_MARKER.get()))
+                    state=cn.or15.cargoverse.cargo.CargoDecalPresentation.resolve(state,picture.cargoArtwork());
+                else if(state.is(cn.or15.cargoverse.registry.ModBlocks.AFFIX_DECAL_MARKER.get()))
+                    state=cn.or15.cargoverse.cargo.CargoDecalPresentation.resolve(state,
+                        picture.artwork(true,state.getValue(cn.or15.cargoverse.block.AffixDecalMarkerBlock.SLOT)));
                 if (isHiddenBlock(state)) {
                     continue;
                 }

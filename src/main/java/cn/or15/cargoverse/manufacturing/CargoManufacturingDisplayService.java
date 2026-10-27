@@ -40,8 +40,7 @@ public final class CargoManufacturingDisplayService {
             offer.container().stats().emptyMass(), container.dispatchPoints(),
             offer.price(), CurrencyService.displayAbbreviation(offer.currencyId()),
             materialPage, pageCount, rows,
-            container.specialDesigns().stream().sorted()
-                .map(ResourceLocation::toString).toList(),
+            cn.or15.cargoverse.cargo.transport.model.TransportLabels.capabilities(container.transportCapabilities(),false),
             CargoStructurePreviewSnapshot.readTemplate(level, container.template()));
         return new Projection(materialPage, snapshot);
     }

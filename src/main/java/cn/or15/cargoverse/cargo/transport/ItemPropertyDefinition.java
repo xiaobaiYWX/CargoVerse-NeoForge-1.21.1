@@ -19,7 +19,7 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
     public static final String DIRECTORY = "cargoverse_item_properties";
     public static final ResourceLocation DEFAULT_DECAL = cn.or15.cargoverse.cargo.CargoDecalMarkerResolver.NONE_DECAL;
     private static final Set<String> FIELDS = Set.of("schema_version", "form", "unit_mass", "decal",
-        "admission_policy", "transport_requirements", "transport");
+        "admission_policy", "transport_requirements", "transport", "transport_conditions");
 
     public ItemPropertyDefinition {
         java.util.Objects.requireNonNull(id);
@@ -37,7 +37,7 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
         String context = "item properties " + fileId;
         for (String field : json.keySet()) if (!FIELDS.contains(field))
             throw new IllegalArgumentException("Unknown field " + field + " in " + context);
-        int version=CargoDataJson.requiredInt(json, "schema_version", 1, 2, context);
+        int version=CargoDataJson.requiredInt(json, "schema_version", 1, 3, context);
         CargoClass form = CargoClass.require(CargoDataJson.requiredString(json, "form", context));
         if (!form.current()) throw new IllegalArgumentException("Removed form in " + context);
         String prefix = form.id() + "/";
@@ -55,8 +55,7 @@ public record ItemPropertyDefinition(ResourceLocation id, ResourceLocation item,
             CargoDataJson.requiredResourceLocation(json, "decal", context),
             ItemAdmissionPolicy.require(CargoDataJson.requiredString(json, "admission_policy", context)),
             CargoDataJson.affixSpecs(json, "transport_requirements", context),
-            json.has("transport") ? cn.or15.cargoverse.cargo.transport.model.TransportJson.properties(json.getAsJsonObject("transport"),context+".transport")
-                : cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE);
+            cn.or15.cargoverse.cargo.transport.model.TransportConfiguration.authoredProperties(json,version,context));
     }
 
     public ItemTransportSnapshot snapshot() {

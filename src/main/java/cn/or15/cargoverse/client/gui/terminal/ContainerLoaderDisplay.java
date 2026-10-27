@@ -1,8 +1,6 @@
 package cn.or15.cargoverse.client.gui.terminal;
 
-import cn.or15.cargoverse.cargo.CargoAffixHelper;
 import cn.or15.cargoverse.client.ItemCargoNames;
-import cn.or15.cargoverse.client.gui.CargoAffixIcon;
 import cn.or15.cargoverse.client.gui.ItemCargoIcon;
 import cn.or15.cargoverse.client.gui.instrument.IconMonitor;
 import cn.or15.cargoverse.client.gui.instrument.InstrumentStateCache;
@@ -214,15 +212,17 @@ public final class ContainerLoaderDisplay {
             new SurfaceRect(40, 0, 152, 24), WorldUiRenderLayers.CONTENT,
             animation.cargoName);
 
-        List<String> affixes = CargoAffixHelper.parseAffixIds(
+        List<String> affixes = cn.or15.cargoverse.cargo.transport.model.TransportLabels.parse(
             snapshot.affixIdsRaw());
         for (int index = 0; index < AFFIX_X.length; index++) {
             SurfaceRect bounds = new SurfaceRect(AFFIX_X[index], 40, 32, 32);
-            var icon = index < affixes.size()
-                ? CargoAffixIcon.monitorIcon(affixes.get(index)) : java.util.Optional
+            String label = cn.or15.cargoverse.cargo.transport.model.TransportLabels.visible(affixes,index,AFFIX_X.length,
+                net.minecraft.client.Minecraft.getInstance().level==null?0:net.minecraft.client.Minecraft.getInstance().level.getGameTime());
+            var icon = label != null
+                ? cn.or15.cargoverse.client.gui.TransportLabelIcon.monitorIcon(label) : java.util.Optional
                     .<IconMonitor.Icon>empty();
             if (icon.isPresent()) {
-                AFFIX_ICON.renderAnimated(context, icon.get(), bounds,
+                cn.or15.cargoverse.client.gui.TransportLabelIcon.monitor(label).renderAnimated(context, icon.get(), bounds,
                     WorldUiRenderLayers.CONTENT, animation.affixes[index]);
             } else {
                 AFFIX_ICON.renderEmpty(context, bounds, WorldUiRenderLayers.CONTENT,

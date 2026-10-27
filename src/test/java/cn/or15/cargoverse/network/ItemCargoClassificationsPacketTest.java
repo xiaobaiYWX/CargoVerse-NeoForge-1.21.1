@@ -11,10 +11,10 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class ItemCargoClassificationsPacketTest {
-    @Test void currentFormAndAdmissionProtectionMetadataRoundTripWithoutOrdinals() {
+    @Test void currentFormAndAllNumericalTraitsRoundTripWithoutOrdinals() {
         var id = ResourceLocation.parse("minecraft:gunpowder");
         var details = Map.of(id,new ItemCargoClassifications.Detail(
-            cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,10));
+            cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS));
         var packet = new ItemCargoClassificationsPacket(new ItemCargoClassifications(
             CargoClass.SOLID,Map.of(id,CargoClass.GAS),details),true,true);
         var buf = new FriendlyByteBuf(Unpooled.buffer());
@@ -23,7 +23,7 @@ class ItemCargoClassificationsPacketTest {
             assertEquals(packet,ItemCargoClassificationsPacket.decode(buf));
             assertEquals(0,buf.readableBytes());
             assertThrows(IllegalArgumentException.class, () -> new ItemCargoClassifications.Detail(
-                cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,16));
+                cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS+1));
         } finally { buf.release(); }
     }
     @Test void roundTripsEveryCategoryInAFullChunkWithoutConsumingTrailingData() {

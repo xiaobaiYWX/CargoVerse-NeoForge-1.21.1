@@ -13,8 +13,13 @@ public record CargoPhysicalState(
     int sizeX,
     int sizeY,
     int sizeZ,
-    int blockCount
+    int blockCount,
+    CargoPhysicalLayout layout
 ) {
+    public CargoPhysicalState(String dimensionId,String physicsProvider,String physicsId,int physicsRuntimeId,String templateId,
+        BlockPos origin,int sizeX,int sizeY,int sizeZ,int blockCount) {
+        this(dimensionId,physicsProvider,physicsId,physicsRuntimeId,templateId,origin,sizeX,sizeY,sizeZ,blockCount,CargoPhysicalLayout.UNRECORDED);
+    }
     public CargoPhysicalState {
         dimensionId = safe(dimensionId);
         physicsProvider = safe(physicsProvider);
@@ -25,6 +30,8 @@ public record CargoPhysicalState(
         sizeY = Math.max(0, sizeY);
         sizeZ = Math.max(0, sizeZ);
         blockCount = Math.max(0, blockCount);
+        layout=layout==null?CargoPhysicalLayout.UNRECORDED:layout;
+        layout.validateBounds(sizeX,sizeY,sizeZ);
     }
 
     public BlockPos center() {
@@ -34,7 +41,7 @@ public record CargoPhysicalState(
 
     public CargoPhysicalState withPhysics(String provider, String id, int runtimeId) {
         return new CargoPhysicalState(dimensionId, provider, id, runtimeId, templateId, origin,
-            sizeX, sizeY, sizeZ, blockCount);
+            sizeX, sizeY, sizeZ, blockCount,layout);
     }
 
     private static String safe(String value) { return value == null ? "" : value.trim(); }

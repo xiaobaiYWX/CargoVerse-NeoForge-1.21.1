@@ -19,25 +19,27 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class CargoInfoGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 30)
-    public static void hudRequiresShippingProfileInEitherHandNotGogglesOrInventory(GameTestHelper helper) {
+    public static void hudRequiresPdaInEitherHandNotHandbookOrInventory(GameTestHelper helper) {
         var player = FakePlayerFactory.get(helper.getLevel(),
             new GameProfile(UUID.randomUUID(), "CargoHud"));
-        var profile = new ItemStack(ModItems.PLAYER_SHIPPING_PROFILE.get());
-        helper.assertTrue(!CargoInfoAccess.isHoldingShippingProfile(null)
-            && !CargoInfoAccess.isHoldingShippingProfile(player), "Empty hands enabled cargo HUD");
+        var profile = new ItemStack(ModItems.CARGO_INFORMATION_PDA.get());
+        helper.assertTrue(!CargoInfoAccess.isHoldingPda(null)
+            && !CargoInfoAccess.isHoldingPda(player), "Empty hands enabled cargo HUD");
         player.setItemSlot(EquipmentSlot.HEAD, AllItems.GOGGLES.asStack());
         player.getInventory().setItem(9, profile.copy());
-        helper.assertTrue(!CargoInfoAccess.isHoldingShippingProfile(player),
+        helper.assertTrue(!CargoInfoAccess.isHoldingPda(player),
             "Worn goggles or an inventory-only profile enabled cargo HUD");
 
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.PLAYER_SHIPPING_PROFILE.get()));
+        helper.assertTrue(!CargoInfoAccess.isHoldingPda(player), "Handbook still enabled PDA HUD");
         player.setItemInHand(InteractionHand.MAIN_HAND, profile.copy());
-        helper.assertTrue(CargoInfoAccess.isHoldingShippingProfile(player), "Main-hand profile was ignored");
+        helper.assertTrue(CargoInfoAccess.isHoldingPda(player), "Main-hand PDA was ignored");
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-        helper.assertTrue(!CargoInfoAccess.isHoldingShippingProfile(player), "Switching items kept cargo HUD enabled");
+        helper.assertTrue(!CargoInfoAccess.isHoldingPda(player), "Switching items kept cargo HUD enabled");
         player.setItemInHand(InteractionHand.OFF_HAND, profile.copy());
-        helper.assertTrue(CargoInfoAccess.isHoldingShippingProfile(player), "Offhand profile was ignored");
+        helper.assertTrue(CargoInfoAccess.isHoldingPda(player), "Offhand PDA was ignored");
         player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-        helper.assertTrue(!CargoInfoAccess.isHoldingShippingProfile(player), "Removing offhand profile kept cargo HUD enabled");
+        helper.assertTrue(!CargoInfoAccess.isHoldingPda(player), "Removing offhand profile kept cargo HUD enabled");
         helper.succeed();
     }
 }

@@ -11,6 +11,23 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class ItemTransportRulesTest {
+    @Test void zeroAndOmittedTransportPublishNoMetadataWhileInnerZeroBoundsStillPublishDemand() {
+        for(String transport:List.of("0","{}","{\"containment\":{\"required_level\":0},\"impact\":0}")) {
+            var json=json(); json.addProperty("schema_version",2); json.remove("transport_requirements");
+            json.add("transport",JsonParser.parseString(transport));
+            var catalog=compile(List.of(property(CAKE.toString(),json)));
+            assertEquals(0,catalog.classifications().details().get(CAKE).traits());
+            assertEquals("",catalog.resolve(CAKE).affixIdsRaw());
+        }
+        var json=json(); json.addProperty("schema_version",2); json.remove("transport_requirements");
+        json.add("transport",JsonParser.parseString("""
+            {"light_exposure":{"max":0,"loss":{"grace_ticks":0,"interval_ticks":20,"amount":1}}}
+            """));
+        var catalog=compile(List.of(property(CAKE.toString(),json)));
+        assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportPresentation.Trait.LIGHT_SENSITIVE.bit(),
+            catalog.classifications().details().get(CAKE).traits());
+        assertEquals("cargoverse:transport/property/light_sensitive",catalog.resolve(CAKE).affixIdsRaw());
+    }
     private static ResourceLocation id(String s) { return ResourceLocation.parse(s); }
     private static final ResourceLocation CAKE=id("minecraft:cake"),POTATO=id("minecraft:potato"),CUSTOM=id("addon:new_item");
     private static final Set<ResourceLocation> ITEMS=Set.of(CAKE,POTATO,CUSTOM);

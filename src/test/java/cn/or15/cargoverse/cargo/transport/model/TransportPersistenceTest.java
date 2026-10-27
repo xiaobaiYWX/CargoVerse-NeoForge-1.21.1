@@ -21,28 +21,50 @@ class TransportPersistenceTest {
             new TransportProperties.Aging(100, new TransportProperties.Rates(List.of(), List.of(.5)), loss(20, 1)));
         var rules = snapshot(p);
         var state = new TransportState(15.0, null, false, 50.5, Map.of(AGING, new TransportState.Exposure(49.5, 0)), 42, true, at(100));
-        var sampler = new TransportImpactSampler.State(42, 5, true, true, 0, null);
+        var sampler = new TransportImpactSampler.State(42, 5, true, true, 0);
         var session = new TransportSession(rules, OFF, state, sampler);
         var raw = TransportJson.writeSession(session);
         var restored = TransportJson.restoreSession(raw, "container.transport");
         assertFalse(restored.quarantined()); assertEquals(session.paused(), restored.value());
         assertTrue(restored.value().compatibleWith(rules));
-        var changed = TransportJson.writeSnapshot(rules); changed.getAsJsonObject("transport").getAsJsonObject("impact").addProperty("tolerance", 4);
+        var changed = TransportJson.writeSnapshot(rules); changed.getAsJsonObject("transport").getAsJsonObject("impact").addProperty("max_velocity_change", 4);
         assertFalse(restored.value().compatibleWith(TransportJson.snapshot(changed, "changed")));
         raw.getAsJsonObject("impact_sampler").addProperty("event_sequence", 41);
         var broken = TransportJson.restoreSession(raw, "broken");
         assertTrue(broken.quarantined()); assertEquals(raw, broken.raw());
     }
     @Test void dimensionCalibrationOverridesAreFrozenAlongsideTheActualConversionTable() {
-        var k = TransportCalibration.V0; var e = k.environment();
-        var altered = new TransportCalibration(k.version(), k.impactTransmission(), k.thermalTauTicks(), k.thermalSpeedPerSecond(),
+        var k = TransportCalibration.DEFAULT; var e = k.environment();
+        var altered = new TransportCalibration(k.version(), k.velocityChangeBonus(), k.thermalTauTicks(), k.thermalSpeedPerSecond(),
             k.lightReduction(), k.maxPressureDifference(), k.pressureReleaseTauTicks(), k.resealRatio(),
-            new TransportCalibration.Environment(e.base(), e.biomeScale(), e.biomeMin(), e.biomeMax(), e.solarGain(), e.rainCooling(), e.contactHeat(), Map.of("test:world", 70.0)), k.impulse());
+            new TransportCalibration.Environment(e.base(), e.biomeScale(), e.biomeMin(), e.biomeMax(), e.solarGain(), e.contactHeat(), Map.of("test:world", 70.0)), k.motion());
         var rules = new TransportSnapshot(1, TransportProperties.NONE, TransportCapabilities.NONE, null, altered);
         var restored = TransportJson.snapshot(TransportJson.writeSnapshot(rules), "frozen");
-        var raw = new TransportEnvironmentSampler.Raw(0, "test:world", 1, 2, 3, 0.0, 0, false, false, false, 0, 1.0);
+        var raw = new TransportEnvironmentSampler.Raw(0, "test:world", 1, 2, 3, 0.0, 0, false, false, 0, 1.0);
         assertEquals(70, raw.temperature(restored.calibration()));
-        assertEquals(20, raw.temperature(TransportCalibration.V0));
+        assertEquals(20, raw.temperature(TransportCalibration.DEFAULT));
+    }
+    @Test void rainCoolingHasNoCurrentFieldAndOldRulesAreIsolatedWithoutReinterpretation() {
+        var raw=TransportJson.writeSnapshot(snapshot(TransportProperties.NONE));
+        assertEquals(4,raw.get("format_version").getAsInt());
+        assertFalse(raw.getAsJsonObject("calibration").getAsJsonObject("environment").has("rain_cooling"));
+        var old=raw.deepCopy(); old.addProperty("format_version",3);
+        old.getAsJsonObject("calibration").getAsJsonObject("environment").addProperty("rain_cooling",5);
+        var restored=TransportJson.restoreSnapshot(old,"old-rain-rules");
+        assertTrue(restored.quarantined()); assertEquals(old,restored.raw());
+        var malformed=raw.deepCopy();
+        malformed.getAsJsonObject("calibration").getAsJsonObject("environment").addProperty("rain_cooling",5);
+        assertTrue(TransportJson.restoreSnapshot(malformed,"unexpected-field").quarantined());
+    }
+    @Test void newLoadsUseFourTicksButExistingLongerWindowsRemainFrozen() {
+        var k=TransportCalibration.DEFAULT; assertEquals(4,k.motion().windowTicks());
+        var older=new TransportCalibration("frozen-long-window",k.velocityChangeBonus(),k.thermalTauTicks(),k.thermalSpeedPerSecond(),
+            k.lightReduction(),k.maxPressureDifference(),k.pressureReleaseTauTicks(),k.resealRatio(),k.environment(),
+            new TransportCalibration.Motion(20,5),k.exchange());
+        var rules=new TransportSnapshot(1,TransportProperties.NONE,TransportCapabilities.NONE,null,older);
+        var restored=TransportJson.snapshot(TransportJson.writeSnapshot(rules),"long-window");
+        assertEquals(20,restored.calibration().motion().windowTicks());
+        assertFalse(restored.compatibleWith(snapshot(TransportProperties.NONE)));
     }
     @Test void snapshotRoundTripRestoresActualTablesAndCalibrationNotOnlyVersion() {
         var p = properties("""
@@ -53,7 +75,7 @@ class TransportPersistenceTest {
         var json = TransportJson.writeSnapshot(r);
         var restored = TransportJson.restoreSnapshot(json, "saved-container.rules");
         assertFalse(restored.quarantined()); assertEquals(r, restored.value());
-        assertEquals(List.of(1.0, .7, .4, .2), restored.value().calibration().impactTransmission());
+        assertEquals(List.of(0.0,2.0,5.0,8.0), restored.value().calibration().velocityChangeBonus());
         var altered = json.deepCopy(); altered.getAsJsonObject("calibration").getAsJsonArray("thermal_tau_ticks").set(0, new JsonPrimitive(1000));
         assertNotEquals(r, TransportJson.snapshot(altered, "altered"));
         assertEquals(1200, r.calibration().thermalTauTicks().getFirst());

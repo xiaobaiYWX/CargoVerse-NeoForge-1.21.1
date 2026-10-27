@@ -2,14 +2,13 @@ package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
 import cn.or15.cargoverse.cargo.CargoInfoAccess;
-import cn.or15.cargoverse.cargo.CargoInfoService;
+import cn.or15.cargoverse.cargo.CargoInspectionService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -37,12 +36,11 @@ public record RequestCargoInfoPacket(BlockPos pos) implements CustomPacketPayloa
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (!CargoInfoAccess.isHoldingShippingProfile(player)) {
+            if (!CargoInfoAccess.isHoldingPda(player)) {
                 return;
             }
-            ServerLevel level = player.serverLevel();
             if (!ServerPacketValidation.loaded(player, packet.pos())) return;
-            CargoInfoService.sendForBlock(level, player, packet.pos(), false);
+            CargoInspectionService.preview(player, packet.pos());
         });
     }
 }

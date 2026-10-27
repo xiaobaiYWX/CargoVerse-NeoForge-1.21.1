@@ -1,60 +1,89 @@
 package cn.or15.cargoverse.cargo.transport.model;
 
-/** Pure adapter for verified world-point velocities in blocks/game-second; does not guess provider units. */
+/** Exact incremental velocity diameter. Runtime samples never belong to the persisted cargo ledger. */
 public final class TransportImpactSampler {
     private TransportImpactSampler() {}
-    public record Vector(double x, double y, double z) {
-        public Vector { TransportProperties.finite(x); TransportProperties.finite(y); TransportProperties.finite(z); }
-        public Vector minus(Vector other) { return new Vector(x - other.x, y - other.y, z - other.z); }
-        public double length() { return Math.hypot(Math.hypot(x, y), z); }
-        public static Vector pointVelocity(Vector centerVelocity, Vector angularVelocity, Vector radiusFromCenter) {
-            return new Vector(centerVelocity.x + angularVelocity.y * radiusFromCenter.z - angularVelocity.z * radiusFromCenter.y,
-                centerVelocity.y + angularVelocity.z * radiusFromCenter.x - angularVelocity.x * radiusFromCenter.z,
-                centerVelocity.z + angularVelocity.x * radiusFromCenter.y - angularVelocity.y * radiusFromCenter.x);
-        }
-    }
-    public record Sample(long tick, long providerSequence, String continuityKey, Vector pointVelocity, Vector gravity) {
-        public Sample {
-            if (tick < 0 || providerSequence < 0 || continuityKey == null || continuityKey.isBlank()) throw new IllegalArgumentException("Invalid motion sample identity");
-            java.util.Objects.requireNonNull(pointVelocity); java.util.Objects.requireNonNull(gravity);
-        }
-    }
-    public record State(long eventSequence, double peak, boolean active, boolean armed, int quietTicks, Sample previous) {
-        public static final State INITIAL = new State(0, 0, false, true, 0, null);
+    /** Durable event checkpoint only. Restore always disarms and starts a fresh runtime window. */
+    public record State(long eventSequence, double peak, boolean active, boolean armed, int quietTicks) {
+        public static final State INITIAL = new State(0,0,false,true,0);
         public State {
             TransportProperties.finite(peak);
-            if (eventSequence < 0 || peak < 0 || quietTicks < 0 || quietTicks > 100 || active && (!armed || eventSequence == 0))
-                throw new IllegalArgumentException("Invalid impact sampler state");
+            if(eventSequence<0 || peak<0 || quietTicks<0 || quietTicks>100 || active && (!armed || eventSequence==0))
+                throw new IllegalArgumentException("Invalid impact checkpoint");
         }
-        public State paused() { return new State(eventSequence, peak, false, false, 0, null); }
+        public State paused() { return new State(eventSequence,peak,false,false,0); }
     }
-    public record Result(State state, TransportObservation.ImpactEvent event, Double strength) {}
-    public static Result sample(State state, Sample now, TransportCalibration.Impulse k) {
-        Sample old = state.previous();
-        if (old != null && now.tick() == old.tick() && now.providerSequence() == old.providerSequence())
-            return new Result(state, null, null); // Re-reading a cached sample is not a new observation.
-        boolean continuous = old != null && now.tick() - old.tick() == 1
-            && now.providerSequence() > old.providerSequence() && now.continuityKey().equals(old.continuityKey());
-        if (!continuous) {
-            // The very first baseline may start armed; a broken stream must first recover a quiet window.
-            State baseline = old == null && state.armed() && state.eventSequence() == 0 ? state : state.paused();
-            return new Result(new State(baseline.eventSequence(), baseline.peak(), false, baseline.armed(), 0, now), null, null);
+    /** Server-thread-confined fixed arrays, reused for an entire load. No per-sample allocation. */
+    public static final class Window {
+        private final TransportCalibration.Motion settings;
+        private final double tolerance;
+        private final double[] x,y,z,maxLaterSquared;
+        private int head,count,quiet,comparisons;
+        private long sequence,tick=-1,providerSequence=-1;
+        private String key;
+        private double peak,change;
+        private boolean active,armed,known;
+        public Window(State checkpoint,TransportCalibration.Motion settings,double tolerance) {
+            if(!Double.isFinite(tolerance) || tolerance<=0) throw new IllegalArgumentException("Positive velocity tolerance required");
+            this.settings=java.util.Objects.requireNonNull(settings); this.tolerance=tolerance;
+            int capacity=settings.windowTicks()+1;
+            x=new double[capacity]; y=new double[capacity]; z=new double[capacity]; maxLaterSquared=new double[capacity];
+            sequence=checkpoint.eventSequence(); peak=checkpoint.peak();
+            armed=checkpoint.armed() && sequence==0; // A non-empty checkpoint has no continuous samples.
         }
-        Vector difference = now.pointVelocity().minus(old.pointVelocity());
-        Vector acceleration = new Vector(difference.x() * 20, difference.y() * 20, difference.z() * 20);
-        double j = Math.max(0, acceleration.minus(now.gravity()).length() - now.gravity().length() - k.noise()) / k.reference();
-        boolean armed = state.armed(), active = state.active();
-        int quiet = j <= k.end() ? Math.min(k.quietTicks(), state.quietTicks() + 1) : 0;
-        long id = state.eventSequence(); double peak = state.peak();
-        if (!armed) {
-            if (quiet >= k.quietTicks()) armed = true;
-        } else if (active) {
-            peak = Math.max(peak, j);
-            if (quiet >= k.quietTicks()) active = false;
-        } else if (j >= k.start()) {
-            id = Math.incrementExact(id); peak = j; active = true; quiet = 0;
+        public boolean sample(long now,long provider,String continuityKey,double vx,double vy,double vz) {
+            if(now<0 || provider<0 || continuityKey==null || continuityKey.isBlank())
+                throw new IllegalArgumentException("Invalid motion sample identity");
+            TransportProperties.finite(vx); TransportProperties.finite(vy); TransportProperties.finite(vz);
+            if(tick>=0 && now<tick) throw new IllegalArgumentException("Motion time went backwards");
+            if(now==tick && provider==providerSequence && continuityKey.equals(key)) return false;
+            comparisons=0;
+            boolean continuous=count>0 && now-tick==1 && provider>providerSequence && continuityKey.equals(key);
+            if(!continuous) {
+                if(tick>=0 || sequence!=0) armed=false;
+                active=false; quiet=0; head=0; count=0; known=false;
+            } else {
+                if(count==x.length) { head=(head+1)%x.length; count--; }
+                double squared=0;
+                for(int i=0;i<count;i++) {
+                    int slot=(head+i)%x.length;
+                    double dx=x[slot]-vx,dy=y[slot]-vy,dz=z[slot]-vz;
+                    // All later endpoints expire AFTER this slot: its cached maximum stays exact
+                    // until the slot itself leaves the ring. Only new pairs need computing.
+                    maxLaterSquared[slot]=Math.max(maxLaterSquared[slot],dx*dx+dy*dy+dz*dz);
+                    squared=Math.max(squared,maxLaterSquared[slot]); comparisons++;
+                }
+                change=Math.sqrt(squared); known=true;
+                boolean full=count>=settings.windowTicks();
+                quiet=change<=tolerance && (armed || full)?Math.min(settings.quietTicks(),quiet+1):0;
+                if(!armed) {
+                    if(full && quiet>=settings.quietTicks()) armed=true;
+                } else if(active) {
+                    peak=Math.max(peak,change);
+                    if(quiet>=settings.quietTicks()) active=false;
+                } else if(change>tolerance) {
+                    sequence=Math.incrementExact(sequence); peak=change; active=true; quiet=0;
+                }
+            }
+            int tail=(head+count)%x.length;
+            x[tail]=vx; y[tail]=vy; z[tail]=vz; maxLaterSquared[tail]=0; count++;
+            tick=now; providerSequence=provider; key=continuityKey;
+            return true;
         }
-        var event = !armed ? null : active ? new TransportObservation.ImpactEvent(id, peak) : new TransportObservation.ImpactEvent(0, 0);
-        return new Result(new State(id, peak, active, armed, quiet, now), event, j);
+        public State checkpoint() { return new State(sequence,peak,active,armed,quiet); }
+        public long eventSequence() { return sequence; }
+        public double peak() { return peak; }
+        public boolean active() { return active; }
+        public boolean armed() { return armed; }
+        public boolean known() { return known && armed; }
+        public Double velocityChange() { return known?change:null; }
+        public long tick() { return tick; }
+        public int sampleCount() { return count; }
+        public int comparisonCount() { return comparisons; }
+        /** Allocate an event only for a business proposal or a low-frequency presentation query. */
+        public TransportObservation.ImpactEvent event() {
+            return !known()?null:active?new TransportObservation.ImpactEvent(sequence,peak):SAFE_EVENT;
+        }
     }
+    private static final TransportObservation.ImpactEvent SAFE_EVENT=new TransportObservation.ImpactEvent(0,0);
 }

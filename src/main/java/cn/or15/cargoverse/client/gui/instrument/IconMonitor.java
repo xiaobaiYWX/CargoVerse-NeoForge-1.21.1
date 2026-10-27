@@ -206,8 +206,7 @@ public final class IconMonitor {
                                     int tint) {
         icon=MonitorIconTextures.resolve(icon);
         if(icon==null) return;
-        InstrumentTextureRenderer.drawGuiFragment(graphics, icon.texture(),
-            icon.width(), icon.height(),
+        InstrumentTextureRenderer.drawGuiIconFragment(graphics, icon,
             InstrumentTextureRenderer.fitAspect(viewport,
                 icon.width(), icon.height()),
             clip, tint);
@@ -218,10 +217,10 @@ public final class IconMonitor {
                                       double outward, int tint) {
         icon=MonitorIconTextures.resolve(icon);
         if(icon==null) return;
-        InstrumentTextureRenderer.drawWorldFragment(context, icon.texture(),
+        InstrumentTextureRenderer.drawWorldIconFragment(context, icon,
             InstrumentTextureRenderer.fitAspect(viewport,
                 icon.width(), icon.height()),
-            clip, outward, tint, true);
+            clip, outward, tint);
     }
 
     private static InstrumentLayout fit(double x, double y,
@@ -231,7 +230,14 @@ public final class IconMonitor {
     }
 
     /** Immutable texture reference with the dimensions needed for aspect fitting. */
-    public record Icon(ResourceLocation texture, int width, int height, ResourceLocation itemId, MonitorIconSource source) {
+    public record Icon(ResourceLocation texture, int width, int height, ResourceLocation itemId, MonitorIconSource source,
+                       int u,int v,int textureWidth,int textureHeight) {
+        public Icon(ResourceLocation texture,int width,int height,ResourceLocation itemId,MonitorIconSource source) {
+            this(texture,width,height,itemId,source,0,0,width,height);
+        }
+        public static Icon region(ResourceLocation texture,int u,int v,int width,int height,int textureWidth,int textureHeight) {
+            return new Icon(texture,width,height,null,null,u,v,textureWidth,textureHeight);
+        }
         public Icon(ResourceLocation texture,int width,int height,ResourceLocation itemId) {
             this(texture,width,height,itemId,itemId==null?null:new MonitorIconSource.Item(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId))));
         }
@@ -239,8 +245,8 @@ public final class IconMonitor {
         public Icon(ResourceLocation texture,int width,int height) { this(texture,width,height,null); }
         public Icon {
             if(texture==null && source==null) throw new IllegalArgumentException("Icon content required");
-            if (width <= 0 || height <= 0) {
-                throw new IllegalArgumentException("Icon texture size must be positive");
+            if (width <= 0 || height <= 0 || u<0 || v<0 || (long)u+width>textureWidth || (long)v+height>textureHeight) {
+                throw new IllegalArgumentException("Icon region must fit its texture");
             }
         }
     }

@@ -21,6 +21,22 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BuiltinContainerTemplatesTest {
+    @Test void omittedCapabilitiesMeanZeroAndLiquidTightnessMustBeAuthoredExplicitly() throws Exception {
+        var solid=json(DATA.resolve("cargo_containers/aui/atlas_sd_s.json"));
+        solid.remove("transport_capabilities");
+        var id=ResourceLocation.parse("test:solid");
+        assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.NONE,
+            CargoContainerDefinition.fromJson(id,solid).transportCapabilities());
+        solid.add("transport_capabilities",JsonParser.parseString("{\"cushioning_level\":2}"));
+        var partial=CargoContainerDefinition.fromJson(id,solid).transportCapabilities();
+        assertEquals(2,partial.cushioningLevel()); assertEquals(0,partial.sealingLevel()); assertEquals(0,partial.containmentLevel());
+        for(String file:java.util.List.of("hri/crucible_si_m","hri/crucible_si_l","spl/cistern_sd_m","spl/cistern_sd_l")) {
+            var liquid=json(DATA.resolve("cargo_containers/"+file+".json"));
+            assertEquals(1,CargoContainerDefinition.fromJson(id,liquid).transportCapabilities().sealingLevel());
+            liquid.remove("transport_capabilities");
+            assertThrows(IllegalArgumentException.class,()->CargoContainerDefinition.fromJson(id,liquid));
+        }
+    }
     private static final Path ROOT = CargoVerseTestKit.projectRoot();
     private static final Path DATA = ROOT.resolve("src/main/resources/data/cargoverse");
     private static JsonObject json(Path file) throws Exception {

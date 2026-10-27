@@ -1,1 +1,1 @@
-﻿{"parent":"cargoverse:block/decal_base/decal_base_1x1","textures":{"decal":"cargoverse:block/decal/warning_keep_upright"}}
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"particle":"#decal","decal":"cargoverse:block/decal/transport/keep_upright"},"elements":[{"from":[0,0.2857,15],"to":[16,15.7143,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#decal"}}}]}

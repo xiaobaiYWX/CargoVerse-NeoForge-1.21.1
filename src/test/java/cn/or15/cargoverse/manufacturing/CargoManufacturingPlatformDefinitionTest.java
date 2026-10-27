@@ -73,7 +73,7 @@ class CargoManufacturingPlatformDefinitionTest {
                   "dispatch_points": 1,
                   "capacity": 10,
                   "empty_mass": 20.0,
-                  "allowed_cargo_classes": []
+                  "allowed_cargo_classes": ["solid"]
                 }
                 """)), Map.of(manufacturer, JsonParser.parseString("""
                 {

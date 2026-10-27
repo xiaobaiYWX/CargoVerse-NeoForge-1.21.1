@@ -46,22 +46,13 @@ public final class ItemTransportRules {
 
     public int classifiedItemCount() { return items.size(); }
 
-    /** Compact client metadata: explicit form, admission and four risk bits; never prices or authority. */
+    /** Compact client metadata: admission and intrinsic numerical trait names; never runtime safety. */
     public ItemCargoClassifications classifications() {
         Map<ResourceLocation, CargoClass> overrides = new TreeMap<>();
         Map<ResourceLocation, ItemCargoClassifications.Detail> details = new TreeMap<>();
         items.forEach((item, rules) -> {
             overrides.put(item, rules.cargoClass());
-            int mask = 0;
-            for (var element : rules.requirements()) {
-                mask |= switch (element.getAsJsonObject().get("id").getAsString()) {
-                    case "cargoverse:fragile" -> 1;
-                    case "cargoverse:moisture_proof" -> 2;
-                    case "cargoverse:keep_upright" -> 4;
-                    case "cargoverse:flammable" -> 8;
-                    default -> 0;
-                };
-            }
+            int mask = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.traits(rules.properties());
             details.put(item, new ItemCargoClassifications.Detail(rules.admissionPolicy(), mask));
         });
         return new ItemCargoClassifications(fallback.cargoClass(), overrides, details);

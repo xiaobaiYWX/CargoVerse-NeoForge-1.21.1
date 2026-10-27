@@ -37,7 +37,7 @@ public record ItemCargoClassificationsPacket(ItemCargoClassifications classifica
             buf.writeBoolean(detail != null);
             if (detail != null) {
                 buf.writeUtf(detail.admission().id(), 32);
-                buf.writeByte(detail.protections());
+                buf.writeVarInt(detail.traits());
             }
         });
     }
@@ -54,7 +54,7 @@ public record ItemCargoClassificationsPacket(ItemCargoClassifications classifica
             if (entries.put(item, readClass(buf)) != null) throw new IllegalArgumentException("Duplicate classification item");
             if (buf.readBoolean()) details.put(item, new ItemCargoClassifications.Detail(
                 cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.require(buf.readUtf(32)),
-                buf.readUnsignedByte()));
+                buf.readVarInt()));
         }
         return new ItemCargoClassificationsPacket(new ItemCargoClassifications(fallback, entries, details), first, last);
     }

@@ -178,8 +178,8 @@ public record OpenPlayerShippingProfilePacket(
             buffer.writeVarInt(container.capacity());
             buffer.writeDouble(container.emptyMass());
             buffer.writeDouble(container.totalMass());
-            writeTextList(buffer, container.specialDesigns());
-            writeTextList(buffer, container.designDefects());
+            writeTextList(buffer, container.protectionLevels());
+            writeTextList(buffer, container.cargoProperties());
             writeTextList(buffer, container.allowedCargoClasses());
             CargoStructurePreviewSnapshot.write(buffer, container.preview());
         }

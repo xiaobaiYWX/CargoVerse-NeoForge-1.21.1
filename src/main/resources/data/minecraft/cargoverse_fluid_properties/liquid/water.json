@@ -1,7 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "form": "liquid",
   "mass_per_bucket": 1.0,
   "decal": "cargoverse:decal_none",
-  "transport_requirements": []
+  "transport": {
+    "sealing": {
+      "required_level": 1,
+      "loss": { "grace_ticks": 0, "interval_ticks": 1200, "amount": 1000 }
+    }
+  }
 }

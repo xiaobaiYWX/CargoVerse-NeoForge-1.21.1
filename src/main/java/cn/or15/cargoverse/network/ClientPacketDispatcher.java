@@ -33,6 +33,8 @@ public final class ClientPacketDispatcher {
         handler.updateCargoInfo(found, lines);
     }
 
+    public static void inspectCargo(CargoInspectionPacket packet) { handler.inspectCargo(packet); }
+
     public static void flashCargoDamage(CargoDamageFlashPacket packet) {
         handler.flashCargoDamage(packet);
     }
@@ -102,6 +104,7 @@ public final class ClientPacketDispatcher {
     }
 
     public interface Handler {
+        default void inspectCargo(CargoInspectionPacket packet) { }
         default void openNavigationGuideMap(OpenNavigationGuideMapPacket packet) {
         }
         default void openNavigationGuideSettings(OpenNavigationGuideSettingsPacket packet) {

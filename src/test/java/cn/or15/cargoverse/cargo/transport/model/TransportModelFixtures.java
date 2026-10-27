@@ -11,7 +11,7 @@ final class TransportModelFixtures {
     static TransportSnapshot snapshot(TransportProperties p, TransportCapabilities c) {
         var thermal = c.thermalControlLevel() == 0 ? null : new TransportCapabilities.ThermalControl(
             java.util.Set.of(COOLING, HEATING, AUTOMATIC), 0, 80, OFF);
-        return new TransportSnapshot(1, p, c, thermal, TransportCalibration.V0);
+        return new TransportSnapshot(1, p, c, thermal, TransportCalibration.DEFAULT);
     }
     static TransportObservation observation(long tick, Double temperature, Double pressure, Boolean water, Integer light, Boolean motion) {
         return new TransportObservation(tick, "test-world:vehicle-1", temperature, pressure, water, light, motion,

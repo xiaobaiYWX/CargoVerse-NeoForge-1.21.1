@@ -8,10 +8,11 @@ import net.minecraft.resources.ResourceLocation;
 /** Display-only item-ID classifications, independent of traded variants and frozen cargo loads. */
 public record ItemCargoClassifications(CargoClass defaultClass, Map<ResourceLocation, CargoClass> overrides,
                                       Map<ResourceLocation, Detail> details) {
-    public record Detail(cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy admission, int protections) {
+    public record Detail(cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy admission, int traits) {
         public Detail {
             Objects.requireNonNull(admission);
-            if (protections < 0 || protections > 15) throw new IllegalArgumentException("Invalid protection flags");
+            if (traits < 0 || (traits & ~cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS) != 0)
+                throw new IllegalArgumentException("Invalid material trait flags");
         }
     }
     public ItemCargoClassifications(CargoClass defaultClass, Map<ResourceLocation, CargoClass> overrides) {

@@ -1,11 +1,7 @@
 package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.trade.ItemCargoKey;
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import net.minecraft.nbt.CompoundTag;
-
 
 /** Flattened, non-persisted network projection used by legacy-shaped screens and task previews. */
 public record CargoDisplaySnapshot(
@@ -29,7 +25,6 @@ public record CargoDisplaySnapshot(
     int purchasePrice
 ) {
     public static final int CURRENT_VERSION = 3;
-    private static final Gson GSON = new Gson();
     public static final CargoDisplaySnapshot EMPTY = new CargoDisplaySnapshot(
         CURRENT_VERSION, "", "", "", ItemCargoKey.NONE.id(), CargoLevel.DEFAULT, 0,
         0, 0, 0, 0, "", 1, 0.0D, "", "[]", "", 0);
@@ -69,9 +64,6 @@ public record CargoDisplaySnapshot(
     }
 
     public boolean isEmpty() { return ItemCargoKey.NONE.id().equals(cargoGood) || cargoUnits <= 0; }
-    public CargoAffixDefinition affixDefinition(String affixId) {
-        return CargoAffixSerialization.find(affixDefinitionsJson, affixId);
-    }
 
     public CompoundTag toTag() {
         CompoundTag tag = new CompoundTag();

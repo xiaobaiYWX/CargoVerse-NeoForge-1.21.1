@@ -38,6 +38,7 @@ public interface CargoPhysicsAdapter {
      */
     default Optional<PhysicalBlockAccess> blockAccess(ServerLevel level, CargoPhysicalState entry) {
         if (level == null || entry == null || entry.origin() == null) return Optional.empty();
+        if(!entry.dimensionId().isBlank() && !entry.dimensionId().equals(level.dimension().location().toString())) return Optional.empty();
         return Optional.of(new PhysicalBlockAccess(level, entry.origin()));
     }
 
@@ -59,6 +60,11 @@ public interface CargoPhysicsAdapter {
         long volume = (long) entry.sizeX() * entry.sizeY() * entry.sizeZ();
         if (volume <= 0L || volume > 65_536L) return Optional.empty();
         PhysicalBlockAccess access = optionalAccess.get();
+        if(entry.layout().captured()) {
+            var anchors=entry.layout().massAnchors().stream().map(access.templateOrigin()::offset).toList();
+            var bounds=List.of(access.templateOrigin(),access.templateOrigin().offset(entry.sizeX()-1,entry.sizeY()-1,entry.sizeZ()-1));
+            return Optional.of(CargoMassPlaceholderHelper.assign(access.level(),bounds,anchors,containerMass,cargoMass));
+        }
         List<BlockPos> positions = new java.util.ArrayList<>((int) volume);
         for (int x = 0; x < entry.sizeX(); x++) {
             for (int y = 0; y < entry.sizeY(); y++) {

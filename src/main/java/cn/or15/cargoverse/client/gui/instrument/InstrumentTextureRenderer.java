@@ -50,6 +50,18 @@ final class InstrumentTextureRenderer {
             InstrumentTextureFragment.clipTranslated(fullBounds, clip,
                 offsetX, offsetY);
         if (fragment == null) return;
+        drawGuiFragment(graphics,texture,textureWidth,textureHeight,fragment,tint);
+    }
+
+    static void drawGuiIconFragment(GuiGraphics graphics,IconMonitor.Icon icon,
+                                   SurfaceRect fullBounds,SurfaceRect clip,int tint) {
+        var fragment=InstrumentTextureFragment.clip(fullBounds,clip);
+        if(fragment!=null) drawGuiFragment(graphics,icon.texture(),icon.textureWidth(),icon.textureHeight(),
+            fragment.within(icon.u(),icon.v(),icon.width(),icon.height(),icon.textureWidth(),icon.textureHeight()),tint);
+    }
+
+    private static void drawGuiFragment(GuiGraphics graphics,ResourceLocation texture,
+                                       int textureWidth,int textureHeight,InstrumentTextureFragment fragment,int tint) {
         SurfaceRect bounds = fragment.bounds();
         int sourceLeft = fragment.sourceLeft(textureWidth);
         int sourceTop = fragment.sourceTop(textureHeight);
@@ -92,6 +104,19 @@ final class InstrumentTextureRenderer {
             InstrumentTextureFragment.clipTranslated(fullBounds, clip,
                 offsetX, offsetY);
         if (fragment == null) return;
+        drawWorldFragment(context,texture,fragment,outward,tint,emissive);
+    }
+
+    static void drawWorldIconFragment(WorldUiRenderContext context,IconMonitor.Icon icon,
+                                     SurfaceRect fullBounds,SurfaceRect clip,double outward,int tint) {
+        var fragment=InstrumentTextureFragment.clip(fullBounds,clip);
+        if(fragment!=null) drawWorldFragment(context,icon.texture(),
+            fragment.within(icon.u(),icon.v(),icon.width(),icon.height(),icon.textureWidth(),icon.textureHeight()),
+            outward,tint,true);
+    }
+
+    private static void drawWorldFragment(WorldUiRenderContext context,ResourceLocation texture,
+                                         InstrumentTextureFragment fragment,double outward,int tint,boolean emissive) {
         if (emissive) {
             context.drawEmissiveTextureRegion(texture, fragment.bounds(), outward, tint,
                 fragment.u0(), fragment.v0(), fragment.u1(), fragment.v1());

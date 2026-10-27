@@ -21,5 +21,14 @@
   "tags": [
     "series.aui.vulcan"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "transport_capabilities": {
+    "containment_level": 1,
+    "sealing_level": 1,
+    "cushioning_level": 3,
+    "insulation_level": 0,
+    "thermal_control_level": 0,
+    "light_blocking_level": 0,
+    "pressure_resistance_level": 0
+  }
 }

@@ -10,6 +10,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FluidCargoTest {
+    @Test void fluidTransportUsesTheSameZeroGroupRulesWithoutInventingLiquidDemand() {
+        var json=JsonParser.parseString("""
+            {"schema_version":2,"form":"liquid","mass_per_bucket":1,"decal":"cargoverse:decal_none","transport":0}
+            """ ).getAsJsonObject();
+        var p=FluidPropertyDefinition.fromJson(ResourceLocation.parse("test:liquid/water"),json);
+        assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE,p.snapshot().properties());
+        assertEquals("",p.snapshot().affixIdsRaw());
+    }
     private CargoContainerSnapshot equipment() { return new CargoContainerSnapshot("Test","","","","M",1,120,0,List.of("liquid"),List.of(),"",0); }
     private FluidCargoIdentity water() { return new FluidCargoIdentity(ResourceLocation.parse("minecraft:water"),new CompoundTag()); }
     @Test void nativeCapacityAndMassKeepTheFractionalBucket() {

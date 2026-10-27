@@ -13,7 +13,7 @@ public record CargoManufacturingPlatformDisplaySnapshot(
     List<String> compatibleCargoClasses, int capacity, double emptyMass,
     int dispatchPoints, int price, String currencyName,
     int materialPage, int materialPageCount, List<MaterialRow> materialRows,
-    List<String> specialDesigns, CargoStructurePreviewSnapshot preview
+    List<String> protectionLevels, CargoStructurePreviewSnapshot preview
 ) {
     public static final CargoManufacturingPlatformDisplaySnapshot EMPTY =
         new CargoManufacturingPlatformDisplaySnapshot(0, 0, "", "", List.of(),
@@ -37,9 +37,9 @@ public record CargoManufacturingPlatformDisplaySnapshot(
         materialPage = Math.max(0, materialPage);
         materialPageCount = Math.max(0, materialPageCount);
         materialRows = List.copyOf(materialRows == null ? List.of() : materialRows);
-        specialDesigns = (specialDesigns == null ? List.<String>of() : specialDesigns)
+        protectionLevels = (protectionLevels == null ? List.<String>of() : protectionLevels)
             .stream().map(CargoManufacturingPlatformDisplaySnapshot::safe)
-            .filter(value -> !value.isBlank()).limit(5).toList();
+            .filter(value -> cn.or15.cargoverse.cargo.transport.model.TransportLabels.description(value)!=null).distinct().limit(7).toList();
         preview = preview == null ? CargoStructurePreviewSnapshot.EMPTY : preview;
     }
 
@@ -67,12 +67,12 @@ public record CargoManufacturingPlatformDisplaySnapshot(
         materialRows.forEach(row -> rows.add(row.write()));
         tag.put("MaterialRows", rows);
         ListTag designs = new ListTag();
-        specialDesigns.forEach(id -> {
+        protectionLevels.forEach(id -> {
             CompoundTag row = new CompoundTag();
             row.putString("Id", id);
             designs.add(row);
         });
-        tag.put("SpecialDesigns", designs);
+        tag.put("ProtectionLevels", designs);
         tag.put("Preview", preview.saveToTag());
         return tag;
     }
@@ -84,9 +84,9 @@ public record CargoManufacturingPlatformDisplaySnapshot(
         for (int i = 0; i < Math.min(3, rowTags.size()); i++) {
             rows.add(MaterialRow.read(rowTags.getCompound(i)));
         }
-        ListTag designTags = tag.getList("SpecialDesigns", Tag.TAG_COMPOUND);
+        ListTag designTags = tag.getList("ProtectionLevels", Tag.TAG_COMPOUND);
         java.util.ArrayList<String> designs = new java.util.ArrayList<>();
-        for (int i = 0; i < Math.min(5, designTags.size()); i++) {
+        for (int i = 0; i < Math.min(7, designTags.size()); i++) {
             designs.add(designTags.getCompound(i).getString("Id"));
         }
         ListTag cargoTags = tag.getList("CompatibleCargoClasses", Tag.TAG_COMPOUND);

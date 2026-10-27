@@ -39,6 +39,18 @@ public final class CargoProtectionHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        // Inspection must run before cargo protection cancels block and item use.
+        // One handler owns both paths; event subscriber registration order cannot suppress the PDA.
+        if (CargoInfoAccess.isHoldingPda(event.getEntity())) {
+            boolean opened = event.getLevel().isClientSide;
+            if (event.getEntity() instanceof ServerPlayer player) {
+                opened = CargoInspectionService.open(player, event.getPos());
+            }
+            event.setCanceled(true);
+            event.setCancellationResult(opened
+                ? InteractionResult.sidedSuccess(event.getLevel().isClientSide) : InteractionResult.FAIL);
+            return;
+        }
         if (event.getLevel().isClientSide
             || canBypassProtection(event.getEntity())
             || !isCargoBlock(event.getLevel(), event.getPos())) {
@@ -64,6 +76,7 @@ public final class CargoProtectionHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (CargoInfoAccess.isHoldingPda(event.getEntity())) return;
         if (event.getLevel().isClientSide || canBypassProtection(event.getEntity())) {
             return;
         }

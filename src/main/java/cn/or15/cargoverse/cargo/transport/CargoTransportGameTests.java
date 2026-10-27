@@ -28,7 +28,8 @@ public final class CargoTransportGameTests {
     private static CargoContainerDefinition definition(boolean liquid) {
         return new CargoContainerDefinition(id("test:numeric_box"),3,id("test:box"),id("test:maker"),"Box","",
             CargoContainerDefinition.SizeClass.S,id("cargoverse:void_byte"),1,100,5,
-            Set.of(liquid?CargoClass.LIQUID:CargoClass.SOLID),Map.of(),Set.of(),List.of(),Set.of());
+            Set.of(liquid?CargoClass.LIQUID:CargoClass.SOLID),Map.of(),Set.of(),List.of(),Set.of(),
+            new TransportCapabilities(0,liquid?1:0,0,0,0,0,0),null);
     }
     private static CargoContainerInstance empty(GameTestHelper helper,boolean liquid,BlockPos origin) {
         var d=definition(liquid);
@@ -51,6 +52,146 @@ public final class CargoTransportGameTests {
         return asset.withLoad(new CargoLoad(content,new CompoundTag(),100,"active","",0));
     }
 
+    private static CargoContainerInstance fragile(GameTestHelper helper) {
+        var asset=empty(helper,false,helper.absolutePos(new BlockPos(6,2,6)));
+        var rules=itemRules("{\"impact\":{\"max_velocity_change\":10,\"damage_amount\":1}}");
+        var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),helper.getLevel().registryAccess());
+        return load(helper,asset,ItemCargoLoad.load(new ItemCargoPayload(identity,10),rules,asset.container(),0),false);
+    }
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
+    public static void safeMotionUsesRuntimeMemoryAndHudDoesNotCommitOrResample(GameTestHelper helper) {
+        var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level); var asset=fragile(helper);
+        repo.save(asset);
+        helper.assertTrue(!CargoTransportService.needsEnvironmentUpdates(asset),"Pure fragile cargo still scheduled full environment work");
+        helper.assertTrue(CargoTransportService.environment(level,asset)==asset,"Pure fragile cargo generated an environment proposal");
+        helper.assertTrue(CargoTransportService.impact(level,asset)==asset,"Baseline sampling rewrote the cargo ledger");
+        var cached=CargoTransportMotionCache.peek(level,asset); int count=cached.window.sampleCount();
+        helper.assertTrue(CargoTransportService.impact(level,asset)==asset && count==cached.window.sampleCount(),"Repeated tick resampled or rewrote the ledger");
+        var noTilt=TransportWorldSampler.sample(level,asset.physical(),false);
+        helper.assertTrue(noTilt.gravity()==null && noTilt.supportTiltDegrees()==null,"Motion-only read still fetched gravity/tilt");
+        helper.assertTrue(noTilt==TransportWorldSampler.sample(level,asset.physical(),false),"Same tick did not reuse the reference-point sample");
+        helper.runAfterDelay(3,()-> {
+            var current=CargoContainerSavedData.get(level).get(asset.containerId());
+            helper.assertTrue(current==asset,"Safe per-tick sampling published full cargo records");
+            var entry=CargoTransportMotionCache.peek(level,current); int before=entry.window.sampleCount();
+            var view=CargoTransportService.presentation(level,current);
+            helper.assertTrue(view.load().content().session().report().current(TransportState.Factor.IMPACT,level.getGameTime())!=null,
+                "HUD lost the live report after removing per-tick ledger writes");
+            CargoInfoService.buildInfoLines(level,current);
+            helper.assertTrue(CargoContainerSavedData.get(level).get(asset.containerId())==current && entry.window.sampleCount()==before,
+                "HUD mutated authoritative cargo or sampled the world again");
+            repo.save(current.withLoad(CargoLoad.EMPTY));
+            helper.assertTrue(CargoTransportMotionCache.peek(level,current)==null,"Emptying retained the runtime window");
+            helper.succeed();
+        });
+    }
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
+    public static void uncommittedHitRemainsReplayableAndCommittedHitBillsOnlyOnce(GameTestHelper helper) {
+        var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level); var asset=fragile(helper);
+        long tick=level.getServer().overworld().getGameTime();
+        var frame=TransportWorldSampler.sample(level,asset.physical(),false);
+        var entry=CargoTransportMotionCache.get(level,asset);
+        entry.window.sample(tick-1,tick-1,frame.motionKey(),12,0,0);
+        var proposal=CargoTransportService.impact(level,asset);
+        helper.assertTrue(asset.load().units()==10 && proposal.load().units()==9,"Motion proposal mutated its source or missed the hit");
+        var retry=CargoTransportService.impact(level,asset);
+        helper.assertTrue(retry.load().units()==9 && retry.load().content().session().state().impactSequence()==1,
+            "Discarded proposal consumed the event or generated another event ID");
+        repo.save(retry);
+        helper.assertTrue(CargoTransportService.impact(level,retry)==retry,"Committed hit billed or published twice");
+        helper.assertTrue(CargoTransportMotionCache.get(level,retry)==entry,"Committing an event lost the runtime window");
+        entry.publishCheckpoint(); // An uncommitted later checkpoint must not invalidate the accepted source.
+        helper.assertTrue(CargoTransportMotionCache.get(level,retry)==entry,"An uncommitted checkpoint displaced the last committed source");
+        var paused=retry.withLoad(retry.load().withContent(retry.load().content().withSession(retry.load().content().session().paused())));
+        repo.save(paused);
+        helper.assertTrue(CargoTransportMotionCache.peek(level,paused)==null,"Explicit pause retained live samples");
+        var resumed=CargoTransportService.impact(level,paused);
+        helper.assertTrue(resumed==paused && !CargoTransportMotionCache.peek(level,paused).window.armed(),"Resume billed a jump or immediately rearmed");
+        repo.save(paused.withLoad(CargoLoad.EMPTY)); helper.succeed();
+    }
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
+    public static void environmentCommitKeepsMotionButPhysicalRebindingInvalidatesIt(GameTestHelper helper) {
+        var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level);
+        var empty=empty(helper,false,helper.absolutePos(new BlockPos(6,2,6)));
+        var rules=itemRules("{\"impact\":{\"max_velocity_change\":10,\"damage_amount\":1},\"temperature\":{\"min\":-1000,\"max\":1000,\"loss\":{\"grace_ticks\":0,\"interval_ticks\":20,\"amount\":1}}}");
+        var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),level.registryAccess());
+        var asset=load(helper,empty,ItemCargoLoad.load(new ItemCargoPayload(identity,10),rules,empty.container(),0),false);
+        repo.save(asset); CargoTransportService.impact(level,asset);
+        var initial=CargoTransportMotionCache.peek(level,asset);
+        helper.runAfterDelay(3,()-> {
+            var current=CargoContainerSavedData.get(level).get(asset.containerId());
+            var updated=CargoTransportService.environment(level,current); repo.save(updated);
+            helper.assertTrue(CargoTransportMotionCache.peek(level,updated)==initial,"Environment commit discarded continuous motion samples");
+            var view=CargoTransportService.presentation(level,updated);
+            helper.assertTrue(view.load().content().session().report().current(TransportState.Factor.TEMPERATURE,level.getGameTime())!=null,
+                "Live motion presentation erased the environment report");
+            var moved=updated.withPhysical(new CargoPhysicalState(updated.physical().dimensionId(),"","",0,"test:box",
+                updated.physical().origin().east(),1,1,1,1));
+            repo.save(moved);
+            helper.assertTrue(CargoTransportMotionCache.peek(level,moved)==null,"Physical rebind retained the old motion window");
+            repo.save(moved.withLoad(CargoLoad.EMPTY)); helper.succeed();
+        });
+    }
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
+    public static void runtimeWindowDoesNotLeakAcrossReloadsOrIdenticalNewBatches(GameTestHelper helper) {
+        var level=helper.getLevel(); var first=fragile(helper);
+        CargoTransportService.impact(level,first); var old=CargoTransportMotionCache.peek(level,first);
+        var decoded=CargoContentCodec.decode(CargoContentCodec.encode(first.load().content()),level.registryAccess());
+        var restored=first.withLoad(first.load().withContent(decoded));
+        CargoTransportService.impact(level,restored);
+        helper.assertTrue(CargoTransportMotionCache.peek(level,restored)!=old && !CargoTransportMotionCache.peek(level,restored).window.armed(),
+            "Restored cargo reused old transient history");
+        var fresh=load(helper,first.withLoad(CargoLoad.EMPTY),first.load().content(),false);
+        CargoTransportService.impact(level,fresh);
+        helper.assertTrue(CargoTransportMotionCache.peek(level,fresh).window.sampleCount()==1
+            && CargoTransportMotionCache.peek(level,fresh).window.armed(),"Identical new batch inherited another batch's event state");
+        CargoTransportService.forgetMotion(level,fresh.containerId()); helper.succeed();
+    }
+
+    @SuppressWarnings("deprecation")
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="numeric_transport")
+    public static void archiveUsesFrozenCapabilitiesAndKeepsNativeUnitsAcrossTheWire(GameTestHelper helper) {
+        var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level);
+        var asset=empty(helper,false,helper.absolutePos(new BlockPos(6,2,6)));
+        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+            new com.mojang.authlib.GameProfile(asset.ownerId(),"CV_Archive"));
+        var d=definition(false);
+        var caps=new TransportCapabilities(2,1,3,2,0,3,0);
+        var equipped=new CargoContainerDefinition(d.id(),d.schemaVersion(),d.template(),d.manufacturer(),d.displayName(),d.description(),d.sizeClass(),
+            d.tradeCurrency(),d.dispatchPoints(),d.capacity(),d.emptyMass(),d.allowedCargoClasses(),d.cargoClassCapacityModifiers(),
+            d.specialDesigns(),d.designDefects(),d.tags(),caps,null);
+        var rules=itemRules("{\"impact\":{\"max_velocity_change\":10,\"damage_amount\":1}}");
+        var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),level.registryAccess());
+        var draft=ItemCargoLoad.load(new ItemCargoPayload(identity,10),rules,asset.container(),0);
+        var loaded=asset.withLoad(new CargoLoad(CargoTransportService.prepare(level,asset,draft,equipped),new CompoundTag(),0,"active","",0)).withPhysical(null);
+        repo.save(loaded);
+        var emptyLiquid=empty(helper,true,BlockPos.ZERO).withPhysical(null);
+        // Same owner, no live cargo key: medium and native capacity must come from the equipment.
+        emptyLiquid=new CargoContainerInstance(emptyLiquid.containerId(),asset.ownerId(),"archive_liquid",emptyLiquid.containerDefinitionId(),
+            emptyLiquid.container(),CargoLoad.EMPTY,null,"active","",0,0,BlockPos.ZERO);
+        repo.save(emptyLiquid);
+        try {
+            var profile=cn.or15.cargoverse.player.PlayerShippingProfileViewService.create(level,player);
+            var row=profile.cargoContainers().stream().filter(value->value.containerId()==asset.containerId()).findFirst().orElseThrow();
+            helper.assertTrue(row.protectionLevels().equals(TransportLabels.capabilities(caps,true)),"Archive used current/missing definition instead of frozen capabilities");
+            helper.assertTrue(row.cargoProperties().equals(List.of("cargoverse:transport/property/fragile")),"Protection erased intrinsic cargo properties");
+            final long liquidId=emptyLiquid.containerId();
+            var liquidRow=profile.cargoContainers().stream().filter(value->value.containerId()==liquidId).findFirst().orElseThrow();
+            helper.assertTrue(liquidRow.capacity()==100000 && liquidRow.cargoUnit().equals("mB"),"Empty liquid archive used bucket capacity or item units");
+            var buf=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),level.registryAccess());
+            try {
+                var codec=cn.or15.cargoverse.network.OpenPlayerShippingProfilePacket.STREAM_CODEC;
+                codec.encode(buf,new cn.or15.cargoverse.network.OpenPlayerShippingProfilePacket(profile));
+                var decoded=codec.decode(buf).profile();
+                helper.assertTrue(decoded.cargoContainers().equals(profile.cargoContainers()) && buf.readableBytes()==0,"Archive numeric labels changed in network round trip");
+            } finally { buf.release(); }
+        } finally {
+            repo.save(loaded.withLoad(CargoLoad.EMPTY).withStatus("invalid","test_completed"));
+            repo.save(emptyLiquid.withStatus("invalid","test_completed"));
+        }
+        helper.succeed();
+    }
+
     @GameTest(template="rail_empty",timeoutTicks=40,batch="numeric_transport")
     public static void nativeItemLossIsOnceAndAppendWithdrawalAndReloadKeepState(GameTestHelper helper) {
         var level=helper.getLevel(); var p=helper.absolutePos(new BlockPos(6,2,6));
@@ -62,6 +203,14 @@ public final class CargoTransportGameTests {
         helper.runAfterDelay(5,()-> {
             var updated=CargoTransportService.environment(level,initial);
             helper.assertTrue(updated.load().units()==70,"pcs damage was not native or elapsed observation was repeated");
+            var report=updated.load().content().session().report();
+            var water=report.current(TransportState.Factor.WATER,level.getServer().overworld().getGameTime());
+            helper.assertTrue(water!=null && water.risk()==TransportEvaluator.Risk.LOSS && water.lostAmount()==10,
+                "Committed loss did not carry the evaluator's display report");
+            var lines=CargoInfoService.buildInfoLines(level,updated);
+            helper.assertTrue(lines.stream().anyMatch(line->cn.or15.cargoverse.network.CargoInfoResponsePacket.translationKey(line)
+                .equals("transport.cargoverse.hud.status") && cn.or15.cargoverse.network.CargoInfoResponsePacket.translationArgs(line).contains("10 pcs")),
+                "HUD lost native loss units or used old affix metadata");
             helper.assertTrue(CargoTransportService.environment(level,updated).equals(updated),"Same tick applied loss twice");
             var current=(ItemCargoLoad)updated.load().content();
             var appended=current.append(new ItemCargoPayload(identity,5),rules,updated.container(),level.getGameTime()).load().orElseThrow();
@@ -71,6 +220,7 @@ public final class CargoTransportGameTests {
             helper.assertTrue(partial.content().session().equals(current.session()),"Partial withdrawal reset session");
             var restored=CargoContentCodec.decode(CargoContentCodec.encode(current),level.registryAccess());
             helper.assertTrue(restored.amount()==70 && restored.session().equals(current.session().paused()),"Restore did not pause without resetting state");
+            helper.assertTrue(restored.session().report().equals(TransportReport.EMPTY),"Restart restored a stale safe/damage report");
             var ledger=new CargoContainerSavedData(); ledger.put(updated);
             var raw=ledger.save(new CompoundTag(),level.registryAccess());
             var row=raw.getList("Containers",net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0);
@@ -195,6 +345,11 @@ public final class CargoTransportGameTests {
                 body.getPlot().getCenterBlock().getY()+.5,body.getPlot().getCenterBlock().getZ()+1));
             helper.assertTrue(sample.point().distance(expected)<1e-6 && Math.abs(sample.point().x-p.getX())<5 && Math.abs(sample.point().z-p.getZ())<5,
                 "Transport sampled native storage coordinates or confused center and COM");
+            var rebound=new CargoPhysicalState(physical.dimensionId(),physical.physicsProvider(),physical.physicsId(),
+                physical.physicsRuntimeId(),physical.templateId(),physical.origin(),4,1,2,4);
+            var shifted=TransportWorldSampler.sample(level,rebound);
+            helper.assertTrue(shifted!=null && !shifted.motionKey().equals(sample.motionKey()),
+                "Changing the reference point retained a cached point-velocity baseline");
             level.setBlockAndUpdate(body.getPlot().getCenterBlock().east(3),Blocks.STONE.defaultBlockState());
             helper.runAfterDelay(3,()-> {
                 var changed=TransportWorldSampler.sample(level,physical);
