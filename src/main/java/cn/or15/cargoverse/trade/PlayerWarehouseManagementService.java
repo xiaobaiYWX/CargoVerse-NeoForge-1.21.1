@@ -99,7 +99,7 @@ public final class PlayerWarehouseManagementService {
     }
     public static boolean execute(ServerPlayer player, PlayerTradePointAuxiliaryBlockEntity terminal) {
         if (player == null || terminal == null) return false;
-        if(terminal.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIQUID) return LiquidCargoService.warehouseExecute(player,terminal);
+        if(terminal.warehouseType().cargoKind().isFluid()) return FluidCargoService.warehouseExecute(player,terminal);
         var level = player.serverLevel();
         return CargoTradeSerialExecutor.execute(level, () -> {
             var core = terminal.core();

@@ -43,6 +43,15 @@ import cn.or15.cargoverse.player.PlayerShippingProfileScreenDispatcher;
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID, value = Dist.CLIENT)
 public final class CargoVerseClient {
     @SubscribeEvent
+    public static void registerGasTextures(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+            public net.minecraft.resources.ResourceLocation getStillTexture() { return net.minecraft.resources.ResourceLocation.parse("minecraft:block/lava_still"); }
+            public net.minecraft.resources.ResourceLocation getFlowingTexture() { return net.minecraft.resources.ResourceLocation.parse("minecraft:block/lava_flow"); }
+            public int getTintColor() { return 0xFFFFB46A; }
+        },cn.or15.cargoverse.registry.ModFluids.MAGMA_GAS_TYPE.get());
+    }
+
+    @SubscribeEvent
     public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(cn.or15.cargoverse.client.handbook.HandbookClient.INSTANCE);
         event.registerReloadListener(TradeMapFillMaterialReloadListener.INSTANCE);

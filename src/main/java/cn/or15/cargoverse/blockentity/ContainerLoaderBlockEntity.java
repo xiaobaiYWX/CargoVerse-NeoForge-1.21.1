@@ -126,8 +126,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             return false;
         }
         CargoContainerInstance container = selectedContainer(serverLevel);
-        if(cn.or15.cargoverse.trade.LiquidCargoService.handles(container)) {
-            int count=cn.or15.cargoverse.trade.LiquidCargoService.select(serverLevel,null,tradePointId(),container,false,selectedCargoIndex,false).count();
+        if(cn.or15.cargoverse.trade.FluidCargoService.handles(container)) {
+            int count=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,null,tradePointId(),container,false,selectedCargoIndex,false).count();
             if(count<=1) return false; selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count); refreshDisplay(); markUpdated(); return true;
         }
         List<CargoOption> options = availableOptions(serverLevel, container);
@@ -245,9 +245,9 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             return withoutContainer(selected,
                 (int)Math.round(this.requestedUnits));
         }
-        if(cn.or15.cargoverse.trade.LiquidCargoService.handles(instance)) {
-            var choice=cn.or15.cargoverse.trade.LiquidCargoService.select(serverLevel,null,tradePointId(),instance,false,selectedCargoIndex,false); selectedCargoIndex=choice.index();
-            return cn.or15.cargoverse.trade.LiquidCargoService.loaderDisplay(serverLevel,null,tradePointId(),instance,selectedCargoIndex,(int)requestedUnits);
+        if(cn.or15.cargoverse.trade.FluidCargoService.handles(instance)) {
+            var choice=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,null,tradePointId(),instance,false,selectedCargoIndex,false); selectedCargoIndex=choice.index();
+            return cn.or15.cargoverse.trade.FluidCargoService.loaderDisplay(serverLevel,null,tradePointId(),instance,selectedCargoIndex,(int)requestedUnits);
         }
         List<CargoOption> options = availableOptions(serverLevel, instance);
         if (options.isEmpty()) this.selectedCargoIndex = 0;

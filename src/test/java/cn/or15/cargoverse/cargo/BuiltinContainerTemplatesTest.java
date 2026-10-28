@@ -129,7 +129,7 @@ class BuiltinContainerTemplatesTest {
                 }
             }
         }
-        assertEquals(49, testIds.size());
+        assertEquals(51, testIds.size());
     }
     @Test void adjustedSpecificationValuesAndEightStarterRightsRemainExplicit() throws Exception {
         var definitions = definitions();

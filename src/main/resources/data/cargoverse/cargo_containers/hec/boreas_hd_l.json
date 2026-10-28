@@ -4,20 +4,23 @@
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
   "display_name": "HEC Boreas 压力气体柜 L 型",
-  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。 本期未开放该内容形态。",
+  "description": "气密流体运输柜，适用于易挥发液体及气体；暂用同规格 AUI 标准干柜结构。",
   "size_class": "L",
   "dispatch_points": 4,
   "empty_mass": 190,
   "allowed_cargo_classes": [
-    "gas"
+    "liquid"
   ],
   "cargo_class_capacity_modifiers": {},
   "special_designs": [],
   "design_defects": [],
   "tags": [
-    "series.hec.boreas",
-    "not_manufacturable",
-    "deferred_content"
+    "series.hec.boreas"
   ],
-  "capacity": 0
+  "capacity": 240,
+  "abilities": {
+    "cargoverse:sealing": {
+      "level": 2
+    }
+  }
 }

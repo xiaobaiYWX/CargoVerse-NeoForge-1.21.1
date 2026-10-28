@@ -53,7 +53,7 @@ public record PlayerTradeGoodsSnapshotPacket(int containerId, List<PlayerWarehou
     public PlayerTradeGoodsSnapshotPacket {
         rows = List.copyOf(rows);
         java.util.Objects.requireNonNull(warehouseType);
-        if (connectedWarehouses < 0 || connectedWarehouses > 15) throw new IllegalArgumentException("Invalid warehouse connections");
+        if (connectedWarehouses < 0 || connectedWarehouses >= (1 << PlayerWarehouseType.values().length)) throw new IllegalArgumentException("Invalid warehouse connections");
         if (rows.size() > MAX_ROWS) throw new IllegalArgumentException("Too many goods rows");
     }
     @Override public Type<PlayerTradeGoodsSnapshotPacket> type() { return TYPE; }

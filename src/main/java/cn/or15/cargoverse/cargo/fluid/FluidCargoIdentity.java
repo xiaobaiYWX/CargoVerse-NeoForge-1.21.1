@@ -28,8 +28,6 @@ public final class FluidCargoIdentity implements cn.or15.cargoverse.cargo.conten
 
     public static FluidCargoIdentity capture(FluidStack stack, HolderLookup.Provider registries) {
         if (stack.isEmpty()) throw new IllegalArgumentException("Empty fluid");
-        if(stack.getFluidHolder().is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,ResourceLocation.parse("c:gaseous"))))
-            throw new IllegalArgumentException("Gaseous fluid requires gas transport");
         Tag encoded = FluidStack.fixedAmountCodec(1).encodeStart(
             registries.createSerializationContext(NbtOps.INSTANCE), stack.copyWithAmount(1)).getOrThrow();
         if (!(encoded instanceof CompoundTag template)) {

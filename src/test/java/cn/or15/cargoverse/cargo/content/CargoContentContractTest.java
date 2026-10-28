@@ -50,7 +50,7 @@ class CargoContentContractTest {
     }
     @Test void replacementCannotGrowOrChangeNativeRepresentation() {
         assertThrows(IllegalArgumentException.class, () -> load().withContent(new NativeContent(1400, CargoKind.LIQUID)));
-        assertThrows(IllegalArgumentException.class, () -> load().withContent(new NativeContent(1000, CargoKind.GAS)));
+        assertThrows(IllegalArgumentException.class, () -> load().withContent(new NativeContent(1000, CargoKind.LIVING)));
     }
     @Test void unregisteredNativeContentNeverFallsBackToItemPackingOrSerialization() {
         assertThrows(IllegalArgumentException.class, () -> ItemCargoLoads.require(load()));

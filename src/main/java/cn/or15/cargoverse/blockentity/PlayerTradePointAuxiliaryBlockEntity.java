@@ -479,10 +479,10 @@ public final class PlayerTradePointAuxiliaryBlockEntity
 
     public boolean changeWarehouseCargo(ServerPlayer player, int delta) {
         if (!requireWarehouseAccess(player) || delta == 0 || !(level instanceof ServerLevel server)) return false;
-        if (warehouseType == PlayerWarehouseType.LIQUID) {
+        if (warehouseType.cargoKind().isFluid()) {
             var area=operationArea();
             var asset=area==null?null:cn.or15.cargoverse.trade.CargoTerminalDetectionService.detect(server,area.areaBounds());
-            int count=cn.or15.cargoverse.trade.LiquidCargoService.select(server,core(),"",asset,warehouseUnloading,warehouseCargoIndex,true).count();
+            int count=cn.or15.cargoverse.trade.FluidCargoService.select(server,core(),"",asset,warehouseUnloading,warehouseCargoIndex,true).count();
             if (count <= 1) return false;
             warehouseCargoIndex = Math.floorMod(warehouseCargoIndex + Integer.signum(delta), count);
             refreshWarehouseTransfer(); markUpdated(); return true;
@@ -494,13 +494,13 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         refreshWarehouseTransfer(); markUpdated(); return true;
     }
     public boolean toggleWarehouseMode(ServerPlayer player) {
-        if ((warehouseType != PlayerWarehouseType.SOLID && warehouseType != PlayerWarehouseType.LIQUID) || !requireWarehouseAccess(player)) return false;
+        if ((warehouseType != PlayerWarehouseType.SOLID && !warehouseType.cargoKind().isFluid()) || !requireWarehouseAccess(player)) return false;
         warehouseUnloading = !warehouseUnloading; warehouseCargoIndex = 0;
         refreshWarehouseTransfer(); markUpdated(); return true;
     }
     public boolean setWarehouseRequestedUnits(ServerPlayer player, double value) {
-        if ((warehouseType != PlayerWarehouseType.SOLID && warehouseType != PlayerWarehouseType.LIQUID) || !requireWarehouseAccess(player) || !Double.isFinite(value)) return false;
-        if (warehouseType == PlayerWarehouseType.LIQUID && !core().fluidWarehouseAvailable()) return false;
+        if ((warehouseType != PlayerWarehouseType.SOLID && !warehouseType.cargoKind().isFluid()) || !requireWarehouseAccess(player) || !Double.isFinite(value)) return false;
+        if (warehouseType.cargoKind().isFluid() && !core().fluidWarehouseAvailable()) return false;
         warehouseRequestedUnits = (int) PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.quantize(value);
         refreshWarehouseTransfer(); markUpdated(); return true;
     }
@@ -536,7 +536,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             || !PlayerTradeFacilityAccess.isStatic(level, worldPosition)) return;
         var next = warehouseType == PlayerWarehouseType.SOLID
             ? PlayerWarehouseManagementService.preview(server, this, warehouseUnloading, warehouseCargoIndex, warehouseRequestedUnits)
-            : warehouseType == PlayerWarehouseType.LIQUID ? cn.or15.cargoverse.trade.LiquidCargoService.warehousePreview(server,this,warehouseUnloading,warehouseCargoIndex,warehouseRequestedUnits)
+            : warehouseType.cargoKind().isFluid() ? cn.or15.cargoverse.trade.FluidCargoService.warehousePreview(server,this,warehouseUnloading,warehouseCargoIndex,warehouseRequestedUnits)
             : new PlayerWarehouseTransferSnapshot("", "", "", 0, 0, 0, 0, 0, 0,
                 warehouseRequestedUnits, warehouseUnloading, false, false, "warehouse_disconnected");
         warehouseCargoIndex = next.selectionIndex();

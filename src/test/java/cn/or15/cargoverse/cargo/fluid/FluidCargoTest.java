@@ -28,7 +28,7 @@ class FluidCargoTest {
     }
     @Test void unitsAndSelectorsAreRegistrySpecific() {
         assertEquals("pcs",CargoKind.SOLID.unit()); assertEquals("mB",CargoKind.LIQUID.unit());
-        assertEquals("mB",CargoKind.GAS.unit()); assertEquals("mob",CargoKind.LIVING.unit());
+        assertEquals("mB",CargoKind.LIQUID.unit()); assertEquals("mob",CargoKind.LIVING.unit());
         assertEquals(CargoKind.LIQUID,CargoSelectors.kind(water().key().toString()));
         assertEquals(ResourceLocation.parse("minecraft:water"),CargoSelectors.fluidId(water().key().toString()));
         assertNotEquals(water().fluidId(),water().key());

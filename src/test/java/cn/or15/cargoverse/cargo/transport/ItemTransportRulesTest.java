@@ -70,13 +70,13 @@ class ItemTransportRulesTest {
         for(String field:List.of("price","experience","membership_tag","condition_set","capacity_cost")){
             var invalid=json();invalid.addProperty(field,1);assertThrows(IllegalArgumentException.class,()->property(CAKE.toString(),invalid),field);
         }
-        for(String form:List.of("none","food","bulk","powder","typo")){
+        for(String form:List.of("none","food","bulk","powder","gas","typo")){
             var invalid=json();invalid.addProperty("form",form);assertThrows(IllegalArgumentException.class,()->property(CAKE.toString(),invalid),form);
         }
     }
-    @Test void fourFormsDoNotPretendItemPayloadsAreLiquidGasOrLivingCreatures() {
-        var box=new CargoContainerSnapshot("","","","","S",1,100,5,List.of("solid","liquid","gas","living"),List.of(),"",0);
-        for(String form:List.of("solid","liquid","gas","living")){
+    @Test void threeFormsDoNotPretendItemPayloadsAreFluidsOrLivingCreatures() {
+        var box=new CargoContainerSnapshot("","","","","S",1,100,5,List.of("solid","liquid","living"),List.of(),"",0);
+        for(String form:List.of("solid","liquid","living")){
             var value=json();value.addProperty("form",form);var property=property(CAKE.toString(),value);
             assertTrue(property.form().current());assertEquals(form.equals("solid"),box.supports(property.snapshot()));
         }

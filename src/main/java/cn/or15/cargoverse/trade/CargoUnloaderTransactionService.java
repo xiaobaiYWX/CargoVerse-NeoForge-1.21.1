@@ -34,10 +34,10 @@ public final class CargoUnloaderTransactionService {
             return failure("not_found");
         }
         var detected=CargoInstanceRepository.get(level).findById(containerId);
-        if(LiquidCargoService.handles(detected)) return CargoTradeSerialExecutor.execute(level,()-> {
+        if(FluidCargoService.handles(detected)) return CargoTradeSerialExecutor.execute(level,()-> {
             var id=detected.load().content() instanceof cn.or15.cargoverse.cargo.fluid.FluidCargoLoad fluid?fluid.identity():null;
-            var preview=LiquidCargoService.preview(level,player,null,tradePointId,detected,id,true,requestedUnits,false);
-            boolean success=preview.allowed() && LiquidCargoService.commit(level,player,null,tradePointId,preview,true,false);
+            var preview=FluidCargoService.preview(level,player,null,tradePointId,detected,id,true,requestedUnits,false);
+            boolean success=preview.allowed() && FluidCargoService.commit(level,player,null,tradePointId,preview,true,false);
             return success?Result.success(Component.literal("-"+preview.amount()+" mB")):failure(preview.reason()==null?"transaction_failed":preview.reason());
         });
         return CargoTradeSerialExecutor.execute(level, () -> tryUnloadExclusive(

@@ -16,7 +16,7 @@ class ItemCargoClassificationsPacketTest {
         var details = Map.of(id,new ItemCargoClassifications.Detail(
             cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,cn.or15.cargoverse.cargo.transport.model.TransportPresentation.ALL_TRAITS));
         var packet = new ItemCargoClassificationsPacket(new ItemCargoClassifications(
-            CargoClass.SOLID,Map.of(id,CargoClass.GAS),details),true,true);
+            CargoClass.SOLID,Map.of(id,CargoClass.LIVING),details),true,true);
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             packet.encode(buf);

@@ -9,7 +9,7 @@ class CargoTransferBackendTest {
     @Test void onlyImplementedNativeTransportCanBeDispatched() {
         assertTrue(CargoTransferBackends.supports(CargoKind.SOLID));
         assertTrue(CargoTransferBackends.supports(CargoKind.LIQUID));
-        for (var kind : new CargoKind[]{CargoKind.GAS, CargoKind.LIVING}) {
+        for (var kind : new CargoKind[]{CargoKind.LIVING}) {
             assertFalse(CargoTransferBackends.supports(kind));
             assertThrows(IllegalArgumentException.class, () -> CargoTransferBackends.require(kind));
         }

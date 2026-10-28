@@ -1765,6 +1765,78 @@
           "count": 8
         }
       ]
+    },
+    {
+      "id": "hec_boreas_hd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 160
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_boreas_hd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 320
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        }
+      ]
     }
   ]
 }

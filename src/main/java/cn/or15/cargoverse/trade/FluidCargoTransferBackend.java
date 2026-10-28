@@ -13,7 +13,8 @@ import java.util.UUID;
 
 final class FluidCargoTransferBackend implements CargoTransferBackend {
     public CargoKind kind() { return CargoKind.LIQUID; }
-    private LiquidCargoService.Preview project(ServerPlayer player,ServerLevel level,CargoTransferOrderDraft draft) {
+    private FluidCargoService.Preview project(ServerPlayer player,ServerLevel level,CargoTransferOrderDraft draft) {
+        if(draft.request().cargo().kind()!=kind() || CargoSelectors.kind(draft.cargoGood())!=kind()) return null;
         var asset=CargoInstanceRepository.get(level).findById(draft.containerId());
         var block=level.getBlockEntity(draft.terminalPos());
         PlayerTradePointBlockEntity core=null;
@@ -29,7 +30,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
             if(detected==null || asset==null || detected.containerId()!=asset.containerId()) return null;
         }
         var id=CargoDataReloadListener.INSTANCE.get().fluid(ResourceLocation.parse(draft.cargoGood())).orElse(null);
-        return LiquidCargoService.preview(level,player,core,draft.tradePointId(),asset,id,
+        return FluidCargoService.preview(level,player,core,draft.tradePointId(),asset,id,
             draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD,draft.requestedUnits(),false);
     }
     public CargoTransferPreview preview(ServerPlayer player,ServerLevel level,CargoTransferOrderDraft draft) {
@@ -57,7 +58,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         return CargoTradeSerialExecutor.execute(level,()-> {
             var p=project(player,level,draft);
             var core=level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity terminal?terminal.core():null;
-            boolean success=p!=null && p.allowed() && LiquidCargoService.commit(level,player,core,draft.tradePointId(),p,draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD,false);
+            boolean success=p!=null && p.allowed() && FluidCargoService.commit(level,player,core,draft.tradePointId(),p,draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD,false);
             return new Outcome(success,Component.translatable("screen.cargoverse.cargo_transfer."+(success?"ready":"failed")));
         });
     }

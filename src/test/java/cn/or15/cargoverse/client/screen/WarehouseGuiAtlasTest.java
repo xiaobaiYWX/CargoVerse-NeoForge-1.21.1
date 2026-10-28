@@ -40,7 +40,7 @@ class WarehouseGuiAtlasTest {
             assertTrue(TYPE_BUTTON_Y + 11 + STATUS_H <= HEIGHT);
         }
         assertTrue(typeButtonX(0) > 32 + TAB_W);
-        assertEquals(java.util.List.of("solid", "liquid", "living", "gas"), java.util.Arrays.stream(
+        assertEquals(java.util.List.of("solid", "liquid", "living"), java.util.Arrays.stream(
             cn.or15.cargoverse.playertrade.PlayerWarehouseType.values()).map(cn.or15.cargoverse.playertrade.PlayerWarehouseType::id).toList());
     }
 

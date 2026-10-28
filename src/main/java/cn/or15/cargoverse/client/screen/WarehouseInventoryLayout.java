@@ -10,7 +10,7 @@ public final class WarehouseInventoryLayout {
     public static final int TAB_W = 26, TAB_H = 30, SALE_TAB_U = 40, PURCHASE_TAB_U = 66, TAB_V = 226;
     public static final int SEARCH_X = 20, SEARCH_Y = 24, SEARCH_W = 136;
     public static final int PRICE_X = 23, PRICE_Y = 176, PRICE_W = 111;
-    public static final int TYPE_PANEL_X = 148, TYPE_PANEL_U = 93, TYPE_PANEL_V = 226, TYPE_PANEL_W = 108, TYPE_PANEL_H = 30;
+    public static final int TYPE_PANEL_X = 171, TYPE_PANEL_U = 93, TYPE_PANEL_V = 226, TYPE_PANEL_W = 85, TYPE_PANEL_H = 30;
     public static final int TYPE_BUTTON_Y = PANEL_HEIGHT + 2, TYPE_BUTTON_SIZE = 18;
     public static final int TYPE_ICON_U = 40, TYPE_ICON_V = 208, TYPE_ICON_STEP = 18;
     public static final int SALE_ARROW_U = 118, PURCHASE_ARROW_U = 126, STATUS_V = 208;

@@ -68,7 +68,7 @@ public final class PlayerWarehouseTypeGameTests {
                 && terminal.warehouseTransfer().selectionCount() == 1, "Switching back did not restore solid choices");
             PlayerTradeLogisticsTestFixture.disconnect(terminal);
             helper.assertTrue(!menu.stillValid(owner), "Old editor survived a binding change");
-            menu.selectWarehouse(owner, PlayerWarehouseType.GAS);
+            menu.selectWarehouse(owner, PlayerWarehouseType.LIVING);
             helper.assertTrue(terminal.warehouseType() == PlayerWarehouseType.SOLID, "Stale menu changed selection");
             helper.succeed();
         });

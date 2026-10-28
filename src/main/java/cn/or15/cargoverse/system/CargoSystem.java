@@ -38,6 +38,7 @@ public final class CargoSystem {
     }
 
     public static void addCreativeItems(CreativeModeTab.Output output) {
+        output.accept(ModItems.MAGMA_GAS_BUCKET.get());
         output.accept(ModItems.CARGO_INFORMATION_PDA.get());
         output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
         output.accept(ModItems.HEAVY_DOCKING_INTERFACE.get());

@@ -1342,6 +1342,14 @@
       "daily_limit": 0,
       "license_experience_per_item": 4,
       "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "magma_gas",
+      "type": "liquid",
+      "fluid": "cargoverse:magma_gas",
+      "unit_price": 6,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     }
   ]
 }

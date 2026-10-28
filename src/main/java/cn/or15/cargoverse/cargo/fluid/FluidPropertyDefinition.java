@@ -16,12 +16,12 @@ public record FluidPropertyDefinition(ResourceLocation fluid, FluidTransportSnap
         if (!Set.of("schema_version", "form", "mass_per_bucket", "decal", "transport_requirements", "transport", "transport_conditions").containsAll(json.keySet()))
             throw new IllegalArgumentException("Unknown fields in " + context);
         int version=CargoDataJson.requiredInt(json,"schema_version",1,3,context);
-        if (!"liquid".equals(CargoDataJson.requiredString(json,"form",context)) || !file.getPath().startsWith("liquid/"))
+        if (!CargoDataJson.requiredString(json,"form",context).equals("liquid") || !file.getPath().startsWith("liquid/"))
             throw new IllegalArgumentException("Fluid form/path mismatch");
         if (version==1 && !json.has("transport_requirements")) throw new IllegalArgumentException("Missing transport_requirements");
         if (version==2 && json.has("transport_requirements")) throw new IllegalArgumentException("Use transport instead of transport_requirements");
         if (version==1 && json.has("transport")) throw new IllegalArgumentException("Numeric transport requires schema_version 2");
-        var id = ResourceLocation.fromNamespaceAndPath(file.getNamespace(),file.getPath().substring(7));
+        var id = ResourceLocation.fromNamespaceAndPath(file.getNamespace(),file.getPath().substring("liquid/".length()));
         if (id.toString().equals("minecraft:empty")) throw new IllegalArgumentException("Empty fluid is not cargo");
         return new FluidPropertyDefinition(id, new FluidTransportSnapshot(new ItemTransportProfile(file,CargoClass.LIQUID,
             CargoDataJson.requiredDouble(json,"mass_per_bucket",0,1_000_000,context),

@@ -37,7 +37,7 @@ public final class PlayerWarehouseTerminalDisplay {
         String id = context.surfaceId();
         boolean selected = view.bound() && !data.cargoGoodId().isBlank();
         boolean solid = view.warehouseType() == cn.or15.cargoverse.playertrade.PlayerWarehouseType.SOLID;
-        boolean supported=solid || view.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIQUID;
+        boolean supported=solid || view.warehouseType().cargoKind().isFluid();
         var kind=cn.or15.cargoverse.cargo.content.CargoKind.require(view.warehouseType().id());
         String unit=kind.unit();
         var measure=new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),data.operationStep());

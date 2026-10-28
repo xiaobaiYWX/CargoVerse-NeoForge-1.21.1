@@ -71,7 +71,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
     public boolean snapshotReceived() { return snapshotReceived; }
     public boolean warehouseConnected(PlayerWarehouseType type) { return type.connected(connectedWarehouses); }
     public boolean editingImplementedWarehouse() {
-        return terminal != null && (terminal.warehouseType()==PlayerWarehouseType.SOLID || terminal.warehouseType()==PlayerWarehouseType.LIQUID);
+        return terminal != null && (terminal.warehouseType()==PlayerWarehouseType.SOLID || terminal.warehouseType().cargoKind().isFluid());
     }
     public boolean editingSolidWarehouse() {
         return terminal != null && terminal.warehouseType() == PlayerWarehouseType.SOLID;
@@ -102,7 +102,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
         if (type == PlayerWarehouseType.SOLID) core.refreshWarehouseSnapshot();
         var rows = type == PlayerWarehouseType.SOLID && type.connected(connections)
             ? core.warehouseRows().stream().filter(row -> row.units() > 0).toList()
-            : type == PlayerWarehouseType.LIQUID && type.connected(connections)
+            : type.cargoKind().isFluid() && type.connected(connections)
                 ? core.fluidWarehouseRows() : List.<PlayerWarehouseRow>of();
         boolean available = type.connected(connections);
         if (lastSentRows != null && lastSentRows.equals(rows) && warehouseType == type && connectedWarehouses == connections) return;

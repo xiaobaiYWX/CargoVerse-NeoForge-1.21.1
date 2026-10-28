@@ -27,10 +27,10 @@ class ItemCargoClassificationCatalogTest {
     @Test void reloadAtomicallyReplacesRemovedItemsAndChangedDefault() {
         var catalog = new ItemCargoClassificationCatalog();
         catalog.receive(chunk(CargoClass.SOLID, Map.of(WHEAT, CargoClass.LIVING)), true, true);
-        catalog.receive(chunk(CargoClass.GAS, Map.of()), true, false);
+        catalog.receive(chunk(CargoClass.LIVING, Map.of()), true, false);
         assertEquals(CargoClass.LIVING, catalog.resolve(WHEAT));
-        catalog.receive(chunk(CargoClass.GAS, Map.of(BREAD, CargoClass.LIQUID)), false, true);
-        assertEquals(CargoClass.GAS, catalog.resolve(WHEAT));
+        catalog.receive(chunk(CargoClass.LIVING, Map.of(BREAD, CargoClass.LIQUID)), false, true);
+        assertEquals(CargoClass.LIVING, catalog.resolve(WHEAT));
         assertEquals(CargoClass.LIQUID, catalog.resolve(BREAD));
     }
 
@@ -80,7 +80,7 @@ class ItemCargoClassificationCatalogTest {
         for (int offset = 0; offset < ItemCargoClassifications.MAX_ITEMS; offset += 256) {
             var entries = new java.util.HashMap<ResourceLocation, CargoClass>();
             for (int i = offset; i < offset + 256; i++)
-                entries.put(ResourceLocation.parse("test:item_" + i), CargoClass.GAS);
+                entries.put(ResourceLocation.parse("test:item_" + i), CargoClass.LIVING);
             catalog.receive(chunk(CargoClass.SOLID, entries), offset == 0, false);
         }
         assertThrows(IllegalArgumentException.class, () -> catalog.receive(

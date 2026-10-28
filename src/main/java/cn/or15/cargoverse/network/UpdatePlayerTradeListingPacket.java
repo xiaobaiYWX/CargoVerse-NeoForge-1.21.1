@@ -66,7 +66,7 @@ public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
             }
             var core = menu.core();
             ResourceLocation id = ResourceLocation.tryParse(packet.cargoGoodId);
-            Object good = id == null ? null : menu.warehouseType().cargoKind() == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID
+            Object good = id == null ? null : menu.warehouseType().cargoKind().isFluid()
                 ? CargoDataReloadListener.INSTANCE.get().fluid(id).orElse(null)
                 : CargoDataReloadListener.INSTANCE.get().good(id).orElse(null);
             if (id != null && cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id.toString()) != menu.warehouseType().cargoKind()) return;

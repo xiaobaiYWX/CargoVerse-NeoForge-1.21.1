@@ -23,7 +23,8 @@ class SelectPlayerWarehousePacketTest {
     @Test void oldSaveDefaultsToSolidButNetworkRejectsUnknownTypes() {
         assertEquals(PlayerWarehouseType.SOLID, PlayerWarehouseType.fromSaved(""));
         assertEquals(PlayerWarehouseType.SOLID, PlayerWarehouseType.fromSaved("bad"));
-        assertEquals(PlayerWarehouseType.GAS, PlayerWarehouseType.fromSaved("gas"));
+        assertEquals(PlayerWarehouseType.SOLID, PlayerWarehouseType.fromSaved("gas"));
+        assertThrows(IllegalArgumentException.class, () -> PlayerWarehouseType.require("gas"));
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {
             buffer.writeVarInt(7); buffer.writeBlockPos(BlockPos.ZERO); buffer.writeUtf("bad");

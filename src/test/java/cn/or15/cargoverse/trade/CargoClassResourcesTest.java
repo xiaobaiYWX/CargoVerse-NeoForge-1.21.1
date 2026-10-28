@@ -221,7 +221,7 @@ class CargoClassResourcesTest {
                 }
             }
         }
-        assertEquals(java.util.Set.of(CargoClass.SOLID,CargoClass.LIQUID,CargoClass.GAS,CargoClass.LIVING), covered);
+        assertEquals(java.util.Set.of(CargoClass.SOLID,CargoClass.LIQUID,CargoClass.LIVING), covered);
     }
 
     private static JsonObject json(Path path) throws Exception {

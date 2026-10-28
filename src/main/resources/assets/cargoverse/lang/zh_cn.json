@@ -1,4 +1,6 @@
 {
+  "fluid_type.cargoverse.magma_gas": "岩浆燃气",
+  "item.cargoverse.magma_gas_bucket": "岩浆燃气桶",
   "item.cargoverse.cargo_information_pda": "货箱信息PDA",
   "screen.cargoverse.cargo_pda.title": "货箱状态详情",
   "screen.cargoverse.cargo_pda.owner": "归属：%s",
@@ -150,7 +152,6 @@
   "screen.cargoverse.player_trade_inventory.warehouse_solid": "固体物品仓库",
   "screen.cargoverse.player_trade_inventory.warehouse_liquid": "液体仓库",
   "screen.cargoverse.player_trade_inventory.warehouse_living": "生物仓库",
-  "screen.cargoverse.player_trade_inventory.warehouse_gas": "气体仓库",
   "screen.cargoverse.player_trade_inventory.warehouse_disconnected": "仓库未连接",
   "message.cargoverse.player_trade_point.reason.warehouse_disconnected": "当前仓库类型未连接，无法装卸",
   "message.cargoverse.player_trade_connector.vault_unavailable": "收发器需要有效、完整加载的静态保险库或普通储罐，且不能与其他贸易点的仓库冲突",
@@ -1063,7 +1064,6 @@
   "message.cargoverse.player_trade_point.reason.rules_unavailable": "运输规则尚未成功加载，暂不能装货",
   "screen.cargoverse.cargo_transfer.unprotected": "未获保护：%s（仍可装载）",
   "cargo_class.cargoverse.liquid": "液体",
-  "cargo_class.cargoverse.gas": "气体",
   "cargo_class.cargoverse.living": "活体",
   "transport.cargoverse.type.condition.fragments": "碎料",
   "transport.cargoverse.type.condition.fragments.description": "需围护 ≥%s；容忍 %s tick，之后每 %s tick 损失 %s %s",

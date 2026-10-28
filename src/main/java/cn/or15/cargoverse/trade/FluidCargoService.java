@@ -15,12 +15,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import java.util.*;
 
-/** Liquid business adapter. All physical mutations use native mB; quotes and UI controls use buckets. */
-public final class LiquidCargoService {
+/** Native liquid/gas business adapter. All physical mutations use native mB; quotes and UI controls use buckets. */
+public final class FluidCargoService {
     private static final CargoMeasure MEASURE=CargoMeasure.LIQUID;
     public static boolean handles(CargoContainerInstance asset) {
         return asset!=null && (asset.load().content() instanceof FluidCargoLoad
-            || CargoLoadingRules.equipment(asset).allowedCargoClasses().equals(List.of("liquid")));
+            || kind(asset).isFluid());
+    }
+    public static CargoKind kind(CargoContainerInstance asset) {
+        if(asset==null) return CargoKind.LIQUID;
+        if(asset.load().content()!=null) return asset.load().content().kind();
+        var forms=CargoLoadingRules.equipment(asset).allowedCargoClasses();
+        return java.util.Arrays.stream(CargoKind.values()).filter(k->forms.size()==1 && forms.getFirst().equals(k.id())).findFirst().orElse(CargoKind.SOLID);
     }
     public static Selection select(ServerLevel level, PlayerTradePointBlockEntity core, String point,
                                     CargoContainerInstance asset, boolean unloading, int preferred, boolean management) {
@@ -42,7 +48,7 @@ public final class LiquidCargoService {
                                    boolean unloading,int requested,boolean management) {
         var data=CargoDataReloadListener.INSTANCE.get();
         int current=asset!=null && asset.hasCargo()?asset.load().units():0;
-        int capacity=asset==null?0:CargoLoadingRules.equipment(asset).capacityForForm(CargoClass.LIQUID);
+        int capacity=asset==null?0:CargoLoadingRules.equipment(asset).capacityForForm(kind(asset).form());
         var listing=core==null||id==null?null:core.listing(id.key().toString());
         var state=core==null?TradePointDayProcessor.recoveredState(level,point):null;
         String key=id==null?"":id.key().toString();
@@ -59,14 +65,22 @@ public final class LiquidCargoService {
         if(asset==null) reason="not_found";
         else if(!handles(asset) || capacity==0) reason="incompatible_container";
         else if(!asset.isActive() || asset.isInvalid() || asset.load().isInvalid()) reason="invalid";
+        else if(id!=null && id.kind()!=kind(asset)) reason="incompatible_container";
         else if(id==null) reason=unloading?"empty":"stock_empty";
         else if(asset.hasCargo() && !id.equals(asset.load().identity())) reason="other_cargo_loaded";
         else if(requested<=0 || requested>Integer.MAX_VALUE/1000) reason="invalid_amount";
         if(reason==null && !unloading) {
-            var definition=data.container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElse(null);
-            if(definition==null) reason="incompatible_container";
-            else if(asset.hasCargo() && !asset.load().content().transport().equals(data.fluidTransport(id.fluidId(),definition))) reason="transport_changed";
-            else if(asset.hasCargo() && !cn.or15.cargoverse.cargo.transport.CargoTransportService.compatible(asset,definition,data.fluidTransport(id.fluidId(),definition).properties())) reason="transport_changed";
+            try {
+                var definition=data.container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElse(null);
+                if(definition==null) reason="incompatible_container";
+                else {
+                    var rules=data.fluidTransport(id.fluidId(),definition);
+                    if(rules.cargoClass()!=id.kind().form()
+                        || asset.hasCargo() && (!asset.load().content().transport().equals(rules)
+                            || !cn.or15.cargoverse.cargo.transport.CargoTransportService.compatible(asset,definition,rules.properties())))
+                        reason="transport_changed";
+                }
+            } catch(IllegalArgumentException changed) { reason="transport_changed"; }
         }
         int amount=reason==null?MEASURE.transferableAmount(requested,available,space):0;
         if(reason==null && amount==0) reason=unloading?space<=0?"stock_full":"invalid_amount":stock<=0?"stock_empty":"overload";
@@ -124,24 +138,24 @@ public final class LiquidCargoService {
         try(var tx=new CargoTradeTransaction()) {
             CurrencyService.PaymentResult payment=null; CurrencyService.CreditResult credit=null;
             if(!management) {
-                if(unloading) {credit=CurrencyService.credit(player,CurrencyService.DEFAULT_CURRENCY_ID,preview.price()); if(!credit.success()) return false; tx.addCompensation("liquid.credit",credit.receipt()::refund);}
-                else {payment=CurrencyService.take(player,CurrencyService.DEFAULT_CURRENCY_ID,preview.price()); if(!payment.success()) return false; tx.addCompensation("liquid.payment",payment.receipt()::refund);}
+                if(unloading) {credit=CurrencyService.credit(player,CurrencyService.DEFAULT_CURRENCY_ID,preview.price()); if(!credit.success()) return false; tx.addCompensation("fluid.credit",credit.receipt()::refund);}
+                else {payment=CurrencyService.take(player,CurrencyService.DEFAULT_CURRENCY_ID,preview.price()); if(!payment.success()) return false; tx.addCompensation("fluid.payment",payment.receipt()::refund);}
             }
             TankFluidTransfer.Receipt receipt=null;
             if(core!=null) {
                 if(!management) {
-                    if(unloading) { if(!core.debitWallet(preview.price())) return false; tx.addCompensation("liquid.point_wallet",()->core.creditWallet(preview.price())); }
-                    else { if(!core.creditWallet(preview.price())) return false; tx.addCompensation("liquid.point_wallet",()->core.debitWallet(preview.price())); }
+                    if(unloading) { if(!core.debitWallet(preview.price())) return false; tx.addCompensation("fluid.point_wallet",()->core.creditWallet(preview.price())); }
+                    else { if(!core.creditWallet(preview.price())) return false; tx.addCompensation("fluid.point_wallet",()->core.debitWallet(preview.price())); }
                 }
                 receipt=core.transferTankFluid(preview.identity(),preview.amount(),unloading);
-                var journal=receipt; tx.addCompensation("liquid.tanks",()-> { journal.rollback(); core.refreshVaultStock(); });
+                var journal=receipt; tx.addCompensation("fluid.tanks",()-> { journal.rollback(); core.refreshVaultStock(); });
             } else {
                 var previous=TradePointDayProcessor.recoveredState(level,point); var economy=TradePointEconomySavedData.get(level);
-                tx.addCompensation("liquid.station",()->economy.put(previous));
+                tx.addCompensation("fluid.station",()->economy.put(previous));
                 if(!unloading && !TradePointInventoryService.consumeOutputAmount(level,point,preview.key(),units,MEASURE)) return false;
             }
             var updated=unloading?asset.withLoad(CargoLoadMutation.remove(asset.load(),preview.amount())):append(level,asset,preview.identity(),preview.amount(),preview.price());
-            tx.apply("liquid.asset",()->repository.save(updated),()->repository.save(asset));
+            tx.apply("fluid.asset",()->repository.save(updated),()->repository.save(asset));
             if(!management && core==null) {
                 var style=PlayerShippingStyleSavedData.get(level);
                 var completedLeg=style.completedLeg(player.getUUID(),point,asset);
@@ -150,32 +164,32 @@ public final class LiquidCargoService {
                     var award=NaturalTransportExperienceService.quote(level,point,asset.load(),preview.amount(),offer);
                     TradePointTransactionService.recordSale(level,point,preview.key(),preview.price(),award.prosperityExperience(),units);
                     var licenses=CargoShippingLicenseSavedData.get(level);
-                    tx.apply("liquid.license",()->licenses.addExperience(player.getUUID(),award.licenseExperience()),licenses.compensationFor(player.getUUID()));
+                    tx.apply("fluid.license",()->licenses.addExperience(player.getUUID(),award.licenseExperience()),licenses.compensationFor(player.getUUID()));
                 } else TradePointTransactionService.recordPurchase(level,point,preview.key(),preview.price(),units);
-                tx.apply("liquid.style",()->style.recordPortMutation(level,player.getUUID(),point,asset,updated),style.compensationFor(player.getUUID(),asset.containerId()));
+                tx.apply("fluid.style",()->style.recordPortMutation(level,player.getUUID(),point,asset,updated),style.compensationFor(player.getUUID(),asset.containerId()));
                 var career=cn.or15.cargoverse.player.PlayerCareerStatisticsSavedData.get(level);
-                tx.apply("liquid.career",()-> {
+                tx.apply("fluid.career",()-> {
                     if(unloading) CargoTradeCareerStatistics.recordDelivery(career,player.getUUID(),completedLeg,point,asset.load(),updated.load(),preview.amount(),preview.price(),System.currentTimeMillis());
                     else CargoTradeCareerStatistics.recordPurchase(career,player.getUUID(),completedLeg,point,preview.price());
                 },career.compensationFor(player.getUUID()));
-                ManufacturerTradeService.recordDiscovery(tx,level,point,player.getUUID(),"liquid.manufacturer");
+                ManufacturerTradeService.recordDiscovery(tx,level,point,player.getUUID(),"fluid.manufacturer");
                 if(unloading) {
                     var contribution=ManufacturerTradeService.supplyContribution(level,point,preview.key(),MEASURE.operations(units));
                     if(contribution.awarded()) {
                         var profiles=PlayerShippingProfileSavedData.get(level); var previous=profiles.manufacturerReputation(player.getUUID(),contribution.manufacturer());
-                        tx.apply("liquid.reputation",()->profiles.addManufacturerReputation(player.getUUID(),contribution.manufacturer(),contribution.points()),
+                        tx.apply("fluid.reputation",()->profiles.addManufacturerReputation(player.getUUID(),contribution.manufacturer(),contribution.points()),
                             ()->profiles.setManufacturerReputation(player.getUUID(),contribution.manufacturer(),previous));
                     }
                 }
             }
             if(core!=null) {
                 core.refreshVaultStock();
-                if(!management) tx.apply("liquid.point_statistics",()->core.recordTrade(preview.price(),unloading?-preview.price():preview.price(),units),core.tradeStatisticsCompensation());
+                if(!management) tx.apply("fluid.point_statistics",()->core.recordTrade(preview.price(),unloading?-preview.price():preview.price(),units),core.tradeStatisticsCompensation());
             }
             if(payment!=null) payment.receipt().complete(); if(credit!=null) credit.receipt().complete(); if(receipt!=null) receipt.complete();
             tx.commit(); CargoPhysicalRefreshService.scheduleAfterTransaction(level,updated); return true;
         } catch(RuntimeException error) {
-            cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Liquid cargo transaction failed for {}",asset.containerId(),error); return false;
+            cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Fluid cargo transaction failed for {}",asset.containerId(),error); return false;
         }
     }
     public static ContainerLoaderDisplaySnapshot loaderDisplay(ServerLevel level,PlayerTradePointBlockEntity core,String point,CargoContainerInstance asset,int index,int requested) {
@@ -184,19 +198,21 @@ public final class LiquidCargoService {
         return new ContainerLoaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),
             asset!=null&&asset.hasCargo()?asset.load().goodId():ItemCargoKey.NONE.id(),p.current(),p.capacity(),asset==null?0:asset.totalMass(),1,
             p.identity()==null?ItemCargoKey.NONE.id():p.key(),p.name(level),rules==null?"":rules.affixIdsRaw(),p.stock(),p.stockCapacity(),rules==null?0:rules.massPerBucket(),
-            p.price(),CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),requested,rules==null?0:rules.massFor(p.amount()),"overload".equals(p.reason())).withKind(CargoKind.LIQUID);
+            p.price(),CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),requested,rules==null?0:rules.massFor(p.amount()),"overload".equals(p.reason())).withKind(kind(asset));
     }
     public static CargoUnloaderDisplaySnapshot unloaderDisplay(ServerLevel level,PlayerTradePointBlockEntity core,String point,CargoContainerInstance asset,int requested) {
         var id=asset!=null&&asset.load().content() instanceof FluidCargoLoad f?f.identity():null;
         var p=preview(level,null,core,point,asset,id,true,requested,false);
         return new CargoUnloaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),id==null?ItemCargoKey.NONE.id():p.key(),p.name(level),
-            p.current(),p.capacity(),1,p.market(),p.price(),CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),requested,p.allowed()).withKind(CargoKind.LIQUID);
+            p.current(),p.capacity(),1,p.market(),p.price(),CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),requested,p.allowed()).withKind(kind(asset));
     }
     public static PlayerWarehouseTransferSnapshot warehousePreview(ServerLevel level,PlayerTradePointAuxiliaryBlockEntity terminal,boolean unloading,int index,int requested) {
         var core=terminal==null?null:terminal.core();
         if(core==null || !core.fluidWarehouseAvailable()) return new PlayerWarehouseTransferSnapshot("","","",0,0,0,0,0,0,requested,unloading,false,false,"warehouse_disconnected");
         var area=terminal.operationArea();
         var asset=area==null?null:CargoTerminalDetectionService.detect(level,area.areaBounds());
+        if(asset!=null && kind(asset)!=terminal.warehouseType().cargoKind())
+            return new PlayerWarehouseTransferSnapshot(asset.displayName(),"","",0,0,0,0,0,0,requested,unloading,true,false,"incompatible_container");
         var choice=select(level,core,"",asset,unloading,index,true);
         var p=preview(level,null,core,"",asset,choice.identity(),unloading,requested,true);
         return new PlayerWarehouseTransferSnapshot(asset==null?"":asset.displayName(),p.key(),p.name(level),choice.index(),choice.count(),p.stock(),p.stockCapacity(),
@@ -212,11 +228,14 @@ public final class LiquidCargoService {
             if(asset!=null && !CargoTransferOrderService.availableForImmediateTransfer(player.serverLevel(),asset.containerId())) {
                 player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason.asset_busy"),true); return false;
             }
+            if(asset!=null && kind(asset)!=terminal.warehouseType().cargoKind()) {
+                player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason.incompatible_container"),true);return false;
+            }
             var choice=select(player.serverLevel(),core,"",asset,terminal.warehouseUnloading(),terminal.warehouseCargoIndex(),true);
             var p=preview(player.serverLevel(),player,core,"",asset,choice.identity(),terminal.warehouseUnloading(),(int)terminal.warehouseRequestedUnits(),true);
             if(!p.allowed()) {player.displayClientMessage(Component.translatable("message.cargoverse.player_trade_point.reason."+p.reason()),true);return false;}
             return commit(player.serverLevel(),player,core,"",p,terminal.warehouseUnloading(),true);
         });
     }
-    private LiquidCargoService() {}
+    private FluidCargoService() {}
 }

@@ -112,7 +112,9 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(ATLAS, leftPos, topPos, 0, 0, WIDTH, PANEL_HEIGHT, 256, 256);
         graphics.blit(ATLAS, leftPos + TYPE_PANEL_X, topPos + PANEL_HEIGHT,
-            TYPE_PANEL_U, TYPE_PANEL_V, TYPE_PANEL_W, TYPE_PANEL_H, 256, 256);
+            TYPE_PANEL_U, TYPE_PANEL_V, TYPE_PANEL_W - 4, TYPE_PANEL_H, 256, 256);
+        graphics.blit(ATLAS, leftPos + WIDTH - 4, topPos + PANEL_HEIGHT,
+            TYPE_PANEL_U + 104, TYPE_PANEL_V, 4, TYPE_PANEL_H, 256, 256);
         graphics.drawString(font, text(saleMode ? "sale" : "purchase"), leftPos + 8, topPos + 4, 0x333333, false);
         var rows = visibleRows();
         String count = rows.isEmpty() ? "0/0" : (scrollRow * COLUMNS + 1) + "-"
@@ -127,7 +129,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             if (row.cargoGoodId().equals(selectedId)) graphics.renderOutline(x, y, CELL_W, CELL_H, 0xFFE1C574);
             else if (hitCell(mouseX - leftPos, mouseY - topPos) == cell)
                 graphics.renderOutline(x, y, CELL_W, CELL_H, 0xFFAAAAAA);
-            if (menu.warehouseType() == PlayerWarehouseType.LIQUID)
+            if (menu.warehouseType().cargoKind().isFluid())
                 cn.or15.cargoverse.client.gui.FluidWarehouseIcon.render(graphics, row.cargoGoodId(), x + 4, y + 4, 32);
             else ItemCargoIcon.render(graphics, row.cargoGoodId(), x + 4, y + 4, 32);
             String units = compact(row.units());
@@ -139,7 +141,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             if (enabled) {
                 graphics.blit(ATLAS, x + 3, y + 42, saleMode ? SALE_ARROW_U : PURCHASE_ARROW_U, 208, 7, 9, 256, 256);
                 graphics.drawString(font, compact(price(row)), x + 12, y + 43, 0xFFFFFF, false);
-            } else graphics.drawString(font, menu.warehouseType() == PlayerWarehouseType.LIQUID ? "mB" : "--",
+            } else graphics.drawString(font, menu.warehouseType().cargoKind().isFluid() ? "mB" : "--",
                 x + 12, y + 43, 0x777777, false);
         }
         if (rows.isEmpty()) {
@@ -172,7 +174,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(name(row)));
         lines.add(Component.literal(row.cargoGoodId()).withStyle(ChatFormatting.DARK_GRAY));
-        if (menu.warehouseType() == PlayerWarehouseType.LIQUID) {
+        if (menu.warehouseType().cargoKind().isFluid()) {
             lines.add(Component.translatable(LANG + "fluid_amount", row.units(), row.capacity()).withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal((enabled(row) ? price(row) + " VB" : "---") + " / 1000mB").withStyle(ChatFormatting.GOLD));
             graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
@@ -262,8 +264,8 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             cachedSource = source; cachedSearch = search; cachedSort = sort;
             cachedDescending = descending; cachedSale = saleMode; cachedClasses = revision;
             cachedVisible = WarehouseGoodsView.rows(source, search, sort, descending, saleMode,
-                this::name, key -> menu.warehouseType() == PlayerWarehouseType.LIQUID
-                    ? PlayerWarehouseType.LIQUID.id() + " " + Component.translatable(PlayerWarehouseType.LIQUID.translationKey()).getString()
+                this::name, key -> menu.warehouseType().cargoKind().isFluid()
+                    ? menu.warehouseType().id() + " " + Component.translatable(menu.warehouseType().translationKey()).getString()
                     : classification(key));
         }
         return cachedVisible;
@@ -294,7 +296,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     }
     private void updateControls() {
         boolean selected = selectedSnapshot != null && menu.snapshotReceived() && menu.vaultAvailable()
-            && (menu.warehouseType() == PlayerWarehouseType.SOLID || menu.warehouseType() == PlayerWarehouseType.LIQUID);
+            && (menu.warehouseType() == PlayerWarehouseType.SOLID || menu.warehouseType().cargoKind().isFluid());
         priceBox.setEditable(selected);
         if (!selected && priceBox.isFocused()) priceBox.setFocused(false);
         saveButton.active = selected && !priceBox.getValue().isBlank();
@@ -324,7 +326,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     private boolean enabled(PlayerWarehouseRow row) { return saleMode ? row.salesEnabled() : row.purchasesEnabled(); }
     private int price(PlayerWarehouseRow row) { return saleMode ? row.salePrice() : row.purchasePrice(); }
     private String name(PlayerWarehouseRow row) {
-        if (menu.warehouseType() == PlayerWarehouseType.LIQUID) {
+        if (menu.warehouseType().cargoKind().isFluid()) {
             if (row.cargoGoodId().contains("/variant/") && !row.displayName().isBlank()) return row.displayName();
             return cn.or15.cargoverse.client.gui.FluidWarehouseIcon.sample(row.cargoGoodId()).getHoverName().getString();
         }

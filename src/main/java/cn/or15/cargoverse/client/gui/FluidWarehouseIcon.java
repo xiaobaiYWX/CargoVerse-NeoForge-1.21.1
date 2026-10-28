@@ -13,7 +13,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 /** Fluid identifiers are resolved as fluids, never as similarly named item IDs. */
 public final class FluidWarehouseIcon {
     public static FluidStack sample(String key) {
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key)==cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) key=cn.or15.cargoverse.cargo.content.CargoSelectors.fluidId(key).toString();
+        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key).isFluid()) key=cn.or15.cargoverse.cargo.content.CargoSelectors.fluidId(key).toString();
         int separator = key.indexOf("/variant/");
         var id = ResourceLocation.tryParse(separator < 0 ? key : key.substring(0, separator));
         var fluid = id == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(id);

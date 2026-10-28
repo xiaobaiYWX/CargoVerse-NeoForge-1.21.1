@@ -10,7 +10,6 @@ public final class CargoClassColors {
         return switch (type) {
             case SOLID -> 0xE7C078;
             case LIQUID -> 0x76BFEA;
-            case GAS -> 0x7FD9B2;
             case LIVING -> 0x95D16B;
             case BULK -> 0xB7A18A;
             case POWDER -> 0x7FD9B2;

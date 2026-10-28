@@ -24,10 +24,10 @@ public final class ItemCargoIcon {
         var id=ResourceLocation.tryParse(value);
         return id==null || !BuiltInRegistries.ITEM.containsKey(id) ? ResourceLocation.withDefaultNamespace("air") : id;
     }
-    public static IconMonitor.Icon monitorIcon(String key) { if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key)==cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) return FluidWarehouseIcon.monitorIcon(key); return new IconMonitor.Icon(null,16,16,itemId(key)); }
+    public static IconMonitor.Icon monitorIcon(String key) { if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key).isFluid()) return FluidWarehouseIcon.monitorIcon(key); return new IconMonitor.Icon(null,16,16,itemId(key)); }
     public static void render(GuiGraphics graphics,String key,int x,int y,int size) {
         if(size<=0) return;
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key)==cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) {FluidWarehouseIcon.render(graphics,key,x,y,size);return;}
+        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(key).isFluid()) {FluidWarehouseIcon.render(graphics,key,x,y,size);return;}
         graphics.pose().pushPose(); graphics.pose().translate(x,y,0);
         graphics.pose().scale(size/16f,size/16f,1);
         graphics.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(itemId(key))),0,0);

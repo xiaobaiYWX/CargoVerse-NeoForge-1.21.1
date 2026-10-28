@@ -35,7 +35,7 @@ public final class PlayerTradeStorageSavedData extends SavedData {
         return bindings(core).stream().filter(value -> value.receiver.equals(receiver)).findFirst().orElse(null);
     }
     public static int limit(PlayerWarehouseType type) {
-        return type == PlayerWarehouseType.SOLID ? MAX_VAULTS : type == PlayerWarehouseType.LIQUID ? MAX_TANKS : 0;
+        return type == PlayerWarehouseType.SOLID ? MAX_VAULTS : type.cargoKind().isFluid() ? MAX_TANKS : 0;
     }
     public static PlayerWarehouseType typeAt(ServerLevel level, BlockPos anchor) {
         if (!loaded(level, anchor)) return null;

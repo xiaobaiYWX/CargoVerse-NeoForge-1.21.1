@@ -2,7 +2,7 @@ package cn.or15.cargoverse.playertrade;
 
 /** Terminal routing only: reserved types do not create inventories or implement transport. */
 public enum PlayerWarehouseType {
-    SOLID("solid"), LIQUID("liquid"), LIVING("living"), GAS("gas");
+    SOLID("solid"), LIQUID("liquid"), LIVING("living");
 
     private final String id;
     PlayerWarehouseType(String id) { this.id = id; }

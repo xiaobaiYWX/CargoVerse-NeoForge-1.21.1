@@ -391,7 +391,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     }
 
     public PlayerTradeListing listing(String goodId) {
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(goodId)==cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) return fluidWarehouseRows().stream()
+        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(goodId).isFluid()) return fluidWarehouseRows().stream()
             .filter(row -> row.cargoGoodId().equals(goodId)).map(row -> new PlayerTradeListing(row.cargoGoodId(),row.units(),row.capacity(),row.purchasePrice(),row.salePrice(),row.purchasesEnabled(),row.salesEnabled())).findFirst().orElse(null);
         return listingSnapshot().stream().filter(row -> row.cargoGoodId().equals(goodId)).findFirst().orElse(null);
     }
@@ -411,6 +411,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return isAvailable() && level instanceof ServerLevel server
             ? fluidInventory.snapshot(server, tradePointId) : List.of();
     }
+    /** Native fluids share the same five Create tank connections. */
     public int connectedWarehouses() {
         return (vaultAvailable() ? PlayerWarehouseType.SOLID.bit() : 0)
             | (fluidWarehouseAvailable() ? PlayerWarehouseType.LIQUID.bit() : 0);
@@ -456,7 +457,7 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     /** Configures quotations only; all physical items remain owned by Create. */
     public void putListing(PlayerTradeListing listing) {
         if (listing == null || listing.cargoGoodId().isBlank()) return;
-        if (cn.or15.cargoverse.cargo.content.CargoSelectors.kind(listing.cargoGoodId()) == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID) {
+        if (cn.or15.cargoverse.cargo.content.CargoSelectors.kind(listing.cargoGoodId()).isFluid()) {
             var identity = CargoDataReloadListener.INSTANCE.get().fluid(ResourceLocation.parse(listing.cargoGoodId())).orElseThrow();
             fluidInventory.configure(identity, new ItemTradeOffer(listing.purchasePrice(), listing.salePrice(), listing.purchasesEnabled(), listing.salesEnabled()));
             markUpdated(); syncBeaconMarker(); return;

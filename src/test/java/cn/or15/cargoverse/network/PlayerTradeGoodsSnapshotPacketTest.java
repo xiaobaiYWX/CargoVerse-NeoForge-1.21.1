@@ -73,7 +73,7 @@ class PlayerTradeGoodsSnapshotPacketTest {
                 assertEquals(0, buffer.readableBytes());
             } finally { buffer.release(); }
         }
-        for (int mask : new int[]{-1, 16, Integer.MAX_VALUE})
-            assertThrows(IllegalArgumentException.class, () -> new PlayerTradeGoodsSnapshotPacket(3, List.of(), PlayerWarehouseType.GAS, mask));
+        for (int mask : new int[]{-1, 8, 16, Integer.MAX_VALUE})
+            assertThrows(IllegalArgumentException.class, () -> new PlayerTradeGoodsSnapshotPacket(3, List.of(), PlayerWarehouseType.LIVING, mask));
     }
 }

@@ -6,7 +6,7 @@ CargoVerse 的业务内容统一归入五个一级系统。整理不修改有效
 
 ## 货物系统：资产、运输与原生业务
 
-货柜只有一份权威账本：`CargoContainerSavedData`，业务经 `CargoInstanceRepository` 提交。`CargoLoad` 维护内容封套、取得成本和异常状态；`cargo.content` 统一介质、精确身份、原生数量与操作步长。实际内容由 `cargo.item`／`cargo.fluid` 承担，不建立气体或活体空后端。
+货柜只有一份权威账本：`CargoContainerSavedData`，业务经 `CargoInstanceRepository` 提交。`CargoLoad` 维护内容封套、取得成本和异常状态；`cargo.content` 统一介质、精确身份、原生数量与操作步长。实际内容由 `cargo.item`／`cargo.fluid` 承担，液体与气体复用标准 FluidStack 实现，不建立活体空后端。
 
 | 层次 | 入口与职责 |
 | --- | --- |
@@ -24,7 +24,7 @@ CargoVerse 的业务内容统一归入五个一级系统。整理不修改有效
 
 正式说明分成三个独立目录：[货物运输条件](../CargoVerse-Docs/docs/01货柜系统/02货物运输条件/README.md)、[货柜能力](../CargoVerse-Docs/docs/01货柜系统/03货柜能力/README.md)、[核心能力数值](../CargoVerse-Docs/docs/01货柜系统/04货柜核心数值/README.md)。每个类型与读数单独成页；PDA 已覆盖详细查看，不继续深化设备控制界面。
 
-物品原生单位 pcs，操作和容量按精确 ItemStack 的最大堆叠组，装载冻结 StackSize；液体每份 1000mB。库存、容量空间或每日限额不足一份也允许转移实际原生量。质量按全部载荷向上取至 0.1Kpg，交易总额按比例及修正最终向上取整数；自然目的地经验每笔按实际份数向下取整，不保存经验余数。现行数量、容量、质量及报价换算职责统一见[计量边界](../CargoVerse-Docs/docs/01货柜系统/01核心系统/12_多类型载荷与计量.md#换算职责与调整入口)。价格与交付经验属于站点报价，不属于货物基础属性。自然收购目的地决定经验资格，不记录货物来源批次。
+物品原生单位 pcs，操作和容量按精确 ItemStack 的最大堆叠组，装载冻结 StackSize；液体／气体每份 1000mB。库存、容量空间或每日限额不足一份也允许转移实际原生量。质量按全部载荷向上取至 0.1Kpg，交易总额按比例及修正最终向上取整数；自然目的地经验每笔按实际份数向下取整，不保存经验余数。现行数量、容量、质量及报价换算职责统一见[计量边界](../CargoVerse-Docs/docs/01货柜系统/01核心系统/12_多类型载荷与计量.md#换算职责与调整入口)。价格与交付经验属于站点报价，不属于货物基础属性。自然收购目的地决定经验资格，不记录货物来源批次。
 
 贸易点实物留在 Create 保险库／普通储罐，玩家核心只维护报价和账户；货柜提案、原生库存、资金及经验沿既有事务守恒。管理装卸与公共交易分开，前者免费但不能绕过占用与权限，后者对所有身份统一结算。物流只证明设备归属和可达，不存途中货物。
 
@@ -293,13 +293,13 @@ CPU 压测通过显式任务 `gradlew.bat benchmarkWorldUi` 运行，测试侧�
 
 ### 外部保险库与仓库收发器
 
-`player_trade_vault_receiver` 可六面附着到 Create 保险库或普通流体储罐，但仅模型本地北面（FACING 正方向）为物流接口；其他面既不显示隧道接头，也不能参与发现、接入确认或保持归属。朝上／下时接口竖直，不接入现有水平隧道。未接入 off、激活网络接入后亮起；创造储罐和锅炉库存不接入。每核心最多 3 个保险库、5 个储罐，多方块按整组计一个且不接受重复连接，未加载连接仍占名额。接入受同维度实体隧道路径限制，而不是直线半径；所有者专属、Sable 禁用、拆除解绑。核心以独立接收器集合参与保存和清理，端点集合与数量约束遵守物流网络契约。物品交易要求有效保险库，不以储罐冒充物品存储；只有储罐也可激活网络、营业并执行液体业务。
+`player_trade_vault_receiver` 可六面附着到 Create 保险库或普通流体储罐，但仅模型本地北面（FACING 正方向）为物流接口；其他面既不显示隧道接头，也不能参与发现、接入确认或保持归属。朝上／下时接口竖直，不接入现有水平隧道。未接入 off、激活网络接入后亮起；创造储罐和锅炉库存不接入。每核心最多 3 个保险库、5 个储罐，多方块按整组计一个且不接受重复连接，未加载连接仍占名额。接入受同维度实体隧道路径限制，而不是直线半径；所有者专属、Sable 禁用、拆除解绑。核心以独立接收器集合参与保存和清理，端点集合与数量约束遵守物流网络契约。物品交易要求有效保险库，不以储罐冒充物品存储；只有储罐也可激活网络、营业并执行液体／气体业务。
 
 `PlayerTradeStorageSavedData` 保存核心 UUID→多个收发器／附着点／维度／仓库类型索引，不保存内容或固定的 Create 控制器。每次访问重新解析完整已加载静态结构；拆分跟随附着点，同核心合并按当前控制器去重，跨核心合并的冲突结构对双方不可用，其他独立结构可继续使用。单独解绑不清空其余连接，解绑全部／注销覆盖所有接收器；原生内容保持。不会强制加载或以邻近仓库补位。保留原 SavedData 文件标识以读取现有绑定记录。
 
 `PlayerTradeVaultInventory` 对 Create 的聚合 `IItemHandlerModifiable` 按精确组件统计，库存观察最多复用 10 Tick；正式交易先失效观察并重新检查。核心持久化 `TradeOffers`，不序列化任何物品；完整报价组件不随 BE 更新广播。SET 已迁回仓库管理终端，核心不实现商品菜单宿主或提供商品入口；报价仍由核心保存。菜单和修改包校验仓库终端实体、8 格距离、静态状态、绑定核心身份及所有权，解绑、换绑或拆除即失效。`PlayerTradeGoodsSnapshotPacket` 只向已打开编辑器的所有者发送有界显示行与保险库状态，10 Tick 检查一次，仅内容变化时发送，关闭后停止；公共信息柜仍独立发送只读显示行。每核心最多 512 份报价/显示变体、2 MiB 配置组件预算，外部有效但不适合装柜的物品保留在 Create 中，不参与货柜装卸。解析结构受 Create 最大尺寸及 16384 槽安全边界限制。
 
-多个保险库通过稳定复用的 `CombinedInvWrapper` 接入原槽位事务，原生能力／拓扑改变时更换聚合视图，避免每次创建包装使缓存失效。`PlayerTradeFluidInventory` 用原生 `IFluidHandler` 观察最多五个普通储罐，10 Tick 复用读数；同流体完整组件才合并，空罐容量仅计入各变体潜在容量，不叠加其他介质占用。原生提取／填充、报价、公共确认装卸及管理装卸均已接入；液体页与表面使用同一原生 mB 视图，不保存自建流体库存。
+多个保险库通过稳定复用的 `CombinedInvWrapper` 接入原槽位事务，原生能力／拓扑改变时更换聚合视图，避免每次创建包装使缓存失效。`PlayerTradeFluidInventory` 用原生 `IFluidHandler` 观察最多五个普通储罐，10 Tick 复用读数；同流体完整组件才合并，空罐容量仅计入各变体潜在容量，不叠加其他介质占用。原生提取／填充、报价、公共确认装卸及管理装卸均已接入；单一液体页统一显示液态和气态 Fluid 的原生 mB 视图，不保存自建流体库存。
 
 容量来自实际槽位与物品堆叠上限，可插入数量逐槽模拟，不再钳制 5000；保留数量和收购目标已从报价、存档、网络及交易校验中删除。`VaultItemTransfer` 在服务端同步提交槽位日志，失败仅恢复本次触及槽位并核对前后状态，不整仓覆盖。交易同时处理货柜、库存与钱包，所有公共交易不按身份免单；免费管理装卸由独立服务提供，不作为公共交易的身份特例。权限不管制外部 Create 自动化。
 
@@ -309,11 +309,11 @@ CPU 压测通过显式任务 `gradlew.bat benchmarkWorldUi` 运行，测试侧�
 
 `PlayerTradeTransactionService` 负责交易校验、报价和实际货物/资金变更。公共装载和卸载入口对所有者、管理员及普通玩家应用相同营业状态、报价、真实库存／可插入空间和双方资金校验；显示预览与最终交易共用价格计算。仓库管理终端提供管理装卸，外部物品自动化直接访问 Create 保险库本身。
 
-### 液体业务边界
+### 标准流体业务边界
 
-物流网络证明归属及路径，`PlayerTradeStorageSavedData` 解析收发器对应的已加载原生多方块，`PlayerTradeFluidInventory` 提供库存观察与报价。`LiquidCargoService` 执行业务，`TankFluidTransfer` 维护本次真实操作的槽位回执与补偿，不以物品回滚日志假定流体可回滚。
+物流网络证明归属及路径，`PlayerTradeStorageSavedData` 解析收发器对应的已加载原生多方块，`PlayerTradeFluidInventory` 提供库存观察与报价。`FluidCargoService` 执行业务，`TankFluidTransfer` 维护本次真实操作的槽位回执与补偿，不以物品回滚日志假定流体可回滚。
 
-液体通过 `FluidCargoLoad` 和 `FluidCargoTransferBackend` 接入共用资产、确认、取消与提交生命周期，普通操作以整桶份数进行，载荷与损耗保留原生 mB。气体与活体业务仍未开放；待做的是正式内容、专用结构、设备界面与实机验收，不重复设计已实现的基础装卸。详见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。
+液体通过 `FluidCargoLoad` 和 `FluidCargoTransferBackend` 接入共用资产、确认、取消与提交生命周期，普通操作以整桶份数进行，载荷与损耗保留原生 mB。标准流体气体已接入，活体尚未开放；待做的是正式内容、专用结构、设备界面与实机验收，不重复设计已实现的基础装卸。详见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。
 
 ## 航运手册百科首页
 
@@ -423,16 +423,24 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 ## 逐物品属性与冻结快照边界
 
-`CargoClass.current()` 仅 solid／liquid／gas／living 四形态；可获得物品声明 solid，准入独立验证完整原生组件。逐物品 JSON 是身份、质量、准入、贴花与条件的维护源；schema 3 注册条件、仍在使用的 schema 1／2 读取边界及默认值统一见[属性协议](../CargoVerse-Docs/docs/10数据包定义与模板/01_物品运输/README.md)。
+`CargoClass.current()` 仅 solid／liquid／living 三形态；可获得物品声明 solid，准入独立验证完整原生组件。逐物品 JSON 是身份、质量、准入、贴花与条件的维护源；schema 3 注册条件、仍在使用的 schema 1／2 读取边界及默认值统一见[属性协议](../CargoVerse-Docs/docs/10数据包定义与模板/01_物品运输/README.md)。
 
 新批次冻结最终属性和承运能力，途中 reload 不改写，追加要求完整身份与规则兼容。未知／损坏旧 Load 原文隔离，不当空柜覆盖。旧字段仍被实际数据或格式读取使用时保留；不能为删除解析器先把所有内容改成无需求。
 
 `CargoDecalPresentation` 从当前 Load 冻结的 decal／有效条件生成统一展示投影，空柜回退透明 none，不按形态猜图。`cargo_type_decal_marker`／`affix_decal_marker` 是带问号／编号的普通模板贴花；首次生成由 `CargoPhysicalComponents.createRuntimeDisplays` 转成 `cargo_artwork_display_anchor`／`cargo_condition_display_anchor`，保持朝向、尺寸和编号。这两个运行时方块才是无 Ticker、无物品的持久展示锚点，基础模型完全透明。实例 `Physical.Layout` 只保存运行时展示与质量部件位置；装卸刷新不替换世界方块、不重新转换模板占位或回查模板。客户端仅为运行时锚点包装 ModelData 静态模型选择，无 BER；模板编辑模型直接绘制，已加载实例预览读取实际结构并复用同一投影。质量锚点保留 double 补充质量，不逐块 ceil，不清零重写；分配未变时不重建 Sable 质量，发布失败仍重试。版本及旧格式处置见[当前数据契约](../CargoVerse-Docs/docs/01货柜系统/01核心系统/07_运行时与存档.md#当前数据契约)。护目镜元数据只在登录／数据包同步时有界分包发布，不逐物品查询网络。内置数据由 Java 解析／资源测试和真实注册 GameTest 验证，不维护第二套 JavaScript 运输 schema。
 
-## 液体装卸与平面图标
+## 流体装卸与平面图标
 
-液体通过 `FluidCargoIdentity/FluidCargoLoad/FluidCargoTransferBackend` 接入共用资产与确认流程。`LiquidCargoService` 负责整桶份数、原生 mB 和报价的边界，`TankFluidTransfer` 仅对解析出的 Create 原生储罐执行有界槽位日志及回滚，不维护影子库存。流体逐项属性目录为 `cargoverse_fluid_properties/liquid`，缺省每1000mB为1Kpg。操作每份1000mB，损耗仍按原生mB；普通装卸、公共交易及免费管理均允许尾量，数量与金额预览沿同一计划复核。
+液体通过 `FluidCargoIdentity/FluidCargoLoad/FluidCargoTransferBackend` 接入共用资产与确认流程。`FluidCargoService` 负责整桶份数、原生 mB 和报价的边界，`TankFluidTransfer` 仅对解析出的 Create 原生储罐执行有界槽位日志及回滚，不维护影子库存。流体逐项属性目录为 `cargoverse_fluid_properties/liquid`，缺省每1000mB为1Kpg。操作每份1000mB，损耗仍按原生mB；普通装卸、公共交易及免费管理均允许尾量，数量与金额预览沿同一计划复核。
 
 `MonitorIconSource` 区分纹理、物品、流体与静态生物来源；`MonitorIconTextures` 每帧最多创建2张64px平面图像、最多缓存256张，退出世界或资源重载释放。所有来源使用同一扫描动画，不再在监视器表面绘制立体物品模型。单位由 `CargoKind` 提供 pcs/mB/mob；装卸终端快照保存 Medium，空柜不猜单位。生物图标入口不代表生物运输已实现。
 
 运输条件与货柜能力的 GUI 图案统一使用 `textures/gui/transport/icons.png`（252×254）；`TransportTypes.Artwork` 与 `IconMonitor.Icon` 显式携带源区域和整图尺寸，扫描裁剪同时合成区域 UV，区域变化也参与动画身份。能力等级由冻结 `Entry.level` 提供：围护／密封为 0～2，缓冲、真空隔层及温压湿调节可配置 1～3；遮光、补光、朝向保持固定 1。等级不替代独立的实际响应参数。各等级行间隔 64 像素，PDA、档案与表面仪表读取相同展示 token。13 种条件的世界贴花通过 `Type.decalArtwork` 引用 `textures/block/decal/transport/` 下的独立 PNG，由默认方块图集收录；只注册条件贴花，货柜能力不注册贴花。碎料、粉料分别固定要求围护≥1、≥2，易挥发固定要求密封≥2；类型只配置损耗，不配置任意 required_level。同步特性位的含义随材料条件更新，网络协议见[当前契约](../CargoVerse-Docs/docs/01货柜系统/01核心系统/07_运行时与存档.md#当前数据契约)。
+
+## 原生气态流体
+
+气态 Fluid 统一使用 LIQUID 运输类型与 `cargoverse:liquid/<namespace>/<path>` 选择键，没有独立 GAS 类型、后端或仓库页。`c:gaseous` 仅是 NeoForge 原生语义标签，不影响准入、计量或自动附加需求。所有 Fluid 的属性统一放在 `cargoverse_fluid_properties/liquid/`，form=liquid；精确 Fluid ID／组件决定内容身份。载荷编码 Version 2 不保存多余 Kind；外层 Type=liquid。未知类型与编码不迁移，按内容隔离规则处理。
+
+仓库入口只有 SOLID／LIQUID／LIVING，连接位由现行枚举数量校验；网络协议84。最多五个普通 Create 储罐共用同一液体库存与页面。所有液体柜至少液密1，均可装载液态或气态 Fluid，一柜仍只能有一种精确原生身份；是否损耗由逐流体条件与货柜能力决定，不由气态标签硬拦截。
+
+`ModFluids` 注册测试流体 `cargoverse:magma_gas` 及 flowing 变体，两者保留 `c:gaseous`；桶与客户端纹理使用原版岩浆资源占位，不生成世界流体方块。两份 liquid 属性声明每1000mB=1Kpg及易挥发条件。Boreas M/L 属于 liquid，容量120000/240000mB，空重90/190Kpg，气密2；既可装燃气也可装普通液体。测试站 A 出售、B 收购，type 均为 liquid；正式自然站交易表仍待配置。统一玩法与配置见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。

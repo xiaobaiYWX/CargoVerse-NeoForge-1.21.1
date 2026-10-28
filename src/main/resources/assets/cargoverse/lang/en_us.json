@@ -1,4 +1,6 @@
 {
+  "fluid_type.cargoverse.magma_gas": "Magma Gas",
+  "item.cargoverse.magma_gas_bucket": "Magma Gas Bucket",
   "item.cargoverse.cargo_information_pda": "Cargo Information PDA",
   "screen.cargoverse.cargo_pda.title": "Cargo Container Status",
   "screen.cargoverse.cargo_pda.owner": "Owner: %s",
@@ -150,7 +152,6 @@
   "screen.cargoverse.player_trade_inventory.warehouse_solid": "Solid item warehouse",
   "screen.cargoverse.player_trade_inventory.warehouse_liquid": "Liquid warehouse",
   "screen.cargoverse.player_trade_inventory.warehouse_living": "Creature warehouse",
-  "screen.cargoverse.player_trade_inventory.warehouse_gas": "Gas warehouse",
   "screen.cargoverse.player_trade_inventory.warehouse_disconnected": "Warehouse disconnected",
   "message.cargoverse.player_trade_point.reason.warehouse_disconnected": "This warehouse type is disconnected; transfer unavailable",
   "message.cargoverse.player_trade_connector.vault_unavailable": "The transceiver needs a fully loaded static vault or regular fluid tank not claimed by another trade point",
@@ -1063,7 +1064,6 @@
   "message.cargoverse.player_trade_point.reason.rules_unavailable": "Transport rules are unavailable; loading is disabled",
   "screen.cargoverse.cargo_transfer.unprotected": "Unprotected: %s (loading allowed)",
   "cargo_class.cargoverse.liquid": "Liquid",
-  "cargo_class.cargoverse.gas": "Gas",
   "cargo_class.cargoverse.living": "Living",
   "transport.cargoverse.type.condition.fragments": "Loose Fragments",
   "transport.cargoverse.type.condition.fragments.description": "Containment ≥%s required; grace %s ticks, then every %s ticks lose %s %s",

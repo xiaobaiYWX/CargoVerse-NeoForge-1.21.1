@@ -53,7 +53,7 @@ public final class LiquidCargoGameTests {
         var level=helper.getLevel(); var sample=new FluidStack(Fluids.WATER,1300);
         sample.set(DataComponents.CUSTOM_NAME,Component.literal("Fluid variant"));
         var id=FluidCargoIdentity.capture(sample,level.registryAccess());
-        var asset=asset(level,UUID.randomUUID()); var loaded=LiquidCargoService.append(level,asset,id,1300,13);
+        var asset=asset(level,UUID.randomUUID()); var loaded=FluidCargoService.append(level,asset,id,1300,13);
         var raw=CargoContentCodec.encode(loaded.load().content());
         var decoded=(FluidCargoLoad)CargoContentCodec.decode(raw,level.registryAccess());
         helper.assertTrue(decoded.amount()==1300 && Math.abs(decoded.cargoMass()-1.3)<1e-9
@@ -76,28 +76,28 @@ public final class LiquidCargoGameTests {
             var id=FluidCargoIdentity.capture(new FluidStack(Fluids.WATER,1),level.registryAccess()); var key=id.key().toString();
             core.configureListingOffer(key,true,7,true); core.configureListingOffer(key,false,3,true);
             var asset=asset(level,owner.getUUID());
-            var p=LiquidCargoService.preview(level,owner,core,"",asset,id,false,3,false);
+            var p=FluidCargoService.preview(level,owner,core,"",asset,id,false,3,false);
             helper.assertTrue(p.allowed() && p.amount()==2300 && p.price()==17,"Fractional warehouse stock rounded up or priced per mB: " + p);
-            helper.assertTrue(LiquidCargoService.commit(level,owner,core,"",p,false,false),"Public liquid load failed");
+            helper.assertTrue(FluidCargoService.commit(level,owner,core,"",p,false,false),"Public liquid load failed");
             var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());
             helper.assertTrue(tank.getFluidAmount()==0 && loaded.load().units()==2300 && core.walletBalance()==1017
                 && CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==983,"Native stock/cargo/money diverged");
-            var zero=LiquidCargoService.preview(level,owner,core,"",loaded,id,false,1,false);
-            helper.assertTrue(!zero.allowed() && !LiquidCargoService.commit(level,owner,core,"",zero,false,false) && tank.getFluidAmount()==0,"Empty tank was sold");
-            var unload=LiquidCargoService.preview(level,owner,core,"",loaded,id,true,1,false);
-            for(String checkpoint:List.of("liquid.asset","liquid.point_statistics")) {
+            var zero=FluidCargoService.preview(level,owner,core,"",loaded,id,false,1,false);
+            helper.assertTrue(!zero.allowed() && !FluidCargoService.commit(level,owner,core,"",zero,false,false) && tank.getFluidAmount()==0,"Empty tank was sold");
+            var unload=FluidCargoService.preview(level,owner,core,"",loaded,id,true,1,false);
+            for(String checkpoint:List.of("fluid.asset","fluid.point_statistics")) {
             try(var failure=CargoTradeTransaction.failAtForTesting(checkpoint)) {
-                helper.assertTrue(!LiquidCargoService.commit(level,owner,core,"",unload,true,false),"Injected failure succeeded");
+                helper.assertTrue(!FluidCargoService.commit(level,owner,core,"",unload,true,false),"Injected failure succeeded");
             } catch(Exception error) {throw new RuntimeException(error);}
             helper.assertTrue(tank.getFluidAmount()==0 && CargoInstanceRepository.get(level).findById(asset.containerId()).load().units()==2300
                 && core.walletBalance()==1017 && CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==983,"Rollback lost fluid or money");
             }
-            helper.assertTrue(LiquidCargoService.commit(level,owner,core,"",unload,true,false) && tank.getFluidAmount()==1000,"Unload did not return exact fluid");
+            helper.assertTrue(FluidCargoService.commit(level,owner,core,"",unload,true,false) && tank.getFluidAmount()==1000,"Unload did not return exact fluid");
             var saved=core.saveWithoutMetadata(level.registryAccess()); core.loadWithComponents(saved,level.registryAccess());
             helper.assertTrue(core.listing(key).salePrice()==7 && core.listing(key).purchasePrice()==3,"Fluid quotations were not persisted");
             tank.setFluid(new FluidStack(Fluids.LAVA,tank.getCapacity()));core.refreshVaultStock();
             var current=CargoInstanceRepository.get(level).findById(asset.containerId());
-            helper.assertTrue(!LiquidCargoService.preview(level,owner,core,"",current,id,true,1,false).allowed(),"Wrong/full tank accepted water");
+            helper.assertTrue(!FluidCargoService.preview(level,owner,core,"",current,id,true,1,false).allowed(),"Wrong/full tank accepted water");
             helper.succeed();
         });
     }

@@ -29,7 +29,7 @@ class ResourceTablesTest {
         }
         var a = tables.all().stream().filter(d -> d.id().getPath().equals("market/test_station/a")).findFirst().orElseThrow();
         var b = tables.all().stream().filter(d -> d.id().getPath().equals("market/test_station/b")).findFirst().orElseThrow();
-        assertEquals(75, a.sales().size());
+        assertEquals(76, a.sales().size());
         assertEquals(74, b.sales().size());
         var allItems = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for (var pair : java.util.List.of(java.util.List.of(a, b), java.util.List.of(b, a))) {
@@ -45,13 +45,14 @@ class ResourceTablesTest {
                 assertTrue(acquisition.unitPrice() > sale.unitPrice());
                 assertEquals(0, acquisition.dailyLimit());
                 assertTrue(sale.tracked());
-                assertEquals(2048, sale.initial());
-                assertEquals(4096, sale.capacity());
-                assertEquals(1024, sale.dailyRestock());
+                boolean fluid=sale.identity().kind()==cn.or15.cargoverse.cargo.content.CargoKind.LIQUID;
+                assertEquals(fluid?120:2048, sale.initial());
+                assertEquals(fluid?240:4096, sale.capacity());
+                assertEquals(fluid?20:1024, sale.dailyRestock());
             }
             assertEquals(sourceTable.sales().size(), tables.resolve(sourceTable.id()).orElseThrow().sales().size());
         }
-        assertEquals(149, allItems.size());
+        assertEquals(150, allItems.size());
     }
     @Test void abstractCargoSelectorsAreRejectedRatherThanRecreatingAbstractGoods() {
         var id=TradePointTestData.id("test:market");
