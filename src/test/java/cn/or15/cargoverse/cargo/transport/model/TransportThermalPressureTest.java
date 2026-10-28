@@ -13,7 +13,7 @@ class TransportThermalPressureTest {
     }
     @Test void thermalEvolutionMatchesAnalyticPassiveModelAndInsulationDoesNotCool() {
         for (int level = 0; level < 4; level++) {
-            var r = snapshot(thermal(), new TransportCapabilities(0, 0, 0, level, 0, 0, 0));
+            var r = snapshot(thermal(), new TransportCapabilities(0, 0, 0, level, 0, 0));
             var outside = observation(0, 100.0, null, false, 0, false);
             var result = TransportEvaluator.observe(r, OFF, internal(outside, 20, null), observation(20, 100.0, null, false, 0, false), 100);
             double expected = 100 + (20 - 100) * Math.exp(-20 / r.calibration().thermalTauTicks().get(level));
@@ -22,7 +22,7 @@ class TransportThermalPressureTest {
         }
     }
     @Test void coolingChangesTemperatureGraduallyAndCannotOvershootTarget() {
-        var r = snapshot(thermal(), new TransportCapabilities(0, 0, 0, 2, 3, 0, 0));
+        var r = snapshot(thermal(), new TransportCapabilities(0, 0, 0, 2, 3, 0));
         var target = new TransportCapabilities.Settings(TransportCapabilities.Mode.COOLING, 20);
         var first = observation(0, 20.0, null, false, 0, false);
         var a = TransportEvaluator.observe(r, target, internal(first, 20.1, null), observation(20, 20.0, null, false, 0, false), 100);
@@ -32,7 +32,7 @@ class TransportThermalPressureTest {
         assertTrue(warm.state().internalTemperature() > 39); // Not instant pre-cooling.
     }
     @Test void insufficientCoolingCannotGuaranteeItsTargetAndOffRetainsState() {
-        var r = snapshot(thermal(), new TransportCapabilities(0, 0, 0, 0, 1, 0, 0));
+        var r = snapshot(thermal(), new TransportCapabilities(0, 0, 0, 0, 1, 0));
         var first = observation(0, 100.0, null, false, 0, false);
         var atTarget = internal(first, 20, null);
         var cooling = TransportEvaluator.observe(r, new TransportCapabilities.Settings(TransportCapabilities.Mode.COOLING, 20), atTarget, observation(20, 100.0, null, false, 0, false), 100);
@@ -58,7 +58,7 @@ class TransportThermalPressureTest {
     @Test void splitAndSingleWindowAgreeAtThermalAndAgingBoundaries() {
         var p = new TransportProperties(null, null, null, null, null, new TransportProperties.Range(19.95, 20.6, loss(3, 1)), null,
             new TransportProperties.Aging(1, new TransportProperties.Rates(List.of(20.0, 20.3), List.of(.2, .5, 1.0)), loss(2, 1)));
-        var r = snapshot(p, new TransportCapabilities(0, 0, 0, 0, 2, 0, 0));
+        var r = snapshot(p, new TransportCapabilities(0, 0, 0, 0, 2, 0));
         var settings = new TransportCapabilities.Settings(TransportCapabilities.Mode.COOLING, 20.4);
         var initial = internal(observation(0, 100.0, null, false, 0, false), 19.9, null);
         var whole = TransportEvaluator.observe(r, settings, initial, observation(20, 100.0, null, false, 0, false), 1000);
@@ -82,38 +82,33 @@ class TransportThermalPressureTest {
     @Test void initialValuesAreRealNotIdealAndUnknownInitialsReject() {
         var p = new TransportProperties(null, null, null, null, null, new TransportProperties.Range(10.0, 60.0, loss(20, 1)),
             new TransportProperties.Range(.8, 1.2, loss(20, 1)), null);
-        var r = snapshot(p, new TransportCapabilities(0, 2, 0, 0, 0, 0, 3));
+        var r = snapshot(p, new TransportCapabilities(0, 2, 0, 0, 0, 0));
         var state = TransportEvaluator.initialize(r, observation(0, 80.0, .4, false, 0, false));
         assertEquals(80, state.internalTemperature()); assertEquals(.4, state.internalPressure());
         assertThrows(IllegalArgumentException.class, () -> TransportEvaluator.initialize(r, observation(0, null, .4, false, 0, false)));
         assertThrows(IllegalArgumentException.class, () -> TransportEvaluator.initialize(r, observation(0, 40.0, null, false, 0, false)));
     }
-    @Test void gasTightnessAndPressureStrengthAreIndependent() {
+    @Test void sealingAloneDeterminesPassivePressureExchange() {
         var p = new TransportProperties(null, null, null, null, null, null, new TransportProperties.Range(.8, null, loss(20, 1)), null);
-        for (int seal : new int[]{1, 2}) for (int resistance : new int[]{0, 3}) {
-            var r = snapshot(p, new TransportCapabilities(0, seal, 0, 0, 0, 0, resistance));
-            var state = new TransportState(null, 1.0, false, 0, Map.of(), 0, false, observation(0, null, .3, false, 0, false));
+        for (int seal : new int[]{1, 2}) {
+            var r = snapshot(p, new TransportCapabilities(0, seal, 0, 0, 0, 0));
+            var state = new TransportState(null, 1.0, 0, Map.of(), 0, false, observation(0, null, .3, false, 0, false));
             var result = TransportEvaluator.observe(r, OFF, state, observation(20, null, .3, false, 0, false), 100);
             assertEquals(0,result.lostAmount());
             double halfLife=r.calibration().exchange().pressureHalfLifeTicks().get(seal);
             assertEquals(.3+.7*Math.pow(2,-20/halfLife),result.state().internalPressure(),1e-12);
         }
     }
-    @Test void pressureReleaseOpensTheEffectiveBarrierThenResealsWithHysteresis() {
-        var p = new TransportProperties(null, new TransportProperties.LevelLoss(2, loss(1, 1)), null, loss(1, 1), null, null, null, null);
-        var r = snapshot(p, new TransportCapabilities(0, 2, 0, 0, 0, 0, 2));
-        var state = new TransportState(null, 1.0, false, 0, Map.of(), 0, false, observation(0, null, .3, true, 0, false));
-        int totalLost = 0;
-        for (int tick = 20; tick <= 100; tick += 20) {
-            var result = TransportEvaluator.observe(r, OFF, state, observation(tick, null, .3, true, 0, false), 1000 - totalLost);
-            state = result.state(); totalLost += result.lostAmount();
-            if (tick <= 80) assertTrue(state.pressureReleasing());
+    @Test void gasTightSealRetainsProtectionAcrossLargePressureDifferences() {
+        var p = new TransportProperties(null, new TransportProperties.LevelLoss(2, loss(1, 1)), null, loss(1, 1), null, null,
+            new TransportProperties.Range(0.0,2.0,loss(20,1)),null);
+        var r = snapshot(p, new TransportCapabilities(0,2,0,0,0,0));
+        var state = new TransportState(null,1.0,0,Map.of(),0,false,observation(0,null,.3,true,0,false));
+        for(int tick=20;tick<=100;tick+=20) {
+            var result=TransportEvaluator.observe(r,OFF,state,observation(tick,null,.3,true,0,false),1000);
+            state=result.state(); assertEquals(0,result.lostAmount());
         }
-        assertFalse(state.pressureReleasing());
-        assertTrue(state.internalPressure()<.7 && state.internalPressure()>.699);
-        assertTrue(totalLost > 0);
-        var safe = TransportEvaluator.observe(r, OFF, state, observation(120, null, .3, true, 0, false), 1000 - totalLost);
-        assertEquals(0, safe.lostAmount());
+        assertEquals(.3+.7*Math.pow(2,-100.0/12000),state.internalPressure(),1e-12);
     }
     @Test void actualZeroPressureIsValidButUnknownPressureDoesNotBecomeVacuum() {
         var p = new TransportProperties(null, null, null, null, null, null, new TransportProperties.Range(.5, null, loss(20, 1)), null);

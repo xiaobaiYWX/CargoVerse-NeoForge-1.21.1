@@ -26,8 +26,12 @@ class TransportConfigurationTest {
              "cargoverse:cushioning":{"velocity_change_bonus":0.37},
              "cargoverse:vacuum_insulation":{"exchange_time_seconds":123.4},
              "cargoverse:thermal_control":{"supported_modes":["cooling"],"target_min":0,"target_max":80,"rate_per_second":0.27},
-             "cargoverse:light_blocking":{"reduction":7},"cargoverse:pressure_resistance":{"max_difference":0.43}}
+             "cargoverse:light_blocking":{"reduction":7}}
             """).compile();
+    }
+    @Test void removedPressureStrengthIsRejectedInsteadOfSilentlyReinstated() {
+        assertThrows(IllegalArgumentException.class,()->abilities("{\"cargoverse:pressure_resistance\":{\"max_difference\":1}}"));
+        assertThrows(IllegalArgumentException.class,()->TransportJson.capabilities(json("{\"pressure_resistance_level\":1}"),"retired"));
     }
     @Test void materialConditionsHaveFixedProtectionThresholdsAndShareTheEvaluator() {
         for(String name:List.of("fragments","powder","volatile")) {
@@ -38,7 +42,7 @@ class TransportConfigurationTest {
             assertEquals(declaration,conditions(TransportConfiguration.write(declaration).toString()));
             assertThrows(IllegalArgumentException.class,()->conditions(condition(name,"\"required_level\":1,"+LOSS)));
             for(int level=0;level<=2;level++) {
-                var capabilities=name.equals("volatile")?new TransportCapabilities(0,level,0,0,0,0,0):new TransportCapabilities(level,0,0,0,0,0,0);
+                var capabilities=name.equals("volatile")?new TransportCapabilities(0,level,0,0,0,0):new TransportCapabilities(level,0,0,0,0,0);
                 var rules=snapshot(p,capabilities);
                 var state=TransportEvaluator.initialize(rules,observation(0,40.0,1.0,false,0,true));
                 assertEquals(level>=required?0:1,TransportEvaluator.observe(rules,OFF,state,observation(20,40.0,1.0,false,0,true),100).lostAmount(),name+" / "+level);
@@ -65,7 +69,7 @@ class TransportConfigurationTest {
             assertThrows(IllegalArgumentException.class,()->abilities(value));
     }
     @Test void codeOwnsAllDocumentedTypesAndMetadata() {
-        assertEquals(13,TransportTypes.CONDITIONS.size()); assertEquals(11,TransportTypes.ABILITIES.size());
+        assertEquals(13,TransportTypes.CONDITIONS.size()); assertEquals(10,TransportTypes.ABILITIES.size());
         for(var type:java.util.stream.Stream.concat(TransportTypes.CONDITIONS.stream(),TransportTypes.ABILITIES.stream()).toList()) {
             assertSame(type,TransportTypes.require(type.side(),type.id()));
             assertFalse(type.slots().isEmpty()); assertFalse(type.icon().getPath().isEmpty());
@@ -147,8 +151,7 @@ class TransportConfigurationTest {
         assertEquals(2468,TransportAbilityResponse.thermal(c,k).exchangeTauTicks(),1e-8);
         assertEquals(.27,TransportAbilityResponse.thermal(c,k).activeSpeedPerSecond());
         assertEquals(8,TransportAbilityResponse.internalLight(c,k,15));
-        assertEquals(.43,TransportAbilityResponse.pressure(c,k).maximumDifference());
-        assertTrue(c.holdsPressure()); c.requireLiquidChamber();
+        c.requireLiquidChamber();
         assertEquals(TransportCapabilities.Mode.AUTOMATIC,parsed.thermalControl().defaults().mode());
         assertThrows(IllegalArgumentException.class,()->parsed.thermalControl().validate(new TransportCapabilities.Settings(TransportCapabilities.Mode.HEATING,20)));
     }
@@ -184,7 +187,7 @@ class TransportConfigurationTest {
     }
     @Test void numericAbilityLabelsDescribeFrozenValuesInsteadOfFakeLevelZero() {
         var c=customAbilities().capabilities(); var labels=TransportLabels.capabilities(c,false);
-        assertEquals(7,labels.size());
+        assertEquals(6,labels.size());
         assertTrue(labels.stream().anyMatch(l->l.endsWith("cushioning/0.4")));
         assertTrue(labels.stream().anyMatch(l->l.endsWith("thermal_control/0/80/0.3")));
         for(var label:labels) assertNotNull(TransportLabels.description(label));
@@ -251,7 +254,7 @@ class TransportConfigurationTest {
         assertThrows(IllegalArgumentException.class,()->new TransportTypes.Abilities(List.of(new TransportTypes.Entry(type,new TransportTypes.Level(1)))));
         assertThrows(IllegalArgumentException.class,()->new TransportTypes.Abilities(List.of(new TransportTypes.Entry(type,new TransportTypes.Scalar(-2)))));
         var entries=new ArrayList<>(customAbilities().capabilities().declarations().entries());
-        var frozen=new TransportTypes.Abilities(entries); entries.clear(); assertEquals(7,frozen.entries().size());
+        var frozen=new TransportTypes.Abilities(entries); entries.clear(); assertEquals(6,frozen.entries().size());
         assertThrows(UnsupportedOperationException.class,()->frozen.entries().clear());
     }
 }

@@ -58,49 +58,14 @@ final class TransportDynamics {
         return -tau * Math.log1p((boundary - start) / (start - equilibrium));
     }
 
-    record PressurePiece(double ticks, double start, double end, int effectiveSealing, boolean releasing,
-                         double equilibrium,double tau) {
-        PressurePiece(double ticks,double start,double end,int seal,boolean releasing) {
-            this(ticks,start,end,seal,releasing,end,1);
-        }
-    }
-    static List<PressurePiece> pressure(double inside, boolean releasing, double outside, double ticks,
-                                       TransportSnapshot rules,TransportCapabilities.Settings settings) {
-        var response=TransportAbilityResponse.pressure(rules.capabilities(),rules.calibration());
-        var k=rules.calibration(); double max=response.maximumDifference();
-        var output=TransportControls.scalar(rules,settings,"pressure",inside,outside);
+    static List<ScalarPiece> pressure(double inside, double outside, double ticks,
+                                      TransportSnapshot rules,TransportCapabilities.Settings settings) {
         var bounds=new ArrayList<Double>();
         if(rules.properties().pressure()!=null) addBounds(bounds,rules.properties().pressure());
-        if(response.holdsPressure()) {
-            bounds.add(outside-max); bounds.add(outside+max);
-            bounds.add(outside-max*k.resealRatio()); bounds.add(outside+max*k.resealRatio());
-        }
-        List<PressurePiece> pieces=new ArrayList<>();
-        double left=ticks,value=inside; boolean open=releasing && response.holdsPressure();
-        for(int step=0;left>0 && step<64;step++) {
-            double diff=Math.abs(value-outside);
-            if(response.holdsPressure()) {
-                double direction=(outside-value)/k.exchange().pressureTau(response.sealingLevel());
-                direction+=output.perTick(value,direction);
-                if(open && diff<=max*k.resealRatio()+1e-12) open=false;
-                else if(!open && (diff>max || diff>=max-1e-12 && direction*(value-outside)>0)) open=true;
-            }
-            int seal=open?0:response.sealingLevel();
-            var piece=scalar(value,outside,left,k.exchange().pressureTau(seal),output,bounds).getFirst();
-            double end=piece.end();
-            boolean endOpen=open;
-            if(response.holdsPressure()) {
-                double endDiff=Math.abs(end-outside);
-                if(open && endDiff<=max*k.resealRatio()+1e-12) endOpen=false;
-                else if(!open && endDiff>max) endOpen=true;
-            }
-            pieces.add(new PressurePiece(piece.ticks(),value,end,seal,endOpen,piece.equilibrium(),piece.tau()));
-            value=end; left=Math.max(0,left-piece.ticks()); open=endOpen;
-        }
-        if(left>0) throw new IllegalStateException("Pressure segment bound exceeded");
-        return pieces;
+        return scalar(inside,outside,ticks,rules.calibration().exchange().pressureTau(rules.capabilities().sealingLevel()),
+            TransportControls.scalar(rules,settings,"pressure"),bounds);
     }
-    static double unsafePressureTicks(PressurePiece piece, TransportProperties.Range range) {
+    static double unsafePressureTicks(ScalarPiece piece, TransportProperties.Range range) {
         if (piece.start() == piece.end()) return range.safe(piece.start()) ? 0 : piece.ticks();
         List<Double> splits = new ArrayList<>(List.of(0.0, piece.ticks()));
         List<Double> bounds = new ArrayList<>(); addBounds(bounds, range);
@@ -120,6 +85,6 @@ final class TransportDynamics {
         var boundaries=new ArrayList<Double>();
         if(rules.properties().humidity()!=null) addBounds(boundaries,rules.properties().humidity());
         return scalar(initial,outside,ticks,rules.calibration().exchange().humidityTau(effectiveSealing),
-            TransportControls.scalar(rules,settings,"humidity",initial,outside),boundaries);
+            TransportControls.scalar(rules,settings,"humidity"),boundaries);
     }
 }

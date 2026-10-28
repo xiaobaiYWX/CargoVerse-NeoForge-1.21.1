@@ -58,7 +58,7 @@ public final class TradePointTransactionService {
         if (definition == null && CargoDataReloadListener.INSTANCE.get().fluid(ResourceLocation.tryParse(good)).isEmpty() || (input ? state.resourceCatalog().acquisition(good)
             : state.resourceCatalog().sale(good)).isEmpty()) return;
         data.put(applyCargoTrade(state, config, good, TradePointPricingService.baseUnitPrice(state, good, input),
-            value, experience, units, input, level.getGameTime()));
+            value, experience, units, input, level.getGameTime(), definition==null?cn.or15.cargoverse.cargo.content.CargoMeasure.LIQUID:definition.measure()));
     }
 
     static TradePointState applyCargoTrade(TradePointState state,
@@ -67,6 +67,11 @@ public final class TradePointTransactionService {
                                            int value, int experience, int units,
                                            boolean input,
                                            long time) {
+        return applyCargoTrade(state,config,good,baseValue,value,experience,units,input,time,
+            cn.or15.cargoverse.cargo.content.CargoMeasure.ITEMS);
+    }
+    static TradePointState applyCargoTrade(TradePointState state,TradePointDefinition config,String good,double baseValue,
+        int value,int experience,int units,boolean input,long time,cn.or15.cargoverse.cargo.content.CargoMeasure measure) {
         units = Math.max(0, units);
         value = Math.max(0, value);
         var progress = TradePointProgressionService.addProsperityExperience(
@@ -88,10 +93,10 @@ public final class TradePointTransactionService {
             addInt(old.soldCount(), input ? 0 : units),
             add(old.tradeValue(), value), time));
         double daily = state.currentDayTradeValue()
-            + TradePointProgressionService.tradeActivityValue(units, baseValue,
+            + TradePointProgressionService.tradeActivityValue(measure.operations(units), baseValue,
                 input, config);
         Map<String, Integer> dailyAcquisitions = input
-            ? TradePointAcquisitionLimit.record(state, good, units)
+            ? TradePointAcquisitionLimit.record(state, good, units, measure)
             : state.currentDayAcquisitionUnits();
         return new TradePointState(state.tradePointId(), progress.level(),
             progress.experience(), state.activity(),

@@ -31,23 +31,22 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
     }
 
     @Override public cn.or15.cargoverse.cargo.content.CargoKind kind() { return cn.or15.cargoverse.cargo.content.CargoKind.SOLID; }
-    @Override public cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return cn.or15.cargoverse.cargo.content.CargoMeasure.ITEMS; }
     @Override public CargoTransferPreview preview(ServerPlayer player, ServerLevel level, CargoTransferOrderDraft draft) {
         return create(player, level, draft);
     }
     @Override public Outcome commit(ServerPlayer player, ServerLevel level, CargoTransferOrderDraft draft) {
         if (level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity terminal) {
             var result = PlayerTradeTransactionService.transact(player, terminal.core(), terminal,
-                draft.cargoGood(), draft.request().nativeAmount(measure()));
+                draft.cargoGood(), draft.requestedUnits());
             return new Outcome(result.success(), result.message());
         }
         if (draft.operation() == CargoTransferOrderPacket.Operation.LOAD) {
             var result = CargoLoadingService.tryLoadAtTradePoint(player, draft.tradePointId(),
-                draft.containerId(), draft.cargoGood(), draft.request().nativeAmount(measure()));
+                draft.containerId(), draft.cargoGood(), draft.requestedUnits());
             return new Outcome(result.success(), result.message());
         }
         var result = CargoUnloaderTransactionService.tryUnload(player, draft.tradePointId(),
-            draft.containerId(), draft.request().nativeAmount(measure()));
+            draft.containerId(), draft.requestedUnits());
         return new Outcome(result.success(), result.message());
     }
     @Override public CargoTransferOrderPacket result(ServerPlayer player, ServerLevel level, CargoTransferOrderDraft draft,
@@ -82,7 +81,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             draft.operation(), CargoTransferOrderPacket.Phase.RESULT,
             before.cargoGood(), before.cargoName(),
             (int)Math.abs(afterUnits - before.containerCurrent()),
-            before.unitMass() * Math.abs(afterUnits - before.containerCurrent()),
+            before.mass(),
             before.containerCurrent(), before.containerMaximum(),
             afterUnits - before.containerCurrent(), before.walletCurrent(),
             afterWallet - before.walletCurrent(), before.currencyName(),
@@ -91,7 +90,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             before.marketModifier(), before.signedModifier(), before.licenseCurrent(),
             before.licenseDelta(), before.licenseMaximum(),
             before.tradePointContribution(), false,
-            message);
+            message).withOperationStep(before.operationStep());
     }
 
     private static double thirdValue(ServerLevel level, ServerPlayer player,
@@ -107,8 +106,8 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             return before.thirdCurrent();
         }
         if (before.thirdMetric() == CargoTransferOrderPacket.Metric.STOCK) {
-            return TradePointInventoryService.outputUnits(level,
-                draft.tradePointId(), draft.cargoGood());
+            return cn.or15.cargoverse.cargo.content.CargoMeasure.items(before.operationStep()).availableNative(
+                TradePointInventoryService.outputUnits(level,draft.tradePointId(),draft.cargoGood()));
         }
         if (before.thirdMetric()
             == CargoTransferOrderPacket.Metric.UNLIMITED_STOCK) {
@@ -119,7 +118,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             ManufacturerTradeService.Contribution contribution =
                 ManufacturerTradeService.supplyContribution(level,
                     draft.tradePointId(), draft.cargoGood(),
-                    before.transferredUnits());
+                    before.transferredUnits() / (double) before.operationStep());
             return contribution.awarded()
                 ? PlayerShippingProfileSavedData.get(level)
                     .manufacturerReputation(player.getUUID(),
@@ -144,14 +143,14 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         var good = CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.parse(draft.cargoGood())).orElse(null);
         if (good == null) return null;
         return new CargoTransferPreview(CargoTransferOrderPacket.Operation.LOAD,
-            good.id().toString(), good.displayName(), draft.requestedUnits(), good.unitMass(),
-            preview.containerUnits(), preview.containerCapacity(), draft.requestedUnits(),
+            good.id().toString(), good.displayName(), preview.amount(), good.transport().massFor(preview.amount()),
+            preview.containerUnits(), preview.containerCapacity(), preview.amount(),
             CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID), -preview.price(),
             CurrencyService.DEFAULT_CURRENCY_ID, CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),
-            CargoTransferOrderPacket.Metric.PLAYER_STOCK, preview.stock(), -draft.requestedUnits(), 0,
+            CargoTransferOrderPacket.Metric.PLAYER_STOCK, preview.stock(), -preview.amount(), 0,
             0, 0, 0, 0, 0, 0, preview.allowed(), preview.allowed() ? loadingStatus(asset, good)
                 : Component.translatable("message.cargoverse.player_trade_point.reason." + preview.reason()),
-            CargoDataReloadListener.INSTANCE.revision());
+            CargoDataReloadListener.INSTANCE.revision()).withOperationStep(good.measure().transferStep());
     }
 
     private static CargoTransferPreview loading(ServerPlayer player,
@@ -185,12 +184,11 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         int currentUnits = asset.hasCargo() ? asset.load().units() : 0;
         int capacity = CargoLoadingRules.equipment(asset).capacityFor(good.id().toString());
         boolean inventoryTracked = sale != null && sale.createInventory();
-        double stock = TradePointInventoryService.outputUnits(level,
-            draft.tradePointId(), good.id().toString());
+        double stock = good.measure().availableNative(TradePointInventoryService.outputUnits(level,
+            draft.tradePointId(), good.id().toString()));
         CargoTransactionQuantity.Loading quantity =
             CargoTransactionQuantity.loading(draft.requestedUnits(), stock,
-                CargoLoadingRules.remainingCapacity(capacity, currentUnits));
-        if (reason == null && quantity.overloaded()) reason = "overload";
+                CargoLoadingRules.remainingCapacity(capacity, currentUnits), good.measure());
         if (reason == null && quantity.effectiveUnits() <= 0) {
             reason = "stock_empty";
         }
@@ -203,8 +201,9 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             && !asset.load().settlementCurrencyId().isBlank()
             ? asset.load().settlementCurrencyId()
             : good.tradeCurrency().toString();
-        long price = CargoNumbers.roundedNonNegativeInt(
-            (sale == null ? 0 : sale.unitPrice()) * (double)units * market * signed);
+        long price=0;
+        try { price=good.measure().priceFor(units,sale==null?0:sale.unitPrice(),market,signed); }
+        catch(ArithmeticException invalid) { reason="invalid_amount"; }
         long wallet = CurrencyService.availableValue(player, currencyId);
         if (reason == null && price > 0 && !CurrencyService.isValid(currencyId)) {
             reason = "invalid_currency";
@@ -213,7 +212,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         }
         boolean confirmable = reason == null;
         return new CargoTransferPreview(CargoTransferOrderPacket.Operation.LOAD,
-            good.id().toString(), good.displayName(), units, good.unitMass(),
+            good.id().toString(), good.displayName(), units, good.transport().massFor(units),
             currentUnits, capacity, units, wallet, -price, currencyId,
             CurrencyService.displayAbbreviation(currencyId),
             inventoryTracked ? CargoTransferOrderPacket.Metric.STOCK
@@ -222,7 +221,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             inventoryTracked ? -units : 0.0D, 0.0D,
             market, signed, 0, 0, 0, 0.0D,
             confirmable, confirmable ? loadingStatus(asset, good)
-                : Component.translatable(LOAD_REASON + reason), CargoDataReloadListener.INSTANCE.revision());
+                : Component.translatable(LOAD_REASON + reason), CargoDataReloadListener.INSTANCE.revision()).withOperationStep(good.measure().transferStep());
     }
 
     private static Component loadingStatus(CargoContainerInstance asset, ItemCargoOption good) {
@@ -277,18 +276,19 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         } else if (point.resourceCatalog().acquisition(load.cargoGood())
             .isEmpty()) reason = "not_demanded";
 
-        int units = CargoTransactionQuantity.unloading(draft.requestedUnits(),
-            load.units());
+        int units = load.content().measure().transferableAmount(draft.requestedUnits(),load.units(),TradePointAcquisitionLimit.remainingNative(point,load.cargoGood(),load.content().measure()));
         if (reason == null && units <= 0) reason = "invalid_amount";
         if (reason == null && !TradePointAcquisitionLimit.accepts(point,
-            load.cargoGood(), units)) reason = "daily_limit_exceeded";
+            load.cargoGood(), units, load.content().measure())) reason = "daily_limit_exceeded";
         double market = TradePointPricingService.currentSellModifier(level,
             draft.tradePointId(), load.cargoGood());
         double signed = ManufacturerTradeService.signedSellModifier(level,
             draft.tradePointId(), player.getUUID());
         var acquisition = point.resourceCatalog().acquisition(load.cargoGood()).orElse(null);
         int unitPrice = acquisition == null ? 0 : acquisition.unitPrice();
-        long payout = CargoNumbers.roundedNonNegativeInt(unitPrice * (double)units * market * signed);
+        long payout=0;
+        try { payout=load.content().measure().priceFor(units,unitPrice,market,signed); }
+        catch(ArithmeticException invalid) { reason="invalid_amount"; }
         String currencyId = load.currencyId();
         long wallet = CurrencyService.availableValue(player, currencyId);
         if (reason == null && payout > 0 && currencyId.isBlank()) {
@@ -302,7 +302,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
 
         ManufacturerTradeService.Contribution reputation =
             ManufacturerTradeService.supplyContribution(level,
-                draft.tradePointId(), load.cargoGood(), units);
+                draft.tradePointId(), load.cargoGood(), load.content().measure().operations(units));
         CargoTransferOrderPacket.Metric metric;
         double thirdCurrent;
         double thirdDelta;
@@ -319,7 +319,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             metric = CargoTransferOrderPacket.Metric.TRADE_POINT_CONTRIBUTION;
             thirdCurrent = point.currentDayTradeValue();
             thirdDelta = tradePointContribution(level, draft.tradePointId(),
-                unitPrice, units);
+                unitPrice, load.content().measure().operations(units));
             thirdMaximum = 0.0D;
         }
         var experience = reason == null ? NaturalTransportExperienceService.quote(level,
@@ -333,11 +333,11 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             : CargoNumbers.saturatedAdd(licenseCurrent,
                 licenseProgress.remainingScore());
         double contribution = tradePointContribution(level,
-            draft.tradePointId(), unitPrice, units);
+            draft.tradePointId(), unitPrice, load.content().measure().operations(units));
         boolean confirmable = reason == null;
         return new CargoTransferPreview(
             CargoTransferOrderPacket.Operation.UNLOAD, load.cargoGood(),
-            ItemCargoLoads.option(load).displayName(), units, load.content().transport().unitMass(),
+            ItemCargoLoads.option(load).displayName(), units, load.content().transport().massFor(units),
             load.units(), load.capacityIn(asset.container()), -units,
             wallet, payout, currencyId,
             CurrencyService.displayAbbreviation(currencyId), metric,
@@ -346,7 +346,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
             confirmable,
             Component.translatable(confirmable ? LANG + "ready"
                 : UNLOAD_REASON + reason),
-            CargoDataReloadListener.INSTANCE.revision());
+            CargoDataReloadListener.INSTANCE.revision()).withOperationStep(load.content().measure().transferStep());
     }
 
     private static double nextReputationThreshold(ResourceLocation manufacturer,
@@ -363,7 +363,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
     private static double tradePointContribution(ServerLevel level,
                                                  String tradePointId,
                                                  double baseValue,
-                                                 int units) {
+                                                 double units) {
         TradePointDefinition definition = TradePointDefinitionResolver.resolve(
             level, tradePointId);
         return TradePointProgressionService.tradeActivityValue(units,

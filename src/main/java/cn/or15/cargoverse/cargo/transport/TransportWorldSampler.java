@@ -96,7 +96,7 @@ public final class TransportWorldSampler {
             var gravity=needTilt?gravity(level,point):null;
             // A changing mass/COM invalidates velocity differencing, NOT a continuous temperature/water window.
             String key=level.dimension().location()+"/"+id+"/"+body.getRuntimeId()+"/"+physical;
-            // Rebinding/replacing the authored reference point must also break the velocity window,
+            // Rebinding/replacing the authored reference point must also break the velocity baseline,
             // even when the same cached rigid body, mass and center of mass are still available.
             return new Sample(point,velocity,gravity,key,frame.basis+"/"+physical,tick,
                 velocity.lengthSquared()>1e-4 || frame.angular.lengthSquared()>1e-4,

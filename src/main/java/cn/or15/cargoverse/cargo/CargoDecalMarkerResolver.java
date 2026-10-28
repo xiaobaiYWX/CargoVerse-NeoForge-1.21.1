@@ -10,9 +10,10 @@ public final class CargoDecalMarkerResolver {
         net.minecraft.resources.ResourceLocation.parse("cargoverse:decal_none");
     private CargoDecalMarkerResolver() {}
 
-    /** Template markers are not final artwork, even though they share decal placement properties. */
+    /** Editor markers and runtime anchors are display slots, never selectable artwork. */
     public static boolean isDisplayDecal(Block block) {
         return block instanceof StaticDecalBlock
+            && !(block instanceof cn.or15.cargoverse.block.CargoDecalAnchorBlock)
             && !(block instanceof cn.or15.cargoverse.block.CargoClassDecalMarkerBlock)
             && !(block instanceof AffixDecalMarkerBlock);
     }

@@ -9,12 +9,15 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Authored display component; only movement schedules a one-shot ownership check. */
-public abstract class CargoDecalAnchorBlock extends StaticDecalBlock implements EntityBlock,BlockSubLevelAssemblyListener {
+/** Runtime-only display component, created once from a template marker at container generation. */
+public class CargoDecalAnchorBlock extends StaticDecalBlock implements EntityBlock,BlockSubLevelAssemblyListener {
+    @Override protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.Block> codec() {
+        return simpleCodec(properties->new CargoDecalAnchorBlock());
+    }
     @Override protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,BlockState state,
         net.minecraft.world.level.Level level,BlockPos pos,net.minecraft.world.entity.player.Player player,net.minecraft.world.InteractionHand hand,
         net.minecraft.world.phys.BlockHitResult hit) {
-        if(isWrench(stack) && level.getBlockEntity(pos) instanceof CargoDecalAnchorBlockEntity anchor && anchor.containerId()>0)
+        if(isWrench(stack))
             return net.minecraft.world.ItemInteractionResult.FAIL;
         return super.useItemOn(stack,state,level,pos,player,hand,hit);
     }

@@ -214,7 +214,7 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.CargoDecalAnchorBlockEntity>> CARGO_DECAL_ANCHOR =
         BLOCK_ENTITY_TYPES.register("cargo_decal_anchor",()->BlockEntityType.Builder.of(
             cn.or15.cargoverse.blockentity.CargoDecalAnchorBlockEntity::new,
-            ModBlocks.CARGO_CLASS_DECAL_MARKER.get(),ModBlocks.AFFIX_DECAL_MARKER.get()).build(null));
+            ModBlocks.CARGO_ARTWORK_DISPLAY_ANCHOR.get(),ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CargoMassPlaceholderBlockEntity>> CARGO_MASS_PLACEHOLDER =
         BLOCK_ENTITY_TYPES.register(

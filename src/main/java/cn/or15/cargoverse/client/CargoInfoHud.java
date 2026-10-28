@@ -17,7 +17,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import java.util.List;
 
 /** PDA summary only. Detailed rules are requested only when the player opens the PDA. */
 @EventBusSubscriber(modid=CargoVerseMod.MOD_ID,value=Dist.CLIENT)
@@ -27,8 +26,6 @@ public final class CargoInfoHud {
     private static net.minecraft.resources.ResourceLocation dimension;
     private static int remaining,queryTicks,refreshTicks;
     private CargoInfoHud(){}
-    /** Legacy diagnostic replies no longer populate the runtime HUD. */
-    public static void update(boolean found,List<String> ignored){}
     public static void receive(CargoInspectionPacket packet) {
         var mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||!CargoInfoAccess.isHoldingPda(mc.player)

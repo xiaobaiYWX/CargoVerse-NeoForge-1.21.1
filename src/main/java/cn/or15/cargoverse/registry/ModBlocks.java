@@ -289,6 +289,8 @@ public final class ModBlocks {
     public static final Map<String, DeferredHolder<Block, Block>> DECALS = registerDecals();
     public static final DeferredHolder<Block, Block> CARGO_CLASS_DECAL_MARKER = BLOCKS.register("cargo_type_decal_marker", CargoClassDecalMarkerBlock::new);
     public static final DeferredHolder<Block, Block> AFFIX_DECAL_MARKER = BLOCKS.register("affix_decal_marker", AffixDecalMarkerBlock::new);
+    public static final DeferredHolder<Block, Block> CARGO_ARTWORK_DISPLAY_ANCHOR = BLOCKS.register("cargo_artwork_display_anchor", cn.or15.cargoverse.block.CargoDecalAnchorBlock::new);
+    public static final DeferredHolder<Block, Block> CARGO_CONDITION_DISPLAY_ANCHOR = BLOCKS.register("cargo_condition_display_anchor", cn.or15.cargoverse.block.CargoConditionDisplayAnchorBlock::new);
 
     private static DeferredHolder<Block, Block> registerCargoBlock(String id, MapColor mapColor) {
         return BLOCKS.register(id, () -> new CargoTemplateBlock(mapColor, SoundType.COPPER));

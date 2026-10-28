@@ -10,7 +10,7 @@ public final class TransportLabels {
     public static final int MAX_LABELS=16;
     private static final String PREFIX="cargoverse:transport/";
     private static final List<String> DIMENSIONS=List.of("containment","sealing","cushioning","insulation",
-        "thermal_control","light_blocking","pressure_resistance");
+        "thermal_control","light_blocking");
     private static final java.util.Set<String> PROPERTY_KEYS=java.util.stream.Stream.concat(
         TransportPresentation.traitKeys(TransportPresentation.ALL_TRAITS).stream(),
         java.util.stream.Stream.of("temperature_sensitive","pressure_sensitive","perishable_refrigerate")
@@ -25,7 +25,7 @@ public final class TransportLabels {
             .filter(e->includeZero || !(e.parameters() instanceof TransportTypes.Level l) || l.value()>0)
             .map(TransportLabels::ability).toList();
         int[] levels={capabilities.containmentLevel(),capabilities.sealingLevel(),capabilities.cushioningLevel(),
-            capabilities.insulationLevel(),capabilities.thermalControlLevel(),capabilities.lightBlockingLevel(),capabilities.pressureResistanceLevel()};
+            capabilities.insulationLevel(),capabilities.thermalControlLevel(),capabilities.lightBlockingLevel()};
         var out=new ArrayList<String>();
         for(int i=0;i<levels.length;i++) if(includeZero || levels[i]>0) out.add(PREFIX+"capability/"+DIMENSIONS.get(i)+"/"+levels[i]);
         return List.copyOf(out);

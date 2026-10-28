@@ -13,7 +13,6 @@ import java.util.UUID;
 
 final class FluidCargoTransferBackend implements CargoTransferBackend {
     public CargoKind kind() { return CargoKind.LIQUID; }
-    public CargoMeasure measure() { return CargoMeasure.LIQUID; }
     private LiquidCargoService.Preview project(ServerPlayer player,ServerLevel level,CargoTransferOrderDraft draft) {
         var asset=CargoInstanceRepository.get(level).findById(draft.containerId());
         var block=level.getBlockEntity(draft.terminalPos());
@@ -44,10 +43,10 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         int xp=CargoShippingLicenseSavedData.get(level).getExperience(player.getUUID());
         var progress=CargoShippingLicense.progress(xp);
         int next=progress.nextLevel().isBlank()?0:CargoNumbers.saturatedAdd(xp,progress.remainingScore());
-        double activity=unloading && !playerPoint?TradePointProgressionService.tradeActivityValue(p.amount()/1000,
+        double activity=unloading && !playerPoint?TradePointProgressionService.tradeActivityValue(CargoMeasure.LIQUID.operations(p.amount()),
             acquisition==null?0:acquisition.unitPrice(),true,TradePointDefinitionResolver.resolve(level,draft.tradePointId())):0;
         double third=unloading && !playerPoint?TradePointDayProcessor.recoveredState(level,draft.tradePointId()).currentDayTradeValue():p.stock();
-        return new CargoTransferPreview(draft.operation(),p.key(),p.name(level),p.amount(),unitMass,p.current(),p.capacity(),
+        return new CargoTransferPreview(draft.operation(),p.key(),p.name(level),p.amount(),CargoMeasure.LIQUID.massFor(p.amount(),unitMass),p.current(),p.capacity(),
             unloading?-p.amount():p.amount(),CurrencyService.availableValue(player,CurrencyService.DEFAULT_CURRENCY_ID),unloading?p.price():-p.price(),
             CurrencyService.DEFAULT_CURRENCY_ID,CurrencyService.displayAbbreviation(CurrencyService.DEFAULT_CURRENCY_ID),
             playerPoint?CargoTransferOrderPacket.Metric.PLAYER_STOCK:unloading?CargoTransferOrderPacket.Metric.TRADE_POINT_CONTRIBUTION:p.stock()==Integer.MAX_VALUE?CargoTransferOrderPacket.Metric.UNLIMITED_STOCK:CargoTransferOrderPacket.Metric.STOCK,
@@ -67,8 +66,8 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         long amount=after!=null && after.hasCargo()?after.load().units():0;
         long wallet=CurrencyService.availableValue(player,CurrencyService.DEFAULT_CURRENCY_ID);
         return new CargoTransferOrderPacket(draft.terminalPos(),token,draft.operation(),CargoTransferOrderPacket.Phase.RESULT,before.cargoGood(),before.cargoName(),
-            (int)Math.abs(amount-before.containerCurrent()),before.unitMass()*Math.abs(amount-before.containerCurrent()),before.containerCurrent(),before.containerMaximum(),amount-before.containerCurrent(),
+            (int)Math.abs(amount-before.containerCurrent()),before.mass(),before.containerCurrent(),before.containerMaximum(),amount-before.containerCurrent(),
             before.walletCurrent(),wallet-before.walletCurrent(),before.currencyName(),before.thirdMetric(),before.thirdCurrent(),before.thirdDelta(),before.thirdMaximum(),before.marketModifier(),before.signedModifier(),
-            before.licenseCurrent(),before.licenseDelta(),before.licenseMaximum(),before.tradePointContribution(),false,message);
+            before.licenseCurrent(),before.licenseDelta(),before.licenseMaximum(),before.tradePointContribution(),false,message).withOperationStep(before.operationStep());
     }
 }

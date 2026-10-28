@@ -1,8 +1,7 @@
 package cn.or15.cargoverse.cargo.transport.model;
 
 /**
- * Responses of the abilities currently implemented, grouped by responsibility rather than a fixed
- * seven-dimensional state model. Future controls can be added without inventing more state grades.
+ * Responses of implemented abilities, grouped by responsibility rather than one protection score.
  * All conversions use the load's frozen calibration. These responses are not separately persisted.
  */
 public final class TransportAbilityResponse {
@@ -10,10 +9,6 @@ public final class TransportAbilityResponse {
 
     public record DirectProtection(int containmentLevel, int sealingLevel) {}
     public record Thermal(double exchangeTauTicks, double activeSpeedPerSecond) {}
-    public record Pressure(int sealingLevel, double maximumDifference) {
-        public boolean holdsPressure() { return sealingLevel == 2 && maximumDifference > 0; }
-    }
-
     public static DirectProtection direct(TransportCapabilities c) {
         return new DirectProtection(c.containmentLevel(), c.sealingLevel());
     }
@@ -27,10 +22,7 @@ public final class TransportAbilityResponse {
         return new Thermal(Math.max(shellTau,k.thermalTauTicks().get(c.insulationLevel())),
             k.thermalSpeedPerSecond().get(c.thermalControlLevel()));
     }
-    public static Pressure pressure(TransportCapabilities c, TransportCalibration k) {
-        return new Pressure(c.sealingLevel(), c.declarations()==null?k.maxPressureDifference().get(c.pressureResistanceLevel())
-            :c.declarations().scalar("pressure_resistance",0));
-    }
+
     public static int internalLight(TransportCapabilities c, TransportCalibration k, int outsideLight) {
         return Math.max(0, outsideLight - (c.declarations()==null?k.lightReduction().get(c.lightBlockingLevel())
             :c.declarations().integer("light_blocking",0)));

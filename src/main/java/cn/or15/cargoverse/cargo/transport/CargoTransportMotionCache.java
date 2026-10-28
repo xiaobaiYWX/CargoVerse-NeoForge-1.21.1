@@ -14,12 +14,15 @@ final class CargoTransportMotionCache {
     static final class Entry {
         final TransportSnapshot rules;
         final CargoPhysicalState physical;
-        final TransportImpactSampler.Window window;
+        final TransportImpactSampler.Samples sampler;
         private TransportImpactSampler.State source,published;
+        private double historyPeak,durablePeak;
+        private int savedUnits;
         Entry(CargoContainerInstance asset) {
             var session=asset.load().content().session();
             rules=session.rules(); physical=asset.physical(); source=session.impactSampler();
-            window=new TransportImpactSampler.Window(source,rules.calibration().motion(),TransportAbilityResponse.impactTolerance(rules));
+            historyPeak=durablePeak=asset.peakImpactSpeed();savedUnits=asset.load().units();
+            sampler=new TransportImpactSampler.Samples(source,rules.calibration().motion(),TransportAbilityResponse.impactTolerance(rules));
         }
         boolean matches(CargoContainerInstance asset) {
             if(asset==null || !CargoTransportService.needsUpdates(asset) || asset.load().content().session().rules().properties().impact()==null) return false;
@@ -28,7 +31,20 @@ final class CargoTransportMotionCache {
             return session.rules()==rules && Objects.equals(asset.physical(),physical)
                 && (session.impactSampler()==source || session.impactSampler()==published);
         }
-        TransportImpactSampler.State publishCheckpoint() { return published=window.checkpoint(); }
+        TransportImpactSampler.State publishCheckpoint() { return published=sampler.checkpoint(); }
+        void observeHistory() {
+            Double speed=sampler.velocityChange();
+            if(speed!=null)historyPeak=Math.max(historyPeak,speed);
+        }
+        double historyPeak(){return historyPeak;}
+        void saved(CargoContainerInstance asset) {
+            // Reload/append resets only the display history, never the damage event or velocity pair.
+            // Do not replay the pre-loading sample as a fresh history maximum.
+            if(asset.load().units()>savedUnits || asset.peakImpactSpeed()<durablePeak)historyPeak=asset.peakImpactSpeed();
+            else historyPeak=Math.max(historyPeak,asset.peakImpactSpeed());
+            savedUnits=asset.load().units();durablePeak=asset.peakImpactSpeed();
+            source=asset.load().content().session().impactSampler();
+        }
     }
     static Entry get(ServerLevel level,CargoContainerInstance asset) {
         var cache=CACHES.computeIfAbsent(level.getServer(),ignored->new HashMap<>());
@@ -46,7 +62,7 @@ final class CargoTransportMotionCache {
         var entry=cache.get(asset.containerId());
         if(entry!=null) {
             if(!entry.matches(asset)) cache.remove(asset.containerId());
-            else entry.source=asset.load().content().session().impactSampler();
+            else entry.saved(asset);
         }
     }
     static void forget(ServerLevel level,long id) {

@@ -62,6 +62,7 @@ public final class CargoContainerSpawner {
         if (placedBlocks.isEmpty())
             return CargoContainerSpawnResult.failure("No cargo blocks found after placement: " + templateId);
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        cn.or15.cargoverse.cargo.CargoPhysicalComponents.createRuntimeDisplays(level,origin,placedBlocks);
         var layout=cn.or15.cargoverse.cargo.CargoPhysicalLayout.capture(level,origin,placedBlocks);
         var picture=cn.or15.cargoverse.cargo.CargoDecalPresentation.of(asset);
         for(var slot:layout.displays()) {

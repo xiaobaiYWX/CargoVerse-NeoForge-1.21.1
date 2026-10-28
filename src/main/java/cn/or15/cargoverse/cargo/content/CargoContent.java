@@ -12,6 +12,7 @@ public interface CargoContent {
     TransportSession session();
     CargoContent withSession(TransportSession session);
     double cargoMass();
+    default double massPerNativeUnit() { return cargoMass() / amount(); }
     String displayName();
     int capacityIn(CargoContainerSnapshot container);
     /** Returns null only when the real amount is exhausted; never settles time implicitly. */

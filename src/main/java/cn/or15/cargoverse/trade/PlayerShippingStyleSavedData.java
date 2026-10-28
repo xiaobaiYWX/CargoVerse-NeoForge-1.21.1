@@ -324,7 +324,7 @@ public final class PlayerShippingStyleSavedData extends SavedData {
                     : CargoClass.NONE.id(),
                 units, units <= 0 ? 0.0D : instance.load().acquisitionCost() / (double) units,
                 instance.hasCargo()
-                    ? instance.load().content().transport().unitMass() : 0.0D,
+                    ? instance.load().content().massPerNativeUnit() : 0.0D,
                 capacity <= 0 ? 0.0D : clamp(units / (double) capacity),
                 Math.max(0L, gameTime));
         }

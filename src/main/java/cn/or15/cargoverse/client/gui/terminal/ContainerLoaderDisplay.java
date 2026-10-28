@@ -191,7 +191,7 @@ public final class ContainerLoaderDisplay {
                 WorldUiRenderLayers.CONTENT, animation.unitDelta);
         } else {
             UNIT_DELTA.renderAnimated(context,
-                requestedUnits / 100.0D, snapshot.requestedNativeAmount(), snapshot.kind().unit(),
+                requestedUnits / 100.0D, snapshot.requestedUnits(), snapshot.operationUnit(),
                 new SurfaceRect(TOP_DELTA_X, 64, TOP_DELTA_WIDTH, 24),
                 WorldUiRenderLayers.CONTENT, animation.unitDelta);
         }
@@ -234,7 +234,7 @@ public final class ContainerLoaderDisplay {
                 snapshot.tradePointMaximumStock()) + snapshot.kind().unit(),
             new SurfaceRect(200, 0, 120, 24), WorldUiRenderLayers.CONTENT,
             animation.stock);
-        UNIT_MASS.renderAnimated(context, unitMassValue(snapshot.cargoUnitMass()*snapshot.kind().measure().transferStep()) + "/" + snapshot.kind().measure().operationUnit(),
+        UNIT_MASS.renderAnimated(context, unitMassValue(snapshot.cargoUnitMass()) + "/" + snapshot.operationUnit(),
             new SurfaceRect(200, 32, 120, 24), WorldUiRenderLayers.CONTENT,
             animation.cargoMass);
         PRICE.renderAnimated(context, priceValue(snapshot.cargoTotalPrice(),

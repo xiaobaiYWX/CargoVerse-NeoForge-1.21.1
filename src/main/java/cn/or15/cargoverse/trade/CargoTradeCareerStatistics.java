@@ -32,7 +32,7 @@ final class CargoTradeCareerStatistics {
         long deliveredCost = Math.max(0L,
             (long) before.acquisitionCost() - after.acquisitionCost());
         statistics.recordCargoDelivery(playerId, tradePointId,
-            before.cargoGood(), deliveredUnits, before.content().transport().unitMass(),
+            before.cargoGood(), deliveredUnits, before.content().transport().massFor(Math.toIntExact(deliveredUnits))/(double)deliveredUnits,
             revenue, deliveredCost, completedAtEpochMillis);
     }
 

@@ -29,10 +29,6 @@ public final class ClientPacketDispatcher {
         handler.openNavigationGuideMap(packet);
     }
 
-    public static void updateCargoInfo(boolean found, List<String> lines) {
-        handler.updateCargoInfo(found, lines);
-    }
-
     public static void inspectCargo(CargoInspectionPacket packet) { handler.inspectCargo(packet); }
 
     public static void flashCargoDamage(CargoDamageFlashPacket packet) {
@@ -113,9 +109,6 @@ public final class ClientPacketDispatcher {
         }
         default void syncItemCargoClassifications(ItemCargoClassificationsPacket packet) {
         }
-        default void updateCargoInfo(boolean found, List<String> lines) {
-        }
-
         default void flashCargoDamage(CargoDamageFlashPacket packet) {
         }
 

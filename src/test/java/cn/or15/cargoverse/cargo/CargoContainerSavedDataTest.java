@@ -12,7 +12,7 @@ class CargoContainerSavedDataTest {
         assertFalse(raw.contains("Items")); assertFalse(raw.contains("Good")); assertFalse(raw.contains("Integrity"));
     }
     @Test void oldAbstractFormatIsNotMigrated() {
-        for(int version:new int[]{1,2,3,4,5,6,7,8,9,10,11}) {
+        for(int version:new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13}) {
             var tag=CargoContainerInstanceCodec.encode(loaded(1)); tag.putInt("FormatVersion",version);
             assertNull(CargoContainerInstanceCodec.decode(tag,null));
         }
@@ -36,7 +36,7 @@ class CargoContainerSavedDataTest {
         var profile=new cn.or15.cargoverse.cargo.transport.ItemTransportProfile(
             original.transport().profileId(),original.transport().cargoClass(),2,List.of(),1,
             cn.or15.cargoverse.cargo.transport.ItemAdmissionPolicy.STANDARD,original.transport().decal(),water);
-        var content=new cn.or15.cargoverse.cargo.item.ItemCargoLoad(original.payload(),profile.snapshot(),
+        var content=new cn.or15.cargoverse.cargo.item.ItemCargoLoad(original.payload(),profile.snapshot().withStackSize(1),
             cn.or15.cargoverse.cargo.transport.model.TransportSession.draft(water));
         long before=data.transportScheduleVersion();
         var tracked=base.withLoad(base.load().withContent(content)); data.put(tracked);

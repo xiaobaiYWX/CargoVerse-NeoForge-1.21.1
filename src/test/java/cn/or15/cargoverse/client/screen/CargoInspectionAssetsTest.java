@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import javax.imageio.ImageIO;
 import java.nio.file.*;
 import com.google.gson.JsonParser;
+import cn.or15.cargoverse.client.gui.cargo.CargoInspectionAtlas;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CargoInspectionAssetsTest {
@@ -13,8 +14,9 @@ class CargoInspectionAssetsTest {
         assertEquals(256,image.getWidth());assertEquals(256,image.getHeight());
         assertEquals(255,image.getRGB(170,245)>>>24);
         assertEquals(0,image.getRGB(190,245)>>>24);
-        for(int[] r:new int[][]{{0,0,200,108},{0,108,66,67},{0,189,117,20},{0,210,117,17},{0,228,117,6},{0,235,117,21},{160,238,22,18}}) {
-            assertTrue(r[0]+r[2]<=image.getWidth());assertTrue(r[1]+r[3]<=image.getHeight());
+        for(var part:CargoInspectionAtlas.Part.values()) {
+            assertTrue(part.u()+part.width()<=image.getWidth(),part.name());
+            assertTrue(part.v()+part.height()<=image.getHeight(),part.name());
         }
     }
     @Test void portableModelAndBothLanguagesExist() throws Exception {
@@ -25,7 +27,7 @@ class CargoInspectionAssetsTest {
         for(var language: new String[]{"zh_cn","en_us"}) {
             var json=JsonParser.parseString(Files.readString(ASSETS.resolve("lang/"+language+".json"))).getAsJsonObject();
             assertFalse(json.get("item.cargoverse.cargo_information_pda").getAsString().isBlank());
-            for(var key: new String[]{"title","owner","owner_label","price","mass","loss","loss_hint","empty","no_readings","scroll","clear_hint","owner_only"})
+            for(var key: new String[]{"title","owner","owner_label","price","mass","loss","loss_hint","empty","scroll","clear_hint","owner_only","range","axis","unbounded","lifetime_range","peak_impact","peak_impact_hint"})
                 assertTrue(json.has("screen.cargoverse.cargo_pda."+key));
         }
     }

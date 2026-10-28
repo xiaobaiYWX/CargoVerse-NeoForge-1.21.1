@@ -50,11 +50,6 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         ClientItemCargoClassifications.receive(packet);
     }
 
-    @Override
-    public void updateCargoInfo(boolean found, List<String> lines) {
-        CargoInfoHud.update(found, lines);
-    }
-
     @Override public void inspectCargo(cn.or15.cargoverse.network.CargoInspectionPacket packet) {
         cn.or15.cargoverse.client.screen.CargoInspectionScreen.receive(packet);
     }

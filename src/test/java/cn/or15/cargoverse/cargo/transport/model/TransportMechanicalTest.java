@@ -18,7 +18,7 @@ class TransportMechanicalTest {
     private static TransportObservation tilt(long tick,Double angle) {
         return new TransportObservation(tick,"body",null,null,false,0,false,null,angle);
     }
-    private static void velocity(TransportImpactSampler.Window w,long tick,double x) { w.sample(tick,tick,"body",x,0,0); }
+    private static void velocity(TransportImpactSampler.Samples w,long tick,double x) { w.sample(tick,tick,"body",x,0,0); }
     @Test void cushioningAddsTwoOrEightToTheCargoTenWithoutChangingItsIntrinsicRule() {
         for(int bonus:new int[]{0,2,8}) {
             var r=rules("{"+FRAGILE+"}","{\"cargoverse:cushioning\":{\"velocity_change_bonus\":"+bonus+"}}");
@@ -32,8 +32,8 @@ class TransportMechanicalTest {
     }
     @Test void sustainedAccelerationBillsOnlyOneEventEvenAcrossSeveralSeconds() {
         var r=rules("{"+FRAGILE+"}","{}");
-        var sampler=new TransportImpactSampler.Window(TransportImpactSampler.State.INITIAL,r.calibration().motion(),TransportAbilityResponse.impactTolerance(r)); var state=TransportState.EMPTY; int lost=0;
-        for(int tick=0;tick<=200;tick++) {
+        var sampler=new TransportImpactSampler.Samples(TransportImpactSampler.State.INITIAL,r.calibration().motion(),TransportAbilityResponse.impactTolerance(r)); var state=TransportState.EMPTY; int lost=0;
+        for(int tick=0;tick<=200;tick+=10) {
             velocity(sampler,tick,tick*3.0);
             var result=TransportEvaluator.observeImpact(r,state,sampler.event(),100-lost);
             state=result.state(); lost+=result.lostAmount();
@@ -41,10 +41,10 @@ class TransportMechanicalTest {
         assertEquals(1,lost); assertEquals(1,sampler.eventSequence()); assertTrue(state.impactSettled());
     }
     @Test void quietRecoveryAllowsANewHitButPausingNeverRebillsTheOldOne() {
-        var r=rules("{"+FRAGILE+"}","{}"); var sampler=new TransportImpactSampler.Window(TransportImpactSampler.State.INITIAL,r.calibration().motion(),10);
+        var r=rules("{"+FRAGILE+"}","{}"); var sampler=new TransportImpactSampler.Samples(TransportImpactSampler.State.INITIAL,r.calibration().motion(),10);
         var state=TransportState.EMPTY; int lost=0;
-        for(int tick=0;tick<=28;tick++) {
-            double speed=tick==0?0:tick<28?12:24;
+        for(int tick=0;tick<=30;tick+=10) {
+            double speed=tick==0?0:tick<30?12:24;
             velocity(sampler,tick,speed);
             var result=TransportEvaluator.observeImpact(r,state,sampler.event(),100-lost);
             state=result.state(); lost+=result.lostAmount();
@@ -55,7 +55,7 @@ class TransportMechanicalTest {
         assertFalse(saved.getAsJsonObject("impact_sampler").has("history"));
         var restored=TransportJson.restoreSession(saved,"load"); assertFalse(restored.quarantined());
         assertTrue(restored.value().state().impactSettled()); assertFalse(restored.value().impactSampler().armed());
-        var resumed=new TransportImpactSampler.Window(restored.value().impactSampler(),r.calibration().motion(),10);
+        var resumed=new TransportImpactSampler.Samples(restored.value().impactSampler(),r.calibration().motion(),10);
         velocity(resumed,1000,1000);
         assertNull(resumed.event());
         assertEquals(0,TransportEvaluator.observeImpact(r,restored.value().state(),resumed.event(),98).lostAmount());

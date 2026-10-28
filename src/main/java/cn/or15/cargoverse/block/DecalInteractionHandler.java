@@ -14,8 +14,7 @@ public final class DecalInteractionHandler {
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (!state.is(ModBlocks.AFFIX_DECAL_MARKER.get())) return;
         if(StaticDecalBlock.isWrench(event.getItemStack())) return;
-        if(event.isCanceled() || (event.getLevel().getBlockEntity(event.getPos()) instanceof cn.or15.cargoverse.blockentity.CargoDecalAnchorBlockEntity anchor
-            && anchor.containerId()>0)) return;
+        if(event.isCanceled()) return;
         event.getLevel().setBlock(event.getPos(), state.cycle(AffixDecalMarkerBlock.SLOT), Block.UPDATE_CLIENTS);
         event.getEntity().displayClientMessage(net.minecraft.network.chat.Component.translatable("block.cargoverse.decal_anchor.slot",
             event.getLevel().getBlockState(event.getPos()).getValue(AffixDecalMarkerBlock.SLOT)),true);

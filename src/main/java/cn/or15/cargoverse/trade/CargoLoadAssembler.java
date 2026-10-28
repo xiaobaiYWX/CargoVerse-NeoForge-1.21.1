@@ -21,7 +21,7 @@ final class CargoLoadAssembler {
             cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().registries()), option.transport().admissionPolicy());
         var payload = new ItemCargoPayload(option.identity(), count);
         var transport = cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
-            .transportFor(option.identity().itemId(), container);
+            .transportFor(option.identity(), container);
         ItemCargoLoad items = asset.hasCargo()
             ? ItemCargoLoads.require(asset.load()).append(payload, transport, asset.container(), gameTime).load().orElseThrow()
             : ItemCargoLoad.load(payload, transport, asset.container(), gameTime);

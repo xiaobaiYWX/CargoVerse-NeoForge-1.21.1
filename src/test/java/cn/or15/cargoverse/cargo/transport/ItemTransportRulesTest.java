@@ -105,13 +105,13 @@ class ItemTransportRulesTest {
             assertThrows(IllegalArgumentException.class,()->property(CAKE.toString(),invalid));
         }
     }
-    @Test void integerTenthsDoNotRoundFrozenLegacyPrecision() {
+    @Test void totalMassUsesOneUpwardTenthEvenWithHighPrecisionRules() {
         assertEquals(0.3,property(CAKE.toString(),json()).snapshot().massFor(3));var value=json();value.addProperty("unit_mass",0.3);
         assertEquals(0.9,property(CAKE.toString(),value).snapshot().massFor(3));value.addProperty("unit_mass",1_000_000);
         assertEquals(1_000_000D*Integer.MAX_VALUE,property(CAKE.toString(),value).snapshot().massFor(Integer.MAX_VALUE));
         var old=JsonParser.parseString("""
             {"schema_version":2,"cargo_class":"powder","unit_mass":0.055556,"admission_policy":"standard","transport_requirements":[]}
             """).getAsJsonObject();var legacy=ItemTransportProfile.fromSnapshot(id("old:powder"),old).snapshot();
-        assertEquals(0.055556*81,legacy.massFor(81));assertEquals(CargoClass.POWDER,legacy.cargoClass());
+        assertEquals(4.6,legacy.massFor(81));assertEquals(CargoClass.POWDER,legacy.cargoClass());
     }
 }

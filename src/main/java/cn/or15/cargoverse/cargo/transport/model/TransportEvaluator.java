@@ -28,7 +28,7 @@ public final class TransportEvaluator {
             rules.needsPressure() ? observation.pressure() : null, rules.properties().needsHumidity()?observation.humidity():null,
             observation.brightness() == null ? null : TransportControls.light(rules,settings,observation.brightness()),
             new TransportInteriorState.Structure(null,TransportAbilityResponse.internalTilt(rules,settings,observation.supportTiltDegrees())));
-        return new TransportState(interior, false, 0, Map.of(), 0, false, observation);
+        return new TransportState(interior, 0, Map.of(), 0, false, observation);
     }
 
     /** Uses the left endpoint only when both observations are valid and continuous for that factor. */
@@ -42,10 +42,9 @@ public final class TransportEvaluator {
         if (old != null && now.tick() == old.tick()) return new Evaluation(state, 0, Map.of(), Map.of());
         Work w = new Work(state, nativeAmount);
         TransportProperties p = rules.properties();
-        // Environment and motion have different clocks; an old velocity window is not a fresh reading.
+        // Environment and motion have different clocks; an old endpoint comparison is not a fresh reading.
         w.structure = new TransportInteriorState.Structure(null,TransportAbilityResponse.internalTilt(rules,settings,now.supportTiltDegrees()));
         var direct = TransportAbilityResponse.direct(rules.capabilities());
-        TransportCalibration k = rules.calibration();
         double dt = now.follows(old) ? now.tick() - old.tick() : 0;
 
         boolean thermal = dt > 0 && old.temperature() != null && now.temperature() != null && w.temperature != null;
@@ -76,31 +75,19 @@ public final class TransportEvaluator {
             }
         }
 
-        boolean pressureKnown = !rules.needsPressure()
-            || dt > 0 && old.pressure() != null && now.pressure() != null && w.pressure != null;
-        List<TransportDynamics.PressurePiece> pressurePath = List.of(new TransportDynamics.PressurePiece(dt, w.pressure == null ? 0 : w.pressure,
-            w.pressure == null ? 0 : w.pressure, direct.sealingLevel(), false));
         if (rules.needsPressure()) {
-            if (!pressureKnown) w.risk(PRESSURE, Risk.UNKNOWN);
+            if (dt==0 || old.pressure()==null || now.pressure()==null || w.pressure==null) w.risk(PRESSURE,Risk.UNKNOWN);
             else {
-                pressurePath = TransportDynamics.pressure(w.pressure, w.releasing, old.pressure(), dt,
-                    rules, settings);
-                for (TransportDynamics.PressurePiece piece : pressurePath) {
-                    if (p.conditions().pressure() != null) {
-                        double unsafe = TransportDynamics.unsafePressureTicks(piece, p.conditions().pressure());
-                        w.expose(PRESSURE, p.conditions().pressure().loss(), unsafe, Risk.SAFE);
-                    }
-                }
-                TransportDynamics.PressurePiece last = pressurePath.getLast();
-                w.pressure = last.end(); w.releasing = last.releasing();
-                if (p.conditions().pressure() == null) w.risk(PRESSURE, last.releasing() ? Risk.GAP : Risk.SAFE);
+                var path=TransportDynamics.pressure(w.pressure,old.pressure(),dt,rules,settings);
+                for(var piece:path) w.expose(PRESSURE,p.pressure().loss(),
+                    TransportDynamics.unsafePressureTicks(piece,p.pressure()),Risk.SAFE);
+                w.pressure=path.getLast().end();
             }
         }
-
         if(p.needsHumidity()) {
-            if(dt==0 || !pressureKnown || old.humidity()==null || now.humidity()==null || w.humidity==null) w.risk(HUMIDITY,Risk.UNKNOWN);
-            else for(var pressurePiece:pressurePath) {
-                var path=TransportDynamics.humidity(w.humidity,old.humidity(),pressurePiece.ticks(),pressurePiece.effectiveSealing(),rules,settings);
+            if(dt==0 || old.humidity()==null || now.humidity()==null || w.humidity==null) w.risk(HUMIDITY,Risk.UNKNOWN);
+            else {
+                var path=TransportDynamics.humidity(w.humidity,old.humidity(),dt,direct.sealingLevel(),rules,settings);
                 for(var piece:path) w.expose(HUMIDITY,p.humidity().loss(),p.humidity().safe(piece.midpoint())?0:piece.ticks(),Risk.SAFE);
                 w.humidity=Math.clamp(path.getLast().end(),0,100);
             }
@@ -112,17 +99,17 @@ public final class TransportEvaluator {
             else w.expose(CONTAINMENT, p.direct().containment().loss(), gap && old.scatteringMotion() ? dt : 0, gap ? Risk.GAP : Risk.SAFE);
         }
         if (p.direct().sealing() != null) {
-            if (dt == 0 || !pressureKnown) w.risk(SEALING, Risk.UNKNOWN);
-            else for (TransportDynamics.PressurePiece piece : pressurePath) {
-                boolean gap = piece.effectiveSealing() < p.direct().sealing().requiredLevel();
-                w.expose(SEALING, p.direct().sealing().loss(), gap ? piece.ticks() : 0, gap ? Risk.GAP : Risk.SAFE);
+            if (dt==0) w.risk(SEALING,Risk.UNKNOWN);
+            else {
+                boolean gap=direct.sealingLevel()<p.direct().sealing().requiredLevel();
+                w.expose(SEALING,p.direct().sealing().loss(),gap?dt:0,gap?Risk.GAP:Risk.SAFE);
             }
         }
         if (p.conditions().liquidWaterContact() != null) {
-            if (dt == 0 || !pressureKnown || old.waterContact() == null || now.waterContact() == null) w.risk(WATER, Risk.UNKNOWN);
-            else for (TransportDynamics.PressurePiece piece : pressurePath) {
-                boolean gap = piece.effectiveSealing() < 1;
-                w.expose(WATER, p.conditions().liquidWaterContact(), gap && old.waterContact() ? piece.ticks() : 0, gap ? Risk.GAP : Risk.SAFE);
+            if (dt==0 || old.waterContact()==null || now.waterContact()==null) w.risk(WATER,Risk.UNKNOWN);
+            else {
+                boolean gap=direct.sealingLevel()<1;
+                w.expose(WATER,p.conditions().liquidWaterContact(),gap&&old.waterContact()?dt:0,gap?Risk.GAP:Risk.SAFE);
             }
         }
         // The saved reading is the current endpoint; integration still uses the continuous left endpoint.
@@ -152,7 +139,7 @@ public final class TransportEvaluator {
         return finish(w, now);
     }
 
-    /** Per-tick impact events MUST NOT advance/reset the separate 20-tick environment baseline. */
+    /** Endpoint impact events MUST NOT advance/reset the separate 20-tick environment baseline. */
     public static Evaluation observeImpact(TransportSnapshot rules, TransportState state,
                                            TransportObservation.ImpactEvent event, int nativeAmount) {
         if (nativeAmount < 0) throw new IllegalArgumentException("Negative native amount");
@@ -182,8 +169,7 @@ public final class TransportEvaluator {
             if (actual > 0) { actualLosses.put(factor, actual); lost += actual; }
             else if (w.risks.get(factor) == Risk.LOSS) w.risks.put(factor, Risk.EXPOSED);
         }
-        var next = lost == w.amount ? TransportState.EMPTY : new TransportState(new TransportInteriorState(w.temperature, w.pressure, w.humidity, w.light, w.structure),
-            w.releasing, w.age, w.exposure, w.impactSequence, w.impactSettled, previous);
+        var next = lost == w.amount ? TransportState.EMPTY : new TransportState(new TransportInteriorState(w.temperature, w.pressure, w.humidity, w.light, w.structure), w.age, w.exposure, w.impactSequence, w.impactSettled, previous);
         return new Evaluation(next, lost, w.risks, actualLosses);
     }
 
@@ -191,7 +177,7 @@ public final class TransportEvaluator {
         Double temperature, pressure, humidity;
         Integer light;
         TransportInteriorState.Structure structure;
-        boolean releasing, impactSettled;
+        boolean impactSettled;
         long impactSequence;
         double age;
         final int amount;
@@ -199,7 +185,7 @@ public final class TransportEvaluator {
         final EnumMap<TransportState.Factor, Risk> risks = new EnumMap<>(TransportState.Factor.class);
         final EnumMap<TransportState.Factor, Integer> losses = new EnumMap<>(TransportState.Factor.class);
         Work(TransportState s, int amount) {
-            temperature = s.interior().temperature(); pressure = s.interior().pressure(); releasing = s.pressureReleasing();
+            temperature = s.interior().temperature(); pressure = s.interior().pressure();
             humidity = s.interior().humidity(); light = s.interior().light(); structure = s.interior().structure();
             age = s.effectiveAgeTicks(); impactSequence = s.impactSequence(); impactSettled = s.impactSettled();
             exposure.putAll(s.exposure()); this.amount = amount;

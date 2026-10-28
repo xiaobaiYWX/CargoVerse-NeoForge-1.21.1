@@ -24,30 +24,20 @@ public final class TradePointInventoryService {
             : Double.MAX_VALUE;
     }
 
-    public static boolean consumeOutputUnits(ServerLevel level,
-                                             String tradePointId,
-                                             String cargoGood,
-                                             int requiredUnits) {
-        if (requiredUnits <= 0) return true;
-        if (!TradePointRegistrationService.isActive(level, tradePointId)) return false;
-        TradePointEconomySavedData data = TradePointEconomySavedData.get(level);
-        if (data == null) return false;
-
-        TradePointState state =
-            TradePointDayProcessor.recoveredState(level, tradePointId);
-        String id = ItemCargoKey.normalize(cargoGood);
-        var listing = state.resourceCatalog().sale(id).orElse(null);
-        if (listing == null) return false;
-        if (!listing.createInventory()) return true;
-        double available = state.outputCargoUnits().getOrDefault(id, 0.0D);
-        if (available < requiredUnits) return false;
-
-        Map<String, Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());
-        outputs.put(id, Math.max(0.0D, available - requiredUnits));
-        data.put(state.withOutputInventory(Map.copyOf(outputs)));
-        return true;
+    /** Exact native subtraction prevents fractional operation stock from accumulating floating-point drift. */
+    public static boolean consumeOutputAmount(ServerLevel level,String point,String good,int amount,
+        cn.or15.cargoverse.cargo.content.CargoMeasure measure) {
+        if (amount <= 0 || !TradePointRegistrationService.isActive(level,point)) return false;
+        var data=TradePointEconomySavedData.get(level); if(data==null) return false;
+        var state=TradePointDayProcessor.recoveredState(level,point);
+        var sale=state.resourceCatalog().sale(good).orElse(null); if(sale==null) return false;
+        if(!sale.createInventory()) return true;
+        int available=measure.availableNative(state.outputCargoUnits().getOrDefault(good,0D));
+        if(available<amount) return false;
+        var outputs=new LinkedHashMap<>(state.outputCargoUnits());
+        outputs.put(good,measure.subtractNative(state.outputCargoUnits().getOrDefault(good,0D),amount));
+        data.put(state.withOutputInventory(Map.copyOf(outputs))); return true;
     }
-
     /** Restocks only finite sale listings; acquisitions have no inventory. */
     static Map<String, Double> recover(TradePointState state, long days) {
         Map<String, Double> outputs = new LinkedHashMap<>(state.outputCargoUnits());

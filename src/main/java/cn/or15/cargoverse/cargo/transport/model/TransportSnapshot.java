@@ -12,7 +12,7 @@ public record TransportSnapshot(int semanticsVersion, TransportProperties proper
         if (capabilities.declarations()!=null && !java.util.Objects.equals(thermalControl,capabilities.declarations().compile().thermalControl()))
             throw new IllegalArgumentException("Thermal support must come from the registered ability, not another configuration");
     }
-    public boolean needsPressure() { return properties.pressure() != null || capabilities.holdsPressure(); }
+    public boolean needsPressure() { return properties.pressure() != null; }
     public TransportCapabilities.Settings defaultSettings() {
         return new TransportCapabilities.Settings(capabilities.hasEnvironmentControl()?TransportCapabilities.Mode.AUTOMATIC:TransportCapabilities.Mode.OFF,0);
     }

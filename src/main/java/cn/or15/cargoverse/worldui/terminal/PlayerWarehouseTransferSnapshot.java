@@ -7,12 +7,21 @@ public record PlayerWarehouseTransferSnapshot(
     String containerName, String cargoGoodId, String cargoName,
     int selectionIndex, int selectionCount, int warehouseUnits, int warehouseCapacity,
     int containerUnits, int containerCapacity, int requestedUnits,
+    boolean unloading, boolean containerPresent, boolean transferAllowed, String reason, int operationStep) {
+    public PlayerWarehouseTransferSnapshot(
+    String containerName, String cargoGoodId, String cargoName,
+    int selectionIndex, int selectionCount, int warehouseUnits, int warehouseCapacity,
+    int containerUnits, int containerCapacity, int requestedUnits,
     boolean unloading, boolean containerPresent, boolean transferAllowed, String reason) {
+        this(containerName, cargoGoodId, cargoName, selectionIndex, selectionCount, warehouseUnits, warehouseCapacity, containerUnits, containerCapacity, requestedUnits, unloading, containerPresent, transferAllowed, reason,cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGoodId).measure().transferStep());
+    }
+    public PlayerWarehouseTransferSnapshot withOperationStep(int step) { return new PlayerWarehouseTransferSnapshot(containerName, cargoGoodId, cargoName, selectionIndex, selectionCount, warehouseUnits, warehouseCapacity, containerUnits, containerCapacity, requestedUnits, unloading, containerPresent, transferAllowed, reason,step); }
     public static final PlayerWarehouseTransferSnapshot EMPTY = new PlayerWarehouseTransferSnapshot(
         "", "", "", 0, 0, 0, 0, 0, 0, 1, false, false, false, "not_found");
 
     public CompoundTag write() {
         var tag = new CompoundTag();
+        tag.putInt("OperationStep",operationStep);
         tag.putString("ContainerName", containerName); tag.putString("CargoGood", cargoGoodId);
         tag.putString("CargoName", cargoName); tag.putInt("SelectionIndex", selectionIndex);
         tag.putInt("SelectionCount", selectionCount); tag.putInt("WarehouseUnits", warehouseUnits);
@@ -29,6 +38,6 @@ public record PlayerWarehouseTransferSnapshot(
             Math.max(0, tag.getInt("WarehouseUnits")), Math.max(0, tag.getInt("WarehouseCapacity")),
             Math.max(0, tag.getInt("ContainerUnits")), Math.max(0, tag.getInt("ContainerCapacity")),
             Math.clamp(tag.getInt("RequestedUnits"), 1, 100), tag.getBoolean("Unloading"),
-            tag.getBoolean("ContainerPresent"), tag.getBoolean("TransferAllowed"), tag.getString("Reason"));
+            tag.getBoolean("ContainerPresent"), tag.getBoolean("TransferAllowed"), tag.getString("Reason"),Math.max(1,tag.getInt("OperationStep")));
     }
 }

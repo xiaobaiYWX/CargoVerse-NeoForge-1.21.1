@@ -26,7 +26,7 @@ public record TransportReport(Map<TransportState.Factor, Reading> readings) {
 
     public Reading current(TransportState.Factor factor, long tick) {
         var value = readings.get(factor);
-        long lifetime = factor == TransportState.Factor.IMPACT ? 2 : TransportObservation.MAX_WINDOW_TICKS;
+        long lifetime = factor == TransportState.Factor.IMPACT ? TransportImpactSampler.SAMPLE_INTERVAL_TICKS : TransportObservation.MAX_WINDOW_TICKS;
         return value != null && tick >= value.tick() && tick - value.tick() <= lifetime ? value : null;
     }
 }

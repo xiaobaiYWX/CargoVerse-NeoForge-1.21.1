@@ -133,12 +133,7 @@ public final class CargoLoadingService {
             return Result.failure(Component.translatable(
                 "command.cargoverse.container.add.full", containerId));
         }
-        if (requestedUnits > remaining) {
-            return Result.failure(Component.translatable(
-                "command.cargoverse.container.add.overload", requestedUnits,
-                remaining));
-        }
-
+        int addedAmount=good.measure().transferableAmount(requestedUnits,Integer.MAX_VALUE,remaining);
         CargoContainerInstance updated;
         try {
 
@@ -147,7 +142,7 @@ public final class CargoLoadingService {
                 ? previousLoad.settlementCurrencyId()
                 : good.tradeCurrency().toString();
             updated = CargoLoadAssembler.append(level, asset, container, good,
-                requestedUnits, currencyId, 0, level.getGameTime());
+                addedAmount, currencyId, 0, level.getGameTime());
             repository.save(updated);
         } catch (RuntimeException exception) {
             CargoVerseMod.LOGGER.error(
@@ -158,8 +153,8 @@ public final class CargoLoadingService {
         }
         CargoPhysicalRefreshService.scheduleAfterTransaction(level, updated);
         return Result.success(Component.translatable(
-            "command.cargoverse.container.add.success", requestedUnits,
-            good.displayName(), containerId), requestedUnits);
+            "command.cargoverse.container.add.success", addedAmount,
+            good.displayName(), containerId), addedAmount);
     }
 
     private static Result tryLoadExclusive(ServerPlayer player,
@@ -203,18 +198,17 @@ public final class CargoLoadingService {
         int currentUnits = asset.hasCargo() ? previousLoad.units() : 0;
         int capacity = CargoLoadingRules.equipment(asset).capacityFor(good.id().toString());
         CargoTransactionQuantity.Loading quantity = CargoTransactionQuantity.loading(
-            requestedUnits, TradePointInventoryService.outputUnits(level,
-                tradePointId, cargoGood),
-            CargoLoadingRules.remainingCapacity(capacity, currentUnits));
-        if (quantity.overloaded()) return Result.failure(Component.translatable(REASON + "overload"));
+            requestedUnits, good.measure().availableNative(TradePointInventoryService.outputUnits(level,
+                tradePointId, cargoGood)),
+            CargoLoadingRules.remainingCapacity(capacity, currentUnits), good.measure());
         if (quantity.effectiveUnits() <= 0) return Result.failure(Component.translatable(REASON + "stock_empty"));
         int addedUnits = quantity.effectiveUnits();
-        int transactionPrice = CargoNumbers.roundedNonNegativeInt(
-            TradePointPricingService.baseUnitPrice(level, tradePointId, cargoGood, false) * (double) addedUnits
-            * TradePointPricingService.currentBuyModifier(level, tradePointId,
-                cargoGood)
-            * ManufacturerTradeService.signedBuyModifier(level, tradePointId,
-                player.getUUID()));
+        int transactionPrice;
+        try { transactionPrice = good.measure().priceFor(addedUnits,
+            TradePointPricingService.baseUnitPrice(level, tradePointId, cargoGood, false),
+            TradePointPricingService.currentBuyModifier(level, tradePointId,cargoGood),
+            ManufacturerTradeService.signedBuyModifier(level, tradePointId,player.getUUID())); }
+        catch(ArithmeticException invalid) { return Result.failure(Component.translatable(REASON+"invalid_amount")); }
         CargoContainerInstance updated;
         try (CargoTradeTransaction transaction = new CargoTradeTransaction()) {
             CurrencyService.PaymentResult payment = CurrencyService.take(player,
@@ -229,8 +223,8 @@ public final class CargoLoadingService {
                 level, tradePointId);
             TradePointEconomySavedData pointData =
                 TradePointEconomySavedData.get(level);
-            if (!TradePointInventoryService.consumeOutputUnits(level,
-                tradePointId, cargoGood, addedUnits)) {
+            if (!TradePointInventoryService.consumeOutputAmount(level,
+                tradePointId, cargoGood, addedUnits, good.measure())) {
                 return Result.failure(Component.translatable(REASON + "stock_changed"));
             }
             transaction.addCompensation("load.output_stock_consumed",
@@ -339,13 +333,13 @@ public final class CargoLoadingService {
             else {
                 int capacity = CargoLoadingRules.equipment(containerEval.instance()).capacityFor(goodId.toString());
                 int remaining = CargoLoadingRules.remainingCapacity(capacity, currentUnits);
-                loadAmount = CargoLoadingRules.loadAmount(capacity, currentUnits, stock);
+                loadAmount = CargoLoadingRules.loadAmount(capacity, currentUnits, good.measure().availableNative(stock));
                 if (remaining <= 0) reason = "container_full";
-                else if (stock < 1.0D || loadAmount <= 0) reason = "stock_empty";
+                else if (loadAmount <= 0) reason = "stock_empty";
                 else {
                     currencyId = resolveCurrency(current, good);
-                    price = CargoNumbers.roundedNonNegativeInt(
-                        TradePointPricingService.baseUnitPrice(pointState, cargoGood, false) * (double)loadAmount * marketModifier);
+                    price = good.measure().priceFor(Math.min(loadAmount,good.measure().transferStep()),
+                        TradePointPricingService.baseUnitPrice(pointState,cargoGood,false),marketModifier);
                     if (price > 0 && currencyId.isBlank()) reason = "missing_currency";
                     else if (price > 0 && !CurrencyService.isValid(currencyId)) reason = "invalid_currency";
                 }

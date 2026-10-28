@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 public final class NaturalTransportExperienceService {
     private NaturalTransportExperienceService() {}
 
-    public record Award(int eligibleUnits, int licenseExperience, int prosperityExperience) {
+    public record Award(double eligibleUnits, int licenseExperience, int prosperityExperience) {
         public static final Award NONE = new Award(0, 0, 0);
     }
 
@@ -18,10 +18,11 @@ public final class NaturalTransportExperienceService {
             || !load.goodId().equals(offer.cargoGood().toString())) return Award.NONE;
         if (transferredUnits <= 0 || transferredUnits > load.units())
             throw new IllegalArgumentException("Invalid transport experience quantity");
-        int operations=load.content().measure().wholeUnits(transferredUnits);
-        if(operations==0) return Award.NONE;
-        return calculate(operations, isGeneratedDestination(level, destinationId),
-            offer.licenseExperiencePerItem(), offer.prosperityExperiencePerItem());
+        var measure=load.content().measure();
+        if(!isGeneratedDestination(level,destinationId)) return Award.NONE;
+        return new Award(measure.operations(transferredUnits),
+            (int)Math.min(Integer.MAX_VALUE,(long)transferredUnits*offer.licenseExperiencePerItem()/measure.transferStep()),
+            (int)Math.min(Integer.MAX_VALUE,(long)transferredUnits*offer.prosperityExperiencePerItem()/measure.transferStep()));
     }
 
     static Award calculate(int transferredUnits, boolean generatedDestination,

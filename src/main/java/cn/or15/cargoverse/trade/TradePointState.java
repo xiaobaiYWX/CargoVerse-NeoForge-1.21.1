@@ -84,8 +84,9 @@ public record TradePointState(String tradePointId, int prosperityLevel, double p
                     "Daily acquisition key is not in the resource catalogue: "
                         + good));
             int safeUnits = units == null ? -1 : units;
-            if (!acquisition.dailyLimitEnabled() || safeUnits < 0
-                || safeUnits > acquisition.dailyLimitPerGood()) {
+            // Stored counters are native pcs/mB; the catalogue limit is in operation units.
+            // The transactional check owns the exact item's frozen denominator.
+            if (!acquisition.dailyLimitEnabled() || safeUnits < 0) {
                 throw new IllegalArgumentException(
                     "Invalid daily acquisition count for " + good);
             }

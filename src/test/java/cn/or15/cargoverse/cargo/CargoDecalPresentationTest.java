@@ -41,6 +41,12 @@ class CargoDecalPresentationTest {
         assertEquals(List.of("fragile"),p.conditions());
         assertEquals(List.of(),CargoDecalPresentation.of((CargoContainerInstance)null).conditions());
     }
+    @Test void loadedCargoWithNoConditionsLeavesEveryWarningSlotTransparent() {
+        var presentation=CargoDecalPresentation.of(rules("{}"));
+        assertEquals(ResourceLocation.parse("cargoverse:decal_food"),presentation.artwork(false,0));
+        assertTrue(presentation.conditions().isEmpty());
+        for(int slot=0;slot<16;slot++) assertNull(presentation.artwork(true,slot));
+    }
     @Test void layoutRoundTripsItsPositionsAndNeverAdoptsAnotherTemplate() {
         var slot=new CargoPhysicalLayout.DisplaySlot(new BlockPos(1,2,3),true,Direction.WEST,DecalSize.TWO,15);
         var layout=new CargoPhysicalLayout(true,List.of(slot),List.of(BlockPos.ZERO));

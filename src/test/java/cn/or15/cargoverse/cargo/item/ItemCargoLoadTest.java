@@ -19,7 +19,7 @@ class ItemCargoLoadTest {
              "admission_policy":"standard","transport_requirements":[]}
             """).getAsJsonObject();
         var rules=cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.fromJson(
-            ResourceLocation.parse("minecraft:solid/iron_ingot"),json).snapshot();
+            ResourceLocation.parse("minecraft:solid/iron_ingot"),json).snapshot().withStackSize(1);
         var loaded=ItemCargoLoad.load(new ItemCargoPayload(IRON,3),rules,CONTAINER,0);
         var decoded=ItemCargoLoadCodec.decodeEnvelope(ItemCargoLoadCodec.encode(loaded));
         assertEquals(loaded.payload(),decoded.payload()); assertEquals(loaded.session().paused(),decoded.session());assertEquals(ResourceLocation.parse("cargoverse:decal_food"),decoded.transport().decal());
@@ -41,7 +41,7 @@ class ItemCargoLoadTest {
             {"aging":{"budget_ticks":100,"temperature_rates":{"breakpoints":[],"rates":[1]},
              "loss":{"interval_ticks":20,"amount":10}}}
             """));
-        return ItemTransportProfile.fromSnapshot(ResourceLocation.parse("test:metal"), json).snapshot();
+        return ItemTransportProfile.fromSnapshot(ResourceLocation.parse("test:metal"), json).snapshot().withStackSize(1);
     }
 
     @Test void explicitClassControlsCompatibilityAndIntegerCapacity() {
@@ -95,7 +95,7 @@ class ItemCargoLoadTest {
     @Test void appendAndPartialWithdrawalKeepNumericalAgeAndExposure() {
         var transport=profile(2,true);
         var draft=ItemCargoLoad.load(new ItemCargoPayload(IRON,80),transport,CONTAINER,0);
-        var state=new TransportState(40.0,null,false,90,java.util.Map.of(
+        var state=new TransportState(40.0,null,90,java.util.Map.of(
             TransportState.Factor.AGING,new TransportState.Exposure(10,0)),0,false,null);
         var session=new TransportSession(draft.session().rules(),draft.session().settings(),state,TransportImpactSampler.State.INITIAL);
         var original=draft.withSession(session);

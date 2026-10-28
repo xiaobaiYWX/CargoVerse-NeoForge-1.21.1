@@ -49,6 +49,11 @@ class CargoClassResourcesTest {
             assertEquals(12, variants.size());
             for (int size = 1; size <= 3; size++) {
                 var model = json(ASSETS.resolve("models/block/" + id + "/" + id + "_" + size + "x" + size + ".json"));
+                if(cargoClass==CargoClass.NONE) {
+                    assertFalse(model.has("parent"),"Empty world decal must not inherit visible geometry");
+                    assertTrue(model.getAsJsonArray("elements").isEmpty(),"Empty world decal must have no faces");
+                    continue;
+                }
                 assertEquals(texture, model.getAsJsonObject("textures").get("decal").getAsString());
                 var face = model.getAsJsonArray("elements").get(0).getAsJsonObject();
                 var from = face.getAsJsonArray("from");
@@ -136,6 +141,23 @@ class CargoClassResourcesTest {
             assertNotNull(variant);
             var id=variant.get("model").getAsString();
             assertTrue(Files.isRegularFile(ASSETS.resolve("models/"+id.substring("cargoverse:".length())+".json")),id);
+            assertEquals("cargoverse:block/affix_decal_marker/affix_slot_"+slot+"_"+size+"x"+size,id);
+        }
+    }
+
+    @Test void runtimeDisplayBlocksAreBlankAndHaveNoPlayerItems() throws Exception {
+        for(String name:List.of("cargo_artwork_display_anchor","cargo_condition_display_anchor")) {
+            var variants=json(ASSETS.resolve("blockstates/"+name+".json")).getAsJsonObject("variants");
+            assertEquals("cargoverse:block/cargo_display_anchor/blank",variants.getAsJsonObject("").get("model").getAsString());
+            assertFalse(Files.exists(ASSETS.resolve("models/item/"+name+".json")));
+            assertEquals(0.0,json(ROOT.resolve("data/cargoverse/physics_block_properties/"+name+".json"))
+                .getAsJsonObject("properties").get("sable:mass").getAsDouble());
+        }
+        var blank=json(ASSETS.resolve("models/block/cargo_display_anchor/blank.json"));
+        assertFalse(blank.has("parent")); assertTrue(blank.getAsJsonArray("elements").isEmpty());
+        for(int size=1;size<=3;size++) {
+            var editor=json(ASSETS.resolve("models/block/cargo_type_decal_marker/template_"+size+"x"+size+".json"));
+            assertFalse(editor.getAsJsonArray("elements").isEmpty(),"Artwork template markers must remain visible");
         }
     }
 

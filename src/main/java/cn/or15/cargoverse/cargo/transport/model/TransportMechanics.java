@@ -1,6 +1,6 @@
 package cn.or15.cargoverse.cargo.transport.model;
 
-/** Physical support tilt, independent of velocity-window impact sampling. */
+/** Physical support tilt, independent of endpoint-velocity impact sampling. */
 public final class TransportMechanics {
     private TransportMechanics() {}
     public record Vector(double x,double y,double z) {

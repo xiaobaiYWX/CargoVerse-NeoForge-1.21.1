@@ -34,7 +34,7 @@ public final class CargoComponentGameTests {
               "cargoverse:heat_sensitive":{"max_temperature":30,"loss":{"grace_ticks":20,"interval_ticks":20,"amount":1}},
               "cargoverse:fragile":{"max_velocity_change":10,"damage_amount":1}}}
             """).getAsJsonObject();
-        var rules=ItemPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:solid/apple"),json).snapshot();
+        var rules=ItemPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:solid/apple"),json).snapshot().withStackSize(1);
         var identity=ItemCargoIdentity.capture(new ItemStack(Items.APPLE),helper.getLevel().registryAccess());
         return new CargoLoad(ItemCargoLoad.load(new ItemCargoPayload(identity,amount),rules,equipment(),0),new CompoundTag(),0,"active","",0);
     }
@@ -53,7 +53,10 @@ public final class CargoComponentGameTests {
             helper.assertTrue(physical!=null && physical.layout().captured() && !physical.layout().massAnchors().isEmpty(),"Assembly did not persist its component layout");
             var access=CargoPhysicsAdapters.current().blockAccess(level,physical).orElseThrow();
             for(var slot:physical.layout().displays()) {
-                var anchor=(CargoDecalAnchorBlockEntity)access.level().getBlockEntity(access.templateOrigin().offset(slot.position()));
+                var position=access.templateOrigin().offset(slot.position());
+                helper.assertTrue(access.level().getBlockState(position).is(slot.condition()?ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get():ModBlocks.CARGO_ARTWORK_DISPLAY_ANCHOR.get()),
+                    "Initial generation left a template marker in the assembled container");
+                var anchor=(CargoDecalAnchorBlockEntity)access.level().getBlockEntity(position);
                 helper.assertTrue(anchor!=null && anchor.containerId()==id,"Movement validation lost a newly assembled display binding");
             }
             for(var pos:physical.layout().massAnchors())
@@ -70,8 +73,16 @@ public final class CargoComponentGameTests {
         var level=helper.getLevel(); var origin=helper.absolutePos(new BlockPos(1,1,1));
         var cargo=origin; var warning=origin.east(); var unused=origin.east(2);
         level.setBlock(cargo,ModBlocks.CARGO_CLASS_DECAL_MARKER.get().defaultBlockState(),Block.UPDATE_ALL);
-        level.setBlock(warning,ModBlocks.AFFIX_DECAL_MARKER.get().defaultBlockState(),Block.UPDATE_ALL);
+        level.setBlock(warning,ModBlocks.AFFIX_DECAL_MARKER.get().defaultBlockState().setValue(StaticDecalBlock.FACING,Direction.WEST)
+            .setValue(StaticDecalBlock.SIZE,StaticDecalBlock.DecalSize.TWO),Block.UPDATE_ALL);
         level.setBlock(unused,ModBlocks.AFFIX_DECAL_MARKER.get().defaultBlockState().setValue(AffixDecalMarkerBlock.SLOT,15),Block.UPDATE_ALL);
+        helper.assertTrue(level.getBlockEntity(warning)==null && CargoPhysicalLayout.capture(level,origin,List.of(cargo,warning,unused)).displays().isEmpty(),
+            "Template editors were treated as bound runtime displays");
+        CargoPhysicalComponents.createRuntimeDisplays(level,origin,List.of(cargo,warning,unused));
+        helper.assertTrue(level.getBlockState(warning).is(ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get())
+            && level.getBlockState(warning).getValue(StaticDecalBlock.FACING)==Direction.WEST
+            && level.getBlockState(warning).getValue(StaticDecalBlock.SIZE)==StaticDecalBlock.DecalSize.TWO
+            && level.getBlockState(unused).getValue(AffixDecalMarkerBlock.SLOT)==15,"Conversion lost the authored layout");
         var layout=CargoPhysicalLayout.capture(level,origin,List.of(cargo,warning,unused));
         long id=CargoInstanceRepository.get(level).allocateId();
         for(var p:List.of(cargo,warning,unused)) ((CargoDecalAnchorBlockEntity)level.getBlockEntity(p)).bind(id);
@@ -79,6 +90,8 @@ public final class CargoComponentGameTests {
         var asset=asset(helper,id,physical); var anchor=(CargoDecalAnchorBlockEntity)level.getBlockEntity(warning);
         var empty=CargoPhysicalAppearanceService.refresh(level,asset);
         helper.assertTrue(!empty.retry() && anchor.artwork()==null && level.getBlockEntity(unused)!=null,"Empty slots disappeared or needed the original template");
+        CargoPhysicalComponents.createRuntimeDisplays(level,origin,List.of(cargo,warning,unused));
+        helper.assertTrue(level.getBlockEntity(warning)==anchor && anchor.containerId()==id,"Repeated generation conversion reset a runtime anchor");
         var loaded=asset.withLoad(load(helper,3));
         CargoPhysicalAppearanceService.refresh(level,loaded);
         helper.assertTrue(level.getBlockEntity(warning)==anchor && anchor.artwork().equals(ResourceLocation.parse("cargoverse:decal_warning_cold_sensitive")),"Loading replaced the anchor or used merged temperature text");
@@ -93,10 +106,14 @@ public final class CargoComponentGameTests {
         restored.loadWithComponents(saved,level.registryAccess());
         helper.assertTrue(restored.containerId()==id && restored.artwork().equals(anchor.artwork()) && restored.revision()==revision,"Anchor persistence lost its binding/picture/version");
         CargoPhysicalAppearanceService.refresh(level,asset);
-        helper.assertTrue(level.getBlockEntity(warning)==anchor && anchor.artwork()==null,"Unloading removed the anchor");
+        helper.assertTrue(level.getBlockEntity(warning)==anchor && anchor.artwork()==null
+            && level.getBlockState(warning).is(ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get()),"Unloading restored a template marker or removed the anchor");
         level.setBlock(warning,Blocks.STONE.defaultBlockState(),Block.UPDATE_ALL);
         var conflict=CargoPhysicalAppearanceService.refresh(level,loaded);
         helper.assertTrue(conflict.conflicts()==1 && level.getBlockState(warning).is(Blocks.STONE),"Refresh overwrote a replacement block");
+        level.setBlock(warning,ModBlocks.AFFIX_DECAL_MARKER.get().defaultBlockState(),Block.UPDATE_ALL);
+        helper.assertTrue(CargoPhysicalAppearanceService.refresh(level,loaded).conflicts()==1
+            && level.getBlockState(warning).is(ModBlocks.AFFIX_DECAL_MARKER.get()),"Refresh converted a newly placed editor marker");
         level.removeBlock(warning,false); CargoPhysicalAppearanceService.refresh(level,loaded);
         helper.assertTrue(level.getBlockState(warning).isAir(),"Refresh recreated a removed component");
         helper.succeed();
@@ -111,7 +128,7 @@ public final class CargoComponentGameTests {
                     blocks.setBlock(p,ModBlocks.CARGO_MASS_PLACEHOLDER.get().defaultBlockState(),Block.UPDATE_ALL);
                     ((CargoMassPlaceholderBlockEntity)blocks.getBlockEntity(p)).bind(id);
                 }
-                blocks.setBlock(display,ModBlocks.AFFIX_DECAL_MARKER.get().defaultBlockState(),Block.UPDATE_ALL);
+                blocks.setBlock(display,ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get().defaultBlockState(),Block.UPDATE_ALL);
                 ((CargoDecalAnchorBlockEntity)blocks.getBlockEntity(display)).bind(id);
                 blocks.setBlock(new BlockPos(0,0,1),Blocks.STONE.defaultBlockState(),Block.UPDATE_ALL);
             });

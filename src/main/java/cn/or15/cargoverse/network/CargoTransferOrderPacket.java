@@ -27,7 +27,25 @@ public record CargoTransferOrderPacket(
     int licenseCurrent, int licenseDelta, int licenseMaximum,
     double tradePointContribution,
     boolean confirmable, Component status
+, int operationStep
 ) implements CustomPacketPayload {
+    public CargoTransferOrderPacket(
+    BlockPos terminalPos, UUID token, Operation operation, Phase phase,
+    String cargoGood, String cargoName, int transferredUnits, double mass,
+    long containerCurrent, long containerMaximum, long containerDelta,
+    long walletCurrent, long walletDelta, String currencyName,
+    Metric thirdMetric, double thirdCurrent, double thirdDelta,
+    double thirdMaximum,
+    double marketModifier, double signedModifier,
+    int licenseCurrent, int licenseDelta, int licenseMaximum,
+    double tradePointContribution,
+    boolean confirmable, Component status
+) {
+        this(terminalPos, token, operation, phase, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status, cn.or15.cargoverse.cargo.content.CargoSelectors.kind(cargoGood).measure().transferStep());
+    }
+    public CargoTransferOrderPacket withOperationStep(int step) {
+        return new CargoTransferOrderPacket(terminalPos, token, operation, phase, cargoGood, cargoName, transferredUnits, mass, containerCurrent, containerMaximum, containerDelta, walletCurrent, walletDelta, currencyName, thirdMetric, thirdCurrent, thirdDelta, thirdMaximum, marketModifier, signedModifier, licenseCurrent, licenseDelta, licenseMaximum, tradePointContribution, confirmable, status,step);
+    }
     private static final int MAX_TEXT = 256;
     private static final int MAX_COMPONENT_JSON = 4096;
 
@@ -40,6 +58,7 @@ public record CargoTransferOrderPacket(
             CargoTransferOrderPacket::decode);
 
     public CargoTransferOrderPacket {
+        if(operationStep<=0) throw new IllegalArgumentException("Invalid cargo operation step");
         terminalPos = terminalPos == null ? BlockPos.ZERO
             : terminalPos.immutable();
         token = token == null ? new UUID(0L, 0L) : token;
@@ -98,6 +117,7 @@ public record CargoTransferOrderPacket(
         buffer.writeDouble(packet.tradePointContribution);
         buffer.writeBoolean(packet.confirmable);
         writeComponent(buffer, packet.status);
+        buffer.writeVarInt(packet.operationStep);
     }
 
     private static CargoTransferOrderPacket decode(FriendlyByteBuf buffer) {
@@ -111,7 +131,7 @@ public record CargoTransferOrderPacket(
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(),
             buffer.readDouble(), buffer.readVarInt(),
             buffer.readVarInt(), buffer.readVarInt(), buffer.readDouble(),
-            buffer.readBoolean(), readComponent(buffer));
+            buffer.readBoolean(), readComponent(buffer), buffer.readVarInt());
     }
 
     private static void writeComponent(FriendlyByteBuf buffer,

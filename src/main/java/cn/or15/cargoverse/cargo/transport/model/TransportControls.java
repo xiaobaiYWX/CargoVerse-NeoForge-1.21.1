@@ -27,18 +27,13 @@ final class TransportControls {
         return demand(r.properties().temperature(),preferred(r.properties(),"temperature"),
             device.targetMin(),device.targetMax(),heat?rate:0,cool?rate:0);
     }
-    static Output scalar(TransportSnapshot r,TransportCapabilities.Settings settings,String name,double inside,double outside) {
+    static Output scalar(TransportSnapshot r,TransportCapabilities.Settings settings,String name) {
         if(settings.mode()==OFF || r.capabilities().declarations()==null) return Output.OFF;
         var entry=r.capabilities().declarations().get(name+"_control");
         if(entry==null) return Output.OFF;
         var c=(TransportTypes.Control)entry.parameters();
         var range=name.equals("humidity")?r.properties().humidity():r.properties().pressure();
         double min=c.minimum(),max=c.maximum();
-        if(name.equals("pressure")) {
-            double strength=TransportAbilityResponse.pressure(r.capabilities(),r.calibration()).maximumDifference();
-            min=Math.max(min,Math.max(0,outside-strength)); max=Math.min(max,outside+strength);
-            if(min>max) return Output.OFF;
-        }
         String up=name.equals("humidity")?"humidifying":"pressurizing";
         String down=name.equals("humidity")?"dehumidifying":"depressurizing";
         return demand(range,preferred(r.properties(),name),min,max,

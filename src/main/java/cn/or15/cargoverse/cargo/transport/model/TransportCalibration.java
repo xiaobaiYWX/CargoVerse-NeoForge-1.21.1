@@ -6,39 +6,34 @@ import java.util.Map;
 /** Frozen candidate game parameters. Defaults apply to new loads, never rewrite an active batch. */
 public record TransportCalibration(String version, List<Double> velocityChangeBonus, List<Double> thermalTauTicks,
                                    List<Double> thermalSpeedPerSecond, List<Integer> lightReduction,
-                                   List<Double> maxPressureDifference, double pressureReleaseTauTicks,
-                                   double resealRatio, Environment environment, Motion motion, Exchange exchange) {
+                                   Environment environment, Motion motion, Exchange exchange) {
     public TransportCalibration(String version,List<Double> impact,List<Double> tau,List<Double> speed,
-                                List<Integer> light,List<Double> pressure,double release,double reseal,
+                                List<Integer> light,
                                 Environment environment,Motion motion) {
-        this(version,impact,tau,speed,light,pressure,release,reseal,environment,motion,Exchange.CANDIDATE);
+        this(version,impact,tau,speed,light,environment,motion,Exchange.CANDIDATE);
     }
-    public static final TransportCalibration DEFAULT = new TransportCalibration("candidate_short_velocity_window_v1",
+    public static final TransportCalibration DEFAULT = new TransportCalibration("candidate_sealed_exchange_v1",
         List.of(0.0, 2.0, 5.0, 8.0), List.of(1200.0, 2400.0, 4800.0, 9600.0),
-        List.of(0.0, .1, .3, .6), List.of(0, 5, 10, 15), List.of(0.0, .2, .5, 1.0),
-        100, .8, new Environment(20, 20, -.5, 2, 10, 100), new Motion(4,5));
+        List.of(0.0, .1, .3, .6), List.of(0, 5, 10, 15), new Environment(20, 20, -.5, 2, 10, 100), new Motion(10));
     public TransportCalibration {
         if (version == null || version.isBlank()) throw new IllegalArgumentException("Calibration version required");
         velocityChangeBonus = List.copyOf(velocityChangeBonus); thermalTauTicks = List.copyOf(thermalTauTicks);
         thermalSpeedPerSecond = List.copyOf(thermalSpeedPerSecond); lightReduction = List.copyOf(lightReduction);
-        maxPressureDifference = List.copyOf(maxPressureDifference);
-        for (List<?> table : List.of(velocityChangeBonus, thermalTauTicks, thermalSpeedPerSecond, lightReduction, maxPressureDifference))
+        for (List<?> table : List.of(velocityChangeBonus, thermalTauTicks, thermalSpeedPerSecond, lightReduction))
             if (table.size() != 4) throw new IllegalArgumentException("Four capability levels required");
         for (int i = 0; i < 4; i++) {
-            double bonus = velocityChangeBonus.get(i), tau = thermalTauTicks.get(i), speed = thermalSpeedPerSecond.get(i), pressure = maxPressureDifference.get(i);
-            TransportProperties.finite(bonus); TransportProperties.positive(tau); TransportProperties.finite(speed); TransportProperties.finite(pressure);
-            if (bonus < 0 || speed < 0 || speed > 1_000_000 || pressure < 0
-                || i > 0 && (speed == 0 || pressure == 0) || lightReduction.get(i) < 0 || lightReduction.get(i) > 15)
+            double bonus = velocityChangeBonus.get(i), tau = thermalTauTicks.get(i), speed = thermalSpeedPerSecond.get(i);
+            TransportProperties.finite(bonus); TransportProperties.positive(tau); TransportProperties.finite(speed);
+            if (bonus < 0 || speed < 0 || speed > 1_000_000
+                || i > 0 && speed == 0 || lightReduction.get(i) < 0 || lightReduction.get(i) > 15)
                 throw new IllegalArgumentException("Invalid capability conversion");
             if (i > 0 && (bonus < velocityChangeBonus.get(i - 1) || tau < thermalTauTicks.get(i - 1)
-                || speed < thermalSpeedPerSecond.get(i - 1) || pressure < maxPressureDifference.get(i - 1)
+                || speed < thermalSpeedPerSecond.get(i - 1)
                 || lightReduction.get(i) < lightReduction.get(i - 1))) throw new IllegalArgumentException("Non-monotone capability conversion");
         }
         if (velocityChangeBonus.getFirst() != 0 || thermalSpeedPerSecond.getFirst() != 0
-            || lightReduction.getFirst() != 0 || maxPressureDifference.getFirst() != 0)
+            || lightReduction.getFirst() != 0)
             throw new IllegalArgumentException("Level-zero semantics changed");
-        TransportProperties.positive(pressureReleaseTauTicks); TransportProperties.positive(resealRatio);
-        if (resealRatio >= 1) throw new IllegalArgumentException("Reseal requires hysteresis");
         java.util.Objects.requireNonNull(environment); java.util.Objects.requireNonNull(motion); java.util.Objects.requireNonNull(exchange);
     }
     /** Shared, frozen valve tables: half-lives are NOT exponential time constants. */
@@ -82,10 +77,10 @@ public record TransportCalibration(String version, List<Double> velocityChangeBo
             return fire ? contactHeat : water ? localBase : localBase + solarGain * effectiveSkyLight / 15.0;
         }
     }
-    public record Motion(int windowTicks, int quietTicks) {
+    public record Motion(int sampleIntervalTicks) {
         public Motion {
-            if(windowTicks<1 || windowTicks>100 || quietTicks<1 || quietTicks>100)
-                throw new IllegalArgumentException("Invalid bounded velocity window");
+            if(sampleIntervalTicks!=TransportImpactSampler.SAMPLE_INTERVAL_TICKS)
+                throw new IllegalArgumentException("Unsupported velocity sampling interval");
         }
     }
 }

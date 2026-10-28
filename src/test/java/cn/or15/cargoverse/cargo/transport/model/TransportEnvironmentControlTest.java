@@ -20,7 +20,7 @@ class TransportEnvironmentControlTest {
         return new TransportObservation(tick,"test:world/body",temperature,pressure,false,light,false,null,null,humidity);
     }
     private static TransportState inside(TransportObservation old,Double t,Double p,Double h) {
-        return new TransportState(new TransportInteriorState(t,p,h,old.brightness(),TransportInteriorState.Structure.UNKNOWN),false,0,Map.of(),0,false,old);
+        return new TransportState(new TransportInteriorState(t,p,h,old.brightness(),TransportInteriorState.Structure.UNKNOWN),0,Map.of(),0,false,old);
     }
     private static String dry() { return "{\"cargoverse:keep_dry\":{\"max_humidity\":50,"+LOSS+"}}"; }
     private static String dryer() { return "\"cargoverse:humidity_control\":{\"supported_modes\":[\"dehumidifying\"],\"target_min\":0,\"target_max\":100,\"rate_per_second\":2}"; }
@@ -70,7 +70,7 @@ class TransportEnvironmentControlTest {
     }
     @Test void activeOutputIsConstantAndNotMultipliedByThePassiveValve() {
         var r=rules(dry(),"{"+dryer()+"}");
-        var output=TransportControls.scalar(r,r.defaultSettings(),"humidity",80,100);
+        var output=TransportControls.scalar(r,r.defaultSettings(),"humidity");
         assertEquals(-.1,output.perTick(80,0));
         assertEquals(-.1,output.perTick(60,0));
         var almost=TransportDynamics.humidity(50.1,50,20,2,r,r.defaultSettings());
@@ -106,7 +106,7 @@ class TransportEnvironmentControlTest {
     @Test void containmentAddsWeakInsulationAndDedicatedInsulationWinsWithoutStacking() {
         double previous=0;
         for(int level=0;level<=2;level++) {
-            var c=new TransportCapabilities(level,0,0,0,0,0,0);
+            var c=new TransportCapabilities(level,0,0,0,0,0);
             double tau=TransportAbilityResponse.thermal(c,TransportCalibration.DEFAULT).exchangeTauTicks();
             assertTrue(tau>previous); previous=tau;
         }
@@ -116,28 +116,31 @@ class TransportEnvironmentControlTest {
     }
     @Test void pressureDifferenceIsFiniteAndHalfLifeIsNotTau() {
         var r=rules("{\"cargoverse:pressure_sensitive\":{\"min_pressure\":0,"+LOSS+"}}","{}");
-        var path=TransportDynamics.pressure(1,false,0,100,r,OFF);
+        var path=TransportDynamics.pressure(1,0,100,r,OFF);
         assertEquals(.5,path.getLast().end(),1e-12);
         var sealed=rules("{\"cargoverse:pressure_sensitive\":{\"min_pressure\":0,"+LOSS+"}}","{\"cargoverse:sealing\":{\"level\":2}}");
-        assertEquals(.5,TransportDynamics.pressure(1,false,0,12000,sealed,OFF).getLast().end(),1e-12);
+        assertEquals(.5,TransportDynamics.pressure(1,0,12000,sealed,OFF).getLast().end(),1e-12);
     }
-    @Test void reliefUsesTheSameOpenBarrierForHumidityAndSealingLoss() {
-        var r=rules("{\"cargoverse:keep_dry\":{\"max_humidity\":100,"+LOSS+"},\"cargoverse:volatile\":{"+LOSS+"}}",
-            "{\"cargoverse:sealing\":{\"level\":2},\"cargoverse:pressure_resistance\":{\"max_difference\":0.2}}");
+    @Test void largePressureDifferenceDoesNotOpenGasTightHumidityOrSealingProtection() {
+        var r=rules("{\"cargoverse:keep_dry\":{\"max_humidity\":100,"+LOSS+"},\"cargoverse:volatile\":{"+LOSS+"},\"cargoverse:pressure_sensitive\":{\"min_pressure\":0,"+LOSS+"}}",
+            "{\"cargoverse:sealing\":{\"level\":2}}");
         var old=sample(0,40,.1,100.0,0);
         var result=TransportEvaluator.observe(r,OFF,inside(old,null,1.0,30.0),sample(20,40,.1,100.0,0),100);
-        assertTrue(result.state().pressureReleasing());
-        assertEquals(100+(30-100)*Math.pow(2,-20.0/600),result.state().interior().humidity(),1e-10);
-        assertEquals(1,result.losses().get(SEALING));
+        assertEquals(100+(30-100)*Math.pow(2,-20.0/24000),result.state().interior().humidity(),1e-10);
+        assertEquals(0,result.lostAmount());
+        var unknown=TransportEvaluator.observe(r,OFF,result.state(),new TransportObservation(40,"test:world/body",40.0,null,false,0,false,null,null,100.0),100);
+        assertEquals(TransportEvaluator.Risk.UNKNOWN,unknown.risks().get(PRESSURE));
+        assertEquals(TransportEvaluator.Risk.SAFE,unknown.risks().get(SEALING));
+        assertTrue(unknown.state().interior().humidity()>result.state().interior().humidity());
     }
-    @Test void pressureControlUsesDemandButCannotExceedShellStrength() {
+    @Test void pressureControlUsesItsOwnRangeAndRateWithoutAnAdditionalShellLimit() {
         var r=rules("{\"cargoverse:pressure_sensitive\":{\"min_pressure\":1.2,"+LOSS+"}}",
-            "{\"cargoverse:sealing\":{\"level\":2},\"cargoverse:pressure_resistance\":{\"max_difference\":0.2},\"cargoverse:pressure_control\":{\"supported_modes\":[\"pressurizing\"],\"target_min\":0,\"target_max\":2,\"rate_per_second\":0.1}}");
-        var output=TransportControls.scalar(r,r.defaultSettings(),"pressure",.5,.5);
-        assertEquals(.7,output.minimum(),1e-12);
+            "{\"cargoverse:sealing\":{\"level\":2},\"cargoverse:pressure_control\":{\"supported_modes\":[\"pressurizing\"],\"target_min\":0,\"target_max\":2,\"rate_per_second\":0.1}}");
+        var output=TransportControls.scalar(r,r.defaultSettings(),"pressure");
+        assertEquals(1.2,output.minimum(),1e-12);
         assertEquals(.005,output.perTick(.5,0),1e-12);
-        var result=TransportDynamics.pressure(.5,false,.5,20,r,r.defaultSettings());
-        assertTrue(result.getLast().end()>.5 && result.getLast().end()<.7);
+        var result=TransportDynamics.pressure(.5,.5,200,r,r.defaultSettings());
+        assertEquals(1.2,result.getLast().end(),1e-12);
     }
     @Test void lampDirectlySuppliesTheMinimumAfterShadingAndCannotDarkenBrightSun() {
         var r=rules("{\"cargoverse:requires_light\":{\"min_light\":4,"+LOSS+"},\"cargoverse:light_sensitive\":{\"max_light\":8,"+LOSS+"}}",

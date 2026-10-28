@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /** Typed native-content format. Development builds intentionally do not migrate old asset formats. */
 final class CargoContainerInstanceCodec {
-    static final int FORMAT_VERSION = 12;
+    static final int FORMAT_VERSION = 14;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
 
     private CargoContainerInstanceCodec() {}
@@ -27,6 +27,7 @@ final class CargoContainerInstanceCodec {
         tag.putInt("FormatVersion", FORMAT_VERSION);
         tag.putLong("ContainerId", value.containerId());
         tag.putLong("TransportLoss", value.transportLoss());
+        tag.putDouble("PeakImpactSpeed", value.peakImpactSpeed());
         tag.putUUID("OwnerId", value.ownerId());
         tag.putString("InstanceId", value.instanceId());
         tag.putString("ContainerDefinitionId", value.containerDefinitionId());
@@ -59,7 +60,7 @@ final class CargoContainerInstanceCodec {
             tag.contains("Physical", Tag.TAG_COMPOUND) ? decodePhysical(tag.getCompound("Physical")) : null,
             string(tag, "Status"), string(tag, "InvalidReason"), tag.getLong("CreatedGameTime"),
             tag.getLong("StatusSinceEpochMillis"), BlockPos.of(tag.getLong("SourceTerminal")),
-            tag.getBoolean("StarterContainer"), decodeSettings(tag), Math.max(0L, tag.getLong("TransportLoss"))
+            tag.getBoolean("StarterContainer"), decodeSettings(tag), Math.max(0L, tag.getLong("TransportLoss")),tag.getDouble("PeakImpactSpeed")
         );
     }
     private static cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.Settings decodeSettings(CompoundTag tag) {

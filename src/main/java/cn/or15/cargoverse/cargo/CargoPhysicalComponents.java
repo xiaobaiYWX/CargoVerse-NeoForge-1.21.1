@@ -1,12 +1,32 @@
 package cn.or15.cargoverse.cargo;
 
+import cn.or15.cargoverse.block.AffixDecalMarkerBlock;
+import cn.or15.cargoverse.block.StaticDecalBlock;
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
+import cn.or15.cargoverse.registry.ModBlocks;
+import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** No coordinate guessing: a moved component must still occupy its recorded slot in the original assembly. */
 public final class CargoPhysicalComponents {
     private CargoPhysicalComponents() {}
+
+    /** Called only by first-generation assembly; refreshes must never convert or adopt ordinary world blocks. */
+    public static void createRuntimeDisplays(ServerLevel level, BlockPos origin, List<BlockPos> positions) {
+        for (var pos : positions) {
+            var state = level.getBlockState(pos);
+            boolean condition = state.is(ModBlocks.AFFIX_DECAL_MARKER.get());
+            if (!condition && !state.is(ModBlocks.CARGO_CLASS_DECAL_MARKER.get())) continue;
+            var slot = new CargoPhysicalLayout.DisplaySlot(pos.subtract(origin), condition,
+                state.getValue(StaticDecalBlock.FACING), state.getValue(StaticDecalBlock.SIZE),
+                condition ? state.getValue(AffixDecalMarkerBlock.SLOT) : 0);
+            level.setBlock(pos, slot.state(), Block.UPDATE_ALL);
+        }
+    }
+
     public static boolean belongsTo(ServerLevel level,BlockEntity component,long id,boolean mass) {
         var asset=CargoContainerSavedData.get(level).get(id);
         if(asset==null || asset.physical()==null) return false;

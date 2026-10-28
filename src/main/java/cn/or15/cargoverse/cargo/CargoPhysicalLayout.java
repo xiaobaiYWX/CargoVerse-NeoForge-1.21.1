@@ -31,7 +31,7 @@ public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, 
             Objects.requireNonNull(size);
         }
         public BlockState state() {
-            var state=(condition?ModBlocks.AFFIX_DECAL_MARKER:ModBlocks.CARGO_CLASS_DECAL_MARKER).get().defaultBlockState()
+            var state=(condition?ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR:ModBlocks.CARGO_ARTWORK_DISPLAY_ANCHOR).get().defaultBlockState()
                 .setValue(StaticDecalBlock.FACING,facing).setValue(StaticDecalBlock.SIZE,size);
             return condition?state.setValue(AffixDecalMarkerBlock.SLOT,slot):state;
         }
@@ -41,8 +41,8 @@ public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, 
         for(var pos:blocks) {
             var state=level.getBlockState(pos); var relative=pos.subtract(origin);
             if(state.is(ModBlocks.CARGO_MASS_PLACEHOLDER.get())) masses.add(relative);
-            else if(state.is(ModBlocks.CARGO_CLASS_DECAL_MARKER.get()) || state.is(ModBlocks.AFFIX_DECAL_MARKER.get())) {
-                boolean condition=state.is(ModBlocks.AFFIX_DECAL_MARKER.get());
+            else if(state.is(ModBlocks.CARGO_ARTWORK_DISPLAY_ANCHOR.get()) || state.is(ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get())) {
+                boolean condition=state.is(ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get());
                 displays.add(new DisplaySlot(relative,condition,state.getValue(StaticDecalBlock.FACING),
                     state.getValue(StaticDecalBlock.SIZE),condition?state.getValue(AffixDecalMarkerBlock.SLOT):0));
             }

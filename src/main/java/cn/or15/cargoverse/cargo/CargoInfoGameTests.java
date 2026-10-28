@@ -15,7 +15,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.UUID;
 
-@GameTestHolder("cargoverse")
+@GameTestHolder("cargoverse_inspection")
 @PrefixGameTestTemplate(false)
 public final class CargoInfoGameTests {
     @GameTest(template = "rail_empty", timeoutTicks = 30)

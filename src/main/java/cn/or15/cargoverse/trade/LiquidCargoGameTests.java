@@ -77,22 +77,22 @@ public final class LiquidCargoGameTests {
             core.configureListingOffer(key,true,7,true); core.configureListingOffer(key,false,3,true);
             var asset=asset(level,owner.getUUID());
             var p=LiquidCargoService.preview(level,owner,core,"",asset,id,false,3,false);
-            helper.assertTrue(p.allowed() && p.amount()==2000 && p.price()==14,"Fractional warehouse stock rounded up or priced per mB: " + p);
+            helper.assertTrue(p.allowed() && p.amount()==2300 && p.price()==17,"Fractional warehouse stock rounded up or priced per mB: " + p);
             helper.assertTrue(LiquidCargoService.commit(level,owner,core,"",p,false,false),"Public liquid load failed");
             var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());
-            helper.assertTrue(tank.getFluidAmount()==300 && loaded.load().units()==2000 && core.walletBalance()==1014
-                && CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==986,"Native stock/cargo/money diverged");
+            helper.assertTrue(tank.getFluidAmount()==0 && loaded.load().units()==2300 && core.walletBalance()==1017
+                && CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==983,"Native stock/cargo/money diverged");
             var zero=LiquidCargoService.preview(level,owner,core,"",loaded,id,false,1,false);
-            helper.assertTrue(!zero.allowed() && !LiquidCargoService.commit(level,owner,core,"",zero,false,false) && tank.getFluidAmount()==300,"Sub-bucket stock was sold");
+            helper.assertTrue(!zero.allowed() && !LiquidCargoService.commit(level,owner,core,"",zero,false,false) && tank.getFluidAmount()==0,"Empty tank was sold");
             var unload=LiquidCargoService.preview(level,owner,core,"",loaded,id,true,1,false);
             for(String checkpoint:List.of("liquid.asset","liquid.point_statistics")) {
             try(var failure=CargoTradeTransaction.failAtForTesting(checkpoint)) {
                 helper.assertTrue(!LiquidCargoService.commit(level,owner,core,"",unload,true,false),"Injected failure succeeded");
             } catch(Exception error) {throw new RuntimeException(error);}
-            helper.assertTrue(tank.getFluidAmount()==300 && CargoInstanceRepository.get(level).findById(asset.containerId()).load().units()==2000
-                && core.walletBalance()==1014 && CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==986,"Rollback lost fluid or money");
+            helper.assertTrue(tank.getFluidAmount()==0 && CargoInstanceRepository.get(level).findById(asset.containerId()).load().units()==2300
+                && core.walletBalance()==1017 && CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==983,"Rollback lost fluid or money");
             }
-            helper.assertTrue(LiquidCargoService.commit(level,owner,core,"",unload,true,false) && tank.getFluidAmount()==1300,"Unload did not return exact fluid");
+            helper.assertTrue(LiquidCargoService.commit(level,owner,core,"",unload,true,false) && tank.getFluidAmount()==1000,"Unload did not return exact fluid");
             var saved=core.saveWithoutMetadata(level.registryAccess()); core.loadWithComponents(saved,level.registryAccess());
             helper.assertTrue(core.listing(key).salePrice()==7 && core.listing(key).purchasePrice()==3,"Fluid quotations were not persisted");
             tank.setFluid(new FluidStack(Fluids.LAVA,tank.getCapacity()));core.refreshVaultStock();
@@ -123,6 +123,12 @@ public final class LiquidCargoGameTests {
         helper.assertTrue(CargoShippingLicenseSavedData.get(level).getExperience(owner.getUUID())==2
             && CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==993
             && CargoInstanceRepository.get(level).findById(asset.containerId()).load().units()==1000,"Experience/price multiplied by native mB instead of buckets");
+        var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());
+        CargoInstanceRepository.get(level).save(loaded.withLoad(CargoLoadMutation.remove(loaded.load(),700)));
+        helper.assertTrue(CargoUnloaderTransactionService.tryUnload(owner,point,asset.containerId(),1).success(),"Public sub-bucket tail sale failed");
+        helper.assertTrue(CurrencyService.availableValue(owner,CurrencyService.DEFAULT_CURRENCY_ID)==994
+            && CargoShippingLicenseSavedData.get(level).getExperience(owner.getUUID())==2
+            && !CargoInstanceRepository.get(level).findById(asset.containerId()).hasCargo(),"Tail money was not rounded up, experience not rounded down, or native tail remained");
         helper.succeed();
     }
     private LiquidCargoGameTests() {}

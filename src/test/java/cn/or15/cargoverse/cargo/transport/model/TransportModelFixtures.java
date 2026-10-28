@@ -19,7 +19,7 @@ final class TransportModelFixtures {
     }
     static TransportObservation at(long tick) { return observation(tick, 40.0, 1.0, false, 0, false); }
     static TransportState internal(TransportObservation baseline, double temperature, Double pressure) {
-        return new TransportState(temperature, pressure, false, 0, Map.of(), 0, false, baseline);
+        return new TransportState(temperature, pressure, 0, Map.of(), 0, false, baseline);
     }
     static TransportProperties.Loss loss(long interval, int amount) { return new TransportProperties.Loss(0, interval, amount); }
 }

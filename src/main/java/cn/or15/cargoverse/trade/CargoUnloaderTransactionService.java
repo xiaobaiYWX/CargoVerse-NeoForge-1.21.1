@@ -82,18 +82,17 @@ public final class CargoUnloaderTransactionService {
         if (acquisition == null) {
             return failure("not_demanded");
         }
-        int units = CargoTransactionQuantity.unloading(requestedUnits, loaded.units());
+        int units = loaded.content().measure().transferableAmount(requestedUnits, loaded.units(),TradePointAcquisitionLimit.remainingNative(state,loaded.cargoGood(),loaded.content().measure()));
         if (units <= 0) return failure("invalid_amount");
         if (!TradePointAcquisitionLimit.accepts(state, loaded.cargoGood(),
-            units)) {
+            units, loaded.content().measure())) {
             return failure("daily_limit_exceeded");
         }
-        int payout = CargoNumbers.roundedNonNegativeInt(
-            acquisition.unitPrice()
-            * (double) units * sellModifier(level, pointId,
-                loaded.cargoGood())
-            * ManufacturerTradeService.signedSellModifier(level, pointId,
-                player.getUUID()));
+        int payout;
+        try { payout=loaded.content().measure().priceFor(units,acquisition.unitPrice(),
+            sellModifier(level,pointId,loaded.cargoGood()),
+            ManufacturerTradeService.signedSellModifier(level,pointId,player.getUUID())); }
+        catch(ArithmeticException invalid) { return failure("invalid_amount"); }
         if (payout > 0 && loaded.currencyId().isBlank()) {
             return failure("missing_currency");
         }
@@ -121,7 +120,7 @@ public final class CargoUnloaderTransactionService {
                 PlayerShippingProfileSavedData.get(level);
             ManufacturerTradeService.Contribution contribution =
                 ManufacturerTradeService.supplyContribution(level, pointId,
-                    loaded.cargoGood(), units);
+                    loaded.cargoGood(), loaded.content().measure().operations(units));
             double previousReputation = contribution.awarded()
                 ? profiles.manufacturerReputation(player.getUUID(),
                     contribution.manufacturer()) : 0.0D;

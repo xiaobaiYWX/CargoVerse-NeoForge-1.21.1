@@ -62,6 +62,7 @@ public record PlayerShippingProfileCargoContainerData(
     }
 
     public String cargoUnit() {
+        if(cargoUnits==0 && allowedCargoClasses.equals(List.of("solid"))) return "stack";
         if (allowedCargoClasses.size()==1)
             for (var kind : cn.or15.cargoverse.cargo.content.CargoKind.values())
                 if (kind.id().equals(allowedCargoClasses.getFirst())) return kind.unit();

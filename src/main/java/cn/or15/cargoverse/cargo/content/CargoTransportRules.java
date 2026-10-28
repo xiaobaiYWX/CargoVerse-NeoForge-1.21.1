@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 public interface CargoTransportRules {
     CargoClass cargoClass();
     ResourceLocation decal();
-    /** Mass per one native amount unit, not per UI/quote step. */
+    /** Declared mass per operation unit: an item stack or 1000mB of liquid. */
     double unitMass();
     double massFor(int nativeAmount);
     cn.or15.cargoverse.cargo.transport.model.TransportProperties properties();

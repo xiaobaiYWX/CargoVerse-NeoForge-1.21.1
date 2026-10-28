@@ -18,7 +18,7 @@ class TransportPresentationTest {
             new TransportProperties.Aging(100,new TransportProperties.Rates(List.of(20.0,40.0),List.of(.2,.5,1.0)),loss(20,1)));
         int mask=TransportPresentation.traits(p);
         assertEquals(4095 ^ TransportPresentation.Trait.FRAGMENTS.bit(),mask);
-        var rules=snapshot(p,new TransportCapabilities(2,2,3,3,2,3,3));
+        var rules=snapshot(p,new TransportCapabilities(2,2,3,3,2,3));
         var state=TransportEvaluator.initialize(rules,at(0));
         var result=TransportEvaluator.observe(rules,OFF,state,at(20),100);
         assertEquals(SAFE,result.risks().get(CONTAINMENT));
@@ -48,7 +48,7 @@ class TransportPresentationTest {
         assertEquals(20,report.current(WATER,21).tick());
         assertEquals(2,report.current(IMPACT,21).lostAmount());
         report=report.update(30,new TransportEvaluator.Evaluation(state,0,Map.of(),Map.of()),false);
-        assertNull(report.current(IMPACT,24));
+        assertNull(report.current(IMPACT,32));
         assertNull(report.current(WATER,41));
         assertNull(report.current(WATER,19));
     }
@@ -67,9 +67,9 @@ class TransportPresentationTest {
         assertEquals(TransportReport.EMPTY,TransportJson.restoreSession(TransportJson.writeSession(session),"saved").value().report());
         assertEquals(session.rules(),session.paused().rules());
     }
-    @Test void capabilitiesHaveSevenNeutralDimensionsAndFormattingCannotLeakPrecisionTails() {
+    @Test void capabilitiesHaveSixLegacyColumnsAndFormattingCannotLeakPrecisionTails() {
         var names=TransportPresentation.capabilities(TransportCapabilities.NONE);
-        assertEquals(7,names.size());
+        assertEquals(6,names.size());
         assertEquals(List.of("0"),names.get(2).arguments());
         assertTrue(names.stream().noneMatch(l->l.key().contains("defect")));
         assertEquals("0.3",TransportPresentation.number(.1+.2));
@@ -83,7 +83,7 @@ class TransportPresentationTest {
              "cargoverse:keep_upright":{"max_tilt_degrees":15,
                  "loss":{"grace_ticks":60,"interval_ticks":100,"amount":2}}}
             """),"cargo").compile();
-        var rules=snapshot(p,new TransportCapabilities(0,0,3,0,0,0,0));
+        var rules=snapshot(p,new TransportCapabilities(0,0,3,0,0,0));
         var state=TransportState.EMPTY.withStructure(new TransportInteriorState.Structure(12.04,16.06));
         var report=TransportReport.EMPTY
             .update(20,new TransportEvaluator.Evaluation(state,0,Map.of(TILT,EXPOSED),Map.of()),false)
@@ -92,7 +92,7 @@ class TransportPresentationTest {
         var current=TransportPresentation.mechanicalReadings(session,20,true);
         assertEquals(List.of("12","18"),current.getFirst().arguments());
         assertEquals(List.of("16.1","15"),current.getLast().arguments());
-        var staleMotion=TransportPresentation.mechanicalReadings(session,23,true);
+        var staleMotion=TransportPresentation.mechanicalReadings(session,31,true);
         assertEquals("---",staleMotion.getFirst().arguments().getFirst());
         assertEquals("16.1",staleMotion.getLast().arguments().getFirst());
         assertTrue(TransportPresentation.mechanicalReadings(session,41,true).stream()
@@ -114,6 +114,6 @@ class TransportPresentationTest {
         assertEquals(3,gaps.size());
         assertEquals(List.of("2","0"),gaps.getFirst().arguments());
         assertTrue(gaps.stream().noneMatch(line->line.key().contains("impact") || line.key().contains("loss")));
-        assertTrue(TransportPresentation.loadingGaps(p,new TransportCapabilities(2,2,0,0,0,0,0)).isEmpty());
+        assertTrue(TransportPresentation.loadingGaps(p,new TransportCapabilities(2,2,0,0,0,0)).isEmpty());
     }
 }

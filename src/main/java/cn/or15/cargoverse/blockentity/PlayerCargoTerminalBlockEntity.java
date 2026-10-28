@@ -365,7 +365,7 @@ public final class PlayerCargoTerminalBlockEntity
             listing == null ? 0 : listing.capacity(), unitMass,
             preview.price(), CurrencyService.displayAbbreviation(
                 CurrencyService.DEFAULT_CURRENCY_ID), requested,
-            unitMass * requested, currentUnits + (long)requested > capacity);
+            good==null?0:good.transport().massFor(preview.amount()), false).withOperationStep(good==null?1:good.measure().transferStep());
     }
 
     private static ContainerLoaderDisplaySnapshot loaderWithoutContainer(
@@ -387,7 +387,7 @@ public final class PlayerCargoTerminalBlockEntity
             listing == null ? 0 : listing.capacity(), good.unitMass(), price,
             CurrencyService.displayAbbreviation(
                 CurrencyService.DEFAULT_CURRENCY_ID), requested,
-            good.unitMass() * requested, false);
+            good.measure().massFor(good.measure().transferableAmount(requested,listing==null?0:listing.units(),Integer.MAX_VALUE),good.unitMass()), false).withOperationStep(good.measure().transferStep());
     }
 
     private CargoUnloaderDisplaySnapshot scanUnloader(ServerLevel level,
@@ -420,7 +420,7 @@ public final class PlayerCargoTerminalBlockEntity
             container.load().units(), preview.containerCapacity(),
             1.0D, 1.0D,
             preview.price(), CurrencyService.displayAbbreviation(
-                CurrencyService.DEFAULT_CURRENCY_ID), requested, preview.allowed());
+                CurrencyService.DEFAULT_CURRENCY_ID), requested, preview.allowed()).withOperationStep(container.load().content().measure().transferStep());
     }
 
     private void markUpdated() {

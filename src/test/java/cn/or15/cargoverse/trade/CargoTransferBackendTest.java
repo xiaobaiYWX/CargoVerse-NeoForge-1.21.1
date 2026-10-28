@@ -8,9 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CargoTransferBackendTest {
     @Test void onlyImplementedNativeTransportCanBeDispatched() {
         assertTrue(CargoTransferBackends.supports(CargoKind.SOLID));
-        assertEquals(CargoMeasure.ITEMS, CargoTransferBackends.require(CargoKind.SOLID).measure());
         assertTrue(CargoTransferBackends.supports(CargoKind.LIQUID));
-        assertEquals(CargoMeasure.LIQUID,CargoTransferBackends.require(CargoKind.LIQUID).measure());
         for (var kind : new CargoKind[]{CargoKind.GAS, CargoKind.LIVING}) {
             assertFalse(CargoTransferBackends.supports(kind));
             assertThrows(IllegalArgumentException.class, () -> CargoTransferBackends.require(kind));

@@ -57,13 +57,18 @@ public final class CargoTransportService {
     }
     public static CargoContainerInstance impact(ServerLevel level,CargoContainerInstance asset) {
         if(!needsUpdates(asset) || asset.load().content().session().rules().properties().impact()==null) return asset;
-        var session=asset.load().content().session(); var frame=TransportWorldSampler.sample(level,asset.physical(),false);
-        if(frame==null) { forgetMotion(level,asset.containerId()); return withSession(asset,session.paused()); }
-        var v=frame.velocity();
-        var cached=CargoTransportMotionCache.get(level,asset); var motion=cached.window;
-        motion.sample(level.getServer().overworld().getGameTime(),frame.sequence(),frame.motionKey(),v.x,v.y,v.z);
-        // Safe samples, quiet timers and growing peaks stay in runtime memory. A previously
-        // proposed but uncommitted hit remains replayable against the authoritative event ledger.
+        var session=asset.load().content().session();
+        var cached=CargoTransportMotionCache.get(level,asset); var motion=cached.sampler;
+        long tick=level.getServer().overworld().getGameTime();
+        if(motion.due(tick)) {
+            var frame=TransportWorldSampler.sample(level,asset.physical(),false);
+            if(frame==null) { forgetMotion(level,asset.containerId()); return withSession(asset,session.paused()); }
+            var v=frame.velocity(); motion.sample(tick,frame.sequence(),frame.motionKey(),v.x,v.y,v.z);
+            cached.observeHistory();
+        }
+        asset=asset.recordImpactSpeed(cached.historyPeak());
+        // Only a new all-time display peak needs a metadata proposal. Other safe samples stay
+        // transient; uncommitted damage events remain replayable against the authoritative ledger.
         if(!motion.known() || !motion.active() || session.state().impactSequence()==motion.eventSequence() && session.state().impactSettled()) return asset;
         var result=TransportEvaluator.observeImpact(session.rules(),session.state(),motion.event(),asset.load().units());
         var state=result.lostAmount()==asset.load().units()?TransportState.EMPTY:result.state().withStructure(
@@ -80,21 +85,6 @@ public final class CargoTransportService {
     public static void onSaved(ServerLevel level,CargoContainerInstance asset) { CargoTransportMotionCache.saved(level,asset); }
     public static void forgetMotion(ServerLevel level,long id) { CargoTransportMotionCache.forget(level,id); }
     static void retainMotion(net.minecraft.server.MinecraftServer server,java.util.Set<Long> ids) { CargoTransportMotionCache.retain(server,ids); }
-    /** Read-only live summary; never takes another physics sample or commits a damage proposal. */
-    public static CargoContainerInstance presentation(ServerLevel level,CargoContainerInstance asset) {
-        if(level==null || asset==null) return asset;
-        var cached=CargoTransportMotionCache.peek(level,asset); if(cached==null) return asset;
-        var window=cached.window; long tick=level.getServer().overworld().getGameTime();
-        if(tick<window.tick() || tick-window.tick()>2) return asset;
-        var s=asset.load().content().session();
-        var old=s.report().current(TransportState.Factor.IMPACT,tick);
-        var risk=!window.known()?TransportEvaluator.Risk.UNKNOWN:!window.active()?TransportEvaluator.Risk.SAFE
-            :s.state().impactSequence()==window.eventSequence() && s.state().impactSettled()?TransportEvaluator.Risk.EXPOSED:TransportEvaluator.Risk.UNKNOWN;
-        var report=old!=null && old.tick()==window.tick() && old.lostAmount()>0?s.report()
-            :s.report().update(window.tick(),new TransportEvaluator.Evaluation(s.state(),0,java.util.Map.of(TransportState.Factor.IMPACT,risk),java.util.Map.of()),true);
-        var state=s.state().withStructure(new TransportInteriorState.Structure(window.velocityChange(),s.state().interior().structure().tiltDegrees()));
-        return withSession(asset,new TransportSession(s.rules(),s.settings(),state,s.impactSampler(),report));
-    }
     public static CargoContainerInstance beforeTransfer(ServerLevel level,CargoContainerInstance asset) {
         return impact(level,environment(level,asset));
     }

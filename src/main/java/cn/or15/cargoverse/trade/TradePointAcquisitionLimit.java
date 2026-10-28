@@ -16,36 +16,20 @@ public final class TradePointAcquisitionLimit {
             ItemCargoKey.normalize(cargoGood), 0);
     }
 
-    public static int remaining(TradePointState state, String cargoGood) {
-        if (state == null) return 0;
-        String good = ItemCargoKey.normalize(cargoGood);
-        var entry = state.resourceCatalog().acquisition(good).orElse(null);
-        if (entry == null) return 0;
-        if (!entry.dailyLimitEnabled()) return Integer.MAX_VALUE;
-        return Math.max(0, entry.dailyLimitPerGood()
-            - acquiredToday(state, good));
+    public static int remainingNative(TradePointState state,String good,cn.or15.cargoverse.cargo.content.CargoMeasure measure) {
+        var entry=state==null?null:state.resourceCatalog().acquisition(good).orElse(null);
+        if(entry==null) return 0;
+        if(!entry.dailyLimitEnabled()) return Integer.MAX_VALUE;
+        return (int)Math.clamp(Math.min(Integer.MAX_VALUE,(long)entry.dailyLimitPerGood()*measure.transferStep())-acquiredToday(state,good),0,Integer.MAX_VALUE);
     }
-
-    public static boolean accepts(TradePointState state, String cargoGood,
-                                  int units) {
-        return units > 0 && units <= remaining(state, cargoGood);
+    public static boolean accepts(TradePointState state,String good,int nativeAmount,cn.or15.cargoverse.cargo.content.CargoMeasure measure) {
+        return nativeAmount>0 && nativeAmount<=remainingNative(state,good,measure);
     }
-
-    static Map<String, Integer> record(TradePointState state, String cargoGood,
-                                       int units) {
-        String good = ItemCargoKey.normalize(cargoGood);
-        var entry = state.resourceCatalog().acquisition(good).orElse(null);
-        if (entry == null || units <= 0 || !entry.dailyLimitEnabled()) {
-            return state.currentDayAcquisitionUnits();
-        }
-        if (!accepts(state, good, units)) {
-            throw new IllegalStateException(
-                "Daily acquisition limit exceeded for " + good);
-        }
-        Map<String, Integer> updated = new LinkedHashMap<>(
-            state.currentDayAcquisitionUnits());
-        updated.put(good, CargoNumbers.saturatedAdd(
-            acquiredToday(state, good), units));
-        return updated;
+    static Map<String,Integer> record(TradePointState state,String good,int amount,cn.or15.cargoverse.cargo.content.CargoMeasure measure) {
+        var entry=state.resourceCatalog().acquisition(good).orElse(null);
+        if(entry==null || amount<=0 || !entry.dailyLimitEnabled()) return state.currentDayAcquisitionUnits();
+        if(!accepts(state,good,amount,measure)) throw new IllegalStateException("Daily acquisition limit exceeded for "+good);
+        var updated=new LinkedHashMap<>(state.currentDayAcquisitionUnits());
+        updated.put(good,CargoNumbers.saturatedAdd(acquiredToday(state,good),amount)); return Map.copyOf(updated);
     }
 }

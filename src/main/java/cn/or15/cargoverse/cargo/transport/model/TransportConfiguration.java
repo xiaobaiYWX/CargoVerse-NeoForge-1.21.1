@@ -75,7 +75,7 @@ public final class TransportConfiguration {
         return switch (t.name()) {
             case "containment", "sealing" -> { fields(o,p,"level"); yield new Level(intValue(o,"level",p)); }
             case "orientation_control" -> { fields(o,p); yield new Flag(); }
-            case "cushioning", "vacuum_insulation", "pressure_resistance" -> {
+            case "cushioning", "vacuum_insulation" -> {
                 String key = scalarField(t); fields(o,p,key); yield new Scalar(number(o,key,p));
             }
             case "light_blocking", "internal_lighting" -> {
@@ -99,7 +99,7 @@ public final class TransportConfiguration {
             default -> Bound.class;
         } : switch (name) {
             case "containment", "sealing" -> Level.class; case "orientation_control" -> Flag.class;
-            case "cushioning", "vacuum_insulation", "pressure_resistance" -> Scalar.class;
+            case "cushioning", "vacuum_insulation" -> Scalar.class;
             case "light_blocking", "internal_lighting" -> Integral.class; default -> Control.class;
         };
         if (!expected.isInstance(p)) throw new IllegalArgumentException(t.id()+": Wrong typed parameters");
@@ -188,7 +188,7 @@ public final class TransportConfiguration {
             if(c.directions().contains("heating")) modes.add(TransportCapabilities.Mode.HEATING);
             thermal=new TransportCapabilities.ThermalControl(modes,c.minimum(),c.maximum(),new TransportCapabilities.Settings(TransportCapabilities.Mode.AUTOMATIC,c.minimum()));
         }
-        return new CompiledAbilities(new TransportCapabilities(source.integer("containment",0),source.integer("sealing",0),0,0,0,0,0,source),thermal);
+        return new CompiledAbilities(new TransportCapabilities(source.integer("containment",0),source.integer("sealing",0),0,0,0,0,source),thermal);
     }
     private static boolean acceptsPreferred(Type type) {
         return Set.of("keep_dry","frozen_transport","cold_sensitive","heat_sensitive").contains(type.name());
@@ -201,7 +201,7 @@ public final class TransportConfiguration {
         };
     }
     private static String scalarField(Type t) {
-        return switch(t.name()) { case "cushioning" -> "velocity_change_bonus"; case "vacuum_insulation" -> "exchange_time_seconds"; default -> "max_difference"; };
+        return switch(t.name()) { case "cushioning" -> "velocity_change_bonus"; case "vacuum_insulation" -> "exchange_time_seconds"; default -> throw new IllegalArgumentException("Not a scalar ability"); };
     }
     public static JsonObject write(Conditions c) { return writeEntries(c.entries()); }
     public static JsonObject write(Abilities c) { return writeEntries(c.entries()); }

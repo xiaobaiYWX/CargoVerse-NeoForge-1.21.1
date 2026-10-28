@@ -64,7 +64,7 @@ public final class PlayerWarehouseManagementService {
         return new PlayerWarehouseTransferSnapshot(asset == null ? "" : asset.displayName(),
             good == null ? "" : good.id().toString(), good == null ? "" : good.displayName(),
             selection.index(), selection.count(), row == null ? 0 : row.units(), warehouseCapacity,
-            units, capacity, count, unloading, asset != null, reason == null, reason == null ? "" : reason);
+            units, capacity, count, unloading, asset != null, reason == null, reason == null ? "" : reason).withOperationStep(good==null?1:good.measure().transferStep());
     }
 
     private static String validate(ServerLevel level, PlayerTradePointBlockEntity core, CargoContainerInstance asset,
@@ -74,6 +74,8 @@ public final class PlayerWarehouseManagementService {
         if (!asset.isActive() || asset.isInvalid() || asset.load().isInvalid()) return "invalid";
         if (good == null) return unloading ? "empty" : "stock_empty";
         if (count <= 0 || count > 1_000_000) return "invalid_amount";
+        count=transferAmount(core,asset,good,unloading,count,capacity);
+        if(count<=0) return unloading?"stock_full":"stock_empty";
         if (unloading) {
             if (asset.load().units() < count) return "invalid_amount";
             return core.insertableWarehouseItems(good.identity(), count) < count ? "stock_full" : null;
@@ -86,6 +88,15 @@ public final class PlayerWarehouseManagementService {
         return asset.load().units() + (long) count > capacity ? "overload" : null;
     }
 
+    private static int transferAmount(PlayerTradePointBlockEntity core,CargoContainerInstance asset,
+                                      ItemCargoOption good,boolean unloading,int requested,int capacity) {
+        var measure=asset.hasCargo()?asset.load().content().measure():good.measure();
+        var row=core.listing(good.id().toString());
+        int available=unloading?asset.load().units():row==null?0:row.units();
+        int space=unloading?core.insertableWarehouseItems(good.identity(),Integer.MAX_VALUE)
+            :Math.max(0,capacity-asset.load().units());
+        return measure.transferableAmount(requested,available,space);
+    }
     public static boolean execute(ServerPlayer player, PlayerTradePointAuxiliaryBlockEntity terminal) {
         if (player == null || terminal == null) return false;
         if(terminal.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIQUID) return LiquidCargoService.warehouseExecute(player,terminal);
@@ -113,6 +124,9 @@ public final class PlayerWarehouseManagementService {
 
     static boolean commit(ServerLevel level, PlayerTradePointBlockEntity core, CargoContainerInstance asset,
                           ItemCargoOption good, boolean unloading, int count, ServerPlayer player) {
+        int capacity=asset.hasCargo()?asset.load().capacityIn(asset.container()):CargoLoadingRules.equipment(asset).capacityFor(good.transport());
+        count=transferAmount(core,asset,good,unloading,count,capacity);
+        if(count<=0) return reject(player,unloading?"stock_full":"stock_empty");
         VaultItemTransfer.Receipt receipt = null;
         var repository = CargoInstanceRepository.get(level);
         try {

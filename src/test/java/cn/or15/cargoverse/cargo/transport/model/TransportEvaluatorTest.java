@@ -37,7 +37,7 @@ class TransportEvaluatorTest {
     @Test void higherContainmentCoversBothLevelsWithoutRemovingProperties() {
         for (int required = 1; required <= 2; required++) {
             var p = new TransportProperties(new TransportProperties.LevelLoss(required, loss(1, 1)), null, null, null, null, null, null, null);
-            var r = snapshot(p, new TransportCapabilities(2, 0, 0, 0, 0, 0, 0));
+            var r = snapshot(p, new TransportCapabilities(2, 0, 0, 0, 0, 0));
             var first = observation(0, null, null, false, 0, true);
             assertEquals(0, TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, first), observation(20, null, null, false, 0, true), 100).lostAmount());
             assertEquals(required, r.properties().containment().requiredLevel());
@@ -46,7 +46,7 @@ class TransportEvaluatorTest {
     @Test void liquidTightnessBlocksRainButLackOfItDoesNotDamageDryCargo() {
         var p = new TransportProperties(null, null, null, loss(20, 10), null, null, null, null);
         for (boolean wet : new boolean[]{false, true}) for (int seal = 0; seal <= 2; seal++) {
-            var r = snapshot(p, new TransportCapabilities(0, seal, 0, 0, 0, 0, 0));
+            var r = snapshot(p, new TransportCapabilities(0, seal, 0, 0, 0, 0));
             var first = observation(0, null, null, wet, 0, false);
             var result = TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, first), observation(20, null, null, wet, 0, false), 100);
             assertEquals(wet && seal == 0 ? 10 : 0, result.lostAmount());
@@ -69,7 +69,7 @@ class TransportEvaluatorTest {
     @Test void brightnessEqualityIsSafeAndHigherShadeIsMonotone() {
         var p = new TransportProperties(null, null, null, null, new TransportProperties.Light(5, loss(20, 1)), null, null, null);
         for (int shade = 0; shade < 4; shade++) {
-            var r = snapshot(p, new TransportCapabilities(0, 0, 0, 0, 0, shade, 0));
+            var r = snapshot(p, new TransportCapabilities(0, 0, 0, 0, 0, shade));
             var first = observation(0, null, null, false, 15, false);
             assertEquals(shade < 2 ? 1 : 0, TransportEvaluator.observe(r, OFF, TransportEvaluator.initialize(r, first), observation(20, null, null, false, 15, false), 100).lostAmount());
         }
@@ -102,7 +102,7 @@ class TransportEvaluatorTest {
         assertEquals(0, TransportEvaluator.observe(r, OFF, a.state(), switched, 99).lostAmount());
     }
     @Test void appendAndPartialWithdrawalPreserveTheExactState() {
-        var s = new TransportState(15.0, null, false, 1234.5, Map.of(AGING, new TransportState.Exposure(0, 12.3)), 0, false, null);
+        var s = new TransportState(15.0, null, 1234.5, Map.of(AGING, new TransportState.Exposure(0, 12.3)), 0, false, null);
         assertSame(s, s.afterAppend()); assertSame(s, s.afterPartialWithdrawal());
     }
     @Test void largeExposureUsesBoundedArithmeticBeforeMultiplication() {
@@ -111,7 +111,7 @@ class TransportEvaluatorTest {
     }
     @Test void impactPeakMayGrowButEachEventDamagesAtMostOnce() {
         var p = new TransportProperties(null, null, new TransportProperties.Impact(3, 10), null, null, null, null, null);
-        var r = snapshot(p, new TransportCapabilities(0, 0, 3, 0, 0, 0, 0));
+        var r = snapshot(p, new TransportCapabilities(0, 0, 3, 0, 0, 0));
         var s = TransportEvaluator.initialize(r, at(0));
         var a = TransportEvaluator.observe(r, OFF, s, impact(1, 1, 10), 100); assertEquals(0, a.lostAmount());
         var b = TransportEvaluator.observe(r, OFF, a.state(), impact(2, 1, 20), 100); assertEquals(10, b.lostAmount());

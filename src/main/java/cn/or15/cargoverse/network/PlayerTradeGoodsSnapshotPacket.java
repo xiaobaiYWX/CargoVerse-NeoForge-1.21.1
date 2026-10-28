@@ -33,6 +33,7 @@ public record PlayerTradeGoodsSnapshotPacket(int containerId, List<PlayerWarehou
                 buffer.writeVarInt(row.salePrice());
                 buffer.writeBoolean(row.purchasesEnabled());
                 buffer.writeBoolean(row.salesEnabled());
+                buffer.writeVarInt(row.operationStep());
             }
         }, buffer -> {
             int menu = buffer.readVarInt();
@@ -45,7 +46,7 @@ public record PlayerTradeGoodsSnapshotPacket(int containerId, List<PlayerWarehou
                 String key = buffer.readUtf(256), name = buffer.readUtf(256);
                 rows.add(new PlayerWarehouseRow(key, buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readVarInt(),
-                    buffer.readBoolean(), buffer.readBoolean(), name));
+                    buffer.readBoolean(), buffer.readBoolean(), name,buffer.readVarInt()));
             }
             return new PlayerTradeGoodsSnapshotPacket(menu, rows, type, connections);
         });

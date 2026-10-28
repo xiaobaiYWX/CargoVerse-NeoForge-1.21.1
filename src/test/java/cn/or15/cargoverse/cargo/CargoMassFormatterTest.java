@@ -1,11 +1,7 @@
 package cn.or15.cargoverse.cargo;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-class CargoInfoServiceTest {
-    @Test void emptyContainerHasNoStaleCargoOrTimer() {
-        var info=CargoDisplayInfo.fromInstance(CargoContainerSavedDataTest.loaded(1).withLoad(CargoLoad.EMPTY));
-        assertFalse(info.hasCargo()); assertTrue(info.traitNameKeys().isEmpty()); assertEquals(45,info.mass());
-    }
+class CargoMassFormatterTest {
     @Test void massStillUsesKpgAndRejectsNonFiniteValues() {
         assertEquals("69 Kpg",CargoMassFormatter.format(69)); assertEquals("1.60 Kpg",CargoMassFormatter.format(1.6));
         assertEquals("0 Kpg",CargoMassFormatter.format(Double.NaN));

@@ -15,7 +15,7 @@ import java.util.Map;
 
 /** Owns the current NBT representation of all trade-point persistence stores. */
 final class TradePointStateCodec {
-    static final int DATA_VERSION = 15;
+    static final int DATA_VERSION = 16;
 
     private TradePointStateCodec() {
     }

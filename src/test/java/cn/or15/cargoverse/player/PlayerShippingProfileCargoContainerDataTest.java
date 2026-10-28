@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerShippingProfileCargoContainerDataTest {
     @Test void archivesKeepAllSevenCapabilitiesSeparatelyFromCargoProperties() {
-        var levels=TransportLabels.capabilities(new TransportCapabilities(2,2,3,3,3,3,3),true);
+        var levels=TransportLabels.capabilities(new TransportCapabilities(2,2,3,3,3,3),true);
         var traits=List.of("cargoverse:transport/property/fragile");
         var row=new PlayerShippingProfileCargoContainerData(1,"Box","S","minecraft:glass",true,"minecraft:overworld",
             null,1,5,50,20,20.5,levels,traits,List.of("solid"),CargoStructurePreviewSnapshot.EMPTY);

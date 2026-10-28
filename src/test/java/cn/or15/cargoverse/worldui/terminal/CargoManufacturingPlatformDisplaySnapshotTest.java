@@ -8,9 +8,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CargoManufacturingPlatformDisplaySnapshotTest {
-    @Test void allSevenNumericalCapabilitiesSurviveTheManufacturingSnapshot() {
+    @Test void allSixLegacyCapabilitiesSurviveTheManufacturingSnapshot() {
         var labels=cn.or15.cargoverse.cargo.transport.model.TransportLabels.capabilities(
-            new cn.or15.cargoverse.cargo.transport.model.TransportCapabilities(2,2,3,3,3,3,3),false);
+            new cn.or15.cargoverse.cargo.transport.model.TransportCapabilities(2,2,3,3,3,3),false);
         var snapshot=new CargoManufacturingPlatformDisplaySnapshot(0,1,"Box","",List.of("solid"),50,20,1,0,"VB",
             0,1,List.of(),labels,CargoStructurePreviewSnapshot.EMPTY);
         assertEquals(labels,CargoManufacturingPlatformDisplaySnapshot.read(snapshot.write()).protectionLevels());

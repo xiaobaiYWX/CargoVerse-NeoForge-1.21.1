@@ -36,12 +36,6 @@ public final class TransportTypes {
                 artwork.v()+64*(Math.clamp(grade,1,3)-1),artwork.textureWidth(),artwork.textureHeight());
         }
     }
-    private static Type ability(String name, Process process, String icon, String... slots) {
-        return new Type(name, Side.ABILITY, process, Set.of(slots), itemArtwork(icon),null);
-    }
-    private static Artwork itemArtwork(String item) {
-        return new Artwork(ResourceLocation.parse("minecraft:textures/item/"+item+".png"),16,16);
-    }
     private static Type condition(String name, Process process, int u,int v,int width,int height, String... slots) {
         return new Type(name,Side.CONDITION,process,Set.of(slots),atlas(u,v,width,height),
             new Artwork(ResourceLocation.parse("cargoverse:textures/block/decal/transport/"+name+".png"),width,height));
@@ -76,8 +70,7 @@ public final class TransportTypes {
         ability("vacuum_insulation", Process.PASSIVE, 96,2,29,28, "temperature.exchange"),
         ability("thermal_control", Process.CONTROL, 62,4,32,23, "temperature.control"),
         ability("light_blocking", Process.PASSIVE, 31,0,31,29, "light.reduction"),
-        ability("internal_lighting", Process.CONTROL, 160,2,28,29, "light.lighting"),
-        ability("pressure_resistance", Process.PASSIVE, "iron_ingot", "pressure.max_difference"));
+        ability("internal_lighting", Process.CONTROL, 160,2,28,29, "light.lighting"));
     public static Type require(Side side, String id) {
         return (side == Side.CONDITION ? CONDITIONS : ABILITIES).stream().filter(t -> t.id().equals(id))
             .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown " + side + " type " + id));

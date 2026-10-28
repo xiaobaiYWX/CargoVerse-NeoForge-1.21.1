@@ -26,104 +26,59 @@ public final class PlayerTradeTransactionService {
 
     private PlayerTradeTransactionService() {}
 
-    public static Preview preview(ServerPlayer player,
-                                  PlayerTradePointBlockEntity core,
-                                  PlayerCargoTerminalBlockEntity terminal,
-                                  String requestedGood, int requestedUnits) {
-        if (player == null || core == null
-            || !(player.level() instanceof ServerLevel level)) {
-            return Preview.EMPTY;
-        }
-        if (terminal == null || terminal.core() != core || !core.isAvailable()) return Preview.EMPTY;
-        CargoLocatorType locatorType = terminal.locatorType();
-        CargoContainerInstance asset = nearbyContainer(level, terminal, player);
-        if (asset == null) return new Preview(null, "", 0, 0, 0, 1.0D,
-            0, false, "not_found");
+    public static Preview preview(ServerPlayer player, PlayerTradePointBlockEntity core,
+                                  PlayerCargoTerminalBlockEntity terminal,String good,int requested) {
+        if(player==null) return Preview.EMPTY;
+        return project(player.serverLevel(),player,core,terminal,good,requested);
+    }
+    public static Preview previewDisplay(ServerLevel level,PlayerTradePointBlockEntity core,
+                                         PlayerCargoTerminalBlockEntity terminal,String good,int requested) {
+        return project(level,null,core,terminal,good,requested);
+    }
+    private static Preview project(ServerLevel level,ServerPlayer player,PlayerTradePointBlockEntity core,
+                                   PlayerCargoTerminalBlockEntity terminal,String requestedGood,int requested) {
+        if(level==null || core==null || terminal==null || terminal.core()!=core || !core.isAvailable()) return Preview.EMPTY;
+        var asset=player==null?detectedContainer(level,terminal):nearbyContainer(level,terminal,player);
+        if(asset==null) return Preview.EMPTY;
+        boolean unloading=terminal.locatorType()==CargoLocatorType.UNLOADING;
         if(asset.hasCargo() && !asset.load().isInvalid()) ItemCargoLoads.option(asset.load());
-        String goodId = locatorType == CargoLocatorType.UNLOADING
-            && asset.hasCargo() ? asset.load().goodId()
-            : ItemCargoKey.normalize(requestedGood);
-        PlayerTradeListing listing = core.listing(goodId);
-        int capacity = asset.hasCargo()
-            ? asset.load().capacityIn(asset.container())
-            : CargoLoadingRules.equipment(asset).capacityFor(goodId);
-        int containerUnits = asset.hasCargo() ? asset.load().units() : 0;
-        int units = Math.max(1, requestedUnits);
-        String reason = validateCommon(core, asset, player);
-        if (reason == null && listing == null) reason = "not_listed";
-        if (reason == null && (requestedUnits<=0 || units*(long)(locatorType==CargoLocatorType.LOADING
-            ? listing.salePrice() : listing.purchasePrice())>Integer.MAX_VALUE)) reason="invalid_amount";
-        if (reason == null) {
-            reason = validateTransfer(locatorType, listing, asset, goodId,
-                containerUnits, capacity, units);
+        String goodId=unloading && asset.hasCargo()?asset.load().goodId():ItemCargoKey.normalize(requestedGood);
+        var listing=core.listing(goodId);
+        var good=CargoDataReloadListener.INSTANCE.get().good(ResourceLocation.tryParse(goodId)).orElse(null);
+        var measure=asset.hasCargo() && !asset.load().isInvalid()?asset.load().content().measure()
+            :good==null?cn.or15.cargoverse.cargo.content.CargoMeasure.ITEMS:good.measure();
+        int current=asset.hasCargo()?asset.load().units():0;
+        int capacity=asset.hasCargo()?asset.load().capacityIn(asset.container()):CargoLoadingRules.equipment(asset).capacityFor(goodId);
+        String reason=player==null?(!asset.isActive() || asset.isInvalid() || asset.load().isInvalid()?"invalid":null):validateCommon(core,asset,player);
+        if(reason==null && (requested<=0 || requested>1_000_000)) reason="invalid_amount";
+        if(reason==null && listing==null) reason="not_listed";
+        if(reason==null && good==null) reason="unknown_good";
+        if(reason==null && (unloading?!listing.purchasesEnabled():!listing.salesEnabled())) reason=unloading?"purchases_disabled":"sales_disabled";
+        if(reason==null && unloading && !asset.hasCargo()) reason="empty";
+        if(reason==null && !unloading) reason=CargoLoadingRules.loadingReason(asset,goodId);
+        int available=unloading?current:listing==null?0:listing.sellableUnits();
+        int space=unloading?good==null?0:core.insertableWarehouseItems(good.identity(),Integer.MAX_VALUE):Math.max(0,capacity-current);
+        int amount=0;
+        if(reason==null) {
+            try { amount=measure.transferableAmount(requested,available,space); }
+            catch(ArithmeticException invalid) { reason="invalid_amount"; }
+            if(reason==null && amount<=0) reason=unloading?(space<=0?"stock_full":"empty"):(available<=0?"stock_empty":"overload");
         }
-        if (reason == null && locatorType == CargoLocatorType.UNLOADING
-            && core.insertableWarehouseItems(ItemCargoLoads.identity(asset.load()), units) < units) reason = "stock_full";
-        int price = quotedPrice(locatorType, listing, asset, units);
-        if (reason == null) {
-            if (locatorType == CargoLocatorType.LOADING) {
-                if (CurrencyService.availableValue(player,
-                    CurrencyService.DEFAULT_CURRENCY_ID) < price) {
-                    reason = "insufficient_funds";
-                } else if (!core.canCreditWallet(price)) reason = "point_wallet_full";
+        int price=0;
+        if(reason==null) {
+            try { price=measure.priceFor(amount,unloading?listing.purchasePrice():listing.salePrice()); }
+            catch(ArithmeticException invalid) { reason="invalid_amount"; }
+        }
+        if(reason==null && player!=null) {
+            if(unloading) {
+                if(core.walletBalance()<price) reason="point_funds_low";
+                else if(!CurrencyService.canCredit(player,CurrencyService.DEFAULT_CURRENCY_ID,price)) reason="wallet_full";
             } else {
-                if (core.walletBalance() < price) reason = "point_funds_low";
-                else if (!CurrencyService.canCredit(player,
-                    CurrencyService.DEFAULT_CURRENCY_ID, price)) {
-                    reason = "wallet_full";
-                }
+                if(CurrencyService.availableValue(player,CurrencyService.DEFAULT_CURRENCY_ID)<price) reason="insufficient_funds";
+                else if(!core.canCreditWallet(price)) reason="point_wallet_full";
             }
         }
-        return new Preview(asset, goodId, containerUnits, capacity,
-            listing == null ? 0 : listing.units(),
-            1.0D, price,
-            reason == null, reason == null ? "" : reason);
-    }
-
-    /**
-     * Builds the public instrument preview without assuming a particular
-     * viewer. The actual transaction always calls {@link #preview} again and
-     * therefore still enforces ownership, funds and point readiness.
-     */
-    public static Preview previewDisplay(ServerLevel level,
-                                         PlayerTradePointBlockEntity core,
-                                         PlayerCargoTerminalBlockEntity terminal,
-                                         String requestedGood,
-                                         int requestedUnits) {
-        if (level == null || core == null || terminal == null) {
-            return Preview.EMPTY;
-        }
-        if (terminal.core() != core || !core.isAvailable()) return Preview.EMPTY;
-        CargoContainerInstance asset = detectedContainer(level, terminal);
-        if (asset == null) return new Preview(null, "", 0, 0, 0, 1.0D,
-            0, false, "not_found");
-
-        CargoLocatorType locatorType = terminal.locatorType();
-        if(asset.hasCargo() && !asset.load().isInvalid()) ItemCargoLoads.option(asset.load());
-        String goodId = locatorType == CargoLocatorType.UNLOADING
-            && asset.hasCargo() ? asset.load().goodId()
-            : ItemCargoKey.normalize(requestedGood);
-        PlayerTradeListing listing = core.listing(goodId);
-        int capacity = asset.hasCargo()
-            ? asset.load().capacityIn(asset.container())
-            : CargoLoadingRules.equipment(asset).capacityFor(goodId);
-        int containerUnits = asset.hasCargo() ? asset.load().units() : 0;
-        int units = Math.max(1, requestedUnits);
-        String reason = null;
-        if (!asset.isActive() || asset.isInvalid()
-            || asset.hasCargo() && asset.load().isInvalid()) reason = "invalid";
-        if (reason == null && listing == null) reason = "not_listed";
-        if (reason == null) {
-            reason = validateTransfer(locatorType, listing, asset, goodId,
-                containerUnits, capacity, units);
-        }
-        if (reason == null && locatorType == CargoLocatorType.UNLOADING
-            && core.insertableWarehouseItems(ItemCargoLoads.identity(asset.load()), units) < units) reason = "stock_full";
-        int price = quotedPrice(locatorType, listing, asset, units);
-        return new Preview(asset, goodId, containerUnits, capacity,
-            listing == null ? 0 : listing.units(),
-            1.0D, price,
-            reason == null, reason == null ? "" : reason);
+        return new Preview(asset,goodId,current,capacity,listing==null?0:listing.units(),1,price,reason==null,reason==null?"":reason,amount);
     }
 
     public static Result transact(ServerPlayer player,
@@ -137,8 +92,8 @@ public final class PlayerTradeTransactionService {
             Preview preview = preview(player, core, terminal, goodId, units);
             if (!preview.allowed()) return failure(preview.reason());
             return locatorType == CargoLocatorType.LOADING
-                ? load(player, level, core, preview, units)
-                : unload(player, level, core, preview, units);
+                ? load(player, level, core, preview, preview.amount())
+                : unload(player, level, core, preview, preview.amount());
         });
     }
 
@@ -219,17 +174,6 @@ public final class PlayerTradeTransactionService {
         }
     }
 
-    /** The instrument and the actual transaction must quote the same amount. */
-    private static int quotedPrice(CargoLocatorType type,
-                                   PlayerTradeListing listing,
-                                   CargoContainerInstance asset, int units) {
-        long rawPrice = listing == null ? 0L : units * (long)(
-            type == CargoLocatorType.LOADING
-                ? listing.salePrice() : listing.purchasePrice());
-        int price = (int)Math.min(Integer.MAX_VALUE, rawPrice);
-        return price;
-    }
-
     private static String validateCommon(PlayerTradePointBlockEntity core,
                                          CargoContainerInstance asset,
                                          ServerPlayer player) {
@@ -238,46 +182,6 @@ public final class PlayerTradeTransactionService {
         if (!asset.isActive() || asset.isInvalid()
             || asset.hasCargo() && asset.load().isInvalid()) return "invalid";
         return null;
-    }
-
-    private static String validateTransfer(CargoLocatorType locatorType,
-                                           PlayerTradeListing listing,
-                                           CargoContainerInstance asset,
-                                           String goodId,
-                                           int containerUnits,
-                                           int capacity,
-                                           int units) {
-        return locatorType == CargoLocatorType.LOADING
-            ? validateLoading(listing, asset, goodId, containerUnits,
-                capacity, units)
-            : validateUnloading(listing, asset, units);
-    }
-
-    private static String validateLoading(PlayerTradeListing listing,
-                                          CargoContainerInstance asset,
-                                          String goodId,
-                                          int containerUnits,
-                                          int capacity,
-                                          int units) {
-        if (!listing.salesEnabled()) return "sales_disabled";
-        if (listing.sellableUnits() < units) return "stock_empty";
-        String loadingReason = CargoLoadingRules.loadingReason(asset, goodId);
-        if (loadingReason != null) return loadingReason;
-        String loadedGood = asset.hasCargo()
-            ? asset.load().cargoGood() : ItemCargoKey.NONE.id();
-        if (!CargoLoadingRules.acceptsCurrentLoad(loadedGood, containerUnits,
-            goodId)) return "other_cargo_loaded";
-        return containerUnits + (long) units > capacity ? "overload" : null;
-    }
-
-    private static String validateUnloading(PlayerTradeListing listing,
-                                            CargoContainerInstance asset,
-                                            int units) {
-        if (!asset.hasCargo()) return "empty";
-        if (!listing.purchasesEnabled()) return "purchases_disabled";
-        if (units > asset.load().units()) return "invalid_amount";
-        return units > listing.purchasableUnits()
-            ? "stock_full" : null;
     }
 
     private static CargoContainerInstance nearbyContainer(ServerLevel level,
@@ -305,7 +209,10 @@ public final class PlayerTradeTransactionService {
     public record Preview(CargoContainerInstance container, String goodId,
                           int containerUnits, int containerCapacity,
                           int stock, double stockFillRatio, int price,
-                          boolean allowed, String reason) {
+                          boolean allowed, String reason, int amount) {
+        public Preview(CargoContainerInstance container,String goodId,int containerUnits,int containerCapacity,int stock,double stockFillRatio,int price,boolean allowed,String reason) {
+            this(container,goodId,containerUnits,containerCapacity,stock,stockFillRatio,price,allowed,reason,0);
+        }
         public static final Preview EMPTY = new Preview(null, "", 0, 0, 0,
             1.0D, 0, false, "not_found");
     }

@@ -18,7 +18,7 @@ public final class CargoInformationPdaItem extends Item {
         return InteractionResult.sidedSuccess(c.getLevel().isClientSide);
     }
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
-        if(player instanceof ServerPlayer server&&player.pick(8,1,false) instanceof BlockHitResult hit)
+        if(player instanceof ServerPlayer server&&player.pick(CargoInspectionService.REACH,1,false) instanceof BlockHitResult hit)
             CargoInspectionService.open(server,hit.getBlockPos());
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand),level.isClientSide);
     }

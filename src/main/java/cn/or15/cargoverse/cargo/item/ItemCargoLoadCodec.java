@@ -11,12 +11,13 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Persists exact items, frozen transport rules and settled time in one new-format envelope. */
 public final class ItemCargoLoadCodec {
-    public static final int FORMAT_VERSION = 3;
+    public static final int FORMAT_VERSION = 4;
     private ItemCargoLoadCodec() {}
 
     public static CompoundTag encode(ItemCargoLoad load) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Version", FORMAT_VERSION);
+        tag.putInt("StackSize", load.measure().transferStep());
         tag.put("Payload", ItemCargoPayloadCodec.encode(load.payload()));
         JsonObject rules = new JsonObject();
         rules.addProperty("schema_version", load.transport().schemaVersion());
@@ -46,7 +47,7 @@ public final class ItemCargoLoadCodec {
     }
 
     static ItemCargoLoad decodeEnvelope(CompoundTag tag) {
-        if(!java.util.Set.of("Version","Payload","Profile","Transport","TransportSession").equals(tag.getAllKeys()))
+        if(!java.util.Set.of("Version","StackSize","Payload","Profile","Transport","TransportSession").equals(tag.getAllKeys()))
             throw new IllegalArgumentException("Unknown item cargo load fields");
         if (!tag.contains("Version", Tag.TAG_INT) || tag.getInt("Version") != FORMAT_VERSION
             || !tag.contains("Payload", Tag.TAG_COMPOUND) || !tag.contains("Profile", Tag.TAG_STRING)
@@ -56,7 +57,7 @@ public final class ItemCargoLoadCodec {
         String rules = tag.getString("Transport");
         if (rules.length() > 65_536) throw new IllegalArgumentException("Oversized transport snapshot");
         var transport = ItemTransportProfile.fromSnapshot(ResourceLocation.parse(tag.getString("Profile")),
-            JsonParser.parseString(rules).getAsJsonObject()).snapshot();
+            JsonParser.parseString(rules).getAsJsonObject()).snapshot().withStackSize(tag.getInt("StackSize"));
         return new ItemCargoLoad(ItemCargoPayloadCodec.decodeEnvelope(tag.getCompound("Payload")), transport,
             cn.or15.cargoverse.cargo.transport.TransportSessionCodec.read(tag));
     }

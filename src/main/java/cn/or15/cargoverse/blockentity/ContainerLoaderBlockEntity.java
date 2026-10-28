@@ -263,12 +263,12 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
                 : instance.container().capacity()
             : instance.container().capacityFor(selected.cargoGood());
         int requested = (int) Math.round(this.requestedUnits);
-        boolean capacityExceeded = selected != null
-            && (long) currentUnits + requested > capacity;
+        int amount=selected==null?0:selected.measure().transferableAmount(requested,(int)Math.min(Integer.MAX_VALUE,selected.stock()),Math.max(0,capacity-currentUnits));
+        boolean capacityExceeded = selected != null && amount==0 && capacity<=currentUnits;
         double cargoFill = instance.hasCargo()
             ? 1.0D : 0.0D;
         double selectedMass = selected == null ? 0.0D
-            : selected.unitMass() * requested;
+            : selected.measure().massFor(amount,selected.unitMass());
         String containerName = instance.displayName();
         return new ContainerLoaderDisplaySnapshot(
             instance.containerId(), containerName,
@@ -282,9 +282,9 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             selected == null ? 0.0D : selected.stock(),
             selected == null ? 0.0D : selected.maximumStock(),
             selected == null ? 0.0D : selected.unitMass(),
-            selected == null ? 0 : selected.totalPrice(requested),
+            selected == null ? 0 : selected.totalPriceAmount(amount),
             selected == null ? "" : selected.currencyName(),
-            requested, selectedMass, capacityExceeded);
+            requested, selectedMass, capacityExceeded).withOperationStep(selected==null?1:selected.measure().transferStep());
     }
 
     public CargoContainerInstance selectedContainer(ServerLevel serverLevel) {
@@ -336,8 +336,10 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             : good.tradeCurrency().toString();
         String affixes = good.transport().affixIdsRaw();
         return new CargoOption(id, good.displayName(), good.unitMass(),
-            affixes, stock, maximumStock, listing.unitPrice(), priceModifier,
-            CurrencyService.displayAbbreviation(currencyId));
+            affixes, good.measure().availableNative(stock), good.measure().availableNative(maximumStock), listing.unitPrice(),
+            TradePointPricingService.currentBuyModifier(level,tradePointId(),id),
+            container==null?1:ManufacturerTradeService.signedBuyModifier(level,tradePointId(),container.ownerId()),
+            CurrencyService.displayAbbreviation(currencyId),good.measure().transferStep());
     }
 
     private static ContainerLoaderDisplaySnapshot withoutContainer(
@@ -353,7 +355,7 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             selected == null ? 0 : selected.totalPrice(requested),
             selected == null ? "" : selected.currencyName(), requested,
             selected == null ? 0.0D : selected.unitMass() * requested,
-            false);
+            false).withOperationStep(selected==null?1:selected.measure().transferStep());
     }
 
     private void markUpdated() {
@@ -367,12 +369,13 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
     private record CargoOption(String cargoGood, String displayName,
                                double unitMass, String affixIdsRaw,
                                double stock, double maximumStock,
-                               int baseUnitPrice, double priceModifier,
-                               String currencyName) {
-        private int totalPrice(int units) {
-            double value = Math.max(0, this.baseUnitPrice)
-                * (double) Math.max(0, units) * Math.max(0.0D, this.priceModifier);
-            return CargoNumbers.roundedNonNegativeInt(value);
+                               int baseUnitPrice, double marketModifier, double signedModifier,
+                               String currencyName, int stackSize) {
+        private cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return cn.or15.cargoverse.cargo.content.CargoMeasure.items(stackSize); }
+        private int totalPrice(int groups) { return totalPriceAmount(measure().transferableAmount(groups,(int)stock,Integer.MAX_VALUE)); }
+        private int totalPriceAmount(int amount) {
+            try { return measure().priceFor(amount,baseUnitPrice,marketModifier,signedModifier); }
+            catch(ArithmeticException overflow) { return Integer.MAX_VALUE; }
         }
     }
 }

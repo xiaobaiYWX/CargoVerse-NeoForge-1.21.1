@@ -99,8 +99,7 @@ public final class TransportPresentation {
             Line.of("capability.cushioning",Integer.toString(c.cushioningLevel())),
             Line.of("capability.insulation",Integer.toString(c.insulationLevel())),
             Line.of("capability.thermal_control",Integer.toString(c.thermalControlLevel())),
-            Line.of("capability.light_blocking",Integer.toString(c.lightBlockingLevel())),
-            Line.of("capability.pressure_resistance",Integer.toString(c.pressureResistanceLevel())));
+            Line.of("capability.light_blocking",Integer.toString(c.lightBlockingLevel())));
     }
 
     /** Preview only: structural gaps do not mean exposure or loss has occurred. Impacts need a real event. */

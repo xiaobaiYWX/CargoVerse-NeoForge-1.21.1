@@ -39,7 +39,7 @@ public final class PlayerTradeTransferSelector {
         return new Selection(container, good, cargoIndex, goods.size());
     }
 
-    /** Public loading only sees stock above the configured reserve. */
+    /** Public loading offers only currently stocked, explicitly listed exact variants. */
     private static List<ItemCargoOption> availableGoods(
         PlayerTradePointBlockEntity core, CargoContainerInstance container,
         boolean unloading) {

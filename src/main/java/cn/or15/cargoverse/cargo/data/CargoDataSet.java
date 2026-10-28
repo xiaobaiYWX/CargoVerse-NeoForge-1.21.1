@@ -119,8 +119,9 @@ public final class CargoDataSet {
     }
     public ItemCargoOption option(ItemCargoIdentity identity, ItemTransportSnapshot transport) {
         registerIdentity(identity);
-        return optionCache.computeIfAbsent(new OptionKey(identity,transport),ignored ->
-            new ItemCargoOption(identity, identity.restore(registries()).getHoverName().getString(), transport));
+        var bound = transport.stackSize() > 0 ? transport : transport.withStackSize(identity.restore(registries()).getMaxStackSize());
+        return optionCache.computeIfAbsent(new OptionKey(identity,bound),ignored ->
+            new ItemCargoOption(identity, identity.restore(registries()).getHoverName().getString(), bound));
     }
     /** Quote validation registers exact identities before the new item tags are bound. */
     public void registerIdentity(ItemCargoIdentity identity) {
@@ -137,7 +138,10 @@ public final class CargoDataSet {
             .map(identity -> option(identity,rules().resolve(identity.itemId()))).toList();
     }
     public ItemTransportSnapshot transportFor(ResourceLocation item, CargoContainerDefinition container) {
-        return rules().resolve(item);
+        return good(item).orElseThrow().transport();
+    }
+    public ItemTransportSnapshot transportFor(ItemCargoIdentity identity, CargoContainerDefinition container) {
+        return option(identity,rules().resolve(identity.itemId())).transport();
     }
     public Optional<CargoContainerDefinition> container(ResourceLocation id) { return Optional.ofNullable(containers.get(id)); }
     public Optional<ManufacturerDefinition> manufacturer(ResourceLocation id) { return Optional.ofNullable(manufacturers.get(id)); }

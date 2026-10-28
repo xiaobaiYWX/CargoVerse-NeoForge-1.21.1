@@ -182,7 +182,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         if (type != null) lines.add(Component.translatable(type.translationKey())
             .withStyle(style -> style.withColor(CargoClassColors.color(type))));
         lines.add(Component.translatable(LANG + "stock_count", row.units()).withStyle(ChatFormatting.GRAY));
-        lines.add(enabled(row) ? Component.translatable(LANG + "offer_price", price(row)).withStyle(ChatFormatting.GOLD)
+        lines.add(enabled(row) ? Component.translatable(LANG + "offer_price", price(row)).append(" / stack ("+row.operationStep()+" pcs)").withStyle(ChatFormatting.GOLD)
             : text("not_listed").withStyle(ChatFormatting.GRAY));
         graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
     }

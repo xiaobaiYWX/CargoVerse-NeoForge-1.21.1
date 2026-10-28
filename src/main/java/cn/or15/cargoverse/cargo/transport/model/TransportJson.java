@@ -69,16 +69,16 @@ public final class TransportJson {
         if (aging) fields(o, path, "interval_ticks", "amount"); else fields(o, path, "grace_ticks", "interval_ticks", "amount");
         return new Loss(aging ? 0 : integer(o, "grace_ticks", path), integer(o, "interval_ticks", path), intValue(o, "amount", path));
     }
-    private static final String[] CAPABILITY_FIELDS = {"containment_level", "sealing_level", "cushioning_level", "insulation_level", "thermal_control_level", "light_blocking_level", "pressure_resistance_level"};
+    private static final String[] CAPABILITY_FIELDS = {"containment_level", "sealing_level", "cushioning_level", "insulation_level", "thermal_control_level", "light_blocking_level"};
     public record ParsedCapabilities(TransportCapabilities value, Set<String> omittedFields) {
         public ParsedCapabilities { omittedFields = Set.copyOf(omittedFields); }
     }
     /** Addon omissions are explicit diagnostics, not silently invisible defaults. */
     public static ParsedCapabilities capabilities(JsonObject json, String path) {
         return checked(path, () -> {
-            fields(json, path, CAPABILITY_FIELDS); int[] v = new int[7]; Set<String> omitted = new LinkedHashSet<>();
+            fields(json, path, CAPABILITY_FIELDS); int[] v = new int[CAPABILITY_FIELDS.length]; Set<String> omitted = new LinkedHashSet<>();
             for (int i = 0; i < v.length; i++) if (json.has(CAPABILITY_FIELDS[i])) v[i] = intValue(json, CAPABILITY_FIELDS[i], path); else omitted.add(CAPABILITY_FIELDS[i]);
-            return new ParsedCapabilities(new TransportCapabilities(v[0], v[1], v[2], v[3], v[4], v[5], v[6]), omitted);
+            return new ParsedCapabilities(new TransportCapabilities(v[0], v[1], v[2], v[3], v[4], v[5]), omitted);
         });
     }
     public static ThermalControl thermalControl(JsonObject o, String path) {
@@ -119,7 +119,7 @@ public final class TransportJson {
         var o = new JsonObject(); if (!aging) o.addProperty("grace_ticks", l.graceTicks()); o.addProperty("interval_ticks", l.intervalTicks()); o.addProperty("amount", l.amount()); return o;
     }
     private static JsonObject writeCapabilities(TransportCapabilities c) {
-        int[] v = {c.containmentLevel(), c.sealingLevel(), c.cushioningLevel(), c.insulationLevel(), c.thermalControlLevel(), c.lightBlockingLevel(), c.pressureResistanceLevel()};
+        int[] v = {c.containmentLevel(), c.sealingLevel(), c.cushioningLevel(), c.insulationLevel(), c.thermalControlLevel(), c.lightBlockingLevel()};
         var o = new JsonObject(); for (int i = 0; i < v.length; i++) o.addProperty(CAPABILITY_FIELDS[i], v[i]); return o;
     }
     private static JsonObject writeControl(ThermalControl c) {
@@ -128,7 +128,7 @@ public final class TransportJson {
         o.addProperty("default_mode", c.defaults().mode().name().toLowerCase(Locale.ROOT)); o.addProperty("default_target", c.defaults().target()); return o;
     }
     public static JsonObject writeSnapshot(TransportSnapshot snapshot) {
-        var o = new JsonObject(); o.addProperty("format_version", 4); o.addProperty("semantics_version", snapshot.semanticsVersion());
+        var o = new JsonObject(); o.addProperty("format_version", 6); o.addProperty("semantics_version", snapshot.semanticsVersion());
         o.add("transport", writeProperties(snapshot.properties()));
         if(snapshot.capabilities().declarations()!=null) o.add("abilities",TransportConfiguration.write(snapshot.capabilities().declarations()));
         else {
@@ -140,8 +140,7 @@ public final class TransportJson {
     private static JsonObject writeCalibration(TransportCalibration c) {
         var o = new JsonObject(); o.addProperty("version", c.version());
         o.add("velocity_change_bonus", list(c.velocityChangeBonus())); o.add("thermal_tau_ticks", list(c.thermalTauTicks()));
-        o.add("thermal_speed_per_second", list(c.thermalSpeedPerSecond())); o.add("light_reduction", list(c.lightReduction())); o.add("max_pressure_difference", list(c.maxPressureDifference()));
-        o.addProperty("pressure_release_tau_ticks", c.pressureReleaseTauTicks()); o.addProperty("reseal_ratio", c.resealRatio());
+        o.add("thermal_speed_per_second", list(c.thermalSpeedPerSecond())); o.add("light_reduction", list(c.lightReduction()));
         var e = c.environment(); var env = new JsonObject();
         String[] fields = {"base", "biome_scale", "biome_min", "biome_max", "solar_gain", "contact_heat"};
         double[] values = {e.base(), e.biomeScale(), e.biomeMin(), e.biomeMax(), e.solarGain(), e.contactHeat()};
@@ -153,13 +152,13 @@ public final class TransportJson {
         exchange.add("humidity_half_life_ticks",list(c.exchange().humidityHalfLifeTicks()));
         exchange.add("containment_thermal_multipliers",list(c.exchange().containmentThermalMultipliers()));
         o.add("exchange",exchange);
-        var motion=new JsonObject(); motion.addProperty("window_ticks",c.motion().windowTicks());
-        motion.addProperty("quiet_ticks",c.motion().quietTicks()); o.add("motion",motion); return o;
+        var motion=new JsonObject(); motion.addProperty("sample_interval_ticks",c.motion().sampleIntervalTicks());
+        o.add("motion",motion); return o;
     }
     public static TransportSnapshot snapshot(JsonObject o, String path) {
         return checked(path, () -> {
             fields(o, path, "format_version", "semantics_version", "transport", "transport_capabilities", "thermal_control", "calibration", "abilities");
-            if(integer(o,"format_version",path)!=4) throw error(path,"Unsupported transport snapshot format");
+            if(integer(o,"format_version",path)!=6) throw error(path,"Unsupported transport snapshot format");
             if(o.has("abilities")) {
                 if(o.has("transport_capabilities") || o.has("thermal_control")) throw error(path,"Choose abilities OR legacy capability fields, not both");
                 var compiled=TransportConfiguration.abilities(o.get("abilities"),path+".abilities").compile();
@@ -174,28 +173,28 @@ public final class TransportJson {
         });
     }
     private static TransportCalibration calibration(JsonObject o, String path) {
-        fields(o, path, "version", "velocity_change_bonus", "thermal_tau_ticks", "thermal_speed_per_second", "light_reduction", "max_pressure_difference", "pressure_release_tau_ticks", "reseal_ratio", "environment", "motion", "exchange");
+        fields(o, path, "version", "velocity_change_bonus", "thermal_tau_ticks", "thermal_speed_per_second", "light_reduction", "environment", "motion", "exchange");
         var exchange=object(o,"exchange",path);
         fields(exchange,path+".exchange","pressure_half_life_ticks","humidity_half_life_ticks","containment_thermal_multipliers");
         var e = object(o, "environment", path); var motion = object(o, "motion", path);
         fields(e, path + ".environment", "base", "biome_scale", "biome_min", "biome_max", "solar_gain", "contact_heat", "dimension_bases");
-        fields(motion,path+".motion","window_ticks","quiet_ticks");
+        fields(motion,path+".motion","sample_interval_ticks");
         List<Integer> light = new ArrayList<>(); for (JsonElement element : array(o, "light_reduction", path)) light.add(Math.toIntExact(exact(element, path + ".light_reduction")));
         Map<String, Double> dimensionBases = new HashMap<>();
         object(e, "dimension_bases", path + ".environment").entrySet().forEach(entry -> dimensionBases.put(entry.getKey(), numeric(entry.getValue(), path + ".environment.dimension_bases." + entry.getKey())));
         return new TransportCalibration(text(o, "version", path), numbers(o, "velocity_change_bonus", path), numbers(o, "thermal_tau_ticks", path),
-            numbers(o, "thermal_speed_per_second", path), light, numbers(o, "max_pressure_difference", path), number(o, "pressure_release_tau_ticks", path), number(o, "reseal_ratio", path),
+            numbers(o, "thermal_speed_per_second", path), light,
             new TransportCalibration.Environment(number(e, "base", path), number(e, "biome_scale", path), number(e, "biome_min", path), number(e, "biome_max", path), number(e, "solar_gain", path), number(e, "contact_heat", path), dimensionBases),
-            new TransportCalibration.Motion(intValue(motion,"window_ticks",path),intValue(motion,"quiet_ticks",path)),
+            new TransportCalibration.Motion(intValue(motion,"sample_interval_ticks",path)),
             new TransportCalibration.Exchange(numbers(exchange,"pressure_half_life_ticks",path),numbers(exchange,"humidity_half_life_ticks",path),numbers(exchange,"containment_thermal_multipliers",path)));
     }
 
     public static JsonObject writeState(TransportState state) {
-        var o = new JsonObject(); o.addProperty("format_version", 2);
+        var o = new JsonObject(); o.addProperty("format_version", 3);
         if (state.internalTemperature() != null) o.addProperty("internal_temperature", state.internalTemperature());
         if (state.internalPressure() != null) o.addProperty("internal_pressure", state.internalPressure());
         if (state.interior().humidity() != null) o.addProperty("internal_humidity", state.interior().humidity());
-        o.addProperty("pressure_releasing", state.pressureReleasing()); o.addProperty("effective_age_ticks", state.effectiveAgeTicks());
+        o.addProperty("effective_age_ticks", state.effectiveAgeTicks());
         o.addProperty("impact_sequence", state.impactSequence()); o.addProperty("impact_settled", state.impactSettled());
         var counters = new JsonObject(); state.exposure().forEach((factor, counter) -> {
             var c = new JsonObject(); c.addProperty("grace_remaining", counter.graceRemaining()); c.addProperty("remainder_ticks", counter.remainderTicks());
@@ -206,8 +205,8 @@ public final class TransportJson {
     }
     public static TransportState state(JsonObject o, TransportSnapshot snapshot, String path) {
         return checked(path, () -> {
-            fields(o, path, "format_version", "internal_temperature", "internal_pressure", "internal_humidity", "pressure_releasing", "effective_age_ticks", "impact_sequence", "impact_settled", "exposure_ticks");
-            if (integer(o,"format_version",path) != 2) throw error(path,"Unsupported interior state save format");
+            fields(o, path, "format_version", "internal_temperature", "internal_pressure", "internal_humidity", "effective_age_ticks", "impact_sequence", "impact_settled", "exposure_ticks");
+            if (integer(o,"format_version",path) != 3) throw error(path,"Unsupported interior state save format");
             Map<TransportState.Factor, TransportState.Exposure> counters = new EnumMap<>(TransportState.Factor.class);
             var source = object(o, "exposure_ticks", path);
             for (var entry : source.entrySet()) {
@@ -222,12 +221,10 @@ public final class TransportJson {
             var interior = new TransportInteriorState(optionalNumber(o,"internal_temperature",path),
                 optionalNumber(o,"internal_pressure",path),optionalNumber(o,"internal_humidity",path),
                 null,TransportInteriorState.Structure.UNKNOWN);
-            var result = new TransportState(interior,
-                bool(o, "pressure_releasing", path), number(o, "effective_age_ticks", path), counters, integer(o, "impact_sequence", path), bool(o, "impact_settled", path), null);
+            var result = new TransportState(interior, number(o, "effective_age_ticks", path), counters, integer(o, "impact_sequence", path), bool(o, "impact_settled", path), null);
             if (result.internalTemperature() != null != snapshot.properties().needsTemperature()
                 || result.internalPressure() != null != snapshot.needsPressure()
                 || snapshot.properties().needsHumidity() && result.interior().humidity()==null
-                || result.pressureReleasing() && !snapshot.capabilities().holdsPressure()
                 || snapshot.properties().aging() == null && result.effectiveAgeTicks() != 0
                 || snapshot.properties().impact() == null && result.impactSequence() != 0)
                 throw error(path, "Saved state does not match frozen rules");
@@ -274,17 +271,17 @@ public final class TransportJson {
         }));
     }
     public static JsonObject writeImpactState(TransportImpactSampler.State state) {
-        var o = new JsonObject(); o.addProperty("format_version", 2); o.addProperty("event_sequence", state.eventSequence());
-        o.addProperty("peak", state.peak()); o.addProperty("active", state.active()); o.addProperty("armed", state.armed()); o.addProperty("quiet_ticks", state.quietTicks());
+        var o = new JsonObject(); o.addProperty("format_version", 3); o.addProperty("event_sequence", state.eventSequence());
+        o.addProperty("peak", state.peak()); o.addProperty("active", state.active()); o.addProperty("armed", state.armed());
         return o;
     }
     public static Restore<TransportImpactSampler.State> restoreImpactState(JsonObject raw, String path) {
         return restore(raw, () -> checked(path, () -> {
-            fields(raw, path, "format_version", "event_sequence", "peak", "active", "armed", "quiet_ticks");
-            if(integer(raw,"format_version",path)!=2) throw error(path,"Unsupported velocity event save format");
+            fields(raw, path, "format_version", "event_sequence", "peak", "active", "armed");
+            if(integer(raw,"format_version",path)!=3) throw error(path,"Unsupported velocity event save format");
             // Preserve the event sequence/peak, but NEVER restore a continuous velocity baseline or rearm on restart.
             return new TransportImpactSampler.State(integer(raw, "event_sequence", path), number(raw, "peak", path), bool(raw, "active", path),
-                bool(raw, "armed", path), intValue(raw, "quiet_ticks", path)).paused();
+                bool(raw, "armed", path)).paused();
         }));
     }
     private static <T> Restore<T> restore(JsonObject raw, java.util.function.Supplier<T> reader) {

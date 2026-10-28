@@ -13,16 +13,16 @@ class TransportLabelsTest {
     @Test void noDemandNeverCreatesALabelAndLegacyNamesDoNotProduceCapabilities() {
         assertTrue(TransportLabels.properties(TransportProperties.NONE).isEmpty());
         assertTrue(TransportLabels.capabilities(TransportCapabilities.NONE,false).isEmpty());
-        assertEquals(7,TransportLabels.capabilities(TransportCapabilities.NONE,true).size());
+        assertEquals(6,TransportLabels.capabilities(TransportCapabilities.NONE,true).size());
         assertTrue(TransportLabels.parse("cargoverse:fragile,cargoverse:flammable").isEmpty());
         assertNull(TransportLabels.description("cargoverse:transport/capability/sealing/3"));
         assertNull(TransportLabels.description("cargoverse:transport/capability/cushioning/4"));
         assertNull(TransportLabels.description("other:transport/property/fragile"));
     }
     @Test void displayTokensCarryNumericalValuesWithoutOldIdsOrFixedFiveSlotTruncation() {
-        var caps=new TransportCapabilities(2,2,3,3,3,3,3);
+        var caps=new TransportCapabilities(2,2,3,3,3,3);
         var codes=TransportLabels.capabilities(caps,false);
-        assertEquals(7,codes.size()); assertEquals(codes,TransportLabels.parse(String.join(",",codes)));
+        assertEquals(6,codes.size()); assertEquals(codes,TransportLabels.parse(String.join(",",codes)));
         var line=TransportLabels.description(codes.get(2));
         assertEquals(TransportPresentation.PREFIX+"capability.cushioning",line.key());
         assertEquals(List.of("3"),line.arguments());
@@ -40,7 +40,7 @@ class TransportLabelsTest {
         assertEquals(List.of("cargoverse:transport/property/fragile"),codes);
         assertEquals("fragile",TransportLabels.decalArtwork(codes.getFirst()));
         assertEquals(TransportPresentation.Trait.FRAGILE.key(),TransportLabels.description(codes.getFirst()).key());
-        assertTrue(TransportLabels.capabilities(new TransportCapabilities(0,0,3,0,0,0,0),false).stream().noneMatch(c->c.contains("fragile")));
+        assertTrue(TransportLabels.capabilities(new TransportCapabilities(0,0,3,0,0,0),false).stream().noneMatch(c->c.contains("fragile")));
     }
     @Test void numericLightAndTemperatureZeroAreNotMissingDemand() {
         var p=properties("""

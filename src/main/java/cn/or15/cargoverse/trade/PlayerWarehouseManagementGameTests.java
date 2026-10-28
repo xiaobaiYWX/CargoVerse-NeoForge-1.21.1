@@ -61,7 +61,8 @@ public final class PlayerWarehouseManagementGameTests {
             var inv = setup.vault().getInventoryOfBlock();
             inv.setStackInSlot(0, new ItemStack(Items.BREAD, 10));
             inv.setStackInSlot(1, new ItemStack(Items.CARROT, 8));
-            inv.setStackInSlot(2, new ItemStack(Items.WHEAT, 9));
+            for(int slot=2;slot<7;slot++) inv.setStackInSlot(slot,new ItemStack(Items.WHEAT,64));
+            inv.setStackInSlot(7,new ItemStack(Items.WHEAT,4));
             core.refreshVaultStock();
             var data = CargoDataReloadListener.INSTANCE.get();
             var definition = data.container(ResourceLocation.parse("cargoverse:spl/courier_mc_s")).orElseThrow();
@@ -96,8 +97,8 @@ public final class PlayerWarehouseManagementGameTests {
             helper.assertTrue(!terminal.executeWarehouseTransfer(owner, true), "Inactive mode button executed");
             helper.assertTrue(terminal.executeWarehouseTransfer(owner, false), "Courier failed to load actual wheat");
             var loaded = repository.findById(id);
-            helper.assertTrue(loaded.load().units() == 5 && ItemCargoLoads.identity(loaded.load()).itemId().equals(ResourceLocation.parse("minecraft:wheat"))
-                && inv.getStackInSlot(2).getCount() == 4,
+            helper.assertTrue(loaded.load().units() == 320 && ItemCargoLoads.identity(loaded.load()).itemId().equals(ResourceLocation.parse("minecraft:wheat"))
+                && core.listing(wheat.id().toString()).units() == 4,
                 "Native items/count diverged");
             helper.assertTrue(core.walletBalance() == 0 && core.totalTradeValue() == 0 && core.totalCargoThroughput() == 0
                 && owner.getInventory().isEmpty(), "Management transfer charged money or recorded public trade");
@@ -111,14 +112,14 @@ public final class PlayerWarehouseManagementGameTests {
             helper.assertTrue(terminal.toggleWarehouseMode(manager), "Manager could not switch mode");
             terminal.setWarehouseRequestedUnits(manager, 2);
             helper.assertTrue(terminal.executeWarehouseTransfer(manager, true), "Manager failed to unload owner's cargo");
-            helper.assertTrue(repository.findById(id).load().units() == 3 && inv.getStackInSlot(2).getCount() == 6,
+            helper.assertTrue(repository.findById(id).load().units() == 192 && core.listing(wheat.id().toString()).units() == 132,
                 "Management unload did not conserve exact counts");
             helper.assertTrue(PlayerWarehouseManagementService.preview(level, terminal, true, 0, 1).selectionCount() == 1,
                 "Unloading showed goods outside the detected container");
             for (int i=0; i<inv.getSlots(); i++) inv.setStackInSlot(i, new ItemStack(Items.STONE, 64));
             core.refreshVaultStock();
             helper.assertTrue(!terminal.executeWarehouseTransfer(owner, true)
-                && repository.findById(id).load().units() == 3, "Full vault consumed cargo");
+                && repository.findById(id).load().units() == 192, "Full vault consumed cargo");
             core.configureWarehouseItemOffer(data.good(ResourceLocation.parse("minecraft:wheat")).orElseThrow().identity(),
                 new cn.or15.cargoverse.playertrade.item.ItemTradeOffer(3, 4, true, true));
             var savedOffers = core.saveWithoutMetadata(level.registryAccess()).getCompound("TradeOffers");

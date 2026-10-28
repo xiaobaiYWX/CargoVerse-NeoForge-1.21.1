@@ -35,7 +35,7 @@ public final class RealItemCargoLifecycleGameTests {
         var raw=CargoContainerInstanceCodec.encode(source);
         var decoded=CargoContainerInstanceCodec.decode(raw,helper.getLevel().registryAccess());
         helper.assertTrue(decoded!=null && decoded.load().identity().equals(source.load().identity())
-            && decoded.load().units()==12 && decoded.totalMass()==69,"Exact cargo failed container save round-trip");
+            && decoded.load().units()==12 && decoded.totalMass()==45.4,"Exact cargo failed container save round-trip");
         helper.assertTrue(!raw.getCompound("Load").contains("Good") && !raw.getCompound("Load").contains("Integrity"),
             "Abstract snapshot or integrity remains in the save");
         var data=new CargoContainerSavedData(); data.put(source);
@@ -103,14 +103,15 @@ public final class RealItemCargoLifecycleGameTests {
         });
     }
 
-    @GameTest(template="rail_empty",timeoutTicks=25,batch="real_item_lifecycle")
-    public static void hudUsesRealItemNameAndQuantityWithoutIntegrity(GameTestHelper helper) {
+    @GameTest(templateNamespace="cargoverse_inspection",template="rail_empty",timeoutTicks=25,batch="inspection_content")
+    public static void pdaUsesRealItemNameAndQuantityWithoutIntegrity(GameTestHelper helper) {
         var source=asset(helper);
-        var info=CargoDisplayInfo.fromInstance(source);
-        helper.assertTrue(info.cargoName().equals("Named iron") && info.cargoUnits()==12,"HUD lost component name or item count");
-        helper.assertTrue(CargoInfoService.buildInfoLines(helper.getLevel(),source).stream().noneMatch(line ->
-            cn.or15.cargoverse.network.CargoInfoResponsePacket.translationKey(line).contains("integrity")),
-            "Removed integrity still appears on the HUD");
+        var viewer=net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+            new com.mojang.authlib.GameProfile(source.ownerId(),"PdaTest"));
+        var info=CargoInspectionProjection.create(helper.getLevel(),viewer,source);
+        helper.assertTrue(info.cargoName().equals("Named iron") && info.quantity().equals("12 pcs"),"PDA lost component name or item count");
+        helper.assertTrue(info.readings().stream().noneMatch(row->row.key().contains("integrity")),
+            "Removed integrity still appears on the PDA");
         helper.succeed();
     }
 

@@ -5,19 +5,19 @@ import java.util.Set;
 /** Existing authored abilities, not the dimensions or a limit on the number of internal state groups. */
 public record TransportCapabilities(int containmentLevel, int sealingLevel, int cushioningLevel,
                                     int insulationLevel, int thermalControlLevel, int lightBlockingLevel,
-                                    int pressureResistanceLevel, TransportTypes.Abilities declarations) {
+                                    TransportTypes.Abilities declarations) {
     public TransportCapabilities(int containmentLevel,int sealingLevel,int cushioningLevel,int insulationLevel,
-                                 int thermalControlLevel,int lightBlockingLevel,int pressureResistanceLevel) {
-        this(containmentLevel,sealingLevel,cushioningLevel,insulationLevel,thermalControlLevel,lightBlockingLevel,pressureResistanceLevel,null);
+                                 int thermalControlLevel,int lightBlockingLevel) {
+        this(containmentLevel,sealingLevel,cushioningLevel,insulationLevel,thermalControlLevel,lightBlockingLevel,null);
     }
-    public static final TransportCapabilities NONE = new TransportCapabilities(0, 0, 0, 0, 0, 0, 0);
+    public static final TransportCapabilities NONE = new TransportCapabilities(0, 0, 0, 0, 0, 0);
     public TransportCapabilities {
         TransportProperties.level(containmentLevel, 0, 2); TransportProperties.level(sealingLevel, 0, 2);
-        for (int v : new int[]{cushioningLevel, insulationLevel, thermalControlLevel, lightBlockingLevel, pressureResistanceLevel})
+        for (int v : new int[]{cushioningLevel, insulationLevel, thermalControlLevel, lightBlockingLevel})
             TransportProperties.level(v, 0, 3);
         if (declarations != null) {
             if (containmentLevel != declarations.integer("containment",0) || sealingLevel != declarations.integer("sealing",0)
-                || cushioningLevel != 0 || insulationLevel != 0 || thermalControlLevel != 0 || lightBlockingLevel != 0 || pressureResistanceLevel != 0)
+                || cushioningLevel != 0 || insulationLevel != 0 || thermalControlLevel != 0 || lightBlockingLevel != 0)
                 throw new IllegalArgumentException("Registered abilities cannot overlap legacy grades");
         }
     }
@@ -25,7 +25,6 @@ public record TransportCapabilities(int containmentLevel, int sealingLevel, int 
     public boolean hasEnvironmentControl() { return hasThermalControl() || declarations!=null
         && (declarations.get("pressure_control")!=null || declarations.get("humidity_control")!=null || declarations.get("internal_lighting")!=null
             || declarations.get("orientation_control")!=null); }
-    public boolean holdsPressure() { return sealingLevel == 2 && (declarations == null ? pressureResistanceLevel > 0 : declarations.scalar("pressure_resistance",0)>0); }
     public void requireLiquidChamber() {
         if (sealingLevel < 1) throw new IllegalArgumentException("Liquid chamber must be at least liquid-tight");
     }

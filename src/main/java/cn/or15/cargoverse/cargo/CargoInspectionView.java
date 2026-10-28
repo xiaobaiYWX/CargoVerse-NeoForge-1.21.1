@@ -7,27 +7,53 @@ import java.util.List;
 public record CargoInspectionView(long id, String name, String cargoName, String good, String quantity,
     String owner, String price, String mass, long loss, boolean canClear,
     List<Entry> abilities, List<Entry> readings) {
+    private static final int MAX_ROWS=32,MAX_TEXT=512,MAX_ARGUMENTS=16;
     /** Readings carry a risk key in state; abilities carry their bounded icon presentation token. */
-    public record Entry(String key, String value, String state) { }
-    public CargoInspectionView { abilities = List.copyOf(abilities); readings = List.copyOf(readings); }
+    public record Entry(String key, String value, String state, CargoInspectionGauge gauge, List<String> arguments) {
+        public Entry {
+            java.util.Objects.requireNonNull(key);java.util.Objects.requireNonNull(value);java.util.Objects.requireNonNull(state);
+            arguments=List.copyOf(arguments);
+            if(arguments.size()>MAX_ARGUMENTS)throw new IllegalArgumentException("Too many inspection text arguments");
+        }
+        public Entry(String key,String value,String state,CargoInspectionGauge gauge){this(key,value,state,gauge,List.of());}
+        public static Entry ability(String id,String translationKey,List<String> arguments,String icon) {
+            return new Entry(id,translationKey,icon,null,arguments);
+        }
+    }
+    public CargoInspectionView {
+        abilities = List.copyOf(abilities); readings = List.copyOf(readings);
+        if(abilities.size()>MAX_ROWS||readings.size()>MAX_ROWS)throw new IllegalArgumentException("Too many inspection rows");
+        if(abilities.stream().anyMatch(e->e.gauge()!=null)||readings.stream().anyMatch(e->e.gauge()==null||!e.arguments().isEmpty()))
+            throw new IllegalArgumentException("Inspection abilities and readings have different presentation contracts");
+    }
     public void write(FriendlyByteBuf b) {
         b.writeVarLong(id); text(b,name); text(b,cargoName); text(b,good); text(b,quantity);
         text(b,owner); text(b,price); text(b,mass); b.writeVarLong(loss); b.writeBoolean(canClear);
         rows(b,abilities); rows(b,readings);
     }
     public static CargoInspectionView read(FriendlyByteBuf b) {
-        return new CargoInspectionView(b.readVarLong(), b.readUtf(512),b.readUtf(512),b.readUtf(512),b.readUtf(512),
-            b.readUtf(512),b.readUtf(512),b.readUtf(512),b.readVarLong(),b.readBoolean(),rows(b),rows(b));
+        return new CargoInspectionView(b.readVarLong(), b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),
+            b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),b.readUtf(MAX_TEXT),b.readVarLong(),b.readBoolean(),rows(b),rows(b));
     }
-    private static void text(FriendlyByteBuf b,String s) { b.writeUtf(s.length()>512?s.substring(0,512):s,512); }
+    private static void text(FriendlyByteBuf b,String s) { b.writeUtf(s.length()>MAX_TEXT?s.substring(0,MAX_TEXT):s,MAX_TEXT); }
     private static void rows(FriendlyByteBuf b,List<Entry> rows) {
-        if(rows.size()>32) throw new IllegalArgumentException("Too many inspection rows");
-        b.writeVarInt(rows.size()); for(var row:rows) {text(b,row.key());text(b,row.value());text(b,row.state());}
+        b.writeVarInt(rows.size()); for(var row:rows) {
+            text(b,row.key());text(b,row.value());text(b,row.state());
+            b.writeBoolean(row.gauge()!=null);if(row.gauge()!=null)row.gauge().write(b);
+            b.writeVarInt(row.arguments().size());for(String argument:row.arguments())text(b,argument);
+        }
     }
     private static List<Entry> rows(FriendlyByteBuf b) {
-        int count=b.readVarInt(); if(count<0||count>32) throw new IllegalArgumentException("Invalid inspection rows");
-        var out=new java.util.ArrayList<Entry>();
-        for(int i=0;i<count;i++) out.add(new Entry(b.readUtf(512),b.readUtf(512),b.readUtf(512)));
+        int count=b.readVarInt(); if(count<0||count>MAX_ROWS) throw new IllegalArgumentException("Invalid inspection rows");
+        var out=new java.util.ArrayList<Entry>(count);
+        for(int i=0;i<count;i++) {
+            String key=b.readUtf(MAX_TEXT),value=b.readUtf(MAX_TEXT),state=b.readUtf(MAX_TEXT);
+            var gauge=b.readBoolean()?CargoInspectionGauge.read(b):null;
+            int size=b.readVarInt();if(size<0||size>MAX_ARGUMENTS)throw new IllegalArgumentException("Invalid inspection text arguments");
+            var arguments=new java.util.ArrayList<String>(size);
+            for(int j=0;j<size;j++)arguments.add(b.readUtf(MAX_TEXT));
+            out.add(new Entry(key,value,state,gauge,arguments));
+        }
         return List.copyOf(out);
     }
 }

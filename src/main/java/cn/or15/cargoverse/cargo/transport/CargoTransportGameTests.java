@@ -29,7 +29,7 @@ public final class CargoTransportGameTests {
         return new CargoContainerDefinition(id("test:numeric_box"),3,id("test:box"),id("test:maker"),"Box","",
             CargoContainerDefinition.SizeClass.S,id("cargoverse:void_byte"),1,100,5,
             Set.of(liquid?CargoClass.LIQUID:CargoClass.SOLID),Map.of(),Set.of(),List.of(),Set.of(),
-            new TransportCapabilities(0,liquid?1:0,0,0,0,0,0),null);
+            new TransportCapabilities(0,liquid?1:0,0,0,0,0),null);
     }
     private static CargoContainerInstance empty(GameTestHelper helper,boolean liquid,BlockPos origin) {
         var d=definition(liquid);
@@ -58,40 +58,73 @@ public final class CargoTransportGameTests {
         var identity=ItemCargoIdentity.capture(new ItemStack(Items.IRON_INGOT),helper.getLevel().registryAccess());
         return load(helper,asset,ItemCargoLoad.load(new ItemCargoPayload(identity,10),rules,asset.container(),0),false);
     }
-    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
-    public static void safeMotionUsesRuntimeMemoryAndHudDoesNotCommitOrResample(GameTestHelper helper) {
+    private static CargoInspectionView inspectionView(net.minecraft.server.level.ServerLevel level,CargoContainerInstance asset) {
+        var viewer=net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+            new com.mojang.authlib.GameProfile(asset.ownerId(),"PdaTest"));
+        return CargoInspectionProjection.create(level,viewer,asset);
+    }
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="endpoint_motion_cache")
+    public static void safeMotionUsesRuntimeMemoryAndInspectionDoesNotCommitOrResample(GameTestHelper helper) {
         var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level); var asset=fragile(helper);
         repo.save(asset);
         helper.assertTrue(!CargoTransportService.needsEnvironmentUpdates(asset),"Pure fragile cargo still scheduled full environment work");
         helper.assertTrue(CargoTransportService.environment(level,asset)==asset,"Pure fragile cargo generated an environment proposal");
         helper.assertTrue(CargoTransportService.impact(level,asset)==asset,"Baseline sampling rewrote the cargo ledger");
-        var cached=CargoTransportMotionCache.peek(level,asset); int count=cached.window.sampleCount();
-        helper.assertTrue(CargoTransportService.impact(level,asset)==asset && count==cached.window.sampleCount(),"Repeated tick resampled or rewrote the ledger");
+        var cached=CargoTransportMotionCache.peek(level,asset); int count=cached.sampler.sampleCount();
+        long firstTick=cached.sampler.tick();
+        helper.assertTrue(CargoTransportService.impact(level,asset)==asset && count==cached.sampler.sampleCount(),"Repeated tick resampled or rewrote the ledger");
         var noTilt=TransportWorldSampler.sample(level,asset.physical(),false);
         helper.assertTrue(noTilt.gravity()==null && noTilt.supportTiltDegrees()==null,"Motion-only read still fetched gravity/tilt");
         helper.assertTrue(noTilt==TransportWorldSampler.sample(level,asset.physical(),false),"Same tick did not reuse the reference-point sample");
-        helper.runAfterDelay(3,()-> {
+        helper.runAfterDelay(9,()-> {
+            helper.assertTrue(CargoTransportService.beforeTransfer(level,asset)==asset,"Early transfer query changed the ledger");
+            helper.assertTrue(cached.sampler.tick()==firstTick && cached.sampler.sampleCount()==1,
+                "An intervening tick or transfer request created an extra velocity sample");
+        });
+        helper.runAfterDelay(10,()-> {
+            helper.assertTrue(CargoTransportService.impact(level,asset)==asset,"Safe endpoint wrote the ledger");
+            helper.assertTrue(cached.sampler.tick()==firstTick+10 && cached.sampler.known() && cached.sampler.sampleCount()==2,
+                "The second endpoint did not become a valid ten-tick comparison");
             var current=CargoContainerSavedData.get(level).get(asset.containerId());
-            helper.assertTrue(current==asset,"Safe per-tick sampling published full cargo records");
-            var entry=CargoTransportMotionCache.peek(level,current); int before=entry.window.sampleCount();
-            var view=CargoTransportService.presentation(level,current);
-            helper.assertTrue(view.load().content().session().report().current(TransportState.Factor.IMPACT,level.getGameTime())!=null,
-                "HUD lost the live report after removing per-tick ledger writes");
-            CargoInfoService.buildInfoLines(level,current);
-            helper.assertTrue(CargoContainerSavedData.get(level).get(asset.containerId())==current && entry.window.sampleCount()==before,
+            helper.assertTrue(current==asset,"Safe endpoint sampling published full cargo records");
+            var entry=CargoTransportMotionCache.peek(level,current); int before=entry.sampler.sampleCount();
+            var view=inspectionView(level,current);
+            helper.assertTrue(view.readings().stream().anyMatch(row->row.gauge().kind()==CargoInspectionGauge.Kind.IMPACT
+                && Double.valueOf(0).equals(row.gauge().current())),"Inspection lost the committed zero impact history");
+            inspectionView(level,current);
+            helper.assertTrue(CargoContainerSavedData.get(level).get(asset.containerId())==current && entry.sampler.sampleCount()==before,
                 "HUD mutated authoritative cargo or sampled the world again");
             repo.save(current.withLoad(CargoLoad.EMPTY));
-            helper.assertTrue(CargoTransportMotionCache.peek(level,current)==null,"Emptying retained the runtime window");
+            helper.assertTrue(CargoTransportMotionCache.peek(level,current)==null,"Emptying retained the runtime samples");
             helper.succeed();
         });
     }
-    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
+    @GameTest(templateNamespace="cargoverse_inspection",template="rail_empty",timeoutTicks=30,batch="inspection_history")
+    public static void historicalImpactCommitsAndAppendResetsOnlyItsDisplayCounter(GameTestHelper helper) {
+        var level=helper.getLevel();var repo=CargoInstanceRepository.get(level);var original=fragile(helper);
+        long tick=level.getServer().overworld().getGameTime();
+        var frame=TransportWorldSampler.sample(level,original.physical(),false);
+        var cache=CargoTransportMotionCache.get(level,original);
+        cache.sampler.sample(tick-10,tick-10,frame.motionKey(),12,0,0);
+        var committed=CargoTransportService.impact(level,original);repo.save(committed);
+        helper.assertTrue(committed.peakImpactSpeed()==12 && original.peakImpactSpeed()==0,"Peak history mutated its source or was not proposed");
+        helper.assertTrue(repo.peekAt(original.physical().origin()).peakImpactSpeed()==12,"Peak history was not committed");
+        var content=(ItemCargoLoad)committed.load().content();
+        var extra=new ItemCargoLoad(new ItemCargoPayload(content.identity(),content.amount()+1),content.transport(),content.session());
+        var appended=committed.withLoad(new CargoLoad(extra,committed.load().affixState(),committed.load().acquisitionCost()+1,"active","",0));repo.save(appended);
+        helper.assertTrue(appended.peakImpactSpeed()==0 && appended.transportLoss()==0,"Appending did not reset the display counters");
+        var sameTick=CargoTransportService.impact(level,appended);
+        helper.assertTrue(sameTick==appended,"Old motion was replayed as a post-loading peak or damage");
+        helper.assertTrue(appended.load().content().session().state().impactSettled(),"Resetting display history reset the damage ledger");
+        repo.save(appended.withLoad(CargoLoad.EMPTY));helper.succeed();
+    }
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="endpoint_motion_cache")
     public static void uncommittedHitRemainsReplayableAndCommittedHitBillsOnlyOnce(GameTestHelper helper) {
         var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level); var asset=fragile(helper);
         long tick=level.getServer().overworld().getGameTime();
         var frame=TransportWorldSampler.sample(level,asset.physical(),false);
         var entry=CargoTransportMotionCache.get(level,asset);
-        entry.window.sample(tick-1,tick-1,frame.motionKey(),12,0,0);
+        entry.sampler.sample(tick-10,tick-10,frame.motionKey(),12,0,0);
         var proposal=CargoTransportService.impact(level,asset);
         helper.assertTrue(asset.load().units()==10 && proposal.load().units()==9,"Motion proposal mutated its source or missed the hit");
         var retry=CargoTransportService.impact(level,asset);
@@ -99,17 +132,17 @@ public final class CargoTransportGameTests {
             "Discarded proposal consumed the event or generated another event ID");
         repo.save(retry);
         helper.assertTrue(CargoTransportService.impact(level,retry)==retry,"Committed hit billed or published twice");
-        helper.assertTrue(CargoTransportMotionCache.get(level,retry)==entry,"Committing an event lost the runtime window");
+        helper.assertTrue(CargoTransportMotionCache.get(level,retry)==entry,"Committing an event lost the runtime samples");
         entry.publishCheckpoint(); // An uncommitted later checkpoint must not invalidate the accepted source.
         helper.assertTrue(CargoTransportMotionCache.get(level,retry)==entry,"An uncommitted checkpoint displaced the last committed source");
         var paused=retry.withLoad(retry.load().withContent(retry.load().content().withSession(retry.load().content().session().paused())));
         repo.save(paused);
         helper.assertTrue(CargoTransportMotionCache.peek(level,paused)==null,"Explicit pause retained live samples");
         var resumed=CargoTransportService.impact(level,paused);
-        helper.assertTrue(resumed==paused && !CargoTransportMotionCache.peek(level,paused).window.armed(),"Resume billed a jump or immediately rearmed");
+        helper.assertTrue(resumed==paused && !CargoTransportMotionCache.peek(level,paused).sampler.armed(),"Resume billed a jump or immediately rearmed");
         repo.save(paused.withLoad(CargoLoad.EMPTY)); helper.succeed();
     }
-    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="endpoint_motion_cache")
     public static void environmentCommitKeepsMotionButPhysicalRebindingInvalidatesIt(GameTestHelper helper) {
         var level=helper.getLevel(); var repo=CargoInstanceRepository.get(level);
         var empty=empty(helper,false,helper.absolutePos(new BlockPos(6,2,6)));
@@ -122,29 +155,29 @@ public final class CargoTransportGameTests {
             var current=CargoContainerSavedData.get(level).get(asset.containerId());
             var updated=CargoTransportService.environment(level,current); repo.save(updated);
             helper.assertTrue(CargoTransportMotionCache.peek(level,updated)==initial,"Environment commit discarded continuous motion samples");
-            var view=CargoTransportService.presentation(level,updated);
-            helper.assertTrue(view.load().content().session().report().current(TransportState.Factor.TEMPERATURE,level.getGameTime())!=null,
-                "Live motion presentation erased the environment report");
+            var view=inspectionView(level,updated);
+            helper.assertTrue(view.readings().stream().anyMatch(row->row.gauge().kind()==CargoInspectionGauge.Kind.TEMPERATURE
+                && row.gauge().current()!=null),"Inspection lost the committed environment reading");
             var moved=updated.withPhysical(new CargoPhysicalState(updated.physical().dimensionId(),"","",0,"test:box",
                 updated.physical().origin().east(),1,1,1,1));
             repo.save(moved);
-            helper.assertTrue(CargoTransportMotionCache.peek(level,moved)==null,"Physical rebind retained the old motion window");
+            helper.assertTrue(CargoTransportMotionCache.peek(level,moved)==null,"Physical rebind retained the old motion samples");
             repo.save(moved.withLoad(CargoLoad.EMPTY)); helper.succeed();
         });
     }
-    @GameTest(template="rail_empty",timeoutTicks=30,batch="short_motion_cache")
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="endpoint_motion_cache")
     public static void runtimeWindowDoesNotLeakAcrossReloadsOrIdenticalNewBatches(GameTestHelper helper) {
         var level=helper.getLevel(); var first=fragile(helper);
         CargoTransportService.impact(level,first); var old=CargoTransportMotionCache.peek(level,first);
         var decoded=CargoContentCodec.decode(CargoContentCodec.encode(first.load().content()),level.registryAccess());
         var restored=first.withLoad(first.load().withContent(decoded));
         CargoTransportService.impact(level,restored);
-        helper.assertTrue(CargoTransportMotionCache.peek(level,restored)!=old && !CargoTransportMotionCache.peek(level,restored).window.armed(),
+        helper.assertTrue(CargoTransportMotionCache.peek(level,restored)!=old && !CargoTransportMotionCache.peek(level,restored).sampler.armed(),
             "Restored cargo reused old transient history");
         var fresh=load(helper,first.withLoad(CargoLoad.EMPTY),first.load().content(),false);
         CargoTransportService.impact(level,fresh);
-        helper.assertTrue(CargoTransportMotionCache.peek(level,fresh).window.sampleCount()==1
-            && CargoTransportMotionCache.peek(level,fresh).window.armed(),"Identical new batch inherited another batch's event state");
+        helper.assertTrue(CargoTransportMotionCache.peek(level,fresh).sampler.sampleCount()==1
+            && CargoTransportMotionCache.peek(level,fresh).sampler.armed(),"Identical new batch inherited another batch's event state");
         CargoTransportService.forgetMotion(level,fresh.containerId()); helper.succeed();
     }
 
@@ -156,7 +189,7 @@ public final class CargoTransportGameTests {
         var player=net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
             new com.mojang.authlib.GameProfile(asset.ownerId(),"CV_Archive"));
         var d=definition(false);
-        var caps=new TransportCapabilities(2,1,3,2,0,3,0);
+        var caps=new TransportCapabilities(2,1,3,2,0,3);
         var equipped=new CargoContainerDefinition(d.id(),d.schemaVersion(),d.template(),d.manufacturer(),d.displayName(),d.description(),d.sizeClass(),
             d.tradeCurrency(),d.dispatchPoints(),d.capacity(),d.emptyMass(),d.allowedCargoClasses(),d.cargoClassCapacityModifiers(),
             d.specialDesigns(),d.designDefects(),d.tags(),caps,null);
@@ -207,10 +240,9 @@ public final class CargoTransportGameTests {
             var water=report.current(TransportState.Factor.WATER,level.getServer().overworld().getGameTime());
             helper.assertTrue(water!=null && water.risk()==TransportEvaluator.Risk.LOSS && water.lostAmount()==10,
                 "Committed loss did not carry the evaluator's display report");
-            var lines=CargoInfoService.buildInfoLines(level,updated);
-            helper.assertTrue(lines.stream().anyMatch(line->cn.or15.cargoverse.network.CargoInfoResponsePacket.translationKey(line)
-                .equals("transport.cargoverse.hud.status") && cn.or15.cargoverse.network.CargoInfoResponsePacket.translationArgs(line).contains("10 pcs")),
-                "HUD lost native loss units or used old affix metadata");
+            var view=inspectionView(level,updated);
+            helper.assertTrue(view.loss()==10 && view.quantity().equals("70 pcs"),
+                "PDA lost native loss units or used old affix metadata");
             helper.assertTrue(CargoTransportService.environment(level,updated).equals(updated),"Same tick applied loss twice");
             var current=(ItemCargoLoad)updated.load().content();
             var appended=current.append(new ItemCargoPayload(identity,5),rules,updated.container(),level.getGameTime()).load().orElseThrow();
@@ -298,7 +330,7 @@ public final class CargoTransportGameTests {
     public static void operatingSettingsAreFrozenAndSurviveEmptyingWithoutResettingTemperature(GameTestHelper helper) {
         var level=helper.getLevel(); var asset=empty(helper,false,helper.absolutePos(new BlockPos(6,2,6)));
         var d=definition(false);
-        var caps=new TransportCapabilities(0,0,0,0,1,0,0);
+        var caps=new TransportCapabilities(0,0,0,0,1,0);
         var control=new TransportCapabilities.ThermalControl(Set.of(TransportCapabilities.Mode.COOLING),-10,60,
             new TransportCapabilities.Settings(TransportCapabilities.Mode.OFF,20));
         var equipped=new CargoContainerDefinition(d.id(),d.schemaVersion(),d.template(),d.manufacturer(),d.displayName(),d.description(),d.sizeClass(),
@@ -325,7 +357,7 @@ public final class CargoTransportGameTests {
         helper.assertTrue(afterReload.session().settings().mode()==TransportCapabilities.Mode.OFF,"Removed thermal support activated an incompatible retained setting");
         var changedCaps=new CargoContainerDefinition(d.id(),d.schemaVersion(),d.template(),d.manufacturer(),d.displayName(),d.description(),d.sizeClass(),
             d.tradeCurrency(),d.dispatchPoints(),d.capacity(),d.emptyMass(),d.allowedCargoClasses(),d.cargoClassCapacityModifiers(),
-            d.specialDesigns(),d.designDefects(),d.tags(),new TransportCapabilities(1,0,0,0,1,0,0),control);
+            d.specialDesigns(),d.designDefects(),d.tags(),new TransportCapabilities(1,0,0,0,1,0),control);
         helper.assertTrue(!CargoTransportService.compatible(changed,changedCaps,rules.properties()),"Reload changed capabilities without rejecting append");
         helper.succeed();
     }

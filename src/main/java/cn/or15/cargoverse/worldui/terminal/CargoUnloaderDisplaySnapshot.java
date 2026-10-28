@@ -12,17 +12,29 @@ public record CargoUnloaderDisplaySnapshot(
     String cargoName, int currentUnits, int maximumUnits,
     double fillRatio, double priceModifier, int totalPrice,
     String currencyName, int requestedUnits, boolean sellable,
+    CargoKind kind, int operationStep) {
+    public CargoUnloaderDisplaySnapshot(
+    long containerId, String containerName, String cargoGood,
+    String cargoName, int currentUnits, int maximumUnits,
+    double fillRatio, double priceModifier, int totalPrice,
+    String currencyName, int requestedUnits, boolean sellable,
     CargoKind kind) {
+        this(containerId, containerName, cargoGood, cargoName, currentUnits, maximumUnits, fillRatio, priceModifier, totalPrice, currencyName, requestedUnits, sellable, kind,kind.measure().transferStep());
+    }
     public CargoUnloaderDisplaySnapshot(long containerId, String containerName, String cargoGood, String cargoName, int currentUnits, int maximumUnits, double fillRatio, double priceModifier, int totalPrice, String currencyName, int requestedUnits, boolean sellable) {
         this(containerId, containerName, cargoGood, cargoName, currentUnits, maximumUnits, fillRatio, priceModifier, totalPrice, currencyName, requestedUnits, sellable, CargoSelectors.kind(cargoGood));
     }
-    public CargoUnloaderDisplaySnapshot withKind(CargoKind value) { return new CargoUnloaderDisplaySnapshot(containerId, containerName, cargoGood, cargoName, currentUnits, maximumUnits, fillRatio, priceModifier, totalPrice, currencyName, requestedUnits, sellable, value); }
+    public CargoUnloaderDisplaySnapshot withKind(CargoKind value) { return new CargoUnloaderDisplaySnapshot(containerId, containerName, cargoGood, cargoName, currentUnits, maximumUnits, fillRatio, priceModifier, totalPrice, currencyName, requestedUnits, sellable, value, value==kind?operationStep:value.measure().transferStep()); }
+    public CargoUnloaderDisplaySnapshot withOperationStep(int step) { return new CargoUnloaderDisplaySnapshot(containerId, containerName, cargoGood, cargoName, currentUnits, maximumUnits, fillRatio, priceModifier, totalPrice, currencyName, requestedUnits, sellable, kind,step); }
+    public cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),operationStep); }
+    public String operationUnit() { return kind==CargoKind.SOLID?"stack":measure().operationUnit(); }
     public static final CargoUnloaderDisplaySnapshot EMPTY =
         new CargoUnloaderDisplaySnapshot(-1L, "", ItemCargoKey.NONE.id(), "",
             0, 0, 0.0D, 1.0D, 0, "", 1, false);
 
     public CargoUnloaderDisplaySnapshot {
         Objects.requireNonNull(kind, "kind");
+        if(operationStep<=0) throw new IllegalArgumentException("Invalid cargo operation step");
         containerName = safe(containerName);
         cargoGood = ItemCargoKey.normalize(cargoGood);
         cargoName = safe(cargoName);
@@ -35,7 +47,7 @@ public record CargoUnloaderDisplaySnapshot(
         requestedUnits = Math.clamp(requestedUnits, 1, 100);
     }
 
-    public int requestedNativeAmount() { return kind().measure().nativeAmount(requestedUnits); }
+    public int requestedNativeAmount() { return measure().nativeAmount(requestedUnits); }
     public boolean hasContainer() { return this.containerId > 0L; }
     public boolean hasCargo() {
         return !ItemCargoKey.NONE.id().equals(this.cargoGood);
@@ -49,6 +61,7 @@ public record CargoUnloaderDisplaySnapshot(
     public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Medium", kind.id());
+        tag.putInt("OperationStep",operationStep);
         tag.putLong("ContainerId", containerId);
         tag.putString("ContainerName", containerName);
         tag.putString("ItemCargoKey", cargoGood);
@@ -73,7 +86,7 @@ public record CargoUnloaderDisplaySnapshot(
             tag.getDouble("PriceModifier"), tag.getInt("TotalPrice"),
             tag.getString("CurrencyName"), tag.getInt("RequestedUnits"),
             tag.getBoolean("Sellable"), tag.contains("Medium") ? CargoKind.require(tag.getString("Medium"))
-                : CargoSelectors.kind(tag.getString("ItemCargoKey")));
+                : CargoSelectors.kind(tag.getString("ItemCargoKey")),Math.max(1,tag.getInt("OperationStep")));
     }
 
     private static double finite(double value) {

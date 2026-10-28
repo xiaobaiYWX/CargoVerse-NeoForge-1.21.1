@@ -213,7 +213,7 @@ public final class CargoTransferOrderScreen extends Screen {
         drawFitted(g, Component.literal(order.cargoName().isBlank() ? "---" : order.cargoName()),
             left + 45, top + 83, 73, 0.75F, TEXT);
         drawFitted(g, order.cargoGood().isBlank() ? Component.literal("---")
-                : Component.translatable(LANG + (loading() ? "quantity_load" : "quantity_unload"), cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(order.cargoGood(),order.transferredUnits())),
+                : Component.translatable(LANG + (loading() ? "quantity_load" : "quantity_unload"), new cn.or15.cargoverse.cargo.content.CargoMeasure(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(order.cargoGood()).unit(),order.operationStep()).operationQuantity(order.transferredUnits())+" ("+cn.or15.cargoverse.cargo.content.CargoSelectors.quantity(order.cargoGood(),order.transferredUnits())+")"),
             left + 45, top + 109, 74, 0.85F, TEXT);
         double progress = animationProgress();
         atlasMetric(g, left, top, 23, loading() ? "container_load" : "container_unload",

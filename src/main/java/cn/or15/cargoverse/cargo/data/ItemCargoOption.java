@@ -13,6 +13,7 @@ public record ItemCargoOption(ItemCargoIdentity identity, String displayName,
     public ResourceLocation id() { return identity.key(); }
     public ResourceLocation icon() { return null; }
     public CargoClass cargoClass() { return transport.cargoClass(); }
+    public cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return transport.measure(); }
     public double unitMass() { return transport.unitMass(); }
     public ResourceLocation tradeCurrency() { return ResourceLocation.parse("cargoverse:void_byte"); }
     public ItemCargoPresentation presentation() { return new ItemCargoPresentation(displayName, null); }

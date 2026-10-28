@@ -21,7 +21,6 @@ final class CargoTransferPreviewService {
     }
     private static CargoTransferBackend backend(CargoTransferOrderDraft draft) {
         var backend = CargoTransferBackends.require(draft.request().cargo().kind());
-        draft.request().nativeAmount(backend.measure()); // overflow validation before preview or mutation
         return backend;
     }
     private CargoTransferPreviewService() {}

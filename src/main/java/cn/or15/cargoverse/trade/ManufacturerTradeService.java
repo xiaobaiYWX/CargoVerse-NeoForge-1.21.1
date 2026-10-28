@@ -35,7 +35,7 @@ public final class ManufacturerTradeService {
     public static Contribution supplyContribution(ServerLevel level,
                                                    String tradePointId,
                                                    String cargoGoodId,
-                                                   int cargoAmount) {
+                                                   double cargoAmount) {
         if (level == null || cargoAmount <= 0) return Contribution.NONE;
         TradePointDefinition tradePoint = TradePointDefinitionResolver.resolve(
             level, tradePointId);

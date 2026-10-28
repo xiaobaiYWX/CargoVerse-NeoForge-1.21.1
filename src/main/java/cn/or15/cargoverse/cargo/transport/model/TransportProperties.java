@@ -12,7 +12,7 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
             if (sealing != null && sealing.requiredLevel() == 0) sealing = null;
         }
     }
-    /** Compiled cargo conditions. Velocity-window events and tilt exposure are independent. */
+    /** Compiled cargo conditions. Endpoint-velocity events and tilt exposure are independent. */
     public record StateConditions(Range temperature, Range pressure, Light light, Aging aging,
                                   Loss liquidWaterContact, Impact impact, Range humidity, Light minimumLight, Range tilt) {
         public StateConditions(Range temperature, Range pressure, Light light, Aging aging,
@@ -76,7 +76,7 @@ public record TransportProperties(DirectRequirements direct, StateConditions con
     public record LevelLoss(int requiredLevel, Loss loss) {
         public LevelLoss { level(requiredLevel, 0, 2); if (requiredLevel > 0) java.util.Objects.requireNonNull(loss); }
     }
-    /** Maximum short-window velocity-vector change in blocks/game-second, before additive cushioning. */
+    /** Maximum adjacent-sample velocity-vector change in blocks/game-second, before additive cushioning. */
     public record Impact(double tolerance, int damageAmount) {
         public Impact { positive(tolerance); if (damageAmount <= 0) throw new IllegalArgumentException("Invalid impact damage"); }
     }

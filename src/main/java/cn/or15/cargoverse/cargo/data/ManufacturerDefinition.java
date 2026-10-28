@@ -156,7 +156,7 @@ public record ManufacturerDefinition(
                 : cargoClassPreferences.getOrDefault(cargoClass, 1.0D);
         }
 
-        public double reputationFor(int cargoAmount, int cargoBaseValue,
+        public double reputationFor(double cargoAmount, int cargoBaseValue,
                                     CargoClass cargoClass) {
             if (valuePerPoint <= 0.0D || cargoAmount <= 0
                 || cargoBaseValue <= 0) return 0.0D;

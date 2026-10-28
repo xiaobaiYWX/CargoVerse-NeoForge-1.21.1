@@ -24,7 +24,6 @@
     "cushioning_level": 0,
     "insulation_level": 0,
     "thermal_control_level": 0,
-    "light_blocking_level": 0,
-    "pressure_resistance_level": 0
+    "light_blocking_level": 0
   }
 }

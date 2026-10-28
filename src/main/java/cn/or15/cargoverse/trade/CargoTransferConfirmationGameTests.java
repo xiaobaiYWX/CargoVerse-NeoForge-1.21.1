@@ -79,7 +79,7 @@ public final class CargoTransferConfirmationGameTests {
                 cn.or15.cargoverse.network.CargoTransferOrderPacket.STREAM_CODEC.encode(wire, packet);
                 var decoded = cn.or15.cargoverse.network.CargoTransferOrderPacket.STREAM_CODEC.decode(wire);
                 helper.assertTrue(decoded.thirdMetric() == cn.or15.cargoverse.network.CargoTransferOrderPacket.Metric.PLAYER_STOCK
-                    && decoded.thirdCurrent() == 30 && decoded.thirdDelta() == -5 && decoded.walletDelta() == -10
+                    && decoded.thirdCurrent() == 30 && decoded.thirdDelta() == -30 && decoded.walletDelta() == -1 && decoded.operationStep()==64
                     && decoded.marketModifier() == 0 && decoded.signedModifier() == 0 && wire.readableBytes() == 0,
                     "Player confirmation stock/money or unavailable modifiers did not round-trip");
             } finally { wire.release(); }
@@ -98,27 +98,28 @@ public final class CargoTransferConfirmationGameTests {
             CargoTransferOrderService.confirm(player, pos, token);
             helper.assertTrue(!repository.findById(id).hasCargo(), "Changed price committed without renewed confirmation");
             CargoTransferOrderService.confirm(player, pos, token);
-            helper.assertTrue(repository.findById(id).load().units() == 5 && inv.getStackInSlot(0).getCount() == 25
-                && core.walletBalance() == 115
-                && CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID) == 985,
+            helper.assertTrue(repository.findById(id).load().units() == 30 && inv.getStackInSlot(0).isEmpty()
+                && core.walletBalance() == 102
+                && CurrencyService.availableValue(player, CurrencyService.DEFAULT_CURRENCY_ID) == 998,
                 "Confirmed owner transaction did not settle exact stock and money");
             helper.assertTrue(CargoTransferOrderService.pendingToken(player) == null, "Committed token remained usable");
             CargoTransferOrderService.confirm(player, pos, token);
-            helper.assertTrue(repository.findById(id).load().units() == 5 && core.walletBalance() == 115, "Replay charged or loaded twice");
+            helper.assertTrue(repository.findById(id).load().units() == 30 && core.walletBalance() == 102, "Replay charged or loaded twice");
+            inv.setStackInSlot(0,new ItemStack(Items.BREAD,30)); core.refreshVaultStock();
             helper.assertTrue(loader.executeTransaction(player), "Second preview failed");
             var invalid = CargoTransferOrderService.pendingToken(player);
             var loaded = repository.findById(id);
             repository.save(loaded.withPhysical(new CargoPhysicalState(level.dimension().location().toString(), "", "",
                 -1, "", helper.absolutePos(new BlockPos(30, 1, 30)), 1, 1, 1, 1)));
             CargoTransferOrderService.confirm(player, pos, invalid);
-            helper.assertTrue(CargoTransferOrderService.pendingToken(player) == null && repository.findById(id).load().units() == 5,
+            helper.assertTrue(CargoTransferOrderService.pendingToken(player) == null && repository.findById(id).load().units() == 30,
                 "Missing cargo left confirmation pending or changed stock");
             repository.save(loaded);
             helper.assertTrue(loader.executeTransaction(player), "Released failed claim could not be reused");
             invalid = CargoTransferOrderService.pendingToken(player);
             loader.unbind();
             CargoTransferOrderService.confirm(player, pos, invalid);
-            helper.assertTrue(CargoTransferOrderService.pendingToken(player) == null && repository.findById(id).load().units() == 5,
+            helper.assertTrue(CargoTransferOrderService.pendingToken(player) == null && repository.findById(id).load().units() == 30,
                 "Unbound terminal kept pending work or modified cargo");
             helper.succeed();
         });

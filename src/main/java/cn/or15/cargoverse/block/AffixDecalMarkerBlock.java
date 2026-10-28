@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
-public final class AffixDecalMarkerBlock extends CargoDecalAnchorBlock {
+public final class AffixDecalMarkerBlock extends StaticDecalBlock {
     public static final IntegerProperty SLOT = IntegerProperty.create("slot", 0, 15);
 
     public AffixDecalMarkerBlock() {

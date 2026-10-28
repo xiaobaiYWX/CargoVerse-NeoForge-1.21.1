@@ -43,15 +43,18 @@ class CargoInspectionTest {
     }
     @Test void onlyTheOwnerCanClearResolvedActiveCargo() {
         var asset=CargoContainerSavedDataTest.loaded(42);
-        assertTrue(CargoInspectionService.clearable(asset.ownerId(),asset));
-        assertFalse(CargoInspectionService.clearable(UUID.randomUUID(),asset));
-        assertFalse(CargoInspectionService.clearable(asset.ownerId(),asset.withLoad(CargoLoad.EMPTY)));
-        assertFalse(CargoInspectionService.clearable(asset.ownerId(),asset.withStatus("invalid","test")));
+        assertTrue(CargoInfoAccess.canClear(asset.ownerId(),asset));
+        assertFalse(CargoInfoAccess.canClear(UUID.randomUUID(),asset));
+        assertFalse(CargoInfoAccess.canClear(asset.ownerId(),asset.withLoad(CargoLoad.EMPTY)));
+        assertFalse(CargoInfoAccess.canClear(asset.ownerId(),asset.withStatus("invalid","test")));
     }
     @Test void inspectionSnapshotRoundTripsWithoutNativeCargoOrTransportRules() {
         var view=new CargoInspectionView(42,"Box","Stone","minecraft:stone","12","Owner","100 VB","45 Kpg",5,true,
-            List.of(new CargoInspectionView.Entry("cargoverse:sealing","Description","")),
-            List.of(new CargoInspectionView.Entry("transport.cargoverse.factor.temperature","20 °C","transport.cargoverse.risk.safe")));
+            List.of(CargoInspectionView.Entry.ability("cargoverse:sealing","description.test",List.of("2","param"),"icon.test")),
+            List.of(new CargoInspectionView.Entry("transport.cargoverse.factor.temperature","20 TU","transport.cargoverse.risk.safe",
+                new CargoInspectionGauge(CargoInspectionGauge.Kind.TEMPERATURE,-20,60,5.0,30.0,20.0,"TU")),
+                new CargoInspectionView.Entry("transport.cargoverse.factor.humidity","---","transport.cargoverse.risk.unknown",
+                    new CargoInspectionGauge(CargoInspectionGauge.Kind.HUMIDITY,0,100,20.0,70.0,null,"%"))));
         var b=new FriendlyByteBuf(Unpooled.buffer());
         try{view.write(b);assertEquals(view,CargoInspectionView.read(b));assertEquals(0,b.readableBytes());}
         finally{b.release();}
@@ -61,6 +64,18 @@ class CargoInspectionTest {
         try {
             b.writeVarLong(42);for(int i=0;i<8;i++)b.writeUtf("");
             b.writeVarLong(0);b.writeBoolean(false);b.writeVarInt(33);
+            assertThrows(IllegalArgumentException.class,()->CargoInspectionView.read(b));
+        } finally{b.release();}
+    }
+    @Test void capabilityArgumentsAreBoundedAndReadingsRequireNumericMetadata() {
+        assertThrows(IllegalArgumentException.class,()->CargoInspectionView.Entry.ability("type","key",java.util.Collections.nCopies(17,"x"),"icon"));
+        assertThrows(IllegalArgumentException.class,()->new CargoInspectionView(1,"","","","","","","",0,false,List.of(),
+            List.of(new CargoInspectionView.Entry("reading","value","state",null))));
+        var b=new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            b.writeVarLong(1);for(int i=0;i<8;i++)b.writeUtf("");
+            b.writeVarLong(0);b.writeBoolean(false);b.writeVarInt(1);
+            b.writeUtf("type");b.writeUtf("key");b.writeUtf("icon");b.writeBoolean(false);b.writeVarInt(17);
             assertThrows(IllegalArgumentException.class,()->CargoInspectionView.read(b));
         } finally{b.release();}
     }
@@ -74,5 +89,23 @@ class CargoInspectionTest {
         assertEquals(0,empty.withLoad(asset.load()).transportLoss());
         var restored=CargoContainerInstanceCodec.decode(CargoContainerInstanceCodec.encode(empty),net.minecraft.core.RegistryAccess.EMPTY);
         assertEquals(12,restored.transportLoss());
+    }
+    @Test void historicalImpactOnlyGrowsSurvivesCopiesAndReloadAndResetsWithLoading() {
+        var asset=CargoContainerSavedDataTest.loaded(42).withTransportLoss(12).recordImpactSpeed(8.5);
+        assertSame(asset,asset.recordImpactSpeed(3));assertSame(asset,asset.recordImpactSpeed(Double.NaN));
+        assertEquals(8.5,asset.withStatus("invalid","test").peakImpactSpeed());
+        assertEquals(8.5,asset.withStatusSince(2).withContainer(asset.container()).withPhysical(asset.physical()).peakImpactSpeed());
+        assertEquals(8.5,asset.withTransportLoss(15).peakImpactSpeed());
+        assertEquals(8.5,asset.withThermalSettings(asset.thermalSettings()).peakImpactSpeed());
+        var withdrawn=asset.withLoad(CargoLoadMutation.remove(asset.load(),1));
+        assertEquals(8.5,withdrawn.peakImpactSpeed());
+        var appended=withdrawn.withLoad(asset.load());
+        assertEquals(0,appended.peakImpactSpeed());assertEquals(0,appended.transportLoss());
+        var empty=asset.withLoad(CargoLoad.EMPTY);
+        var tag=CargoContainerInstanceCodec.encode(empty);
+        assertEquals(8.5,CargoContainerInstanceCodec.decode(tag,net.minecraft.core.RegistryAccess.EMPTY).peakImpactSpeed());
+        tag.remove("PeakImpactSpeed");
+        assertEquals(0,CargoContainerInstanceCodec.decode(tag,net.minecraft.core.RegistryAccess.EMPTY).peakImpactSpeed());
+        assertEquals(0,empty.withLoad(asset.load()).peakImpactSpeed());
     }
 }

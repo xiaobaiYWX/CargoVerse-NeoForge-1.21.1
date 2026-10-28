@@ -40,7 +40,9 @@ public final class PlayerWarehouseTerminalDisplay {
         boolean supported=solid || view.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIQUID;
         var kind=cn.or15.cargoverse.cargo.content.CargoKind.require(view.warehouseType().id());
         String unit=kind.unit();
-        int requested=kind.measure().nativeAmount(data.requestedUnits());
+        var measure=new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),data.operationStep());
+        int requested=measure.transferableAmount(data.requestedUnits(),data.unloading()?data.containerUnits():data.warehouseUnits(),
+            data.unloading()?Math.max(0,data.warehouseCapacity()-data.warehouseUnits()):Math.max(0,data.containerCapacity()-data.containerUnits()));
         String text = switch (id) {
             case "container_name" -> !view.bound() ? TerminalDisplayText.unbound()
                 : !supported ? Component.translatable(view.warehouseType().translationKey()).getString()
@@ -52,7 +54,7 @@ public final class PlayerWarehouseTerminalDisplay {
             case "change" -> selected && supported ? (data.unloading() ? "-" : "+") + requested + unit : "";
             case "inventory" -> selected ? data.warehouseUnits() + "/" + data.warehouseCapacity() + unit : "";
             case "transfer_status" -> view.bound() && !supported ? "---" : selected ? data.transferAllowed() ? "READY" : "BLOCKED" : "";
-            case "transfer_amount" -> selected && supported ? requested + unit : "";
+            case "transfer_amount" -> selected && supported ? data.requestedUnits() + (solid?"stack":"x1000mB") : "";
             default -> null;
         };
         if (text != null) {

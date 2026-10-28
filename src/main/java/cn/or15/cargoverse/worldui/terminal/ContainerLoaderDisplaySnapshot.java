@@ -26,11 +26,36 @@ public record ContainerLoaderDisplaySnapshot(
     int requestedUnits,
     double requestedMass,
     boolean capacityExceeded,
+    CargoKind kind, int operationStep) {
+    public ContainerLoaderDisplaySnapshot(
+    long containerId,
+    String containerName,
+    String loadedCargoGood,
+    int currentUnits,
+    int maximumUnits,
+    double containerMass,
+    double cargoFillRatio,
+    String cargoGood,
+    String cargoName,
+    String affixIdsRaw,
+    double tradePointStock,
+    double tradePointMaximumStock,
+    double cargoUnitMass,
+    int cargoTotalPrice,
+    String currencyName,
+    int requestedUnits,
+    double requestedMass,
+    boolean capacityExceeded,
     CargoKind kind) {
+        this(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, kind,kind.measure().transferStep());
+    }
     public ContainerLoaderDisplaySnapshot(long containerId, String containerName, String loadedCargoGood, int currentUnits, int maximumUnits, double containerMass, double cargoFillRatio, String cargoGood, String cargoName, String affixIdsRaw, double tradePointStock, double tradePointMaximumStock, double cargoUnitMass, int cargoTotalPrice, String currencyName, int requestedUnits, double requestedMass, boolean capacityExceeded) {
         this(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, CargoSelectors.kind(cargoGood));
     }
-    public ContainerLoaderDisplaySnapshot withKind(CargoKind value) { return new ContainerLoaderDisplaySnapshot(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, value); }
+    public ContainerLoaderDisplaySnapshot withKind(CargoKind value) { return new ContainerLoaderDisplaySnapshot(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, value, value==kind?operationStep:value.measure().transferStep()); }
+    public ContainerLoaderDisplaySnapshot withOperationStep(int step) { return new ContainerLoaderDisplaySnapshot(containerId, containerName, loadedCargoGood, currentUnits, maximumUnits, containerMass, cargoFillRatio, cargoGood, cargoName, affixIdsRaw, tradePointStock, tradePointMaximumStock, cargoUnitMass, cargoTotalPrice, currencyName, requestedUnits, requestedMass, capacityExceeded, kind,step); }
+    public cn.or15.cargoverse.cargo.content.CargoMeasure measure() { return new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),operationStep); }
+    public String operationUnit() { return kind==CargoKind.SOLID?"stack":measure().operationUnit(); }
     public static final ContainerLoaderDisplaySnapshot EMPTY =
         new ContainerLoaderDisplaySnapshot(-1L, "", ItemCargoKey.NONE.id(),
             0, 0, 0.0D, 0.0D,
@@ -39,6 +64,7 @@ public record ContainerLoaderDisplaySnapshot(
 
     public ContainerLoaderDisplaySnapshot {
         Objects.requireNonNull(kind, "kind");
+        if(operationStep<=0) throw new IllegalArgumentException("Invalid cargo operation step");
         containerId = Math.max(-1L, containerId);
         containerName = safe(containerName);
         loadedCargoGood = ItemCargoKey.normalize(loadedCargoGood);
@@ -58,7 +84,7 @@ public record ContainerLoaderDisplaySnapshot(
         requestedMass = finite(requestedMass);
     }
 
-    public int requestedNativeAmount() { return kind().measure().nativeAmount(requestedUnits); }
+    public int requestedNativeAmount() { return measure().nativeAmount(requestedUnits); }
     public boolean hasContainer() {
         return this.containerId >= 0L;
     }
@@ -82,6 +108,7 @@ public record ContainerLoaderDisplaySnapshot(
     public CompoundTag write() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Medium", kind.id());
+        tag.putInt("OperationStep",operationStep);
         tag.putLong("ContainerId", this.containerId);
         tag.putString("ContainerName", this.containerName);
         tag.putString("LoadedCargoGood", this.loadedCargoGood);
@@ -117,7 +144,7 @@ public record ContainerLoaderDisplaySnapshot(
             tag.getInt("CargoTotalPrice"), tag.getString("CurrencyName"),
             tag.getInt("RequestedUnits"), tag.getDouble("RequestedMass"),
             tag.getBoolean("CapacityExceeded"), tag.contains("Medium") ? CargoKind.require(tag.getString("Medium"))
-                : CargoSelectors.kind(tag.getString("ItemCargoKey")));
+                : CargoSelectors.kind(tag.getString("ItemCargoKey")),Math.max(1,tag.getInt("OperationStep")));
     }
 
     private static double finite(double value) {

@@ -190,7 +190,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         var good = CargoDataReloadListener.INSTANCE.get().good(
             ResourceLocation.tryParse(loaded.goodId())).orElse(null);
         String goodName = good == null ? loaded.cargoGood() : good.displayName();
-        int capacity = instance.container().capacityFor(loaded.goodId());
+        int capacity = loaded.capacityIn(instance.container());
         double ratio = 1.0D;
         String pointId = TradePointIds.effective(getTradePointId());
         double marketModifier = TradePointPricingService.currentSellModifier(
@@ -210,18 +210,17 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
                 || (!loaded.currencyId().isBlank()
                     && CurrencyService.isValid(loaded.currencyId())));
         int effectiveUnits = sellable
-            ? CargoTransactionQuantity.unloading(requested, loaded.units()) : 0;
+            ? loaded.content().measure().transferableAmount(requested,loaded.units(),TradePointAcquisitionLimit.remainingNative(pointState,loaded.cargoGood(),loaded.content().measure())) : 0;
         sellable = sellable && TradePointAcquisitionLimit.accepts(pointState,
-            loaded.cargoGood(), effectiveUnits);
-        int price = sellable ? CargoNumbers.roundedNonNegativeInt(
-            acquisition == null ? 0 : acquisition.unitPrice()
-            * (double) effectiveUnits * marketModifier * ratio
-            * signedModifier) : 0;
+            loaded.cargoGood(), effectiveUnits,loaded.content().measure());
+        int price=0;
+        if(sellable) try { price=loaded.content().measure().priceFor(effectiveUnits,acquisition.unitPrice(),marketModifier,signedModifier); }
+        catch(ArithmeticException overflow) { sellable=false; }
         return new CargoUnloaderDisplaySnapshot(instance.containerId(),
             containerName, loaded.cargoGood(), goodName, loaded.units(), capacity,
             ratio, modifier, price,
             CurrencyService.displayAbbreviation(loaded.currencyId()),
-            requested, sellable);
+            requested, sellable).withOperationStep(loaded.content().measure().transferStep());
     }
 
     public CargoContainerInstance selectedContainer(ServerLevel level) {

@@ -77,7 +77,7 @@ public final class CargoTransportUpgradeGameTests {
             && upgraded.container().purchasePrice() == 123
             && upgraded.containerDefinitionId().equals(source.containerDefinitionId()), "Upgrade changed asset identity");
         var payload = new ItemCargoPayload(glass.identity(), 10);
-        var oldRules = new ItemTransportProfile(id("legacy:glass"), CargoClass.CONSTRUCTION_MATERIAL, 7, null, List.of()).snapshot();
+        var oldRules = new ItemTransportProfile(id("legacy:glass"), CargoClass.CONSTRUCTION_MATERIAL, 7, null, List.of()).snapshot().withStackSize(1);
         var oldLoad = source.withLoad(new CargoLoad(ItemCargoLoad.load(payload, oldRules, source.container(), 0),
             new CompoundTag(), 3, "active", "", 0));
         helper.assertTrue(CargoLoadingRules.loadingReason(oldLoad, glass.id().toString()).equals("legacy_cargo"),

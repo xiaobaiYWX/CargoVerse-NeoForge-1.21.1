@@ -27,7 +27,7 @@ class PlayerTradeGoodsSnapshotPacketTest {
     }
     @Test
     void roundTripsFullProjectionWithoutComponentPayloadOrTrailingBytes() {
-        var row = new PlayerWarehouseRow("minecraft:iron_ingot", 75, 4096, 4, 7, true, true, "铁锭");
+        var row = new PlayerWarehouseRow("minecraft:iron_ingot", 75, 4096, 4, 7, true, true, "铁锭",16);
         var packet = new PlayerTradeGoodsSnapshotPacket(42, Collections.nCopies(512, row), PlayerWarehouseType.SOLID, 1);
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {

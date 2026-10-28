@@ -93,7 +93,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             var pos=blocks.templateOrigin().offset(x,y,z); var state=blocks.level().getBlockState(pos);
             if(blocks.level().getBlockEntity(pos) instanceof cn.or15.cargoverse.blockentity.CargoDecalAnchorBlockEntity anchor
                 && anchor.containerId()==asset.containerId()) {
-                boolean condition=state.is(cn.or15.cargoverse.registry.ModBlocks.AFFIX_DECAL_MARKER.get());
+                boolean condition=state.is(cn.or15.cargoverse.registry.ModBlocks.CARGO_CONDITION_DISPLAY_ANCHOR.get());
                 state=cn.or15.cargoverse.cargo.CargoDecalPresentation.resolve(state,picture.artwork(condition,
                     condition?state.getValue(cn.or15.cargoverse.block.AffixDecalMarkerBlock.SLOT):0));
             }

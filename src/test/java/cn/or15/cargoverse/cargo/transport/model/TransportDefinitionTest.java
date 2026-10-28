@@ -74,11 +74,11 @@ class TransportDefinitionTest {
     }
     @Test void capabilityOmissionsAreDiagnosedAndLevelsValidated() {
         var partial = TransportJson.capabilities(JsonParser.parseString("{\"sealing_level\":1}").getAsJsonObject(), "test:cabinet");
-        assertEquals(6, partial.omittedFields().size()); assertEquals(1, partial.value().sealingLevel());
+        assertEquals(5, partial.omittedFields().size()); assertEquals(1, partial.value().sealingLevel());
         partial.value().requireLiquidChamber();
         assertThrows(IllegalArgumentException.class, TransportCapabilities.NONE::requireLiquidChamber);
-        assertThrows(IllegalArgumentException.class, () -> new TransportCapabilities(3, 0, 0, 0, 0, 0, 0));
-        assertThrows(IllegalArgumentException.class, () -> new TransportCapabilities(0, 0, -1, 0, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new TransportCapabilities(3, 0, 0, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new TransportCapabilities(0, 0, -1, 0, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> TransportJson.capabilities(JsonParser.parseString("{\"special_designs\":[]}").getAsJsonObject(), "test:cabinet"));
     }
     @Test void thermalSettingsCannotExceedFrozenDeviceSupport() {
@@ -94,7 +94,7 @@ class TransportDefinitionTest {
     @Test void calibrationCannotReverseHigherCapabilityBenefits() {
         var k = TransportCalibration.DEFAULT;
         assertThrows(IllegalArgumentException.class, () -> new TransportCalibration(k.version(), List.of(1.0, .2, .4, .1), k.thermalTauTicks(),
-            k.thermalSpeedPerSecond(), k.lightReduction(), k.maxPressureDifference(), 100, .8, k.environment(), k.motion()));
+            k.thermalSpeedPerSecond(), k.lightReduction(), k.environment(), k.motion()));
         assertEquals(.1,snapshot(new TransportProperties(null,null,new TransportProperties.Impact(.1,1),null,null,null,null,null)).properties().impact().tolerance());
     }
     @Test void nonfiniteValuesAndEmptyRangesAreRejected() {

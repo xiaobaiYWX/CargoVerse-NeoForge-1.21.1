@@ -10,9 +10,9 @@
  * TransportAbilityResponse converts currently supported abilities without prescribing state dimensions.
  * TransportControls derives demand, while TransportDynamics combines passive exchange and constant output.
  * TransportEvaluator applies cargo conditions to those actual paths, including humidity and both light bounds.
- * Mechanical damage uses a fixed-array incremental velocity window and additive cushioning, never gravity subtraction.
+ * Mechanical damage uses adjacent velocity endpoints sampled every ten ticks and additive cushioning, never gravity subtraction.
  * Runtime samples live outside the ledger; only damage proposals commit event checkpoints and native quantities.
- * Physical tilt exposure and virtual orientation control cannot suppress velocity-window impacts.
+ * Physical tilt exposure and virtual orientation control cannot suppress endpoint-velocity impacts.
  * TransportPresentation/Labels only explain facts, never run another loss rule.
  * Native CargoContent owns one session;
  * CargoTransportService coordinates sampling and proposals; the existing repository alone commits business state.

@@ -15,7 +15,7 @@ public record FluidTransportSnapshot(ItemTransportSnapshot rules) implements Car
     public cn.or15.cargoverse.cargo.transport.model.TransportProperties properties() { return rules.properties(); }
     public ResourceLocation decal() { return rules.decal(); }
     public double massPerBucket() { return rules.unitMass(); }
-    public double unitMass() { return massPerBucket() / 1000.0; }
+    public double unitMass() { return massPerBucket(); }
     public double massFor(int amount) { return cn.or15.cargoverse.cargo.content.CargoMeasure.LIQUID.massFor(amount, massPerBucket()); }
     public String affixIdsRaw() { return rules.affixIdsRaw(); }
     public String affixDefinitionsJson() { return rules.affixDefinitionsJson(); }
