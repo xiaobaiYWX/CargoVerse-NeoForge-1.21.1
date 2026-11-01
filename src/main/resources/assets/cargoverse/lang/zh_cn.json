@@ -1078,5 +1078,12 @@
   "transport.cargoverse.property.volatile": "易挥发",
   "block.cargoverse.decal_warning_volatile": "易挥发警示贴花",
   "block.cargoverse.cargo_artwork_display_anchor": "货物图案运行时锚点",
-  "block.cargoverse.cargo_condition_display_anchor": "运输警示运行时锚点"
+  "block.cargoverse.cargo_condition_display_anchor": "运输警示运行时锚点",
+  "block.cargoverse.player_bio_packer": "生物打包机",
+  "block.cargoverse.player_biological_area_marker": "生物识别区标记杆",
+  "message.cargoverse.bio_packer.form_area": "放置三根黄色标记杆，用扳手确认正方形识别区域",
+  "message.cargoverse.bio_packer.disconnected": "识别区域已形成，尚未接入激活的贸易点网络",
+  "message.cargoverse.bio_packer.ready": "生物仓库已接入，可在仓库管理终端查看物种库存",
+  "screen.cargoverse.player_trade_inventory.living_readonly": "当前仅提供生物识别，装卸与交易尚未开放",
+  "screen.cargoverse.player_trade_inventory.living_count": "识别数量：%s mob"
 }

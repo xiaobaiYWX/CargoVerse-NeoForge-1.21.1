@@ -399,6 +399,9 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
         return isAvailable() && level instanceof ServerLevel server
             ? warehouseInventory.snapshot(server, tradePointId) : List.of();
     }
+    private final cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory livingInventory=new cn.or15.cargoverse.playertrade.PlayerTradeLivingInventory();
+    public boolean livingWarehouseAvailable() { return livingInventory.available(this); }
+    public List<PlayerWarehouseRow> livingWarehouseRows() { return livingInventory.snapshot(this); }
     public List<PlayerWarehouseRow> warehouseRows() { return warehouseRows; }
     public boolean vaultAvailable() {
         return level instanceof ServerLevel ? isWarehouseInventoryUsable() : cachedVaultAvailable;
@@ -414,7 +417,8 @@ public final class PlayerTradePointBlockEntity extends PlayerTradePointSurfaceCo
     /** Native fluids share the same five Create tank connections. */
     public int connectedWarehouses() {
         return (vaultAvailable() ? PlayerWarehouseType.SOLID.bit() : 0)
-            | (fluidWarehouseAvailable() ? PlayerWarehouseType.LIQUID.bit() : 0);
+            | (fluidWarehouseAvailable() ? PlayerWarehouseType.LIQUID.bit() : 0)
+            | (livingWarehouseAvailable() ? PlayerWarehouseType.LIVING.bit() : 0);
     }
     public boolean isWarehouseInventoryUsable() {
         return isAvailable() && level instanceof ServerLevel server

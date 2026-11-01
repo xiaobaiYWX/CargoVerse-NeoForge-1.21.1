@@ -466,3 +466,7 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 仓库入口只有 SOLID／LIQUID／LIVING，连接位由现行枚举数量校验；网络协议以 `CargoVerseNetwork` 为唯一来源。最多五个普通 Create 储罐共用同一液体库存与页面。所有液体柜至少液密1，均可装载液态或气态 Fluid，一柜仍只能有一种精确原生身份；是否损耗由逐流体条件与货柜能力决定，不由气态标签硬拦截。
 
 `ModFluids` 注册测试流体 `cargoverse:magma_gas` 及 flowing 变体，两者保留 `c:gaseous`；桶与客户端纹理使用原版岩浆资源占位，不生成世界流体方块。两份 liquid 属性声明每1000mB=1Kpg及易挥发条件。Boreas M/L 属于 liquid，容量120000/240000mB，空重90/190Kpg，气密2；既可装燃气也可装普通液体。测试站 A 出售、B 收购，type 均为 liquid；正式自然站交易表仍待配置。统一玩法与配置见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。
+
+## 生物识别入口
+
+`PlayerBioPackerBlockEntity` 是物流端点与本地黄色区域控制器，三根被动杆复用 `PlayerTradeAreaFormationService`。`PlayerTradeLivingInventory` 只读取有效已加载区域中的世界实体，每20tick按EntityType汇总，网络／区域及数据重载使缓存失效。`EntityPropertyDefinition` 是显式JSON准入和运输属性来源；仓库共用快照与图标封装，只同步物种和数量，不保存实体副本。当前未增加原生实体载荷、捕获释放后端或生物交易；这些仍按通用交互设计后续接入。

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "cargoverse:block/player_biological_area_marker"
+    }
+  }
+}

@@ -17,6 +17,19 @@ public final class CargoDataSet {
     private final Map<ResourceLocation, ItemCargoIdentity> variants = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<OptionKey,ItemCargoOption> optionCache=new java.util.concurrent.ConcurrentHashMap<>();
     private record OptionKey(ItemCargoIdentity identity,ItemTransportSnapshot transport) {}
+    private final Map<ResourceLocation, cn.or15.cargoverse.cargo.entity.EntityPropertyDefinition> entityProperties = new LinkedHashMap<>();
+    public void setEntityProperties(Map<ResourceLocation, JsonElement> definitions) {
+        entityProperties.clear();
+        definitions.forEach((file,json) -> {
+            var definition=cn.or15.cargoverse.cargo.entity.EntityPropertyDefinition.fromJson(file,json.getAsJsonObject());
+            if(!BuiltInRegistries.ENTITY_TYPE.containsKey(definition.entity())) throw new IllegalArgumentException("Unknown entity "+definition.entity());
+            var decal=definition.transport().decal();
+            if(!BuiltInRegistries.BLOCK.containsKey(decal) || !cn.or15.cargoverse.cargo.CargoDecalMarkerResolver.isDisplayDecal(BuiltInRegistries.BLOCK.get(decal)))
+                throw new IllegalArgumentException("Unknown entity decal "+decal);
+            if(entityProperties.putIfAbsent(definition.entity(),definition)!=null) throw new IllegalArgumentException("Duplicate entity properties "+definition.entity());
+        });
+    }
+    public Optional<cn.or15.cargoverse.cargo.entity.EntityPropertyDefinition> entityProperties(ResourceLocation entity) { return Optional.ofNullable(entityProperties.get(entity)); }
     private final Map<ResourceLocation, cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition> fluidProperties = new LinkedHashMap<>();
     private final Map<ResourceLocation, cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity> fluidVariants = new java.util.concurrent.ConcurrentHashMap<>();
     public void setFluidProperties(Map<ResourceLocation, JsonElement> definitions) {

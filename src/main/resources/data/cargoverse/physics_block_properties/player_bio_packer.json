@@ -1,0 +1,11 @@
+{
+  "selector": "cargoverse:player_bio_packer",
+  "properties": {
+    "sable:mass": 0
+  },
+  "overrides": {
+    "part=controller": {
+      "sable:mass": 1000
+    }
+  }
+}

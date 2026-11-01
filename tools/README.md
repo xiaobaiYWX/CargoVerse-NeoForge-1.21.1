@@ -39,3 +39,9 @@
 - 档案测试以当前 `radar_chart` 配置结构为夹具；调度点测试遵循当前运行时的 active 资产口径，pending_removal 仍保存身份但不再占点。
 - 冻结资产测试覆盖独立计时、禁用条件、重启、短暂上线、预算轮询和整资产队列。真实跨维度静态/Sable 删除仍需在备份测试存档验收；JUnit 通过不等价于物理集成验证。
 - Windows 短类路径 JAR 只保存路径；`test` 额外声明真实运行时类路径及架构检查源码作为输入，生产类、资源或被检查源码变化时不得沿用旧的通过结果。
+
+## 生物打包机资源
+
+`node tools/import-bio-packer-model.cjs <生物围栏导出目录> <玩家装卸区标记杆导出目录>` 导入模型、物品display与黄色贴图。世界模型剥离旋转件，复用通用区域标记动画；源旋转件分组发生改变时工具会拒绝导入，需同时核对渲染器位置。
+
+生物识别专项：`./gradlew.bat runGameTestServer -PgameTestNamespaces=cargoverse_biological`，仅运行四向区域／接口／拆除与实体聚合／失效两项世界回归。

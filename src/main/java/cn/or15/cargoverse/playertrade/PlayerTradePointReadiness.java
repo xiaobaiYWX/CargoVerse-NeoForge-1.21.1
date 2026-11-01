@@ -8,7 +8,8 @@ public enum PlayerTradePointReadiness {
     INFORMATION_CABINET("information_cabinet", 5),
     VAULT_RECEIVER("vault_receiver", 6),
     INVENTORY_TERMINAL("inventory_terminal", 7),
-    SETTLEMENT_UNIT("settlement_unit", 8);
+    SETTLEMENT_UNIT("settlement_unit", 8),
+    BIO_PACKER("bio_packer", 9);
 
     private final String id;
     private final int bit;

@@ -1,7 +1,5 @@
 package cn.or15.cargoverse.playertrade;
 
-import cn.or15.cargoverse.block.PlayerCargoTerminalBlock;
-import cn.or15.cargoverse.block.PlayerWarehouseTerminalBlock;
 import cn.or15.cargoverse.blockentity.PlayerTradeAreaMarkerBlockEntity;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,8 +17,7 @@ public final class PlayerTradeAreaFormationService {
     public static Result form(ServerLevel level, BlockPos clicked, UUID player) {
         if (!PlayerTradeFacilityAccess.isStatic(level, clicked)) return Result.MOVING_STRUCTURE;
         var first = at(level, clicked);
-        if (first == null && (level.getBlockState(clicked).getBlock() instanceof PlayerCargoTerminalBlock
-            || level.getBlockState(clicked).getBlock() instanceof PlayerWarehouseTerminalBlock)) {
+        if (first == null && PlayerTradeLogisticsEndpoints.accepts(level.getBlockState(clicked))) {
             var root = PlayerTradeLogisticsEndpoints.controller(clicked, level.getBlockState(clicked));
             if (PlayerTradeLogisticsEndpoints.loaded(level, root)
                 && level.getBlockEntity(root) instanceof PlayerTradeAreaController terminal) first = terminalCorner(terminal);
@@ -72,8 +69,7 @@ public final class PlayerTradeAreaFormationService {
         if (!PlayerTradeLogisticsEndpoints.loaded(level, pos)) return null;
         if (level.getBlockEntity(pos) instanceof PlayerTradeAreaMarkerBlockEntity marker) return new Corner(pos.immutable(), null, marker);
         var state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof PlayerCargoTerminalBlock)
-            && !(state.getBlock() instanceof PlayerWarehouseTerminalBlock)) return null;
+        if (!PlayerTradeLogisticsEndpoints.accepts(state)) return null;
         var root = PlayerTradeLogisticsEndpoints.controller(pos, state);
         return PlayerTradeLogisticsEndpoints.loaded(level, root) && level.getBlockEntity(root) instanceof PlayerTradeAreaController terminal
             && terminal.markerGroundPosition().equals(pos) ? terminalCorner(terminal) : null;

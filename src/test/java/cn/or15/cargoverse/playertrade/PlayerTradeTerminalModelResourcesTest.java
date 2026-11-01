@@ -33,6 +33,19 @@ class PlayerTradeTerminalModelResourcesTest {
         }
     }
 
+    @Test void biologicalBodyAndItemHaveValidLocalTextureAndVanillaBounds() throws Exception {
+        for(String path:java.util.List.of("player_bio_packer/body","player_bio_packer/item")) {
+            var body=model(path);
+            assertEquals("cargoverse:block/player_bio_packer",body.getAsJsonObject("textures").get("2").getAsString());
+            assertFalse(body.has("groups"));
+            for(var raw:body.getAsJsonArray("elements")) {
+                for(String field:java.util.List.of("from","to")) for(var coordinate:raw.getAsJsonObject().getAsJsonArray(field))
+                    assertTrue(coordinate.getAsDouble()>=-16 && coordinate.getAsDouble()<=32,path+" exceeds vanilla model bounds");
+            }
+        }
+        assertNotNull(getClass().getClassLoader().getResource("assets/cargoverse/textures/block/player_bio_packer.png"));
+    }
+
     @Test void warehouseMastAndGreenMarkerReuseBoundedSharedGeometry() throws Exception {
         var body = model("player_trade_inventory_terminal/body");
         assertFalse(body.getAsJsonObject("display").has("on_shelf"));

@@ -199,6 +199,10 @@ public final class ModBlocks {
             "player_unloading_area_marker", () ->
                 new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.UNLOADING));
 
+    public static final DeferredHolder<Block, Block> PLAYER_BIO_PACKER = BLOCKS.register(
+        "player_bio_packer", cn.or15.cargoverse.block.PlayerBioPackerBlock::new);
+    public static final DeferredHolder<Block, Block> PLAYER_BIOLOGICAL_AREA_MARKER = BLOCKS.register(
+        "player_biological_area_marker", () -> new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.BIOLOGICAL));
     public static final DeferredHolder<Block, Block> PLAYER_MANAGEMENT_AREA_MARKER = BLOCKS.register(
         "player_management_area_marker", () -> new PlayerTradeAreaMarkerBlock(PlayerTradeAreaType.MANAGEMENT));
 

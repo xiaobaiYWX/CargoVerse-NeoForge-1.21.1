@@ -487,6 +487,12 @@ public final class PlayerTradePointAuxiliaryBlockEntity
             warehouseCargoIndex = Math.floorMod(warehouseCargoIndex + Integer.signum(delta), count);
             refreshWarehouseTransfer(); markUpdated(); return true;
         }
+        if (warehouseType == PlayerWarehouseType.LIVING) {
+            int count=core().livingWarehouseRows().size();
+            if(count<=1) return false;
+            warehouseCargoIndex=Math.floorMod(warehouseCargoIndex+Integer.signum(delta),count);
+            refreshWarehouseTransfer(); markUpdated(); return true;
+        }
         if (warehouseType != PlayerWarehouseType.SOLID) return false;
         var selection = PlayerWarehouseManagementService.select(server, this, warehouseUnloading, warehouseCargoIndex);
         if (selection.count() <= 1) return false;
@@ -537,11 +543,21 @@ public final class PlayerTradePointAuxiliaryBlockEntity
         var next = warehouseType == PlayerWarehouseType.SOLID
             ? PlayerWarehouseManagementService.preview(server, this, warehouseUnloading, warehouseCargoIndex, warehouseRequestedUnits)
             : warehouseType.cargoKind().isFluid() ? cn.or15.cargoverse.trade.FluidCargoService.warehousePreview(server,this,warehouseUnloading,warehouseCargoIndex,warehouseRequestedUnits)
+            : warehouseType == PlayerWarehouseType.LIVING ? livingWarehousePreview()
             : new PlayerWarehouseTransferSnapshot("", "", "", 0, 0, 0, 0, 0, 0,
                 warehouseRequestedUnits, warehouseUnloading, false, false, "warehouse_disconnected");
         warehouseCargoIndex = next.selectionIndex();
         if (next.equals(warehouseTransfer)) return;
         warehouseTransfer = next; uiRevision++; markUpdated();
+    }
+    private PlayerWarehouseTransferSnapshot livingWarehousePreview() {
+        var bound=core();
+        var rows=bound==null?List.<PlayerWarehouseRow>of():bound.livingWarehouseRows();
+        if(rows.isEmpty()) return new PlayerWarehouseTransferSnapshot("","","",0,0,0,0,0,0,warehouseRequestedUnits,
+            false,false,false,bound!=null && bound.livingWarehouseAvailable()?"living_recognition_only":"warehouse_disconnected",1);
+        int index=Math.floorMod(warehouseCargoIndex,rows.size()); var row=rows.get(index);
+        return new PlayerWarehouseTransferSnapshot("",row.cargoGoodId(),row.displayName(),index,rows.size(),row.units(),row.units(),
+            0,0,warehouseRequestedUnits,false,false,false,"living_recognition_only",1);
     }
     private void markUpdated() {
         setChanged();

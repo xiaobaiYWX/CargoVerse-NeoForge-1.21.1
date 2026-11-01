@@ -1078,5 +1078,12 @@
   "transport.cargoverse.property.volatile": "Volatile",
   "block.cargoverse.decal_warning_volatile": "Volatile Warning Decal",
   "block.cargoverse.cargo_artwork_display_anchor": "Runtime Cargo Artwork Anchor",
-  "block.cargoverse.cargo_condition_display_anchor": "Runtime Transport Warning Anchor"
+  "block.cargoverse.cargo_condition_display_anchor": "Runtime Transport Warning Anchor",
+  "block.cargoverse.player_bio_packer": "Creature Packer",
+  "block.cargoverse.player_biological_area_marker": "Creature Recognition Area Marker",
+  "message.cargoverse.bio_packer.form_area": "Place three yellow markers and use a wrench to form a square recognition area",
+  "message.cargoverse.bio_packer.disconnected": "Recognition area formed; connect to an active trade point network",
+  "message.cargoverse.bio_packer.ready": "Creature warehouse connected; view species stock at the warehouse terminal",
+  "screen.cargoverse.player_trade_inventory.living_readonly": "Recognition only; creature transfers and trading are not available yet",
+  "screen.cargoverse.player_trade_inventory.living_count": "Recognized: %s mob"
 }

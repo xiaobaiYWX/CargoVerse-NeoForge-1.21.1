@@ -236,6 +236,7 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(
             ModBlockEntities.PLAYER_TRADE_POINT_AUXILIARY.get(),
             PlayerTradePointAuxiliaryRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PLAYER_BIO_PACKER.get(), cn.or15.cargoverse.client.renderer.PlayerBioPackerRenderer::new);
         event.registerBlockEntityRenderer(
             ModBlockEntities.PLAYER_TRADE_AREA_MARKER.get(),
             PlayerTradeAreaMarkerRenderer::new);

@@ -7,7 +7,8 @@ public enum PlayerTradePointComponentType {
     BEACON(PlayerTradePointReadiness.BEACON),
     INFORMATION_CABINET(PlayerTradePointReadiness.INFORMATION_CABINET),
     VAULT_RECEIVER(PlayerTradePointReadiness.VAULT_RECEIVER),
-    INVENTORY_TERMINAL(PlayerTradePointReadiness.INVENTORY_TERMINAL);
+    INVENTORY_TERMINAL(PlayerTradePointReadiness.INVENTORY_TERMINAL),
+    BIO_PACKER(PlayerTradePointReadiness.BIO_PACKER);
 
     private final PlayerTradePointReadiness readiness;
 

@@ -1,0 +1,6 @@
+{
+  "parent": "cargoverse:block/player_trade_area_marker/base",
+  "textures": {
+    "marker": "cargoverse:block/player_biological_area_marker"
+  }
+}

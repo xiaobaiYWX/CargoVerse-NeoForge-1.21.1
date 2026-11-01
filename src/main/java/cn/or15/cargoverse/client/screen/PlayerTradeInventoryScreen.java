@@ -141,7 +141,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
             if (enabled) {
                 graphics.blit(ATLAS, x + 3, y + 42, saleMode ? SALE_ARROW_U : PURCHASE_ARROW_U, 208, 7, 9, 256, 256);
                 graphics.drawString(font, compact(price(row)), x + 12, y + 43, 0xFFFFFF, false);
-            } else graphics.drawString(font, menu.warehouseType().cargoKind().isFluid() ? "mB" : "--",
+            } else graphics.drawString(font, menu.warehouseType().cargoKind().unit(),
                 x + 12, y + 43, 0x777777, false);
         }
         if (rows.isEmpty()) {
@@ -174,6 +174,11 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(name(row)));
         lines.add(Component.literal(row.cargoGoodId()).withStyle(ChatFormatting.DARK_GRAY));
+        if (menu.warehouseType() == PlayerWarehouseType.LIVING) {
+            lines.add(Component.translatable(LANG+"living_count",row.units()).withStyle(ChatFormatting.GRAY));
+            lines.add(text("living_readonly").withStyle(ChatFormatting.YELLOW));
+            graphics.renderComponentTooltip(font,lines,mouseX,mouseY); return;
+        }
         if (menu.warehouseType().cargoKind().isFluid()) {
             lines.add(Component.translatable(LANG + "fluid_amount", row.units(), row.capacity()).withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal((enabled(row) ? price(row) + " VB" : "---") + " / 1000mB").withStyle(ChatFormatting.GOLD));
@@ -326,6 +331,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     private boolean enabled(PlayerWarehouseRow row) { return saleMode ? row.salesEnabled() : row.purchasesEnabled(); }
     private int price(PlayerWarehouseRow row) { return saleMode ? row.salePrice() : row.purchasePrice(); }
     private String name(PlayerWarehouseRow row) {
+        if(menu.warehouseType()==PlayerWarehouseType.LIVING) return cn.or15.cargoverse.client.gui.LivingWarehouseIcon.name(row.cargoGoodId()).getString();
         if (menu.warehouseType().cargoKind().isFluid()) {
             if (row.cargoGoodId().contains("/variant/") && !row.displayName().isBlank()) return row.displayName();
             return cn.or15.cargoverse.client.gui.FluidWarehouseIcon.sample(row.cargoGoodId()).getHoverName().getString();

@@ -139,6 +139,8 @@ public final class ModItems {
     public static final DeferredHolder<Item, Item> PLAYER_UNLOADING_AREA_MARKER =
         registerBlockItem("player_unloading_area_marker",
             ModBlocks.PLAYER_UNLOADING_AREA_MARKER);
+    public static final DeferredHolder<Item, Item> PLAYER_BIO_PACKER = registerBlockItem("player_bio_packer", ModBlocks.PLAYER_BIO_PACKER);
+    public static final DeferredHolder<Item, Item> PLAYER_BIOLOGICAL_AREA_MARKER = registerBlockItem("player_biological_area_marker", ModBlocks.PLAYER_BIOLOGICAL_AREA_MARKER);
     public static final DeferredHolder<Item, Item> PLAYER_MANAGEMENT_AREA_MARKER =
         registerBlockItem("player_management_area_marker", ModBlocks.PLAYER_MANAGEMENT_AREA_MARKER);
     public static final DeferredHolder<Item, Item> ITEM_VENDING_MACHINE =

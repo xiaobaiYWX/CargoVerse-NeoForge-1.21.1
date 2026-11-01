@@ -7,6 +7,16 @@ public final class CargoSelectors {
     public static ResourceLocation fluid(ResourceLocation id) {
         return ResourceLocation.fromNamespaceAndPath("cargoverse", "liquid/" + id.getNamespace() + "/" + id.getPath());
     }
+    public static ResourceLocation living(ResourceLocation entity) {
+        return ResourceLocation.fromNamespaceAndPath("cargoverse","living/"+entity.getNamespace()+"/"+entity.getPath());
+    }
+    public static ResourceLocation entityId(String selector) {
+        if(kind(selector)!=CargoKind.LIVING) throw new IllegalArgumentException("Not a living selector");
+        String path=ResourceLocation.parse(selector).getPath().substring(7);
+        int slash=path.indexOf('/');
+        if(slash<1) throw new IllegalArgumentException("Incomplete living selector");
+        return ResourceLocation.fromNamespaceAndPath(path.substring(0,slash),path.substring(slash+1));
+    }
     public static CargoKind kind(String selector) {
         var id = ResourceLocation.tryParse(selector == null ? "" : selector);
         if (id != null && id.getNamespace().equals("cargoverse")) {

@@ -52,7 +52,8 @@ public final class PlayerWarehouseTerminalDisplay {
             case "page" -> selected ? (data.selectionIndex() + 1) + "/" + data.selectionCount() : "";
             case "container_quantity" -> selected && data.containerPresent() ? data.containerUnits() + "/" + data.containerCapacity() + unit : "";
             case "change" -> selected && supported ? (data.unloading() ? "-" : "+") + requested + unit : "";
-            case "inventory" -> selected ? data.warehouseUnits() + "/" + data.warehouseCapacity() + unit : "";
+            case "inventory" -> selected ? view.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIVING
+                ? data.warehouseUnits()+unit : data.warehouseUnits() + "/" + data.warehouseCapacity() + unit : "";
             case "transfer_status" -> view.bound() && !supported ? "---" : selected ? data.transferAllowed() ? "READY" : "BLOCKED" : "";
             case "transfer_amount" -> selected && supported ? data.requestedUnits() + (solid?"stack":"x1000mB") : "";
             default -> null;
@@ -68,8 +69,7 @@ public final class PlayerWarehouseTerminalDisplay {
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.fill);
         } else if (id.equals(PlayerWarehouseTerminalWorldUi.CARGO_ICON)) {
             if (!selected) ICON.renderEmpty(context, context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.icon);
-            else ICON.renderAnimated(context, solid ? ItemCargoIcon.monitorIcon(data.cargoGoodId())
-                : cn.or15.cargoverse.client.gui.FluidWarehouseIcon.monitorIcon(data.cargoGoodId()), context.canvasBounds(),
+            else ICON.renderAnimated(context, ItemCargoIcon.monitorIcon(data.cargoGoodId()), context.canvasBounds(),
                 WorldUiRenderLayers.CONTENT, animation.icon);
         } else if (id.equals("load_status") || id.equals("unload_status")) {
             boolean active = view.bound() && supported && (id.equals("unload_status") == data.unloading());

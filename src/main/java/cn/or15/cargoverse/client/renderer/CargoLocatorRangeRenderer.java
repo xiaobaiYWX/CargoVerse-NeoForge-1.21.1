@@ -105,12 +105,14 @@ public final class CargoLocatorRangeRenderer {
             }
             Color color = point.area() instanceof cn.or15.cargoverse.playertrade.PlayerTradeAreaController terminal
                 && terminal.areaType() == cn.or15.cargoverse.playertrade.PlayerTradeAreaType.MANAGEMENT
-                ? new Color(0.25F, 0.9F, 0.35F) : colorFor(point.area().locatorType());
+                ? new Color(0.25F, 0.9F, 0.35F) : point.area() instanceof cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity
+                    ? new Color(1F, .85F, .15F) : colorFor(point.area().locatorType());
             AABB relative = scaleFromCenter(bounds, scale)
                 .move(-camera.x, -camera.y, -camera.z)
                 .inflate(SURFACE_OFFSET);
             visibleRanges.add(new VisibleRange(relative, color,
-                iconFor(point.area().locatorType())));
+                point.area() instanceof cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity
+                    ? net.minecraft.resources.ResourceLocation.parse("cargoverse:biological_recognition") : iconFor(point.area().locatorType())));
         }
 
         if (visibleRanges.isEmpty()) return;

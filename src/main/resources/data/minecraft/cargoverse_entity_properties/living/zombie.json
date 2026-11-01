@@ -1,0 +1,8 @@
+{
+  "schema_version": 3,
+  "form": "living",
+  "mass_per_entity": 30,
+  "space_units": 3,
+  "decal": "cargoverse:decal_none",
+  "transport_conditions": {}
+}

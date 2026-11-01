@@ -103,7 +103,8 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
         var rows = type == PlayerWarehouseType.SOLID && type.connected(connections)
             ? core.warehouseRows().stream().filter(row -> row.units() > 0).toList()
             : type.cargoKind().isFluid() && type.connected(connections)
-                ? core.fluidWarehouseRows() : List.<PlayerWarehouseRow>of();
+                ? core.fluidWarehouseRows() : type == PlayerWarehouseType.LIVING && type.connected(connections)
+                    ? core.livingWarehouseRows() : List.<PlayerWarehouseRow>of();
         boolean available = type.connected(connections);
         if (lastSentRows != null && lastSentRows.equals(rows) && warehouseType == type && connectedWarehouses == connections) return;
         lastSentRows = rows;

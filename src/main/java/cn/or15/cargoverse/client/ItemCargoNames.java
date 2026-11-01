@@ -21,6 +21,7 @@ public final class ItemCargoNames {
     private ItemCargoNames() {}
 
     public static Component name(String raw) {
+        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(raw)==cn.or15.cargoverse.cargo.content.CargoKind.LIVING) return cn.or15.cargoverse.client.gui.LivingWarehouseIcon.name(raw);
         if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(raw).isFluid()) return cn.or15.cargoverse.client.gui.FluidWarehouseIcon.sample(raw).getHoverName();
         String id = ItemCargoKey.normalize(raw);
         return ItemCargoKey.NONE.id().equals(id) ? Component.translatable("gui.cargoverse.cargo_good.none")

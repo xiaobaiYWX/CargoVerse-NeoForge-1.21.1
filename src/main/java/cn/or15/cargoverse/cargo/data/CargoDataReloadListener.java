@@ -51,6 +51,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
                 loadDirectory(resourceManager, MANUFACTURER_DIRECTORY)
             );
             prepared.setItemProperties(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.DIRECTORY));
+            prepared.setEntityProperties(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.entity.EntityPropertyDefinition.DIRECTORY));
             prepared.setFluidProperties(loadDirectory(resourceManager, cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.DIRECTORY));
             validateComponents(prepared);
             validateTemplates(resourceManager, prepared);
