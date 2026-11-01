@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.network;
 
 import cn.or15.cargoverse.CargoVerseMod;
-import cn.or15.cargoverse.admin.CargoVerseAdminModeSavedData;
 import cn.or15.cargoverse.blockentity.TradePointInformationCabinetBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -11,7 +10,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Rebinds the information-cabinet UUID anchor to a loaded definition. */
@@ -54,9 +52,7 @@ public record UpdateTradePointInformationCabinetDefinitionPacket(
         IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
-                || !CargoVerseAdminModeSavedData.get(player.serverLevel())
-                    .isEnabled(player.getUUID())
-                || player.distanceToSqr(Vec3.atCenterOf(packet.pos)) > 64.0D) return;
+                || !ServerPacketValidation.canEditAdministrativeBlock(player, packet.pos)) return;
             if (!(player.serverLevel().getBlockEntity(packet.pos)
                 instanceof TradePointInformationCabinetBlockEntity cabinet)) return;
             if (cabinet.isStructureLocked()) {

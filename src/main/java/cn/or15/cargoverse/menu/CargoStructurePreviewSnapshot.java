@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.io.InputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -37,6 +38,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
 
     public CargoStructurePreviewSnapshot {
         validateDimensions(sizeX, sizeY, sizeZ);
+        if (!Double.isFinite(mass) || mass < 0) throw new IllegalArgumentException("Invalid preview mass");
         validateCount(blocks.size());
         // Cache geometry hashing at decode/construction time, not on a first dense render frame.
         blocks = blocks instanceof PreviewBlocks ? blocks : new PreviewBlocks(blocks);
@@ -67,7 +69,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
         ResourceLocation templateId = ResourceLocation.tryParse(asset.container().templateId());
         if (templateId == null) return EMPTY;
         String cargoGood = asset.hasCargo() ? asset.load().cargoGood() : "none";
-        ResourceLocation decal = asset.hasCargo() && asset.load().content() != null
+        ResourceLocation decal = asset.hasCargo()
             ? asset.load().content().transport().decal() : cn.or15.cargoverse.cargo.transport.ItemPropertyDefinition.DEFAULT_DECAL;
         var presentation=cn.or15.cargoverse.cargo.CargoDecalPresentation.of(asset);
         var physics=cn.or15.cargoverse.physics.CargoPhysicsAdapters.current();
@@ -181,42 +183,37 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
                     continue;
                 }
                 BlockPos blockPos = new BlockPos(pos.getInt(0), pos.getInt(1), pos.getInt(2));
-                try {
-                    structuralMass += Math.max(0.0D, PhysicsBlockPropertyHelper.getMass(level, blockPos, state));
-                } catch (RuntimeException ignored) {
-                    structuralMass += 1.0D;
-                }
+                structuralMass += PhysicsBlockPropertyHelper.getMass(level, blockPos, state);
                 if (out.size() >= MAX_PREVIEW_BLOCKS) throw new IllegalArgumentException("Preview exceeds safety limit " + MAX_PREVIEW_BLOCKS);
                 out.add(new PreviewBlock(blockPos.getX(), blockPos.getY(), blockPos.getZ(), Block.getId(state)));
             }
             out.sort(Comparator.comparingInt((PreviewBlock block) -> block.x() + block.z()).thenComparingInt(PreviewBlock::y));
             double targetMass = configuredMass > 0.0D ? Math.max(configuredMass, structuralMass) : structuralMass;
-            return new CargoStructurePreviewSnapshot(Math.max(1, sizeX), Math.max(1, sizeY), Math.max(1, sizeZ), targetMass, List.copyOf(out));
-        } catch (Exception failure) {
+            return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ, targetMass, out);
+        } catch (IOException | RuntimeException failure) {
             cn.or15.cargoverse.CargoVerseMod.LOGGER.warn("Cannot load complete preview {}: {}", templateId, failure.toString());
             return EMPTY;
         }
     }
 
     public static void write(FriendlyByteBuf buf, CargoStructurePreviewSnapshot snapshot) {
-        CargoStructurePreviewSnapshot safe = snapshot == null ? EMPTY : snapshot;
-        buf.writeVarInt(safe.sizeX());
-        buf.writeVarInt(safe.sizeY());
-        buf.writeVarInt(safe.sizeZ());
-        buf.writeDouble(Math.max(0.0D, safe.mass()));
+        buf.writeVarInt(snapshot.sizeX());
+        buf.writeVarInt(snapshot.sizeY());
+        buf.writeVarInt(snapshot.sizeZ());
+        buf.writeDouble(snapshot.mass());
         buf.writeVarInt(FORMAT);
-        Packed packed = safe.pack();
+        Packed packed = snapshot.pack();
         buf.writeVarInt(packed.palette.length);
         for (int state : packed.palette) buf.writeVarInt(state);
-        buf.writeVarInt(safe.blocks.size());
+        buf.writeVarInt(snapshot.blocks.size());
         for (int value : packed.blocks) buf.writeVarInt(value);
     }
 
     public static CargoStructurePreviewSnapshot read(FriendlyByteBuf buf) {
-        int sizeX = Math.max(1, buf.readVarInt());
-        int sizeY = Math.max(1, buf.readVarInt());
-        int sizeZ = Math.max(1, buf.readVarInt());
-        double mass = Math.max(0.0D, buf.readDouble());
+        int sizeX = buf.readVarInt();
+        int sizeY = buf.readVarInt();
+        int sizeZ = buf.readVarInt();
+        double mass = buf.readDouble();
         validateDimensions(sizeX, sizeY, sizeZ);
         int header = buf.readVarInt();
         int[] palette = null;
@@ -239,16 +236,16 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
             int x = buf.readVarInt(), y = buf.readVarInt(), z = buf.readVarInt(), state = buf.readVarInt();
             blocks.add(new PreviewBlock(x, y, z, palette == null ? state : paletteState(palette, state)));
         }
-        return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ, mass, List.copyOf(blocks));
+        return new CargoStructurePreviewSnapshot(sizeX, sizeY, sizeZ, mass, blocks);
     }
 
     /** NBT transport used by block-entity preview surfaces. */
     public CompoundTag saveToTag() {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("SizeX", Math.max(1, this.sizeX));
-        tag.putInt("SizeY", Math.max(1, this.sizeY));
-        tag.putInt("SizeZ", Math.max(1, this.sizeZ));
-        tag.putDouble("Mass", Math.max(0.0D, this.mass));
+        tag.putInt("SizeX", this.sizeX);
+        tag.putInt("SizeY", this.sizeY);
+        tag.putInt("SizeZ", this.sizeZ);
+        tag.putDouble("Mass", this.mass);
         Packed packed = pack();
         tag.putInt("PreviewFormat", 1);
         tag.putIntArray("Palette", packed.palette);
@@ -348,8 +345,7 @@ public record CargoStructurePreviewSnapshot(int sizeX, int sizeY, int sizeZ, dou
     }
 
     private static boolean isHiddenBlock(BlockState state) {
-        return state == null
-            || state.isAir()
+        return state.isAir()
             || state.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID);
     }
 

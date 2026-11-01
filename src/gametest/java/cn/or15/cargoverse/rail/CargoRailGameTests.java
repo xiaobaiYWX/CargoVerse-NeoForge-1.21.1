@@ -143,16 +143,39 @@ public final class CargoRailGameTests {
                     .setValue(CargoRailInterfaceBlock.AXIS, Direction.Axis.X),
                 Block.UPDATE_ALL));
         BlockPos trolleyPos = body.getPlot().getCenterBlock();
+        var captureTrace = new java.util.ArrayList<String>();
         helper.runAtTickTime(2, () -> {
             CargoRailTrolleyBlockEntity trolley = (CargoRailTrolleyBlockEntity) helper.getLevel().getBlockEntity(trolleyPos);
             helper.assertTrue(!StraightRailTrolleys.attached(trolley),
                 "Inactive rail must not capture a new trolley");
             helper.setBlock(CENTRE.north(), Blocks.REDSTONE_BLOCK);
         });
-        helper.startSequence().thenWaitUntil(() -> {
+        helper.startSequence().thenExecute(() -> {
+            var trolley = (CargoRailTrolleyBlockEntity) helper.getLevel().getBlockEntity(trolleyPos);
+            var anchor = StraightRailGeometry.global(body, StraightRailGeometry.trolleyAnchor(trolley));
+            var expected = new StraightRailTrolleys.Target(helper.absolutePos(CENTRE),
+                StraightRailGeometry.WORLD, Direction.Axis.X, Direction.UP);
+            double distance = StraightRailGeometry.project(expected, null, anchor).distance();
+            helper.assertTrue(distance < .001,
+                "Native physics fixture was not initially aligned with its rail: distance=" + distance
+                    + "; check the test-grid origin before changing capture rules");
+        }).thenWaitUntil(() -> {
             CargoRailTrolleyBlockEntity trolley = (CargoRailTrolleyBlockEntity) helper.getLevel().getBlockEntity(trolleyPos);
+            if (captureTrace.size() < 24) {
+                var anchor = StraightRailGeometry.global(body, StraightRailGeometry.trolleyAnchor(trolley));
+                var expected = new StraightRailTrolleys.Target(helper.absolutePos(CENTRE),
+                    StraightRailGeometry.WORLD, Direction.Axis.X, Direction.UP);
+                var hit = StraightRailGeometry.project(expected, null, anchor);
+                var handle = container.physicsSystem().getPhysicsHandle(body);
+                captureTrace.add("tick=" + helper.getTick() + ", anchor=" + anchor
+                    + ", distance=" + hit.distance() + ", compatible=" + StraightRailGeometry.compatible(trolley, body, hit)
+                    + ", safeVelocity=" + StraightRailGeometry.safeVelocity(helper.getLevel(), body, trolley, hit)
+                    + ", native=" + (handle != null && handle.isValid())
+                    + ", attached=" + StraightRailTrolleys.attached(trolley)
+                    + ", powered=" + helper.getBlockState(CENTRE).getValue(CargoRailBlock.POWERED));
+            }
             helper.assertTrue(StraightRailTrolleys.sliding(trolley),
-                "Powered middle rail failed to capture and align the trolley");
+                "Powered middle rail failed to capture and align the trolley; initial samples: " + captureTrace);
             BlockPos rail = trolley.savedTarget().pos();
             BlockPos centre = helper.absolutePos(CENTRE);
             helper.assertTrue(Math.abs(rail.getX() - centre.getX()) < 2 && rail.getY() == centre.getY()

@@ -9,7 +9,6 @@ import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.playertrade.PlayerTradeListing;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -48,15 +47,14 @@ public final class PlayerTradeTransferSelector {
             if (container == null || !container.hasCargo()) return List.of();
             return container.load().isInvalid() ? List.of() : List.of(ItemCargoLoads.option(container.load()));
         }
+        if (CargoDataReloadListener.INSTANCE.revision() == 0) return List.of();
         return core.listingSnapshot().stream()
             .filter(listing -> listing.sellableUnits() > 0)
-            .filter(listing -> CargoLoadingRules.acceptsContainer(container,
-                listing.cargoGoodId()))
             .sorted(Comparator.comparing(PlayerTradeListing::cargoGoodId))
             .map(listing -> ResourceLocation.tryParse(listing.cargoGoodId()))
-            .filter(Objects::nonNull)
             .map(data::good)
             .flatMap(Optional::stream)
+            .filter(good -> CargoLoadingRules.acceptsContainer(container, good))
             .toList();
     }
 

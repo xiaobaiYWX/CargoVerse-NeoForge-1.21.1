@@ -119,7 +119,7 @@ public final class BuiltinItemTransportGameTests {
         boolean checked = false;
         for (var container : data.containers()) {
             if (container.transportCapabilities().cushioningLevel() != 3) continue;
-            var protectedGlass = data.transportFor(glass, container);
+            var protectedGlass = data.good(glass).orElseThrow().transport();
             helper.assertTrue(protectedGlass.properties().impact()!=null, "Protection removed intrinsic fragility");
             helper.assertTrue(protectedGlass.properties().equals(rules.resolve(glass).properties()), "Carrier rewrote intrinsic properties");
             var numeric=cn.or15.cargoverse.cargo.transport.CargoTransportService.rules(container,protectedGlass.properties());

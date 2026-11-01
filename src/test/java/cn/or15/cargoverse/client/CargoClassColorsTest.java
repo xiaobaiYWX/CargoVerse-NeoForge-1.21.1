@@ -16,6 +16,6 @@ class CargoClassColorsTest {
             double brightness = 0.2126 * (color >> 16) + 0.7152 * ((color >> 8) & 255) + 0.0722 * (color & 255);
             assertTrue(brightness > 140, "Too dark on a tooltip background: " + type);
         }
-        assertEquals(4, colors.size());
+        assertEquals(3, colors.size(), "Solid, liquid and living are the three current transport forms");
     }
 }

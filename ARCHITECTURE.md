@@ -50,6 +50,18 @@ CargoVerse 的业务内容统一归入五个一级系统。整理不修改有效
 - `client`：渲染与界面技术层，新增页面应按业务系统建立子包；
 - `config`、`command`、`maintenance`：应用级配置、命令和维护任务。
 
+## 构建与开发边界
+
+源码和发布边界：`src/main` 只保存运行时代码／资源；`src/gametest` 保存真实世界测试、夹具、批次钩子和生成场景；`src/test` 保存 JUnit 与离线测量。GameTest 保留原包名以验证包内协作，由 ModDev 在本地开发运行时加载，正式 JAR 只取 main 输出。`verifyReleaseJar` 拒绝 GameTest 输出及没有现行资源源文件的 data/assets 条目，随 `check`／`verifyCargoVerse` 执行。资源任务重做时只清理 build 内自身输出目录，避免删除或移动源码资源后，旧副本继续进入运行和发布。
+
+专用 `runGameTestServer` 通过测试资源中的 `cargoverse.gametest.mixins.json` 将测试网格固定在 `(0,-59,0)`；原版随机网格可落到约 ±1500 万格，原生物理夹具在该处出现初始偏移，不能作为普通捕获功能的稳定基准。`gameTestOriginX/Z` Gradle 属性可显式复现超远坐标工况。该配置与 Mixin 仅属于 gametest，普通客户端／服务器启动及正式 JAR 不加载，不改生产世界或货轨捕获规则。
+
+内部数据约束在构造／解析入口建立；消费已规范化的快照时直接使用其非空、有限和范围保证，不逐层再补默认值。真实的空态仍用现有 EMPTY／Optional／可空字段表达，不把区块未加载、未知身份和无导航目标当作内部错误。客户端预览之后的服务端提交必须重新验证，不能因预览已通过就跳过授权和事务检查。
+
+运输内禀属性从当前 `ItemCargoOption.transport()` 或 `CargoDataSet.fluidTransport(fluidId)` 读取，货柜能力在 `CargoTransportService` 中组合；不再传递无作用的货柜参数或先还原物品 ID 再查一次属性。候选筛选可直接接受已解析的 option，最终装载预检仍校验精确身份、组件、规则及货柜兼容性。
+
+`CargoInstanceRepository.peekById`／`peekAt` 只读已提交资产；物理锚点校验、派生质量／贴花刷新、既有运输调度使用这一入口，不顺带运行 `findById` 的运输结算。刷新忽略已删除资产的旧快照；资产最终删除同时释放运行时防抖期限。测试仪表方块保留注册和模型供指令开发使用，退出普通创造栏。阶段审查范围与证据见[项目收尾审查](docs/PROJECT_CLEANUP.md)。
+
 ## 新内容落位规则
 
 1. 新功能先确定所属一级系统，再创建领域服务、客户端视图和网络处理器。
@@ -86,7 +98,7 @@ Sable 原生 `physics_block_properties/mass_trim_block.json` 通过 `overrides` 
 
 实现分层：`CargoInspectionService` 只负责访问、会话和操作，`CargoInspectionProjection` 统一生成简短 HUD 与详情 DTO，`CargoInspectionGauges` 生成数值投影；授权由 `CargoInfoAccess` 共用于服务端及展示，避免无效货柜的按钮显示为可操作。客户端 `CargoInspectionScreen` 管理交互生命周期，`client.gui.cargo.CargoInspectionAtlas` 集中管理所有裁剪矩形；`CargoInspectionLayout` 从同一图块元数据推导拼接、滚动和按钮命中范围，`CargoInspectionRenderer` 管理仪表及能力绘制。能力图案和说明在 DTO 能力条目变化时准备，不逐帧查找类型；详细数值提示只在悬停时生成，使用单个提示对象而非回调队列。调整图集裁剪和按钮源矩形后，绘制、布局、命中与资源测试沿同一元数据更新。
 
-`CargoInspectionService` 以玩家私有会话绑定维度、目标位置和资产 ID。清空仅所有者可用，使用 `CargoInspectionHold` 的随机一次性令牌和服务端单调时钟复核 3～15 秒；客户端松手、移出、失焦、关闭或窗口重排取消。最终重验持 PDA、非旁观、已加载、8 格投影物理距离、资产/货物身份及数量/成本；货物变化或迟到令牌不执行删除。仅删除载荷，不退款、不拆柜、不产生交付奖励，主动丢弃记录生涯损耗并进入既有物理刷新队列。只读客户端与网络公共包通过 dispatcher 隔离，协议版本 82。旧文字 HUD 回包、空处理桥接、仅供旧回包使用的展示服务及过渡 LINEAR 类型已移除；能力说明直接同步翻译键和有界字符串参数，不再经 Base64 文本编码。`CargoInspectionView` 在构造及解码时约束条目与参数数量，能力条目与数值读数具有各自的明确合同。
+`CargoInspectionService` 以玩家私有会话绑定维度、目标位置和资产 ID。清空仅所有者可用，使用 `CargoInspectionHold` 的随机一次性令牌和服务端单调时钟复核 3～15 秒；客户端松手、移出、失焦、关闭或窗口重排取消。最终重验持 PDA、非旁观、已加载、8 格投影物理距离、资产/货物身份及数量/成本；货物变化或迟到令牌不执行删除。仅删除载荷，不退款、不拆柜、不产生交付奖励，主动丢弃记录生涯损耗并进入既有物理刷新队列。只读客户端与网络公共包通过 dispatcher 隔离，协议版本以 `CargoVerseNetwork` 为唯一来源。旧文字 HUD 回包、空处理桥接、仅供旧回包使用的展示服务及过渡 LINEAR 类型已移除；能力说明直接同步翻译键和有界字符串参数，不再经 Base64 文本编码。`CargoInspectionView` 在构造及解码时约束条目与参数数量，能力条目与数值读数具有各自的明确合同。
 
 资产的 `TransportLoss` 和 `PeakImpactSpeed` 分别记录本次装载以来原生损耗与最大相邻采样速度差，卸空或全损保留，下一次装载/追加一起重置；旧存档缺失峰值默认 0。不把取货/销售当作运输损耗。峰值复用既有十 tick 采样，仅创新高时产生元数据提案，不额外采样、重建物理索引或创建逐 tick 历史；运动缓存保存未提交峰值并在装载提交后清零显示历史，不能把装载前样本重放回来，也不重置原撞击事件去重状态。两个统计随不可变资产复制和存档保留。PDA 暂使用原版 `item/generated` 普通物品模型和 `item/book` 贴图，不再依赖 GUI 材质烘焙物品。手册仍是资产管理/导航/百科入口；护目镜仍仅提示物品运输条件。操作文档见[货箱信息 PDA](../CargoVerse-Docs/docs/03功能方块/20_货箱信息PDA.md)。
 
@@ -255,6 +267,12 @@ CPU 压测通过显式任务 `gradlew.bat benchmarkWorldUi` 运行，测试侧�
 
 ## 玩家贸易点交易与仓库管理边界
 
+### 制造确认会话
+
+`CargoManufacturingOrderService` 每个当前 `ServerPlayer` 连接只保留一个单次确认令牌；会话使用弱键，平台身份使用弱引用，并绑定维度、贸易点 ID、位置、预览数据版本和材料指纹。注销及切换维度立即清理，重连不继承旧 UUID 会话。延迟的旧令牌不能作废新预览，匹配令牌提交后即消费；确认仍复核 60 秒有效期、非旁观、8 格距离、已加载区块、原平台实体与实时交互权限，再进入现有购买事务。拒绝时不为查询平台而加载区块。
+
+核心和仓库管理菜单的有效性检查同样先核对距离及已加载区块，再读取实体和业务权限。客户端菜单展示不替代服务端提交校验。
+
 ### 装载确认与强制关闭
 
 普通装载机和玩家装载机共用 `CargoTransferOrderService` 的玩家私有确认会话：打开只预览、不动库存或资金；确认时复核终端、核心、唯一货柜、报价与指纹，再调用各自既有事务。玩家点以 `PLAYER_STOCK` 标识真实保险库库存，没有市场/签约修正的数据用 `---`，不伪装成自然站优惠。仓库免费管理装卸不经过该确认入口。
@@ -338,6 +356,10 @@ CPU 压测通过显式任务 `gradlew.bat benchmarkWorldUi` 运行，测试侧�
 首版框架进入条目制作阶段，普通内容只新增 Markdown 和 PNG，不逐篇增加页面 Java。`HandbookLibraryTest` 会遍历所有内置译文，校验语法、有效语言视图中的链接、真实图片尺寸及分页边界，并检查文本总预算；它不替代真实 Minecraft 字体和游戏内 GUI 缩放的视觉验收。首页分类/滚动、当前文章书签与返回图标命中分别有独立回归测试。
 
 ## 航运手册地图与导航边界
+
+后台纹理由 `TradeMapTileTextureCache` 管理客户端提交／上传，`TradeMapTileRasterizer` 只读取不可变快照。跨线程结果通过 `TradeMapRasterMailbox` 移交：结果被取走前归队列所有；切换存档或资源代际时释放排队图像，旧任务迟到完成时直接释放，不依赖后续帧。注销事件立即结束客户端会话，工作线程闲置 30 秒退出并可按需重建。NativeImage 填充／注册失败及离屏图标捕获异常沿明确所有权回收；GPU 资源仍仅在客户端渲染线程释放。此处不声称已通过第三方渲染器的实机 GL 验收。
+
+管理员方块配置通过 `ServerPacketValidation.canEditAdministrativeBlock` 共用已加载、非旁观、8 格距离与实时管理员模式检查，然后才读取方块实体；不因配置包加载区块。分片货物展示目录拒绝重复键和超总量的草稿，失败清空草稿、保留上一份完整快照，不把后续尾包拼成有效目录。
 
 | 层 | 职责 | 主要入口 |
 | --- | --- | --- |
@@ -441,6 +463,6 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 气态 Fluid 统一使用 LIQUID 运输类型与 `cargoverse:liquid/<namespace>/<path>` 选择键，没有独立 GAS 类型、后端或仓库页。`c:gaseous` 仅是 NeoForge 原生语义标签，不影响准入、计量或自动附加需求。所有 Fluid 的属性统一放在 `cargoverse_fluid_properties/liquid/`，form=liquid；精确 Fluid ID／组件决定内容身份。载荷编码 Version 2 不保存多余 Kind；外层 Type=liquid。未知类型与编码不迁移，按内容隔离规则处理。
 
-仓库入口只有 SOLID／LIQUID／LIVING，连接位由现行枚举数量校验；网络协议84。最多五个普通 Create 储罐共用同一液体库存与页面。所有液体柜至少液密1，均可装载液态或气态 Fluid，一柜仍只能有一种精确原生身份；是否损耗由逐流体条件与货柜能力决定，不由气态标签硬拦截。
+仓库入口只有 SOLID／LIQUID／LIVING，连接位由现行枚举数量校验；网络协议以 `CargoVerseNetwork` 为唯一来源。最多五个普通 Create 储罐共用同一液体库存与页面。所有液体柜至少液密1，均可装载液态或气态 Fluid，一柜仍只能有一种精确原生身份；是否损耗由逐流体条件与货柜能力决定，不由气态标签硬拦截。
 
 `ModFluids` 注册测试流体 `cargoverse:magma_gas` 及 flowing 变体，两者保留 `c:gaseous`；桶与客户端纹理使用原版岩浆资源占位，不生成世界流体方块。两份 liquid 属性声明每1000mB=1Kpg及易挥发条件。Boreas M/L 属于 liquid，容量120000/240000mB，空重90/190Kpg，气密2；既可装燃气也可装普通液体。测试站 A 出售、B 收购，type 均为 liquid；正式自然站交易表仍待配置。统一玩法与配置见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。

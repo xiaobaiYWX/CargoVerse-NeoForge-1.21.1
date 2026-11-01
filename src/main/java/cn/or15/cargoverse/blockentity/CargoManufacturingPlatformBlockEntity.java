@@ -135,10 +135,10 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
                 this.tradePointId).offers();
         if (offers.isEmpty()) return false;
         var offer = offers.get(Math.min(selectedRecipe, offers.size() - 1));
-        CargoManufacturingOrderService.open(player, this,
+        var token = CargoManufacturingOrderService.open(player, this,
             offer.saleSlotKey());
         refreshDisplay();
-        return true;
+        return token != null;
     }
 
     @Override

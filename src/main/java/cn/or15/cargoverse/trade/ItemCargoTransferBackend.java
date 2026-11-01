@@ -228,7 +228,7 @@ final class ItemCargoTransferBackend implements CargoTransferBackend {
         var data = CargoDataReloadListener.INSTANCE.get();
         var definition = data.container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElse(null);
         if (definition == null) return Component.translatable(LANG + "ready");
-        var properties = data.transportFor(good.identity().itemId(), definition).properties();
+        var properties = good.transport().properties();
         var gaps = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.loadingGaps(properties,definition.transportCapabilities());
         var traits = cn.or15.cargoverse.cargo.transport.model.TransportPresentation.compactTraitKeys(properties);
         if (traits.isEmpty()) return Component.translatable(LANG + "ready");

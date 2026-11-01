@@ -41,8 +41,12 @@ public final class CargoPhysicalRefreshService {
         if (level == null || asset == null || asset.physical() == null) return;
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         // Requests carry only the ID. Always project the latest committed Load, never a caller's stale snapshot.
-        var committed=CargoContainerSavedData.get(level).get(asset.containerId());
-        if(committed!=null) asset=committed;
+        var committed=repository.peekById(asset.containerId());
+        if(committed==null) {
+            repository.completePhysicalRefresh(asset.containerId());
+            return;
+        }
+        asset=committed;
         if(asset.physical()==null) return;
         if (repository.isRemovalPending(asset.containerId())) {
             repository.completePhysicalRefresh(asset.containerId());
@@ -93,7 +97,7 @@ public final class CargoPhysicalRefreshService {
         for (long id : authority.pollPendingPhysicalRefreshes(REFRESH_BUDGET_PER_TICK)) {
             if (!schedule.isReady(id, currentTick)) continue;
             schedule.complete(id);
-            CargoContainerInstance asset = authority.findById(id);
+            CargoContainerInstance asset = authority.peekById(id);
             if (asset == null || asset.physical() == null) {
                 authority.completePhysicalRefresh(id);
                 continue;
@@ -110,6 +114,14 @@ public final class CargoPhysicalRefreshService {
         synchronized (SCHEDULES) {
             return SCHEDULES.computeIfAbsent(server,
                 ignored -> new CargoPhysicalRefreshSchedule());
+        }
+    }
+
+    /** Deleted assets will never be polled again, so discard their transient debounce deadline too. */
+    static void forget(MinecraftServer server, long containerId) {
+        synchronized (SCHEDULES) {
+            var schedule = SCHEDULES.get(server);
+            if (schedule != null) schedule.complete(containerId);
         }
     }
 }

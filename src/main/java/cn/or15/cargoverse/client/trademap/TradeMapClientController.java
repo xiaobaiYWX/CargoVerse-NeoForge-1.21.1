@@ -218,6 +218,11 @@ final class TradeMapClientController {
         }
     }
 
+    void disconnect() {
+        closeSession();
+        this.worldIdentity = "";
+    }
+
     private boolean ensureSession(ClientLevel level) {
         if (this.worldIdentity.isBlank()) return false;
         String nextKey = TradeMapWorldKey.world(this.worldIdentity) + "/"
@@ -248,7 +253,7 @@ final class TradeMapClientController {
         if (this.structureMarkers != null) this.structureMarkers.flush();
         if (this.tradePointMarkers != null) this.tradePointMarkers.flush();
         if (this.navigationMarkers != null) this.navigationMarkers.flush();
-        this.textureCache.close();
+        this.textureCache.reset();
         this.store = null;
         this.structureMarkers = null;
         this.tradePointMarkers = null;

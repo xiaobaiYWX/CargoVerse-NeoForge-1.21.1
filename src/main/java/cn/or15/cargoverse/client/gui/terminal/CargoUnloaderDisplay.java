@@ -155,7 +155,7 @@ public final class CargoUnloaderDisplay {
     }
 
     static String acquisitionName(CargoUnloaderDisplaySnapshot snapshot) {
-        if (snapshot == null || !snapshot.hasContainer()) return "";
+        if (!snapshot.hasContainer()) return "";
         if (!snapshot.sellable()) {
             return net.minecraft.network.chat.Component.translatable(
                 "display.cargoverse.cargo_unloader.cannot_sell").getString();
@@ -163,7 +163,7 @@ public final class CargoUnloaderDisplay {
         return cargoName(snapshot);
     }
     static String acquisitionPrice(CargoUnloaderDisplaySnapshot snapshot) {
-        if (snapshot == null || !snapshot.sellable()) return "";
+        if (!snapshot.sellable()) return "";
         return TerminalDisplayText.fitWithSuffix(Integer.toString(
             snapshot.totalPrice()), snapshot.currencyName(), 16);
     }

@@ -50,7 +50,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
             );
             ServerSubLevel subLevel = SubLevelAssemblyHelper.assembleBlocks(
                 level,
-                entry.origin() == null ? blockPositions.get(0) : entry.origin(),
+                entry.origin(),
                 blockPositions,
                 boundingBox
             );
@@ -58,7 +58,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
                 return AssemblyResult.skipped("Sable returned no sublevel");
             }
 
-            setSubLevelName(subLevel, "Cargo Container #" + cargoBoxId);
+            subLevel.setName("Cargo Container #" + cargoBoxId);
             UUID uniqueId = ensureUniqueId(subLevel);
             writeUserData(subLevel, cargoBoxId);
             int runtimeId = subLevel.getRuntimeId();
@@ -239,7 +239,6 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         if (level == null || entry == null) return false;
         if (!entry.physicsProvider().isBlank()) return findSubLevel(level, entry).isPresent();
         BlockPos origin = entry.origin();
-        if (origin == null) return false;
         for (int x = origin.getX() >> 4; x <= (origin.getX() + Math.max(1, entry.sizeX()) - 1) >> 4; x++) {
             for (int z = origin.getZ() >> 4; z <= (origin.getZ() + Math.max(1, entry.sizeZ()) - 1) >> 4; z++) {
                 if (!level.hasChunk(x, z)) return false;
@@ -249,7 +248,7 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
     }
 
     private Optional<ServerSubLevel> findSubLevel(ServerLevel level, CargoPhysicalState entry) {
-        if (level == null || entry == null || entry.physicsId() == null || entry.physicsId().isBlank()) {
+        if (level == null || entry == null || entry.physicsId().isBlank()) {
             return Optional.empty();
         }
         try {
@@ -288,13 +287,6 @@ final class SableCargoPhysicsAdapter implements CargoPhysicsAdapter {
         }
     }
 
-
-    private static void setSubLevelName(ServerSubLevel subLevel, String name) {
-        if (name == null || name.isBlank()) {
-            return;
-        }
-        subLevel.setName(name);
-    }
 
     private static UUID ensureUniqueId(ServerSubLevel subLevel) {
         UUID uniqueId = subLevel.getUniqueId();

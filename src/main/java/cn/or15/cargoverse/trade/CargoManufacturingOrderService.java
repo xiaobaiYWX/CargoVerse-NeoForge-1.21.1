@@ -12,52 +12,65 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.WeakHashMap;
 
 /** Owns one-use, player-bound manufacturing confirmation sessions. */
 public final class CargoManufacturingOrderService {
     private static final long SESSION_LIFETIME_TICKS = 20L * 60L;
     private static final double MAX_DISTANCE_SQUARED = 64.0D;
-    private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
+    private static final Map<ServerPlayer, Session> SESSIONS =
+        Collections.synchronizedMap(new WeakHashMap<>());
 
     private CargoManufacturingOrderService() {
     }
 
-    public static void open(ServerPlayer player,
+    public static UUID open(ServerPlayer player,
                             CargoManufacturingPlatformBlockEntity platform,
                             String saleSlotKey) {
-        if (player == null || platform == null
-            || !(player.level() instanceof ServerLevel level)) return;
+        if (player == null || platform == null || !accessible(player, platform)) return null;
+        ServerLevel level = player.serverLevel();
         var preview = CargoManufacturingTransaction.preview(player, platform,
             level, saleSlotKey);
         UUID token = UUID.randomUUID();
-        Session session = new Session(token, platform.getBlockPos(),
+        Session session = new Session(token, platform.getBlockPos(), level.dimension().location(),
+            new WeakReference<>(platform), platform.getTradePointId(),
             saleSlotKey == null ? "" : saleSlotKey,
             preview.dataRevision(), preview.materials().fingerprint(),
             level.getGameTime());
-        SESSIONS.put(player.getUUID(), session);
+        SESSIONS.put(player, session);
         PacketDistributor.sendToPlayer(player, packet(platform.getBlockPos(),
             token, preview));
+        return token;
     }
 
     public static void confirm(ServerPlayer player, BlockPos platformPos,
                                UUID token) {
         if (player == null || platformPos == null || token == null) return;
-        Session session = SESSIONS.remove(player.getUUID());
+        Session session;
+        synchronized (SESSIONS) {
+            session = SESSIONS.get(player);
+            // A delayed old confirmation must not consume a newer preview.
+            if (session != null && session.token().equals(token)) SESSIONS.remove(player);
+        }
+        long elapsed = session == null ? -1 : player.serverLevel().getGameTime() - session.createdAt();
         if (session == null || !session.token().equals(token)
             || !session.platformPos().equals(platformPos)
-            || player.serverLevel().getGameTime() - session.createdAt()
-                > SESSION_LIFETIME_TICKS
-            || player.distanceToSqr(platformPos.getX() + 0.5D,
-                platformPos.getY() + 0.5D, platformPos.getZ() + 0.5D)
-                > MAX_DISTANCE_SQUARED
+            || !player.serverLevel().dimension().location().equals(session.dimension())
+            || elapsed < 0 || elapsed > SESSION_LIFETIME_TICKS
+            || player.isSpectator() || player.distanceToSqr(platformPos.getCenter()) > MAX_DISTANCE_SQUARED
+            || !player.serverLevel().hasChunkAt(platformPos)
             || !(player.serverLevel().getBlockEntity(platformPos)
-                instanceof CargoManufacturingPlatformBlockEntity platform)) {
+                instanceof CargoManufacturingPlatformBlockEntity platform)
+            || session.platform().get() != platform || !accessible(player, platform)
+            || !java.util.Objects.equals(session.tradePointId(), platform.getTradePointId())) {
             player.displayClientMessage(Component.translatable(
                 "message.cargoverse.cargo_manufacturing_platform.order_expired"),
                 true);
@@ -73,6 +86,19 @@ public final class CargoManufacturingOrderService {
             return;
         }
         player.displayClientMessage(result.message(), true);
+    }
+
+    private static boolean accessible(ServerPlayer player, CargoManufacturingPlatformBlockEntity platform) {
+        return !player.isSpectator() && !platform.isRemoved()
+            && platform.getLevel() == player.serverLevel()
+            && player.distanceToSqr(platform.getBlockPos().getCenter()) <= MAX_DISTANCE_SQUARED
+            && player.serverLevel().hasChunkAt(platform.getBlockPos())
+            && player.serverLevel().getBlockEntity(platform.getBlockPos()) == platform
+            && platform.isWorldUiStructureValid() && platform.isWorldUiInteractionAllowed(player);
+    }
+
+    public static void clearPlayerSession(PlayerEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) SESSIONS.remove(player);
     }
 
     private static OpenCargoManufacturingOrderPacket packet(
@@ -110,7 +136,8 @@ public final class CargoManufacturingOrderService {
         return item == Items.AIR ? "" : item.getDescription().getString();
     }
 
-    private record Session(UUID token, BlockPos platformPos,
+    private record Session(UUID token, BlockPos platformPos, ResourceLocation dimension,
+                           WeakReference<CargoManufacturingPlatformBlockEntity> platform, String tradePointId,
                            String saleSlotKey, long dataRevision,
                            String materialFingerprint, long createdAt) {
         private Session {

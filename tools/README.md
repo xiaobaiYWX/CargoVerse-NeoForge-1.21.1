@@ -15,7 +15,17 @@
 - `game`：启动 NeoForge GameTest 服务器，运行依赖游戏环境的测试。
 - `-Clean`：执行测试前先清理 Gradle 构建产物。
 
-`verify` 当前只聚合单元测试，不会自动启动 GameTest 或构建 JAR。完整提交前检查使用 `./gradlew.bat test jar runGameTestServer`，结果不能替代多人压测与客户端视觉验收。
+`verify` 聚合单元测试与 `verifyReleaseJar`，会构建并检查正式 JAR，不启动 Minecraft。完整收尾检查使用 `./gradlew.bat verifyCargoVerse runGameTestServer`，结果不能替代多人压测与客户端视觉验收。
+
+运行时代码放在 `src/main`，世界测试及夹具放在 `src/gametest`，JUnit 放在 `src/test`。开发运行仍加载 GameTest；正式包不包含这些测试类、批次钩子和六份生成场景。`verifyReleaseJar` 同时拒绝没有现行源码的资源条目，防止历史 build 输出混入发布。两类资源任务重做时清理 build 内各自的输出目录，不需要通过手工恢复旧资源修复启动。
+
+通用和载具仪表测试方块不再列入普通创造栏；需要开发展示时使用 `/give @s cargoverse:instrument_test_block` 或 `/give @s cargoverse:vehicle_instrument_test_block`。模板锚点、质量占位方块和管理员命令仍有正式用途，不归入可删除测试夹具。
+
+专用 GameTest 启动将网格固定在 `(0,-59,0)`，保持原生物理初始场景可重复；原版随机网格可能落到约 ±1500 万格，已观测到夹具初始位置偏移。测试专用 Mixin 不进入正式 JAR，也不改变普通客户端或服务器的世界布局。需要调查远坐标精度时可显式运行以下探针；它可能因初始对齐失败而退出，不替代常规回归：
+
+```powershell
+./gradlew.bat runGameTestServer '-PgameTestNamespaces=cargoverse' '-PgameTestOriginX=14000000' '-PgameTestOriginZ=14000000'
+```
 
 ## 货物重构后的工具边界
 

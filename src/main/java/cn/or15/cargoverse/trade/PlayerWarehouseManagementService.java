@@ -14,7 +14,6 @@ import cn.or15.cargoverse.playertrade.VaultItemTransfer;
 import cn.or15.cargoverse.worldui.terminal.PlayerWarehouseTransferSnapshot;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,11 +34,11 @@ public final class PlayerWarehouseManagementService {
             choices = asset == null || !asset.hasCargo() || asset.load().isInvalid() || !(asset.load().content() instanceof cn.or15.cargoverse.cargo.item.ItemCargoLoad)
                 ? List.of() : List.of(ItemCargoLoads.option(asset.load()));
         } else {
-            choices = core.listingSnapshot().stream().filter(row -> row.units() > 0)
-                .filter(row -> CargoLoadingRules.acceptsContainer(asset, row.cargoGoodId()))
+            choices = CargoDataReloadListener.INSTANCE.revision() == 0 ? List.of()
+                : core.listingSnapshot().stream().filter(row -> row.units() > 0)
                 .sorted(Comparator.comparing(PlayerTradeListing::cargoGoodId))
-                .map(row -> data.good(ResourceLocation.tryParse(row.cargoGoodId())).orElse(null))
-                .filter(Objects::nonNull).toList();
+                .flatMap(row -> data.good(ResourceLocation.tryParse(row.cargoGoodId())).stream())
+                .filter(good -> CargoLoadingRules.acceptsContainer(asset, good)).toList();
         }
         int index = choices.isEmpty() ? 0 : Math.floorMod(preferredIndex, choices.size());
         return new Selection(asset, choices.isEmpty() ? null : choices.get(index), index, choices.size());

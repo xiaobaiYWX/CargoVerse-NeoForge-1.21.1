@@ -2,7 +2,6 @@ package cn.or15.cargoverse.cargo.data;
 
 import cn.or15.cargoverse.cargo.item.ItemCargoIdentity;
 import cn.or15.cargoverse.cargo.transport.*;
-import cn.or15.cargoverse.trade.CargoClass;
 import com.google.gson.JsonElement;
 import java.util.*;
 import net.minecraft.core.HolderLookup;
@@ -47,10 +46,9 @@ public final class CargoDataSet {
             return Optional.of(registerFluid(identity));
         } catch(RuntimeException unsupported) { return Optional.empty(); }
     }
-    public cn.or15.cargoverse.cargo.fluid.FluidTransportSnapshot fluidTransport(ResourceLocation fluid, CargoContainerDefinition container) {
+    public cn.or15.cargoverse.cargo.fluid.FluidTransportSnapshot fluidTransport(ResourceLocation fluid) {
         var definition=fluidProperties.get(fluid);
-        var base=definition==null ? cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.fallback() : definition.snapshot();
-        return base; // Intrinsic properties no longer disappear when a container provides protection.
+        return definition==null ? cn.or15.cargoverse.cargo.fluid.FluidPropertyDefinition.fallback() : definition.snapshot();
     }
     private List<ItemPropertyDefinition> properties = List.of();
     private volatile ItemTransportRules rules;
@@ -136,12 +134,6 @@ public final class CargoDataSet {
     public List<ItemCargoOption> knownVariants() {
         return variants.values().stream().filter(identity -> !identity.components().isEmpty())
             .map(identity -> option(identity,rules().resolve(identity.itemId()))).toList();
-    }
-    public ItemTransportSnapshot transportFor(ResourceLocation item, CargoContainerDefinition container) {
-        return good(item).orElseThrow().transport();
-    }
-    public ItemTransportSnapshot transportFor(ItemCargoIdentity identity, CargoContainerDefinition container) {
-        return option(identity,rules().resolve(identity.itemId())).transport();
     }
     public Optional<CargoContainerDefinition> container(ResourceLocation id) { return Optional.ofNullable(containers.get(id)); }
     public Optional<ManufacturerDefinition> manufacturer(ResourceLocation id) { return Optional.ofNullable(manufacturers.get(id)); }

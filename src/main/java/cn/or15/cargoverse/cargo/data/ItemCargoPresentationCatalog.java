@@ -15,14 +15,20 @@ public final class ItemCargoPresentationCatalog {
     public void receive(Map<String, ItemCargoPresentation> chunk, boolean first, boolean last) {
         if (first) pending = new LinkedHashMap<>();
         if (pending == null) return;
-        pending.putAll(chunk);
-        if (pending.size() > MAX_GOODS) {
+        try {
+            if (chunk.size() > MAX_GOODS - pending.size())
+                throw new IllegalArgumentException("Cargo good catalog exceeds limit");
+            for (var entry : chunk.entrySet()) {
+                if (pending.putIfAbsent(entry.getKey(), entry.getValue()) != null)
+                    throw new IllegalArgumentException("Duplicate cargo good in snapshot: " + entry.getKey());
+            }
+            if (last) {
+                entries = Map.copyOf(pending);
+                pending = null;
+            }
+        } catch (RuntimeException invalid) {
             pending = null;
-            throw new IllegalArgumentException("Cargo good catalog exceeds limit");
-        }
-        if (last) {
-            entries = Map.copyOf(pending);
-            pending = null;
+            throw invalid;
         }
     }
 

@@ -11,6 +11,17 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** World-test fixture: real horizontal tunnel paths; no remote-binding authority bypass. */
 public final class PlayerTradeLogisticsTestFixture {
+    /** Previous batches share a server, but must not retain background rebuilds in a budget probe. */
+    public static void pauseExistingNetworks(ServerLevel level) {
+        var data = PlayerTradePointSavedData.get(level);
+        for (var dimension : level.getServer().getAllLevels()) {
+            for (var entry : data.entries()) {
+                var core = data.resolve(dimension, entry.id());
+                if (core != null) core.pauseTrading();
+            }
+        }
+    }
+
     public static boolean connect(BlockEntity entity, PlayerTradePointBlockEntity core) {
         if (!(entity instanceof PlayerTradePointBoundComponent component) || !(entity.getLevel() instanceof ServerLevel level)
             || !core.isAvailable() || entity.isRemoved()) return false;

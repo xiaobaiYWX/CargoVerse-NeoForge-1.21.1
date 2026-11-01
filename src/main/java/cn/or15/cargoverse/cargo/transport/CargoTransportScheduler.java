@@ -19,7 +19,7 @@ public final class CargoTransportScheduler {
         long time=server.overworld().getGameTime();
         var ids=new LinkedHashSet<>(schedule.environment.get((int)(time%20))); ids.addAll(schedule.motion.get((int)(time%MOTION_INTERVAL)));
         for(long id:ids) {
-            var asset=CargoContainerSavedData.get(server.overworld()).get(id);
+            var asset=repository.peekById(id);
             if(!CargoTransportService.needsUpdates(asset)) continue;
             var key=asset.physical()==null?null:ResourceLocation.tryParse(asset.physical().dimensionId());
             ServerLevel level=key==null?null:server.getLevel(ResourceKey.create(Registries.DIMENSION,key));

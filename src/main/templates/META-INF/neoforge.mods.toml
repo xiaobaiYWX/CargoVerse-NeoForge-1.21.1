@@ -27,6 +27,13 @@ config="cargoverse.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="create"
+    type="required"
+    versionRange="[${create_min_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
     modId="sable"
     type="required"
     versionRange="[2.0.3,)"

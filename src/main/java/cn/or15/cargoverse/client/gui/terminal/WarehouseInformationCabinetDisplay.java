@@ -163,10 +163,9 @@ public final class WarehouseInformationCabinetDisplay {
     }
 
     private static String compactAmount(double value) {
-        double safe = Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
-        if (safe >= 1_000_000.0D) return scaled(safe / 1_000_000.0D) + "M";
-        if (safe >= 1_000.0D) return scaled(safe / 1_000.0D) + "K";
-        return BigDecimal.valueOf(safe).setScale(0, RoundingMode.HALF_UP)
+        if (value >= 1_000_000.0D) return scaled(value / 1_000_000.0D) + "M";
+        if (value >= 1_000.0D) return scaled(value / 1_000.0D) + "K";
+        return BigDecimal.valueOf(value).setScale(0, RoundingMode.HALF_UP)
             .toPlainString();
     }
 

@@ -60,6 +60,7 @@ public final class MonitorIconTextures {
         var target=new TextureTarget(SIZE,SIZE,true,Minecraft.ON_OSX);
         var modelView=RenderSystem.getModelViewStack(); modelView.pushMatrix(); modelView.identity(); RenderSystem.applyModelViewMatrix();
         RenderSystem.backupProjectionMatrix();
+        ResourceLocation snapshot = null;
         try {
             target.setClearColor(0,0,0,0); target.clear(Minecraft.ON_OSX); target.bindWrite(true);
             RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0,16,16,0,-1000,1000),VertexSorting.ORTHOGRAPHIC_Z);
@@ -81,22 +82,47 @@ public final class MonitorIconTextures {
             }
             graphics.flush();
             var pixels=new NativeImage(SIZE,SIZE,false);
+            DynamicTexture dynamic = null;
             try {
                 RenderSystem.bindTexture(target.getColorTextureId()); pixels.downloadTexture(0,false); pixels.flipY();
-                var dynamic=new DynamicTexture(pixels);
-                return mc.getTextureManager().register("cargoverse_monitor",dynamic);
-            } catch(RuntimeException error) {pixels.close();throw error;}
+                dynamic=new DynamicTexture(pixels);
+                snapshot = mc.getTextureManager().register("cargoverse_monitor",dynamic);
+                return snapshot;
+            } catch(RuntimeException | Error error) {
+                if (dynamic != null) dynamic.close();
+                else pixels.close();
+                throw error;
+            }
         } finally {
-            mc.renderBuffers().bufferSource().endBatch();
-            target.destroyBuffers();
-            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER,framebuffer); RenderSystem.viewport(viewport[0],viewport[1],viewport[2],viewport[3]);
-            RenderSystem.restoreProjectionMatrix(); modelView.popMatrix(); RenderSystem.applyModelViewMatrix();
-            RenderSystem.setShaderColor(1,1,1,1); Lighting.setupFor3DItems();
+            try {
+                try {
+                    mc.renderBuffers().bufferSource().endBatch();
+                } finally {
+                    try {
+                        target.destroyBuffers();
+                    } finally {
+                        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER,framebuffer); RenderSystem.viewport(viewport[0],viewport[1],viewport[2],viewport[3]);
+                        RenderSystem.restoreProjectionMatrix(); modelView.popMatrix(); RenderSystem.applyModelViewMatrix();
+                        RenderSystem.setShaderColor(1,1,1,1); Lighting.setupFor3DItems();
+                    }
+                }
+            } catch (RuntimeException | Error failure) {
+                // A failed cleanup prevents the caller from accepting the snapshot.
+                if (snapshot != null) mc.getTextureManager().release(snapshot);
+                throw failure;
+            }
         }
     }
     public static void clear() {
-        RenderSystem.assertOnRenderThreadOrInit();
-        CACHE.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id)); CACHE.clear(); PENDING.clear(); FAILED.clear();
+        // Pending/failed sources own no GPU resources. Empty-cache cleanup also runs
+        // in CPU-only lifecycle tests before any render context has been created.
+        if (!CACHE.isEmpty()) {
+            RenderSystem.assertOnRenderThreadOrInit();
+            CACHE.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
+            CACHE.clear();
+        }
+        PENDING.clear();
+        FAILED.clear();
     }
     private MonitorIconTextures() {}
 }

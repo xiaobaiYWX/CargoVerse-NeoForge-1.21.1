@@ -14,7 +14,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -23,7 +22,7 @@ import java.util.concurrent.TimeUnit;
  * Asynchronous tile pipeline: snapshot on the client thread, raster on one
  * dedicated worker, then upload completed images on the render thread.
  */
-final class TradeMapTileTextureCache implements AutoCloseable {
+final class TradeMapTileTextureCache {
     private static final int MAX_LOD = TradeMapFillMaterials.MAX_MATERIAL_LOD;
     static final int RASTER_PIXELS_PER_CELL = 4;
     static final int REGION_HALO_CELLS = (Math.max(TradeMapIslandRelief.DEPTH_PIXELS,
@@ -46,13 +45,12 @@ final class TradeMapTileTextureCache implements AutoCloseable {
     private final Map<Integer, TextureRef> unexplored = new HashMap<>();
     private final Map<Key, PendingRaster> pending = new HashMap<>();
     private final Set<ResourceLocation> registered = new HashSet<>();
-    private final ConcurrentLinkedQueue<CompletedRaster> completed =
-        new ConcurrentLinkedQueue<>();
+    private final TradeMapRasterMailbox<CompletedRaster> completed =
+        new TradeMapRasterMailbox<>(result -> closeImage(result.image));
     private final ThreadPoolExecutor rasterExecutor;
     private int remainingSnapshotSubmissions;
     private long snapshotSubmissionDeadlineNanos;
     private long cachedRasterPixels;
-    private long sessionGeneration;
     private long jobSequence;
     private long visualRevision = Long.MIN_VALUE;
     private int focusedTileX = Integer.MIN_VALUE;
@@ -60,13 +58,14 @@ final class TradeMapTileTextureCache implements AutoCloseable {
 
     TradeMapTileTextureCache(Minecraft minecraft) {
         this.minecraft = minecraft;
-        this.rasterExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+        this.rasterExecutor = new ThreadPoolExecutor(1, 1, 30L, TimeUnit.SECONDS,
             new PriorityBlockingQueue<>(), runnable -> {
                 Thread thread = new Thread(runnable, "CargoVerse trade-map rasterizer");
                 thread.setDaemon(true);
                 thread.setPriority(Thread.NORM_PRIORITY - 1);
                 return thread;
             });
+        this.rasterExecutor.allowCoreThreadTimeOut(true);
     }
 
     static int lodForScale(double scale) {
@@ -145,7 +144,7 @@ final class TradeMapTileTextureCache implements AutoCloseable {
             tileX, tileZ, safeLod, revisionStamp, fillMaterials, climateTextures);
         long sequence = this.jobSequence++;
         this.pending.put(key, new PendingRaster(sequence, revisionStamp));
-        this.rasterExecutor.execute(new RasterJob(key, snapshot, this.sessionGeneration,
+        this.rasterExecutor.execute(new RasterJob(key, snapshot, this.completed.generation(),
             Math.max(0, priority), sequence));
         return fallback(cached, safeLod, fillMaterials);
     }
@@ -173,11 +172,9 @@ final class TradeMapTileTextureCache implements AutoCloseable {
         long revision = fillMaterials.revision()
             ^ Long.rotateLeft(climateTextures.revision(), 32);
         if (this.visualRevision == revision) return;
-        this.sessionGeneration++;
+        this.completed.reset();
         this.rasterExecutor.getQueue().clear();
         this.pending.clear();
-        CompletedRaster result;
-        while ((result = this.completed.poll()) != null) closeImage(result.image);
         for (ResourceLocation location : this.registered) {
             this.minecraft.getTextureManager().release(location);
         }
@@ -195,7 +192,7 @@ final class TradeMapTileTextureCache implements AutoCloseable {
             CompletedRaster result = this.completed.poll();
             if (result == null) break;
             PendingRaster expected = this.pending.get(result.key);
-            if (result.sessionGeneration != this.sessionGeneration || expected == null
+            if (!this.completed.isCurrent(result.sessionGeneration) || expected == null
                 || expected.sequence != result.sequence) {
                 closeImage(result.image);
                 continue;
@@ -260,12 +257,17 @@ final class TradeMapTileTextureCache implements AutoCloseable {
         int size = (TradeMapTile.SIZE >> lod) * RASTER_PIXELS_PER_CELL;
         int factor = 1 << lod;
         NativeImage image = new NativeImage(size, size, false);
-        for (int z = 0; z < size; z++) {
-            for (int x = 0; x < size; x++) {
-                image.setPixelRGBA(x, z, FastColor.ABGR32.fromArgb32(
-                    fillMaterials.sampleArgb(TradeMapFillRegion.UNEXPLORED,
-                        x * factor, z * factor, lod)));
+        try {
+            for (int z = 0; z < size; z++) {
+                for (int x = 0; x < size; x++) {
+                    image.setPixelRGBA(x, z, FastColor.ABGR32.fromArgb32(
+                        fillMaterials.sampleArgb(TradeMapFillRegion.UNEXPLORED,
+                            x * factor, z * factor, lod)));
+                }
             }
+        } catch (RuntimeException | Error failure) {
+            image.close();
+            throw failure;
         }
         ResourceLocation location = ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID,
             "dynamic/trade_map/unexplored_" + lod);
@@ -274,21 +276,25 @@ final class TradeMapTileTextureCache implements AutoCloseable {
     }
 
     private DynamicTexture register(ResourceLocation location, NativeImage image) {
-        DynamicTexture texture = new DynamicTexture(image);
-        texture.setFilter(false, false);
-        this.minecraft.getTextureManager().register(location, texture);
-        this.registered.add(location);
-        return texture;
+        DynamicTexture texture = null;
+        try {
+            texture = new DynamicTexture(image);
+            texture.setFilter(false, false);
+            this.minecraft.getTextureManager().register(location, texture);
+            this.registered.add(location);
+            return texture;
+        } catch (RuntimeException | Error failure) {
+            if (texture != null) texture.close();
+            else image.close();
+            throw failure;
+        }
     }
 
-    /** Drops one world's textures and queued work while keeping the daemon worker reusable. */
-    @Override
-    public void close() {
-        this.sessionGeneration++;
+    /** Drops a session; late results dispose themselves even if no more client frames run. */
+    void reset() {
+        this.completed.reset();
         this.rasterExecutor.getQueue().clear();
         this.pending.clear();
-        CompletedRaster result;
-        while ((result = this.completed.poll()) != null) closeImage(result.image);
         for (ResourceLocation location : this.registered) {
             this.minecraft.getTextureManager().release(location);
         }
@@ -348,14 +354,15 @@ final class TradeMapTileTextureCache implements AutoCloseable {
 
         @Override
         public void run() {
+            if (!completed.isCurrent(this.sessionGeneration)) return;
             NativeImage image = null;
             try {
                 image = TradeMapTileRasterizer.rasterize(this.snapshot);
-            } catch (Throwable throwable) {
+            } catch (RuntimeException throwable) {
                 CargoVerseMod.LOGGER.warn("Unable to rasterize client trade-map tile {},{} LOD {}",
                     this.key.tileX, this.key.tileZ, this.key.lod, throwable);
             }
-            completed.add(new CompletedRaster(this.key, this.snapshot.revisionStamp(),
+            completed.offer(this.sessionGeneration, new CompletedRaster(this.key, this.snapshot.revisionStamp(),
                 this.sessionGeneration, this.sequence, image));
         }
 

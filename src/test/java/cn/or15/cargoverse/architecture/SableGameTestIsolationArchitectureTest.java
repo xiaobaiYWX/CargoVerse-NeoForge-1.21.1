@@ -22,7 +22,7 @@ class SableGameTestIsolationArchitectureTest {
     @Test
     void eachSableGameTestRunsInItsOwnBatch() throws Exception {
         Path root = CargoVerseTestKit.projectRoot()
-            .resolve("src/main/java/cn/or15/cargoverse/blockentity");
+            .resolve("src/gametest/java/cn/or15/cargoverse/blockentity");
         Set<String> batches = new HashSet<>();
         int gameTestCount = 0;
 

@@ -37,7 +37,7 @@ final class FluidCargoTransferBackend implements CargoTransferBackend {
         var p=project(player,level,draft); if(p==null || p.asset()==null || p.identity()==null) return null;
         boolean unloading=draft.operation()==CargoTransferOrderPacket.Operation.UNLOAD;
         double unitMass=unloading && p.asset().hasCargo()?p.asset().load().content().transport().unitMass()
-            :CargoDataReloadListener.INSTANCE.get().fluidTransport(p.identity().fluidId(),null).unitMass();
+            :CargoDataReloadListener.INSTANCE.get().fluidTransport(p.identity().fluidId()).unitMass();
         boolean playerPoint=level.getBlockEntity(draft.terminalPos()) instanceof PlayerCargoTerminalBlockEntity;
         var acquisition=playerPoint?null:TradePointDayProcessor.recoveredState(level,draft.tradePointId()).resourceCatalog().acquisition(p.key()).orElse(null);
         var award=unloading && p.allowed() && !playerPoint?NaturalTransportExperienceService.quote(level,draft.tradePointId(),p.asset().load(),p.amount(),acquisition):NaturalTransportExperienceService.Award.NONE;

@@ -241,14 +241,21 @@ class TradePointStructureResourcesTest {
         var catalogId = ResourceLocation.parse("cargoverse:market/test_station/all_containers");
         var a = tables.resolve(aId).orElseThrow();
         var b = tables.resolve(bId).orElseThrow();
-        assertEquals(75, a.sales().size());
+        assertEquals(76, a.sales().size());
         assertEquals(74, b.sales().size());
         assertEquals(a.saleGoods(), b.acquisitionGoods(), "Every A shipment has a buyer at B");
         assertEquals(b.saleGoods(), a.acquisitionGoods(), "Every B shipment has a buyer at A");
         Set<String> allSupplied = new HashSet<>(a.saleGoods());
         assertTrue(java.util.Collections.disjoint(allSupplied, b.saleGoods()));
         allSupplied.addAll(b.saleGoods());
-        assertEquals(149, allSupplied.size(), "All current designed actual items are supplied");
+        assertEquals(149, allSupplied.stream().filter(id ->
+            cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
+                == cn.or15.cargoverse.cargo.content.CargoKind.SOLID).count(),
+            "All current designed actual items are supplied");
+        assertEquals(Set.of("cargoverse:liquid/cargoverse/magma_gas"),
+            allSupplied.stream().filter(id -> cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
+                == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID)
+                .collect(java.util.stream.Collectors.toSet()));
         var manufacturing = CargoManufacturingPlatformDefinitionReloadListener.parseDefinitions(
             directory(CargoManufacturingPlatformDefinition.DIRECTORY), cargo);
         var recipes = manufacturing.get(catalogId).recipes();
@@ -263,12 +270,19 @@ class TradePointStructureResourcesTest {
                 if (previous != null) assertEquals(previous, recipe);
             });
         });
+        var unprefixedTestOnlyContainers = new HashSet<ResourceLocation>();
         recipes.forEach(recipe -> {
             var formal = formalRecipes.get(recipe.cargoContainerDefinition());
             if (formal != null) assertEquals(formal, recipe,
                 "Existing manufacturing keeps formal materials, fees and license requirements");
-            else assertTrue(recipe.id().startsWith("test_"), "New models have explicitly test-only recipes");
+            else if (!recipe.id().startsWith("test_"))
+                unprefixedTestOnlyContainers.add(recipe.cargoContainerDefinition());
         });
+        assertEquals(Set.of("spl/cistern_sd_m", "spl/cistern_sd_l", "hri/crucible_si_m",
+            "hri/crucible_si_l", "hec/boreas_hd_m", "hec/boreas_hd_l").stream()
+            .map(id -> ResourceLocation.fromNamespaceAndPath("cargoverse", id))
+            .collect(java.util.stream.Collectors.toSet()), unprefixedTestOnlyContainers,
+            "Only the six provisional liquid/gas recipes use unprefixed IDs without a formal station recipe");
 
         Set<String> testStructures = new HashSet<>();
         for (var id : Set.of(aId, bId)) {
@@ -283,9 +297,11 @@ class TradePointStructureResourcesTest {
             var catalog = tables.resolve(id).orElseThrow();
             for (var sale : catalog.sales()) {
                 assertTrue(sale.createInventory());
-                assertEquals(2048D, sale.initialAmount());
-                assertEquals(4096D, sale.capacityPerGood());
-                assertEquals(1024D, sale.dailyRestockPerGood());
+                boolean fluid = cn.or15.cargoverse.cargo.content.CargoSelectors.kind(sale.cargoGood().toString())
+                    == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID;
+                assertEquals(fluid ? 120D : 2048D, sale.initialAmount());
+                assertEquals(fluid ? 240D : 4096D, sale.capacityPerGood());
+                assertEquals(fluid ? 20D : 1024D, sale.dailyRestockPerGood());
                 assertEquals(1D, sale.priceMultiplier());
                 assertTrue(sale.unitPrice() > 0);
             }

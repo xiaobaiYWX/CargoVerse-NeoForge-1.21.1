@@ -74,7 +74,7 @@ public final class FluidCargoService {
                 var definition=data.container(ResourceLocation.tryParse(asset.containerDefinitionId())).orElse(null);
                 if(definition==null) reason="incompatible_container";
                 else {
-                    var rules=data.fluidTransport(id.fluidId(),definition);
+                    var rules=data.fluidTransport(id.fluidId());
                     if(rules.cargoClass()!=id.kind().form()
                         || asset.hasCargo() && (!asset.load().content().transport().equals(rules)
                             || !cn.or15.cargoverse.cargo.transport.CargoTransportService.compatible(asset,definition,rules.properties())))
@@ -121,7 +121,7 @@ public final class FluidCargoService {
         var data=CargoDataReloadListener.INSTANCE.get();
         asset=CargoEquipmentUpgrade.forLoading(asset);
         var definition=data.container(ResourceLocation.parse(asset.containerDefinitionId())).orElseThrow();
-        var rules=data.fluidTransport(id.fluidId(),definition);
+        var rules=data.fluidTransport(id.fluidId());
         if(asset.hasCargo() && !(asset.load().content() instanceof FluidCargoLoad)) throw new IllegalArgumentException("Other cargo loaded");
         if(asset.hasCargo() && !asset.load().identity().equals(id)) throw new IllegalArgumentException("Different fluid variant");
         var content=asset.hasCargo()?((FluidCargoLoad)asset.load().content()).append(amount,rules,asset.container(),level.getGameTime())
@@ -194,7 +194,7 @@ public final class FluidCargoService {
     }
     public static ContainerLoaderDisplaySnapshot loaderDisplay(ServerLevel level,PlayerTradePointBlockEntity core,String point,CargoContainerInstance asset,int index,int requested) {
         var choice=select(level,core,point,asset,false,index,false); var p=preview(level,null,core,point,asset,choice.identity(),false,requested,false);
-        var rules=choice.identity()==null?null:CargoDataReloadListener.INSTANCE.get().fluidTransport(choice.identity().fluidId(),null);
+        var rules=choice.identity()==null?null:CargoDataReloadListener.INSTANCE.get().fluidTransport(choice.identity().fluidId());
         return new ContainerLoaderDisplaySnapshot(asset==null?-1:asset.containerId(),asset==null?"":asset.displayName(),
             asset!=null&&asset.hasCargo()?asset.load().goodId():ItemCargoKey.NONE.id(),p.current(),p.capacity(),asset==null?0:asset.totalMass(),1,
             p.identity()==null?ItemCargoKey.NONE.id():p.key(),p.name(level),rules==null?"":rules.affixIdsRaw(),p.stock(),p.stockCapacity(),rules==null?0:rules.massPerBucket(),

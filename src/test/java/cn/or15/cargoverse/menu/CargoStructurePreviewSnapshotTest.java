@@ -12,6 +12,28 @@ import net.minecraft.network.FriendlyByteBuf;
 
 class CargoStructurePreviewSnapshotTest {
     @Test
+    void invalidWireGeometryAndMassAreRejectedRatherThanRepaired() {
+        for (int x : new int[]{0, -1, CargoStructurePreviewSnapshot.MAX_DIMENSION + 1}) {
+            assertInvalidWire(x, 0);
+        }
+        for (double mass : new double[]{-1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertInvalidWire(1, mass);
+            assertThrows(IllegalArgumentException.class,
+                () -> new CargoStructurePreviewSnapshot(1, 1, 1, mass, List.of()));
+        }
+    }
+
+    private static void assertInvalidWire(int sizeX, double mass) {
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            buffer.writeVarInt(sizeX); buffer.writeVarInt(1); buffer.writeVarInt(1);
+            buffer.writeDouble(mass); buffer.writeVarInt(-1);
+            buffer.writeVarInt(0); buffer.writeVarInt(0);
+            assertThrows(IllegalArgumentException.class, () -> CargoStructurePreviewSnapshot.read(buffer));
+        } finally { buffer.release(); }
+    }
+
+    @Test
     void geometryIsImmutableAndRetainsAnExactStableHash() {
         var source = new java.util.ArrayList<CargoStructurePreviewSnapshot.PreviewBlock>();
         source.add(new CargoStructurePreviewSnapshot.PreviewBlock(0, 0, 0, 17));

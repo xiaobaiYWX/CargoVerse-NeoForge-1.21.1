@@ -15,13 +15,8 @@ final class CargoLoadAssembler {
         String reason = CargoLoadingRules.loadingReason(asset, option.id().toString());
         if (reason != null) throw new IllegalArgumentException(reason);
         asset=cn.or15.cargoverse.cargo.CargoEquipmentUpgrade.forLoading(asset);
-        if(asset.hasCargo() && ItemCargoLoads.require(asset.load()).transport().schemaVersion()<3)
-            throw new IllegalArgumentException("Empty legacy cargo before appending");
-        cn.or15.cargoverse.cargo.item.ItemCargoAdmission.requirePackable(option.identity().restore(
-            cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get().registries()), option.transport().admissionPolicy());
         var payload = new ItemCargoPayload(option.identity(), count);
-        var transport = cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
-            .transportFor(option.identity(), container);
+        var transport = option.transport();
         ItemCargoLoad items = asset.hasCargo()
             ? ItemCargoLoads.require(asset.load()).append(payload, transport, asset.container(), gameTime).load().orElseThrow()
             : ItemCargoLoad.load(payload, transport, asset.container(), gameTime);

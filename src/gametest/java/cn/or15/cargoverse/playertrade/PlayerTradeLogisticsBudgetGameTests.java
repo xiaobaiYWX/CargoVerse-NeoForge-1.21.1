@@ -28,10 +28,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class PlayerTradeLogisticsBudgetGameTests {
     private static int previous;
     @BeforeBatch(batch="logistics_budget") public static void before(ServerLevel level) {
+        PlayerTradeLogisticsTestFixture.pauseExistingNetworks(level);
         previous = CargoVerseConfig.playerTradeLogisticsWorkPerTick.get();
         CargoVerseConfig.playerTradeLogisticsWorkPerTick.set(64);
     }
     @AfterBatch(batch="logistics_budget") public static void after(ServerLevel level) {
+        PlayerTradeLogisticsTestFixture.pauseExistingNetworks(level);
         CargoVerseConfig.playerTradeLogisticsWorkPerTick.set(previous);
     }
     private record Setup(PlayerTradePointBlockEntity core, PlayerTradeVaultReceiverBlockEntity receiver, ItemVaultBlockEntity vault) {}
@@ -55,14 +57,19 @@ public final class PlayerTradeLogisticsBudgetGameTests {
         helper.getLevel().setBlock(helper.absolutePos(new BlockPos(x, 1, z)),
             ModBlocks.PLAYER_TRADE_LOGISTICS_TUNNEL.get().defaultBlockState(), Block.UPDATE_ALL);
     }
-    private static void settled(GameTestHelper helper, Runnable action) {
+    private static void settled(GameTestHelper helper, Setup first, Setup second, Runnable action) {
         helper.runAfterDelay(1, () -> {
             var network = PlayerTradeLogisticsNetwork.get(helper.getLevel());
             network.tick(helper.getLevel());
             var data = network.diagnostics(helper.getLevel());
             helper.assertTrue(data.serverTickWork() <= 64 && data.serverTickBudget() == 64, "Shared server allowance exceeded");
-            if (data.paused() == 0 && data.rebuilding() == 0 && data.pendingVisuals() == 0) action.run();
-            else settled(helper, action);
+            helper.assertTrue(helper.getTick() < 230, "Logistics fixture did not settle: " + data);
+            // Other batches can leave unloaded networks legitimately paused; only
+            // these two fixtures must finish rebuilding before the next assertion.
+            if (!network.ownershipUnconfirmed(first.core.tradePointId())
+                && !network.ownershipUnconfirmed(second.core.tradePointId())
+                && data.pendingVisuals() == 0) action.run();
+            else settled(helper, first, second, action);
         });
     }
 
@@ -70,7 +77,7 @@ public final class PlayerTradeLogisticsBudgetGameTests {
     public static void lowBudgetCoalescesIsolatesIndexesDiscardsStaleDraftsAndEventuallyRecovers(GameTestHelper helper) {
         var level = helper.getLevel(); var first = setup(helper, 2); var second = setup(helper, 18);
         var network = PlayerTradeLogisticsNetwork.get(level);
-        settled(helper, () -> {
+        settled(helper, first, second, () -> {
             helper.assertTrue(first.core.vaultAvailable() && second.core.vaultAvailable(), "Initial routes did not become usable");
             first.vault.getInventoryOfBlock().setStackInSlot(0, new ItemStack(Items.BREAD, 12));
             var cut = helper.absolutePos(new BlockPos(6, 1, 3));
@@ -80,7 +87,7 @@ public final class PlayerTradeLogisticsBudgetGameTests {
             for (int i = 0; i < 100; i++) network.changed(level, i % 2 == 0 ? cut : cut.north());
             helper.assertTrue(!first.core.vaultAvailable() && second.core.vaultAvailable(), "Invalidation was not immediate or spread to another core");
             helper.assertTrue(network.diagnostics(level).rebuildsStarted() == before.rebuildsStarted(), "Events synchronously rebuilt a graph");
-            settled(helper, () -> {
+            settled(helper, first, second, () -> {
                 var coalesced = network.diagnostics(level);
                 helper.assertTrue(coalesced.rebuildsCompleted() == before.rebuildsCompleted() + 1
                     && coalesced.networkIndexUpdates() == before.networkIndexUpdates() + 1,
@@ -116,17 +123,17 @@ public final class PlayerTradeLogisticsBudgetGameTests {
                     helper.runAfterDelay(3, () -> {
                         helper.assertTrue(second.core.vaultAvailable() && network.diagnostics(level).rebuilding() > 0,
                             "A small network starved behind the large graph");
-                        settled(helper, () -> {
+                        settled(helper, first, second, () -> {
                             helper.assertTrue(first.receiver.tradePointId() == null && !first.core.vaultAvailable()
                                 && first.vault.getInventoryOfBlock().getStackInSlot(0).getCount() == 12,
                                 "Stale path rebound a disconnected warehouse or lost contents");
                             pipe(helper, 6, 3);
-                            settled(helper, () -> {
+                            settled(helper, first, second, () -> {
                                 helper.assertTrue(first.core.vaultAvailable() && second.core.vaultAvailable(), "Repaired routes did not recover");
                                 first.core.pauseTrading(); second.core.pauseTrading();
                                 for (int x = 7; x <= 18; x++) pipe(helper, x, 3);
                                 helper.assertTrue(first.core.enableTrading() && second.core.enableTrading(), "Queued activation was rejected prematurely");
-                                settled(helper, () -> {
+                                settled(helper, first, second, () -> {
                                     helper.assertTrue(first.core.isOpen() && !second.core.isOpen() && first.core.vaultAvailable(),
                                         "Concurrent asynchronous activation defeated first-core ownership");
                                     System.out.println("LOGISTICS BUDGET MEASUREMENT " + network.diagnostics(level));

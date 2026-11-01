@@ -68,7 +68,7 @@ public final class MagmaGasFluidGameTests {
         var definition=CargoDataReloadListener.INSTANCE.get().container(ResourceLocation.parse("cargoverse:spl/cistern_sd_m")).orElseThrow();
         var liquid=new CargoContainerSnapshot(definition.displayName(),"",definition.template().toString(),definition.manufacturer().toString(),"M",2,
             definition.capacity(),definition.emptyMass(),List.of("liquid"),List.of(),CurrencyService.DEFAULT_CURRENCY_ID,0);
-        var rules=CargoDataReloadListener.INSTANCE.get().fluidTransport(identity.fluidId(),null);
+        var rules=CargoDataReloadListener.INSTANCE.get().fluidTransport(identity.fluidId());
         helper.assertTrue(FluidCargoLoad.load(identity,1000,rules,liquid,0).amount()==1000,
             "Ordinary liquid container rejected a tagged gaseous fluid");
         helper.assertTrue(rules.properties().sealing().requiredLevel()==2 && definition.transportCapabilities().sealingLevel()==1,

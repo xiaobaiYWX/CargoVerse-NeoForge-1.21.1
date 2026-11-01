@@ -28,7 +28,7 @@ public final class CargoPhysicalComponents {
     }
 
     public static boolean belongsTo(ServerLevel level,BlockEntity component,long id,boolean mass) {
-        var asset=CargoContainerSavedData.get(level).get(id);
+        var asset=CargoInstanceRepository.get(level).peekById(id);
         if(asset==null || asset.physical()==null) return false;
         if(!asset.physical().dimensionId().isBlank() && !asset.physical().dimensionId().equals(level.dimension().location().toString())) return false;
         var physics=CargoPhysicsAdapters.current();

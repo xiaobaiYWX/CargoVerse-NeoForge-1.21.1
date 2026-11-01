@@ -6,6 +6,37 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ItemCargoPresentationCatalogTest {
     @Test
+    void duplicateChunkAbortsPendingSnapshotAndKeepsLastCompleteCatalog() {
+        var catalog = new ItemCargoPresentationCatalog();
+        catalog.receive(Map.of("test:stable", new ItemCargoPresentation("Stable", null)), true, true);
+        catalog.receive(Map.of("test:next", new ItemCargoPresentation("Next", null)), true, false);
+        assertThrows(IllegalArgumentException.class, () -> catalog.receive(
+            Map.of("test:next", new ItemCargoPresentation("Overwrite", null)), false, true));
+        catalog.receive(Map.of("test:late", new ItemCargoPresentation("Late", null)), false, true);
+        assertEquals("Stable", catalog.displayName("test:stable"));
+        assertEquals("test:next", catalog.displayName("test:next"));
+        assertEquals("test:late", catalog.displayName("test:late"));
+        catalog.receive(Map.of("test:valid", new ItemCargoPresentation("Valid", null)), true, true);
+        assertEquals("Valid", catalog.displayName("test:valid"));
+        assertEquals("test:stable", catalog.displayName("test:stable"));
+    }
+
+    @Test
+    void totalLimitRejectsContinuationBeforePublishingOrRetainingTheDraft() {
+        var catalog = new ItemCargoPresentationCatalog();
+        catalog.receive(Map.of("test:stable", new ItemCargoPresentation("Stable", null)), true, true);
+        var maximum = new java.util.LinkedHashMap<String, ItemCargoPresentation>();
+        for (int index=0; index<ItemCargoPresentationCatalog.MAX_GOODS; index++)
+            maximum.put("test:item_"+index, new ItemCargoPresentation("Item", null));
+        catalog.receive(maximum, true, false);
+        assertThrows(IllegalArgumentException.class, () -> catalog.receive(
+            Map.of("test:overflow",new ItemCargoPresentation("Overflow",null)),false,true));
+        catalog.receive(Map.of(),false,true);
+        assertEquals("Stable",catalog.displayName("test:stable"));
+        assertEquals("test:item_0",catalog.displayName("test:item_0"));
+    }
+
+    @Test
     void publishesCompleteCatalogAndRemovesDeletedGoodsOnReload() {
         ItemCargoPresentationCatalog catalog = new ItemCargoPresentationCatalog();
         String a = "a:raw_resource/ore", b = "b:raw_resource/ore";

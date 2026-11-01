@@ -30,6 +30,11 @@ public final class CargoInstanceRepository {
 
     public long allocateId() { return data.allocateId(); }
 
+    /** Last committed state only; derived-state maintenance must not advance transport simulation. */
+    public CargoContainerInstance peekById(long containerId) {
+        return data.get(containerId);
+    }
+
     public CargoContainerInstance findById(long containerId) {
         return settle(data.get(containerId));
     }
@@ -47,7 +52,7 @@ public final class CargoInstanceRepository {
     /** Inspection does not advance environmental/impact simulation. */
     public CargoContainerInstance peekAt(BlockPos pos) {
         var found = CargoPhysicsAdapters.current().findContainerAt(level, data, pos);
-        return found == null ? null : data.get(found.getKey());
+        return found == null ? null : peekById(found.getKey());
     }
 
     private CargoContainerInstance settle(CargoContainerInstance asset) {
@@ -102,6 +107,7 @@ public final class CargoInstanceRepository {
 
     // Called by the deletion service after it has selected the physical owning level.
     void remove(long containerId) {
+        CargoPhysicalRefreshService.forget(level.getServer(), containerId);
         cn.or15.cargoverse.cargo.transport.CargoTransportService.forgetMotion(level,containerId);
         CargoContainerInstance asset = data.get(containerId);
         boolean requested = data.isRemovalPending(containerId);

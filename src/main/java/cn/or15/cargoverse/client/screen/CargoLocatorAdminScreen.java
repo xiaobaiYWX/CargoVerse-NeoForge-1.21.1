@@ -28,7 +28,7 @@ public final class CargoLocatorAdminScreen extends Screen {
     private EditBox widthX;
     private EditBox widthY;
     private EditBox widthZ;
-    private String lastSent = "";
+    private Config lastSent;
 
     public CargoLocatorAdminScreen(BlockPos pos, CargoLocatorType type,
                                    String locatorId, int offsetX, int offsetY,
@@ -127,8 +127,8 @@ public final class CargoLocatorAdminScreen extends Screen {
 
     private void save() {
         Config config = config();
-        if (config.toString().equals(this.lastSent)) return;
-        this.lastSent = config.toString();
+        if (config.equals(this.lastSent)) return;
+        this.lastSent = config;
         PacketDistributor.sendToServer(new UpdateCargoLocatorConfigPacket(
             this.pos, config.offsetX, config.offsetY, config.offsetZ,
             config.widthX, config.widthY, config.widthZ));
@@ -149,7 +149,7 @@ public final class CargoLocatorAdminScreen extends Screen {
     private static int parse(EditBox box, int fallback, int min, int max) {
         try {
             return Math.clamp(Integer.parseInt(box.getValue()), min, max);
-        } catch (RuntimeException ignored) {
+        } catch (NumberFormatException ignored) {
             return fallback;
         }
     }

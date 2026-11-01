@@ -244,14 +244,14 @@ public final class ContainerLoaderDisplay {
     }
 
     static String capacityValue(ContainerLoaderDisplaySnapshot snapshot) {
-        if (snapshot == null || !snapshot.hasContainer()) return "";
+        if (!snapshot.hasContainer()) return "";
         return TerminalDisplayText.fitWithSuffix(
             Integer.toString(snapshot.currentUnits()),
             "/" + snapshot.maximumUnits() + snapshot.kind().unit(), CAPACITY_SLOTS);
     }
 
     static String loadedCargoName(ContainerLoaderDisplaySnapshot snapshot) {
-        if (snapshot == null || !snapshot.hasContainer()) return "";
+        if (!snapshot.hasContainer()) return "";
         if (!snapshot.hasLoadedCargo()) {
             return Component.translatable(
                 "display.cargoverse.container_loader.empty_container")
@@ -263,7 +263,6 @@ public final class ContainerLoaderDisplay {
     }
 
     static String cargoName(ContainerLoaderDisplaySnapshot snapshot) {
-        if (snapshot == null) return "";
         if (!snapshot.hasCargo()) {
             return TerminalDisplayText.fitWithSuffix(Component.translatable(
                 "display.cargoverse.container_loader.no_compatible_cargo")
@@ -286,21 +285,19 @@ public final class ContainerLoaderDisplay {
     }
 
     static String unitMassValue(double value) {
-        double safe = Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
-        return TerminalDisplayText.fitWithSuffix(compact(safe), "Kpg",
+        return TerminalDisplayText.fitWithSuffix(compact(value), "Kpg",
             METRIC_SLOTS);
     }
 
     static String priceValue(int value, String currencyName) {
-        return TerminalDisplayText.fitWithSuffix(Integer.toString(Math.max(0, value)),
+        return TerminalDisplayText.fitWithSuffix(Integer.toString(value),
             currencyName, METRIC_SLOTS);
     }
 
     private static String compact(double value) {
-        double safe = Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
-        if (safe >= 1_000_000.0D) return scaled(safe / 1_000_000.0D) + "M";
-        if (safe >= 1_000.0D) return scaled(safe / 1_000.0D) + "K";
-        return BigDecimal.valueOf(safe).setScale(safe < 100.0D ? 1 : 0,
+        if (value >= 1_000_000.0D) return scaled(value / 1_000_000.0D) + "M";
+        if (value >= 1_000.0D) return scaled(value / 1_000.0D) + "K";
+        return BigDecimal.valueOf(value).setScale(value < 100.0D ? 1 : 0,
             RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 

@@ -33,20 +33,25 @@ final class TradeMapTileRasterizer {
         int rasterOrigin = halo * TradeMapTileTextureCache.RASTER_PIXELS_PER_CELL;
         int globalBasePixelX = globalBaseX * TradeMapTile.SAMPLE_BLOCKS;
         int globalBasePixelZ = globalBaseZ * TradeMapTile.SAMPLE_BLOCKS;
-        for (int pixelZ = 0; pixelZ < size; pixelZ++) {
-            for (int pixelX = 0; pixelX < size; pixelX++) {
-                int paddedIndex = masks.rasterIndex(
-                    rasterOrigin + pixelX, rasterOrigin + pixelZ);
-                int globalPixelX = globalBasePixelX + pixelX * factor;
-                int globalPixelZ = globalBasePixelZ + pixelZ * factor;
-                image.setPixelRGBA(pixelX, pixelZ, FastColor.ABGR32.fromArgb32(
-                    renderPixel(masks, fillMaterials, snapshot.climateTextures(), paddedIndex,
-                        globalPixelX, globalPixelZ, snapshot.lod(), factor)));
+        try {
+            for (int pixelZ = 0; pixelZ < size; pixelZ++) {
+                for (int pixelX = 0; pixelX < size; pixelX++) {
+                    int paddedIndex = masks.rasterIndex(
+                        rasterOrigin + pixelX, rasterOrigin + pixelZ);
+                    int globalPixelX = globalBasePixelX + pixelX * factor;
+                    int globalPixelZ = globalBasePixelZ + pixelZ * factor;
+                    image.setPixelRGBA(pixelX, pixelZ, FastColor.ABGR32.fromArgb32(
+                        renderPixel(masks, fillMaterials, snapshot.climateTextures(), paddedIndex,
+                            globalPixelX, globalPixelZ, snapshot.lod(), factor)));
+                }
             }
+            TradeMapVegetationRenderer.render(image, snapshot, globalBaseX, globalBaseZ,
+                factor, masks, halo);
+            return image;
+        } catch (RuntimeException | Error failure) {
+            image.close();
+            throw failure;
         }
-        TradeMapVegetationRenderer.render(image, snapshot, globalBaseX, globalBaseZ,
-            factor, masks, halo);
-        return image;
     }
 
     private static int renderPixel(TradeMapRasterMasks masks,

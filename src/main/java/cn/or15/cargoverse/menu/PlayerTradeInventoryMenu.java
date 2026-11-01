@@ -116,6 +116,8 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
 
     @Override public boolean stillValid(Player player) {
         return !player.isSpectator() && terminal != null
+            && player.distanceToSqr(pos.getCenter()) <= 64.0D
+            && player.level().hasChunkAt(pos)
             && cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess
                 .isStatic(player.level(), pos)
             && player.level().getBlockEntity(pos) == terminal
@@ -123,9 +125,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
             && terminal.isWorldUiStructureValid()
             && terminal.isWarehouseTerminal()
             && (player.level().isClientSide || core() != null && core().isOwner(player)
-                && Objects.equals(openedCoreId, core().tradePointId()))
-            && player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D,
-                pos.getZ() + 0.5D) <= 64.0D;
+                && Objects.equals(openedCoreId, core().tradePointId()));
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {

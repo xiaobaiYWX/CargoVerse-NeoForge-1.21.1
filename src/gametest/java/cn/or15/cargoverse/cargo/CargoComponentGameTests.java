@@ -69,6 +69,31 @@ public final class CargoComponentGameTests {
         });
     }
     @GameTest(template="rail_empty",timeoutTicks=30,batch="cargo_components_static")
+    public static void deletedAssetCannotRefreshFromAStaleSnapshot(GameTestHelper helper) {
+        var level=helper.getLevel();
+        var origin=helper.absolutePos(new BlockPos(1,1,1));
+        level.setBlock(origin,ModBlocks.CARGO_MASS_PLACEHOLDER.get().defaultBlockState(),Block.UPDATE_ALL);
+        var anchor=(CargoMassPlaceholderBlockEntity)level.getBlockEntity(origin);
+        var repo=CargoInstanceRepository.get(level);
+        long id=repo.allocateId();
+        anchor.bind(id);
+        var layout=CargoPhysicalLayout.capture(level,origin,List.of(origin));
+        var physical=new CargoPhysicalState(level.dimension().location().toString(),"","",0,
+            "test:missing_template",origin,1,1,1,1,layout);
+        var stale=asset(helper,id,physical);
+        repo.save(stale);
+        CargoPhysicalRefreshService.scheduleAfterTransaction(level,stale);
+        repo.remove(id);
+        anchor.setAssignedMass(7);
+        CargoPhysicalRefreshService.refreshOrQueue(level,stale);
+        helper.assertTrue(repo.peekById(id)==null,"Derived refresh resurrected a deleted asset");
+        helper.assertTrue(anchor.getAssignedMass()==7,"A stale snapshot overwrote an orphaned mass anchor");
+        helper.assertTrue(repo.pollPendingPhysicalRefreshes(100).stream().noneMatch(value->value==id),
+            "A stale refresh rescheduled a deleted asset");
+        helper.succeed();
+    }
+
+    @GameTest(template="rail_empty",timeoutTicks=30,batch="cargo_components_static")
     public static void emptyLoadUnloadAndReplacementKeepAuthoredAnchors(GameTestHelper helper) {
         var level=helper.getLevel(); var origin=helper.absolutePos(new BlockPos(1,1,1));
         var cargo=origin; var warning=origin.east(); var unused=origin.east(2);

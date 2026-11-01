@@ -6,6 +6,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +14,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
@@ -86,9 +88,19 @@ public final class TradeMapStructureMarkerRules extends SimpleJsonResourceReload
 
     private static void parse(ResourceLocation source, int sourceIndex,
                               JsonObject json, List<Rule> output) {
-        boolean hidden = booleanValue(json, "hidden", false);
+        try {
+            parseRule(source, sourceIndex, json, output);
+        } catch (JsonParseException | IllegalArgumentException invalid) {
+            CargoVerseMod.LOGGER.warn("Ignoring invalid structure marker rule {}[{}]: {}",
+                source, sourceIndex, invalid.getMessage());
+        }
+    }
+
+    private static void parseRule(ResourceLocation source, int sourceIndex,
+                                  JsonObject json, List<Rule> output) {
+        boolean hidden = GsonHelper.getAsBoolean(json, "hidden", false);
         ResourceLocation iconSet = hidden ? TradeMapMarkerIconSets.UNKNOWN
-            : ResourceLocation.tryParse(string(json, "icon_set", ""));
+            : ResourceLocation.tryParse(GsonHelper.getAsString(json, "icon_set", "").trim());
         if (!hidden && !TradeMapMarkerIconSets.isStructureIconSet(iconSet)) {
             CargoVerseMod.LOGGER.warn("Structure marker rule {}[{}] references unknown icon set {}",
                 source, sourceIndex, iconSet);
@@ -112,33 +124,9 @@ public final class TradeMapStructureMarkerRules extends SimpleJsonResourceReload
                 source, sourceIndex);
             return;
         }
-        output.add(new Rule(source, sourceIndex, intValue(json, "priority", 0),
-            hidden, iconSet, string(json, "display_name", ""),
+        output.add(new Rule(source, sourceIndex, GsonHelper.getAsInt(json, "priority", 0),
+            hidden, iconSet, GsonHelper.getAsString(json, "display_name", "").trim(),
             List.copyOf(ids), List.copyOf(tags)));
-    }
-
-    private static String string(JsonObject json, String key, String fallback) {
-        try {
-            return json.has(key) ? json.get(key).getAsString().trim() : fallback;
-        } catch (RuntimeException ignored) {
-            return fallback;
-        }
-    }
-
-    private static int intValue(JsonObject json, String key, int fallback) {
-        try {
-            return json.has(key) ? json.get(key).getAsInt() : fallback;
-        } catch (RuntimeException ignored) {
-            return fallback;
-        }
-    }
-
-    private static boolean booleanValue(JsonObject json, String key, boolean fallback) {
-        try {
-            return json.has(key) ? json.get(key).getAsBoolean() : fallback;
-        } catch (RuntimeException ignored) {
-            return fallback;
-        }
     }
 
     private record Rule(ResourceLocation source, int sourceIndex, int priority,

@@ -4,10 +4,13 @@ import cn.or15.cargoverse.item.VoidSettlementUnitItem;
 import cn.or15.cargoverse.registry.ModItems;
 import cn.or15.cargoverse.terminalconnection.TerminalConnectionInteractionHandler;
 import cn.or15.cargoverse.terminalconnection.TerminalConnectionSessionService;
+import cn.or15.cargoverse.trade.CargoManufacturingOrderService;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
 
 /** 主要贸易点系统：普通终端、自然贸易点功能方块及其经济交互。 */
 public final class MainTradePointSystem {
@@ -17,6 +20,10 @@ public final class MainTradePointSystem {
         gameBus.addListener(TerminalConnectionSessionService::onPlayerLoggedOut);
         gameBus.addListener(
             TerminalConnectionSessionService::onPlayerChangedDimension);
+        gameBus.addListener((PlayerLoggedOutEvent event) ->
+            CargoManufacturingOrderService.clearPlayerSession(event));
+        gameBus.addListener((PlayerChangedDimensionEvent event) ->
+            CargoManufacturingOrderService.clearPlayerSession(event));
     }
 
     public static void addCreativeItems(CreativeModeTab.Output output) {

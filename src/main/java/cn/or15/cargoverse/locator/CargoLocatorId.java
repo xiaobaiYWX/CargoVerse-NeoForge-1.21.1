@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.Optional;
+import java.util.Objects;
 
 /** Human-readable, deterministic identifier derived from type, dimension and block coordinates. */
 public record CargoLocatorId(CargoLocatorType type, ResourceLocation dimension,
@@ -13,10 +14,9 @@ public record CargoLocatorId(CargoLocatorType type, ResourceLocation dimension,
     public static final int MAX_BINDING_TEXT_LENGTH = 4096;
 
     public CargoLocatorId {
-        type = type == null ? CargoLocatorType.LOADING : type;
-        dimension = dimension == null ? ResourceLocation.withDefaultNamespace(
-            "overworld") : dimension;
-        pos = pos == null ? BlockPos.ZERO : pos.immutable();
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(dimension, "dimension");
+        pos = pos.immutable();
     }
 
     public static CargoLocatorId at(ServerLevel level, CargoLocatorType type,
@@ -43,7 +43,7 @@ public record CargoLocatorId(CargoLocatorType type, ResourceLocation dimension,
             return Optional.of(new CargoLocatorId(type, dimension,
                 new BlockPos(Integer.parseInt(parts[2]),
                     Integer.parseInt(parts[3]), Integer.parseInt(parts[4]))));
-        } catch (RuntimeException ignored) {
+        } catch (NumberFormatException ignored) {
             return Optional.empty();
         }
     }

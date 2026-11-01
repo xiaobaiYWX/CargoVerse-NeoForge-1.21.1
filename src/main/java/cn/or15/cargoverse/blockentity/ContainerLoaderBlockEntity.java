@@ -2,7 +2,6 @@ package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.ContainerLoaderBlock;
 import cn.or15.cargoverse.cargo.CargoContainerInstance;
-import cn.or15.cargoverse.cargo.CargoNumbers;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoOption;
 import cn.or15.cargoverse.currency.CurrencyService;
@@ -296,23 +295,20 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
 
     private List<CargoOption> availableOptions(ServerLevel level,
                                                CargoContainerInstance container) {
-        try {
-            var data = CargoDataReloadListener.INSTANCE.get();
-            return TradePointDayProcessor.recoveredState(level, tradePointId())
-                .resourceCatalog().saleGoods().stream()
-                .sorted()
-                .filter(id -> TradePointInventoryService.outputUnits(
-                    level, tradePointId(), id) >= 1.0D)
-                .filter(id -> CargoLoadingRules.acceptsContainer(container, id))
-                .map(ResourceLocation::tryParse)
-                .filter(java.util.Objects::nonNull)
-                .map(data::good)
-                .flatMap(java.util.Optional::stream)
-                .map(good -> option(level, container, good))
-                .toList();
-        } catch (RuntimeException ignored) {
-            return List.of();
-        }
+        var listener = CargoDataReloadListener.INSTANCE;
+        if (listener.revision() == 0) return List.of();
+        var data = listener.get();
+        return TradePointDayProcessor.recoveredState(level, tradePointId())
+            .resourceCatalog().saleGoods().stream()
+            .sorted()
+            .filter(id -> TradePointInventoryService.outputUnits(
+                level, tradePointId(), id) >= 1.0D)
+            .map(ResourceLocation::tryParse)
+            .map(data::good)
+            .flatMap(java.util.Optional::stream)
+            .filter(good -> CargoLoadingRules.acceptsContainer(container, good))
+            .map(good -> option(level, container, good))
+            .toList();
     }
 
     private CargoOption option(ServerLevel level,

@@ -19,10 +19,7 @@ public final class PlayerTradeLogisticsFunctionalTestBudget {
         CargoVerseConfig.playerTradeLogisticsWorkPerTick.set(4096);
     }
     private static void end(ServerLevel level) {
-        for (var entry : PlayerTradePointSavedData.get(level).entries()) {
-            var core = PlayerTradePointSavedData.get(level).resolve(level, entry.id());
-            if (core != null) core.pauseTrading();
-        }
+        PlayerTradeLogisticsTestFixture.pauseExistingNetworks(level);
         CargoVerseConfig.playerTradeLogisticsWorkPerTick.set(previous);
     }
     @BeforeBatch(batch="defaultBatch") public static void beforeDefault(ServerLevel level) { begin(); }

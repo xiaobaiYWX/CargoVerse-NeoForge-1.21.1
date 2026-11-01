@@ -37,7 +37,7 @@ public interface CargoPhysicsAdapter {
      * a provider-owned embedded level with a translated template origin.
      */
     default Optional<PhysicalBlockAccess> blockAccess(ServerLevel level, CargoPhysicalState entry) {
-        if (level == null || entry == null || entry.origin() == null) return Optional.empty();
+        if (level == null || entry == null) return Optional.empty();
         if(!entry.dimensionId().isBlank() && !entry.dimensionId().equals(level.dimension().location().toString())) return Optional.empty();
         return Optional.of(new PhysicalBlockAccess(level, entry.origin()));
     }

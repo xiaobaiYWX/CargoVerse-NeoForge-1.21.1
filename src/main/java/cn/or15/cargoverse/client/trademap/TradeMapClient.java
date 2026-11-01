@@ -16,6 +16,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import java.util.List;
@@ -32,6 +33,11 @@ public final class TradeMapClient {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         CONTROLLER.tick();
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        CONTROLLER.disconnect();
     }
 
     @SubscribeEvent
