@@ -155,8 +155,7 @@
   "screen.cargoverse.player_trade_inventory.warehouse_disconnected": "Warehouse disconnected",
   "message.cargoverse.player_trade_point.reason.warehouse_disconnected": "This warehouse type is disconnected; transfer unavailable",
   "message.cargoverse.player_trade_connector.vault_unavailable": "The transceiver needs a fully loaded static vault or regular fluid tank not claimed by another trade point",
-  "message.cargoverse.player_trade_connector.vault_limit": "This trade point can connect at most 3 item vaults",
-  "message.cargoverse.player_trade_connector.tank_limit": "This trade point can connect at most 5 fluid tanks",
+  "message.cargoverse.player_trade_connector.vault_limit": "This trade point can connect at most 10 item vaults",
   "message.cargoverse.player_trade_connector.storage_duplicate": "This multiblock storage is already connected to this trade point",
   "screen.cargoverse.player_trade_inventory.fluid_amount": "Stored fluid: %s / %s mB",
   "screen.cargoverse.player_trade_inventory.vault_hint": "Select your core with the connection tool, then connect a warehouse transceiver attached to a vault",
@@ -1084,6 +1083,15 @@
   "message.cargoverse.bio_packer.form_area": "Place three yellow markers and use a wrench to form a square recognition area",
   "message.cargoverse.bio_packer.disconnected": "Recognition area formed; connect to an active trade point network",
   "message.cargoverse.bio_packer.ready": "Creature warehouse connected; view species stock at the warehouse terminal",
-  "screen.cargoverse.player_trade_inventory.living_readonly": "Recognition only; creature transfers and trading are not available yet",
-  "screen.cargoverse.player_trade_inventory.living_count": "Recognized: %s mob"
+  "screen.cargoverse.player_trade_inventory.living_count": "Recognized: %s mob",
+  "message.cargoverse.player_trade_point.reason.living_unsupported": "This species has no transport definition",
+  "message.cargoverse.player_trade_point.reason.living_environment": "The chamber habitat does not support this creature",
+  "message.cargoverse.player_trade_point.reason.living_no_eligible_entity": "No eligible creatures; check dimensions, ownership, equipment and save size",
+  "message.cargoverse.player_trade_point.reason.living_not_authorized": "You are not authorized to transport this individual",
+  "message.cargoverse.player_trade_point.reason.living_release_blocked": "The last loaded creature cannot be released safely; clear the recognition area",
+  "screen.cargoverse.cargo_pda.minimum_health": "Lowest health",
+  "screen.cargoverse.cargo_pda.minimum_health_hint": "Current and maximum health of the individual with the lowest current health",
+  "screen.cargoverse.cargo_pda.living_space": "Occupied slots",
+  "screen.cargoverse.cargo_pda.living_space_hint": "Slots and creature count are separate; juveniles use adult slots",
+  "message.cargoverse.player_trade_point.reason.living_data_limit": "Entity data exceeds the individual or container safety budget"
 }

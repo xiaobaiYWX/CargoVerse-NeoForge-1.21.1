@@ -51,7 +51,7 @@ public final class CargoTransportService {
         var sample=TransportWorldSampler.sample(level,asset.physical(),session.rules().properties().tilt()!=null);
         if(sample==null) { forgetMotion(level,asset.containerId()); return withSession(asset,session.paused()); }
         var now=observe(level,asset,session.rules(),sample);
-        var result=TransportEvaluator.observe(session.rules(),session.settings(),session.state(),now,asset.load().units());
+        var result=TransportEvaluator.observe(session.rules(),session.settings(),session.state(),now,damageBudget(asset));
         return apply(asset,result,new TransportSession(session.rules(),session.settings(),result.state(),session.impactSampler(),
             session.report().update(now.tick(),result,false)));
     }
@@ -70,8 +70,8 @@ public final class CargoTransportService {
         // Only a new all-time display peak needs a metadata proposal. Other safe samples stay
         // transient; uncommitted damage events remain replayable against the authoritative ledger.
         if(!motion.known() || !motion.active() || session.state().impactSequence()==motion.eventSequence() && session.state().impactSettled()) return asset;
-        var result=TransportEvaluator.observeImpact(session.rules(),session.state(),motion.event(),asset.load().units());
-        var state=result.lostAmount()==asset.load().units()?TransportState.EMPTY:result.state().withStructure(
+        var result=TransportEvaluator.observeImpact(session.rules(),session.state(),motion.event(),damageBudget(asset));
+        var state=result.lostAmount()==damageBudget(asset)?TransportState.EMPTY:result.state().withStructure(
             new TransportInteriorState.Structure(motion.velocityChange(),session.state().interior().structure().tiltDegrees()));
         return apply(asset,result,new TransportSession(session.rules(),session.settings(),state,cached.publishCheckpoint(),
             session.report().update(motion.tick(),result,true)));
@@ -92,11 +92,18 @@ public final class CargoTransportService {
         if(session.equals(asset.load().content().session())) return asset;
         return asset.withLoad(asset.load().withContent(asset.load().content().withSession(session)));
     }
+    private static int damageBudget(CargoContainerInstance asset) {
+        return asset.load().content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad ? Integer.MAX_VALUE : asset.load().units();
+    }
     private static CargoContainerInstance apply(CargoContainerInstance asset,TransportEvaluator.Evaluation result,TransportSession session) {
         CargoContent content=asset.load().content();
-        if(result.lostAmount()>0) content=content.removeAmount(result.lostAmount());
-        long loss = asset.transportLoss() > Long.MAX_VALUE - result.lostAmount()
-            ? Long.MAX_VALUE : asset.transportLoss() + result.lostAmount();
+        int lost=result.lostAmount();
+        if(content instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living) {
+            if(result.lostAmount()>0) content=living.damageAll(result.lostAmount());
+            lost=living.amount()-(content==null?0:content.amount());
+        } else if(result.lostAmount()>0) content=content.removeAmount(result.lostAmount());
+        long loss = asset.transportLoss() > Long.MAX_VALUE - lost
+            ? Long.MAX_VALUE : asset.transportLoss() + lost;
         if(content==null) return asset.withLoad(CargoLoad.EMPTY).withTransportLoss(loss);
         return asset.withLoad(asset.load().withContent(content.withSession(session))).withTransportLoss(loss);
     }

@@ -10,6 +10,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTradeTerminalModelResourcesTest {
+    @Test void biologicalRendererBodyIsRegisteredAsAStandaloneModelBeforeBaking() {
+        var registered = new java.util.HashSet<net.minecraft.client.resources.model.ModelResourceLocation>();
+        cn.or15.cargoverse.client.CargoVerseClient.onRegisterAdditionalModels(
+            new net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional(registered));
+        var body = net.minecraft.client.resources.model.ModelResourceLocation.standalone(
+            net.minecraft.resources.ResourceLocation.parse("cargoverse:block/player_bio_packer/body"));
+        assertTrue(registered.contains(body), "A blockstate reference alone does not bake the renderer's standalone model");
+    }
+
     @Test void everyRenderedMarkerPartIsIncludedInTheBakingManifest() throws Exception {
         var registered = PlayerTradeAreaMarkerModels.modelLocations();
         assertEquals(PlayerTradeAreaType.values().length * 5, registered.size());

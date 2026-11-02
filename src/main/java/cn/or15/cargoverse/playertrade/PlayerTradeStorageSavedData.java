@@ -21,8 +21,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** Exclusive receiver addresses, never native contents or cached Create controller addresses. */
 public final class PlayerTradeStorageSavedData extends SavedData {
-    public static final int MAX_VAULTS = 3, MAX_TANKS = 5;
-    public static final int MAX_RECEIVERS = MAX_VAULTS + MAX_TANKS;
+    public static final int MAX_VAULTS = 10;
     private final Map<UUID, List<Binding>> bindings = new LinkedHashMap<>();
 
     public static PlayerTradeStorageSavedData get(ServerLevel level) {
@@ -34,8 +33,10 @@ public final class PlayerTradeStorageSavedData extends SavedData {
     public Binding binding(UUID core, BlockPos receiver) {
         return bindings(core).stream().filter(value -> value.receiver.equals(receiver)).findFirst().orElse(null);
     }
-    public static int limit(PlayerWarehouseType type) {
-        return type == PlayerWarehouseType.SOLID ? MAX_VAULTS : type.cargoKind().isFluid() ? MAX_TANKS : 0;
+    /** Liquid stores have no type-specific quota; the logistics network owns its endpoint budget. */
+    private static boolean hasRoomFor(List<Binding> entries, PlayerWarehouseType type) {
+        return type == PlayerWarehouseType.LIQUID || type == PlayerWarehouseType.SOLID
+            && entries.stream().filter(value -> value.type == type).count() < MAX_VAULTS;
     }
     public static PlayerWarehouseType typeAt(ServerLevel level, BlockPos anchor) {
         if (!loaded(level, anchor)) return null;
@@ -55,8 +56,7 @@ public final class PlayerTradeStorageSavedData extends SavedData {
             if (binding.receiver.equals(other.receiver) || shape.contains(other.anchor))
                 return entry.getKey().equals(core) ? "storage_duplicate" : "already_bound_other";
         }
-        if (bindings(core).stream().filter(value -> value.type == binding.type).count() >= limit(binding.type))
-            return binding.type == PlayerWarehouseType.SOLID ? "vault_limit" : "tank_limit";
+        if (!hasRoomFor(bindings(core), binding.type)) return "vault_limit";
         return "";
     }
     public boolean bind(ServerLevel level, UUID core, Binding binding) {
@@ -104,11 +104,11 @@ public final class PlayerTradeStorageSavedData extends SavedData {
             var row = rows.getCompound(i);
             if (!row.hasUUID("Core") || !row.contains("Receiver", Tag.TAG_LONG) || !row.contains("Anchor", Tag.TAG_LONG)) continue;
             var type = PlayerWarehouseType.fromSaved(row.getString("Type"));
-            if (limit(type) == 0) continue;
+            if (type != PlayerWarehouseType.SOLID && type != PlayerWarehouseType.LIQUID) continue;
             var entries = data.bindings.computeIfAbsent(row.getUUID("Core"), ignored -> new ArrayList<>());
             var address = new Binding(row.getString("Dimension"), BlockPos.of(row.getLong("Receiver")),
                 BlockPos.of(row.getLong("Anchor")), type);
-            if (entries.stream().filter(value -> value.type == type).count() < limit(type)
+            if (hasRoomFor(entries, type)
                 && entries.stream().noneMatch(value -> value.receiver.equals(address.receiver))) entries.add(address);
         }
         return data;

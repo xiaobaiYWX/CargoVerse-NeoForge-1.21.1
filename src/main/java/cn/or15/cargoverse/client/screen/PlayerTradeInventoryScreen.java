@@ -176,7 +176,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
         lines.add(Component.literal(row.cargoGoodId()).withStyle(ChatFormatting.DARK_GRAY));
         if (menu.warehouseType() == PlayerWarehouseType.LIVING) {
             lines.add(Component.translatable(LANG+"living_count",row.units()).withStyle(ChatFormatting.GRAY));
-            lines.add(text("living_readonly").withStyle(ChatFormatting.YELLOW));
+            lines.add(Component.literal((enabled(row)?price(row)+" VB":"---")+" / mob").withStyle(ChatFormatting.GOLD));
             graphics.renderComponentTooltip(font,lines,mouseX,mouseY); return;
         }
         if (menu.warehouseType().cargoKind().isFluid()) {
@@ -301,7 +301,7 @@ public final class PlayerTradeInventoryScreen extends AbstractContainerScreen<Pl
     }
     private void updateControls() {
         boolean selected = selectedSnapshot != null && menu.snapshotReceived() && menu.vaultAvailable()
-            && (menu.warehouseType() == PlayerWarehouseType.SOLID || menu.warehouseType().cargoKind().isFluid());
+            ;
         priceBox.setEditable(selected);
         if (!selected && priceBox.isFocused()) priceBox.setFocused(false);
         saveButton.active = selected && !priceBox.getValue().isBlank();

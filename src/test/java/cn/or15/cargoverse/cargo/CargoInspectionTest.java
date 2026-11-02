@@ -108,4 +108,14 @@ class CargoInspectionTest {
         assertEquals(0,CargoContainerInstanceCodec.decode(tag,net.minecraft.core.RegistryAccess.EMPTY).peakImpactSpeed());
         assertEquals(0,empty.withLoad(asset.load()).peakImpactSpeed());
     }
+    @Test void livingHeaderRoundTripsAndLeavesConditionRowsIndependent() {
+        var header=new CargoInspectionView.LivingSummary(300,900,1024,1);
+        var view=new CargoInspectionView(42,"Box","Sheep","cargoverse:living/minecraft/sheep","300 mob","Owner","0 VB","30 Kpg",0,true,List.of(),List.of(),header);
+        assertEquals("Sheepx300",view.cargoLabel());assertEquals("900/1024",header.slots());assertEquals("0.5",header.hearts());
+        assertEquals("1",new CargoInspectionView.LivingSummary(1,3,32,2).hearts());
+        var b=new FriendlyByteBuf(Unpooled.buffer());
+        try{view.write(b);assertEquals(view,CargoInspectionView.read(b));assertEquals(0,b.readableBytes());assertTrue(view.readings().isEmpty());}
+        finally{b.release();}
+    }
+
 }

@@ -13,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 public final class CargoDataSet {
     public static final CargoDataSet EMPTY = new CargoDataSet(Map.of(), Map.of());
     private final Map<ResourceLocation, CargoContainerDefinition> containers;
+    private final Map<ResourceLocation, cn.or15.cargoverse.cargo.entity.LivingChamber> livingChambers=new LinkedHashMap<>();
+    public Optional<cn.or15.cargoverse.cargo.entity.LivingChamber> livingChamber(ResourceLocation id) { return Optional.ofNullable(livingChambers.get(id)); }
     private final Map<ResourceLocation, ManufacturerDefinition> manufacturers;
     private final Map<ResourceLocation, ItemCargoIdentity> variants = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<OptionKey,ItemCargoOption> optionCache=new java.util.concurrent.ConcurrentHashMap<>();
@@ -78,6 +80,12 @@ public final class CargoDataSet {
         var manufacturers = new LinkedHashMap<ResourceLocation, ManufacturerDefinition>();
         manufacturerJson.forEach((id,json) -> manufacturers.put(id, ManufacturerDefinition.fromJson(id,json.getAsJsonObject())));
         var result = new CargoDataSet(containers, manufacturers);
+        containerJson.forEach((id,json) -> {
+            if(json.getAsJsonObject().has("living_chamber")) {
+                if(!containers.get(id).allowedCargoClasses().contains(cn.or15.cargoverse.trade.CargoClass.LIVING)) throw new IllegalArgumentException("Nonliving chamber "+id);
+                result.livingChambers.put(id,cn.or15.cargoverse.cargo.entity.LivingChamber.fromJson(json.getAsJsonObject().getAsJsonObject("living_chamber"),id.toString()));
+            }
+        });
         Set<String> codes = new HashSet<>();
         manufacturers.values().forEach(manufacturer -> {
             if (!codes.add(manufacturer.code())) throw new IllegalArgumentException("Duplicate manufacturer code");

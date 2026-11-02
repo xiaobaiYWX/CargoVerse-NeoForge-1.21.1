@@ -34,12 +34,12 @@ public final class VehicleInstrumentModules {
         return true;
     }
 
-    /** FIFO removal follows installation/display order and leaves remaining slots compact. */
-    public VehicleInstrumentType removeFirst() {
+    /** Remove the most recently installed module without reordering the remaining ones. */
+    public VehicleInstrumentType removeLast() {
         if (this.entries.isEmpty()) return null;
-        var first = this.entries.getFirst();
-        this.entries = List.copyOf(this.entries.subList(1, this.entries.size()));
-        return first;
+        var last = this.entries.getLast();
+        this.entries = List.copyOf(this.entries.subList(0, this.entries.size() - 1));
+        return last;
     }
 
     /** Removal and old-housing migration both transfer contents exactly once. */

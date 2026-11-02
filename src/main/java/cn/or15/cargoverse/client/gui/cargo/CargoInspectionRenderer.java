@@ -51,6 +51,15 @@ public final class CargoInspectionRenderer {
         };
         icon.draw(g,x+88+(13-icon.width())/2,rowTop+5);
     }
+    public static void health(GuiGraphics g,net.minecraft.client.gui.Font font,
+                              CargoInspectionView.LivingSummary living,int center,int top) {
+        String value=living.hearts()+"x";int width=font.width(value)+11;
+        float scale=Math.min(.7F,52F/width);
+        g.pose().pushPose();g.pose().translate(center-width*scale/2,top,0);g.pose().scale(scale,scale,1);
+        g.drawString(font,value,0,0,0xFFE8D7B2,true);
+        g.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace("hud/heart/full"),font.width(value)+2,0,9,9);
+        g.pose().popPose();
+    }
     public static int color(CargoInspectionGauge gauge) {
         Boolean compliant=gauge.compliant();
         return compliant==null?0xFFAAAAAA:compliant?0xFF88D87A:0xFFE06C75;

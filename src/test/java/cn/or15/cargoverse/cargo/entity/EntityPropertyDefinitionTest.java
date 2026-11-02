@@ -42,4 +42,18 @@ class EntityPropertyDefinitionTest {
         json.add("transport_conditions",new JsonArray());
         assertThrows(IllegalArgumentException.class,()->EntityPropertyDefinition.fromJson(ResourceLocation.parse("test:living/custom_sheep"),json));
     }
+    @Test void habitatAndChamberLimitsAreExplicitRatherThanSpeciesNameHeuristics() {
+        var json=properties();var file=ResourceLocation.parse("test:living/example");
+        assertEquals("land",EntityPropertyDefinition.fromJson(file,json).environment());
+        json.addProperty("environment","water");assertEquals("water",EntityPropertyDefinition.fromJson(file,json).environment());
+        json.addProperty("environment","anything");assertThrows(IllegalArgumentException.class,()->EntityPropertyDefinition.fromJson(file,json));
+        var chamber=JsonParser.parseString("{\"environment\":\"land\"}").getAsJsonObject();
+        assertEquals(65536,LivingChamber.fromJson(chamber,"test").maxEntityBytes());
+        var obsolete=chamber.deepCopy();obsolete.addProperty("max_width",2);
+        assertThrows(IllegalArgumentException.class,()->LivingChamber.fromJson(obsolete,"test"));
+        var oldCount=chamber.deepCopy();oldCount.addProperty("max_entities",32);
+        var obsoleteCount=oldCount;assertThrows(IllegalArgumentException.class,()->LivingChamber.fromJson(obsoleteCount,"test"));
+        chamber.addProperty("max_total_bytes",1024);assertThrows(IllegalArgumentException.class,()->LivingChamber.fromJson(chamber,"test"));
+    }
+
 }

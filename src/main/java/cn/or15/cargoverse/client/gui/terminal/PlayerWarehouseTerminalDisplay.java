@@ -37,7 +37,7 @@ public final class PlayerWarehouseTerminalDisplay {
         String id = context.surfaceId();
         boolean selected = view.bound() && !data.cargoGoodId().isBlank();
         boolean solid = view.warehouseType() == cn.or15.cargoverse.playertrade.PlayerWarehouseType.SOLID;
-        boolean supported=solid || view.warehouseType().cargoKind().isFluid();
+        boolean supported=true;
         var kind=cn.or15.cargoverse.cargo.content.CargoKind.require(view.warehouseType().id());
         String unit=kind.unit();
         var measure=new cn.or15.cargoverse.cargo.content.CargoMeasure(kind.unit(),data.operationStep());
@@ -55,7 +55,7 @@ public final class PlayerWarehouseTerminalDisplay {
             case "inventory" -> selected ? view.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIVING
                 ? data.warehouseUnits()+unit : data.warehouseUnits() + "/" + data.warehouseCapacity() + unit : "";
             case "transfer_status" -> view.bound() && !supported ? "---" : selected ? data.transferAllowed() ? "READY" : "BLOCKED" : "";
-            case "transfer_amount" -> selected && supported ? data.requestedUnits() + (solid?"stack":"x1000mB") : "";
+            case "transfer_amount" -> selected && supported ? data.requestedUnits() + (solid?"stack":view.warehouseType().cargoKind().isFluid()?"x1000mB":"mob") : "";
             default -> null;
         };
         if (text != null) {

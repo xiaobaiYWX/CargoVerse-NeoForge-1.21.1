@@ -3,7 +3,7 @@
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS BioPod 陆生活物舱 S 型",
-  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。 本期未开放该内容形态。",
+  "description": "陆生活物舱，当前使用同规格AUI占位结构；舱位与材料为首轮验证参数。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
@@ -15,9 +15,13 @@
   "design_defects": [],
   "tags": [
     "series.vbs.biopod",
-    "not_manufacturable",
-    "deferred_content"
+    "validation_content"
   ],
   "cargo_class_capacity_modifiers": {},
-  "capacity": 0
+  "capacity": 16,
+  "living_chamber": {
+    "environment": "land",
+    "max_entity_bytes": 65536,
+    "max_total_bytes": 1048576
+  }
 }

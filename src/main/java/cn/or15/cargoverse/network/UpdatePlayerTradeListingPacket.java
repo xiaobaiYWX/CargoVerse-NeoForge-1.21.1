@@ -66,10 +66,12 @@ public record UpdatePlayerTradeListingPacket(BlockPos pos, String cargoGoodId,
             }
             var core = menu.core();
             ResourceLocation id = ResourceLocation.tryParse(packet.cargoGoodId);
-            Object good = id == null ? null : menu.warehouseType().cargoKind().isFluid()
+            if (id != null && cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id.toString()) != menu.warehouseType().cargoKind()) return;
+            Object good = id == null ? null : menu.warehouseType()==cn.or15.cargoverse.playertrade.PlayerWarehouseType.LIVING
+                ? CargoDataReloadListener.INSTANCE.get().entityProperties(cn.or15.cargoverse.cargo.content.CargoSelectors.entityId(id.toString())).orElse(null)
+                : menu.warehouseType().cargoKind().isFluid()
                 ? CargoDataReloadListener.INSTANCE.get().fluid(id).orElse(null)
                 : CargoDataReloadListener.INSTANCE.get().good(id).orElse(null);
-            if (id != null && cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id.toString()) != menu.warehouseType().cargoKind()) return;
             if (!menu.stillValid(player) || !menu.editingImplementedWarehouse() || core == null || !core.isOwner(player) || good == null) return;
             try {
                 core.configureListingOffer(id.toString(),

@@ -40,24 +40,24 @@ public final class PlayerTradeStorageGameTests {
         return (PlayerTradeVaultReceiverBlockEntity)level.getBlockEntity(pos);
     }
     @GameTest(template="rail_empty", timeoutTicks=50)
-    public static void threeVaultsAggregateAndTransferAcrossNativeInventories(GameTestHelper helper) {
+    public static void tenVaultsAggregateAndTransferAcrossNativeInventories(GameTestHelper helper) {
         var setup = PlayerTradeVaultGameTests.setup(helper);
         var level = helper.getLevel();
         var vaults = new ArrayList<ItemVaultBlockEntity>();
         var receivers = new ArrayList<PlayerTradeVaultReceiverBlockEntity>();
         vaults.add(setup.vault()); receivers.add(setup.receiver());
-        for (int x : new int[]{0, 2, 8}) {
+        for (int x : new int[]{0, 2, 6, 8, 10, 12, 14, 16, 18, 20}) {
             var anchor = helper.absolutePos(new BlockPos(x, 1, 8));
             level.setBlock(anchor, AllBlocks.ITEM_VAULT.getDefaultState(), Block.UPDATE_ALL);
             vaults.add((ItemVaultBlockEntity)level.getBlockEntity(anchor)); receivers.add(receiver(level, anchor));
         }
         helper.runAfterDelay(5, () -> {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 10; i++) {
                 helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receivers.get(i), setup.core()), "Could not bind vault " + i);
                 vaults.get(i).getInventoryOfBlock().setStackInSlot(0, new ItemStack(Items.BREAD, 5));
             }
-            helper.assertTrue(!cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receivers.get(3), setup.core())
-                && receivers.get(3).bindingRejection(setup.core()).equals("vault_limit"), "Fourth vault was not limited");
+            helper.assertTrue(!cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receivers.get(10), setup.core())
+                && receivers.get(10).bindingRejection(setup.core()).equals("vault_limit"), "Eleventh vault was not limited");
             var duplicatePos = setup.vault().getBlockPos().south();
             level.setBlock(duplicatePos, ModBlocks.PLAYER_TRADE_VAULT_RECEIVER.get().defaultBlockState()
                 .setValue(PlayerTradeVaultReceiverBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
@@ -65,22 +65,22 @@ public final class PlayerTradeStorageGameTests {
             helper.assertTrue(!cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(duplicate, setup.core()) && duplicate.bindingRejection(setup.core()).equals("storage_duplicate"),
                 "Same native vault consumed another binding");
             setup.core().refreshVaultStock();
-            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 15, "Vault stock was not aggregated");
+            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 50, "Vault stock was not aggregated");
             var bread = ItemCargoIdentity.capture(new ItemStack(Items.BREAD), level.registryAccess());
             var transfer = setup.core().transferVaultItems(bread, 12, false);
-            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 3, "Cross-vault extraction failed");
+            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 38, "Cross-vault extraction failed");
             transfer.rollback(); setup.core().refreshVaultStock();
-            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 15, "Cross-vault rollback lost stock");
+            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 50, "Cross-vault rollback lost stock");
             var saved = setup.core().saveWithoutMetadata(level.registryAccess());
             setup.core().loadWithComponents(saved, level.registryAccess());
-            helper.assertTrue(receivers.subList(0, 3).stream().allMatch(value -> setup.core().isBoundComponent(
+            helper.assertTrue(receivers.subList(0, 10).stream().allMatch(value -> setup.core().isBoundComponent(
                 PlayerTradePointComponentType.VAULT_RECEIVER, value.getBlockPos())), "Core reload lost receiver addresses");
             PlayerTradeLogisticsTestFixture.disconnect(receivers.get(1));
             setup.core().refreshVaultStock();
-            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 10
+            helper.assertTrue(setup.core().listing("minecraft:bread").units() == 45
                 && receivers.get(0).tradePointId() != null && receivers.get(2).tradePointId() != null,
                 "Single unbind cleared unrelated receivers");
-            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receivers.get(3), setup.core()), "Unbind did not release vault quota");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(receivers.get(10), setup.core()), "Unbind did not release vault quota");
             setup.core().unbindAllComponents();
             helper.assertTrue(receivers.stream().allMatch(value -> value.tradePointId() == null)
                 && vaults.get(0).getInventoryOfBlock().getStackInSlot(0).getCount() == 5,
@@ -89,7 +89,7 @@ public final class PlayerTradeStorageGameTests {
         });
     }
     @GameTest(template="rail_empty", timeoutTicks=60)
-    public static void fiveTanksAndThreeVaultsHaveIndependentLimitsAndLiveFluidViews(GameTestHelper helper) {
+    public static void tanksBeyondTheFormerQuotaRetainBindingsAndLiveFluidViews(GameTestHelper helper) {
         var setup = PlayerTradeVaultGameTests.setup(helper);
         var core = setup.core(); var level = helper.getLevel();
         var tanks = new ArrayList<FluidTankBlockEntity>();
@@ -118,8 +118,8 @@ public final class PlayerTradeStorageGameTests {
             helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(setup.receiver(), core), "Solid receiver failed");
             for (var entry : extraVaultReceivers) helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(entry, core), "Additional vault failed");
             for (var entry : receivers) helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(entry, core), "Tank failed to bind");
-            helper.assertTrue(!cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(sixthReceiver, core) && sixthReceiver.bindingRejection(core).equals("tank_limit"),
-                "Sixth tank was not limited independently of vaults");
+            helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(sixthReceiver, core),
+                "Sixth tank was blocked by a removed tank or receiver quota");
             tanks.get(0).getTankInventory().fill(new FluidStack(Fluids.WATER, 2000), FluidAction.EXECUTE);
             tanks.get(1).getTankInventory().fill(new FluidStack(Fluids.WATER, 3000), FluidAction.EXECUTE);
             tanks.get(2).getTankInventory().fill(new FluidStack(Fluids.LAVA, 1000), FluidAction.EXECUTE);
@@ -129,7 +129,7 @@ public final class PlayerTradeStorageGameTests {
             menu.selectWarehouse(owner, PlayerWarehouseType.LIQUID);
             var rows = core.fluidWarehouseRows();
             helper.assertTrue(rows.size() == 2 && rows.stream().filter(row -> row.cargoGoodId().equals("cargoverse:liquid/minecraft/water"))
-                .anyMatch(row -> row.units() == 5000 && row.capacity() == 4 * tanks.get(0).getTankInventory().getCapacity()),
+                .anyMatch(row -> row.units() == 5000 && row.capacity() == 5 * tanks.get(0).getTankInventory().getCapacity()),
                 "Fluid amounts or shared empty capacity were wrong: " + rows + "; tank capacity="
                     + tanks.get(0).getTankInventory().getCapacity());
             helper.assertTrue(menu.warehouseConnected(PlayerWarehouseType.LIQUID) && menu.warehouseConnected(PlayerWarehouseType.SOLID)
@@ -139,12 +139,16 @@ public final class PlayerTradeStorageGameTests {
             var index = new CompoundTag();
             PlayerTradeStorageSavedData.get(level).save(index, level.registryAccess());
             helper.assertTrue(index.getList("Receivers", Tag.TAG_COMPOUND).stream()
-                .filter(tag -> ((CompoundTag)tag).hasUUID("Core") && ((CompoundTag)tag).getUUID("Core").equals(core.tradePointId())).count() == 8,
+                .filter(tag -> ((CompoundTag)tag).hasUUID("Core") && ((CompoundTag)tag).getUUID("Core").equals(core.tradePointId())).count() == 9,
                 "Persistent storage index lost a medium or receiver");
             var restored = PlayerTradeStorageSavedData.load(index, level.registryAccess());
-            helper.assertTrue(restored.bindings(core.tradePointId()).size() == 8
-                && restored.bindings(core.tradePointId()).stream().filter(binding -> binding.type() == PlayerWarehouseType.LIQUID).count() == 5,
+            helper.assertTrue(restored.bindings(core.tradePointId()).size() == 9
+                && restored.bindings(core.tradePointId()).stream().filter(binding -> binding.type() == PlayerWarehouseType.LIQUID).count() == 6,
                 "Reloading storage index lost independent types or receiver addresses");
+            var coreState = core.saveWithoutMetadata(level.registryAccess());
+            core.loadWithComponents(coreState, level.registryAccess());
+            helper.assertTrue(core.isBoundComponent(PlayerTradePointComponentType.VAULT_RECEIVER, sixthReceiver.getBlockPos()),
+                "Core reload truncated the ninth storage receiver");
             tanks.get(1).getTankInventory().drain(1000, FluidAction.EXECUTE);
             helper.runAfterDelay(11, () -> {
                 PlayerTradeLogisticsNetwork.get(level).tick(level);
@@ -153,7 +157,7 @@ public final class PlayerTradeStorageGameTests {
                 PlayerTradeLogisticsTestFixture.disconnect(receivers.get(0));
                 helper.assertTrue(core.fluidWarehouseRows().stream().anyMatch(row -> row.cargoGoodId().equals("cargoverse:liquid/minecraft/water")
                     && row.units() == 2000) && core.vaultAvailable(), "Tank unbind changed solid bindings or retained fluid stock");
-                helper.assertTrue(cn.or15.cargoverse.playertrade.PlayerTradeLogisticsTestFixture.connect(sixthReceiver, core), "Tank unbind did not release quota");
+                helper.assertTrue(sixthReceiver.tradePointId().equals(core.tradePointId()), "Unbinding another tank cleared an unrelated receiver");
                 core.deregister();
                 helper.assertTrue(receivers.stream().allMatch(value -> value.tradePointId() == null)
                     && sixthReceiver.tradePointId() == null && tanks.get(0).getTankInventory().getFluidAmount() == 2000,

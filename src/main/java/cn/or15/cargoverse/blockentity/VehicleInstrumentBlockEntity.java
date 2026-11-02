@@ -84,7 +84,7 @@ public final class VehicleInstrumentBlockEntity extends BlockEntity implements W
     public ItemStack removeNextModule() {
         if (this.level == null || this.level.isClientSide || isRemoved()
                 || !(getBlockState().getBlock() instanceof VehicleInstrumentBaseBlock)) return ItemStack.EMPTY;
-        var type = this.modules.removeFirst();
+        var type = this.modules.removeLast();
         if (type == null) return ItemStack.EMPTY;
         setChanged();
         this.nextSampleTick = Long.MIN_VALUE;

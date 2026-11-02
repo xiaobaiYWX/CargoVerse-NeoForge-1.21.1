@@ -15,6 +15,7 @@ public final class CargoContentCodec {
         tag.putString("Type", content.kind().id());
         if (content instanceof ItemCargoLoad items) tag.put("Data", ItemCargoLoadCodec.encode(items));
         else if (content instanceof cn.or15.cargoverse.cargo.fluid.FluidCargoLoad fluid) tag.put("Data", cn.or15.cargoverse.cargo.fluid.FluidCargoLoadCodec.encode(fluid));
+        else if (content instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living) tag.put("Data", cn.or15.cargoverse.cargo.entity.LivingCargoLoadCodec.encode(living));
         else throw new IllegalArgumentException("No cargo content codec for " + content.kind().id());
         return tag;
     }
@@ -30,6 +31,7 @@ public final class CargoContentCodec {
             throw new IllegalArgumentException("Unresolved item cargo");
         }
         if (kind == CargoKind.LIQUID) return cn.or15.cargoverse.cargo.fluid.FluidCargoLoadCodec.decode(tag.getCompound("Data"), registries);
+        if (kind == CargoKind.LIVING) return cn.or15.cargoverse.cargo.entity.LivingCargoLoadCodec.decode(tag.getCompound("Data"), registries);
         throw new IllegalArgumentException("Cargo kind not implemented: " + kind.id());
     }
     private CargoContentCodec() {}

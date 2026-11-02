@@ -38,6 +38,11 @@ public final class CargoInspectionProjection {
                 var line=lines.get(i); abilities.add(CargoInspectionView.Entry.ability(ids[i],line.key(),line.arguments(),icons.get(i)));
             }
         }
+        CargoInspectionView.LivingSummary livingSummary=null;
+        if(load.content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living) {
+            livingSummary=new CargoInspectionView.LivingSummary(living.amount(),living.usedSpace(),
+                asset.container().capacityForForm(cn.or15.cargoverse.trade.CargoClass.LIVING),living.weakest().health());
+        }
         if(load.content()!=null) {
             var s=load.content().session();
             long tick=level.getServer().overworld().getGameTime();
@@ -57,7 +62,7 @@ public final class CargoInspectionProjection {
         return new CargoInspectionView(asset.containerId(),asset.displayName(),load.isQuarantined()?"???":load.displayName(),
             load.goodId(),quantity(load),CargoOwnerNameResolver.resolve(level,asset.ownerId().toString()),
             String.format(java.util.Locale.ROOT,"%,d VB",load.acquisitionCost()),CargoMassFormatter.format(asset.totalMass()),
-            asset.transportLoss(),CargoInfoAccess.canClear(viewer.getUUID(),asset),abilities,rows);
+            asset.transportLoss(),CargoInfoAccess.canClear(viewer.getUUID(),asset),abilities,rows,livingSummary);
     }
     private static String number(Double value,String unit) {return value==null?"---":TransportPresentation.number(value)+unit;}
     private static String quantity(CargoLoad load) {

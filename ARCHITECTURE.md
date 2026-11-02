@@ -152,7 +152,7 @@ Sable 读取属于具体使用方，开发测试宿主与模块化基座宿主�
 
 ## 模块化载具仪表台
 
-`vehicle_instrument_base` 的显示名称为“载具仪表台”，是唯一新放置的圆盘仪表基座，初始为空，最多安装四个仪表。原六种仪表物品保留原物品 ID（其中 `vehicle_speedometer` 现为高度表）；新增 `vehicle_speedometer_mps`、`vehicle_speedometer_kph`、`vehicle_speedometer_knots` 三种半圆时速表。原有模块为：`vehicle_compass`、`vehicle_attitude_indicator`、`vehicle_vertical_speed_indicator`、`vehicle_track_deviation_indicator`、`vehicle_speedometer`、`vehicle_barometer`，改用 `VehicleInstrumentModuleItem` 而非 `BlockItem`。手持仪表右键仪表台，服务端校验玩家编辑权限、非旁观者和剩余槽位，成功后追加一种模块并消耗一个物品；创造模式不消耗。允许混装及重复安装，满槽拒绝且不消耗。手持 Create 扳手普通右键，按安装顺序取下最先安装的一项，剩余仪表依次前移；服务端先移除内容并更新数量／模型／显示面，再返还一个对应物品至背包，背包满则由库存接口掉落剩余物品。空仪表台只消费此次右键，不旋转、不破坏，也不返还物品。潜行右键不进入逐项拆卸分支，保持原有扳手整台拆除流程；真正拆除时只返还尚未取下的模块。暂不增加指定槽位替换或手动重排的操作。
+`vehicle_instrument_base` 的显示名称为“载具仪表台”，是唯一新放置的圆盘仪表基座，初始为空，最多安装四个仪表。原六种仪表物品保留原物品 ID（其中 `vehicle_speedometer` 现为高度表）；新增 `vehicle_speedometer_mps`、`vehicle_speedometer_kph`、`vehicle_speedometer_knots` 三种半圆时速表。原有模块为：`vehicle_compass`、`vehicle_attitude_indicator`、`vehicle_vertical_speed_indicator`、`vehicle_track_deviation_indicator`、`vehicle_speedometer`、`vehicle_barometer`，改用 `VehicleInstrumentModuleItem` 而非 `BlockItem`。手持仪表右键仪表台，服务端校验玩家编辑权限、非旁观者和剩余槽位，成功后追加一种模块并消耗一个物品；创造模式不消耗。允许混装及重复安装，满槽拒绝且不消耗。手持 Create 扳手普通右键，按安装顺序倒序取下最后安装的一项，剩余仪表保持原有顺序；服务端先移除内容并更新数量／模型／显示面，再返还一个对应物品至背包，背包满则由库存接口掉落剩余物品。空仪表台只消费此次右键，不旋转、不破坏，也不返还物品。潜行右键不进入逐项拆卸分支，保持原有扳手整台拆除流程；真正拆除时只返还尚未取下的模块。暂不增加指定槽位替换或手动重排的操作。
 
 `VehicleInstrumentBlockEntity` 的有序 `Modules` 字符串列表是内容真源；存档只保留模块，不保留物理读数。载入和客户端同步都保留重复项与次序，未知类型、非圆盘类型及超过四槽的部分不接纳。`instruments=0..4` 方块状态只决定空模型／一至四槽模型，并从模块列表恢复；安装数量变化不移除方块实体、不返还物品。真正移除方块时清空并逐一返还已装模块，基座本身走普通掉落表，不能把模块同时保存在掉落基座中造成复制。原六种方块注册仅用于旧世界载入：服务端 `onLoad` 把原仪表及朝向迁入新基座，转换过程不掉落；原物品 ID 自动成为同种模块。质量与升力翻牌方块仍独立，不占圆盘槽位。基座及模块均位于载具仪表创造栏，暂不定义合成配方。
 
@@ -311,7 +311,7 @@ CPU 压测通过显式任务 `gradlew.bat benchmarkWorldUi` 运行，测试侧�
 
 ### 外部保险库与仓库收发器
 
-`player_trade_vault_receiver` 可六面附着到 Create 保险库或普通流体储罐，但仅模型本地北面（FACING 正方向）为物流接口；其他面既不显示隧道接头，也不能参与发现、接入确认或保持归属。朝上／下时接口竖直，不接入现有水平隧道。未接入 off、激活网络接入后亮起；创造储罐和锅炉库存不接入。每核心最多 3 个保险库、5 个储罐，多方块按整组计一个且不接受重复连接，未加载连接仍占名额。接入受同维度实体隧道路径限制，而不是直线半径；所有者专属、Sable 禁用、拆除解绑。核心以独立接收器集合参与保存和清理，端点集合与数量约束遵守物流网络契约。物品交易要求有效保险库，不以储罐冒充物品存储；只有储罐也可激活网络、营业并执行液体／气体业务。
+`player_trade_vault_receiver` 可六面附着到 Create 保险库或普通流体储罐，但仅模型本地北面（FACING 正方向）为物流接口；其他面既不显示隧道接头，也不能参与发现、接入确认或保持归属。朝上／下时接口竖直，不接入现有水平隧道。未接入 off、激活网络接入后亮起；创造储罐和锅炉库存不接入。每核心最多 10 个保险库，普通液体储罐不设单独数量配额；多方块按整组计一个且不接受重复连接，未加载保险库仍占名额。所有收发器继续受共享物流范围、节点和设备预算约束，不再保留合计8个收发器的限制。接入受同维度实体隧道路径限制，而不是直线半径；所有者专属、Sable 禁用、拆除解绑。核心以独立接收器集合参与保存和清理，端点集合与数量约束遵守物流网络契约。物品交易要求有效保险库，不以储罐冒充物品存储；只有储罐也可激活网络、营业并执行液体／气体业务。
 
 `PlayerTradeStorageSavedData` 保存核心 UUID→多个收发器／附着点／维度／仓库类型索引，不保存内容或固定的 Create 控制器。每次访问重新解析完整已加载静态结构；拆分跟随附着点，同核心合并按当前控制器去重，跨核心合并的冲突结构对双方不可用，其他独立结构可继续使用。单独解绑不清空其余连接，解绑全部／注销覆盖所有接收器；原生内容保持。不会强制加载或以邻近仓库补位。保留原 SavedData 文件标识以读取现有绑定记录。
 
@@ -455,7 +455,7 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 液体通过 `FluidCargoIdentity/FluidCargoLoad/FluidCargoTransferBackend` 接入共用资产与确认流程。`FluidCargoService` 负责整桶份数、原生 mB 和报价的边界，`TankFluidTransfer` 仅对解析出的 Create 原生储罐执行有界槽位日志及回滚，不维护影子库存。流体逐项属性目录为 `cargoverse_fluid_properties/liquid`，缺省每1000mB为1Kpg。操作每份1000mB，损耗仍按原生mB；普通装卸、公共交易及免费管理均允许尾量，数量与金额预览沿同一计划复核。
 
-`MonitorIconSource` 区分纹理、物品、流体与静态生物来源；`MonitorIconTextures` 每帧最多创建2张64px平面图像、最多缓存256张，退出世界或资源重载释放。所有来源使用同一扫描动画，不再在监视器表面绘制立体物品模型。单位由 `CargoKind` 提供 pcs/mB/mob；装卸终端快照保存 Medium，空柜不猜单位。生物图标入口不代表生物运输已实现。
+`MonitorIconSource` 区分纹理、物品、流体与静态生物来源；`MonitorIconTextures` 每帧最多创建2张64px平面图像、最多缓存256张，退出世界或资源重载释放。所有来源使用同一扫描动画，不再在监视器表面绘制立体物品模型。单位由 `CargoKind` 提供 pcs/mB/mob；装卸终端快照保存 Medium，空柜不猜单位。生物沿用静态物种图标，不向客户端同步原生个体NBT。
 
 运输条件与货柜能力的 GUI 图案统一使用 `textures/gui/transport/icons.png`（252×254）；`TransportTypes.Artwork` 与 `IconMonitor.Icon` 显式携带源区域和整图尺寸，扫描裁剪同时合成区域 UV，区域变化也参与动画身份。能力等级由冻结 `Entry.level` 提供：围护／密封为 0～2，缓冲、真空隔层及温压湿调节可配置 1～3；遮光、补光、朝向保持固定 1。等级不替代独立的实际响应参数。各等级行间隔 64 像素，PDA、档案与表面仪表读取相同展示 token。13 种条件的世界贴花通过 `Type.decalArtwork` 引用 `textures/block/decal/transport/` 下的独立 PNG，由默认方块图集收录；只注册条件贴花，货柜能力不注册贴花。碎料、粉料分别固定要求围护≥1、≥2，易挥发固定要求密封≥2；类型只配置损耗，不配置任意 required_level。同步特性位的含义随材料条件更新，网络协议见[当前契约](../CargoVerse-Docs/docs/01货柜系统/01核心系统/07_运行时与存档.md#当前数据契约)。
 
@@ -467,6 +467,13 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 `ModFluids` 注册测试流体 `cargoverse:magma_gas` 及 flowing 变体，两者保留 `c:gaseous`；桶与客户端纹理使用原版岩浆资源占位，不生成世界流体方块。两份 liquid 属性声明每1000mB=1Kpg及易挥发条件。Boreas M/L 属于 liquid，容量120000/240000mB，空重90/190Kpg，气密2；既可装燃气也可装普通液体。测试站 A 出售、B 收购，type 均为 liquid；正式自然站交易表仍待配置。统一玩法与配置见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。
 
-## 生物识别入口
+## 生物仓库与原生装卸
 
-`PlayerBioPackerBlockEntity` 是物流端点与本地黄色区域控制器，三根被动杆复用 `PlayerTradeAreaFormationService`。`PlayerTradeLivingInventory` 只读取有效已加载区域中的世界实体，每20tick按EntityType汇总，网络／区域及数据重载使缓存失效。`EntityPropertyDefinition` 是显式JSON准入和运输属性来源；仓库共用快照与图标封装，只同步物种和数量，不保存实体副本。当前未增加原生实体载荷、捕获释放后端或生物交易；这些仍按通用交互设计后续接入。
+`PlayerBioPackerBlockEntity` 是物流端点与本地黄色区域控制器，三根被动杆复用 `PlayerTradeAreaFormationService`。`PlayerTradeLivingInventory` 每20tick按EntityType汇总有效已加载区域内的世界生物，失效标记单独判定，避免Long.MIN_VALUE时间差溢出；提交使用新鲜候选，不能用缓存授权。核心只保存 `LivingOffers`，一物种一行。
+
+`LivingCargoLoad` 是单物种、按装入顺序排列的不可变逐只原生NBT载荷，独立保存生命、空间、质量、舱室及冻结规则；装载容量仅由总舱位与每物种space_units决定，不配置或检查个体长宽高。卸载使用恢复实体的实际碰撞箱检查世界净空。`LivingCargoService` 负责准入、UUID顺序选择、严格LIFO释放与空间规划，`LivingCargoTransferBackend` 接入共同确认／占用／取消／提交重验。仓库管理复用同一服务且不结算款项。确认指纹含UUID、生命和归属，排除移动和年龄计时；提交重新保存完整原生数据。每次预览共用4096候选位置检查额度，无损耗时不复制逐只NBT。
+
+`CargoContainerSavedData` 是唯一实体归属及待释放意图账本；捕获先持久化载荷再移除世界个体，释放先持久化移交意图再生成并保存涉及的实体区块。`LivingTransferDurability` 用两个窄Mixin调用原生实体区块存储，每Tick恢复最多4条；不强加载，不更换UUID，冲突保留原文。已有柜内归属的世界旧副本在加入和Tick时拦截。这里的持久化屏障不等价于玩家经济／核心钱包跨文件断电事务，实机恢复和吞吐仍需验收。
+
+运输求值的结果在living侧解释为对全部存活个体分别施加相同HP伤害，不以只数截断。死亡仅移除记录，无世界掉落／经验。PDA将最低生命（2HP=1颗原版爱心）、物种x数量和已用／总舱位显示在主货物卡片，运输条件列表不承载这些元数据，网络版本86；数量仍为mob。BioPod三款使用16／32／64验证舱位和AUI占位模板，Aquarium及自然站活体交易未开放。配置及运行契约见[生物运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/17_生物运输.md)。
+生物不配置max_entities，载荷编解码不再用256只作总量上限；总只数由舱位决定。每笔操作保留最多256只的批量额度，非货柜容量限制。单体原生NBT默认64KiB、整柜个体记录默认1MiB（含包装开销），分别硬限制至256KiB与4MiB；超限拒绝或只转移能容纳的部分，不截断个体数据。详情页仅同步固定大小LivingSummary，不广播逐只载荷。

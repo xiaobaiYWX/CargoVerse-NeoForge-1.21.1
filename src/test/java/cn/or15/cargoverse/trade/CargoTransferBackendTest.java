@@ -9,10 +9,8 @@ class CargoTransferBackendTest {
     @Test void onlyImplementedNativeTransportCanBeDispatched() {
         assertTrue(CargoTransferBackends.supports(CargoKind.SOLID));
         assertTrue(CargoTransferBackends.supports(CargoKind.LIQUID));
-        for (var kind : new CargoKind[]{CargoKind.LIVING}) {
-            assertFalse(CargoTransferBackends.supports(kind));
-            assertThrows(IllegalArgumentException.class, () -> CargoTransferBackends.require(kind));
-        }
+        assertTrue(CargoTransferBackends.supports(CargoKind.LIVING));
+        assertEquals(CargoKind.LIVING,CargoTransferBackends.require(CargoKind.LIVING).kind());
     }
     @Test void selectorsCannotCollideAcrossNativeRegistries() {
         var id = ResourceLocation.parse("test:water");

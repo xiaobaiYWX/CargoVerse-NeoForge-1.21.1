@@ -71,7 +71,7 @@ public final class PlayerTradeInventoryMenu extends AbstractContainerMenu {
     public boolean snapshotReceived() { return snapshotReceived; }
     public boolean warehouseConnected(PlayerWarehouseType type) { return type.connected(connectedWarehouses); }
     public boolean editingImplementedWarehouse() {
-        return terminal != null && (terminal.warehouseType()==PlayerWarehouseType.SOLID || terminal.warehouseType().cargoKind().isFluid());
+        return terminal != null;
     }
     public boolean editingSolidWarehouse() {
         return terminal != null && terminal.warehouseType() == PlayerWarehouseType.SOLID;

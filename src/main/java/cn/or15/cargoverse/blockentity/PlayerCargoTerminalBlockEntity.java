@@ -184,6 +184,10 @@ public final class PlayerCargoTerminalBlockEntity
         if (terminalType() != PlayerCargoTerminalType.LOADER || delta == 0
             || !(level instanceof ServerLevel serverLevel)) return false;
         var detected=cn.or15.cargoverse.trade.CargoTerminalDetectionService.detect(serverLevel,this);
+        if(cn.or15.cargoverse.trade.LivingCargoService.handles(detected)) {
+            int count=cn.or15.cargoverse.trade.LivingCargoService.select(core(),detected,false,selectedCargoIndex,false).count();
+            if(count<=1)return false;selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count);refreshDisplay();markUpdated();return true;
+        }
         if(cn.or15.cargoverse.trade.FluidCargoService.handles(detected)) {
             int count=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,core(),"",detected,false,selectedCargoIndex,false).count();
             if(count<=1) return false; selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count); refreshDisplay(); markUpdated(); return true;
@@ -214,7 +218,7 @@ public final class PlayerCargoTerminalBlockEntity
         }
         PlayerTradePointBlockEntity core = core();
         if (player == null || core == null) return false;
-        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(unloaderDisplay.cargoGood()).isFluid()) return cn.or15.cargoverse.trade.CargoTransferOrderService.openUnloading(player,this);
+        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(unloaderDisplay.cargoGood())!=cn.or15.cargoverse.cargo.content.CargoKind.SOLID) return cn.or15.cargoverse.trade.CargoTransferOrderService.openUnloading(player,this);
         var detected = level instanceof ServerLevel server ? CargoTerminalDetectionService.detect(server, this) : null;
         if (detected != null && !cn.or15.cargoverse.trade.CargoTransferOrderService.availableForImmediateTransfer(player.serverLevel(), detected.containerId())) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
@@ -329,6 +333,10 @@ public final class PlayerCargoTerminalBlockEntity
         if (core == null) return ContainerLoaderDisplaySnapshot
             .emptyWithRequestedUnits(requested);
         var detected=cn.or15.cargoverse.trade.CargoTerminalDetectionService.detect(level,this);
+        if(cn.or15.cargoverse.trade.LivingCargoService.handles(detected)) {
+            var choice=cn.or15.cargoverse.trade.LivingCargoService.select(core,detected,false,selectedCargoIndex,false);selectedCargoIndex=choice.index();
+            return cn.or15.cargoverse.trade.LivingCargoService.loaderDisplay(level,core,detected,selectedCargoIndex,requested);
+        }
         if(cn.or15.cargoverse.trade.FluidCargoService.handles(detected)) {
             var choice=cn.or15.cargoverse.trade.FluidCargoService.select(level,core,"",detected,false,selectedCargoIndex,false); selectedCargoIndex=choice.index();
             return cn.or15.cargoverse.trade.FluidCargoService.loaderDisplay(level,core,"",detected,selectedCargoIndex,requested);
@@ -395,6 +403,7 @@ public final class PlayerCargoTerminalBlockEntity
         int requested = (int)Math.round(requestedUnits);
         if (core == null) return CargoUnloaderDisplaySnapshot.empty(requested);
         var detected = CargoTerminalDetectionService.detect(level, this);
+        if (cn.or15.cargoverse.trade.LivingCargoService.handles(detected)) return cn.or15.cargoverse.trade.LivingCargoService.unloaderDisplay(level,core,detected,requested);
         if (cn.or15.cargoverse.trade.FluidCargoService.handles(detected)) return cn.or15.cargoverse.trade.FluidCargoService.unloaderDisplay(level,core,"",detected,requested);
         var preview = PlayerTradeTransactionService.previewDisplay(level, core,
             this, "", requested);

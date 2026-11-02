@@ -67,7 +67,7 @@ public record CargoContainerDefinition(
         CargoDataJson.requireSchemaVersion(json, context);
         if (!Set.of("schema_version","template","manufacturer","display_name","description","size_class","trade_currency",
             "dispatch_points","capacity","empty_mass","allowed_cargo_classes","cargo_class_capacity_modifiers","special_designs",
-            "design_defects","tags","transport_capabilities","thermal_control","abilities").containsAll(json.keySet()))
+            "design_defects","tags","transport_capabilities","thermal_control","abilities","living_chamber").containsAll(json.keySet()))
             throw new IllegalArgumentException("Unknown cargo container fields in " + context);
         if (json.has("base_value")) {
             throw new IllegalArgumentException("Removed cargo container field base_value in " + context

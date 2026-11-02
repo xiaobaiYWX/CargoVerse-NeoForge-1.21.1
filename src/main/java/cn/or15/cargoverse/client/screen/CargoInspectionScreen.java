@@ -123,10 +123,16 @@ public final class CargoInspectionScreen extends Screen {
         var view=packet.view();
         text(g,Component.translatable(LANG+"title"),100,2,180,0.65F,INK,true);
         text(g,Component.literal(view.name()),131,21,116,0.8F,INK,true);
+        if(view.living()!=null)CargoInspectionRenderer.health(g,font,view.living(),x+35,y+19);
         ItemCargoIcon.render(g,view.good(),20+x,28+y,32);
-        text(g,view.cargoName().isBlank()?Component.translatable(LANG+"empty"):Component.literal(view.cargoName()),36,63,53,0.6F,INK,true);
-        text(g,Component.literal(view.quantity()),35,83,53,0.8F,INK,true);
-        tooltip(Component.literal(view.cargoName()).append(" · ").append(view.quantity()),4,18,60,82,mx,my);
+        text(g,view.cargoName().isBlank()?Component.translatable(LANG+"empty"):Component.literal(view.cargoLabel()),36,63,53,0.6F,INK,true);
+        text(g,Component.literal(view.living()==null?view.quantity():view.living().slots()),35,83,53,0.8F,INK,true);
+        if(view.living()!=null) {
+            tooltip(Component.translatable(LANG+"minimum_health").append(": ")
+                .append(cn.or15.cargoverse.cargo.transport.model.TransportPresentation.number(view.living().minimumHealth())+" HP"),4,18,60,9,mx,my);
+            tooltip(Component.translatable(LANG+"living_space").append(": ").append(view.living().slots()),4,80,60,20,mx,my);
+        }
+        tooltip(Component.literal(view.cargoLabel()).append(" · ").append(view.living()==null?view.quantity():view.living().slots()),4,18,60,82,mx,my);
         tooltip(Component.literal(view.name()),70,18,121,15,mx,my);
         field(g,"price",view.price(),42,mx,my);
         field(g,"mass",view.mass(),64,mx,my);

@@ -155,8 +155,7 @@
   "screen.cargoverse.player_trade_inventory.warehouse_disconnected": "仓库未连接",
   "message.cargoverse.player_trade_point.reason.warehouse_disconnected": "当前仓库类型未连接，无法装卸",
   "message.cargoverse.player_trade_connector.vault_unavailable": "收发器需要有效、完整加载的静态保险库或普通储罐，且不能与其他贸易点的仓库冲突",
-  "message.cargoverse.player_trade_connector.vault_limit": "该贸易点最多连接 3 个物品保险库",
-  "message.cargoverse.player_trade_connector.tank_limit": "该贸易点最多连接 5 个流体储罐",
+  "message.cargoverse.player_trade_connector.vault_limit": "该贸易点最多连接 10 个物品保险库",
   "message.cargoverse.player_trade_connector.storage_duplicate": "该多方块仓库已连接至此贸易点，无需重复绑定",
   "screen.cargoverse.player_trade_inventory.fluid_amount": "流体库存：%s / %s mB",
   "screen.cargoverse.player_trade_inventory.vault_hint": "先用连接工具选择自己的核心，再右键附着在保险库上的仓库收发器",
@@ -1084,6 +1083,15 @@
   "message.cargoverse.bio_packer.form_area": "放置三根黄色标记杆，用扳手确认正方形识别区域",
   "message.cargoverse.bio_packer.disconnected": "识别区域已形成，尚未接入激活的贸易点网络",
   "message.cargoverse.bio_packer.ready": "生物仓库已接入，可在仓库管理终端查看物种库存",
-  "screen.cargoverse.player_trade_inventory.living_readonly": "当前仅提供生物识别，装卸与交易尚未开放",
-  "screen.cargoverse.player_trade_inventory.living_count": "识别数量：%s mob"
+  "screen.cargoverse.player_trade_inventory.living_count": "识别数量：%s mob",
+  "message.cargoverse.player_trade_point.reason.living_unsupported": "该生物尚未配置运输支持",
+  "message.cargoverse.player_trade_point.reason.living_environment": "生物与货柜生活环境不兼容",
+  "message.cargoverse.player_trade_point.reason.living_no_eligible_entity": "没有可安全装载的生物；请检查舱位、归属、装备与数据大小",
+  "message.cargoverse.player_trade_point.reason.living_not_authorized": "无权运输该个体",
+  "message.cargoverse.player_trade_point.reason.living_release_blocked": "最新装入的生物无法安全释放，请清理识别区域",
+  "screen.cargoverse.cargo_pda.minimum_health": "最低生命",
+  "screen.cargoverse.cargo_pda.minimum_health_hint": "显示当前最低生命，2点生命折合1颗爱心，不显示个体列表",
+  "screen.cargoverse.cargo_pda.living_space": "舱位占用",
+  "screen.cargoverse.cargo_pda.living_space_hint": "舱位与生物只数分别计算，幼体按成年占用",
+  "message.cargoverse.player_trade_point.reason.living_data_limit": "生物数据超过单体或整柜安全预算，无法继续装载"
 }

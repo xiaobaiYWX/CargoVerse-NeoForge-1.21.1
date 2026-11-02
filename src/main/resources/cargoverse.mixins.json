@@ -14,7 +14,9 @@
     "sable.PhysicsBlockPropertyHelperMixin",
     "sable.StraightRailBodyRemovalMixin",
     "sable.FloatingBlockControllerAccessor",
-    "sable.FloatingBlockDataAccessor"
+    "sable.FloatingBlockDataAccessor",
+    "minecraft.ServerLevelEntityStorageAccessor",
+    "minecraft.PersistentEntityStorageAccessor"
   ],
   "client": [
     "create.NavigationGuidePhaseMixin",

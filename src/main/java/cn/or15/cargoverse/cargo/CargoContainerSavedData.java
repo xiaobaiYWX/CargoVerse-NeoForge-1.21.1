@@ -30,6 +30,42 @@ public final class CargoContainerSavedData extends SavedData {
     private final LinkedHashMap<Long, CargoPhysicalRemoval> pendingRemovals = new LinkedHashMap<>();
     private final LinkedHashSet<Long> pendingPhysicalRefreshes = new LinkedHashSet<>();
     private final Map<Long, CargoAssetActivity> activity = new LinkedHashMap<>();
+    private final Map<UUID,Long> livingOwners=new LinkedHashMap<>();
+    private final Map<UUID,CompoundTag> livingReleases=new LinkedHashMap<>();
+    public Long livingOwner(UUID uuid) { return livingOwners.get(uuid); }
+    private int livingReleaseCursor;
+    public Map<UUID,CompoundTag> livingReleases(int budget) {
+        var copy=new LinkedHashMap<UUID,CompoundTag>();if(livingReleases.isEmpty()) return copy;
+        var ids=List.copyOf(livingReleases.keySet());int start=Math.floorMod(livingReleaseCursor,ids.size());
+        int count=Math.min(budget,ids.size());
+        for(int i=0;i<count;i++) {var id=ids.get((start+i)%ids.size());copy.put(id,livingReleases.get(id).copy());}
+        livingReleaseCursor=(start+count)%ids.size();return copy;
+    }
+    public void beginLivingRelease(UUID token,CompoundTag intent) {
+        if(livingReleases.size()>=4096) throw new IllegalStateException("Too many pending living releases");
+        livingReleases.put(token,intent.copy());setDirty();
+    }
+    public void completeLivingRelease(UUID token) { livingReleases.remove(token);setDirty(); }
+    /** Synchronous, atomic persistence barrier before crossing the entity-region/asset boundary. */
+    public void persistLivingTransfer(ServerLevel level) {
+        try {
+            var directory=level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data");
+            java.nio.file.Files.createDirectories(directory);
+            var target=directory.resolve(DATA_NAME+".dat");var temporary=java.nio.file.Files.createTempFile(directory,DATA_NAME,".tmp");
+            try {
+                var envelope=new CompoundTag();envelope.put("data",save(new CompoundTag(),level.registryAccess()));
+                net.minecraft.nbt.NbtUtils.addCurrentDataVersion(envelope);
+                net.minecraft.nbt.NbtIo.writeCompressed(envelope,temporary);
+                java.nio.file.Files.move(temporary,target,java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } finally { java.nio.file.Files.deleteIfExists(temporary); }
+        } catch(java.io.IOException error) { throw new java.io.UncheckedIOException("Could not persist living transfer",error); }
+    }
+    private void refreshLivingOwners(CargoContainerInstance old,CargoContainerInstance value) {
+        if(old!=null && old.load().content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living)
+            living.entities().forEach(entity->livingOwners.remove(entity.uuid(),old.containerId()));
+        if(value!=null && value.load().content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living)
+            living.entities().forEach(entity->livingOwners.put(entity.uuid(),value.containerId()));
+    }
     private long maintenanceCursor;
     private long nextContainerId = 1L;
     private long transportScheduleVersion;
@@ -46,6 +82,13 @@ public final class CargoContainerSavedData extends SavedData {
         CargoContainerSavedData data = new CargoContainerSavedData();
         if (tag == null || tag.getInt("DataVersion") != DATA_VERSION) return data;
         data.nextContainerId = Math.max(1L, tag.getLong("NextContainerId"));
+        var releases=tag.getList("LivingReleases",Tag.TAG_COMPOUND);
+        if(releases.size()>4096) throw new IllegalArgumentException("Too many living recovery records");
+        for(int i=0;i<releases.size();i++) {
+            var row=releases.getCompound(i);
+            if(!row.hasUUID("Token")) throw new IllegalArgumentException("Living release token missing");
+            data.livingReleases.put(row.getUUID("Token"),row.copy());
+        }
         ListTag containers = tag.getList("Containers", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(containers.size(), SavedDataLimits.MAX_ENTRIES); i++) {
             CargoContainerInstance value = CargoContainerInstanceCodec.decode(containers.getCompound(i), registries);
@@ -74,6 +117,7 @@ public final class CargoContainerSavedData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("DataVersion", DATA_VERSION);
+        var releases=new ListTag();livingReleases.values().forEach(row->releases.add(row.copy()));tag.put("LivingReleases",releases);
         tag.putLong("NextContainerId", nextContainerId);
         ListTag containers = new ListTag();
         for (CargoContainerInstance value : entries.values()) {
@@ -134,6 +178,7 @@ public final class CargoContainerSavedData extends SavedData {
 
     public void remove(long id) {
         CargoContainerInstance previous = entries.remove(id);
+        refreshLivingOwners(previous,null);
         if (previous == null) return;
         removeOwner(previous.ownerId(), id);
         pendingRemovals.remove(id);
@@ -250,6 +295,7 @@ public final class CargoContainerSavedData extends SavedData {
     }
 
     private void putInternal(CargoContainerInstance value) {
+        refreshLivingOwners(entries.get(value.containerId()),value);
         CargoContainerInstance previous = entries.put(value.containerId(), value);
         if (previous != null && !Objects.equals(previous.ownerId(), value.ownerId())) {
             activity.remove(value.containerId());
