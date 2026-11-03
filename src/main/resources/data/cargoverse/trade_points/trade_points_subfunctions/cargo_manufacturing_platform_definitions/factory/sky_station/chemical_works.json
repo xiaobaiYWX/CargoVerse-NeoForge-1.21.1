@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 110
+        "amount": 130
       },
       "item_costs": [
         {
@@ -35,6 +35,12 @@
             "item": "minecraft:redstone"
           },
           "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 2
         }
       ]
     },
@@ -45,7 +51,7 @@
       "cargo_container_definition": "cargoverse:hec/apollo_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 220
+        "amount": 260
       },
       "item_costs": [
         {
@@ -71,6 +77,12 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 4
         }
       ]
     },
@@ -81,7 +93,7 @@
       "cargo_container_definition": "cargoverse:hec/apollo_sd_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 440
+        "amount": 510
       },
       "item_costs": [
         {
@@ -107,6 +119,12 @@
             "item": "minecraft:redstone"
           },
           "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 7
         }
       ]
     }

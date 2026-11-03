@@ -1,14 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0,
+  "unit_mass": 0.1,
   "decal": "cargoverse:decal_none",
   "admission_policy": "empty_storage",
-  "transport_requirements": [
-    {
-      "id": "cargoverse:moisture_proof",
-      "loss_interval_ticks": 1200,
-      "loss_count": 1
-    }
-  ]
+  "transport_conditions": {}
 }

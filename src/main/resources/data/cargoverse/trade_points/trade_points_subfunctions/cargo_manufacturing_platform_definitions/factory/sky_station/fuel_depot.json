@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 110
+        "amount": 130
       },
       "item_costs": [
         {
@@ -35,6 +35,12 @@
             "item": "minecraft:redstone"
           },
           "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 2
         }
       ]
     },
@@ -45,7 +51,7 @@
       "cargo_container_definition": "cargoverse:hec/apollo_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 220
+        "amount": 260
       },
       "item_costs": [
         {
@@ -71,6 +77,108 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_boreas_hd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 400
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "create:fluid_tank"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hec_boreas_hd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 200
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "create:fluid_tank"
+          },
+          "count": 2
         }
       ]
     }

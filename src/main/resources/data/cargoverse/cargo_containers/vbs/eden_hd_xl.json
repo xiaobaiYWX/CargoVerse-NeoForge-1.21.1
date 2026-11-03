@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_xl",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS Eden 大宗保鲜柜 XL 型",
+  "display_name": "VBS Harvest 保鲜货柜 XL 型",
   "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
@@ -12,14 +12,37 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:fragile",
-    "cargoverse:moisture_proof"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
-    "series.vbs.eden",
+    "series.vbs.harvest",
     "not_manufacturable"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 1
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 1,
+      "target_min": 2,
+      "target_max": 40,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

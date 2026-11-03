@@ -20,11 +20,8 @@ class BuiltinItemTransportDataTest {
             var root=namespace.resolve(ItemPropertyDefinition.DIRECTORY);if(!Files.isDirectory(root))continue;
             try(var files=Files.walk(root)){for(Path file:files.filter(f->f.toString().endsWith(".json")).toList()){
                 String relative=root.relativize(file).toString().replace('\\','/').replace(".json","");var json=JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-                assertEquals(json.get("schema_version").getAsInt()==3
-                    ?Set.of("schema_version","form","unit_mass","decal","admission_policy","transport_conditions")
-                    :json.get("schema_version").getAsInt()==2
-                    ?Set.of("schema_version","form","unit_mass","decal","admission_policy","transport")
-                    :Set.of("schema_version","form","unit_mass","decal","admission_policy","transport_requirements"),json.keySet());
+                assertEquals(3,json.get("schema_version").getAsInt());
+                assertEquals(Set.of("schema_version","form","unit_mass","decal","admission_policy","transport_conditions"),json.keySet());
                 var property=ItemPropertyDefinition.fromJson(id(namespace.getFileName()+":"+relative),json);assertTrue(items.add(property.item()),property.item().toString());properties.add(property);
                 assertTrue(property.decal().getNamespace().equals("cargoverse"));
                 assertTrue(Files.exists(DATA.getParent().resolve("assets/cargoverse/blockstates/"+property.decal().getPath()+".json")),property.decal().toString());
@@ -33,9 +30,9 @@ class BuiltinItemTransportDataTest {
         return new Catalog(properties,ItemTransportRules.compile(properties,items,x->true));
     }
     @Test void everyItemHasOneDefinitionWithoutGroupTagsOrDatapackDefaults() throws Exception {
-        var c=catalog();assertEquals(2315,c.properties.size());assertEquals(2315,c.rules.classifiedItemCount());
+        var c=catalog();assertEquals(2321,c.properties.size());assertEquals(2321,c.rules.classifiedItemCount());
         var policies=new HashMap<String,Integer>();for(var p:c.properties){assertEquals(CargoClass.SOLID,p.form());policies.merge(p.admission().id(),1,Integer::sum);assertEquals(p.snapshot(),c.rules.resolve(p.item()));}
-        assertEquals(Map.of("standard",2117,"empty_storage",61,"blocked",137),policies);assertEquals(ItemPropertyDefinition.fallback(),c.rules.resolve(id("addon:unconfigured")));
+        assertEquals(Map.of("standard",2122,"empty_storage",61,"blocked",138),policies);assertEquals(ItemPropertyDefinition.fallback(),c.rules.resolve(id("addon:unconfigured")));
         assertFalse(Files.exists(DATA.resolve("cargoverse/item_transport_profiles/default.json")));assertFalse(Files.exists(DATA.resolve("cargoverse/transport_item_manifest.json")));
     }
     @Test void powdersAndGranulesAreSolidsButUnsafeContentsRemainBlocked() throws Exception {
@@ -45,30 +42,53 @@ class BuiltinItemTransportDataTest {
         }
         for(String item:List.of("minecraft:water_bucket","minecraft:cod_bucket","minecraft:knowledge_book"))assertFalse(box.supports(r.resolve(id(item))),item);
     }
-    @Test void massDistributionAndZeroAdmissionMatchTheCurrentItemSet() throws Exception {
-        var counts=new HashMap<Double,Integer>();int admittedZero=0;
-        for(var p:catalog().properties){assertTrue(p.unitMass()>=0&&p.unitMass()<=1&&p.unitMass()*10==Math.rint(p.unitMass()*10));counts.merge(p.unitMass(),1,Integer::sum);if(p.unitMass()==0&&p.admission()!=ItemAdmissionPolicy.BLOCKED)admittedZero++;}
-        assertEquals(Map.of(0.0,667,0.1,1301,0.2,147,0.3,155,0.4,11,0.5,32,0.8,1,1.0,1),counts);assertEquals(552,admittedZero);
-        for(var p:catalog().properties) if(p.item().getPath().startsWith("decal_warning_")) {
-            assertEquals(0,p.unitMass()); assertEquals(ItemAdmissionPolicy.STANDARD,p.admission());
-            assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE,p.properties(),
-                "A warning picture must not grant a transport condition to its paper item");
+    @Test void reviewedMassTiersPreserveMaterialFamiliesAndAdmission() throws Exception {
+        var c=catalog();
+        var tiers=Set.of(0.0,0.1,0.2,0.5,1.0,1.5,2.0,3.0,5.0);
+        for(var p:c.properties) {
+            assertTrue(tiers.contains(p.unitMass()),p.item().toString());
+            assertEquals(Math.rint(p.unitMass()*10),p.unitMass()*10);
+            assertTrue(p.requirements().isEmpty(),"Legacy affix metadata survived migration");
+            if(p.admission()==ItemAdmissionPolicy.BLOCKED) assertEquals(0,p.unitMass());
+            if(p.item().getPath().startsWith("decal_")) {
+                assertEquals(0,p.unitMass());
+                assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE,p.properties(),
+                    "A decal must not inherit the condition depicted in its artwork");
+            }
         }
+        var r=c.rules;
+        for(String item:List.of("stone","stone_bricks","end_stone","end_stone_bricks"))
+            assertEquals(1,r.resolve(id("minecraft:"+item)).unitMass());
+        for(String item:List.of("oak_log","oak_planks","oak_stairs"))
+            assertEquals(0.5,r.resolve(id("minecraft:"+item)).unitMass());
+        assertEquals(1.5,r.resolve(id("minecraft:raw_iron")).unitMass());
+        assertEquals(1.5,r.resolve(id("create:crushed_raw_iron")).unitMass());
+        assertEquals(5,r.resolve(id("create:crushing_wheel")).unitMass());
+        assertEquals(ItemAdmissionPolicy.BLOCKED,r.resolve(id("cargoverse:magma_gas_bucket")).admissionPolicy());
+        assertFalse(r.resolve(id("cargoverse:player_bio_packer")).defaultSource());
     }
     @Test void declarationsChooseDifferentDecalsForTheSameSolidForm() throws Exception {
         var r=catalog().rules;assertEquals(id("cargoverse:decal_food"),r.resolve(id("minecraft:cake")).decal());assertEquals(id("cargoverse:decal_chemical_material"),r.resolve(id("minecraft:gunpowder")).decal());
         assertEquals(r.resolve(id("minecraft:cake")).cargoClass(),r.resolve(id("minecraft:gunpowder")).cargoClass());
         assertNotEquals(r.resolve(id("minecraft:cake")).decal(),r.resolve(id("minecraft:gunpowder")).decal());assertEquals(ItemPropertyDefinition.DEFAULT_DECAL,r.resolve(id("addon:new_item")).decal());
     }
-    @Test void reviewedGlassUsesNumericalImpactWhileUnreviewedMetadataDoesNotInventRuntimeRules() throws Exception {
-        var c=catalog();assertNull(c.rules.resolve(id("minecraft:beef")).properties().aging());
-        var glass=c.rules.resolve(id("minecraft:glass"));
-        assertEquals(10,glass.properties().impact().tolerance()); assertEquals(1,glass.properties().impact().damageAmount());
-        assertTrue(glass.requirements().isEmpty());
+    @Test void solidConditionsUseTheNewEngineAndDoNotChangeTheCargoMedium() throws Exception {
+        var r=catalog().rules;
+        assertNotNull(r.resolve(id("minecraft:beef")).properties().aging());
+        assertNull(r.resolve(id("minecraft:potato")).properties().aging());
+        var glass=r.resolve(id("minecraft:glass"));
+        assertEquals(10,glass.properties().impact().tolerance());
+        assertEquals(1,glass.properties().impact().damageAmount());
         assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportPresentation.Trait.FRAGILE.bit(),
-            c.rules.classifications().details().get(id("minecraft:glass")).traits());
-        for(var p:c.properties)for(var risk:p.requirements()){assertTrue(Set.of("fragile","moisture_proof","keep_upright","flammable").contains(risk.id().getPath()));assertEquals(1,risk.parameters().get("loss_count").getAsInt());}
-        for(String item:List.of("minecraft:stone","minecraft:glass","minecraft:potion"))assertEquals(500,c.rules.resolve(id(item)).massFor(5000));
-        for(String item:List.of("minecraft:paper","minecraft:coal","minecraft:gunpowder"))assertEquals(0,c.rules.resolve(id(item)).massFor(5000));
+            r.classifications().details().get(id("minecraft:glass")).traits());
+        assertEquals(50,r.resolve(id("minecraft:stone")).withStackSize(64).massFor(3200));
+        assertEquals(10,r.resolve(id("minecraft:egg")).withStackSize(16).massFor(800));
+        assertEquals(25,r.resolve(id("minecraft:iron_pickaxe")).withStackSize(1).massFor(50));
+        assertEquals(1.1,r.resolve(id("minecraft:stone")).withStackSize(64).massFor(65));
+        assertEquals(0,r.resolve(id("minecraft:feather")).withStackSize(64).massFor(3200));
+        var frozen=glass.withStackSize(16);
+        assertEquals(0.5,frozen.massFor(16));
+        assertEquals(16,frozen.stackSize());
+        assertEquals(64,glass.withStackSize(64).stackSize());
     }
 }

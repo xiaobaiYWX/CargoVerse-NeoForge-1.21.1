@@ -1,5 +1,77 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_cod",
+      "item": "minecraft:cod",
+      "unit_price": 4,
+      "stock": {
+        "initial": 128,
+        "capacity": 384,
+        "daily_restock": 96
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_salmon",
+      "item": "minecraft:salmon",
+      "unit_price": 6,
+      "stock": {
+        "initial": 64,
+        "capacity": 192,
+        "daily_restock": 48
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_ink_sac",
+      "item": "minecraft:ink_sac",
+      "unit_price": 5,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_fishing_rod",
+      "item": "minecraft:fishing_rod",
+      "unit_price": 30,
+      "daily_limit": 4,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_glass_bottle",
+      "item": "minecraft:glass_bottle",
+      "unit_price": 4,
+      "daily_limit": 64,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_simulated_rope_connector",
+      "item": "simulated:rope_connector",
+      "unit_price": 50,
+      "daily_limit": 8,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    }
+  ]
 }

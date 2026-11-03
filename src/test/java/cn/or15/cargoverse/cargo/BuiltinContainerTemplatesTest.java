@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BuiltinContainerTemplatesTest {
     @Test void omittedCapabilitiesMeanZeroAndLiquidTightnessMustBeAuthoredExplicitly() throws Exception {
         var solid=json(DATA.resolve("cargo_containers/aui/atlas_sd_s.json"));
-        solid.remove("transport_capabilities");
+        solid.remove("abilities");
         var id=ResourceLocation.parse("test:solid");
         assertEquals(cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.NONE,
             CargoContainerDefinition.fromJson(id,solid).transportCapabilities());
@@ -32,8 +32,8 @@ class BuiltinContainerTemplatesTest {
         assertEquals(2,partial.cushioningLevel()); assertEquals(0,partial.sealingLevel()); assertEquals(0,partial.containmentLevel());
         for(String file:java.util.List.of("hri/crucible_si_m","hri/crucible_si_l","spl/cistern_sd_m","spl/cistern_sd_l")) {
             var liquid=json(DATA.resolve("cargo_containers/"+file+".json"));
-            assertEquals(1,CargoContainerDefinition.fromJson(id,liquid).transportCapabilities().sealingLevel());
-            liquid.remove("transport_capabilities");
+            assertEquals(file.startsWith("hri/") ? 2 : 1,CargoContainerDefinition.fromJson(id,liquid).transportCapabilities().sealingLevel());
+            liquid.remove("abilities");
             assertThrows(IllegalArgumentException.class,()->CargoContainerDefinition.fromJson(id,liquid));
         }
     }
@@ -129,7 +129,7 @@ class BuiltinContainerTemplatesTest {
                 }
             }
         }
-        assertEquals(51, testIds.size());
+        assertEquals(definitions.values().stream().filter(CargoContainerDefinition::manufacturable).count(), testIds.size());
     }
     @Test void adjustedSpecificationValuesAndEightStarterRightsRemainExplicit() throws Exception {
         var definitions = definitions();

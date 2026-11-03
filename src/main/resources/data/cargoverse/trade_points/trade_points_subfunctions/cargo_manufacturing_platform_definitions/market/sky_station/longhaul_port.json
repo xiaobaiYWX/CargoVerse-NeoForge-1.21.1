@@ -117,7 +117,7 @@
       "cargo_container_definition": "cargoverse:spl/express_mc_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 90
+        "amount": 110
       },
       "item_costs": [
         {
@@ -143,6 +143,12 @@
             "item": "minecraft:repeater"
           },
           "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 1
         }
       ]
     },
@@ -153,7 +159,7 @@
       "cargo_container_definition": "cargoverse:aui/vulcan_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 240
+        "amount": 280
       },
       "item_costs": [
         {
@@ -177,6 +183,12 @@
         {
           "ingredient": {
             "item": "minecraft:comparator"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
           },
           "count": 2
         }

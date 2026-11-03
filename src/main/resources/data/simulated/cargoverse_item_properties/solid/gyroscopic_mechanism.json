@@ -1,8 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0.2,
+  "unit_mass": 0.5,
   "decal": "cargoverse:decal_mechanical_parts",
   "admission_policy": "standard",
-  "transport_requirements": []
+  "transport_conditions": {
+    "cargoverse:fragile": {
+      "max_velocity_change": 16,
+      "damage_amount": 1
+    }
+  }
 }

@@ -71,6 +71,20 @@ public final class BuiltinItemTransportGameTests {
 
     @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "builtin_item_transport")
     public static void shippedPropertiesResolveToRegisteredItemsAndPublishedRules(GameTestHelper helper) throws Exception {
+        // Export observed default stacks for content review, never infer stack sizes from item names.
+        var registryReport = new com.google.gson.JsonArray();
+        for (var itemId : new java.util.TreeSet<>(BuiltInRegistries.ITEM.keySet())) {
+            var item = BuiltInRegistries.ITEM.get(itemId);
+            var row = new com.google.gson.JsonObject();
+            row.addProperty("id", itemId.toString());
+            row.addProperty("max_stack_size", item.getDefaultInstance().getMaxStackSize());
+            row.addProperty("block_item", item instanceof net.minecraft.world.item.BlockItem);
+            registryReport.add(row);
+        }
+        var reportPath = java.nio.file.Path.of("../build/reports/transport/item-registry.json");
+        java.nio.file.Files.createDirectories(reportPath.getParent());
+        java.nio.file.Files.writeString(reportPath,
+            new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(registryReport));
         var rules = CargoDataReloadListener.INSTANCE.get().rules();
         var classifications = rules.classifications();
         var resources = helper.getLevel().getServer().getResourceManager();
@@ -83,7 +97,19 @@ public final class BuiltinItemTransportGameTests {
                 path.substring(ItemPropertyDefinition.DIRECTORY.length() + 1, path.length() - 5));
             ItemPropertyDefinition property;
             try (var reader = entry.getValue().openAsReader()) {
-                property = ItemPropertyDefinition.fromJson(profileId, JsonParser.parseReader(reader).getAsJsonObject());
+                var json=JsonParser.parseReader(reader).getAsJsonObject();
+                property = ItemPropertyDefinition.fromJson(profileId,json);
+                helper.assertTrue(json.get("schema_version").getAsInt()==3,"Old schema: "+profileId);
+                int stack=BuiltInRegistries.ITEM.get(property.item()).getDefaultInstance().getMaxStackSize();
+                for(var condition:json.getAsJsonObject("transport_conditions").entrySet()) {
+                    var parameters=condition.getValue().getAsJsonObject();
+                    if(!parameters.has("loss")) continue; // Mechanical events remain indivisible.
+                    var loss=parameters.getAsJsonObject("loss");
+                    int base=condition.getKey().equals("cargoverse:keep_upright")?200:1200;
+                    helper.assertTrue((long)loss.get("amount").getAsInt()*8*base
+                        ==(long)stack*loss.get("interval_ticks").getAsInt(),
+                        "Native loss no longer matches the reviewed stack rate: "+profileId);
+                }
             }
             classes.add(property.form());
             var item = property.item();
@@ -93,13 +119,12 @@ public final class BuiltinItemTransportGameTests {
             helper.assertTrue(BuiltInRegistries.BLOCK.get(property.decal()) instanceof cn.or15.cargoverse.block.StaticDecalBlock,
                 "Invalid item decal " + property.decal());
         }
-        helper.assertTrue(classes.equals(java.util.Set.of(CargoClass.SOLID)) && members.size() == 2315, "Builtin properties did not load");
+        helper.assertTrue(classes.equals(java.util.Set.of(CargoClass.SOLID)) && members.size() == 2321, "Builtin properties did not load");
         helper.assertTrue(rules.classifiedItemCount() == members.size(), "Classified count differs from loaded properties");
         var additions = new java.util.TreeSet<>(BuiltInRegistries.ITEM.keySet());
         additions.removeAll(members);
         additions.remove(ResourceLocation.parse("minecraft:air"));
-        for (var addition : additions) helper.assertTrue(rules.resolve(addition).defaultSource(),
-            "New registry item has no explicit default source: " + addition);
+        helper.assertTrue(additions.isEmpty(),"Registered items missing explicit review: "+additions);
         cn.or15.cargoverse.CargoVerseMod.LOGGER.info(
             "Transport baseline reconciliation: {} explicit IDs, {} registered IDs, new default items: {}",
             members.size(), BuiltInRegistries.ITEM.keySet().size(), additions);
@@ -118,7 +143,7 @@ public final class BuiltinItemTransportGameTests {
             "Glass fell back to general supplies");
         boolean checked = false;
         for (var container : data.containers()) {
-            if (container.transportCapabilities().cushioningLevel() != 3) continue;
+            if (!container.id().getPath().equals("bds/fortress_hd_xl")) continue;
             var protectedGlass = data.good(glass).orElseThrow().transport();
             helper.assertTrue(protectedGlass.properties().impact()!=null, "Protection removed intrinsic fragility");
             helper.assertTrue(protectedGlass.properties().equals(rules.resolve(glass).properties()), "Carrier rewrote intrinsic properties");

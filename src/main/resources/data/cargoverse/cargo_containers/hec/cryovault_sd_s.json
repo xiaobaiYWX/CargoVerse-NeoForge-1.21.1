@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
   "manufacturer": "cargoverse:hec",
-  "display_name": "HEC CryoVault 冷冻保存柜 S 型",
+  "display_name": "HEC CryoVault 深冷货柜 S 型",
   "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
@@ -12,13 +12,37 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:moisture_proof"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.hec.cryovault",
     "not_manufacturable"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 1
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 2,
+      "exchange_time_seconds": 480
+    },
+    "cargoverse:thermal_control": {
+      "level": 3,
+      "target_min": -20,
+      "target_max": 80,
+      "rate_per_second": 0.6,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

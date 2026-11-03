@@ -1,5 +1,103 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_charcoal",
+      "item": "minecraft:charcoal",
+      "unit_price": 6,
+      "stock": {
+        "initial": 768,
+        "capacity": 2048,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 7,
+      "stock": {
+        "initial": 768,
+        "capacity": 2048,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_create_blaze_cake",
+      "item": "create:blaze_cake",
+      "unit_price": 100,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_blaze_powder",
+      "item": "minecraft:blaze_powder",
+      "unit_price": 30,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_oak_log",
+      "item": "minecraft:oak_log",
+      "unit_price": 14,
+      "daily_limit": 512,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_cinder_flour",
+      "item": "create:cinder_flour",
+      "unit_price": 10,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_netherrack",
+      "item": "minecraft:netherrack",
+      "unit_price": 2,
+      "daily_limit": 512,
+      "license_experience_per_item": 0,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_wheat_flour",
+      "item": "create:wheat_flour",
+      "unit_price": 7,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_sugar",
+      "item": "minecraft:sugar",
+      "unit_price": 5,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_mechanical_pump",
+      "item": "create:mechanical_pump",
+      "unit_price": 110,
+      "daily_limit": 24,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

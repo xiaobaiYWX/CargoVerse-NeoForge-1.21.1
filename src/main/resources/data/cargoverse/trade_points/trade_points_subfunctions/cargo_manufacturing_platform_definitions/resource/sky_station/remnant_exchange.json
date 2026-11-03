@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 70
+        "amount": 80
       },
       "item_costs": [
         {
@@ -35,6 +35,12 @@
             "item": "minecraft:leather"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 2
         }
       ]
     },
@@ -45,7 +51,7 @@
       "cargo_container_definition": "cargoverse:rex/salvage_lm_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 140
+        "amount": 160
       },
       "item_costs": [
         {
@@ -71,6 +77,12 @@
             "item": "minecraft:leather"
           },
           "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
         }
       ]
     },
@@ -81,7 +93,7 @@
       "cargo_container_definition": "cargoverse:rex/salvage_lm_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 280
+        "amount": 320
       },
       "item_costs": [
         {
@@ -107,6 +119,12 @@
             "item": "minecraft:leather"
           },
           "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
         }
       ]
     }

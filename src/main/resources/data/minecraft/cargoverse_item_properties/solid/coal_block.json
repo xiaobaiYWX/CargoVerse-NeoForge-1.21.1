@@ -1,22 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0.1,
+  "unit_mass": 1,
   "decal": "cargoverse:decal_energy_fuel",
   "admission_policy": "standard",
-  "transport_requirements": [
-    {
-      "id": "cargoverse:flammable",
-      "loss_interval_ticks": 200,
-      "loss_count": 1,
-      "ignition_temperature": 100,
-      "sunlight_threshold": 12,
-      "sunlight_heat_per_second": 1,
-      "hot_biome_temperature_threshold": 1.5,
-      "hot_biome_heat_per_second": 1,
-      "cold_biome_temperature_threshold": 0.15,
-      "cold_biome_cooling_per_second": 1,
-      "shade_cooling_per_second": 0.5
-    }
-  ]
+  "transport_conditions": {}
 }

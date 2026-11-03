@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/spl/express/spl_express_mc_s",
   "manufacturer": "cargoverse:spl",
-  "display_name": "SPL Express 防护快件舱 S 型",
+  "display_name": "SPL Express 正放快运柜 S 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
@@ -12,14 +12,29 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:fragile",
-    "cargoverse:moisture_proof",
-    "cargoverse:keep_upright"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.spl.express"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 1
+    },
+    "cargoverse:cushioning": {
+      "level": 2,
+      "velocity_change_bonus": 5
+    },
+    "cargoverse:orientation_control": {
+      "level": 1
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

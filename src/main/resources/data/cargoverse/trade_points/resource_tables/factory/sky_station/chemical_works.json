@@ -1,5 +1,131 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_create_cinder_flour",
+      "item": "create:cinder_flour",
+      "unit_price": 8,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_create_powdered_obsidian",
+      "item": "create:powdered_obsidian",
+      "unit_price": 12,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_slime_ball",
+      "item": "minecraft:slime_ball",
+      "unit_price": 10,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_glowstone_dust",
+      "item": "minecraft:glowstone_dust",
+      "unit_price": 12,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_gunpowder",
+      "item": "minecraft:gunpowder",
+      "unit_price": 16,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_slime_block",
+      "item": "minecraft:slime_block",
+      "unit_price": 70,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_netherrack",
+      "item": "minecraft:netherrack",
+      "unit_price": 2,
+      "daily_limit": 0,
+      "license_experience_per_item": 0,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_redstone",
+      "item": "minecraft:redstone",
+      "unit_price": 10,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_sugar",
+      "item": "minecraft:sugar",
+      "unit_price": 5,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_glass_bottle",
+      "item": "minecraft:glass_bottle",
+      "unit_price": 4,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_mechanical_mixer",
+      "item": "create:mechanical_mixer",
+      "unit_price": 240,
+      "daily_limit": 16,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_obsidian",
+      "item": "minecraft:obsidian",
+      "unit_price": 16,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    }
+  ]
 }

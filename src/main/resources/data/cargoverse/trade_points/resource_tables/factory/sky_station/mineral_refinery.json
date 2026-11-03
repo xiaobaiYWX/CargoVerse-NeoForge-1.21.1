@@ -1,5 +1,129 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_iron_ingot",
+      "item": "minecraft:iron_ingot",
+      "unit_price": 12,
+      "stock": {
+        "initial": 1024,
+        "capacity": 3072,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_copper_ingot",
+      "item": "minecraft:copper_ingot",
+      "unit_price": 8,
+      "stock": {
+        "initial": 1024,
+        "capacity": 3072,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_create_zinc_ingot",
+      "item": "create:zinc_ingot",
+      "unit_price": 12,
+      "stock": {
+        "initial": 768,
+        "capacity": 2048,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_create_brass_ingot",
+      "item": "create:brass_ingot",
+      "unit_price": 22,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_create_andesite_alloy",
+      "item": "create:andesite_alloy",
+      "unit_price": 13,
+      "stock": {
+        "initial": 768,
+        "capacity": 2048,
+        "daily_restock": 512
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_raw_iron",
+      "item": "minecraft:raw_iron",
+      "unit_price": 10,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_raw_copper",
+      "item": "minecraft:raw_copper",
+      "unit_price": 6,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_raw_zinc",
+      "item": "create:raw_zinc",
+      "unit_price": 9,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 0,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_sand",
+      "item": "minecraft:sand",
+      "unit_price": 4,
+      "daily_limit": 512,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_shaft",
+      "item": "create:shaft",
+      "unit_price": 12,
+      "daily_limit": 128,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_mechanical_press",
+      "item": "create:mechanical_press",
+      "unit_price": 215,
+      "daily_limit": 16,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_blaze_cake",
+      "item": "create:blaze_cake",
+      "unit_price": 125,
+      "daily_limit": 64,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    }
+  ]
 }

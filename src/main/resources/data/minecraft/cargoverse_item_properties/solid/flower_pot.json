@@ -1,14 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0,
+  "unit_mass": 0.5,
   "decal": "cargoverse:decal_general_supplies",
   "admission_policy": "standard",
-  "transport_requirements": [
-    {
-      "id": "cargoverse:fragile",
-      "speed_delta_threshold": 3,
-      "loss_count": 1
+  "transport_conditions": {
+    "cargoverse:fragile": {
+      "max_velocity_change": 10,
+      "damage_amount": 1
     }
-  ]
+  }
 }

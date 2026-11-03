@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:aui/vulcan_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 240
+        "amount": 280
       },
       "item_costs": [
         {
@@ -35,6 +35,12 @@
             "item": "minecraft:comparator"
           },
           "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 2
         }
       ]
     },
@@ -45,7 +51,7 @@
       "cargo_container_definition": "cargoverse:aui/vulcan_sd_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 480
+        "amount": 560
       },
       "item_costs": [
         {
@@ -71,6 +77,12 @@
             "item": "minecraft:comparator"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 4
         }
       ]
     },
@@ -81,7 +93,7 @@
       "cargo_container_definition": "cargoverse:aui/vulcan_sd_x",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 840
+        "amount": 980
       },
       "item_costs": [
         {
@@ -107,6 +119,12 @@
             "item": "minecraft:comparator"
           },
           "count": 7
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 7
         }
       ]
     },
@@ -117,7 +135,7 @@
       "cargo_container_definition": "cargoverse:aui/hermes_mc_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 100
+        "amount": 110
       },
       "item_costs": [
         {
@@ -153,7 +171,7 @@
       "cargo_container_definition": "cargoverse:aui/hermes_mc_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 200
+        "amount": 220
       },
       "item_costs": [
         {
@@ -189,7 +207,7 @@
       "cargo_container_definition": "cargoverse:aui/hermes_mc_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 400
+        "amount": 440
       },
       "item_costs": [
         {

@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:dmc/boreal_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 180
+        "amount": 200
       },
       "item_costs": [
         {
@@ -35,6 +35,12 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
         }
       ]
     },
@@ -45,7 +51,7 @@
       "cargo_container_definition": "cargoverse:dmc/boreal_sd_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 360
+        "amount": 400
       },
       "item_costs": [
         {
@@ -71,6 +77,12 @@
             "item": "minecraft:redstone"
           },
           "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
         }
       ]
     },
@@ -81,7 +93,7 @@
       "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_x",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 980
+        "amount": 1050
       },
       "item_costs": [
         {
@@ -107,6 +119,12 @@
             "item": "minecraft:piston"
           },
           "count": 7
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 14
         }
       ]
     },
@@ -117,7 +135,7 @@
       "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_xl",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 1680
+        "amount": 1800
       },
       "item_costs": [
         {
@@ -143,6 +161,12 @@
             "item": "minecraft:piston"
           },
           "count": 12
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 24
         }
       ]
     },
@@ -153,7 +177,7 @@
       "cargo_container_definition": "cargoverse:dmc/corevault_sd_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 140
+        "amount": 150
       },
       "item_costs": [
         {
@@ -179,6 +203,12 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 1
         }
       ]
     },
@@ -189,7 +219,7 @@
       "cargo_container_definition": "cargoverse:dmc/corevault_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 280
+        "amount": 300
       },
       "item_costs": [
         {
@@ -215,6 +245,12 @@
             "item": "minecraft:redstone"
           },
           "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 2
         }
       ]
     }

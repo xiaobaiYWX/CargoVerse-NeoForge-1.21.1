@@ -1,5 +1,101 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_white_wool",
+      "item": "minecraft:white_wool",
+      "unit_price": 6,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_leather",
+      "item": "minecraft:leather",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_egg",
+      "item": "minecraft:egg",
+      "unit_price": 2,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_oak_planks",
+      "item": "minecraft:oak_planks",
+      "unit_price": 4,
+      "daily_limit": 128,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_glass",
+      "item": "minecraft:glass",
+      "unit_price": 10,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_torch",
+      "item": "minecraft:torch",
+      "unit_price": 4,
+      "daily_limit": 128,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_flower_pot",
+      "item": "minecraft:flower_pot",
+      "unit_price": 16,
+      "daily_limit": 16,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_barrel",
+      "item": "minecraft:barrel",
+      "unit_price": 45,
+      "daily_limit": 8,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_mechanical_pump",
+      "item": "create:mechanical_pump",
+      "unit_price": 110,
+      "daily_limit": 2,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_cookie",
+      "item": "minecraft:cookie",
+      "unit_price": 4,
+      "daily_limit": 64,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    }
+  ]
 }

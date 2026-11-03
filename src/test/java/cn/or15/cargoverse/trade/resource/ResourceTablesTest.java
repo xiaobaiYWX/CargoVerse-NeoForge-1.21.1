@@ -17,20 +17,20 @@ class ResourceTablesTest {
             assertThrows(IllegalArgumentException.class, () -> ResourceTableDefinition.fromJson(id, unsupported));
         }
     }
-    @Test void naturalTablesRemainEmptyAndTestStationsHaveReciprocalActualItemQuotes() throws Exception {
+    @Test void naturalTablesProvideTwoSidedMarketsAndTestStationsHaveReciprocalActualItemQuotes() throws Exception {
         var source=TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY);
         var tables=ResourceTables.fromJson(source);
         assertEquals(42,tables.all().size());
         for(var definition:tables.all()) {
             if (definition.id().getPath().startsWith("market/test_station/")) continue;
-            assertTrue(definition.sales().isEmpty()); assertTrue(definition.acquisitions().isEmpty());
-            assertTrue(tables.resolve(definition.id()).orElseThrow().sales().isEmpty());
-            assertTrue(tables.resolve(definition.id()).orElseThrow().acquisitions().isEmpty());
+            assertFalse(definition.sales().isEmpty()); assertFalse(definition.acquisitions().isEmpty());
+            assertFalse(tables.resolve(definition.id()).orElseThrow().sales().isEmpty());
+            assertFalse(tables.resolve(definition.id()).orElseThrow().acquisitions().isEmpty());
         }
         var a = tables.all().stream().filter(d -> d.id().getPath().equals("market/test_station/a")).findFirst().orElseThrow();
         var b = tables.all().stream().filter(d -> d.id().getPath().equals("market/test_station/b")).findFirst().orElseThrow();
-        assertEquals(76, a.sales().size());
-        assertEquals(74, b.sales().size());
+        assertEquals(80, a.sales().size());
+        assertEquals(78, b.sales().size());
         var allItems = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for (var pair : java.util.List.of(java.util.List.of(a, b), java.util.List.of(b, a))) {
             var sourceTable = pair.getFirst();
@@ -52,7 +52,7 @@ class ResourceTablesTest {
             }
             assertEquals(sourceTable.sales().size(), tables.resolve(sourceTable.id()).orElseThrow().sales().size());
         }
-        assertEquals(150, allItems.size());
+        assertEquals(158, allItems.size());
     }
     @Test void abstractCargoSelectorsAreRejectedRatherThanRecreatingAbstractGoods() {
         var id=TradePointTestData.id("test:market");

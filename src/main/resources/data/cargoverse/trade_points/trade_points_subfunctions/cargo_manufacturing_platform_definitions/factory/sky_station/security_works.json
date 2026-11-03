@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:bds/fortress_hd_xl",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 2280
+        "amount": 2520
       },
       "item_costs": [
         {
@@ -35,6 +35,18 @@
             "item": "minecraft:redstone"
           },
           "count": 48
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 12
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 24
         }
       ]
     },
@@ -45,7 +57,7 @@
       "cargo_container_definition": "cargoverse:bds/sentinel_mc_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 280
+        "amount": 320
       },
       "item_costs": [
         {
@@ -71,6 +83,18 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
         }
       ]
     },
@@ -81,7 +105,7 @@
       "cargo_container_definition": "cargoverse:bds/bastion_mc_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 600
+        "amount": 680
       },
       "item_costs": [
         {
@@ -107,6 +131,18 @@
             "item": "minecraft:piston"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
         }
       ]
     }

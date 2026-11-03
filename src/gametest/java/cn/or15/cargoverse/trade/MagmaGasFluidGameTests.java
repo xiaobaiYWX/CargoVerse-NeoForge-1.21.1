@@ -76,14 +76,14 @@ public final class MagmaGasFluidGameTests {
         helper.succeed();
     }
     @GameTest(template="rail_empty",timeoutTicks=30,batch="gas_codec")
-    public static void exactComponentsFrozenMassAndRemaindersRoundTrip(GameTestHelper helper) {
+    public static void gasComponentsFrozenMassAndRemaindersRoundTrip(GameTestHelper helper) {
         var level=helper.getLevel(); var sample=new FluidStack(ModFluids.MAGMA_GAS.get(),1300);
         sample.set(DataComponents.CUSTOM_NAME,Component.literal("Fluid variant"));
         var id=FluidCargoIdentity.capture(sample,level.registryAccess());
         var asset=asset(level,UUID.randomUUID()); var loaded=FluidCargoService.append(level,asset,id,1300,13);
         var raw=CargoContentCodec.encode(loaded.load().content());
         var decoded=(FluidCargoLoad)CargoContentCodec.decode(raw,level.registryAccess());
-        helper.assertTrue(decoded.kind()==CargoKind.LIQUID && decoded.identity().key().toString().startsWith("cargoverse:liquid/") && decoded.amount()==1300 && Math.abs(decoded.cargoMass()-1.3)<1e-9
+        helper.assertTrue(decoded.kind()==CargoKind.LIQUID && decoded.identity().key().toString().startsWith("cargoverse:liquid/") && decoded.amount()==1300 && Math.abs(decoded.cargoMass()-0.2)<1e-9
             && FluidStack.isSameFluidSameComponents(decoded.identity().restore(level.registryAccess()),sample),"Fluid variant/mass lost on reload");
         helper.assertTrue(CargoLoadMutation.remove(loaded.load(),1000).units()==300,"Remainder rounded away");
         raw.getCompound("Data").putInt("Amount",0);

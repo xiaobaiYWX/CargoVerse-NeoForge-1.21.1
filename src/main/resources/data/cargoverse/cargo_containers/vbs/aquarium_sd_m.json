@@ -3,7 +3,7 @@
   "manufacturer": "cargoverse:vbs",
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
-  "display_name": "VBS Aquarium 水生活物舱 M 型",
+  "display_name": "VBS Aquarium 水生运输舱 M 型",
   "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。 本期未开放该内容形态。",
   "size_class": "M",
   "dispatch_points": 2,
@@ -19,5 +19,6 @@
     "not_manufacturable",
     "deferred_content"
   ],
-  "capacity": 0
+  "capacity": 0,
+  "abilities": {}
 }

@@ -1,5 +1,153 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_cooked_beef",
+      "item": "minecraft:cooked_beef",
+      "unit_price": 12,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 5,
+      "stock": {
+        "initial": 384,
+        "capacity": 1024,
+        "daily_restock": 256
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_white_wool",
+      "item": "minecraft:white_wool",
+      "unit_price": 7,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_leather",
+      "item": "minecraft:leather",
+      "unit_price": 12,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_iron_nugget",
+      "item": "minecraft:iron_nugget",
+      "unit_price": 1,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_arrow",
+      "item": "minecraft:arrow",
+      "unit_price": 8,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_shield",
+      "item": "minecraft:shield",
+      "unit_price": 90,
+      "daily_limit": 16,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_redstone_lamp",
+      "item": "minecraft:redstone_lamp",
+      "unit_price": 55,
+      "daily_limit": 32,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_goggles",
+      "item": "create:goggles",
+      "unit_price": 110,
+      "daily_limit": 16,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 512,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_builders_tea",
+      "item": "create:builders_tea",
+      "unit_price": 18,
+      "daily_limit": 128,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_copper_diving_helmet",
+      "item": "create:copper_diving_helmet",
+      "unit_price": 300,
+      "daily_limit": 8,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_create_wheat_flour",
+      "item": "create:wheat_flour",
+      "unit_price": 7,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_iron_door",
+      "item": "minecraft:iron_door",
+      "unit_price": 50,
+      "daily_limit": 32,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_observer",
+      "item": "minecraft:observer",
+      "unit_price": 85,
+      "daily_limit": 32,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_simulated_laser_sensor",
+      "item": "simulated:laser_sensor",
+      "unit_price": 260,
+      "daily_limit": 8,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_aeronautics_wooden_propeller",
+      "item": "aeronautics:wooden_propeller",
+      "unit_price": 125,
+      "daily_limit": 16,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    }
+  ]
 }

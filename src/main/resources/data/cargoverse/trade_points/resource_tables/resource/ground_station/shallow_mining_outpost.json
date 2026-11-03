@@ -1,5 +1,77 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_raw_iron",
+      "item": "minecraft:raw_iron",
+      "unit_price": 7,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 128
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_cobblestone",
+      "item": "minecraft:cobblestone",
+      "unit_price": 1,
+      "stock": {
+        "initial": 192,
+        "capacity": 512,
+        "daily_restock": 128
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_gravel",
+      "item": "minecraft:gravel",
+      "unit_price": 1,
+      "stock": {
+        "initial": 192,
+        "capacity": 512,
+        "daily_restock": 128
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_iron_pickaxe",
+      "item": "minecraft:iron_pickaxe",
+      "unit_price": 115,
+      "daily_limit": 4,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_torch",
+      "item": "minecraft:torch",
+      "unit_price": 4,
+      "daily_limit": 128,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_charcoal",
+      "item": "minecraft:charcoal",
+      "unit_price": 8,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_chute",
+      "item": "create:chute",
+      "unit_price": 25,
+      "daily_limit": 16,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    }
+  ]
 }

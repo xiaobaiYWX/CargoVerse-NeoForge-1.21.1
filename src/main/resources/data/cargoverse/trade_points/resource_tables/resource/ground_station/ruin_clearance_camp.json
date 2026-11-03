@@ -1,5 +1,97 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_mossy_cobblestone",
+      "item": "minecraft:mossy_cobblestone",
+      "unit_price": 4,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_cracked_stone_bricks",
+      "item": "minecraft:cracked_stone_bricks",
+      "unit_price": 4,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_brick",
+      "item": "minecraft:brick",
+      "unit_price": 2,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_amethyst_shard",
+      "item": "minecraft:amethyst_shard",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_rotten_flesh",
+      "item": "minecraft:rotten_flesh",
+      "unit_price": 1,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_brush",
+      "item": "minecraft:brush",
+      "unit_price": 45,
+      "daily_limit": 4,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_paper",
+      "item": "minecraft:paper",
+      "unit_price": 6,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_iron_pickaxe",
+      "item": "minecraft:iron_pickaxe",
+      "unit_price": 115,
+      "daily_limit": 4,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_lantern",
+      "item": "minecraft:lantern",
+      "unit_price": 18,
+      "daily_limit": 16,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

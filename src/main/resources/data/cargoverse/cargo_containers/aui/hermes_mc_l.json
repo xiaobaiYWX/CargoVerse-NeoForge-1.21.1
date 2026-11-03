@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/hermes/aui_hermes_mc_l",
   "manufacturer": "cargoverse:aui",
-  "display_name": "AUI Hermes 轻量干货柜 L 型",
+  "display_name": "AUI Hermes 轻型缓冲柜 L 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
@@ -17,5 +17,18 @@
   "tags": [
     "series.aui.hermes"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:cushioning": {
+      "level": 1,
+      "velocity_change_bonus": 2
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

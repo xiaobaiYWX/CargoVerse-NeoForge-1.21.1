@@ -1,5 +1,95 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_create_wrench",
+      "item": "create:wrench",
+      "unit_price": 75,
+      "stock": {
+        "initial": 8,
+        "capacity": 24,
+        "daily_restock": 4
+      }
+    },
+    {
+      "rule_id": "sell_create_sand_paper",
+      "item": "create:sand_paper",
+      "unit_price": 5,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_create_cogwheel",
+      "item": "create:cogwheel",
+      "unit_price": 15,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_create_shaft",
+      "item": "create:shaft",
+      "unit_price": 11,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_iron_ingot",
+      "item": "minecraft:iron_ingot",
+      "unit_price": 15,
+      "daily_limit": 64,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_andesite_alloy",
+      "item": "create:andesite_alloy",
+      "unit_price": 16,
+      "daily_limit": 64,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_iron_sheet",
+      "item": "create:iron_sheet",
+      "unit_price": 20,
+      "daily_limit": 32,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_gearbox",
+      "item": "create:gearbox",
+      "unit_price": 75,
+      "daily_limit": 8,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

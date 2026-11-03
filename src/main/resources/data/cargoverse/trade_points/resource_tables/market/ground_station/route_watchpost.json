@@ -1,5 +1,85 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_feather",
+      "item": "minecraft:feather",
+      "unit_price": 3,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_flint",
+      "item": "minecraft:flint",
+      "unit_price": 2,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_iron_nugget",
+      "item": "minecraft:iron_nugget",
+      "unit_price": 1,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_arrow",
+      "item": "minecraft:arrow",
+      "unit_price": 8,
+      "daily_limit": 128,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_redstone_link",
+      "item": "create:redstone_link",
+      "unit_price": 115,
+      "daily_limit": 4,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_shield",
+      "item": "minecraft:shield",
+      "unit_price": 90,
+      "daily_limit": 4,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_create_builders_tea",
+      "item": "create:builders_tea",
+      "unit_price": 18,
+      "daily_limit": 32,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

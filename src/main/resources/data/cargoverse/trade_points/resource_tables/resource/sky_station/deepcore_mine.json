@@ -1,5 +1,139 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_raw_iron",
+      "item": "minecraft:raw_iron",
+      "unit_price": 8,
+      "stock": {
+        "initial": 1536,
+        "capacity": 4096,
+        "daily_restock": 768
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_raw_copper",
+      "item": "minecraft:raw_copper",
+      "unit_price": 4,
+      "stock": {
+        "initial": 1536,
+        "capacity": 4096,
+        "daily_restock": 768
+      }
+    },
+    {
+      "rule_id": "sell_create_raw_zinc",
+      "item": "create:raw_zinc",
+      "unit_price": 7,
+      "stock": {
+        "initial": 1024,
+        "capacity": 3072,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 7,
+      "stock": {
+        "initial": 1024,
+        "capacity": 3072,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_andesite",
+      "item": "minecraft:andesite",
+      "unit_price": 5,
+      "stock": {
+        "initial": 768,
+        "capacity": 2048,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_redstone",
+      "item": "minecraft:redstone",
+      "unit_price": 8,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_create_mechanical_drill",
+      "item": "create:mechanical_drill",
+      "unit_price": 230,
+      "daily_limit": 32,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_create_crushing_wheel",
+      "item": "create:crushing_wheel",
+      "unit_price": 270,
+      "daily_limit": 16,
+      "license_experience_per_item": 8,
+      "prosperity_experience_per_item": 6
+    },
+    {
+      "rule_id": "buy_create_gearbox",
+      "item": "create:gearbox",
+      "unit_price": 75,
+      "daily_limit": 64,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_create_mechanical_pump",
+      "item": "create:mechanical_pump",
+      "unit_price": 110,
+      "daily_limit": 32,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_oak_planks",
+      "item": "minecraft:oak_planks",
+      "unit_price": 4,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_torch",
+      "item": "minecraft:torch",
+      "unit_price": 4,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_item_vault",
+      "item": "create:item_vault",
+      "unit_price": 100,
+      "daily_limit": 32,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_gravel",
+      "item": "minecraft:gravel",
+      "unit_price": 3,
+      "daily_limit": 512,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    }
+  ]
 }

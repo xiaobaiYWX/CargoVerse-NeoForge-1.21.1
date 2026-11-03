@@ -1,8 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0.1,
+  "unit_mass": 0.5,
   "decal": "cargoverse:decal_energy_fuel",
   "admission_policy": "standard",
-  "transport_requirements": []
+  "transport_conditions": {}
 }

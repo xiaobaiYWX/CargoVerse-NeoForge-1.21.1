@@ -50,7 +50,7 @@ public final class CargoTransportUpgradeGameTests {
                 }
             }
         }
-        helper.assertTrue(models == 51, "Expected 45 solid + 4 liquid + 2 gas current models, found " + models);
+        helper.assertTrue(models == 54, "Expected 45 solid + 6 liquid + 3 living current models, found " + models);
         helper.succeed();
     }
     private static CargoContainerInstance legacy(String definition) {
@@ -100,7 +100,10 @@ public final class CargoTransportUpgradeGameTests {
     public static void siloPreservesIntrinsicPropertiesInsteadOfRemovingRiskIds(GameTestHelper helper) {
         var data = CargoDataReloadListener.INSTANCE.get();
         var definition = data.container(id("cargoverse:dmc/silo_sd_l")).orElseThrow();
-        var source = legacy(definition.id().toString());
+        // Gunpowder now has active humidity requirements, so loading needs a real observed location.
+        var source = legacy(definition.id().toString()).withPhysical(new CargoPhysicalState(
+            helper.getLevel().dimension().location().toString(), "", "", 0,
+            definition.template().toString(), helper.absolutePos(new BlockPos(1, 1, 1)), 1, 1, 1, 1));
         var powder = data.good(id("minecraft:gunpowder")).orElseThrow();
         helper.assertTrue(powder.cargoClass() == CargoClass.SOLID, "Gunpowder not independent solid");
         var loaded = CargoLoadAssembler.append(helper.getLevel(), source, definition, powder, 10, "cargoverse:void_byte", 0, 0);

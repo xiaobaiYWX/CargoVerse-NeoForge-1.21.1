@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:hri/explorer_si_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 180
+        "amount": 230
       },
       "item_costs": [
         {
@@ -35,6 +35,30 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "create:fluid_pipe"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 1
         }
       ]
     },
@@ -45,7 +69,7 @@
       "cargo_container_definition": "cargoverse:hri/explorer_si_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 360
+        "amount": 460
       },
       "item_costs": [
         {
@@ -71,6 +95,30 @@
             "item": "minecraft:redstone"
           },
           "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "create:fluid_pipe"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 2
         }
       ]
     },
@@ -81,7 +129,7 @@
       "cargo_container_definition": "cargoverse:hri/explorer_si_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 720
+        "amount": 920
       },
       "item_costs": [
         {
@@ -107,6 +155,30 @@
             "item": "minecraft:redstone"
           },
           "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "create:fluid_pipe"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 4
         }
       ]
     },
@@ -117,7 +189,7 @@
       "cargo_container_definition": "cargoverse:aui/vulcan_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 240
+        "amount": 280
       },
       "item_costs": [
         {
@@ -141,6 +213,12 @@
         {
           "ingredient": {
             "item": "minecraft:comparator"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
           },
           "count": 2
         }

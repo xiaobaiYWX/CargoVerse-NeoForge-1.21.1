@@ -1,5 +1,155 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_aeronautics_white_envelope",
+      "item": "aeronautics:white_envelope",
+      "unit_price": 30,
+      "stock": {
+        "initial": 128,
+        "capacity": 384,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_aeronautics_wooden_propeller",
+      "item": "aeronautics:wooden_propeller",
+      "unit_price": 100,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_aeronautics_andesite_propeller",
+      "item": "aeronautics:andesite_propeller",
+      "unit_price": 180,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_aeronautics_propeller_bearing",
+      "item": "aeronautics:propeller_bearing",
+      "unit_price": 160,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_simulated_docking_connector",
+      "item": "simulated:docking_connector",
+      "unit_price": 160,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_simulated_rope_connector",
+      "item": "simulated:rope_connector",
+      "unit_price": 40,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_white_wool",
+      "item": "minecraft:white_wool",
+      "unit_price": 9,
+      "daily_limit": 512,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_brass_sheet",
+      "item": "create:brass_sheet",
+      "unit_price": 34,
+      "daily_limit": 256,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_sturdy_sheet",
+      "item": "create:sturdy_sheet",
+      "unit_price": 85,
+      "daily_limit": 64,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_create_precision_mechanism",
+      "item": "create:precision_mechanism",
+      "unit_price": 190,
+      "daily_limit": 64,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_simulated_gyroscopic_mechanism",
+      "item": "simulated:gyroscopic_mechanism",
+      "unit_price": 330,
+      "daily_limit": 16,
+      "license_experience_per_item": 8,
+      "prosperity_experience_per_item": 6
+    },
+    {
+      "rule_id": "buy_aeronautics_levitite",
+      "item": "aeronautics:levitite",
+      "unit_price": 48,
+      "daily_limit": 128,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_slime_block",
+      "item": "minecraft:slime_block",
+      "unit_price": 85,
+      "daily_limit": 64,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_sand_paper",
+      "item": "create:sand_paper",
+      "unit_price": 6,
+      "daily_limit": 128,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_blaze_cake",
+      "item": "create:blaze_cake",
+      "unit_price": 125,
+      "daily_limit": 32,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    }
+  ]
 }

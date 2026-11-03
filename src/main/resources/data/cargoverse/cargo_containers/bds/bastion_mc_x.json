@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/bds/bastion/bds_bastion_mc_x",
   "manufacturer": "cargoverse:bds",
-  "display_name": "BDS Sentinel 装备防护柜 X 型",
+  "display_name": "BDS Sentinel 保护货柜 X 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
@@ -12,14 +12,29 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:fragile",
-    "cargoverse:moisture_proof",
-    "cargoverse:keep_upright"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
-    "series.bds.bastion"
+    "series.bds.sentinel"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 1
+    },
+    "cargoverse:cushioning": {
+      "level": 2,
+      "velocity_change_bonus": 5
+    },
+    "cargoverse:orientation_control": {
+      "level": 1
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

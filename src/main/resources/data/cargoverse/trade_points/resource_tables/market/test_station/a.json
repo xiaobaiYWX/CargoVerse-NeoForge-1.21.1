@@ -42,8 +42,8 @@
       }
     },
     {
-      "rule_id": "sell_create_super_glue",
-      "item": "create:super_glue",
+      "rule_id": "sell_minecraft_slime_block",
+      "item": "minecraft:slime_block",
       "unit_price": 70,
       "stock": {
         "initial": 2048,
@@ -761,6 +761,50 @@
         "capacity": 240,
         "daily_restock": 20
       }
+    },
+    {
+      "rule_id": "fluid_water",
+      "type": "liquid",
+      "fluid": "minecraft:water",
+      "unit_price": 3,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
+    },
+    {
+      "rule_id": "fluid_milk",
+      "type": "liquid",
+      "fluid": "minecraft:milk",
+      "unit_price": 8,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
+    },
+    {
+      "rule_id": "fluid_chocolate",
+      "type": "liquid",
+      "fluid": "create:chocolate",
+      "unit_price": 24,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
+    },
+    {
+      "rule_id": "fluid_potion",
+      "type": "liquid",
+      "fluid": "create:potion",
+      "unit_price": 36,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
     }
   ],
   "acquisitions": [
@@ -1293,8 +1337,8 @@
       "prosperity_experience_per_item": 1
     },
     {
-      "rule_id": "buy_create_copper_backtank",
-      "item": "create:copper_backtank",
+      "rule_id": "buy_create_copper_diving_helmet",
+      "item": "create:copper_diving_helmet",
       "unit_price": 300,
       "daily_limit": 0,
       "license_experience_per_item": 6,
@@ -1355,6 +1399,42 @@
       "daily_limit": 0,
       "license_experience_per_item": 6,
       "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "fluid_lava",
+      "type": "liquid",
+      "fluid": "minecraft:lava",
+      "unit_price": 14,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "fluid_honey",
+      "type": "liquid",
+      "fluid": "create:honey",
+      "unit_price": 22,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "fluid_tea",
+      "type": "liquid",
+      "fluid": "create:tea",
+      "unit_price": 18,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "fluid_levitite_blend",
+      "type": "liquid",
+      "fluid": "aeronautics:levitite_blend",
+      "unit_price": 50,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
     }
   ]
 }

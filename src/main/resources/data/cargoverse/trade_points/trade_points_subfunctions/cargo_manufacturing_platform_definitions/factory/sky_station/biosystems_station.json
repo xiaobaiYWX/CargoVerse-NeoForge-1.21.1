@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 110
+        "amount": 130
       },
       "item_costs": [
         {
@@ -33,6 +33,96 @@
         {
           "ingredient": {
             "item": "minecraft:redstone"
+          },
+          "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:blue_ice"
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "spl_cistern_sd_l",
+      "min_prosperity_level": 2,
+      "required_license_level": "L",
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_l",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 360
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 64
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "create:fluid_tank"
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "spl_cistern_sd_m",
+      "min_prosperity_level": 1,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_m",
+      "currency_cost": {
+        "currency": "cargoverse:void_byte",
+        "amount": 180
+      },
+      "item_costs": [
+        {
+          "ingredient": {
+            "item": "minecraft:iron_ingot"
+          },
+          "count": 32
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:oak_planks"
+          },
+          "count": 16
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:glass"
+          },
+          "count": 8
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:redstone"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "create:fluid_tank"
           },
           "count": 2
         }

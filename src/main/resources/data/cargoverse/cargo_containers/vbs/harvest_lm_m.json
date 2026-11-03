@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_m",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS Harvest 围护周转柜 M 型",
+  "display_name": "VBS Harvest 保鲜货柜 M 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
@@ -12,12 +12,36 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:moisture_proof"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.vbs.harvest"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 1
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 1,
+      "target_min": 2,
+      "target_max": 40,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

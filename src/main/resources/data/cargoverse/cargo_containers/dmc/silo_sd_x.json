@@ -12,12 +12,22 @@
     "solid"
   ],
   "cargo_class_capacity_modifiers": {},
-  "special_designs": [
-    "cargoverse:moisture_proof"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.dmc.silo"
   ],
-  "capacity": 550
+  "capacity": 550,
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 2
+    },
+    "cargoverse:sealing": {
+      "level": 1
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

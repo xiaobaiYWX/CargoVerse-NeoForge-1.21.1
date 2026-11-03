@@ -2,12 +2,12 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS BioPod 陆生活物舱 S 型",
+  "display_name": "VBS BioPod 陆生运输舱 S 型",
   "description": "陆生活物舱，当前使用同规格AUI占位结构；舱位与材料为首轮验证参数。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,
-  "empty_mass": 30,
+  "empty_mass": 6,
   "allowed_cargo_classes": [
     "living"
   ],
@@ -23,5 +23,45 @@
     "environment": "land",
     "max_entity_bytes": 65536,
     "max_total_bytes": 1048576
+  },
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:cushioning": {
+      "level": 1,
+      "velocity_change_bonus": 2
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 1,
+      "target_min": 5,
+      "target_max": 45,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:pressure_control": {
+      "level": 1,
+      "target_min": 0.5,
+      "target_max": 1.5,
+      "rate_per_second": 0.02,
+      "supported_modes": [
+        "pressurizing",
+        "depressurizing"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
   }
 }

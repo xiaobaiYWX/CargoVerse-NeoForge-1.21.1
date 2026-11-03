@@ -3,7 +3,7 @@
   "manufacturer": "cargoverse:spl",
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
-  "display_name": "SPL Cistern 标准液体罐柜 M 型",
+  "display_name": "SPL Cistern 常规液罐 M 型",
   "description": "液体运输罐柜；容量按1000mB为一个单位，实际载荷与保护由数据包定义。",
   "size_class": "M",
   "dispatch_points": 2,
@@ -12,18 +12,15 @@
     "liquid"
   ],
   "cargo_class_capacity_modifiers": {},
-  "transport_capabilities": {
-    "containment_level": 0,
-    "sealing_level": 1,
-    "cushioning_level": 0,
-    "insulation_level": 0,
-    "thermal_control_level": 0,
-    "light_blocking_level": 0
-  },
   "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.spl.cistern"
   ],
-  "capacity": 120
+  "capacity": 120,
+  "abilities": {
+    "cargoverse:sealing": {
+      "level": 1
+    }
+  }
 }

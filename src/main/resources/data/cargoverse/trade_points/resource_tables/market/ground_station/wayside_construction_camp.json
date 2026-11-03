@@ -1,5 +1,133 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_cobblestone",
+      "item": "minecraft:cobblestone",
+      "unit_price": 1,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_gravel",
+      "item": "minecraft:gravel",
+      "unit_price": 1,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_brick",
+      "item": "minecraft:brick",
+      "unit_price": 2,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_stone_bricks",
+      "item": "minecraft:stone_bricks",
+      "unit_price": 5,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_oak_planks",
+      "item": "minecraft:oak_planks",
+      "unit_price": 4,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_spruce_planks",
+      "item": "minecraft:spruce_planks",
+      "unit_price": 4,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_glass",
+      "item": "minecraft:glass",
+      "unit_price": 10,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_metal_girder",
+      "item": "create:metal_girder",
+      "unit_price": 28,
+      "daily_limit": 64,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_torch",
+      "item": "minecraft:torch",
+      "unit_price": 4,
+      "daily_limit": 128,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_wrench",
+      "item": "create:wrench",
+      "unit_price": 90,
+      "daily_limit": 4,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_calcite",
+      "item": "minecraft:calcite",
+      "unit_price": 8,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_mossy_cobblestone",
+      "item": "minecraft:mossy_cobblestone",
+      "unit_price": 5,
+      "daily_limit": 64,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_cracked_stone_bricks",
+      "item": "minecraft:cracked_stone_bricks",
+      "unit_price": 5,
+      "daily_limit": 64,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_sand_paper",
+      "item": "create:sand_paper",
+      "unit_price": 6,
+      "daily_limit": 32,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    }
+  ]
 }

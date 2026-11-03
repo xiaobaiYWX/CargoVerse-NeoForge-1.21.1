@@ -1,5 +1,113 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_redstone_lamp",
+      "item": "minecraft:redstone_lamp",
+      "unit_price": 45,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_iron_door",
+      "item": "minecraft:iron_door",
+      "unit_price": 40,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_observer",
+      "item": "minecraft:observer",
+      "unit_price": 70,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_iron_bars",
+      "item": "minecraft:iron_bars",
+      "unit_price": 13,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_simulated_laser_sensor",
+      "item": "simulated:laser_sensor",
+      "unit_price": 210,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_redstone",
+      "item": "minecraft:redstone",
+      "unit_price": 10,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_glass",
+      "item": "minecraft:glass",
+      "unit_price": 10,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_electron_tube",
+      "item": "create:electron_tube",
+      "unit_price": 60,
+      "daily_limit": 64,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_create_iron_sheet",
+      "item": "create:iron_sheet",
+      "unit_price": 20,
+      "daily_limit": 256,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_polished_rose_quartz",
+      "item": "create:polished_rose_quartz",
+      "unit_price": 32,
+      "daily_limit": 128,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_paper",
+      "item": "minecraft:paper",
+      "unit_price": 6,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

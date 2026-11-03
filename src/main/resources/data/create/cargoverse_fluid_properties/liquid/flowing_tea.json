@@ -1,0 +1,27 @@
+{
+  "schema_version": 3,
+  "form": "liquid",
+  "mass_per_bucket": 1,
+  "decal": "cargoverse:decal_none",
+  "transport_conditions": {
+    "cargoverse:perishable": {
+      "budget_ticks": 36000,
+      "temperature_rates": {
+        "breakpoints": [
+          10,
+          30
+        ],
+        "rates": [
+          0.25,
+          1,
+          2
+        ]
+      },
+      "preferred_temperature": 8,
+      "loss": {
+        "interval_ticks": 1200,
+        "amount": 125
+      }
+    }
+  }
+}

@@ -1,8 +1,28 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0,
+  "unit_mass": 0.5,
   "decal": "cargoverse:decal_food",
   "admission_policy": "standard",
-  "transport_requirements": []
+  "transport_conditions": {
+    "cargoverse:perishable": {
+      "budget_ticks": 36000,
+      "temperature_rates": {
+        "breakpoints": [
+          10,
+          30
+        ],
+        "rates": [
+          0.25,
+          1,
+          2
+        ]
+      },
+      "preferred_temperature": 8,
+      "loss": {
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    }
+  }
 }

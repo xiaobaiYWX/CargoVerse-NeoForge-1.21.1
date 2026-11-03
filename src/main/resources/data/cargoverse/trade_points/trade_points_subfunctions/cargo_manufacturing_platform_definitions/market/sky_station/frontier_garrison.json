@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:bds/sentinel_mc_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 140
+        "amount": 160
       },
       "item_costs": [
         {
@@ -35,6 +35,18 @@
             "item": "minecraft:redstone"
           },
           "count": 2
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 2
         }
       ]
     },
@@ -45,7 +57,7 @@
       "cargo_container_definition": "cargoverse:bds/bastion_mc_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 600
+        "amount": 680
       },
       "item_costs": [
         {
@@ -71,6 +83,18 @@
             "item": "minecraft:piston"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 8
         }
       ]
     },

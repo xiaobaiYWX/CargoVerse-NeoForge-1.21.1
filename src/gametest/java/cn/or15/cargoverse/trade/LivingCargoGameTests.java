@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.trade;
 
+import cn.or15.cargoverse.cargo.transport.model.*;
 import cn.or15.cargoverse.block.*;
 import cn.or15.cargoverse.blockentity.*;
 import cn.or15.cargoverse.cargo.*;
@@ -45,7 +46,7 @@ public final class LivingCargoGameTests {
         var def=CargoDataReloadListener.INSTANCE.get().container(ResourceLocation.parse("cargoverse:vbs/biopod_sd_s")).orElseThrow();
         var equipment=new CargoContainerSnapshot(def.displayName(),"",def.template().toString(),def.manufacturer().toString(),"S",1,def.capacity(),def.emptyMass(),List.of("living"),List.of(),CurrencyService.DEFAULT_CURRENCY_ID,0);
         var repo=CargoInstanceRepository.get(helper.getLevel());
-        var asset=new CargoContainerInstance(repo.allocateId(),owner,"living-test",def.id().toString(),equipment,CargoLoad.EMPTY,null,"active","",0,0,BlockPos.ZERO);
+        var asset=new CargoContainerInstance(repo.allocateId(),owner,"living-test",def.id().toString(),equipment,CargoLoad.EMPTY,new CargoPhysicalState(helper.getLevel().dimension().location().toString(),"","",-1,"",helper.absolutePos(new BlockPos(1,1,1)),1,1,1,1),"active","",0,0,BlockPos.ZERO);
         repo.save(asset);return asset;
     }
     private static Sheep sheep(GameTestHelper helper,Setup setup,int order,boolean baby,float health) {
@@ -69,7 +70,7 @@ public final class LivingCargoGameTests {
             var repo=CargoInstanceRepository.get(level);var loaded=repo.findById(asset.containerId());
             h.assertTrue(first.isRemoved()&&last.isRemoved()&&!LivingCargoService.commit(level,player,setup.core(),preview,true),"Capture retained native entity or stale preview replayed");
             var content=(LivingCargoLoad)CargoContentCodec.decode(CargoContentCodec.encode(loaded.load().content()),level.registryAccess());
-            h.assertTrue(content.usedSpace()==6&&content.cargoMass()==40&&content.weakest().health()==3&&content.last(1).getFirst().uuid().equals(last.getUUID()),"Frozen space/mass/health/order lost");
+            h.assertTrue(content.usedSpace()==6&&content.cargoMass()==6&&content.weakest().health()==3&&content.last(1).getFirst().uuid().equals(last.getUUID()),"Frozen space/mass/health/order lost");
             var hurt=content.damageAll(4);h.assertTrue(hurt.amount()==1&&hurt.entities().getFirst().health()==4&&hurt.damageAll(4)==null,"Damage was applied as a creature count instead of uniform HP");
             var data=CargoContainerSavedData.get(level);var reread=CargoContainerSavedData.load(data.save(new CompoundTag(),level.registryAccess()),level.registryAccess());
             h.assertTrue(Objects.equals(reread.livingOwner(last.getUUID()),asset.containerId()),"Reload lost custody index");
@@ -148,7 +149,7 @@ public final class LivingCargoGameTests {
             CargoTransferOrderService.confirm(player,loader.getBlockPos(),token);
             h.assertTrue(core.walletBalance()==1014,"Replayed living confirmation charged twice");
             var view=CargoInspectionProjection.create(level,player,repo.findById(asset.containerId()));
-            h.assertTrue(view.living()!=null&&view.living().minimumHealth()==2&&view.living().usedSpace()==6&&view.living().count()==2&&view.readings().isEmpty(),"PDA minimum health missing");
+            h.assertTrue(view.living()!=null&&view.living().minimumHealth()==2&&view.living().usedSpace()==6&&view.living().count()==2&&!view.readings().isEmpty(),"PDA minimum health missing");
             repo.save(repo.findById(asset.containerId()).withPhysical(new CargoPhysicalState(level.dimension().location().toString(),"","",-1,"",h.absolutePos(new BlockPos(10,1,11)),1,1,1,1)));
             var sale=LivingCargoService.preview(level,player,core,repo.findById(asset.containerId()),new LivingCargoIdentity(ResourceLocation.parse("minecraft:sheep")),true,1,false);
             try(var failure=CargoTradeTransaction.failAtForTesting("living.point_statistics")) {
@@ -200,7 +201,7 @@ public final class LivingCargoGameTests {
             individuals.add(new LivingCargoEntity(uuid,tag,base.health(),base.maxHealth()));
         }
         var definition=CargoDataReloadListener.INSTANCE.get().entityProperties(ResourceLocation.parse("minecraft:sheep")).orElseThrow();
-        var session=cn.or15.cargoverse.cargo.transport.model.TransportSession.draft(definition.transport().properties());
+        var session=initializedSession(definition.transport().properties());
         var chamber=new LivingChamber(65536,4194304,"land");
         var content=new LivingCargoLoad(new LivingCargoIdentity(definition.entity()),individuals,definition.spaceUnits(),definition.transport(),chamber,session);
         var decoded=(LivingCargoLoad)CargoContentCodec.decode(CargoContentCodec.encode(content),level.registryAccess());
@@ -213,4 +214,10 @@ public final class LivingCargoGameTests {
         h.assertTrue(!chamber.accepts(large,"land"),"Oversized individual bypassed its data budget");h.succeed();
     }
 
+    private static TransportSession initializedSession(TransportProperties properties) {
+        var draft = TransportSession.draft(properties);
+        var observation = new TransportObservation(0, "station", 20.0, 1.0, false, 0, false, null, 0.0, 50.0);
+        var state = TransportEvaluator.initialize(draft.rules(), draft.settings(), observation);
+        return new TransportSession(draft.rules(), draft.settings(), state, draft.impactSampler());
+    }
 }

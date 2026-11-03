@@ -48,12 +48,12 @@ final class ManufacturerResourcesTest {
     }
 
     @Test
-    void manufacturerPreferencesRemainIndependentOfTheDeferredNpcMarket() throws Exception {
+    void manufacturerPreferencesRemainIndependentOfLocalNpcQuotes() throws Exception {
         var data=CargoDataSet.fromJson(TradePointTestData.bundled("cargo_containers"),TradePointTestData.bundled("manufacturers"));
         for(var manufacturer:data.manufacturers()) assertFalse(manufacturer.reputation().tradeContribution().cargoClassPreferences().isEmpty());
         var tables=ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
         assertTrue(tables.all().stream()
             .filter(table -> !table.id().getPath().startsWith("market/test_station/"))
-            .allMatch(table -> table.sales().isEmpty() && table.acquisitions().isEmpty()));
+            .allMatch(table -> !table.sales().isEmpty() && !table.acquisitions().isEmpty()));
     }
 }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/titan/aui_titan_hd_x",
   "manufacturer": "cargoverse:aui",
-  "display_name": "AUI Titan 重型框架柜 X 型",
+  "display_name": "AUI Titan 大宗干货柜 X 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
@@ -17,5 +17,10 @@
   "tags": [
     "series.aui.titan"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    }
+  }
 }

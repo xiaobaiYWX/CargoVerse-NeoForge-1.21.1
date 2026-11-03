@@ -1,5 +1,139 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_bone_meal",
+      "item": "minecraft:bone_meal",
+      "unit_price": 4,
+      "stock": {
+        "initial": 768,
+        "capacity": 2048,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_create_tree_fertilizer",
+      "item": "create:tree_fertilizer",
+      "unit_price": 10,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_honey_bottle",
+      "item": "minecraft:honey_bottle",
+      "unit_price": 12,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_create_mechanical_harvester",
+      "item": "create:mechanical_harvester",
+      "unit_price": 190,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_create_mechanical_plough",
+      "item": "create:mechanical_plough",
+      "unit_price": 140,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_golden_carrot",
+      "item": "minecraft:golden_carrot",
+      "unit_price": 28,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_rotten_flesh",
+      "item": "minecraft:rotten_flesh",
+      "unit_price": 2,
+      "daily_limit": 512,
+      "license_experience_per_item": 0,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_bone",
+      "item": "minecraft:bone",
+      "unit_price": 4,
+      "daily_limit": 512,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_kelp",
+      "item": "minecraft:kelp",
+      "unit_price": 3,
+      "daily_limit": 512,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_sugar_cane",
+      "item": "minecraft:sugar_cane",
+      "unit_price": 4,
+      "daily_limit": 512,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_egg",
+      "item": "minecraft:egg",
+      "unit_price": 3,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_create_mechanical_mixer",
+      "item": "create:mechanical_mixer",
+      "unit_price": 240,
+      "daily_limit": 12,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_minecraft_glass_bottle",
+      "item": "minecraft:glass_bottle",
+      "unit_price": 4,
+      "daily_limit": 256,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_slime_ball",
+      "item": "minecraft:slime_ball",
+      "unit_price": 13,
+      "daily_limit": 128,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    }
+  ]
 }

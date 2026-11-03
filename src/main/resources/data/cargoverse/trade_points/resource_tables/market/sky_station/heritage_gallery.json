@@ -1,5 +1,137 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_painting",
+      "item": "minecraft:painting",
+      "unit_price": 45,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_flower_pot",
+      "item": "minecraft:flower_pot",
+      "unit_price": 12,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_item_frame",
+      "item": "minecraft:item_frame",
+      "unit_price": 25,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_music_disc_13",
+      "item": "minecraft:music_disc_13",
+      "unit_price": 300,
+      "stock": {
+        "initial": 1,
+        "capacity": 1,
+        "daily_restock": 0
+      }
+    },
+    {
+      "rule_id": "sell_create_cuckoo_clock",
+      "item": "create:cuckoo_clock",
+      "unit_price": 110,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_amethyst_shard",
+      "item": "minecraft:amethyst_shard",
+      "unit_price": 15,
+      "daily_limit": 128,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_prismarine_crystals",
+      "item": "minecraft:prismarine_crystals",
+      "unit_price": 26,
+      "daily_limit": 64,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_nautilus_shell",
+      "item": "minecraft:nautilus_shell",
+      "unit_price": 140,
+      "daily_limit": 8,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_echo_shard",
+      "item": "minecraft:echo_shard",
+      "unit_price": 280,
+      "daily_limit": 4,
+      "license_experience_per_item": 8,
+      "prosperity_experience_per_item": 6
+    },
+    {
+      "rule_id": "buy_minecraft_book",
+      "item": "minecraft:book",
+      "unit_price": 20,
+      "daily_limit": 64,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_builders_tea",
+      "item": "create:builders_tea",
+      "unit_price": 18,
+      "daily_limit": 64,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_paper",
+      "item": "minecraft:paper",
+      "unit_price": 6,
+      "daily_limit": 128,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_honeyed_apple",
+      "item": "create:honeyed_apple",
+      "unit_price": 18,
+      "daily_limit": 64,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_sweet_roll",
+      "item": "create:sweet_roll",
+      "unit_price": 20,
+      "daily_limit": 64,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

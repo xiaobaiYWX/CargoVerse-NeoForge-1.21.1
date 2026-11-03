@@ -1,5 +1,141 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_create_electron_tube",
+      "item": "create:electron_tube",
+      "unit_price": 48,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_create_polished_rose_quartz",
+      "item": "create:polished_rose_quartz",
+      "unit_price": 26,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_create_redstone_link",
+      "item": "create:redstone_link",
+      "unit_price": 95,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_simulated_altitude_sensor",
+      "item": "simulated:altitude_sensor",
+      "unit_price": 180,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_simulated_gyroscopic_mechanism",
+      "item": "simulated:gyroscopic_mechanism",
+      "unit_price": 280,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_spyglass",
+      "item": "minecraft:spyglass",
+      "unit_price": 80,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_compass",
+      "item": "minecraft:compass",
+      "unit_price": 75,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_redstone",
+      "item": "minecraft:redstone",
+      "unit_price": 10,
+      "daily_limit": 512,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_quartz",
+      "item": "minecraft:quartz",
+      "unit_price": 12,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_iron_sheet",
+      "item": "create:iron_sheet",
+      "unit_price": 20,
+      "daily_limit": 256,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_precision_mechanism",
+      "item": "create:precision_mechanism",
+      "unit_price": 190,
+      "daily_limit": 64,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_amethyst_shard",
+      "item": "minecraft:amethyst_shard",
+      "unit_price": 15,
+      "daily_limit": 128,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_paper",
+      "item": "minecraft:paper",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_glowstone_dust",
+      "item": "minecraft:glowstone_dust",
+      "unit_price": 15,
+      "daily_limit": 128,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    }
+  ]
 }

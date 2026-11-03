@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/bds/fortress/bds_fortress_hd_xl",
   "manufacturer": "cargoverse:bds",
-  "display_name": "BDS Fortress 超规格固定柜 XL 型",
+  "display_name": "BDS Fortress 重型防护柜 XL 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
@@ -12,13 +12,29 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:fragile",
-    "cargoverse:keep_upright"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.bds.fortress"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 2
+    },
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:cushioning": {
+      "level": 3,
+      "velocity_change_bonus": 8
+    },
+    "cargoverse:orientation_control": {
+      "level": 1
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

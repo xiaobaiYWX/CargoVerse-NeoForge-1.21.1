@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:dmc/boreal_sd_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 180
+        "amount": 200
       },
       "item_costs": [
         {
@@ -35,6 +35,12 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 4
         }
       ]
     },
@@ -45,7 +51,7 @@
       "cargo_container_definition": "cargoverse:dmc/corevault_sd_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 140
+        "amount": 150
       },
       "item_costs": [
         {
@@ -71,6 +77,12 @@
             "item": "minecraft:redstone"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
+          },
+          "count": 1
         }
       ]
     }

@@ -1,5 +1,167 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_create_shaft",
+      "item": "create:shaft",
+      "unit_price": 10,
+      "stock": {
+        "initial": 768,
+        "capacity": 2048,
+        "daily_restock": 512
+      }
+    },
+    {
+      "rule_id": "sell_create_cogwheel",
+      "item": "create:cogwheel",
+      "unit_price": 14,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_create_gearbox",
+      "item": "create:gearbox",
+      "unit_price": 60,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_create_mechanical_pump",
+      "item": "create:mechanical_pump",
+      "unit_price": 90,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_create_mechanical_press",
+      "item": "create:mechanical_press",
+      "unit_price": 180,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_create_mechanical_mixer",
+      "item": "create:mechanical_mixer",
+      "unit_price": 200,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_create_mechanical_saw",
+      "item": "create:mechanical_saw",
+      "unit_price": 190,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    },
+    {
+      "rule_id": "sell_create_precision_mechanism",
+      "item": "create:precision_mechanism",
+      "unit_price": 160,
+      "stock": {
+        "initial": 24,
+        "capacity": 64,
+        "daily_restock": 12
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_iron_ingot",
+      "item": "minecraft:iron_ingot",
+      "unit_price": 15,
+      "daily_limit": 512,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_andesite_alloy",
+      "item": "create:andesite_alloy",
+      "unit_price": 16,
+      "daily_limit": 512,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_brass_ingot",
+      "item": "create:brass_ingot",
+      "unit_price": 26,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_electron_tube",
+      "item": "create:electron_tube",
+      "unit_price": 60,
+      "daily_limit": 64,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_glass",
+      "item": "minecraft:glass",
+      "unit_price": 10,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_coal",
+      "item": "minecraft:coal",
+      "unit_price": 9,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_andesite_casing",
+      "item": "create:andesite_casing",
+      "unit_price": 40,
+      "daily_limit": 128,
+      "license_experience_per_item": 4,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_zinc_ingot",
+      "item": "create:zinc_ingot",
+      "unit_price": 15,
+      "daily_limit": 256,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_iron_nugget",
+      "item": "minecraft:iron_nugget",
+      "unit_price": 2,
+      "daily_limit": 256,
+      "license_experience_per_item": 0,
+      "prosperity_experience_per_item": 1
+    }
+  ]
 }

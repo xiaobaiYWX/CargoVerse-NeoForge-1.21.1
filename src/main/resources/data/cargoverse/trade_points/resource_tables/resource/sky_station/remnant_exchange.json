@@ -1,5 +1,113 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_iron_nugget",
+      "item": "minecraft:iron_nugget",
+      "unit_price": 1,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_copper_ingot",
+      "item": "minecraft:copper_ingot",
+      "unit_price": 8,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_prismarine_shard",
+      "item": "minecraft:prismarine_shard",
+      "unit_price": 15,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_prismarine_crystals",
+      "item": "minecraft:prismarine_crystals",
+      "unit_price": 20,
+      "stock": {
+        "initial": 256,
+        "capacity": 768,
+        "daily_restock": 192
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_nautilus_shell",
+      "item": "minecraft:nautilus_shell",
+      "unit_price": 110,
+      "stock": {
+        "initial": 4,
+        "capacity": 12,
+        "daily_restock": 2
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_flint",
+      "item": "minecraft:flint",
+      "unit_price": 3,
+      "daily_limit": 128,
+      "license_experience_per_item": 0,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_charcoal",
+      "item": "minecraft:charcoal",
+      "unit_price": 8,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_copper_diving_helmet",
+      "item": "create:copper_diving_helmet",
+      "unit_price": 300,
+      "daily_limit": 8,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 5
+    },
+    {
+      "rule_id": "buy_create_rope_pulley",
+      "item": "create:rope_pulley",
+      "unit_price": 170,
+      "daily_limit": 16,
+      "license_experience_per_item": 6,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_glass_bottle",
+      "item": "minecraft:glass_bottle",
+      "unit_price": 4,
+      "daily_limit": 128,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_sponge",
+      "item": "minecraft:sponge",
+      "unit_price": 125,
+      "daily_limit": 16,
+      "license_experience_per_item": 5,
+      "prosperity_experience_per_item": 4
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 256,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

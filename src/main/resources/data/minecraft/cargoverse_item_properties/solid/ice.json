@@ -1,8 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0.1,
+  "unit_mass": 1,
   "decal": "cargoverse:decal_chemical_material",
   "admission_policy": "standard",
-  "transport_requirements": []
+  "transport_conditions": {
+    "cargoverse:frozen_transport": {
+      "max_temperature": 10,
+      "preferred_target": 5,
+      "loss": {
+        "grace_ticks": 3600,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    }
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 3,
+  "form": "liquid",
+  "mass_per_bucket": 1.2,
+  "decal": "cargoverse:decal_none",
+  "transport_conditions": {}
+}

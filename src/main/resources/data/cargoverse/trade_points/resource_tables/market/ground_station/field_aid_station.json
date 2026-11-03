@@ -1,5 +1,101 @@
 {
   "schema_version": 3,
-  "sales": [],
-  "acquisitions": []
+  "sales": [
+    {
+      "rule_id": "sell_minecraft_honey_bottle",
+      "item": "minecraft:honey_bottle",
+      "unit_price": 12,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_sugar",
+      "item": "minecraft:sugar",
+      "unit_price": 4,
+      "stock": {
+        "initial": 96,
+        "capacity": 256,
+        "daily_restock": 64
+      }
+    },
+    {
+      "rule_id": "sell_minecraft_white_wool",
+      "item": "minecraft:white_wool",
+      "unit_price": 7,
+      "stock": {
+        "initial": 32,
+        "capacity": 96,
+        "daily_restock": 16
+      }
+    }
+  ],
+  "acquisitions": [
+    {
+      "rule_id": "buy_minecraft_apple",
+      "item": "minecraft:apple",
+      "unit_price": 5,
+      "daily_limit": 64,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_glass_bottle",
+      "item": "minecraft:glass_bottle",
+      "unit_price": 4,
+      "daily_limit": 64,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "buy_minecraft_bread",
+      "item": "minecraft:bread",
+      "unit_price": 6,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_paper",
+      "item": "minecraft:paper",
+      "unit_price": 6,
+      "daily_limit": 64,
+      "license_experience_per_item": 2,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_create_builders_tea",
+      "item": "create:builders_tea",
+      "unit_price": 18,
+      "daily_limit": 32,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    },
+    {
+      "rule_id": "buy_minecraft_golden_carrot",
+      "item": "minecraft:golden_carrot",
+      "unit_price": 35,
+      "daily_limit": 16,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_minecraft_book",
+      "item": "minecraft:book",
+      "unit_price": 20,
+      "daily_limit": 8,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 3
+    },
+    {
+      "rule_id": "buy_create_honeyed_apple",
+      "item": "create:honeyed_apple",
+      "unit_price": 18,
+      "daily_limit": 32,
+      "license_experience_per_item": 3,
+      "prosperity_experience_per_item": 2
+    }
+  ]
 }

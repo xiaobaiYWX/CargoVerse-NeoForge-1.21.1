@@ -3,7 +3,7 @@
   "manufacturer": "cargoverse:hec",
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
-  "display_name": "HEC Boreas 压力气体柜 L 型",
+  "display_name": "HEC Boreas 温控液罐 L 型",
   "description": "气密流体运输柜，适用于易挥发液体及气体；暂用同规格 AUI 标准干柜结构。",
   "size_class": "L",
   "dispatch_points": 4,
@@ -21,6 +21,24 @@
   "abilities": {
     "cargoverse:sealing": {
       "level": 2
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 2,
+      "exchange_time_seconds": 480
+    },
+    "cargoverse:thermal_control": {
+      "level": 3,
+      "target_min": -20,
+      "target_max": 80,
+      "rate_per_second": 0.6,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
     }
   }
 }

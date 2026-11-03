@@ -2,22 +2,29 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_l",
   "manufacturer": "cargoverse:spl",
-  "display_name": "SPL Courier 轻型配送柜 L 型",
+  "display_name": "SPL Courier 周转货柜 L 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
   "capacity": 300,
-  "empty_mass": 76,
+  "empty_mass": 90,
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:moisture_proof"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
-    "series.spl.cargo"
+    "series.spl.courier"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

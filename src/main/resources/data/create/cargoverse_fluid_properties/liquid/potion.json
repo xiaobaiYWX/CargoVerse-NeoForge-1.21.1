@@ -1,0 +1,16 @@
+{
+  "schema_version": 3,
+  "form": "liquid",
+  "mass_per_bucket": 1,
+  "decal": "cargoverse:decal_none",
+  "transport_conditions": {
+    "cargoverse:light_sensitive": {
+      "max_light": 5,
+      "loss": {
+        "grace_ticks": 3600,
+        "interval_ticks": 1200,
+        "amount": 125
+      }
+    }
+  }
+}

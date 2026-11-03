@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_x",
   "manufacturer": "cargoverse:hec",
-  "display_name": "HEC Apollo 封装敏感品柜 X 型",
+  "display_name": "HEC Apollo 温稳封装柜 X 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
@@ -12,14 +12,36 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:moisture_proof",
-    "cargoverse:keep_upright",
-    "cargoverse:flammable"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.hec.apollo"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 2
+    },
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 2,
+      "target_min": 0,
+      "target_max": 60,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

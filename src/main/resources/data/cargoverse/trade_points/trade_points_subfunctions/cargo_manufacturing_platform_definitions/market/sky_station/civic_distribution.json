@@ -81,7 +81,7 @@
       "cargo_container_definition": "cargoverse:spl/express_mc_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 90
+        "amount": 110
       },
       "item_costs": [
         {
@@ -105,6 +105,12 @@
         {
           "ingredient": {
             "item": "minecraft:repeater"
+          },
+          "count": 1
+        },
+        {
+          "ingredient": {
+            "item": "create:cogwheel"
           },
           "count": 1
         }

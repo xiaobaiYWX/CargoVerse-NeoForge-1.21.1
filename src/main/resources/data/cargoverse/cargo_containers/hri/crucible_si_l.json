@@ -3,7 +3,7 @@
   "manufacturer": "cargoverse:hri",
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
-  "display_name": "HRI Crucible 衬层液体罐柜 L 型",
+  "display_name": "HRI Crucible 样品液罐 L 型",
   "description": "液体运输罐柜；容量按1000mB为一个单位，实际载荷与保护由数据包定义。",
   "size_class": "L",
   "dispatch_points": 4,
@@ -12,18 +12,43 @@
     "liquid"
   ],
   "cargo_class_capacity_modifiers": {},
-  "transport_capabilities": {
-    "containment_level": 0,
-    "sealing_level": 1,
-    "cushioning_level": 0,
-    "insulation_level": 0,
-    "thermal_control_level": 0,
-    "light_blocking_level": 0
-  },
   "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.hri.crucible"
   ],
-  "capacity": 240
+  "capacity": 240,
+  "abilities": {
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 2,
+      "target_min": 0,
+      "target_max": 60,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:pressure_control": {
+      "level": 1,
+      "target_min": 0.5,
+      "target_max": 1.5,
+      "rate_per_second": 0.02,
+      "supported_modes": [
+        "pressurizing",
+        "depressurizing"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

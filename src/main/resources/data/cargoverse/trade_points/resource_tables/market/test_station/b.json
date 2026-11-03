@@ -662,8 +662,8 @@
       }
     },
     {
-      "rule_id": "sell_create_copper_backtank",
-      "item": "create:copper_backtank",
+      "rule_id": "sell_create_copper_diving_helmet",
+      "item": "create:copper_diving_helmet",
       "unit_price": 250,
       "stock": {
         "initial": 2048,
@@ -740,6 +740,50 @@
         "capacity": 4096,
         "daily_restock": 1024
       }
+    },
+    {
+      "rule_id": "fluid_lava",
+      "type": "liquid",
+      "fluid": "minecraft:lava",
+      "unit_price": 12,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
+    },
+    {
+      "rule_id": "fluid_honey",
+      "type": "liquid",
+      "fluid": "create:honey",
+      "unit_price": 20,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
+    },
+    {
+      "rule_id": "fluid_tea",
+      "type": "liquid",
+      "fluid": "create:tea",
+      "unit_price": 16,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
+    },
+    {
+      "rule_id": "fluid_levitite_blend",
+      "type": "liquid",
+      "fluid": "aeronautics:levitite_blend",
+      "unit_price": 48,
+      "stock": {
+        "initial": 120,
+        "capacity": 240,
+        "daily_restock": 20
+      }
     }
   ],
   "acquisitions": [
@@ -776,8 +820,8 @@
       "prosperity_experience_per_item": 4
     },
     {
-      "rule_id": "buy_create_super_glue",
-      "item": "create:super_glue",
+      "rule_id": "buy_minecraft_slime_block",
+      "item": "minecraft:slime_block",
       "unit_price": 85,
       "daily_limit": 0,
       "license_experience_per_item": 4,
@@ -1348,6 +1392,42 @@
       "type": "liquid",
       "fluid": "cargoverse:magma_gas",
       "unit_price": 6,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "fluid_water",
+      "type": "liquid",
+      "fluid": "minecraft:water",
+      "unit_price": 5,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "fluid_milk",
+      "type": "liquid",
+      "fluid": "minecraft:milk",
+      "unit_price": 10,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "fluid_chocolate",
+      "type": "liquid",
+      "fluid": "create:chocolate",
+      "unit_price": 26,
+      "daily_limit": 0,
+      "license_experience_per_item": 1,
+      "prosperity_experience_per_item": 1
+    },
+    {
+      "rule_id": "fluid_potion",
+      "type": "liquid",
+      "fluid": "create:potion",
+      "unit_price": 38,
+      "daily_limit": 0,
       "license_experience_per_item": 1,
       "prosperity_experience_per_item": 1
     }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
   "manufacturer": "cargoverse:hri",
-  "display_name": "HRI Explorer 科考防护柜 S 型",
+  "display_name": "HRI Explorer 环境样品柜 S 型",
   "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
@@ -12,15 +12,63 @@
   "allowed_cargo_classes": [
     "solid"
   ],
-  "special_designs": [
-    "cargoverse:fragile",
-    "cargoverse:moisture_proof",
-    "cargoverse:keep_upright"
-  ],
+  "special_designs": [],
   "design_defects": [],
   "tags": [
     "series.hri.explorer",
     "not_manufacturable"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:cushioning": {
+      "level": 2,
+      "velocity_change_bonus": 5
+    },
+    "cargoverse:orientation_control": {
+      "level": 1
+    },
+    "cargoverse:humidity_control": {
+      "level": 1,
+      "target_min": 20,
+      "target_max": 60,
+      "rate_per_second": 1,
+      "supported_modes": [
+        "dehumidifying"
+      ]
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 2,
+      "target_min": 0,
+      "target_max": 60,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:pressure_control": {
+      "level": 1,
+      "target_min": 0.5,
+      "target_max": 1.5,
+      "rate_per_second": 0.02,
+      "supported_modes": [
+        "pressurizing",
+        "depressurizing"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

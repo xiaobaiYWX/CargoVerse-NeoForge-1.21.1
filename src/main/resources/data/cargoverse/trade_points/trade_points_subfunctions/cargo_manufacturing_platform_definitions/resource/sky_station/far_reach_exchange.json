@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 70
+        "amount": 80
       },
       "item_costs": [
         {
@@ -35,6 +35,12 @@
             "item": "minecraft:leather"
           },
           "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:white_wool"
+          },
+          "count": 2
         }
       ]
     }

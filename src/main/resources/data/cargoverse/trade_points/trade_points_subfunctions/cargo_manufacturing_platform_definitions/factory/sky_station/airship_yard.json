@@ -9,7 +9,7 @@
       "cargo_container_definition": "cargoverse:aui/vulcan_sd_l",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 480
+        "amount": 560
       },
       "item_costs": [
         {
@@ -33,6 +33,12 @@
         {
           "ingredient": {
             "item": "minecraft:comparator"
+          },
+          "count": 4
+        },
+        {
+          "ingredient": {
+            "item": "minecraft:sponge"
           },
           "count": 4
         }
@@ -81,7 +87,7 @@
       "cargo_container_definition": "cargoverse:aui/hermes_mc_m",
       "currency_cost": {
         "currency": "cargoverse:void_byte",
-        "amount": 200
+        "amount": 220
       },
       "item_costs": [
         {

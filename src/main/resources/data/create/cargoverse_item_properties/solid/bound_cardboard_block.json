@@ -1,8 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0,
+  "unit_mass": 0.5,
   "decal": "cargoverse:decal_construction_material",
   "admission_policy": "standard",
-  "transport_requirements": []
+  "transport_conditions": {
+    "cargoverse:keep_dry": {
+      "max_humidity": 70,
+      "preferred_target": 50,
+      "loss": {
+        "grace_ticks": 2400,
+        "interval_ticks": 1200,
+        "amount": 8
+      }
+    }
+  }
 }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_l",
   "manufacturer": "cargoverse:rex",
-  "display_name": "REX Salvage 翻修通用柜 L 型",
+  "display_name": "REX Salvage 修复货柜 L 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
@@ -17,5 +17,18 @@
   "tags": [
     "series.rex.salvage"
   ],
-  "cargo_class_capacity_modifiers": {}
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:cushioning": {
+      "level": 2,
+      "velocity_change_bonus": 5
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
 }

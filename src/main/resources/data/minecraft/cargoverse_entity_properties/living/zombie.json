@@ -1,8 +1,22 @@
 {
   "schema_version": 3,
   "form": "living",
-  "mass_per_entity": 30,
+  "mass_per_entity": 4,
   "space_units": 3,
+  "environment": "land",
   "decal": "cargoverse:decal_none",
-  "transport_conditions": {}
+  "transport_conditions": {
+    "cargoverse:light_sensitive": {
+      "max_light": 5,
+      "loss": {
+        "grace_ticks": 200,
+        "interval_ticks": 200,
+        "amount": 1
+      }
+    },
+    "cargoverse:fragile": {
+      "max_velocity_change": 16,
+      "damage_amount": 1
+    }
+  }
 }

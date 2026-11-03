@@ -1,14 +1,40 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "form": "solid",
-  "unit_mass": 0.1,
+  "unit_mass": 0.2,
   "decal": "cargoverse:decal_food",
   "admission_policy": "standard",
-  "transport_requirements": [
-    {
-      "id": "cargoverse:fragile",
-      "speed_delta_threshold": 3,
-      "loss_count": 1
+  "transport_conditions": {
+    "cargoverse:fragile": {
+      "max_velocity_change": 10,
+      "damage_amount": 1
+    },
+    "cargoverse:keep_upright": {
+      "max_tilt_degrees": 30,
+      "loss": {
+        "grace_ticks": 60,
+        "interval_ticks": 200,
+        "amount": 2
+      }
+    },
+    "cargoverse:perishable": {
+      "budget_ticks": 36000,
+      "temperature_rates": {
+        "breakpoints": [
+          10,
+          30
+        ],
+        "rates": [
+          0.25,
+          1,
+          2
+        ]
+      },
+      "preferred_temperature": 8,
+      "loss": {
+        "interval_ticks": 1200,
+        "amount": 2
+      }
     }
-  ]
+  }
 }

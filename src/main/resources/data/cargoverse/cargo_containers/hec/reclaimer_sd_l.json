@@ -19,5 +19,6 @@
     "deferred_content"
   ],
   "cargo_class_capacity_modifiers": {},
-  "capacity": 0
+  "capacity": 0,
+  "abilities": {}
 }

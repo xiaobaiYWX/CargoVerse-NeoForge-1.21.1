@@ -74,19 +74,18 @@ class TradePointStructureResourcesTest {
                 assertTrue(point.modules().isEmpty(), "Ground stations have no manufacturing or registration service");
                 assertFalse(manufacturing.containsKey(point.id()));
                 var table = json(resource(ResourceTableDefinition.DIRECTORY, point.resourceTable().toString(), ".json"));
-                assertTrue(table.getAsJsonArray("acquisitions").isEmpty());
+                assertFalse(table.getAsJsonArray("acquisitions").isEmpty());
                 for (var value : table.getAsJsonArray("acquisitions")) {
                     var acquisition = value.getAsJsonObject();
-                    assertEquals(Set.of("cargo_good", "daily_limit",
-                            "price_multiplier"),
+                    assertEquals(Set.of("rule_id", "item", "daily_limit", "unit_price", "license_experience_per_item", "prosperity_experience_per_item"),
                         acquisition.keySet(), "Ground station acquisitions use explicit daily quotas without inventory");
                     assertTrue(acquisition.get("daily_limit").getAsInt() > 0);
                 }
                 var sales = table.getAsJsonArray("sales");
-                assertTrue(sales.isEmpty(), "NPC cargo catalog is intentionally empty");
+                assertFalse(sales.isEmpty());
                 for (var value : sales) {
                     var sale = value.getAsJsonObject();
-                    var inventory = sale.getAsJsonObject("inventory");
+                    var inventory = sale.getAsJsonObject("stock");
                     assertNotNull(inventory);
                     assertTrue(inventory.get("initial").getAsDouble() <= inventory.get("capacity").getAsDouble());
                     for (String field : new String[]{"initial", "capacity", "daily_restock"}) {
@@ -122,8 +121,8 @@ class TradePointStructureResourcesTest {
             registrationStations++;
             assertFalse(point.modules().containsKey("shop"), "Do not invent item-shop catalogues");
         }
-        assertEquals(66, recipes);
-        assertEquals(40, models.size());
+        assertEquals(75, recipes);
+        assertEquals(49, models.size());
         assertEquals(24, registrationStations);
         assertEquals(16, groundStations);
         var formal = new HashSet<>(points.keySet());
@@ -241,8 +240,8 @@ class TradePointStructureResourcesTest {
         var catalogId = ResourceLocation.parse("cargoverse:market/test_station/all_containers");
         var a = tables.resolve(aId).orElseThrow();
         var b = tables.resolve(bId).orElseThrow();
-        assertEquals(76, a.sales().size());
-        assertEquals(74, b.sales().size());
+        assertEquals(80, a.sales().size());
+        assertEquals(78, b.sales().size());
         assertEquals(a.saleGoods(), b.acquisitionGoods(), "Every A shipment has a buyer at B");
         assertEquals(b.saleGoods(), a.acquisitionGoods(), "Every B shipment has a buyer at A");
         Set<String> allSupplied = new HashSet<>(a.saleGoods());
@@ -252,7 +251,7 @@ class TradePointStructureResourcesTest {
             cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
                 == cn.or15.cargoverse.cargo.content.CargoKind.SOLID).count(),
             "All current designed actual items are supplied");
-        assertEquals(Set.of("cargoverse:liquid/cargoverse/magma_gas"),
+        assertEquals(Set.of("cargoverse:liquid/cargoverse/magma_gas", "cargoverse:liquid/minecraft/water", "cargoverse:liquid/minecraft/lava", "cargoverse:liquid/minecraft/milk", "cargoverse:liquid/create/honey", "cargoverse:liquid/create/chocolate", "cargoverse:liquid/create/tea", "cargoverse:liquid/create/potion", "cargoverse:liquid/aeronautics/levitite_blend"),
             allSupplied.stream().filter(id -> cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
                 == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID)
                 .collect(java.util.stream.Collectors.toSet()));
@@ -278,11 +277,10 @@ class TradePointStructureResourcesTest {
             else if (!recipe.id().startsWith("test_"))
                 unprefixedTestOnlyContainers.add(recipe.cargoContainerDefinition());
         });
-        assertEquals(Set.of("spl/cistern_sd_m", "spl/cistern_sd_l", "hri/crucible_si_m",
-            "hri/crucible_si_l", "hec/boreas_hd_m", "hec/boreas_hd_l").stream()
+        assertEquals(Set.of("vbs/biopod_sd_s", "vbs/biopod_sd_m", "vbs/biopod_sd_l").stream()
             .map(id -> ResourceLocation.fromNamespaceAndPath("cargoverse", id))
             .collect(java.util.stream.Collectors.toSet()), unprefixedTestOnlyContainers,
-            "Only the six provisional liquid/gas recipes use unprefixed IDs without a formal station recipe");
+            "BioPod validation models are available at test stations");
 
         Set<String> testStructures = new HashSet<>();
         for (var id : Set.of(aId, bId)) {
