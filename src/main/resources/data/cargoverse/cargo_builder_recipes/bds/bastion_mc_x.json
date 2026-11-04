@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:bds/bastion_mc_x",
+  "duration_ticks": 400,
+  "required_license": "X",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 168
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:chain"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:leather"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:piston"
+      },
+      "count": 7
+    },
+    {
+      "ingredient": {
+        "item": "create:cogwheel"
+      },
+      "count": 7
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 14
+    }
+  ]
+}

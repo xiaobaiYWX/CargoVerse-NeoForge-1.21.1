@@ -106,6 +106,11 @@ public final class CargoInstanceRepository {
     }
 
     // Called by the deletion service after it has selected the physical owning level.
+    public void discardConstruction(long id) {
+        var asset = data.get(id);
+        if (asset != null && "building".equals(asset.status()) && asset.physical() == null) remove(id);
+    }
+
     void remove(long containerId) {
         CargoPhysicalRefreshService.forget(level.getServer(), containerId);
         cn.or15.cargoverse.cargo.transport.CargoTransportService.forgetMotion(level,containerId);

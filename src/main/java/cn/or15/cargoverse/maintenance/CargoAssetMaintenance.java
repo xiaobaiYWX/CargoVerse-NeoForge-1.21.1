@@ -28,7 +28,7 @@ public final class CargoAssetMaintenance {
         long offlineRetention = CargoVerseConfig.cargoOwnerOfflineRetentionDays() * MILLIS_PER_DAY;
         for (var asset : data.pollMaintenance(OBSERVATION_BUDGET)) {
             // Lost starter equipment remains registered until its owner deletes it.
-            if (asset.starterContainer()) continue;
+            if (asset.starterContainer() || "building".equals(asset.status())) continue;
             if (data.isRemovalPending(asset.containerId())) continue;
             var physical = asset.physical();
             var target = CargoRemovalHelper.targetLevel(server, physical);

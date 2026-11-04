@@ -151,6 +151,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_BUILDER.get(),cn.or15.cargoverse.client.screen.CargoBuilderScreen::new);
         ClientPacketDispatcher.bind(CargoVerseClientPacketHandler.INSTANCE);
         PlayerShippingProfileScreenDispatcher.bind(profile ->
                 net.minecraft.client.Minecraft.getInstance().setScreen(
@@ -206,6 +207,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.CARGO_BUILDER.get(),cn.or15.cargoverse.client.renderer.CargoBuilderRenderer::new);
         WorldUiClientBootstrap.bootstrap();
         event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
             cn.or15.cargoverse.client.renderer.TradeMapTableRenderer::new);

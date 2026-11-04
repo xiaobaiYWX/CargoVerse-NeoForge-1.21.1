@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:bds/sentinel_mc_m",
+  "duration_ticks": 400,
+  "required_license": "M",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 40
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:leather"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:chain"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "create:cogwheel"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 4
+    }
+  ]
+}

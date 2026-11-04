@@ -76,4 +76,11 @@ class CargoContainerDispatchPointsTest {
             equipment, CargoLoad.EMPTY, source.physical(), status, "", 1L, 0L,
             source.sourceTerminal());
     }
+    @Test void constructionReservesPointsBeforeAContainerExistsPhysically() {
+        var owner=UUID.randomUUID();var building=withOwnerAndStatus(5L,owner,"building");
+        var usage=CargoContainerDispatchPoints.usage(java.util.List.of(building),"S");
+        assertEquals(2,usage.occupied());assertFalse(building.isActive());
+        assertEquals(0,CargoContainerDispatchPoints.usage(java.util.List.of(),"S").occupied());
+    }
+
 }

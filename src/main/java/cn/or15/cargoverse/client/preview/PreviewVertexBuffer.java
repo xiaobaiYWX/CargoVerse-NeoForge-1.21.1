@@ -41,7 +41,9 @@ final class PreviewVertexBuffer implements VertexConsumer {
     long bytes() { return (long) data.length * Float.BYTES; }
     int vertices() { return size / STRIDE; }
 
-    void render(PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
+    void render(PoseStack.Pose pose, VertexConsumer out, int light, int overlay){render(pose,out,light,overlay,0xFFFFFFFF);}
+
+    void render(PoseStack.Pose pose, VertexConsumer out, int light, int overlay,int tint) {
         if (!sealed) throw new IllegalStateException("Preview mesh is not complete");
         // VertexConsumer's matrix overloads allocate vectors per vertex. Reuse two for this layer.
         Vector3f position = new Vector3f(), normal = new Vector3f();
@@ -51,8 +53,11 @@ final class PreviewVertexBuffer implements VertexConsumer {
             int baked = Float.floatToRawIntBits(data[i + 9]);
             int combinedLight = Math.max(light & 0xFFFF, baked & 0xFFFF)
                 | Math.max(light >>> 16 & 0xFFFF, baked >>> 16 & 0xFFFF) << 16;
+            int color=Float.floatToRawIntBits(data[i+3]);
+            int mixed=(((color>>>24)&255)*((tint>>>24)&255)/255)<<24|(((color>>>16)&255)*((tint>>>16)&255)/255)<<16
+                |(((color>>>8)&255)*((tint>>>8)&255)/255)<<8|(color&255)*(tint&255)/255;
             out.addVertex(position.x, position.y, position.z)
-                .setColor(Float.floatToRawIntBits(data[i + 3])).setUv(data[i + 4], data[i + 5])
+                .setColor(mixed).setUv(data[i + 4], data[i + 5])
                 .setOverlay(overlay).setLight(combinedLight)
                 .setNormal(normal.x, normal.y, normal.z);
         }

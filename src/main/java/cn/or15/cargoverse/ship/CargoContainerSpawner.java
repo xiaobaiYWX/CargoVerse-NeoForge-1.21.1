@@ -38,8 +38,14 @@ public final class CargoContainerSpawner {
         Optional<StructureTemplate> optionalTemplate = level.getStructureManager().get(templateId);
         if (optionalTemplate.isEmpty())
             return CargoContainerSpawnResult.failure("Template not found: " + templateId);
-        StructureTemplate template = optionalTemplate.get();
-        Vec3i size = template.getSize();
+        return spawnPrepared(level,asset,bottomCenter,optionalTemplate.get(),net.minecraft.world.level.block.Rotation.NONE);
+    }
+
+    /** A builder supplies its frozen template; later resource reloads cannot change the workpiece. */
+    public static CargoContainerSpawnResult spawnPrepared(ServerLevel level,CargoContainerInstance asset,
+            BlockPos bottomCenter,StructureTemplate template,net.minecraft.world.level.block.Rotation rotation) {
+        ResourceLocation templateId=ResourceLocation.parse(asset.container().templateId());
+        Vec3i size = template.getSize(rotation);
         if(template.filterBlocks(BlockPos.ZERO,new StructurePlaceSettings(),cn.or15.cargoverse.registry.ModBlocks.CARGO_MASS_PLACEHOLDER.get()).isEmpty())
             return CargoContainerSpawnResult.failure("Template has no mass anchors: "+templateId);
         if (size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0)
@@ -53,8 +59,9 @@ public final class CargoContainerSpawner {
         if (!area.clear()) {
             return CargoContainerSpawnResult.failure(area.failureCode());
         }
-        if (!template.placeInWorld(level, origin, origin,
-            new StructurePlaceSettings().setIgnoreEntities(true), level.random, Block.UPDATE_ALL))
+        BlockPos placement=template.getZeroPositionWithTransform(origin,net.minecraft.world.level.block.Mirror.NONE,rotation);
+        if (!template.placeInWorld(level, placement, origin,
+            new StructurePlaceSettings().setRotation(rotation).setIgnoreEntities(true), level.random, Block.UPDATE_ALL))
             return CargoContainerSpawnResult.failure("Template placement failed: " + templateId);
 
         sanitizeTemplatePlacedBlocks(level, origin, size);
@@ -74,7 +81,7 @@ public final class CargoContainerSpawner {
             if(level.getBlockEntity(origin.offset(pos)) instanceof cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity anchor) anchor.bind(asset.containerId());
         }
         CargoMassPlaceholderHelper.MassAssignment mass = CargoMassPlaceholderHelper.assign(
-            level, placedBlocks, offer.stats().emptyMass(), 0.0D);
+            level, placedBlocks, asset.container().emptyMass(), 0.0D);
         CargoContainerInstance resolvedAsset = asset.withContainer(
             asset.container().withEmptyMass(mass.containerMass()));
 
@@ -87,8 +94,8 @@ public final class CargoContainerSpawner {
         if (physics.assembled()) entry = entry.withPhysics(physics.provider(), physics.physicsId(), physics.runtimeId());
         repository.save(resolvedAsset.withPhysical(entry));
 
-        return CargoContainerSpawnResult.success(offer.container().id().toString(), templateId.toString(), origin,
-            cargoBoxId, placedBlocks.size(), offer.displayName(), offer.cargoLevel(), mass.effectiveMass());
+        return CargoContainerSpawnResult.success(asset.containerDefinitionId(), templateId.toString(), origin,
+            cargoBoxId, placedBlocks.size(), asset.displayName(), asset.container().sizeClass(), mass.effectiveMass());
     }
 
     private static List<BlockPos> collectPlacedBlocks(ServerLevel level, BlockPos origin, Vec3i size) {

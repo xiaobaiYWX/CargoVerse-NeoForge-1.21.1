@@ -66,6 +66,28 @@ public final class CargoContainerSavedData extends SavedData {
         if(value!=null && value.load().content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living)
             living.entities().forEach(entity->livingOwners.put(entity.uuid(),value.containerId()));
     }
+    private static final int MAX_BUILDER_JOBS = 4096;
+    private final Map<Long, CompoundTag> builderJobs = new LinkedHashMap<>();
+
+    /** Server-thread task state; progress mutations must mark this ledger dirty. */
+    public CompoundTag builderJob(long id) { return builderJobs.get(id); }
+
+    public java.util.Collection<CompoundTag> builderJobs() {
+        return List.copyOf(builderJobs.values());
+    }
+
+    public void putBuilderJob(long id, CompoundTag job) {
+        if (!builderJobs.containsKey(id) && builderJobs.size() >= MAX_BUILDER_JOBS)
+            throw new IllegalStateException("Too many builder jobs");
+        builderJobs.put(id, job);
+        setDirty();
+    }
+
+    public CompoundTag removeBuilderJob(long id) {
+        var job = builderJobs.remove(id);
+        setDirty();
+        return job;
+    }
     private long maintenanceCursor;
     private long nextContainerId = 1L;
     private long transportScheduleVersion;
@@ -82,6 +104,12 @@ public final class CargoContainerSavedData extends SavedData {
         CargoContainerSavedData data = new CargoContainerSavedData();
         if (tag == null || tag.getInt("DataVersion") != DATA_VERSION) return data;
         data.nextContainerId = Math.max(1L, tag.getLong("NextContainerId"));
+        var jobs = tag.getList("BuilderJobs", Tag.TAG_COMPOUND);
+        if (jobs.size() > MAX_BUILDER_JOBS) throw new IllegalArgumentException("Too many builder jobs");
+        for (int i = 0; i < jobs.size(); i++) {
+            var job = jobs.getCompound(i);
+            data.builderJobs.put(job.getLong("Id"), job.copy());
+        }
         var releases=tag.getList("LivingReleases",Tag.TAG_COMPOUND);
         if(releases.size()>4096) throw new IllegalArgumentException("Too many living recovery records");
         for(int i=0;i<releases.size();i++) {
@@ -118,6 +146,9 @@ public final class CargoContainerSavedData extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("DataVersion", DATA_VERSION);
         var releases=new ListTag();livingReleases.values().forEach(row->releases.add(row.copy()));tag.put("LivingReleases",releases);
+        var jobs = new ListTag();
+        builderJobs.values().forEach(job -> jobs.add(job.copy()));
+        tag.put("BuilderJobs", jobs);
         tag.putLong("NextContainerId", nextContainerId);
         ListTag containers = new ListTag();
         for (CargoContainerInstance value : entries.values()) {

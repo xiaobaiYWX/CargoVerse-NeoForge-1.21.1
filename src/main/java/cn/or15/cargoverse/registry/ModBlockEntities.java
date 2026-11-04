@@ -31,6 +31,8 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
         DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CargoVerseMod.MOD_ID);
 
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity>> CARGO_BUILDER=BLOCK_ENTITY_TYPES.register("cargo_builder",()->BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity::new,ModBlocks.CARGO_BUILDER.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity>> PLAYER_BIO_PACKER = BLOCK_ENTITY_TYPES.register(
         "player_bio_packer", () -> BlockEntityType.Builder.of(cn.or15.cargoverse.blockentity.PlayerBioPackerBlockEntity::new, ModBlocks.PLAYER_BIO_PACKER.get()).build(null));
 

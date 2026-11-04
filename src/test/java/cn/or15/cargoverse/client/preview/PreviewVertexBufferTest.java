@@ -45,6 +45,12 @@ class PreviewVertexBufferTest {
         assertEquals(0xF000F0, output.light); assertEquals(0, output.overlay);
     }
 
+
+    @Test void hologramTintChangesSubmissionWithoutMutatingSharedMesh() {
+        var mesh=new PreviewVertexBuffer();mesh.addVertex(0,0,0).setColor(0xFFFFFFFF).setUv(0,0).setNormal(0,1,0);mesh.seal();
+        var out=new Capture();mesh.render(new PoseStack().last(),out,0,0,0x6655DDEE);assertEquals(0x6655DDEE,out.color);
+        mesh.render(new PoseStack().last(),out,0,0);assertEquals(0xFFFFFFFF,out.color);
+    }
     private static final class Capture implements VertexConsumer {
         float x, y, z, u, v, nx, ny, nz;
         int count, color, light, overlay;

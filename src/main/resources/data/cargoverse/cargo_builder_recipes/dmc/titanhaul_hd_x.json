@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:dmc/titanhaul_hd_x",
+  "duration_ticks": 400,
+  "required_license": "X",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 196
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 56
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:chain"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:piston"
+      },
+      "count": 7
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 14
+    }
+  ]
+}

@@ -61,6 +61,8 @@ public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
         DeferredRegister.create(Registries.BLOCK, CargoVerseMod.MOD_ID);
 
+    public static final DeferredHolder<Block,Block> CARGO_BUILDER=BLOCKS.register("cargo_builder",cn.or15.cargoverse.block.CargoBuilderBlock::new);
+
     public static final DeferredHolder<Block, Block> NAVIGATION_GUIDE =
         BLOCKS.register("navigation_guide", cn.or15.cargoverse.block.NavigationGuideBlock::new);
 

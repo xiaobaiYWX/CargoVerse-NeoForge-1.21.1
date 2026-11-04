@@ -20,6 +20,9 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(Registries.ITEM, CargoVerseMod.MOD_ID);
 
+    public static final DeferredHolder<Item,Item> CARGO_BUILDER=registerBlockItem("cargo_builder",ModBlocks.CARGO_BUILDER);
+    public static final DeferredHolder<Item,Item> CARGO_BLUEPRINT=ITEMS.register("cargo_blueprint",()->new Item(new Item.Properties().stacksTo(1)));
+
     public static final DeferredHolder<Item,Item> MAGMA_GAS_BUCKET=ITEMS.register("magma_gas_bucket",()->
         new net.minecraft.world.item.BucketItem(ModFluids.MAGMA_GAS.get(),new Item.Properties()
             .craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));

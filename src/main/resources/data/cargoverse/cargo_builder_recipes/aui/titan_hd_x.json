@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:aui/titan_hd_x",
+  "duration_ticks": 400,
+  "required_license": "X",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 168
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:oak_planks"
+      },
+      "count": 84
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:chain"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 14
+    }
+  ]
+}

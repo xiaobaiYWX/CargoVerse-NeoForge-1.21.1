@@ -24,6 +24,8 @@ public final class ModMenus {
         PLAYER_TRADE_BEACON = MENUS.register("player_trade_beacon", () ->
             IMenuTypeExtension.create(cn.or15.cargoverse.menu.PlayerTradeBeaconMenu::new));
 
+    public static final DeferredHolder<MenuType<?>,MenuType<cn.or15.cargoverse.menu.CargoBuilderMenu>> CARGO_BUILDER=MENUS.register("cargo_builder",()->IMenuTypeExtension.create(cn.or15.cargoverse.menu.CargoBuilderMenu::new));
+
     private ModMenus() {
     }
 }

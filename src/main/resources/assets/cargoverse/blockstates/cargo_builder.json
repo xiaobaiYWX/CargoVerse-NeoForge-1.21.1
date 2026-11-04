@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "cargoverse:block/cargo_builder/body"
+    }
+  }
+}

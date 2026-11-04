@@ -467,6 +467,14 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 `ModFluids` 注册测试流体 `cargoverse:magma_gas` 及 flowing 变体，两者保留 `c:gaseous`；桶与客户端纹理使用原版岩浆资源占位，不生成世界流体方块。两份 liquid 属性声明每1000mB=1Kpg及易挥发条件。Boreas M/L 属于 liquid，容量120000/240000mB，空重90/190Kpg，气密2；既可装燃气也可装普通液体。测试站 A 出售、B 收购，type 均为 liquid；正式自然站交易表仍待配置。统一玩法与配置见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。
 
+## 独立蓝图与货柜搭建器
+
+`CargoBuilderRecipes`加载独立的`cargo_builder_recipes`，不读取贸易点；`CargoBlueprints`提供纸张外观的可复用型号蓝图。`CargoBuilderBlockEntity`只持有普通输入、所有者及任务引用，`CargoContainerSavedData.BuilderJobs`持有冻结模板、实际托管耗材／蓝图、输出区域与进度。开工先验证材料、许可、调度点与世界／Sable净空，再以`building`资产预留调度点和施工区域；未完成资产不进入普通使用或闲置清理。完工复用`CargoContainerSpawner.spawnPrepared`与原生组件转换／组装，正常重载不依赖重新读取模板资源。
+
+施工逐tick只推进计数，客户端使用共享预览网格显示从下向上的视觉工作件，不放置中间实体方块。净空只在开工和完工检查，100%受阻时每20tick重试；拆台按全局托管记录返还，普通卸载暂停。预览更新不广播完整模板NBT或托管库存。现有贸易点即时制造继续保留；简易GUI、固定20秒和无动力／VB费用的边界见[搭建器说明](../CargoVerse-Docs/docs/01货柜系统/01核心系统/18_货柜搭建器.md)。正常保存恢复已测，不宣称具备任意断电时刻的跨文件原子性。
+
+搭建器本体由中央／左／右／上四个物理成员组成，只有中央控制器有库存和Tick；`TerminalControllerLifecycle`负责任意成员拆除的整机清理与一次性返还。`CargoBuilderSurfaces`以模型像素和原始旋转枢轴描述仪表及控件，`CargoBuilderWorldUi`将两个按钮接入统一权限、射线、动作与反馈服务；客户端使用现有翻牌、状态灯及大按钮，不创建独立命中或绘制框架。蓝图名称与缺料投影按秒刷新，遮挡灯只消费已有开工／完工检查结果。专用本体纹理与客户端双无人机演出已接入，正式GUI另行推进。`CargoBuilderDrones`仅持有弱引用视觉状态；折叠源模型分部缓存，旋翼／工具按枢轴旋转，按现有任务ID切换起降、悬停和返航，不增加实体、服务端采样或位置包。粒子和渲染按距离与总预算限制。
+
 ## 生物仓库与原生装卸
 
 `PlayerBioPackerBlockEntity` 是物流端点与本地黄色区域控制器，三根被动杆复用 `PlayerTradeAreaFormationService`。`PlayerTradeLivingInventory` 每20tick按EntityType汇总有效已加载区域内的世界生物，失效标记单独判定，避免Long.MIN_VALUE时间差溢出；提交使用新鲜候选，不能用缓存授权。核心只保存 `LivingOffers`，一物种一行。

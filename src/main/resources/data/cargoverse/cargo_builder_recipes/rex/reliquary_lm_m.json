@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:rex/reliquary_lm_m",
+  "duration_ticks": 400,
+  "required_license": "M",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 32
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:oak_planks"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "create:cogwheel"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 4
+    }
+  ]
+}

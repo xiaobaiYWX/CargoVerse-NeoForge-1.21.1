@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:aui/atlas_sd_x",
+  "duration_ticks": 400,
+  "required_license": "X",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 112
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:oak_planks"
+      },
+      "count": 56
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 14
+    }
+  ]
+}

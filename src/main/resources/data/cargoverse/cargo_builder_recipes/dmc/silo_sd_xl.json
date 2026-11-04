@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:dmc/silo_sd_xl",
+  "duration_ticks": 400,
+  "required_license": "XL",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 336
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 96
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:chain"
+      },
+      "count": 48
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:piston"
+      },
+      "count": 12
+    }
+  ]
+}

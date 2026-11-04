@@ -1,0 +1,177 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "2": "cargoverse:block/cargo_builder/drone/propeller_assembly",
+    "3": "cargoverse:block/cargo_builder/drone/welding_equipment",
+    "4": "cargoverse:block/cargo_builder/drone/body",
+    "particle": "cargoverse:block/cargo_builder/drone/propeller_assembly"
+  },
+  "elements": [
+    {
+      "from": [
+        13,
+        3,
+        6
+      ],
+      "to": [
+        13,
+        4,
+        11
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          7,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation": 270,
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            6,
+            5,
+            5,
+            10
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            6,
+            5,
+            5,
+            10
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        3,
+        8
+      ],
+      "to": [
+        14,
+        4,
+        9
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11,
+          7,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            7,
+            2,
+            9
+          ],
+          "rotation": 270,
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            8,
+            5,
+            7,
+            6
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            3,
+            7,
+            2,
+            9
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            4,
+            7,
+            3,
+            8
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            3,
+            7,
+            2,
+            9
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            3,
+            7,
+            2,
+            9
+          ],
+          "rotation": 90,
+          "texture": "#2"
+        }
+      }
+    }
+  ]
+}

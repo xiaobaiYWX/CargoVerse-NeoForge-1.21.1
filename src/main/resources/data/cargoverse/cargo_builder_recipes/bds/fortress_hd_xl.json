@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:bds/fortress_hd_xl",
+  "duration_ticks": 400,
+  "required_license": "XL",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 336
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:obsidian"
+      },
+      "count": 96
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:chain"
+      },
+      "count": 48
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 48
+    },
+    {
+      "ingredient": {
+        "item": "create:cogwheel"
+      },
+      "count": 12
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 24
+    }
+  ]
+}

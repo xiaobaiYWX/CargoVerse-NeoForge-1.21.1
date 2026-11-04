@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "container": "cargoverse:aui/vulcan_sd_x",
+  "duration_ticks": 400,
+  "required_license": "X",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 112
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:comparator"
+      },
+      "count": 7
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:sponge"
+      },
+      "count": 7
+    }
+  ]
+}

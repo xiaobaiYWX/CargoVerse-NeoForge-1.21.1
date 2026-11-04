@@ -36,6 +36,10 @@ public final class CargoPreviewMeshes {
 
     public static void render(CargoStructurePreviewSnapshot snapshot, PoseStack poses,
                                MultiBufferSource buffers, int light, int overlay) {
+        render(snapshot,poses,buffers,light,overlay,0xFFFFFFFF,false);
+    }
+    /** Builder workpieces share cached geometry and tint only at submission. */
+    public static void render(CargoStructurePreviewSnapshot snapshot,PoseStack poses,MultiBufferSource buffers,int light,int overlay,int tint,boolean hologram) {
         if (snapshot.isEmpty()) return;
         Build build = ALIASES.get(snapshot);
         if (build == null || build.cancelled) {
@@ -50,9 +54,9 @@ public final class CargoPreviewMeshes {
         }
         build.lastAccess = System.nanoTime();
         if (!build.complete || build.cancelled) return; // Never show a partially built structure.
-        for (var layer : build.layers.entrySet()) layer.getValue().render(poses.last(), buffers.getBuffer(layer.getKey()), light, overlay);
+        for (var layer : build.layers.entrySet()) layer.getValue().render(poses.last(), buffers.getBuffer(hologram?RenderType.entityTranslucent(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS):layer.getKey()), light, overlay,tint);
         // Custom item/block-entity renderers are intentionally not frozen into an invalid static mesh.
-        for (var block : build.special) {
+        for (var block : hologram?java.util.List.<CargoStructurePreviewSnapshot.PreviewBlock>of():build.special) {
             poses.pushPose();
             try {
                 poses.translate(block.x(), block.y(), block.z());

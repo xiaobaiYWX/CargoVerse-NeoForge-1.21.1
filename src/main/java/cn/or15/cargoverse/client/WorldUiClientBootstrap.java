@@ -28,6 +28,7 @@ public final class WorldUiClientBootstrap {
         PlayerTradePointRenderer.registerWorldUiRenderer();
         PlayerTradePointAuxiliaryRenderer.registerWorldUiRenderer();
         CargoManufacturingPlatformRenderer.registerWorldUiRenderer();
+        cn.or15.cargoverse.client.renderer.CargoBuilderRenderer.registerWorldUiRenderer();
         ItemVendingMachineRenderer.registerWorldUiRenderer();
         InstrumentTestRenderer.registerWorldUiRenderer();
         cn.or15.cargoverse.client.renderer.VehicleInstrumentTestRenderer.registerWorldUiRenderer();
