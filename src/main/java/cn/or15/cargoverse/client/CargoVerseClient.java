@@ -151,6 +151,7 @@ public final class CargoVerseClient {
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_BLUEPRINT_PRINTER.get(),cn.or15.cargoverse.client.screen.CargoBlueprintPrinterScreen::new);
         event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_BUILDER.get(),cn.or15.cargoverse.client.screen.CargoBuilderScreen::new);
         ClientPacketDispatcher.bind(CargoVerseClientPacketHandler.INSTANCE);
         PlayerShippingProfileScreenDispatcher.bind(profile ->

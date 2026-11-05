@@ -34,6 +34,8 @@ public final class CargoManufacturingPlatformRenderer
     implements BlockEntityRenderer<CargoManufacturingPlatformBlockEntity> {
     private static final PartialModel BODY =
         ModPartialModels.block("cargo_manufacturing_platform/body");
+    private static final PartialModel BLANK = ModPartialModels.block("cargo_manufacturing_platform/blank");
+    private static final PartialModel PRINTED = ModPartialModels.block("cargo_manufacturing_platform/printed");
     private static final CargoManufacturingPlatformDisplay DISPLAY =
         new CargoManufacturingPlatformDisplay();
     private static final HolographicProjection HOLOGRAM =
@@ -66,6 +68,10 @@ public final class CargoManufacturingPlatformRenderer
         CachedBuffers.partial(BODY, state)
             .light(packedLight)
             .renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
+        if (!platform.blueprint().isEmpty()) {
+            CachedBuffers.partial(cn.or15.cargoverse.manufacturing.builder.CargoBlueprints.isBlank(platform.blueprint()) ? BLANK : PRINTED, state)
+                .light(packedLight).renderInto(poseStack, buffers.getBuffer(RenderType.cutout()));
+        }
         poseStack.popPose();
 
         var target = platform.worldUiTargetSnapshot();
@@ -85,7 +91,7 @@ public final class CargoManufacturingPlatformRenderer
                 platform.getBlockPos(), state, poseStack, buffers, this.font,
                 packedLight);
             Vec3 base = rotateFacing(new Vec3(-8.0D/16.0D,
-                16.5D/16.0D, 7.0D/16.0D),
+                16.5D/16.0D, 23.0D/16.0D),
                 state.getValue(CargoManufacturingPlatformBlock.FACING));
             var preview = platform.display().preview();
             float scale = preview.isEmpty() ? 0.04F
@@ -94,7 +100,7 @@ public final class CargoManufacturingPlatformRenderer
             HOLOGRAM.render(preview, state, poseStack, buffers, packedLight,
                 packedOverlay, renderOrigin, base,
                 new HolographicProjection.Settings(
-                    scale, 0.08D, 90.0F, state.getValue(CargoManufacturingPlatformBlock.FACING)));
+                    scale, 0.08D, 180.0F, state.getValue(CargoManufacturingPlatformBlock.FACING)));
         }
         WorldUiWorldRenderer.render(target,
             new CargoManufacturingPlatformViewState(platform.uiRevision(),

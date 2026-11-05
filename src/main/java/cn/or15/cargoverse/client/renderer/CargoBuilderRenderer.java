@@ -30,6 +30,8 @@ import java.util.*;
 
 /** Construction is a visual workpiece; only the final transaction places functional blocks. */
 public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuilderBlockEntity> {
+    private static final PartialModel BLANK = ModPartialModels.block("cargo_builder/blank");
+    private static final PartialModel PRINTED = ModPartialModels.block("cargo_builder/printed");
     private static final PartialModel BODY = ModPartialModels.block("cargo_builder/body");
     private static final SplitFlapDisplay NAME =
             new SplitFlapDisplay(
@@ -151,6 +153,10 @@ public final class CargoBuilderRenderer implements BlockEntityRenderer<CargoBuil
         CachedBuffers.partial(BODY, state)
                 .light(light)
                 .renderInto(poses, buffers.getBuffer(RenderType.cutout()));
+        var blueprint=be.displayedBlueprint();
+        if (!blueprint.isEmpty()) CachedBuffers.partial(
+            cn.or15.cargoverse.manufacturing.builder.CargoBlueprints.isBlank(blueprint) ? BLANK : PRINTED,state)
+            .light(light).renderInto(poses,buffers.getBuffer(RenderType.cutout()));
         poses.popPose();
         var target = be.worldUiTargetSnapshot();
         Vec3 origin = Vec3.atLowerCornerOf(be.getBlockPos());

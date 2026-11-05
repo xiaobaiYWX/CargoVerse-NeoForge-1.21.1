@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "深岩露天矿站 · 矿口备柜与岩芯封装棚",
   "recipes": [
     {
@@ -10,39 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 40
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "dmc_corevault_sd_s",
@@ -52,39 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 150
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 1
-        }
-      ]
+      }
     }
   ]
 }

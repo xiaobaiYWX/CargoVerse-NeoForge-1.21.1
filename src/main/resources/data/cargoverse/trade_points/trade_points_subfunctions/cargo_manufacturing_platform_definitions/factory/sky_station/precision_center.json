@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "精密电子与测绘中心 · 研究运输柜与仪器配载中心",
   "recipes": [
     {
@@ -10,57 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 230
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 1
-        }
-      ]
+      }
     },
     {
       "id": "hri_explorer_si_m",
@@ -70,57 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 460
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 24
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "hri_explorer_si_l",
@@ -130,57 +30,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 920
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "aui_vulcan_sd_m",
@@ -190,39 +40,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 280
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:comparator"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 2
-        }
-      ]
+      }
     }
   ]
 }

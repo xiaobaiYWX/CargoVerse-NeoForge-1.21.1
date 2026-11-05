@@ -11,6 +11,22 @@ import net.minecraft.world.item.ItemStack;
 
 /** Equipment definitions, transport properties and derived native cargo selectors. No abstract goods registry. */
 public final class CargoDataSet {
+    private Map<ResourceLocation,cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.Recipe> manufacturingRecipes=Map.of();
+    private Map<ResourceLocation,cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.Recipe> manufacturingByContainer=Map.of();
+    public void setManufacturingRecipes(Map<ResourceLocation,JsonElement> definitions) {
+        var byId=new LinkedHashMap<ResourceLocation,cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.Recipe>();
+        var byContainer=new LinkedHashMap<ResourceLocation,cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.Recipe>();
+        definitions.forEach((id,json)->{
+            var recipe=cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.parse(id,json.getAsJsonObject());
+            if(!containers.containsKey(recipe.container()))throw new IllegalArgumentException("Unknown manufacturing container "+recipe.container());
+            if(byContainer.putIfAbsent(recipe.container(),recipe)!=null)throw new IllegalArgumentException("Duplicate manufacturing recipe for "+recipe.container());
+            byId.put(id,recipe);
+        });
+        manufacturingRecipes=Map.copyOf(byId);manufacturingByContainer=Map.copyOf(byContainer);
+    }
+    public Optional<cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.Recipe> manufacturingRecipe(ResourceLocation id){return Optional.ofNullable(manufacturingRecipes.get(id));}
+    public Optional<cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.Recipe> manufacturingForContainer(ResourceLocation id){return Optional.ofNullable(manufacturingByContainer.get(id));}
+    public Set<ResourceLocation> manufacturingRecipeIds(){return manufacturingRecipes.keySet();}
     public static final CargoDataSet EMPTY = new CargoDataSet(Map.of(), Map.of());
     private final Map<ResourceLocation, CargoContainerDefinition> containers;
     private final Map<ResourceLocation, cn.or15.cargoverse.cargo.entity.LivingChamber> livingChambers=new LinkedHashMap<>();

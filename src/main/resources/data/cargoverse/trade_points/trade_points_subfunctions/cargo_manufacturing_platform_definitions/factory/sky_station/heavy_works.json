@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "重工材料与矿机厂 · 矿冶承载与稀材柜厂",
   "recipes": [
     {
@@ -10,39 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 40
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "dmc_boreal_sd_l",
@@ -52,39 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 400
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 80
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "dmc_titanhaul_hd_x",
@@ -94,39 +30,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1050
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 196
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 56
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 7
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 14
-        }
-      ]
+      }
     },
     {
       "id": "dmc_titanhaul_hd_xl",
@@ -136,39 +40,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1800
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 336
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 24
-        }
-      ]
+      }
     },
     {
       "id": "dmc_corevault_sd_s",
@@ -178,39 +50,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 150
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 1
-        }
-      ]
+      }
     },
     {
       "id": "dmc_corevault_sd_m",
@@ -220,39 +60,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 300
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 2
-        }
-      ]
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "旧世珍品商馆 · 珍品封装补柜台",
   "recipes": [
     {
@@ -10,39 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 80
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 2
-        }
-      ]
+      }
     }
   ]
 }

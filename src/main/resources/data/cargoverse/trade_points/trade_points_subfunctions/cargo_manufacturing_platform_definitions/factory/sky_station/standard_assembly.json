@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "标准建材装配港 · 建材与工程框架工坊",
   "recipes": [
     {
@@ -10,33 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 80
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "aui_atlas_sd_m",
@@ -46,33 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 160
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "aui_atlas_sd_l",
@@ -82,33 +30,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 320
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "aui_atlas_sd_x",
@@ -118,33 +40,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 560
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 112
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 56
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 14
-        }
-      ]
+      }
     },
     {
       "id": "aui_titan_hd_l",
@@ -154,33 +50,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 400
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "aui_titan_hd_x",
@@ -190,33 +60,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 700
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 168
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 84
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 14
-        }
-      ]
+      }
     },
     {
       "id": "aui_titan_hd_xl",
@@ -226,33 +70,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 288
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 144
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 24
-        }
-      ]
+      }
     }
   ]
 }

@@ -1,0 +1,137 @@
+package cn.or15.cargoverse.manufacturing;
+
+import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
+import cn.or15.cargoverse.blockentity.CargoManufacturingPlatformBlockEntity;
+import cn.or15.cargoverse.item.VoidSettlementUnitItem;
+import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
+import cn.or15.cargoverse.registry.*;
+import cn.or15.cargoverse.trade.*;
+
+import com.mojang.authlib.GameProfile;
+
+import net.minecraft.core.*;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.gametest.*;
+
+import java.util.*;
+
+@GameTestHolder("cargoverse_builder")
+@PrefixGameTestTemplate(false)
+public final class CargoBlueprintFuserGameTests {
+    @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "printer_fuser")
+    public static void publicSlotPrintsOncePersistsAndDropsOnMemberRemoval(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(10, 1, 10));
+        var state = ModBlocks.CARGO_MANUFACTURING_PLATFORM.get().defaultBlockState();
+        level.setBlock(pos, state, 3);
+        CargoManufacturingPlatformBlock.placeMissingParts(level, pos, Direction.NORTH);
+        var be = (CargoManufacturingPlatformBlockEntity) level.getBlockEntity(pos);
+        var owner = player(h, "printer-payer");
+        var visitor = player(h, "printer-visitor");
+        owner.setItemInHand(
+                net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
+        h.assertTrue(!be.interactFuser(owner), "Fuser accepted a non-blueprint");
+        owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, CargoBlueprints.blank());
+        h.assertTrue(
+                be.interactFuser(owner) && owner.getMainHandItem().isEmpty(),
+                "Blank was not transferred");
+        h.assertTrue(
+                be.interactFuser(visitor) && be.blueprint().isEmpty(),
+                "Another player could not retrieve blank");
+        visitor.getInventory().clearContent();
+        owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, CargoBlueprints.blank());
+        be.interactFuser(owner);
+        String id = "printer-fixture";
+        TradePointEconomySavedData.get(level)
+                .registerTradePoint(
+                        id,
+                        new TradePointRegistration(
+                                "cargoverse:market/test_station/a",
+                                level.dimension().location().toString(),
+                                new BlockPos(1000000, 80, 1000000),
+                                Map.of(
+                                        CargoManufacturingOfferService.MODULE_ID,
+                                        new TradePointModuleBinding(
+                                                0,
+                                                ResourceLocation.parse(
+                                                        "cargoverse:market/test_station/all_containers")))));
+        be.bindTradePointInstance(id);
+        var catalog = CargoManufacturingOfferService.catalog(level, id);
+        h.assertTrue(
+                !catalog.offers().isEmpty(),
+                "Fixture catalog empty; active="
+                        + TradePointRegistrationService.isActive(level, id)
+                        + " definition="
+                        + (CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.get(
+                                        "cargoverse:market/test_station/all_containers")
+                                != null));
+        var selected =
+                catalog.offers().stream()
+                        .filter(o -> o.requiredProsperityLevel() == 0 && o.price() > 0)
+                        .findFirst()
+                        .orElseThrow();
+        be.changeRecipe(catalog.offers().indexOf(selected));
+        // changeRecipe moves by one, so explicitly walk to the desired entry.
+        while (be.display().recipeIndex() != catalog.offers().indexOf(selected)) be.changeRecipe(1);
+        h.assertTrue(
+                !be.makeSelected(owner) && CargoBlueprints.isBlank(be.blueprint()),
+                "Insufficient payment consumed blank");
+        var wallet = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
+        VoidSettlementUnitItem.setBalance(wallet, 100000);
+        owner.getInventory().setItem(1, wallet);
+        h.assertTrue(
+                be.makeSelected(owner),
+                "Printing failed without construction materials or spawn locator");
+        h.assertTrue(
+                VoidSettlementUnitItem.balance(wallet) == 100000 - selected.price(),
+                "Wrong print fee");
+        h.assertTrue(!be.makeSelected(owner), "Printed blueprint was overwritten");
+        h.assertTrue(
+                VoidSettlementUnitItem.balance(wallet) == 100000 - selected.price(),
+                "Second print charged twice");
+        var saved = be.saveWithoutMetadata(level.registryAccess());
+        var restored = new CargoManufacturingPlatformBlockEntity(pos, state);
+        restored.loadWithComponents(saved, level.registryAccess());
+        h.assertTrue(
+                ItemStack.isSameItemSameComponents(restored.blueprint(), be.blueprint()),
+                "Fuser content did not persist");
+        h.assertTrue(be.interactFuser(visitor), "Visitor could not collect printed blueprint");
+        h.assertTrue(
+                visitor.getInventory().items.stream()
+                        .anyMatch(s -> CargoBlueprints.recipe(s) != null),
+                "Printed data was lost on retrieval");
+        owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, CargoBlueprints.blank());
+        be.interactFuser(owner);
+        level.removeBlock(
+                CargoManufacturingPlatformBlock.Part.TOP_BACK_CENTER.position(pos, Direction.NORTH),
+                false);
+        h.assertTrue(level.getBlockEntity(pos) == null, "Member removal retained controller");
+        long drops =
+                level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(5)).stream()
+                        .filter(e -> CargoBlueprints.isBlank(e.getItem()))
+                        .mapToInt(e -> e.getItem().getCount())
+                        .sum();
+        h.assertTrue(drops == 1, "Fuser did not drop exactly one blueprint");
+        h.succeed();
+    }
+
+    private static ServerPlayer player(GameTestHelper h, String name) {
+        var p =
+                FakePlayerFactory.get(
+                        h.getLevel(),
+                        new GameProfile(
+                                UUID.nameUUIDFromBytes(
+                                        name.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                                name));
+        p.setGameMode(GameType.CREATIVE);
+        p.getInventory().clearContent();
+        return p;
+    }
+}

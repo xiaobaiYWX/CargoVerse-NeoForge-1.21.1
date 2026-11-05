@@ -15,6 +15,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
@@ -43,6 +45,8 @@ final class CargoBuilderDrones {
         final Vec3[] positions = new Vec3[2], departures = new Vec3[2];
         final double[] yaw = new double[2];
         final double[] spin = new double[2];
+        final CargoBuilderDroneSound[] sound = new CargoBuilderDroneSound[2];
+        final long[] nextWeldSound = new long[2];
         boolean returning;
     }
 
@@ -143,6 +147,26 @@ final class CargoBuilderDrones {
             f.positions[i] = at;
             f.spin[i] = (f.spin[i] + delta * 48 * rotor) % 360;
             Vec3 world = at.add(Vec3.atLowerCornerOf(be.getBlockPos()));
+            updateSound(be, f, i, world, rotor);
+            if (printing
+                    && elapsed >= 40
+                    && cycle.welding()
+                    && target != null
+                    && !Minecraft.getInstance().isPaused()
+                    && camera.distanceToSqr(world) < 24 * 24
+                    && level.getGameTime() >= f.nextWeldSound[i]) {
+                Vec3 weld = target.add(Vec3.atLowerCornerOf(be.getBlockPos()));
+                level.playLocalSound(
+                        weld.x,
+                        weld.y,
+                        weld.z,
+                        SoundEvents.FIRE_EXTINGUISH,
+                        SoundSource.BLOCKS,
+                        0.25F,
+                        1.15F + i * 0.08F,
+                        false);
+                f.nextWeldSound[i] = level.getGameTime() + 12;
+            }
             int light =
                     level.hasChunkAt(BlockPos.containing(world))
                             ? LevelRenderer.getLightColor(level, BlockPos.containing(world))
@@ -184,6 +208,25 @@ final class CargoBuilderDrones {
             if (emit && cycle.welding() && target != null)
                 sparks(level, be, world, target, f.yaw[i]);
         }
+    }
+
+    private static void updateSound(
+            CargoBuilderBlockEntity be, Flight flight, int drone, Vec3 at, double rotor) {
+        var sound = flight.sound[drone];
+        if (rotor <= 0.03
+                || Minecraft.getInstance()
+                                .gameRenderer
+                                .getMainCamera()
+                                .getPosition()
+                                .distanceToSqr(at)
+                        > 32 * 32) {
+            if (sound != null) sound.finish();
+            flight.sound[drone] = null;
+        } else if (sound == null || sound.isStopped()) {
+            sound = new CargoBuilderDroneSound(be, at, (float) rotor, drone);
+            flight.sound[drone] = sound;
+            Minecraft.getInstance().getSoundManager().play(sound);
+        } else sound.update(at, (float) rotor);
     }
 
     AABB bounds(CargoBuilderBlockEntity be) {

@@ -39,7 +39,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +46,7 @@ import java.util.Optional;
 
 /**
  * Three-wide, three-high cargo manufacturing platform rendered by one controller.
- * The lower workbench projects half a block in front of the main two-deep body.
+ * Each member uses a cached slice of the authored printer body and sloped worktops.
  */
 public final class CargoManufacturingPlatformBlock extends BaseEntityBlock
     implements WorldUiPart {
@@ -55,16 +54,6 @@ public final class CargoManufacturingPlatformBlock extends BaseEntityBlock
         BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART =
         EnumProperty.create("part", Part.class);
-    private static final VoxelShape FULL = Shapes.block();
-    private static final VoxelShape FRONT_HALF_NORTH = Block.box(
-        0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D);
-    private static final VoxelShape FRONT_HALF_EAST = Block.box(
-        0.0D, 0.0D, 0.0D, 8.0D, 16.0D, 16.0D);
-    private static final VoxelShape FRONT_HALF_SOUTH = Block.box(
-        0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
-    private static final VoxelShape FRONT_HALF_WEST = Block.box(
-        8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
-
     public CargoManufacturingPlatformBlock() {
         super(Properties.of()
             .mapColor(MapColor.METAL)
@@ -135,7 +124,9 @@ public final class CargoManufacturingPlatformBlock extends BaseEntityBlock
         Direction facing = state.getValue(FACING);
         TerminalControllerLifecycle.removeTerminal(level, pos, state, newState,
             PART, Part.CONTROLLER, List.of(Part.values()),
-            part -> part.position(controllerPos, facing));
+            part -> part.position(controllerPos, facing), () -> {
+                if (level.getBlockEntity(controllerPos) instanceof CargoManufacturingPlatformBlockEntity be) be.dropBlueprint();
+            });
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
@@ -147,14 +138,13 @@ public final class CargoManufacturingPlatformBlock extends BaseEntityBlock
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level,
                                   BlockPos pos, CollisionContext context) {
-        if (state.getValue(PART).localDepth() != 1) return FULL;
-        return switch (state.getValue(FACING)) {
-            case NORTH -> FRONT_HALF_NORTH;
-            case EAST -> FRONT_HALF_EAST;
-            case SOUTH -> FRONT_HALF_SOUTH;
-            case WEST -> FRONT_HALF_WEST;
-            default -> FULL;
-        };
+        return CargoManufacturingPlatformShapes.get(state.getValue(PART), state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level,
+                                           BlockPos pos, CollisionContext context) {
+        return getShape(state, level, pos, context);
     }
 
     @Override

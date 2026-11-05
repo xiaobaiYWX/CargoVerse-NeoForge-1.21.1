@@ -50,10 +50,7 @@ public final class ClientPacketDispatcher {
         handler.openNavigationGuideSettings(packet);
     }
 
-    public static void openCargoManufacturingOrder(
-        OpenCargoManufacturingOrderPacket packet) {
-        handler.openCargoManufacturingOrder(packet);
-    }
+
 
     public static void openCargoTransferOrder(
         CargoTransferOrderPacket packet) {
@@ -121,9 +118,7 @@ public final class ClientPacketDispatcher {
             List<String> removedMarkerIds, boolean fullPlayerSnapshot) {
         }
 
-        default void openCargoManufacturingOrder(
-            OpenCargoManufacturingOrderPacket packet) {
-        }
+
 
         default void openCargoTransferOrder(CargoTransferOrderPacket packet) {
         }

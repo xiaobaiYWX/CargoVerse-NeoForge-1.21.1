@@ -1,7 +1,7 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.cargo.*;
-import cn.or15.cargoverse.manufacturing.CargoManufacturingItemMatcher;
+import cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes;
 import cn.or15.cargoverse.manufacturing.builder.*;
 import cn.or15.cargoverse.menu.*;
 import cn.or15.cargoverse.registry.*;
@@ -31,8 +31,9 @@ import java.util.*;
  */
 public final class CargoBuilderBlockEntity extends BlockEntity
         implements MenuProvider, cn.or15.cargoverse.worldui.WorldUiController {
+    public static final int MAX_OUTPUT_WAIT_TICKS = 3 * 60 * 20;
     public final SimpleContainer inputs =
-            new SimpleContainer(37) {
+            new SimpleContainer(1) {
                 @Override
                 public void setChanged() {
                     super.setChanged();
@@ -41,6 +42,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
             };
     private UUID owner = new UUID(0, 0);
     private long jobId;
+    private ItemStack syncedBlueprint = ItemStack.EMPTY;
     public int progress, duration;
     public String status = "idle", name = "";
     public CargoStructurePreviewSnapshot preview = CargoStructurePreviewSnapshot.EMPTY;
@@ -48,7 +50,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
     public int rotation;
     private StructureTemplate frozen;
     private boolean reconciled;
-    private CargoBuilderRecipes.Recipe cachedRecipe;
+    private CargoManufacturingRecipes.Recipe cachedRecipe;
     private boolean missingMaterials;
     public java.util.List<String> materialLines = java.util.List.of();
 
@@ -69,12 +71,47 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                         || p.hasPermissions(2));
     }
 
+    /** Only world interaction may transfer the physical blueprint. */
+    public boolean transferBlueprint(ServerPlayer player, InteractionHand hand) {
+        if (!(level instanceof ServerLevel server) || player.level()!=level
+            || player.distanceToSqr(worldPosition.getCenter())>64 || !access(player)
+            || !isWorldUiStructureValid()) return false;
+        reconcile();
+        if (busy()) return false;
+        var held=player.getItemInHand(hand);
+        if (held.isEmpty()) {
+            if (inputs.getItem(0).isEmpty()) return false;
+            var taken=inputs.removeItem(0,1);
+            if (!player.getInventory().add(taken)) player.drop(taken,false);
+        } else {
+            if (!held.is(ModItems.CARGO_BLUEPRINT.get()) || !inputs.getItem(0).isEmpty()) return false;
+            inputs.setItem(0,held.split(1));
+        }
+        player.getInventory().setChanged();
+        player.inventoryMenu.broadcastChanges();
+        idlePreview(server);
+        updated();
+        return true;
+    }
+
+    /** Display the escrowed blueprint while work is active, without exposing its real slot. */
+    public ItemStack displayedBlueprint() {
+        if (level != null && level.isClientSide) return syncedBlueprint.copy();
+        if (busy() && level instanceof ServerLevel) {
+            var task=job();
+            if (task!=null) return ItemStack.parseOptional(level.registryAccess(),task.getCompound("Blueprint"));
+        }
+        return inputs.getItem(0).copy();
+    }
+
     public boolean busy() {
         return jobId > 0;
     }
 
     /** Read-only identity for client visual transitions; never resolves the server ledger. */
-    public long visualJobId() { return jobId; }
+    public long visualJobId() {
+        return jobId;
+    }
 
     @Override
     public boolean isWorldUiStructureValid() {
@@ -156,7 +193,8 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                 || !isWorldUiStructureValid()) return false;
         if (!cn.or15.cargoverse.playertrade.PlayerTradeFacilityAccess.isStatic(
                 level, worldPosition)) return reject("static");
-        var recipe = CargoBuilderRecipes.INSTANCE.get(CargoBlueprints.recipe(inputs.getItem(0)));
+        var recipe =
+                CargoManufacturingRecipes.INSTANCE.get(CargoBlueprints.recipe(inputs.getItem(0)));
         if (recipe == null || inputs.getItem(0).getCount() != 1) return reject("blueprint");
         var offer = CargoContainerOfferService.resolve(recipe.container().toString()).orElse(null);
         if (offer == null) return reject("recipe");
@@ -194,10 +232,8 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         for (var j : data().builderJobs())
             if (j.getString("Dimension").equals(level.dimension().location().toString())
                     && box.intersects(bounds(j))) return reject("reserved");
-        var stacks = new ArrayList<CargoManufacturingItemMatcher.SlotStack>();
-        for (int i = 1; i < 37; i++)
-            stacks.add(new CargoManufacturingItemMatcher.SlotStack(i, inputs.getItem(i)));
-        var plan = CargoManufacturingItemMatcher.assess(stacks, recipe.materials());
+        var materialSource = CargoBuilderMaterials.source(this);
+        var plan = CargoBuilderMaterials.assess(this);
         if (!plan.sufficient()) return reject("materials");
         var repo = CargoInstanceRepository.get(server);
         long id = repo.allocateId();
@@ -244,11 +280,21 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         j.putInt("Rotation", turn.ordinal());
         j.putInt("Duration", recipe.duration());
         j.putInt("Progress", 0);
+        j.putLong("SupplyPos", worldPosition.relative(facing.getOpposite()).asLong());
+        j.putString("SupplyFace", facing.getName());
         j.put("Template", template.save(new CompoundTag()));
         j.put("Blueprint", inputs.getItem(0).copyWithCount(1).save(level.registryAccess()));
         var escrow = new ListTag();
         for (var debit : plan.debits()) escrow.add(debit.stack().save(level.registryAccess()));
         j.put("Materials", escrow);
+        var guiMaterials = new ListTag();
+        for (var requirement : plan.requirements()) {
+            var row = new CompoundTag();
+            row.putString("Item", requirement.representative().toString());
+            row.putInt("Required", requirement.required());
+            guiMaterials.add(row);
+        }
+        j.put("GuiMaterials", guiMaterials);
         // All candidate validation precedes ownership/mutation. The server thread serializes
         // parallel machines.
         try {
@@ -265,8 +311,12 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                     "Builder could not reserve asset", failed);
             return reject("error");
         }
+        if (!CargoBuilderMaterials.take(this, materialSource, plan)) {
+            data().removeBuilderJob(id);
+            repo.discardConstruction(id);
+            return reject("materials");
+        }
         inputs.removeItem(0, 1);
-        for (var debit : plan.debits()) inputs.removeItem(debit.slot(), debit.stack().getCount());
         jobId = id;
         cachedRecipe = recipe;
         missingMaterials = false;
@@ -348,6 +398,14 @@ public final class CargoBuilderBlockEntity extends BlockEntity
             if (be.progress % 20 == 0) be.updated();
             return;
         }
+        // Loaded game time only. Unloading/restarting preserves this counter and cannot reset it.
+        int waiting = Math.min(MAX_OUTPUT_WAIT_TICKS, Math.max(0, j.getInt("OutputWaitTicks")) + 1);
+        j.putInt("OutputWaitTicks", waiting);
+        be.data().setDirty();
+        if (waiting >= MAX_OUTPUT_WAIT_TICKS) {
+            be.cancelTimedOut(j);
+            return;
+        }
         if (level.getGameTime() % 20 != 0) return;
         var size = new Vec3i(j.getInt("X"), j.getInt("Y"), j.getInt("Z"));
         var check = CargoSpawnAreaValidator.validate(server, be.outputOrigin, size);
@@ -383,8 +441,29 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         }
     }
 
+    private void cancelTimedOut(CompoundTag j) {
+        long cancelled = jobId;
+        // Release ownership before touching external inventory, so retries cannot refund twice.
+        if (data().removeBuilderJob(cancelled) == null) return;
+        jobId = 0;
+        CargoInstanceRepository.get((ServerLevel) level).discardConstruction(cancelled);
+        CargoBuilderMaterials.refundEscrow(this, j);
+        var blueprint = ItemStack.parseOptional(level.registryAccess(), j.getCompound("Blueprint"));
+        if (inputs.getItem(0).isEmpty()) inputs.setItem(0, blueprint);
+        else Block.popResource(level, worldPosition, blueprint);
+        progress = 0;
+        duration = 0;
+        frozen = null;
+        preview = CargoStructurePreviewSnapshot.EMPTY;
+        cachedRecipe = null;
+        materialLines = List.of();
+        missingMaterials = false;
+        status = "idle";
+        updated();
+    }
+
     private void complete(CompoundTag j) {
-        var paper = ItemStack.parseOptional(level.registryAccess(), j.getCompound("Blueprint"));
+        var paper = CargoBlueprints.blank();
         data().removeBuilderJob(jobId);
         jobId = 0;
         inputs.setItem(0, paper);
@@ -417,8 +496,10 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                 Block.popResource(
                         level,
                         worldPosition,
-                        ItemStack.parseOptional(
-                                level.registryAccess(), removed.getCompound("Blueprint")));
+                        delivered
+                                ? CargoBlueprints.blank()
+                                : ItemStack.parseOptional(
+                                        level.registryAccess(), removed.getCompound("Blueprint")));
             }
             jobId = 0;
         }
@@ -428,7 +509,8 @@ public final class CargoBuilderBlockEntity extends BlockEntity
     }
 
     private void idlePreview(ServerLevel server) {
-        var recipe = CargoBuilderRecipes.INSTANCE.get(CargoBlueprints.recipe(inputs.getItem(0)));
+        var recipe =
+                CargoManufacturingRecipes.INSTANCE.get(CargoBlueprints.recipe(inputs.getItem(0)));
         if ("complete".equals(status) && recipe != null && cachedRecipe == recipe) return;
         if (recipe == null) {
             if (!preview.isEmpty()
@@ -446,10 +528,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
             return;
         }
         var lines = new java.util.ArrayList<String>();
-        var candidates = new java.util.ArrayList<CargoManufacturingItemMatcher.SlotStack>();
-        for (int i = 1; i < 37; i++)
-            candidates.add(new CargoManufacturingItemMatcher.SlotStack(i, inputs.getItem(i)));
-        var assessed = CargoManufacturingItemMatcher.assess(candidates, recipe.materials());
+        var assessed = CargoBuilderMaterials.assess(this);
         if (missingMaterials == assessed.sufficient()) {
             missingMaterials = !assessed.sufficient();
             updated();
@@ -553,7 +632,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         tag.putUUID("Owner", owner);
         tag.putLong("Job", jobId);
         var rows = new ListTag();
-        for (int i = 0; i < 37; i++) {
+        for (int i = 0; i < inputs.getContainerSize(); i++) {
             var row = new CompoundTag();
             row.putInt("Slot", i);
             if (!inputs.getItem(i).isEmpty()) row.put("Item", inputs.getItem(i).save(registries));
@@ -574,11 +653,13 @@ public final class CargoBuilderBlockEntity extends BlockEntity
             for (int i = 0; i < rows.size(); i++) {
                 var row = rows.getCompound(i);
                 int slot = row.getInt("Slot");
-                if (slot >= 0 && slot < 37)
+                if (slot >= 0 && slot < inputs.getContainerSize())
                     inputs.setItem(
                             slot, ItemStack.parseOptional(registries, row.getCompound("Item")));
             }
         }
+        if (tag.contains("DisplayedBlueprint")) syncedBlueprint = ItemStack.parseOptional(registries,tag.getCompound("DisplayedBlueprint"));
+        else if (level != null && level.isClientSide) syncedBlueprint = ItemStack.EMPTY;
         if (tag.contains("MaterialLines")) {
             var lines = tag.getList("MaterialLines", Tag.TAG_STRING);
             materialLines =
@@ -601,6 +682,8 @@ public final class CargoBuilderBlockEntity extends BlockEntity
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var tag = new CompoundTag();
         tag.putLong("Job", jobId);
+        var blueprint = displayedBlueprint();
+        tag.put("DisplayedBlueprint", blueprint.isEmpty() ? new CompoundTag() : blueprint.save(registries));
         tag.put("Preview", preview.saveToTag());
         tag.putInt("Progress", progress);
         tag.putInt("Duration", duration);

@@ -128,6 +128,12 @@ public final class CargoBuilderBlock extends BaseEntityBlock implements WorldUiP
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
+        if (stack.is(cn.or15.cargoverse.registry.ModItems.CARGO_BLUEPRINT.get())) {
+            if (!level.isClientSide && player instanceof ServerPlayer server
+                && level.getBlockEntity(controllerPosition(pos,state)) instanceof CargoBuilderBlockEntity be)
+                be.transferBlueprint(server,hand);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (level.isClientSide) return ItemInteractionResult.sidedSuccess(true);
         return interact(player, pos, hit) == WorldUiDispatchResult.Kind.PASS
                 ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
@@ -138,9 +144,13 @@ public final class CargoBuilderBlock extends BaseEntityBlock implements WorldUiP
     protected InteractionResult useWithoutItem(
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        return interact(player, pos, hit) == WorldUiDispatchResult.Kind.PASS
-                ? InteractionResult.PASS
-                : InteractionResult.SUCCESS;
+        if (interact(player,pos,hit) != WorldUiDispatchResult.Kind.PASS) return InteractionResult.SUCCESS;
+        if (player.getMainHandItem().isEmpty() && player instanceof ServerPlayer server
+            && level.getBlockEntity(controllerPosition(pos,state)) instanceof CargoBuilderBlockEntity be) {
+            be.transferBlueprint(server,InteractionHand.MAIN_HAND);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
     }
 
     private static WorldUiDispatchResult.Kind interact(

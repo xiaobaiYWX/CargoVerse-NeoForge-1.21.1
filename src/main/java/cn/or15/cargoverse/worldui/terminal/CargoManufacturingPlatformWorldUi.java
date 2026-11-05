@@ -23,44 +23,37 @@ public final class CargoManufacturingPlatformWorldUi {
     public static final String CAPACITY = "capacity";
     public static final String MASS = "empty_mass";
     public static final String DISPATCH = "dispatch_points";
-    public static final String STOCK_PAGE = "stock_page";
     public static final String CURRENCY = "currency";
-    public static final List<String> STOCK_NAMES = List.of("stock_name_0", "stock_name_1", "stock_name_2");
-    public static final List<String> STOCK_ICONS = List.of("stock_icon_0", "stock_icon_1", "stock_icon_2");
-    public static final List<String> STOCK_LIGHTS = List.of("stock_light_0", "stock_light_1", "stock_light_2");
     public static final List<String> SPECIAL_DESIGNS = List.of("special_0", "special_1", "special_2", "special_3", "special_4");
 
-    public static final WorldUiButtonInstance PREVIOUS_STOCK = WorldUiButtonComponents.NORMAL.instance("previous_stock", WorldUiButtonDirection.LEFT);
-    public static final WorldUiButtonInstance NEXT_STOCK = WorldUiButtonComponents.NORMAL.instance("next_stock", WorldUiButtonDirection.RIGHT);
+    public static final String FUSER = "fuser";
     public static final WorldUiButtonInstance NEXT_RECIPE = WorldUiButtonComponents.NORMAL.instance("next_recipe", WorldUiButtonDirection.DOWN);
     public static final WorldUiButtonInstance PREVIOUS_RECIPE = WorldUiButtonComponents.NORMAL.instance("previous_recipe", WorldUiButtonDirection.UP);
-    public static final List<WorldUiButtonInstance> NORMAL_BUTTONS = List.of(PREVIOUS_STOCK, NEXT_STOCK, NEXT_RECIPE, PREVIOUS_RECIPE);
-    public static final WorldUiLargeButtonInstance MAKE = WorldUiButtonComponents.LARGE_BUTTON.instance("make", WorldUiLargeButtonColor.GREEN, Component.literal("MAKE"));
+    public static final List<WorldUiButtonInstance> NORMAL_BUTTONS = List.of(NEXT_RECIPE, PREVIOUS_RECIPE);
+    public static final WorldUiLargeButtonInstance MAKE = WorldUiButtonComponents.LARGE_BUTTON.instance("make", WorldUiLargeButtonColor.GREEN, Component.literal("PRINT"));
     private static final WorldUiButtonSet<CargoManufacturingPlatformBlockEntity> BUTTONS = createButtons();
     private static boolean registered;
 
     public static synchronized void bootstrap() {
         if (registered) return;
         List<WorldUiSurfaceDefinition> surfaces = new ArrayList<>();
-        add(surfaces, PAGE, 80, 24); add(surfaces, NAME, 264, 24);
-        add(surfaces, CLASS, 128, 96); add(surfaces, DESCRIPTION, 216, 96);
-        add(surfaces, CAPACITY, 104, 24);
-        add(surfaces, MASS, 104, 24); add(surfaces, DISPATCH, 56, 24);
-        add(surfaces, STOCK_PAGE, 72, 24); add(surfaces, CURRENCY, 144, 24);
-        STOCK_NAMES.forEach(name -> add(surfaces, name, 136, 24));
-        STOCK_ICONS.forEach(name -> add(surfaces, name, 32, 32));
-        STOCK_LIGHTS.forEach(name -> add(surfaces, name, 32, 8));
+        add(surfaces, PAGE, 64, 24); add(surfaces, NAME, 168, 24);
+        add(surfaces, CLASS, 64, 24); add(surfaces, DESCRIPTION, 208, 80);
+        add(surfaces, CAPACITY, 136, 24); add(surfaces, MASS, 136, 24);
+        add(surfaces, DISPATCH, 64, 24); add(surfaces, CURRENCY, 96, 16);
         SPECIAL_DESIGNS.forEach(name -> add(surfaces, name, 32, 32));
+        surfaces.add(WorldUiSurfaceDefinition.control(FUSER, 192, 112, id("cargo_manufacturing_platform/fuser")));
         surfaces.addAll(BUTTONS.surfaces());
         WorldUiDefinitionRegistry.GLOBAL.register(new WorldUiDefinition(DEFINITION_ID, surfaces));
         BUTTONS.register();
+        cn.or15.cargoverse.worldui.action.WorldUiActionRegistry.GLOBAL.register(
+            id("cargo_manufacturing_platform/fuser"), c -> c.controller() instanceof CargoManufacturingPlatformBlockEntity be
+                ? result(be.interactFuser(c.player())) : WorldUiActionResult.rejected());
         registered = true;
     }
 
     private static WorldUiButtonSet<CargoManufacturingPlatformBlockEntity> createButtons() {
         var builder = WorldUiButtonSet.builder(DEFINITION_ID, CargoManufacturingPlatformBlockEntity.class);
-        PREVIOUS_STOCK.install(builder, id("cargo_manufacturing_platform/previous_stock"), (c, be) -> result(be.changeMaterialPage(-1)));
-        NEXT_STOCK.install(builder, id("cargo_manufacturing_platform/next_stock"), (c, be) -> result(be.changeMaterialPage(1)));
         NEXT_RECIPE.install(builder, id("cargo_manufacturing_platform/next_recipe"), (c, be) -> result(be.changeRecipe(1)));
         PREVIOUS_RECIPE.install(builder, id("cargo_manufacturing_platform/previous_recipe"), (c, be) -> result(be.changeRecipe(-1)));
         MAKE.install(builder, id("cargo_manufacturing_platform/make"), (c, be) -> result(be.makeSelected(c.player())));

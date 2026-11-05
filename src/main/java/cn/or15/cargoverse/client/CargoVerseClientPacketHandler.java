@@ -6,7 +6,6 @@ import cn.or15.cargoverse.network.TradeMapStructureMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapTradePointMarkersPacket;
 import cn.or15.cargoverse.network.TradeMapNavigationMarkersPacket;
 import cn.or15.cargoverse.client.trademap.TradeMapClient;
-import cn.or15.cargoverse.client.screen.CargoManufacturingOrderScreen;
 import cn.or15.cargoverse.client.screen.CargoTransferOrderScreen;
 import cn.or15.cargoverse.client.screen.TradePointInformationCabinetAdminScreen;
 import cn.or15.cargoverse.client.screen.CargoLocatorAdminScreen;
@@ -15,7 +14,6 @@ import cn.or15.cargoverse.client.worldui.button.WorldUiButtonAnimations;
 import cn.or15.cargoverse.client.worldui.slider.WorldUiSliderValueScreen;
 import cn.or15.cargoverse.network.WorldUiButtonPressPacket;
 import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
-import cn.or15.cargoverse.network.OpenCargoManufacturingOrderPacket;
 import cn.or15.cargoverse.network.CargoTransferOrderPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -72,12 +70,7 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
         TradeMapClient.receiveTradePointMarkers(entries, removedMarkerIds, fullPlayerSnapshot);
     }
 
-    @Override
-    public void openCargoManufacturingOrder(
-        OpenCargoManufacturingOrderPacket packet) {
-        Minecraft.getInstance().setScreen(
-            new CargoManufacturingOrderScreen(packet));
-    }
+
 
     @Override
     public void openCargoTransferOrder(CargoTransferOrderPacket packet) {

@@ -6,41 +6,23 @@ import cn.or15.cargoverse.client.worldui.WorldUiRenderLayers;
 import cn.or15.cargoverse.client.worldui.terminal.CargoManufacturingPlatformViewState;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.CargoManufacturingPlatformWorldUi;
-import cn.or15.cargoverse.worldui.SurfaceRect;
-import cn.or15.cargoverse.trade.CargoClass;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /** Renders each model-named instrument as an independent, reusable canvas. */
 public final class CargoManufacturingPlatformDisplay {
-    private static final int CLASS_CANVAS_WIDTH = 128;
-    private static final int CLASS_CANVAS_HEIGHT = 96;
-    private static final double CLASS_ICON_MAX_SIZE = 18.0D;
-    private static final double CLASS_ICON_GAP = 2.0D;
     private static final SplitFlapDisplay PAGE = display(8, "recipe_page");
-    private static final SplitFlapDisplay NAME = new SplitFlapDisplay(31,
+    private static final SplitFlapDisplay NAME = new SplitFlapDisplay(24,
         SplitFlapDisplay.Alignment.LEFT,
         InstrumentInfo.localized("manufacturing_container_name"));
-    private static final SplitFlapDisplay CAPACITY = display(11, "maximum_payload");
-    private static final SplitFlapDisplay MASS = display(11, "empty_container_mass");
+    private static final SplitFlapDisplay CAPACITY = display(16, "maximum_payload");
+    private static final SplitFlapDisplay MASS = display(16, "empty_container_mass");
     private static final SplitFlapDisplay DISPATCH = display(7, "occupied_dispatch_points");
-    private static final SplitFlapDisplay STOCK_NAME = new SplitFlapDisplay(15,
-        SplitFlapDisplay.Alignment.LEFT, InstrumentInfo.localized("stock_material"));
-    private static final SplitFlapDisplay STOCK_PAGE = display(7, "stock_page");
     private static final SplitFlapDisplay CURRENCY = display(16, "manufacturing_price");
-    private static final ItemIconMonitor STOCK_ICON = new ItemIconMonitor(
-        InstrumentInfo.localized("stock_material_icon"));
     private static final IconMonitor TRANSPORT_REQUIREMENT_ICON = new IconMonitor(
         InstrumentInfo.localized("satisfied_transport_requirements"));
-    private static final StatusLight LIGHT = new StatusLight(
-        InstrumentInfo.localized("stock_availability"));
-    private static final MicroficheReader CARGO_CLASS = new MicroficheReader(
+    private static final SplitFlapDisplay CARGO_CLASS = new SplitFlapDisplay(7, SplitFlapDisplay.Alignment.RIGHT,
         InstrumentInfo.localized("cargo_class"));
     private static final MicroficheReader DESCRIPTION = new MicroficheReader(
         InstrumentInfo.localized("container_description"));
@@ -61,8 +43,7 @@ public final class CargoManufacturingPlatformDisplay {
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.name);
         } else if (CargoManufacturingPlatformWorldUi.CLASS.equals(id)) {
             CARGO_CLASS.renderAnimated(context, populated
-                    ? compatibleCargoClasses(snapshot.compatibleCargoClasses())
-                    : MicroficheReader.Content.empty(),
+                    ? mediumName(snapshot.compatibleCargoClasses()) : "",
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.cargoClass);
         } else if (CargoManufacturingPlatformWorldUi.DESCRIPTION.equals(id)) {
             DESCRIPTION.renderAnimated(context, populated ? description(snapshot.description()) : MicroficheReader.Content.empty(),
@@ -74,37 +55,18 @@ public final class CargoManufacturingPlatformDisplay {
         } else if (CargoManufacturingPlatformWorldUi.DISPATCH.equals(id)) {
             DISPATCH.renderAnimated(context, populated ? Integer.toString(snapshot.dispatchPoints()) : "",
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.dispatch);
-        } else if (CargoManufacturingPlatformWorldUi.STOCK_PAGE.equals(id)) {
-            STOCK_PAGE.renderAnimated(context, populated ? (snapshot.materialPage()+1)+"/"+snapshot.materialPageCount() : "",
-                context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.stockPage);
         } else if (CargoManufacturingPlatformWorldUi.CURRENCY.equals(id)) {
             CURRENCY.renderAnimated(context, populated ? snapshot.price()+snapshot.currencyName() : "",
                 context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.currency);
         } else {
-            renderStockOrDesign(context, snapshot, populated, animation);
+            renderDesign(context, snapshot, populated, animation);
         }
     }
 
-    private static void renderStockOrDesign(WorldUiRenderContext context,
+    private static void renderDesign(WorldUiRenderContext context,
                                             CargoManufacturingPlatformDisplaySnapshot snapshot,
                                             boolean populated, AnimationState animation) {
         String id = context.surfaceId();
-        for (int i=0;i<3;i++) {
-            var row = populated && i < snapshot.materialRows().size() ? snapshot.materialRows().get(i) : null;
-            if (CargoManufacturingPlatformWorldUi.STOCK_NAMES.get(i).equals(id)) {
-                STOCK_NAME.renderAnimated(context, row == null ? "" : row.label()+" x"+row.count(),
-                    context.canvasBounds(), WorldUiRenderLayers.CONTENT, animation.stockNames[i]); return;
-            }
-            if (CargoManufacturingPlatformWorldUi.STOCK_ICONS.get(i).equals(id)) {
-                STOCK_ICON.render(context, materialStack(row), context.canvasBounds(),
-                    WorldUiRenderLayers.CONTENT);
-                return;
-            }
-            if (CargoManufacturingPlatformWorldUi.STOCK_LIGHTS.get(i).equals(id)) {
-                LIGHT.render(context, StatusLight.State.OFF,
-                    context.canvasBounds(), WorldUiRenderLayers.CONTENT); return;
-            }
-        }
         for (int i=0;i<5;i++) if (CargoManufacturingPlatformWorldUi.SPECIAL_DESIGNS.get(i).equals(id)) {
             String label = populated ? cn.or15.cargoverse.cargo.transport.model.TransportLabels.visible(snapshot.protectionLevels(),i,5,
                 net.minecraft.client.Minecraft.getInstance().level==null?0:net.minecraft.client.Minecraft.getInstance().level.getGameTime()) : null;
@@ -120,17 +82,6 @@ public final class CargoManufacturingPlatformDisplay {
         }
     }
 
-    private static ItemStack materialStack(
-        CargoManufacturingPlatformDisplaySnapshot.MaterialRow row) {
-        if (row == null) return ItemStack.EMPTY;
-        ResourceLocation id = ResourceLocation.tryParse(row.itemId());
-        if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
-            return ItemStack.EMPTY;
-        }
-        Item item = BuiltInRegistries.ITEM.get(id);
-        return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
-    }
-
     private static void metric(SplitFlapDisplay instrument,
                                WorldUiRenderContext context, String value,
                                SplitFlapDisplay.AnimationState animation) {
@@ -138,44 +89,9 @@ public final class CargoManufacturingPlatformDisplay {
             WorldUiRenderLayers.CONTENT, animation);
     }
 
-    static MicroficheReader.Content compatibleCargoClasses(
-        java.util.List<String> cargoClasses) {
-        if (cargoClasses == null || cargoClasses.isEmpty()) {
-            return MicroficheReader.Content.empty();
-        }
-        java.util.List<SurfaceRect> bounds = compatibleCargoIconBounds(cargoClasses.size());
-        java.util.List<MicroficheReader.SimpleIcon> icons =
-            new java.util.ArrayList<>(cargoClasses.size());
-        for (int index = 0; index < cargoClasses.size(); index++) {
-            CargoClass cargoClass = CargoClass.from(cargoClasses.get(index));
-            icons.add(new MicroficheReader.SimpleIcon(cargoClass.iconTexture(),
-                cargoClass.decalWidth(), cargoClass.decalHeight(), bounds.get(index)));
-        }
-        return new MicroficheReader.Content(java.util.List.of(), icons);
-    }
-
-    static java.util.List<SurfaceRect> compatibleCargoIconBounds(int count) {
-        if (count <= 0) return java.util.List.of();
-        SurfaceRect viewport = MicroficheReader.contentBounds(
-            new SurfaceRect(0, 0, CLASS_CANVAS_WIDTH, CLASS_CANVAS_HEIGHT));
-        int columns = Math.min(count, Math.max(1, (int)Math.ceil(Math.sqrt(
-            count * viewport.width() / viewport.height()))));
-        int rows = (count + columns - 1) / columns;
-        double cellWidth = viewport.width() / columns;
-        double cellHeight = viewport.height() / rows;
-        double iconSize = Math.max(1.0D, Math.min(CLASS_ICON_MAX_SIZE,
-            Math.min(cellWidth, cellHeight) - CLASS_ICON_GAP));
-        java.util.List<SurfaceRect> bounds = new java.util.ArrayList<>(count);
-        for (int index = 0; index < count; index++) {
-            int row = index / columns;
-            int column = index % columns;
-            int rowCount = Math.min(columns, count - row * columns);
-            double rowOffset = (viewport.width() - rowCount * cellWidth) * 0.5D;
-            double x = rowOffset + column * cellWidth + (cellWidth - iconSize) * 0.5D;
-            double y = row * cellHeight + (cellHeight - iconSize) * 0.5D;
-            bounds.add(new SurfaceRect(x, y, iconSize, iconSize));
-        }
-        return java.util.List.copyOf(bounds);
+    static String mediumName(java.util.List<String> media) {
+        if (media == null || media.isEmpty()) return "";
+        return net.minecraft.network.chat.Component.translatable("instrument.cargoverse.blueprint_medium." + media.getFirst()).getString();
     }
 
     static String capacityValue(int capacity) { return Math.max(0, capacity) + "U"; }
@@ -211,10 +127,10 @@ public final class CargoManufacturingPlatformDisplay {
 
     private static final class AnimationState {
         final SplitFlapDisplay.AnimationState page=PAGE.createAnimationState(), name=NAME.createAnimationState();
-        final MicroficheReader.AnimationState cargoClass=CARGO_CLASS.createAnimationState(), description=DESCRIPTION.createAnimationState();
+        final SplitFlapDisplay.AnimationState cargoClass=CARGO_CLASS.createAnimationState();
+        final MicroficheReader.AnimationState description=DESCRIPTION.createAnimationState();
         final SplitFlapDisplay.AnimationState capacity=CAPACITY.createAnimationState(), mass=MASS.createAnimationState();
-        final SplitFlapDisplay.AnimationState dispatch=DISPATCH.createAnimationState(), stockPage=STOCK_PAGE.createAnimationState(), currency=CURRENCY.createAnimationState();
-        final SplitFlapDisplay.AnimationState[] stockNames={STOCK_NAME.createAnimationState(),STOCK_NAME.createAnimationState(),STOCK_NAME.createAnimationState()};
+        final SplitFlapDisplay.AnimationState dispatch=DISPATCH.createAnimationState(), currency=CURRENCY.createAnimationState();
         final IconMonitor.AnimationState[] transportRequirements={
             TRANSPORT_REQUIREMENT_ICON.createAnimationState(),
             TRANSPORT_REQUIREMENT_ICON.createAnimationState(),

@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "虚空相位研究站 · 相位站应急封装舱",
   "recipes": [
     {
@@ -10,51 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 440
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "hri_crucible_si_m",
@@ -64,51 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 220
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 2
-        }
-      ]
+      }
     }
   ]
 }

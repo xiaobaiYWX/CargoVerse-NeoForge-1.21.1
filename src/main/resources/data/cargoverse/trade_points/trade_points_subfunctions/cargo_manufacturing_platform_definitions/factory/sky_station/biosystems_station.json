@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "绿洲生物工程站 · 生态工程舱与医用封装间",
   "recipes": [
     {
@@ -10,39 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 130
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "spl_cistern_sd_l",
@@ -52,39 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 360
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "spl_cistern_sd_m",
@@ -94,39 +30,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 180
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 2
-        }
-      ]
+      }
     }
   ]
 }

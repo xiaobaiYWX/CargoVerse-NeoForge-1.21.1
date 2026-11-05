@@ -41,6 +41,7 @@ class TradePointStructureResourcesTest {
     void everyFormalStationResolvesItsEconomyAndManufacturingCatalogue() throws IOException {
         var cargo = CargoDataSet.fromJson(
             directory("cargo_containers"), directory("manufacturers"));
+        cargo.setManufacturingRecipes(directory("cargo_manufacturing_recipes"));
         var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
         var points = TradePointDefinitionReloadListener.parseDefinitions(
             directory(TradePointDefinition.DIRECTORY), tables);
@@ -230,6 +231,7 @@ class TradePointStructureResourcesTest {
     void commandOnlyTestStationsCoverAllGoodsAndContainersWithoutEnteringNaturalGeneration() throws IOException {
         var cargo = CargoDataSet.fromJson(
             directory("cargo_containers"), directory("manufacturers"));
+        cargo.setManufacturingRecipes(directory("cargo_manufacturing_recipes"));
         var tables = ResourceTables.fromJson(directory(ResourceTableDefinition.DIRECTORY));
         var points = TradePointDefinitionReloadListener.parseDefinitions(
             directory(TradePointDefinition.DIRECTORY), tables);

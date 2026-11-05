@@ -26,6 +26,8 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>,MenuType<cn.or15.cargoverse.menu.CargoBuilderMenu>> CARGO_BUILDER=MENUS.register("cargo_builder",()->IMenuTypeExtension.create(cn.or15.cargoverse.menu.CargoBuilderMenu::new));
 
+    public static final DeferredHolder<MenuType<?>,MenuType<cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu>> CARGO_BLUEPRINT_PRINTER=MENUS.register("cargo_blueprint_printer",()->IMenuTypeExtension.create(cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu::new));
+
     private ModMenus() {
     }
 }

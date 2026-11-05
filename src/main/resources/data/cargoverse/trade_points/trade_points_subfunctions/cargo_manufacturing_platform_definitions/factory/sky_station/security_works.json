@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "安防设施集成厂 · 工事托架与巡逻装备配载间",
   "recipes": [
     {
@@ -10,45 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 2520
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 336
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:obsidian"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 24
-        }
-      ]
+      }
     },
     {
       "id": "bds_sentinel_mc_m",
@@ -58,45 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 320
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 40
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "bds_bastion_mc_l",
@@ -106,45 +30,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 680
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        }
-      ]
+      }
     }
   ]
 }

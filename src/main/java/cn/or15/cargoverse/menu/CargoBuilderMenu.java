@@ -1,44 +1,45 @@
 package cn.or15.cargoverse.menu;
 
 import cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity;
-import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
-import cn.or15.cargoverse.registry.*;
+import cn.or15.cargoverse.manufacturing.builder.*;
+import cn.or15.cargoverse.registry.ModMenus;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 
+/** Blueprint and material cards are read-only projections; this menu never holds inputs. */
 public final class CargoBuilderMenu extends AbstractContainerMenu {
     public final CargoBuilderBlockEntity builder;
+    private final SimpleContainer blueprintDisplay = new SimpleContainer(1);
+    private final ContainerData rows = new SimpleContainerData(25);
 
     public CargoBuilderMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(
                 id,
                 inv,
                 inv.player.level().getBlockEntity(buf.readBlockPos())
-                                instanceof CargoBuilderBlockEntity found
-                        ? found
+                                instanceof CargoBuilderBlockEntity be
+                        ? be
                         : null);
     }
 
     public CargoBuilderMenu(int id, Inventory inv, CargoBuilderBlockEntity be) {
         super(ModMenus.CARGO_BUILDER.get(), id);
         builder = be;
-        Container items = be == null ? new SimpleContainer(37) : be.inputs;
         addSlot(
-                new Slot(items, 0, 8, 18) {
+                new Slot(blueprintDisplay, 0, 31, 24) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-                        return builder != null
-                                && !builder.busy()
-                                && CargoBlueprints.recipe(stack) != null;
+                        return false;
                     }
 
                     @Override
                     public boolean mayPickup(Player player) {
-                        return builder != null && !builder.busy();
+                        return false;
                     }
 
                     @Override
@@ -46,13 +47,69 @@ public final class CargoBuilderMenu extends AbstractContainerMenu {
                         return 1;
                     }
                 });
-        for (int y = 0; y < 4; y++)
-            for (int x = 0; x < 9; x++)
-                addSlot(new Slot(items, 1 + y * 9 + x, 8 + x * 18, 45 + y * 18));
-        for (int y = 0; y < 3; y++)
-            for (int x = 0; x < 9; x++)
-                addSlot(new Slot(inv, 9 + y * 9 + x, 8 + x * 18, 145 + y * 18));
-        for (int x = 0; x < 9; x++) addSlot(new Slot(inv, x, 8 + x * 18, 203));
+        addDataSlots(rows);
+        refreshRows();
+    }
+
+    private void refreshRows() {
+        if (builder == null || builder.getLevel() == null || builder.getLevel().isClientSide)
+            return;
+        blueprintDisplay.setItem(0,builder.displayedBlueprint());
+        if (builder.busy() && builder.job() != null && builder.job().contains("GuiMaterials")) {
+            var frozen = builder.job().getList("GuiMaterials", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            rows.set(0, Math.min(8, frozen.size()));
+            for (int i = 0; i < 8; i++) {
+                var row = frozen.getCompound(i);
+                var id = net.minecraft.resources.ResourceLocation.tryParse(row.getString("Item"));
+                rows.set(
+                        1 + i * 3,
+                        id == null
+                                ? 0
+                                : BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(id)));
+                rows.set(2 + i * 3, row.getInt("Required"));
+                rows.set(3 + i * 3, row.getInt("Required"));
+            }
+            return;
+        }
+        var assessment = CargoBuilderMaterials.assess(builder);
+        rows.set(0, assessment.requirements().size());
+        for (int i = 0; i < 8; i++) {
+            if (i < assessment.requirements().size()) {
+                var r = assessment.requirements().get(i);
+                rows.set(
+                        1 + i * 3,
+                        BuiltInRegistries.ITEM.getId(
+                                BuiltInRegistries.ITEM.get(r.representative())));
+                rows.set(2 + i * 3, r.required());
+                rows.set(3 + i * 3, r.allocated());
+            } else {
+                rows.set(1 + i * 3, 0);
+                rows.set(2 + i * 3, 0);
+                rows.set(3 + i * 3, 0);
+            }
+        }
+    }
+
+    public int rowCount() {
+        return rows.get(0);
+    }
+
+    public int required(int row) {
+        return rows.get(2 + row * 3);
+    }
+
+    public int stored(int row) {
+        return rows.get(3 + row * 3);
+    }
+
+    public ItemStack icon(int row) {
+        return new ItemStack(BuiltInRegistries.ITEM.byId(rows.get(1 + row * 3) & 65535));
+    }
+
+    @Override
+    public void broadcastChanges() {
+        refreshRows();
+        super.broadcastChanges();
     }
 
     @Override
@@ -66,26 +123,18 @@ public final class CargoBuilderMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player p, int button) {
-        if (button != 0
-                || !stillValid(p)
-                || !(p instanceof net.minecraft.server.level.ServerPlayer server)) return false;
-        return builder.start(server);
+        return false;
+    }
+
+    @Override
+    public void clicked(int slot, int button, ClickType type, Player player) {
+        // Reject pickup, hotbar swaps, creative cloning, throwing and drag operations.
+        if (slot >= 0) return;
+        super.clicked(slot, button, type, player);
     }
 
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
-        if (!stillValid(p) || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        var slot = slots.get(index);
-        if (!slot.hasItem() || !slot.mayPickup(p)) return ItemStack.EMPTY;
-        var stack = slot.getItem();
-        var old = stack.copy();
-        if (index < 37) {
-            if (!moveItemStackTo(stack, 37, 73, true)) return ItemStack.EMPTY;
-        } else if (CargoBlueprints.recipe(stack) != null && !builder.busy()) {
-            if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, 1, 37, false)) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
-        return old;
+        return ItemStack.EMPTY;
     }
 }

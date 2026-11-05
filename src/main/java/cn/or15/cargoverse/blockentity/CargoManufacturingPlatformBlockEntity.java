@@ -1,17 +1,9 @@
 package cn.or15.cargoverse.blockentity;
 
 import cn.or15.cargoverse.block.CargoManufacturingPlatformBlock;
-import cn.or15.cargoverse.cargo.CargoContainerInstance;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingDisplayService;
 import cn.or15.cargoverse.manufacturing.CargoManufacturingOfferService;
 import cn.or15.cargoverse.registry.ModBlockEntities;
-import cn.or15.cargoverse.locator.CargoLocatorId;
-import cn.or15.cargoverse.locator.CargoLocatorService;
-import cn.or15.cargoverse.locator.CargoLocatorType;
-import cn.or15.cargoverse.ship.CargoContainerSpawnResult;
-import cn.or15.cargoverse.ship.CargoContainerSpawner;
-import cn.or15.cargoverse.trade.CargoContainerOfferService;
-import cn.or15.cargoverse.trade.CargoManufacturingOrderService;
 import cn.or15.cargoverse.trade.TradePointIds;
 import cn.or15.cargoverse.trade.TradePointInstanceBindingTarget;
 import cn.or15.cargoverse.worldui.WorldUiController;
@@ -34,18 +26,25 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import cn.or15.cargoverse.manufacturing.builder.CargoBlueprints;
+import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
+import cn.or15.cargoverse.trade.CargoShippingLicenseSavedData;
+import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
+import cn.or15.cargoverse.trade.CargoShippingLicense;
+import cn.or15.cargoverse.currency.CurrencyService;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.Containers;
 import java.util.List;
 
-/** Independent controller and synchronized display state for the large platform. */
+/** Trade-point blueprint catalog, public fuser slot and synchronized instruments. */
 public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
     implements WorldUiController, TradePointInstanceBindingTarget {
     private static final int REFRESH_INTERVAL = 10;
     private static final String CARRY_ON_LOCK = "cargoverse:terminal";
 
     private String tradePointId = "";
-    private String spawnPointId = "";
     private int selectedRecipe;
-    private int selectedMaterialPage;
+    private ItemStack blueprint = ItemStack.EMPTY;
     private long uiRevision;
     private CargoManufacturingPlatformDisplaySnapshot display =
         CargoManufacturingPlatformDisplaySnapshot.EMPTY;
@@ -80,19 +79,9 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
     public long uiRevision() { return uiRevision; }
     public boolean isBound() { return !this.tradePointId.isBlank(); }
 
-    public CargoContainerSpawnResult spawnEmptyContainer(
-        ServerLevel level, CargoContainerOfferService.Offer offer,
-        CargoContainerInstance asset, BlockPos spawnBottomCenter
-    ) {
-        return CargoContainerSpawner.spawn(level, offer, asset,
-            spawnBottomCenter);
-    }
 
-    public java.util.Optional<CargoLocatorService.ResolvedLocator> spawnPoint(
-        ServerLevel level) {
-        return CargoLocatorService.resolveSpawn(level, this.spawnPointId,
-            this.tradePointId);
-    }
+
+
 
     public boolean changeRecipe(int delta) {
         if (delta == 0 || !(level instanceof ServerLevel serverLevel)) return false;
@@ -102,43 +91,89 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         if (offers.size() <= 1) return false;
         selectedRecipe = Math.floorMod(selectedRecipe + Integer.signum(delta),
             offers.size());
-        selectedMaterialPage = 0;
         uiRevision++;
         refreshDisplay();
         markUpdated();
         return true;
     }
 
-    public boolean changeMaterialPage(int delta) {
-        if (delta == 0 || display.materialPageCount() <= 1) return false;
-        selectedMaterialPage = Math.floorMod(
-            selectedMaterialPage + Integer.signum(delta),
-            display.materialPageCount());
-        uiRevision++;
-        refreshDisplay();
+    /** Shared fuser slot: there is deliberately no owner attached to this carrier. */
+    public ItemStack blueprint() { return blueprint.copy(); }
+
+    public boolean interactFuser(ServerPlayer player) {
+        if (player == null || player.isSpectator() || !(level instanceof ServerLevel)
+            || !isWorldUiStructureValid()) return false;
+        if (!blueprint.isEmpty()) {
+            var taken = blueprint;
+            blueprint = ItemStack.EMPTY;
+            if (!player.getInventory().add(taken)) player.drop(taken, false);
+        } else {
+            // World UI dispatch is hand-independent; prefer the main hand, then the off hand.
+            var held = player.getMainHandItem();
+            if (!CargoBlueprints.isBlank(held)) held = player.getOffhandItem();
+            if (!CargoBlueprints.isBlank(held)) return false;
+            blueprint = held.split(1);
+        }
+        player.getInventory().setChanged();
         markUpdated();
         return true;
+    }
+
+    public void dropBlueprint() {
+        if (level == null || level.isClientSide || blueprint.isEmpty()) return;
+        var dropped = blueprint;
+        blueprint = ItemStack.EMPTY;
+        Containers.dropItemStack(level, worldPosition.getX()+0.5,
+            worldPosition.getY()+0.8, worldPosition.getZ()+0.5, dropped);
+        setChanged();
     }
 
     public boolean makeSelected(ServerPlayer player) {
-        if (player == null || !(level instanceof ServerLevel serverLevel)) {
+        if (player == null || player.isSpectator() || !(level instanceof ServerLevel serverLevel)
+            || !isWorldUiStructureValid()) return false;
+        if (!CargoBlueprints.isBlank(blueprint)) {
+            tell(player, "message.cargoverse.blueprint_printer.insert_blank");
             return false;
         }
-        if (spawnPoint(serverLevel).isEmpty()) {
+        var catalog = CargoManufacturingOfferService.catalog(serverLevel, tradePointId);
+        if (catalog.offers().isEmpty()) return false;
+        var offer = catalog.offers().get(Math.min(selectedRecipe, catalog.offers().size()-1));
+        var recipe = CargoDataReloadListener.INSTANCE.get()
+            .manufacturingForContainer(offer.container().container().id()).orElse(null);
+        if (recipe == null) return false;
+        if (catalog.prosperityLevel() < offer.requiredProsperityLevel()) {
             player.displayClientMessage(Component.translatable(
-                "message.cargoverse.cargo_manufacturing_platform.missing_spawn_point"),
-                true);
+                "message.cargoverse.cargo_manufacturing_platform.prosperity_locked", offer.requiredProsperityLevel()), true);
             return false;
         }
-        List<CargoManufacturingOfferService.Offer> offers =
-            CargoManufacturingOfferService.catalog(serverLevel,
-                this.tradePointId).offers();
-        if (offers.isEmpty()) return false;
-        var offer = offers.get(Math.min(selectedRecipe, offers.size() - 1));
-        var token = CargoManufacturingOrderService.open(player, this,
-            offer.saleSlotKey());
-        refreshDisplay();
-        return token != null;
+        if (!player.isCreative()) {
+            if (!PlayerShippingProfileSavedData.get(serverLevel).isRegistered(player.getUUID())) {
+                tell(player,"message.cargoverse.cargo_manufacturing_platform.license_required");
+                return false;
+            }
+            String license = CargoShippingLicense.progress(
+                CargoShippingLicenseSavedData.get(serverLevel).getExperience(player.getUUID())).currentLevel();
+            if (!CargoShippingLicense.canPurchase(license, offer.recipe().requiredLicenseLevel())) {
+                player.displayClientMessage(Component.translatable("message.cargoverse.purchase.license_locked",offer.recipe().requiredLicenseLevel(),license),true);
+                return false;
+            }
+        }
+        var written = CargoBlueprints.create(recipe.id().toString());
+        var payment = CurrencyService.take(player,offer.currencyId(),offer.price());
+        if (!payment.success()) {
+            player.displayClientMessage(Component.translatable("message.cargoverse.cargo_spawn.not_enough_payment",
+                offer.price()+CurrencyService.displayAbbreviation(offer.currencyId())),true);
+            return false;
+        }
+        blueprint = written;
+        payment.receipt().complete();
+        markUpdated();
+        tell(player,"message.cargoverse.blueprint_printer.printed");
+        return true;
+    }
+
+    private static void tell(ServerPlayer player,String key) {
+        player.displayClientMessage(Component.translatable(key),true);
     }
 
     @Override
@@ -167,9 +202,8 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         super.saveAdditional(tag, registries);
         tag.putString("Lock", CARRY_ON_LOCK);
         tag.putString("TradePointId", this.tradePointId);
-        tag.putString("SpawnPointId", this.spawnPointId);
         tag.putInt("SelectedRecipe", selectedRecipe);
-        tag.putInt("SelectedMaterialPage", selectedMaterialPage);
+        if (!blueprint.isEmpty()) tag.put("Blueprint", blueprint.save(registries));
         tag.putLong("UiRevision", uiRevision);
         tag.put("ManufacturingDisplay", display.write());
     }
@@ -179,12 +213,8 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
                                   HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
-        this.spawnPointId = CargoLocatorService.parseBindings(
-            tag.getString("SpawnPointId"), CargoLocatorType.SPAWN).stream()
-            .findFirst().orElse("");
         selectedRecipe = Math.max(0, tag.getInt("SelectedRecipe"));
-        selectedMaterialPage = Math.max(0,
-            tag.getInt("SelectedMaterialPage"));
+        blueprint = ItemStack.parseOptional(registries, tag.getCompound("Blueprint"));
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
         display = tag.contains("ManufacturingDisplay", Tag.TAG_COMPOUND)
             ? CargoManufacturingPlatformDisplaySnapshot.read(
@@ -212,12 +242,10 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
 
     private void resetSelection() {
         selectedRecipe = 0;
-        selectedMaterialPage = 0;
     }
 
     private void refreshDisplay() {
-        if (!(level instanceof ServerLevel serverLevel) || !isBound()
-            || spawnPoint(serverLevel).isEmpty()) {
+        if (!(level instanceof ServerLevel serverLevel) || !isBound()) {
             updateDisplay(CargoManufacturingPlatformDisplaySnapshot.EMPTY);
             return;
         }
@@ -229,11 +257,8 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
             return;
         }
         selectedRecipe = Math.min(selectedRecipe, offers.size() - 1);
-        var projection = CargoManufacturingDisplayService.project(serverLevel,
-            offers.get(selectedRecipe), selectedRecipe, offers.size(),
-            selectedMaterialPage);
-        selectedMaterialPage = projection.materialPage();
-        updateDisplay(projection.snapshot());
+        updateDisplay(CargoManufacturingDisplayService.project(serverLevel,
+            offers.get(selectedRecipe), selectedRecipe, offers.size()));
     }
 
     private void updateDisplay(CargoManufacturingPlatformDisplaySnapshot next) {

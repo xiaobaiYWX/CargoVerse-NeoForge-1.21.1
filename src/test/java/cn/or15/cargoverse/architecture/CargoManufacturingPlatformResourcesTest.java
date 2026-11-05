@@ -47,11 +47,16 @@ class CargoManufacturingPlatformResourcesTest {
             "models/block/cargo_manufacturing_platform/body.json")))
             .getAsJsonObject();
         assertEquals("cargoverse:block/cargo_manufacturing_platform",
-            model.getAsJsonObject("textures").get("0").getAsString());
+            model.getAsJsonObject("textures").get("2").getAsString());
         JsonArray elements = model.getAsJsonArray("elements");
-        assertEquals(27, elements.size());
+        assertEquals(23, elements.size());
         assertFalse(model.toString().contains("#missing"));
-        assertTrue(model.toString().contains("splitflapdisplay_stock_costs"));
+        for (int index=1;index<=5;index++) {
+            String name="splitflapdisplay-"+index;
+            assertEquals(1, java.util.stream.StreamSupport.stream(elements.spliterator(),false)
+                .filter(e->e.getAsJsonObject().has("name") && name.equals(e.getAsJsonObject().get("name").getAsString())).count());
+        }
+        assertFalse(model.toString().contains("stock_costs"));
         assertFalse(model.toString().contains("max_durability"));
         assertFalse(model.toString().contains("WorldUiButtonComponents"));
 
@@ -74,7 +79,7 @@ class CargoManufacturingPlatformResourcesTest {
         }
         assertEquals(-16.0D, minX);
         assertEquals(-16.0D, minY);
-        assertEquals(-8.0D, minZ);
+        assertEquals(-1.0D, minZ);
         assertEquals(32.0D, maxX);
         assertEquals(32.0D, maxY);
         assertEquals(32.0D, maxZ);
@@ -84,8 +89,8 @@ class CargoManufacturingPlatformResourcesTest {
         var texture = ImageIO.read(ASSETS.resolve(
             "textures/block/cargo_manufacturing_platform.png").toFile());
         assertNotNull(texture);
-        assertEquals(256, texture.getWidth());
-        assertEquals(256, texture.getHeight());
+        assertEquals(128, texture.getWidth());
+        assertEquals(128, texture.getHeight());
         assertTrue(Files.isRegularFile(ASSETS.resolve(
             "blockstates/cargo_manufacturing_platform.json")));
         assertTrue(Files.isRegularFile(ASSETS.resolve(

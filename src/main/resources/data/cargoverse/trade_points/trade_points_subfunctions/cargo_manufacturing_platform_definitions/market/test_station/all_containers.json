@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "测试全型号货柜制造目录",
   "recipes": [
     {
@@ -10,33 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 320
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "aui_atlas_sd_m",
@@ -46,33 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 160
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "aui_atlas_sd_s",
@@ -82,33 +30,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 80
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "aui_atlas_sd_x",
@@ -118,33 +40,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 560
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 112
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 56
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 14
-        }
-      ]
+      }
     },
     {
       "id": "aui_hermes_mc_l",
@@ -154,33 +50,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 440
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 40
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "aui_hermes_mc_m",
@@ -190,33 +60,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 220
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 20
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "aui_hermes_mc_s",
@@ -226,33 +70,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 110
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 10
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "aui_titan_hd_l",
@@ -262,33 +80,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 400
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "aui_titan_hd_x",
@@ -298,33 +90,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 700
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 168
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 84
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 14
-        }
-      ]
+      }
     },
     {
       "id": "aui_titan_hd_xl",
@@ -334,33 +100,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 288
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 144
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 24
-        }
-      ]
+      }
     },
     {
       "id": "aui_vulcan_sd_l",
@@ -370,39 +110,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 560
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:comparator"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "aui_vulcan_sd_m",
@@ -412,39 +120,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 280
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:comparator"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "aui_vulcan_sd_x",
@@ -454,39 +130,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 980
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 112
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:comparator"
-          },
-          "count": 7
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 7
-        }
-      ]
+      }
     },
     {
       "id": "bds_bastion_mc_l",
@@ -496,45 +140,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 680
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "bds_bastion_mc_x",
@@ -544,45 +150,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1190
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 168
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 7
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 7
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 14
-        }
-      ]
+      }
     },
     {
       "id": "bds_fortress_hd_xl",
@@ -592,45 +160,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 2520
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 336
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:obsidian"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 24
-        }
-      ]
+      }
     },
     {
       "id": "bds_sentinel_mc_m",
@@ -640,45 +170,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 320
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 40
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "bds_sentinel_mc_s",
@@ -688,45 +180,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 160
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 20
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "dmc_boreal_sd_l",
@@ -736,39 +190,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 400
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 80
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "dmc_boreal_sd_m",
@@ -778,39 +200,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 40
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "dmc_corevault_sd_m",
@@ -820,39 +210,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 300
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "dmc_corevault_sd_s",
@@ -862,39 +220,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 150
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 1
-        }
-      ]
+      }
     },
     {
       "id": "test_dmc_silo_sd_l",
@@ -904,33 +230,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 320
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "test_dmc_silo_sd_x",
@@ -940,33 +240,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 980
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 196
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 56
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 7
-        }
-      ]
+      }
     },
     {
       "id": "test_dmc_silo_sd_xl",
@@ -976,33 +250,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1680
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 336
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 12
-        }
-      ]
+      }
     },
     {
       "id": "dmc_titanhaul_hd_x",
@@ -1012,39 +260,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1050
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 196
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 56
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 28
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 7
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 14
-        }
-      ]
+      }
     },
     {
       "id": "dmc_titanhaul_hd_xl",
@@ -1054,39 +270,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 1800
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 336
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 96
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:piston"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 24
-        }
-      ]
+      }
     },
     {
       "id": "hec_apollo_sd_l",
@@ -1096,39 +280,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 510
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 7
-        }
-      ]
+      }
     },
     {
       "id": "hec_apollo_sd_m",
@@ -1138,39 +290,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 260
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "hec_apollo_sd_s",
@@ -1180,39 +300,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 130
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "hec_boreas_hd_l",
@@ -1222,45 +310,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 400
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "hec_boreas_hd_m",
@@ -1270,45 +320,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "hri_crucible_si_l",
@@ -1318,51 +330,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 440
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "hri_crucible_si_m",
@@ -1372,51 +340,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 220
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "hri_explorer_si_l",
@@ -1426,57 +350,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 920
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "hri_explorer_si_m",
@@ -1486,57 +360,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 460
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 24
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "hri_explorer_si_s",
@@ -1546,57 +370,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 230
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:sponge"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 1
-        }
-      ]
+      }
     },
     {
       "id": "test_rex_reliquary_lm_m",
@@ -1606,45 +380,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "test_rex_reliquary_lm_s",
@@ -1654,45 +390,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 100
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "rex_salvage_lm_l",
@@ -1702,39 +400,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 320
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "rex_salvage_lm_m",
@@ -1744,39 +410,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 160
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "rex_salvage_lm_s",
@@ -1786,39 +420,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 80
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:leather"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "spl_cargo_mc_l",
@@ -1828,33 +430,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 280
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:chain"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        }
-      ]
+      }
     },
     {
       "id": "spl_cistern_sd_l",
@@ -1864,39 +440,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 360
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "spl_cistern_sd_m",
@@ -1906,39 +450,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 180
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_tank"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "spl_courier_mc_m",
@@ -1948,33 +460,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 120
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "spl_courier_mc_s",
@@ -1984,33 +470,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 60
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:redstone"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "spl_express_mc_s",
@@ -2020,83 +480,13 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 110
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:copper_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:repeater"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "create:cogwheel"
-          },
-          "count": 1
-        }
-      ]
+      }
     },
     {
       "id": "vbs_biopod_sd_l",
       "required_license_level": "L",
       "min_prosperity_level": 2,
       "cargo_container_definition": "cargoverse:vbs/biopod_sd_l",
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 64
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:hay_block"
-          },
-          "count": 8
-        }
-      ],
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 640
@@ -2107,44 +497,6 @@
       "required_license_level": "M",
       "min_prosperity_level": 1,
       "cargo_container_definition": "cargoverse:vbs/biopod_sd_m",
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:hay_block"
-          },
-          "count": 4
-        }
-      ],
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 320
@@ -2155,44 +507,6 @@
       "required_license_level": "S",
       "min_prosperity_level": 0,
       "cargo_container_definition": "cargoverse:vbs/biopod_sd_s",
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "create:fluid_pipe"
-          },
-          "count": 1
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 2
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:hay_block"
-          },
-          "count": 2
-        }
-      ],
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 160
@@ -2206,39 +520,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 400
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 32
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 48
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 4
-        }
-      ]
+      }
     },
     {
       "id": "vbs_harvest_lm_m",
@@ -2248,39 +530,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 24
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        }
-      ]
+      }
     },
     {
       "id": "vbs_harvest_lm_s",
@@ -2290,39 +540,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 100
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 1
-        }
-      ]
+      }
     }
   ]
 }

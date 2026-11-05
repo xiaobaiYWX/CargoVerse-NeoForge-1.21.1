@@ -1,5 +1,6 @@
 package cn.or15.cargoverse.manufacturing;
 
+
 import cn.or15.cargoverse.block.CargoBuilderBlock;
 import cn.or15.cargoverse.blockentity.CargoBuilderBlockEntity;
 import cn.or15.cargoverse.cargo.*;
@@ -27,12 +28,229 @@ import java.util.*;
 @GameTestHolder("cargoverse_builder")
 @PrefixGameTestTemplate(false)
 public final class CargoBuilderGameTests {
+    @GameTest(template = "rail_empty", timeoutTicks = 70, batch = "builder_timeout_return")
+    public static void timeoutReturnsEscrowToOriginalContainer(GameTestHelper h) {
+        timeout(h, 0);
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 70, batch = "builder_timeout_partial")
+    public static void timeoutDropsOnlyThePartThatDoesNotFit(GameTestHelper h) {
+        timeout(h, 1);
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 70, batch = "builder_timeout_missing")
+    public static void timeoutDropsMaterialsWhenSupplyIsMissing(GameTestHelper h) {
+        timeout(h, 2);
+    }
+
+    private static void timeout(GameTestHelper h, int mode) {
+        var s = setup(h, Direction.NORTH);
+        var be = s.builder();
+        var level = h.getLevel();
+        h.assertTrue(
+                CargoBuilderBlockEntity.MAX_OUTPUT_WAIT_TICKS == 3600,
+                "Timeout is not three minutes");
+        h.assertTrue(be.start(s.owner()), "Timeout fixture could not start");
+        var job = be.job();
+        long id = job.getLong("Id");
+        job.putInt("Duration", 1);
+        var supply = CargoBuilderMaterials.source(be);
+        var first =
+                ItemStack.parseOptional(
+                        level.registryAccess(),
+                        job.getList("Materials", net.minecraft.nbt.Tag.TAG_COMPOUND)
+                                .getCompound(0));
+        if (mode == 1) {
+            for (int slot = 0; slot < supply.getSlots(); slot++)
+                supply.insertItem(slot, new ItemStack(Items.COBBLESTONE, 64), false);
+            supply.extractItem(0, 64, false);
+            supply.insertItem(0, first.copyWithCount(first.getMaxStackSize() - 1), false);
+        } else if (mode == 2) level.removeBlock(BlockPos.of(job.getLong("SupplyPos")), false);
+        level.setBlock(
+                BlockPos.of(job.getLong("Origin")),
+                Blocks.STONE.defaultBlockState(),
+                Block.UPDATE_ALL);
+        h.runAfterDelay(
+                24,
+                () -> {
+                    h.assertTrue(
+                            be.busy() && be.progress == 1 && job.getInt("OutputWaitTicks") > 0,
+                            "Finished blocked job did not wait");
+                    job.putInt("OutputWaitTicks", 3598);
+                    var ledger = CargoContainerSavedData.get(level);
+                    var copy =
+                            CargoContainerSavedData.load(
+                                    ledger.save(new CompoundTag(), level.registryAccess()),
+                                    level.registryAccess());
+                    h.assertTrue(
+                            copy.builderJob(id).getInt("OutputWaitTicks") == 3598,
+                            "Wait counter lost in persistence");
+                    h.runAfterDelay(
+                            1,
+                            () ->
+                                    h.assertTrue(
+                                            be.busy() && job.getInt("OutputWaitTicks") == 3599,
+                                            "Timeout boundary fired early"));
+                    h.runAfterDelay(
+                            4,
+                            () -> {
+                                h.assertTrue(
+                                        !be.busy() && be.progress == 0 && "idle".equals(be.status),
+                                        "Timeout did not reset builder");
+                                h.assertTrue(
+                                        !CargoBlueprints.isBlank(be.inputs.getItem(0))
+                                                && CargoBlueprints.recipe(be.inputs.getItem(0))
+                                                        != null,
+                                        "Timeout consumed written blueprint");
+                                h.assertTrue(
+                                        ledger.builderJob(id) == null
+                                                && CargoInstanceRepository.get(level).peekById(id)
+                                                        == null,
+                                        "Timeout retained asset or space reservation");
+                                int dropped =
+                                        level
+                                                .getEntitiesOfClass(
+                                                        ItemEntity.class,
+                                                        new AABB(be.getBlockPos()).inflate(4))
+                                                .stream()
+                                                .mapToInt(e -> e.getItem().getCount())
+                                                .sum();
+                                int expected =
+                                        mode == 0
+                                                ? 0
+                                                : mode == 1 ? s.materials() - 1 : s.materials();
+                                h.assertTrue(
+                                        dropped == expected,
+                                        "Timeout refund lost or duplicated materials: "
+                                                + dropped
+                                                + " expected "
+                                                + expected);
+                                if (mode == 0)
+                                    h.assertTrue(
+                                            materialCount(be) == s.materials(),
+                                            "Escrow not restored to supply");
+                                if (mode == 1)
+                                    h.assertTrue(
+                                            supply.getStackInSlot(0).getCount()
+                                                    == first.getMaxStackSize(),
+                                            "Partial refund ignored available space");
+                                h.runAfterDelay(
+                                        3,
+                                        () -> {
+                                            h.assertTrue(
+                                                    !be.busy(),
+                                                    "Refund automatically restarted construction");
+                                            int repeated =
+                                                    level
+                                                            .getEntitiesOfClass(
+                                                                    ItemEntity.class,
+                                                                    new AABB(be.getBlockPos())
+                                                                            .inflate(4))
+                                                            .stream()
+                                                            .mapToInt(e -> e.getItem().getCount())
+                                                            .sum();
+                                            h.assertTrue(
+                                                    repeated == expected, "Timeout refunded twice");
+                                            h.succeed();
+                                        });
+                            });
+                });
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "blueprint_printer")
+    public static void testToolDispensesEveryAvailableBlueprintWithoutCarriers(GameTestHelper h) {
+        var player =
+                FakePlayerFactory.get(
+                        h.getLevel(), new GameProfile(UUID.randomUUID(), "BlueprintUser"));
+        player.setGameMode(GameType.CREATIVE);
+        var pos = h.absolutePos(new BlockPos(4, 1, 4));
+        h.getLevel()
+                .setBlock(
+                        pos,
+                        ModBlocks.CARGO_BLUEPRINT_PRINTER.get().defaultBlockState(),
+                        Block.UPDATE_ALL);
+        player.setPos(pos.getCenter());
+        var entries = cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu.catalog();
+        h.assertTrue(!entries.isEmpty(), "Printer catalog empty");
+        var menu =
+                new cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu(
+                        70, player.getInventory(), pos, entries);
+        h.assertTrue(
+                !menu.getSlot(0).mayPlace(new ItemStack(Items.PAPER)),
+                "Ordinary paper accepted as blank");
+        h.assertTrue(!menu.getSlot(0).mayPlace(CargoBlueprints.blank()),"Test tool accepted an input carrier");
+        h.assertTrue(entries.size()==CargoManufacturingRecipes.INSTANCE.ids().size(),"Test tool omitted valid blueprints");
+        player.setGameMode(GameType.SURVIVAL);
+        h.assertTrue(!menu.stillValid(player)&&!menu.clickMenuButton(player,1),"Survival player bypassed tool permission");
+        player.setGameMode(GameType.CREATIVE);
+        h.assertTrue(!menu.clickMenuButton(player,entries.size()+1),"Invalid selection accepted");
+        h.assertTrue(menu.clickMenuButton(player, 1), "Valid printing failed");
+        var printed = menu.getSlot(0).getItem().copy();
+        h.assertTrue(
+                printed.is(ModItems.CARGO_BLUEPRINT.get())
+                        && entries.getFirst()
+                                .id()
+                                .equals(CargoBlueprints.recipe(printed).toString()),
+                "Printer made wrong item or recipe");
+        h.assertTrue(
+                !menu.clickMenuButton(player, 1) && !menu.getSlot(0).mayPlace(printed),
+                "Printed carrier overwritten");
+        menu.removed(player);
+        menu.removed(player);
+        int count = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++)
+            if (ItemStack.isSameItemSameComponents(printed, player.getInventory().getItem(i)))
+                count += player.getInventory().getItem(i).getCount();
+        for (var item : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(4)))
+            if (ItemStack.isSameItemSameComponents(printed, item.getItem()))
+                count += item.getItem().getCount();
+        h.assertTrue(count == 1, "Printer close lost or duplicated its blueprint");
+        var blankMenu =
+                new cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu(
+                        71, player.getInventory(), pos, entries);
+
+        h.getLevel().removeBlock(pos, false);
+        h.assertTrue(
+                !blankMenu.clickMenuButton(player, 1), "Removed printer accepted late operation");
+        blankMenu.removed(player);
+        h.succeed();
+    }
+
+    @GameTest(template = "rail_empty", timeoutTicks = 30, batch = "builder_source_rollback")
+    public static void failedExternalExtractionRestoresWithdrawnMaterials(GameTestHelper h) {
+        var s = setup(h, Direction.NORTH);
+        var be = s.builder();
+        var source = CargoBuilderMaterials.source(be);
+        var fake =
+                new net.neoforged.neoforge.items.ItemStackHandler(source.getSlots()) {
+                    @Override
+                    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                        return !simulate && slot == 1
+                                ? ItemStack.EMPTY
+                                : super.extractItem(slot, amount, simulate);
+                    }
+                };
+        for (int i = 0; i < source.getSlots(); i++)
+            fake.setStackInSlot(i, source.getStackInSlot(i).copy());
+        var assessment = CargoBuilderMaterials.assess(be);
+        h.assertTrue(
+                !CargoBuilderMaterials.take(be, fake, assessment), "Failed extraction accepted");
+        for (int i = 0; i < source.getSlots(); i++)
+            h.assertTrue(
+                    ItemStack.matches(fake.getStackInSlot(i), source.getStackInSlot(i)),
+                    "Partial external extraction lost or duplicated material");
+        h.assertTrue(
+                !be.inputs.getItem(0).isEmpty() && !be.busy(),
+                "Failed extraction consumed blueprint");
+        h.succeed();
+    }
+
     @GameTest(template = "rail_empty", timeoutTicks = 60, batch = "builder_surface")
     public static void surfaceControlsUseOwnerChecksAndLiveMaterialState(GameTestHelper h) {
         var s = setup(h, Direction.NORTH);
         var be = s.builder();
         // No blueprint item is consumed by either opening the menu or a failed start.
-        be.inputs.removeItem(1, 64);
+        CargoBuilderMaterials.source(be).extractItem(0, 64, false);
         h.runAfterDelay(
                 22,
                 () -> {
@@ -133,6 +351,7 @@ public final class CargoBuilderGameTests {
                     paper == 1 && materials == s.materials(),
                     "Side removal duplicated or lost escrow");
             level.removeBlock(side, false);
+            level.removeBlock(be.getBlockPos().relative(facing.getOpposite()), false);
         }
         h.succeed();
     }
@@ -162,17 +381,20 @@ public final class CargoBuilderGameTests {
         be.setOwner(player.getUUID());
         be.inputs.setItem(0, CargoBlueprints.create("cargoverse:aui/atlas_sd_s"));
         var recipe =
-                CargoBuilderRecipes.INSTANCE.get(
+                CargoManufacturingRecipes.INSTANCE.get(
                         ResourceLocation.parse("cargoverse:aui/atlas_sd_s"));
         h.assertTrue(recipe != null, "Independent recipe missing");
-        int total = 0, slot = 1;
+        var supplyPos = pos.relative(facing.getOpposite());
+        level.setBlock(supplyPos, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        var supply = CargoBuilderMaterials.source(be);
+        int total = 0, slot = 0;
         for (var cost : recipe.materials().itemCosts()) {
             var item = BuiltInRegistries.ITEM.get(cost.ingredient().candidates().getFirst());
             int count = cost.count();
             total += count;
             while (count > 0) {
                 int n = Math.min(64, count);
-                be.inputs.setItem(slot++, new ItemStack(item, n));
+                supply.insertItem(slot++, new ItemStack(item, n), false);
                 count -= n;
             }
         }
@@ -182,7 +404,10 @@ public final class CargoBuilderGameTests {
 
     static int materialCount(CargoBuilderBlockEntity be) {
         int total = 0;
-        for (int i = 1; i < 37; i++) total += be.inputs.getItem(i).getCount();
+        var source = CargoBuilderMaterials.source(be);
+        if (source != null)
+            for (int i = 0; i < source.getSlots(); i++)
+                total += source.getStackInSlot(i).getCount();
         return total;
     }
 
@@ -242,7 +467,9 @@ public final class CargoBuilderGameTests {
                                                 && asset.isActive()
                                                 && resumed.inputs
                                                         .getItem(0)
-                                                        .is(ModItems.CARGO_BLUEPRINT.get()),
+                                                        .is(ModItems.CARGO_BLUEPRINT.get())
+                                                && CargoBlueprints.isBlank(
+                                                        resumed.inputs.getItem(0)),
                                         "Clear area did not finish and return blueprint: "
                                                 + be.status);
                                 h.assertTrue(
@@ -265,7 +492,7 @@ public final class CargoBuilderGameTests {
         var level = h.getLevel();
         h.assertTrue(be.start(s.owner()), "Build start failed");
         long id = be.job().getLong("Id");
-        be.inputs.setItem(1, new ItemStack(Items.DIAMOND, 3));
+        CargoBuilderMaterials.source(be).insertItem(0, new ItemStack(Items.DIAMOND, 3), false);
         h.runAfterDelay(
                 5,
                 () -> {
@@ -282,7 +509,7 @@ public final class CargoBuilderGameTests {
                                     .sum();
                     int count = drops.stream().mapToInt(i -> i.getItem().getCount()).sum();
                     h.assertTrue(
-                            paper == 1 && count == s.materials() + 4,
+                            paper == 1 && count == s.materials() + 1 && materialCount(be) == 3,
                             "Dismantle lost or duplicated materials/blueprint: " + count);
                     h.assertTrue(
                             CargoContainerSavedData.get(level).builderJob(id) == null
@@ -335,6 +562,7 @@ public final class CargoBuilderGameTests {
                     "Delivered output refunded materials on dismantle");
             CargoRemovalHelper.remove(level, id);
             level.removeBlock(be.getBlockPos(), false);
+            level.removeBlock(be.getBlockPos().relative(direction.getOpposite()), false);
         }
         h.succeed();
     }
@@ -405,21 +633,25 @@ public final class CargoBuilderGameTests {
                 !be.start(s.owner()) && be.status.equals("blueprint"),
                 "Ordinary paper became a free blueprint");
         be.inputs.setItem(0, paper);
-        var item = be.inputs.removeItemNoUpdate(1);
+        var item = CargoBuilderMaterials.source(be).extractItem(0, 64, false);
         h.assertTrue(
                 !be.start(s.owner()) && be.status.equals("materials") && !be.busy(),
                 "Missing materials started a job");
-        be.inputs.setItem(1, item);
+        CargoBuilderMaterials.source(be).insertItem(0, item, false);
         var handler =
                 level.getCapability(
                         net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
                         be.getBlockPos(),
                         Direction.UP);
         h.assertTrue(
-                handler != null
-                        && handler.getSlots() == 36
-                        && handler.getStackInSlot(0).is(item.getItem()),
-                "Material automation exposes blueprint or wrong slots");
+                handler == null && be.inputs.getContainerSize() == 1,
+                "Builder still exposes material storage");
+        var menu = new cn.or15.cargoverse.menu.CargoBuilderMenu(80, s.owner().getInventory(), be);
+        h.assertTrue(
+                menu.slots.size() == 1 && !menu.clickMenuButton(s.owner(), 0),
+                "GUI still contains inventory/start control");
+        h.assertTrue(
+                menu.rowCount() > 0 && menu.required(0) > 0, "GUI omitted recipe requirements");
         h.assertTrue(be.start(s.owner()), "Valid independent start failed");
         var j = be.job();
         long id = j.getLong("Id");

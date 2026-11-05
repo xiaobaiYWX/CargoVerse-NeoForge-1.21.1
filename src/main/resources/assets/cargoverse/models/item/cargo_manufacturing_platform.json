@@ -2,42 +2,122 @@
   "parent": "cargoverse:block/cargo_manufacturing_platform/body",
   "display": {
     "thirdperson_righthand": {
-      "translation": [0, 5, -2.75],
-      "scale": [0.3, 0.3, 0.3]
+      "translation": [
+        0,
+        5,
+        -2.75
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
     },
     "thirdperson_lefthand": {
-      "translation": [0, 4.5, -2.75],
-      "scale": [0.3, 0.3, 0.3]
+      "translation": [
+        0,
+        4.5,
+        -2.75
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
     },
     "firstperson_righthand": {
-      "rotation": [0, 123, 0],
-      "translation": [0, 4.5, 0],
-      "scale": [0.3, 0.3, 0.3]
+      "rotation": [
+        0,
+        123,
+        0
+      ],
+      "translation": [
+        0,
+        4.5,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
     },
     "firstperson_lefthand": {
-      "rotation": [0, 140, 0],
-      "translation": [0, 2.75, 0],
-      "scale": [0.3, 0.3, 0.3]
+      "rotation": [
+        0,
+        140,
+        0
+      ],
+      "translation": [
+        0,
+        2.75,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
     },
     "ground": {
-      "translation": [0, 7.5, 0],
-      "scale": [0.3, 0.3, 0.3]
+      "translation": [
+        0,
+        7.5,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
     },
     "gui": {
-      "rotation": [25, 145, 0],
-      "scale": [0.2, 0.2, 0.2]
+      "rotation": [
+        25,
+        145,
+        0
+      ],
+      "scale": [
+        0.2,
+        0.2,
+        0.2
+      ]
     },
     "head": {
-      "translation": [0, 13.5, -2],
-      "scale": [0.3, 0.3, 0.3]
+      "translation": [
+        0,
+        13.5,
+        -2
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
     },
     "fixed": {
-      "translation": [0, 0, -6],
-      "scale": [0.3, 0.3, 0.31]
+      "translation": [
+        0,
+        0,
+        -6
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.31
+      ]
     },
     "on_shelf": {
-      "rotation": [0, 180, 0],
-      "scale": [0.3, 0.3, 0.3]
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
     }
   }
 }

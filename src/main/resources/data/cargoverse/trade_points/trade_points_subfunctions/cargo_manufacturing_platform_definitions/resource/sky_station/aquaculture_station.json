@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "display_name": "云泽水产与育种站 · 活体舱与水产包装工坊",
   "recipes": [
     {
@@ -10,39 +10,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 100
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 12
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 4
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 1
-        }
-      ]
+      }
     },
     {
       "id": "vbs_harvest_lm_m",
@@ -52,39 +20,7 @@
       "currency_cost": {
         "currency": "cargoverse:void_byte",
         "amount": 200
-      },
-      "item_costs": [
-        {
-          "ingredient": {
-            "item": "minecraft:iron_ingot"
-          },
-          "count": 16
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:oak_planks"
-          },
-          "count": 24
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:white_wool"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:glass"
-          },
-          "count": 8
-        },
-        {
-          "ingredient": {
-            "item": "minecraft:blue_ice"
-          },
-          "count": 2
-        }
-      ]
+      }
     }
   ]
 }

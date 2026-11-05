@@ -20,6 +20,7 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
         DeferredRegister.create(Registries.ITEM, CargoVerseMod.MOD_ID);
 
+    public static final DeferredHolder<Item,Item> CARGO_BLUEPRINT_PRINTER=registerBlockItem("cargo_blueprint_printer",ModBlocks.CARGO_BLUEPRINT_PRINTER);
     public static final DeferredHolder<Item,Item> CARGO_BUILDER=registerBlockItem("cargo_builder",ModBlocks.CARGO_BUILDER);
     public static final DeferredHolder<Item,Item> CARGO_BLUEPRINT=ITEMS.register("cargo_blueprint",()->new Item(new Item.Properties().stacksTo(1)));
 

@@ -39,7 +39,8 @@ public final class CargoSystem {
 
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(ModItems.CARGO_BUILDER.get());
-        for(String id:cn.or15.cargoverse.manufacturing.builder.CargoBuilderRecipes.BUNDLED)output.accept(cn.or15.cargoverse.manufacturing.builder.CargoBlueprints.create(id));
+        output.accept(ModItems.CARGO_BLUEPRINT.get());
+        output.accept(ModItems.CARGO_BLUEPRINT_PRINTER.get());
         output.accept(ModItems.MAGMA_GAS_BUCKET.get());
         output.accept(ModItems.CARGO_INFORMATION_PDA.get());
         output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());

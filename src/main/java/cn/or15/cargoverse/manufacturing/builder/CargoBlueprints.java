@@ -1,5 +1,7 @@
 package cn.or15.cargoverse.manufacturing.builder;
 
+import cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes;
+
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.component.DataComponents;
@@ -14,6 +16,17 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 @EventBusSubscriber(modid = "cargoverse")
 public final class CargoBlueprints {
+    public static ItemStack blank() {
+        return new ItemStack(cn.or15.cargoverse.registry.ModItems.CARGO_BLUEPRINT.get());
+    }
+
+    public static boolean isBlank(ItemStack stack) {
+        return stack.is(cn.or15.cargoverse.registry.ModItems.CARGO_BLUEPRINT.get())
+                && !stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                        .copyTag()
+                        .contains("Recipe");
+    }
+
     public static ItemStack create(String id) {
         var stack = new ItemStack(cn.or15.cargoverse.registry.ModItems.CARGO_BLUEPRINT.get());
         var tag = new CompoundTag();
@@ -21,8 +34,17 @@ public final class CargoBlueprints {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         stack.set(
                 DataComponents.CUSTOM_NAME,
-                Component.translatable("item.cargoverse.cargo_blueprint.named", id));
+                Component.translatable("item.cargoverse.cargo_blueprint.named", displayName(id)));
         return stack;
+    }
+
+    private static String displayName(String id) {
+        var recipe = CargoManufacturingRecipes.INSTANCE.get(ResourceLocation.tryParse(id));
+        if (recipe == null) return id;
+        return cn.or15.cargoverse.trade.CargoContainerOfferService.resolve(
+                        recipe.container().toString())
+                .map(offer -> offer.container().displayName())
+                .orElse(id);
     }
 
     public static ResourceLocation recipe(ItemStack stack) {
@@ -53,7 +75,7 @@ public final class CargoBlueprints {
                                                                                         .commands
                                                                                         .SharedSuggestionProvider
                                                                                         .suggestResource(
-                                                                                                CargoBuilderRecipes
+                                                                                                CargoManufacturingRecipes
                                                                                                         .INSTANCE
                                                                                                         .ids(),
                                                                                                 b))
@@ -64,7 +86,7 @@ public final class CargoBlueprints {
                                                                                             .getId(
                                                                                                     c,
                                                                                                     "recipe");
-                                                                            if (CargoBuilderRecipes
+                                                                            if (CargoManufacturingRecipes
                                                                                             .INSTANCE
                                                                                             .get(id)
                                                                                     == null)
