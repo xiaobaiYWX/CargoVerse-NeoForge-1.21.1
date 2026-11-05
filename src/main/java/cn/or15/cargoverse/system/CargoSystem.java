@@ -41,7 +41,6 @@ public final class CargoSystem {
         output.accept(ModItems.CARGO_BUILDER.get());
         output.accept(ModItems.CARGO_BLUEPRINT.get());
         output.accept(ModItems.CARGO_BLUEPRINT_PRINTER.get());
-        output.accept(ModItems.MAGMA_GAS_BUCKET.get());
         output.accept(ModItems.CARGO_INFORMATION_PDA.get());
         output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
         output.accept(ModItems.HEAVY_DOCKING_INTERFACE.get());

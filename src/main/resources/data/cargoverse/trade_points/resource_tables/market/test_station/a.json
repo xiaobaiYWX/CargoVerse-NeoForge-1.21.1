@@ -752,17 +752,6 @@
       }
     },
     {
-      "rule_id": "magma_gas",
-      "type": "liquid",
-      "fluid": "cargoverse:magma_gas",
-      "unit_price": 5,
-      "stock": {
-        "initial": 120,
-        "capacity": 240,
-        "daily_restock": 20
-      }
-    },
-    {
       "rule_id": "fluid_water",
       "type": "liquid",
       "fluid": "minecraft:water",

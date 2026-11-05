@@ -1,11 +1,9 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.locator.CargoLocatorService;
-import cn.or15.cargoverse.locator.CargoLocatorType;
 import cn.or15.cargoverse.registration.RegistrationPointResolver;
 import cn.or15.cargoverse.registration.PlayerLicenseCancellationService;
 import cn.or15.cargoverse.registration.PlayerRegistrationService;
-import cn.or15.cargoverse.registration.StarterContainerService;
+import cn.or15.cargoverse.registration.StarterBlueprintService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileRadarData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
@@ -30,7 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Registration contract is selected by the bound trade point; equipment uses a spawn locator. */
+/** Registration contract is selected by the bound trade point; starter rewards are blueprints. */
 public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     implements TradePointInstanceBindingTarget, WorldUiController {
     private static final int DISPLAY_REFRESH_INTERVAL = 20;
@@ -43,7 +41,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     public static final int STARTER_CONTAINER_FUNCTION = 2;
     public static final int STARTER_CONTAINER_PAGE_COUNT = 3;
     private String tradePointId = "";
-    private String spawnPointId = "";
     private String terminalDisplayName = "";
     private int selectedTopLevelFunction;
     private boolean insideSelectedFunction;
@@ -71,7 +68,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     }
 
     public String getTradePointId() { return tradePointId; }
-    public String getSpawnPointId() { return spawnPointId; }
     public boolean tradePointBound() { return !tradePointId.isBlank(); }
     public String terminalDisplayName() { return terminalDisplayName; }
     public int selectedTopLevelFunction() { return selectedTopLevelFunction; }
@@ -219,7 +215,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putString("TradePointId", tradePointId);
-        tag.putString("SpawnPointId", spawnPointId);
         tag.putString("UiTerminalDisplayName", terminalDisplayName);
         tag.putInt("UiSelectedTopLevelFunction", selectedTopLevelFunction);
         tag.putBoolean("UiInsideSelectedFunction", insideSelectedFunction);
@@ -237,8 +232,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         tradePointId = TradePointIds.normalize(tag.getString("TradePointId"));
-        spawnPointId = CargoLocatorService.parseBindings(tag.getString("SpawnPointId"), CargoLocatorType.SPAWN)
-            .stream().findFirst().orElse("");
         terminalDisplayName = normalizeDisplayName(tag.getString("UiTerminalDisplayName"));
         selectedTopLevelFunction = Math.floorMod(
             tag.getInt("UiSelectedTopLevelFunction"), TOP_LEVEL_FUNCTION_COUNT);
@@ -352,7 +345,7 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         starterContainerCapacity = 0;
         starterContainerEmptyMass = 0.0D;
         if (starterContainerUnregistered()) return;
-        var info = StarterContainerService.info(player);
+        var info = StarterBlueprintService.info(player);
         if (info == null) return;
         starterContainerDisplayName = normalizeDisplayName(info.displayName());
         starterContainerCapacity = Math.max(0, info.capacity());
@@ -363,12 +356,12 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         if (starterContainerUnregistered() || starterContainerClaimed()
             || starterContainerRejected()
             || functionPage != STARTER_CONTAINER_PAGE_COUNT - 1) return false;
-        var result = StarterContainerService.claim(player, this);
+        var result = StarterBlueprintService.claim(player);
         if (result.status()
-            == StarterContainerService.Status.CLAIMED) {
+            == StarterBlueprintService.Status.CLAIMED) {
             starterState = StarterFlowState.CLAIMED;
         } else if (result.status()
-            == StarterContainerService.Status.ALREADY_OWNED) {
+            == StarterBlueprintService.Status.ALREADY_CLAIMED) {
             starterState = StarterFlowState.REJECTED;
         } else {
             player.displayClientMessage(result.message(), false);

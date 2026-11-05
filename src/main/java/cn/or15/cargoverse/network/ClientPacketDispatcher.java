@@ -29,6 +29,8 @@ public final class ClientPacketDispatcher {
         handler.openNavigationGuideMap(packet);
     }
 
+    public static void openCargoBlueprint(OpenCargoBlueprintPacket packet) { handler.openCargoBlueprint(packet); }
+
     public static void inspectCargo(CargoInspectionPacket packet) { handler.inspectCargo(packet); }
 
     public static void flashCargoDamage(CargoDamageFlashPacket packet) {
@@ -97,6 +99,7 @@ public final class ClientPacketDispatcher {
     }
 
     public interface Handler {
+        default void openCargoBlueprint(OpenCargoBlueprintPacket packet) {}
         default void inspectCargo(CargoInspectionPacket packet) { }
         default void openNavigationGuideMap(OpenNavigationGuideMapPacket packet) {
         }

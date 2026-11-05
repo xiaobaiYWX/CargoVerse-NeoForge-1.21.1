@@ -22,11 +22,7 @@ public final class ModItems {
 
     public static final DeferredHolder<Item,Item> CARGO_BLUEPRINT_PRINTER=registerBlockItem("cargo_blueprint_printer",ModBlocks.CARGO_BLUEPRINT_PRINTER);
     public static final DeferredHolder<Item,Item> CARGO_BUILDER=registerBlockItem("cargo_builder",ModBlocks.CARGO_BUILDER);
-    public static final DeferredHolder<Item,Item> CARGO_BLUEPRINT=ITEMS.register("cargo_blueprint",()->new Item(new Item.Properties().stacksTo(1)));
-
-    public static final DeferredHolder<Item,Item> MAGMA_GAS_BUCKET=ITEMS.register("magma_gas_bucket",()->
-        new net.minecraft.world.item.BucketItem(ModFluids.MAGMA_GAS.get(),new Item.Properties()
-            .craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
+    public static final DeferredHolder<Item,Item> CARGO_BLUEPRINT=ITEMS.register("cargo_blueprint",()->new cn.or15.cargoverse.item.CargoBlueprintItem());
 
     public static final DeferredHolder<Item, Item> PLAYER_SHIPPING_PROFILE =
         ITEMS.register("player_shipping_profile",
@@ -111,9 +107,6 @@ public final class ModItems {
         registerBlockItem("container_unloading_point",
             ModBlocks.CONTAINER_UNLOADING_POINT);
 
-    public static final DeferredHolder<Item, Item> CONTAINER_SPAWN_POINT =
-        registerBlockItem("container_spawn_point",
-            ModBlocks.CONTAINER_SPAWN_POINT);
 
     public static final DeferredHolder<Item, Item> PLAYER_TRADE_INVENTORY_TERMINAL =
         registerBlockItem("player_trade_inventory_terminal", ModBlocks.PLAYER_TRADE_INVENTORY_TERMINAL);

@@ -47,12 +47,12 @@ class StarterRegistrationTest {
         assertTrue(data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first")).newlyRegistered());
         assertEquals(50.0D,
             data.manufacturerReputation(player, MANUFACTURER));
-        data.setStarterContainerId(player, 42L);
+        assertTrue(data.claimStarterBlueprint(player));
         var restored = PlayerShippingProfileSavedData.load(data.save(new CompoundTag(), null), null);
         assertFalse(restored.register(player, "Driver", 200L, "Other", MANUFACTURER, definition("second")).newlyRegistered());
         assertEquals(50.0D,
             restored.manufacturerReputation(player, MANUFACTURER));
-        assertEquals(42L, restored.starterEntitlement(player).containerId());
+        assertTrue(restored.starterEntitlement(player).blueprintClaimed());
         assertEquals("test:first", restored.starterEntitlement(player).registrationDefinition());
         assertEquals("Contract Agent", restored.view(player, "Driver", "S", 0.0D,
             0, PlayerShippingProfileRadarData.EMPTY).licenseType());
@@ -74,7 +74,7 @@ class StarterRegistrationTest {
             restored.save(new CompoundTag(), null), null);
         assertEquals(62.5D, restored.manufacturerReputation(player,
             MANUFACTURER));
-        restored.setStarterContainerId(player, 0L);
+        assertFalse(restored.claimStarterBlueprint(player));
         assertTrue(restored.isRegistered(player));
         assertEquals(MANUFACTURER, restored.licenseManufacturer(player));
         assertFalse(restored.register(player, "Driver", 300L, "Port", MANUFACTURER, definition("first")).newlyRegistered());
@@ -84,7 +84,7 @@ class StarterRegistrationTest {
         UUID player = UUID.randomUUID();
         var data = new PlayerShippingProfileSavedData();
         data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first"));
-        data.setStarterContainerId(player, 42L);
+        assertTrue(data.claimStarterBlueprint(player));
         ResourceLocation otherManufacturer =
             ResourceLocation.parse("test:other_manufacturer");
         assertTrue(data.discoverManufacturer(player, otherManufacturer));
@@ -122,23 +122,16 @@ class StarterRegistrationTest {
             restored.manufacturerReputation(player, otherManufacturer));
     }
 
-    @Test void legacyStarterMappingIsIgnoredWithoutLosingClaimedAssetOrManufacturer() {
-        UUID player = UUID.randomUUID();
-        var data = new PlayerShippingProfileSavedData();
-        data.register(player, "Driver", 100L, "Port", MANUFACTURER, definition("first"));
-        for (long containerId : new long[]{0L, 42L}) {
-            data.setStarterContainerId(player, containerId);
-            var saved = data.save(new CompoundTag(), null);
-            saved.getList("Profiles", net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0)
-                .putString("StarterDefinition", "removed_pack:starter_containers/old_model");
-            var restored = PlayerShippingProfileSavedData.load(saved, null);
-            assertEquals(MANUFACTURER, restored.licenseManufacturer(player));
-            assertEquals(containerId, restored.starterEntitlement(player).containerId());
-            assertFalse(restored.register(player, "Driver", 200L, "Other", MANUFACTURER,
-                definition("second")).newlyRegistered());
-            assertFalse(restored.save(new CompoundTag(), null)
-                .getList("Profiles", net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0)
-                .contains("StarterDefinition"));
+    @Test void eachRegistrationGetsOneClaimAndCancellationResetsEligibility() {
+        UUID player=UUID.randomUUID();var data=new PlayerShippingProfileSavedData();
+        for(int i=0;i<3;i++) {
+            assertTrue(data.register(player,"Driver",i,"Port",MANUFACTURER,definition("first")).newlyRegistered());
+            assertFalse(data.starterEntitlement(player).blueprintClaimed());
+            assertTrue(data.claimStarterBlueprint(player));assertFalse(data.claimStarterBlueprint(player));
+            var restored=PlayerShippingProfileSavedData.load(data.save(new CompoundTag(),null),null);
+            assertTrue(restored.starterEntitlement(player).blueprintClaimed());
+            assertFalse(restored.register(player,"Driver",i,"Port",MANUFACTURER,definition("first")).newlyRegistered());
+            assertFalse(restored.claimStarterBlueprint(player));assertTrue(restored.unregister(player));data=restored;
         }
     }
 

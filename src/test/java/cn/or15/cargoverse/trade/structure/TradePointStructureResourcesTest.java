@@ -242,7 +242,7 @@ class TradePointStructureResourcesTest {
         var catalogId = ResourceLocation.parse("cargoverse:market/test_station/all_containers");
         var a = tables.resolve(aId).orElseThrow();
         var b = tables.resolve(bId).orElseThrow();
-        assertEquals(80, a.sales().size());
+        assertEquals(79, a.sales().size());
         assertEquals(78, b.sales().size());
         assertEquals(a.saleGoods(), b.acquisitionGoods(), "Every A shipment has a buyer at B");
         assertEquals(b.saleGoods(), a.acquisitionGoods(), "Every B shipment has a buyer at A");
@@ -253,7 +253,7 @@ class TradePointStructureResourcesTest {
             cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
                 == cn.or15.cargoverse.cargo.content.CargoKind.SOLID).count(),
             "All current designed actual items are supplied");
-        assertEquals(Set.of("cargoverse:liquid/cargoverse/magma_gas", "cargoverse:liquid/minecraft/water", "cargoverse:liquid/minecraft/lava", "cargoverse:liquid/minecraft/milk", "cargoverse:liquid/create/honey", "cargoverse:liquid/create/chocolate", "cargoverse:liquid/create/tea", "cargoverse:liquid/create/potion", "cargoverse:liquid/aeronautics/levitite_blend"),
+        assertEquals(Set.of("cargoverse:liquid/minecraft/water", "cargoverse:liquid/minecraft/lava", "cargoverse:liquid/minecraft/milk", "cargoverse:liquid/create/honey", "cargoverse:liquid/create/chocolate", "cargoverse:liquid/create/tea", "cargoverse:liquid/create/potion", "cargoverse:liquid/aeronautics/levitite_blend"),
             allSupplied.stream().filter(id -> cn.or15.cargoverse.cargo.content.CargoSelectors.kind(id)
                 == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID)
                 .collect(java.util.stream.Collectors.toSet()));
@@ -416,8 +416,10 @@ class TradePointStructureResourcesTest {
             assertEquals(ground ? 0 : 1, controllers.getOrDefault("cargoverse:cargo_manufacturing_platform", 0), file.toString());
             assertEquals(1, controllers.get("cargoverse:container_loader"), file.toString());
             assertEquals(1, controllers.get("cargoverse:cargo_unloader"), file.toString());
-            for (String type : new String[]{"spawn", "loading", "unloading"}) {
-                assertEquals(ground && type.equals("spawn") ? 0 : 1,
+            assertEquals(0, locators.getOrDefault("cargoverse:container_spawn_point", 0),
+                "Retired spawn locator in " + file);
+            for (String type : new String[]{"loading", "unloading"}) {
+                assertEquals(1,
                     locators.getOrDefault("cargoverse:container_" + type + "_point", 0), file.toString());
             }
         }

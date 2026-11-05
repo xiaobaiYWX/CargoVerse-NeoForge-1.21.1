@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Shared administrator editor for loading, unloading and spawn locator blocks. */
+/** Shared administrator editor for loading and unloading locator blocks. */
 public final class CargoLocatorAdminScreen extends Screen {
     private static final String LANG = "screen.cargoverse.cargo_locator_admin.";
     private static final int PANEL_WIDTH = 430;
@@ -62,11 +62,9 @@ public final class CargoLocatorAdminScreen extends Screen {
         this.offsetX = number(left + 60, top + 94, this.initial[0], true);
         this.offsetY = number(left + 186, top + 94, this.initial[1], true);
         this.offsetZ = number(left + 312, top + 94, this.initial[2], true);
-        if (hasRange()) {
-            this.widthX = number(left + 60, top + 139, this.initial[3], false);
-            this.widthY = number(left + 186, top + 139, this.initial[4], false);
-            this.widthZ = number(left + 312, top + 139, this.initial[5], false);
-        }
+        this.widthX = number(left + 60, top + 139, this.initial[3], false);
+        this.widthY = number(left + 186, top + 139, this.initial[4], false);
+        this.widthZ = number(left + 312, top + 139, this.initial[5], false);
         addRenderableWidget(Button.builder(Component.translatable(LANG + "save"),
             button -> save()).pos(left + 152, top + 176).size(126, 20).build());
     }
@@ -84,23 +82,11 @@ public final class CargoLocatorAdminScreen extends Screen {
         graphics.drawString(this.font, Component.translatable(LANG + "id"),
             left + 18, top + 34, TEXT, false);
         axisRow(graphics, left, top + 80, Component.translatable(LANG + "offset"));
-        if (!hasRange()) {
-            graphics.drawCenteredString(this.font,
-                Component.translatable(LANG + "spawn_size_note"),
-                this.width / 2, top + 139, MUTED);
-        } else {
-            axisRow(graphics, left, top + 125,
-                Component.translatable(LANG + "size"));
-            graphics.drawCenteredString(this.font,
-                Component.translatable(LANG + "range_note",
-                    CargoLocatorBlockEntity.MAX_RANGE), this.width / 2,
-                top + 214, MUTED);
-        }
+        axisRow(graphics, left, top + 125, Component.translatable(LANG + "size"));
+        graphics.drawCenteredString(this.font,
+            Component.translatable(LANG + "range_note", CargoLocatorBlockEntity.MAX_RANGE),
+            this.width / 2, top + 214, MUTED);
         renderWidgets(graphics, mouseX, mouseY, partialTick);
-    }
-
-    private boolean hasRange() {
-        return this.type != CargoLocatorType.SPAWN;
     }
 
     private void axisRow(GuiGraphics graphics, int left, int y, Component label) {

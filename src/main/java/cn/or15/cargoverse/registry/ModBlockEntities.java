@@ -135,8 +135,7 @@ public final class ModBlockEntities {
             "cargo_locator",
             () -> BlockEntityType.Builder.of(CargoLocatorBlockEntity::new,
                 ModBlocks.CONTAINER_LOADING_POINT.get(),
-                ModBlocks.CONTAINER_UNLOADING_POINT.get(),
-                ModBlocks.CONTAINER_SPAWN_POINT.get()).build(null)
+                ModBlocks.CONTAINER_UNLOADING_POINT.get()).build(null)
         );
 
     public static final DeferredHolder<BlockEntityType<?>,

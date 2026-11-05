@@ -5,8 +5,7 @@ import java.util.Locale;
 /** Business role of a cargo locator block. */
 public enum CargoLocatorType {
     LOADING("load", "container_loading_point"),
-    UNLOADING("unload", "container_unloading_point"),
-    SPAWN("spawn", "container_spawn_point");
+    UNLOADING("unload", "container_unloading_point");
 
     private final String idPrefix;
     private final String blockId;

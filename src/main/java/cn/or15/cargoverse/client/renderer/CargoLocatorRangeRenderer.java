@@ -133,8 +133,7 @@ public final class CargoLocatorRangeRenderer {
 
     static boolean isVisible(CargoLocatorType type, AABB bounds,
                              Vec3 viewerPosition) {
-        return type != CargoLocatorType.SPAWN
-            && bounds.distanceToSqr(viewerPosition)
+        return bounds.distanceToSqr(viewerPosition)
             <= VISIBILITY_DISTANCE * VISIBILITY_DISTANCE;
     }
 
@@ -142,7 +141,6 @@ public final class CargoLocatorRangeRenderer {
         return switch (type) {
             case LOADING -> new Color(1.00F, 0.55F, 0.20F);
             case UNLOADING -> new Color(0.25F, 0.78F, 1.00F);
-            case SPAWN -> new Color(1.00F, 1.00F, 1.00F);
         };
     }
 
@@ -150,8 +148,6 @@ public final class CargoLocatorRangeRenderer {
         return switch (type) {
             case LOADING -> LOADING_ICON;
             case UNLOADING -> UNLOADING_ICON;
-            case SPAWN -> ResourceLocation.withDefaultNamespace(
-                "textures/misc/white.png");
         };
     }
 

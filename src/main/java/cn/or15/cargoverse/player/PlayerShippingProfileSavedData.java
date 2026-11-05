@@ -49,7 +49,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             data.entries.put(playerId, Entry.fromTag(profileTag));
             data.starterEntitlements.put(playerId, new StarterEntitlement(
                 profileTag.getString("RegistrationDefinition"),
-                Math.max(0L, profileTag.getLong("StarterContainerId"))));
+                profileTag.getBoolean("StarterBlueprintClaimed")));
         }
         ListTag manufacturerProfiles = tag.getList("ManufacturerProfiles",
             Tag.TAG_COMPOUND);
@@ -81,7 +81,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
         addManufacturerReputation(playerId, manufacturer,
             definition.reputationReward());
         starterEntitlements.put(playerId, new StarterEntitlement(
-            definition.id().toString(), 0L));
+            definition.id().toString(), false));
         setDirty();
         return new Registration(created.licenseId(), true);
     }
@@ -236,16 +236,17 @@ public final class PlayerShippingProfileSavedData extends SavedData {
         return starterEntitlements.get(playerId);
     }
 
-    public void setStarterContainerId(UUID playerId, long id) {
+    public boolean claimStarterBlueprint(UUID playerId) {
         StarterEntitlement old = starterEntitlements.get(playerId);
-        if (old == null) throw new IllegalStateException("Missing registration entitlement");
-        starterEntitlements.put(playerId, new StarterEntitlement(old.registrationDefinition(),
-            Math.max(0L, id)));
+        if (old == null || old.blueprintClaimed()) return false;
+        starterEntitlements.put(playerId,
+            new StarterEntitlement(old.registrationDefinition(), true));
         setDirty();
+        return true;
     }
 
     public record StarterEntitlement(String registrationDefinition,
-                                     long containerId) {}
+                                     boolean blueprintClaimed) {}
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
@@ -260,7 +261,7 @@ public final class PlayerShippingProfileSavedData extends SavedData {
                 "Registered profile has no starter entitlement");
             profileTag.putString("RegistrationDefinition",
                 entitlement.registrationDefinition());
-            profileTag.putLong("StarterContainerId", entitlement.containerId());
+            profileTag.putBoolean("StarterBlueprintClaimed", entitlement.blueprintClaimed());
             list.add(profileTag);
         }
         tag.put("Profiles", list);

@@ -30,9 +30,9 @@ class BuiltinItemTransportDataTest {
         return new Catalog(properties,ItemTransportRules.compile(properties,items,x->true));
     }
     @Test void everyItemHasOneDefinitionWithoutGroupTagsOrDatapackDefaults() throws Exception {
-        var c=catalog();assertEquals(2321,c.properties.size());assertEquals(2321,c.rules.classifiedItemCount());
+        var c=catalog();assertEquals(2319,c.properties.size());assertEquals(2319,c.rules.classifiedItemCount());
         var policies=new HashMap<String,Integer>();for(var p:c.properties){assertEquals(CargoClass.SOLID,p.form());policies.merge(p.admission().id(),1,Integer::sum);assertEquals(p.snapshot(),c.rules.resolve(p.item()));}
-        assertEquals(Map.of("standard",2122,"empty_storage",61,"blocked",138),policies);assertEquals(ItemPropertyDefinition.fallback(),c.rules.resolve(id("addon:unconfigured")));
+        assertEquals(Map.of("standard",2122,"empty_storage",61,"blocked",136),policies);assertEquals(ItemPropertyDefinition.fallback(),c.rules.resolve(id("addon:unconfigured")));
         assertFalse(Files.exists(DATA.resolve("cargoverse/item_transport_profiles/default.json")));assertFalse(Files.exists(DATA.resolve("cargoverse/transport_item_manifest.json")));
     }
     @Test void powdersAndGranulesAreSolidsButUnsafeContentsRemainBlocked() throws Exception {
@@ -64,7 +64,6 @@ class BuiltinItemTransportDataTest {
         assertEquals(1.5,r.resolve(id("minecraft:raw_iron")).unitMass());
         assertEquals(1.5,r.resolve(id("create:crushed_raw_iron")).unitMass());
         assertEquals(5,r.resolve(id("create:crushing_wheel")).unitMass());
-        assertEquals(ItemAdmissionPolicy.BLOCKED,r.resolve(id("cargoverse:magma_gas_bucket")).admissionPolicy());
         assertFalse(r.resolve(id("cargoverse:player_bio_packer")).defaultSource());
     }
     @Test void declarationsChooseDifferentDecalsForTheSameSolidForm() throws Exception {

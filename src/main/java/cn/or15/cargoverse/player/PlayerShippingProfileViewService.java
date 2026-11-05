@@ -130,28 +130,12 @@ public final class PlayerShippingProfileViewService {
     private static PlayerShippingProfileCargoContainerData starterContainer(
         ServerLevel level, ServerPlayer player) {
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
-        var entitlement = PlayerShippingProfileSavedData.get(level)
-            .starterEntitlement(player.getUUID());
-        long registeredId = entitlement == null ? 0L
-            : entitlement.containerId();
-        var instance = registeredId <= 0L ? null
-            : repository.findOwnedById(player.getUUID(), registeredId);
-        if (instance == null) {
-            instance = repository.ownedBy(player.getUUID()).stream()
-                .filter(candidate -> candidate.starterContainer()
-                    && !repository.isRemovalPending(candidate.containerId()))
-                .sorted(Comparator
-                    .comparing((cn.or15.cargoverse.cargo.CargoContainerInstance candidate)
-                        -> !candidate.isActive())
-                    .thenComparingLong(candidate -> candidate.containerId()))
-                .findFirst().orElse(null);
-        }
-        if (instance != null) return containerData(level, instance, CargoDataReloadListener.INSTANCE.get());
-        if (entitlement == null || registeredId <= 0L) return null;
-        // Retain a deletable tombstone even if physical-loss handling removed the runtime asset.
-        return new PlayerShippingProfileCargoContainerData(registeredId,
-            "基础货箱（登记记录）", "S", "none", false, "", null, 0, 0, 0,
-            0, 0, List.of(), List.of(), List.of(), CargoStructurePreviewSnapshot.EMPTY);
+        var instance = repository.ownedBy(player.getUUID()).stream()
+            .filter(asset -> asset.starterContainer()
+                && !repository.isRemovalPending(asset.containerId()))
+            .findFirst().orElse(null);
+        return instance == null ? null
+            : containerData(level, instance, CargoDataReloadListener.INSTANCE.get());
     }
 
     private static PlayerShippingProfileCargoContainerData containerData(

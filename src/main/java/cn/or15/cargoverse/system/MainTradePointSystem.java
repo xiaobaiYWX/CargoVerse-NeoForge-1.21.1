@@ -29,7 +29,6 @@ public final class MainTradePointSystem {
         output.accept(ModItems.CARGO_MANUFACTURING_PLATFORM.get());
         output.accept(ModItems.CONTAINER_LOADING_POINT.get());
         output.accept(ModItems.CONTAINER_UNLOADING_POINT.get());
-        output.accept(ModItems.CONTAINER_SPAWN_POINT.get());
         output.accept(ModItems.ITEM_VENDING_MACHINE.get());
         output.accept(ModItems.FOUNDATION_EXTENSION_MARKER.get());
         output.accept(ModItems.FOUNDATION_FILL_MARKER.get());

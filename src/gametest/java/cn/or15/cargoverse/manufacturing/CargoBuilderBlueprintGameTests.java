@@ -8,12 +8,52 @@ import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.gametest.*;
 
 @GameTestHolder("cargoverse_builder")
 @PrefixGameTestTemplate(false)
 public final class CargoBuilderBlueprintGameTests {
+    @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "blueprint_details")
+    public static void writtenBlueprintDetailsUseCurrentRecipesWithoutMutatingItems(
+            GameTestHelper h) {
+        var blank = CargoBlueprints.blank();
+        h.assertTrue(
+                cn.or15.cargoverse.manufacturing.builder.CargoBlueprintDetails.resolve(
+                                h.getLevel(), blank)
+                        .isEmpty(),
+                "Blank opened details");
+        h.assertTrue(
+                cn.or15.cargoverse.manufacturing.builder.CargoBlueprintDetails.resolve(
+                                h.getLevel(), CargoBlueprints.create("cargoverse:missing"))
+                        .isEmpty(),
+                "Unknown recipe opened details");
+        for (var id : CargoManufacturingRecipes.INSTANCE.ids()) {
+            var blueprint = CargoBlueprints.create(id.toString());
+            var before = blueprint.copy();
+            var details =
+                    cn.or15.cargoverse.manufacturing.builder.CargoBlueprintDetails.resolve(
+                                    h.getLevel(), blueprint)
+                            .orElseThrow();
+            var recipe = CargoManufacturingRecipes.INSTANCE.get(id);
+            h.assertTrue(
+                    details.materials().size() == recipe.materials().itemCosts().size()
+                            && !details.preview().isEmpty(),
+                    "Blueprint omitted recipe or template: " + id);
+            for (int i = 0; i < details.materials().size(); i++)
+                h.assertTrue(
+                        details.materials().get(i).count()
+                                == recipe.materials().itemCosts().get(i).count(),
+                        "Wrong material count");
+            h.assertTrue(
+                    ItemStack.isSameItemSameComponents(blueprint, before)
+                            && blueprint.getCount() == before.getCount(),
+                    "Viewing consumed or modified blueprint");
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "rail_empty", timeoutTicks = 80, batch = "builder_blueprint_world")
     public static void worldTransferAndReadOnlyMenuPreserveTheBlueprintLifecycle(GameTestHelper h) {
         var s = CargoBuilderGameTests.setup(h, Direction.NORTH);

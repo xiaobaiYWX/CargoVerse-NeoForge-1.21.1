@@ -57,15 +57,6 @@ public final class CargoLocatorService {
         return List.copyOf(result);
     }
 
-    public static java.util.Optional<ResolvedLocator> resolveSpawn(
-        ServerLevel level, String explicitId, String tradePointId) {
-        if (explicitId != null && !explicitId.isBlank()) {
-            return resolve(level, CargoLocatorType.SPAWN, explicitId);
-        }
-        return resolveAll(level, CargoLocatorType.SPAWN, List.of(), tradePointId)
-            .stream().findFirst();
-    }
-
     private static java.util.Optional<ResolvedLocator> resolve(
         ServerLevel level, CargoLocatorType expectedType, String value) {
         var parsed = CargoLocatorId.parse(value);

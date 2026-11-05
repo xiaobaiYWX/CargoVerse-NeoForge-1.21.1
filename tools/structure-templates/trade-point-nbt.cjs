@@ -46,6 +46,7 @@ function audit(root, project, date = new Date().toISOString().slice(0, 10), serv
     assert(b.pos.every((v, i) => v >= 0 && v < root.size[i]), 'Block outside template');
     const name = b.state.Name, props = b.state.Properties || {};
     if (!name.startsWith('cargoverse:')) continue;
+    if (name === 'cargoverse:container_spawn_point') issues.push('Retired spawn locator at ' + b.pos);
     if (props.part === 'controller') {
       controllers.push({block: name, position: b.pos, facing: props.facing});
       if (!b.nbt?.id?.startsWith('cargoverse:')) issues.push('Missing controller NBT at ' + b.pos);
@@ -63,7 +64,7 @@ function audit(root, project, date = new Date().toISOString().slice(0, 10), serv
         else checked.add(p.join(','));
       }
     }
-    if (/^cargoverse:container_(spawn|loading|unloading)_point$/.test(name)) {
+    if (/^cargoverse:container_(loading|unloading)_point$/.test(name)) {
       assert.equal(b.nbt?.id, 'cargoverse:cargo_locator');
       const offset = ['X', 'Y', 'Z'].map(a => b.nbt['Offset' + a]);
       const width = ['X', 'Y', 'Z'].map(a => b.nbt['Width' + a]);
@@ -81,13 +82,11 @@ function audit(root, project, date = new Date().toISOString().slice(0, 10), serv
     const count = controllers.filter(c => c.block === 'cargoverse:' + type).length;
     if ((needed && count !== 1) || (!needed && count > 1)) issues.push('Expected ' + (needed ? 'one ' : 'at most one ') + type);
   }
-  for (const [type, needed] of Object.entries({spawn: services.manufacturing !== false,
-      loading: services.sales !== false, unloading: services.acquisitions !== false})) {
+  for (const [type, needed] of Object.entries({loading: services.sales !== false, unloading: services.acquisitions !== false})) {
     const count = locators.filter(c => c.block === 'cargoverse:container_' + type + '_point').length;
     if ((needed && count !== 1) || (!needed && count > 1)) issues.push('Expected ' + (needed ? 'one ' : 'at most one ') + type + ' locator');
   }
-  if (services.manufacturing === false && (controllers.some(c => c.block === 'cargoverse:cargo_manufacturing_platform')
-      || locators.some(c => c.block === 'cargoverse:container_spawn_point'))) issues.push('Ground station has manufacturing equipment without a service');
+  if (services.manufacturing === false && controllers.some(c => c.block === 'cargoverse:cargo_manufacturing_platform')) issues.push('Ground station has manufacturing equipment without a service');
   return {controllers, locators, has_jigsaws: rows.some(b => b.state.Name === 'minecraft:jigsaw'), equipment_audit: {date, pass: issues.length === 0, multiblock_controllers: controllers.length, all_multiblock_parts_complete: issues.length === 0, all_controller_block_entities_present: !issues.some(i => i.startsWith('Missing controller')), orphan_parts: issues.filter(i => i.startsWith('Orphan')).length, issues}};
 }
 module.exports = {decode, audit};

@@ -161,9 +161,6 @@ public final class ModBlocks {
         BLOCKS.register("container_unloading_point",
             () -> new CargoLocatorBlock(CargoLocatorType.UNLOADING));
 
-    public static final DeferredHolder<Block, Block> CONTAINER_SPAWN_POINT =
-        BLOCKS.register("container_spawn_point",
-            () -> new CargoLocatorBlock(CargoLocatorType.SPAWN));
 
     public static final DeferredHolder<Block, Block> PLAYER_TRADE_POINT =
         BLOCKS.register("player_trade_point", PlayerTradePointBlock::new);

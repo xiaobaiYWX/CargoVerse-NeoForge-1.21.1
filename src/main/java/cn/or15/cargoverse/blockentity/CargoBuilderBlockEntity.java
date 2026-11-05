@@ -199,19 +199,21 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         var offer = CargoContainerOfferService.resolve(recipe.container().toString()).orElse(null);
         if (offer == null) return reject("recipe");
         var server = (ServerLevel) level;
-        if (!player.isCreative()) {
-            if (!cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(server)
-                    .isRegistered(player.getUUID())) return reject("license");
-            String license =
-                    CargoShippingLicense.progress(
-                                    CargoShippingLicenseSavedData.get(server)
-                                            .getExperience(player.getUUID()))
-                            .currentLevel();
-            if (!CargoShippingLicense.canPurchase(license, recipe.license()))
-                return reject("license");
-            if (!CargoInstanceRepository.get(server)
-                    .dispatchPointUsage(player.getUUID(), license)
-                    .canAcquire(offer.container().dispatchPoints())) return reject("dispatch");
+        if (!cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(server)
+                .isRegistered(player.getUUID())) {
+            return rejectPlayer(player,"license","message.cargoverse.builder.registration_required");
+        }
+        String license = CargoShippingLicense.progress(CargoShippingLicenseSavedData.get(server)
+            .getExperience(player.getUUID())).currentLevel();
+        String required = !CargoShippingLicense.canPurchase(license,offer.cargoLevel())
+            ? offer.cargoLevel() : recipe.license();
+        if (!CargoShippingLicense.canPurchase(license,required)) {
+            return rejectPlayer(player,"license","message.cargoverse.builder.license_required",required,license);
+        }
+        var usage = CargoInstanceRepository.get(server).dispatchPointUsage(player.getUUID(),license);
+        if (!usage.canAcquire(offer.container().dispatchPoints())) {
+            return rejectPlayer(player,"dispatch","message.cargoverse.builder.dispatch_required",
+                usage.available(),offer.container().dispatchPoints(),usage.occupied(),usage.budget());
         }
         var template = server.getStructureManager().get(offer.container().template()).orElse(null);
         if (template == null) return reject("template");
@@ -608,6 +610,11 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         }
         return new CargoStructurePreviewSnapshot(
                 j.getInt("X"), j.getInt("Y"), j.getInt("Z"), 0, blocks);
+    }
+
+    private boolean rejectPlayer(ServerPlayer player,String state,String message,Object... args) {
+        player.displayClientMessage(Component.translatable(message,args),true);
+        return reject(state);
     }
 
     public void updated() {

@@ -358,6 +358,13 @@ public final class CargoBuilderGameTests {
 
     record Setup(CargoBuilderBlockEntity builder, ServerPlayer owner, int materials) {}
 
+    static void registerBuilder(GameTestHelper h,ServerPlayer player) {
+        var id=ResourceLocation.parse("cargoverse:builder_test");
+        cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(h.getLevel()).register(
+            player.getUUID(),player.getGameProfile().getName(),0,"test",ResourceLocation.parse("cargoverse:spl"),
+            new cn.or15.cargoverse.registration.RegistrationPointDefinition(id,"test","shipping","S",List.of(),0));
+    }
+
     static Setup setup(GameTestHelper h, Direction facing) {
         return setup(h, facing, new BlockPos(12, 1, 12));
     }
@@ -367,6 +374,7 @@ public final class CargoBuilderGameTests {
         var player =
                 FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "BuilderOwner"));
         player.setGameMode(GameType.CREATIVE);
+        registerBuilder(h,player);
         var pos = h.absolutePos(relative);
         var state =
                 ModBlocks.CARGO_BUILDER

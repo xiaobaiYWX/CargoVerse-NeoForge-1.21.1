@@ -43,10 +43,8 @@ for (const {site, source, next} of pending) {
     const devices = next.controllers.filter(c => c.block === 'cargoverse:' + key);
     return devices.length ? [`| ${name} | ${devices.length} | ${devices.map(c => vector(c.position) + ' ' + facing[c.facing]).join('；')} |`] : [];
   }).join('\n');
-  const ranges = next.locators.filter(c => !c.block.endsWith('spawn_point')).map(c =>
+  const ranges = next.locators.map(c =>
     `| ${c.block.endsWith('unloading_point') ? '卸载' : '装载'} | ${vector(c.position)} | ${vector(c.offset)} | ${c.width.join(' × ')} | ${vector(c.range.min)} → ${vector(c.range.max)} |`).join('\n');
-  const spawn = next.locators.find(c => c.block.endsWith('spawn_point'));
-  const origin = spawn.position.map((v, i) => v + spawn.offset[i]);
   const head = `# ${site.name} · 结构总览
 
 ## 当前整站模板
@@ -75,10 +73,6 @@ ${date} 同步玩家重新布置并导出的整站模板。仓库显示已拆为
 ${deviceRows}
 
 收货信息柜对应 acquisitions，发货信息柜对应 sales。预留设备不自动增加出售、收购、注册或商店业务。
-
-### 货柜生成原点
-
-生成点方块位于 ${vector(spawn.position)}，偏移 ${vector(spawn.offset)}，有效生成原点为 **${vector(origin)}**。生成点只提供原点，不把其历史宽度字段当作制造容量；放置占用由所选货柜 NBT 的实际尺寸决定。
 
 ### 装卸定位点与检测范围
 

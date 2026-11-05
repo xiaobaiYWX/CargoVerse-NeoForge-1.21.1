@@ -34,8 +34,6 @@ public class CargoVerseMod {
         modContainer.registerConfig(ModConfig.Type.SERVER, CargoVerseConfig.SPEC);
         ModDataComponents.DATA_COMPONENT_TYPES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
-        cn.or15.cargoverse.registry.ModFluids.TYPES.register(modBus);
-        cn.or15.cargoverse.registry.ModFluids.FLUIDS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);

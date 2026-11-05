@@ -21,14 +21,7 @@ public final class PlayerShippingProfileCargoDeleteService {
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
         CargoContainerInstance instance = repository.findOwnedById(
             player.getUUID(), containerId);
-        var profiles = PlayerShippingProfileSavedData.get(level);
-        var starter = profiles.starterEntitlement(player.getUUID());
-        boolean registeredStarter = starter != null && starter.containerId() == containerId;
         boolean starterAsset = instance != null && instance.starterContainer();
-        if (instance == null && registeredStarter && repository.findById(containerId) == null) {
-            profiles.setStarterContainerId(player.getUUID(), 0L);
-            return Result.success(message("deleted"));
-        }
         if (instance == null || (!instance.isActive() && !starterAsset)) {
             return Result.failure(message("not_found"));
         }
@@ -39,7 +32,6 @@ public final class PlayerShippingProfileCargoDeleteService {
         }
         CargoRemovalHelper.request(level, containerId);
         // Revocation is immediate; pending physical cleanup cannot operate as owned equipment.
-        if (registeredStarter) profiles.setStarterContainerId(player.getUUID(), 0L);
         PlayerShippingStyleSavedData.get(level).discardPendingLeg(
             player.getUUID(), containerId);
         return Result.success(message("deleted"));

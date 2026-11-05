@@ -31,12 +31,6 @@ class CargoLocatorRangeRendererTest {
     }
 
     @Test
-    void spawnPointNeverUsesTheAutomaticBusinessAreaOutline() {
-        assertFalse(CargoLocatorRangeRenderer.isVisible(
-            CargoLocatorType.SPAWN, AREA, AREA.getCenter()));
-    }
-
-    @Test
     void transferDirectionsUseTheRequestedColors() {
         assertEquals(new CargoLocatorRangeRenderer.Color(1.00F, 0.55F, 0.20F),
             CargoLocatorRangeRenderer.colorFor(CargoLocatorType.LOADING));

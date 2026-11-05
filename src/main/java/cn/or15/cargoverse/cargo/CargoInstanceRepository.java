@@ -114,16 +114,8 @@ public final class CargoInstanceRepository {
     void remove(long containerId) {
         CargoPhysicalRefreshService.forget(level.getServer(), containerId);
         cn.or15.cargoverse.cargo.transport.CargoTransportService.forgetMotion(level,containerId);
-        CargoContainerInstance asset = data.get(containerId);
-        boolean requested = data.isRemovalPending(containerId);
         CargoSpatialIndex.remove(level, containerId);
         data.remove(containerId);
-        if (asset != null && asset.starterContainer() && requested) {
-            var profiles = cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level);
-            var entitlement = profiles.starterEntitlement(asset.ownerId());
-            if (entitlement != null && entitlement.containerId() == containerId)
-                profiles.setStarterContainerId(asset.ownerId(), 0L);
-        }
     }
 
     void queuePhysicalRemoval(long containerId) {
