@@ -6,31 +6,25 @@
       "id": "hec_apollo_sd_s",
       "min_prosperity_level": 0,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 130
-      }
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_s"
     },
     {
       "id": "spl_cistern_sd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:spl/cistern_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 360
-      }
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_l"
     },
     {
       "id": "spl_cistern_sd_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:spl/cistern_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 180
-      }
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_m"
+    },
+    {
+      "id": "starter_hec_apollo_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/starter_apollo_sd_s"
     }
   ]
 }

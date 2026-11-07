@@ -1,0 +1,36 @@
+{
+  "schema_version": 2,
+  "container": "cargoverse:aui/starter_atlas_sd_s",
+  "duration_ticks": 400,
+  "required_license": "S",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:oak_planks"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 2
+    }
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 0
+  }
+}

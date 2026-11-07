@@ -123,12 +123,6 @@ public final class LicenseRegistrationTerminalRenderer
                 terminal.registrationLicenseType(),
                 terminal.registrationIssuingAuthority(),
                 terminal.cancellationComplete(),
-                terminal.starterContainerUnregistered(),
-                terminal.starterContainerClaimed(),
-                terminal.starterContainerRejected(),
-                terminal.starterContainerDisplayName(),
-                terminal.starterContainerCapacity(),
-                terminal.starterContainerEmptyMass(),
                 terminal.getBlockPos().asLong()), partialTick,
             poseStack, buffers, font, renderOrigin,
             packedLight, packedOverlay);
@@ -185,34 +179,6 @@ public final class LicenseRegistrationTerminalRenderer
                 content.getString(), state.functionPage());
         }
         if (state.insideFunction() && state.selectedFunction()
-            == LicenseRegistrationTerminalBlockEntity.STARTER_CONTAINER_FUNCTION) {
-            if (state.starterContainerUnregistered()) {
-                return translatedPage(PageKind.REGISTRATION,
-                    "display.cargoverse.license_registration.starter.unregistered", 0);
-            }
-            if (state.starterContainerClaimed()) {
-                return translatedPage(PageKind.SUCCESS,
-                    "display.cargoverse.license_registration.starter.claimed",
-                    state.functionPage());
-            }
-            if (state.starterContainerRejected()) {
-                return translatedPage(PageKind.REGISTRATION,
-                    "display.cargoverse.license_registration.starter.rejected",
-                    state.functionPage());
-            }
-            Component content = state.functionPage() == 2
-                ? Component.translatable(
-                    "display.cargoverse.license_registration.starter.page_3",
-                    state.starterContainerDisplayName(),
-                    state.starterContainerCapacity(),
-                    formatNumber(state.starterContainerEmptyMass()))
-                : Component.translatable(
-                    "display.cargoverse.license_registration.starter.page_"
-                        + (state.functionPage() + 1));
-            return new MicrofichePage(PageKind.REGISTRATION,
-                content.getString(), state.functionPage());
-        }
-        if (state.insideFunction() && state.selectedFunction()
             == LicenseRegistrationTerminalBlockEntity.UNREGISTER_FUNCTION) {
             if (state.cancellationComplete()) {
                 return new MicrofichePage(PageKind.SUCCESS,
@@ -228,7 +194,6 @@ public final class LicenseRegistrationTerminalRenderer
         }
         String key = switch (state.selectedFunction()) {
             case 1 -> "display.cargoverse.license_registration.unregister";
-            case 2 -> "display.cargoverse.license_registration.starter_container";
             default -> "display.cargoverse.license_registration.register";
         };
         return new MicrofichePage(PageKind.TOP_LEVEL,

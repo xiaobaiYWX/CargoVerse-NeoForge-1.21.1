@@ -2,7 +2,7 @@
   "schema_version": 3,
   "form": "liquid",
   "mass_per_bucket": 1,
-  "decal": "cargoverse:decal_none",
+  "decal": "cargoverse:decal_chemical_material",
   "transport_conditions": {
     "cargoverse:light_sensitive": {
       "max_light": 5,

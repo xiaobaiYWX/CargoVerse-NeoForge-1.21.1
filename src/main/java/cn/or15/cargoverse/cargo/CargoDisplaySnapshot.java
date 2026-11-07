@@ -102,7 +102,7 @@ public record CargoDisplaySnapshot(
     private static double finite(double value) { return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D; }
     private static String safe(String value) { return value == null ? "" : value.trim(); }
     private static int readDispatchPoints(CompoundTag tag) {
-        if (tag.contains("DispatchPoints")) return Math.max(1, tag.getInt("DispatchPoints"));
+        if (tag.contains("DispatchPoints")) return Math.max(0, tag.getInt("DispatchPoints"));
         return switch (tag.getString("CargoLevel").toUpperCase(java.util.Locale.ROOT)) {
             case "M" -> 2;
             case "L" -> 4;

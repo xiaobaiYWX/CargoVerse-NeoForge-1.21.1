@@ -6,41 +6,31 @@
       "id": "hri_explorer_si_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:hri/explorer_si_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 230
-      }
+      "cargo_container_definition": "cargoverse:hri/explorer_si_s"
     },
     {
       "id": "hri_explorer_si_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hri/explorer_si_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 460
-      }
+      "cargo_container_definition": "cargoverse:hri/explorer_si_m"
     },
     {
       "id": "hri_explorer_si_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:hri/explorer_si_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 920
-      }
+      "cargo_container_definition": "cargoverse:hri/explorer_si_l"
     },
     {
       "id": "aui_vulcan_sd_m",
       "min_prosperity_level": 0,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 280
-      }
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m"
+    },
+    {
+      "id": "starter_hri_explorer_si_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hri/starter_explorer_si_s"
     }
   ]
 }

@@ -125,6 +125,11 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             return false;
         }
         CargoContainerInstance container = selectedContainer(serverLevel);
+        if(cn.or15.cargoverse.trade.LivingCargoService.handles(container)) {
+            int count=cn.or15.cargoverse.trade.NaturalLivingCargoService.select(serverLevel,tradePointId(),container,selectedCargoIndex).count();
+            if(count<=1)return false;
+            selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count);refreshDisplay();markUpdated();return true;
+        }
         if(cn.or15.cargoverse.trade.FluidCargoService.handles(container)) {
             int count=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,null,tradePointId(),container,false,selectedCargoIndex,false).count();
             if(count<=1) return false; selectedCargoIndex=Math.floorMod(selectedCargoIndex+Integer.signum(delta),count); refreshDisplay(); markUpdated(); return true;
@@ -244,6 +249,8 @@ public final class ContainerLoaderBlockEntity extends BlockEntity
             return withoutContainer(selected,
                 (int)Math.round(this.requestedUnits));
         }
+        if(cn.or15.cargoverse.trade.LivingCargoService.handles(instance))
+            return cn.or15.cargoverse.trade.NaturalLivingCargoService.loaderDisplay(serverLevel,null,tradePointId(),instance,selectedCargoIndex,(int)requestedUnits);
         if(cn.or15.cargoverse.trade.FluidCargoService.handles(instance)) {
             var choice=cn.or15.cargoverse.trade.FluidCargoService.select(serverLevel,null,tradePointId(),instance,false,selectedCargoIndex,false); selectedCargoIndex=choice.index();
             return cn.or15.cargoverse.trade.FluidCargoService.loaderDisplay(serverLevel,null,tradePointId(),instance,selectedCargoIndex,(int)requestedUnits);

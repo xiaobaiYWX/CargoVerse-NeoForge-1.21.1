@@ -2,6 +2,6 @@
   "schema_version": 3,
   "form": "liquid",
   "mass_per_bucket": 1.2,
-  "decal": "cargoverse:decal_none",
+  "decal": "cargoverse:decal_food",
   "transport_conditions": {}
 }

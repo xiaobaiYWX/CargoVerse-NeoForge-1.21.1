@@ -42,7 +42,7 @@ public record ResourceTableDefinition(ResourceLocation id, List<Sale> sales, Lis
         for (var value : entries(json, "sales")) {
             if (!value.isJsonObject()) throw new IllegalArgumentException("Sale must be an object: " + id);
             var row = value.getAsJsonObject();
-            fields(row, Set.of("rule_id", "type", "item", "fluid", "components", "unit_price", "stock"), context);
+            fields(row, Set.of("rule_id", "type", "item", "fluid", "entity", "components", "unit_price", "stock"), context);
             var stock = CargoDataJson.optionalObject(row, "stock", context);
             fields(stock, Set.of("initial", "capacity", "daily_restock"), context);
             sales.add(new Sale(rule(row, context), CargoQuoteIdentities.decode(row, context), price(row, context), row.has("stock"),
@@ -53,7 +53,7 @@ public record ResourceTableDefinition(ResourceLocation id, List<Sale> sales, Lis
         for (var value : entries(json, "acquisitions")) {
             if (!value.isJsonObject()) throw new IllegalArgumentException("Acquisition must be an object: " + id);
             var row = value.getAsJsonObject();
-            fields(row, Set.of("rule_id", "type", "item", "fluid", "components", "unit_price", "daily_limit",
+            fields(row, Set.of("rule_id", "type", "item", "fluid", "entity", "components", "unit_price", "daily_limit",
                 "license_experience_per_item", "prosperity_experience_per_item"), context);
             acquisitions.add(new Acquisition(rule(row, context), CargoQuoteIdentities.decode(row, context), price(row, context),
                 optionalInt(row, "daily_limit", context), optionalInt(row, "license_experience_per_item", context),

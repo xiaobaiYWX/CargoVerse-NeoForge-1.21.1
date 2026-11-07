@@ -24,7 +24,7 @@ public final class CargoContainerDispatchPoints {
     }
 
     public static int pointsFor(CargoContainerInstance instance) {
-        // The entitlement belongs to the asset, not the model: purchased copies still cost points.
+        // The starter marker is frozen when the dedicated definition is manufactured.
         if (instance == null || instance.starterContainer()) return 0;
         ResourceLocation id = ResourceLocation.tryParse(instance.containerDefinitionId());
         if (id != null) {

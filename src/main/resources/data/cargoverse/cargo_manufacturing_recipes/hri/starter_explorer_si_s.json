@@ -1,0 +1,60 @@
+{
+  "schema_version": 2,
+  "container": "cargoverse:hri/starter_explorer_si_s",
+  "duration_ticks": 400,
+  "required_license": "S",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 12
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:sponge"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:blue_ice"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:fluid_pipe"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:cogwheel"
+      },
+      "count": 1
+    }
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 0
+  }
+}

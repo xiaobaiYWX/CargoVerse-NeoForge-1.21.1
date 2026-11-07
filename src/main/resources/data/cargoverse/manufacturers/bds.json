@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.bds.description"
   },
-  "starter_container": "cargoverse:bds/sentinel_mc_s",
+  "starter_container": "cargoverse:bds/starter_sentinel_mc_s",
   "reputation": {
     "levels": [
       {

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_s",
+  "manufacturer": "cargoverse:vbs",
+  "display_name": "VBS Harvest 保鲜货柜 S 型（基础型）",
+  "description": "基础货柜：每名玩家同时只能拥有一个，不占调度点。实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "size_class": "S",
+  "trade_currency": "cargoverse:void_byte",
+  "dispatch_points": 0,
+  "capacity": 60,
+  "empty_mass": 26,
+  "allowed_cargo_classes": [
+    "solid"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "series.vbs.harvest",
+    "starter"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 1
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 1,
+      "target_min": 2,
+      "target_max": 40,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/hri/explorer/hri_explorer_si_s",
+  "manufacturer": "cargoverse:hri",
+  "display_name": "HRI Explorer 环境样品柜 S 型（基础型）",
+  "description": "基础货柜：每名玩家同时只能拥有一个，不占调度点。实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "size_class": "S",
+  "trade_currency": "cargoverse:void_byte",
+  "dispatch_points": 0,
+  "capacity": 35,
+  "empty_mass": 26,
+  "allowed_cargo_classes": [
+    "solid"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "series.hri.explorer",
+    "starter"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:cushioning": {
+      "level": 2,
+      "velocity_change_bonus": 5
+    },
+    "cargoverse:orientation_control": {
+      "level": 1
+    },
+    "cargoverse:humidity_control": {
+      "level": 1,
+      "target_min": 20,
+      "target_max": 60,
+      "rate_per_second": 1,
+      "supported_modes": [
+        "dehumidifying"
+      ]
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 2,
+      "target_min": 0,
+      "target_max": 60,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:pressure_control": {
+      "level": 1,
+      "target_min": 0.5,
+      "target_max": 1.5,
+      "rate_per_second": 0.02,
+      "supported_modes": [
+        "pressurizing",
+        "depressurizing"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
+}

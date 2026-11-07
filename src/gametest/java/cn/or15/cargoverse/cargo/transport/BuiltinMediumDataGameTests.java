@@ -47,7 +47,7 @@ public final class BuiltinMediumDataGameTests {
     public static void registeredFluidsAndLivingPayloadsUseReviewedNativeUnits(GameTestHelper helper) throws Exception {
         var data=CargoDataReloadListener.INSTANCE.get();
         var resources=helper.getLevel().getServer().getResourceManager();
-        int fluids=0;
+        var reviewedFluids = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
         for(var entry:resources.listResources("cargoverse_fluid_properties",id->id.getPath().endsWith(".json")).entrySet()) {
             var file=entry.getKey();
             var profile=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(file.getNamespace(),
@@ -69,9 +69,12 @@ public final class BuiltinMediumDataGameTests {
                 if(params.has("loss")) helper.assertTrue(params.getAsJsonObject("loss").get("amount").getAsInt()==125,
                     "Fluid losses must retain the reviewed 1/8 bucket amount");
             }
-            fluids++;
+            helper.assertTrue(reviewedFluids.add(property.fluid()), "Duplicate fluid definition");
         }
-        helper.assertTrue(fluids==18 && BuiltInRegistries.FLUID.keySet().size()==19,"Fluid coverage changed");
+        var registeredFluids = new java.util.HashSet<>(BuiltInRegistries.FLUID.keySet());
+        registeredFluids.remove(net.minecraft.resources.ResourceLocation.parse("minecraft:empty"));
+        helper.assertTrue(reviewedFluids.size()==16 && reviewedFluids.equals(registeredFluids),
+            "Explicit fluid properties must cover the current non-empty registry");
         for(String name:java.util.List.of("chicken","rabbit","pig","sheep","goat","cow","mooshroom","zombie")) {
             var id=net.minecraft.resources.ResourceLocation.parse("minecraft:"+name);
             var definition=data.entityProperties(id).orElseThrow();
@@ -94,10 +97,51 @@ public final class BuiltinMediumDataGameTests {
                 &&mob.getHealth()==entity.getHealth() &&mob.getCustomName().equals(entity.getCustomName()),"Native living state lost");
             helper.assertTrue(restored.damageAll(1).cargoMass()==restored.cargoMass(),"Injury incorrectly removed mass");
         }
-        helper.assertTrue(data.entityProperties(net.minecraft.resources.ResourceLocation.parse("minecraft:cod")).isEmpty(),
-            "Aquatic transport opened prematurely");
+        helper.assertTrue(data.entityProperties(net.minecraft.resources.ResourceLocation.parse("minecraft:cod")).orElseThrow().environment().equals("water"),
+            "Cod must require a water chamber");
         helper.succeed();
     }
+    @GameTest(template="rail_empty", timeoutTicks=100, batch="content_registry")
+    public static void allPotionVariantsSharePropertiesButPreserveNativeComponents(GameTestHelper helper) throws Exception {
+        var data = CargoDataReloadListener.INSTANCE.get();
+        var registries = helper.getLevel().registryAccess();
+        var potionId = net.minecraft.resources.ResourceLocation.parse("create:potion");
+        var potionRules = data.fluidTransport(potionId);
+        helper.assertTrue(potionRules.properties().lightExposure()!=null, "Potion light requirement missing");
+        var variants = new JsonArray();
+        var identities = new java.util.HashSet<cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity>();
+        for (var potion : registries.registryOrThrow(net.minecraft.core.registries.Registries.POTION).holders().toList()) {
+            for (var bottle : com.simibubi.create.content.fluids.potion.PotionFluid.BottleType.values()) {
+                var stack = com.simibubi.create.content.fluids.potion.PotionFluidHandler.getFluidFromPotion(
+                    new net.minecraft.world.item.alchemy.PotionContents(potion), bottle, 1000);
+                var identity = cn.or15.cargoverse.cargo.fluid.FluidCargoIdentity.capture(stack, registries);
+                boolean water = potion.is(net.minecraft.world.item.alchemy.Potions.WATER)
+                    && bottle == com.simibubi.create.content.fluids.potion.PotionFluid.BottleType.REGULAR;
+                helper.assertTrue(identity.fluidId().equals(water ? net.minecraft.resources.ResourceLocation.parse("minecraft:water") : potionId),
+                    "Unexpected Create potion fluid conversion");
+                if (!water) helper.assertTrue(data.fluidTransport(identity.fluidId()).equals(potionRules), "Potion variant diverged from shared rules");
+                helper.assertTrue(identities.add(identity), "Different potion/bottle variants merged");
+                var properties = data.fluidTransport(identity.fluidId());
+                var load = new cn.or15.cargoverse.cargo.fluid.FluidCargoLoad(identity, 1000, properties, initializedSession(properties.properties()));
+                var restored = cn.or15.cargoverse.cargo.fluid.FluidCargoLoadCodec.decode(
+                    cn.or15.cargoverse.cargo.fluid.FluidCargoLoadCodec.encode(load), registries);
+                helper.assertTrue(restored.identity().equals(identity) && restored.amount()==1000
+                    && net.neoforged.neoforge.fluids.FluidStack.isSameFluidSameComponents(stack, restored.identity().restore(registries)),
+                    "Potion components lost in cargo round-trip");
+                var row = new JsonObject();
+                row.addProperty("potion", potion.key().location().toString());
+                row.addProperty("bottle", bottle.name());
+                row.addProperty("fluid", identity.fluidId().toString());
+                variants.add(row);
+            }
+        }
+        helper.assertTrue(!identities.isEmpty(), "Potion registry was empty");
+        var path = Path.of("../build/reports/transport/potion-variants.json");
+        Files.createDirectories(path.getParent());
+        Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(variants));
+        helper.succeed();
+    }
+
     private static TransportSession initializedSession(TransportProperties properties) {
         var draft = TransportSession.draft(properties);
         var observation = new TransportObservation(0, "station", 20.0, 1.0, false, 0, false, null, 0.0, 50.0);

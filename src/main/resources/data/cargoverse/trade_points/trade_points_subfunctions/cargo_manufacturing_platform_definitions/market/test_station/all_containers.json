@@ -6,541 +6,373 @@
       "id": "aui_atlas_sd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:aui/atlas_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 320
-      }
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_l"
     },
     {
       "id": "aui_atlas_sd_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:aui/atlas_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 160
-      }
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_m"
     },
     {
       "id": "aui_atlas_sd_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:aui/atlas_sd_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 80
-      }
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_s"
     },
     {
       "id": "aui_atlas_sd_x",
       "min_prosperity_level": 3,
       "required_license_level": "X",
-      "cargo_container_definition": "cargoverse:aui/atlas_sd_x",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 560
-      }
+      "cargo_container_definition": "cargoverse:aui/atlas_sd_x"
     },
     {
       "id": "aui_hermes_mc_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:aui/hermes_mc_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 440
-      }
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_l"
     },
     {
       "id": "aui_hermes_mc_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:aui/hermes_mc_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 220
-      }
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_m"
     },
     {
       "id": "aui_hermes_mc_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:aui/hermes_mc_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 110
-      }
+      "cargo_container_definition": "cargoverse:aui/hermes_mc_s"
     },
     {
       "id": "aui_titan_hd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:aui/titan_hd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 400
-      }
+      "cargo_container_definition": "cargoverse:aui/titan_hd_l"
     },
     {
       "id": "aui_titan_hd_x",
       "min_prosperity_level": 3,
       "required_license_level": "X",
-      "cargo_container_definition": "cargoverse:aui/titan_hd_x",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 700
-      }
+      "cargo_container_definition": "cargoverse:aui/titan_hd_x"
     },
     {
       "id": "aui_titan_hd_xl",
       "min_prosperity_level": 4,
       "required_license_level": "XL",
-      "cargo_container_definition": "cargoverse:aui/titan_hd_xl",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 1200
-      }
+      "cargo_container_definition": "cargoverse:aui/titan_hd_xl"
     },
     {
       "id": "aui_vulcan_sd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:aui/vulcan_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 560
-      }
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_l"
     },
     {
       "id": "aui_vulcan_sd_m",
       "min_prosperity_level": 0,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 280
-      }
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_m"
     },
     {
       "id": "aui_vulcan_sd_x",
       "min_prosperity_level": 3,
       "required_license_level": "X",
-      "cargo_container_definition": "cargoverse:aui/vulcan_sd_x",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 980
-      }
+      "cargo_container_definition": "cargoverse:aui/vulcan_sd_x"
     },
     {
       "id": "bds_bastion_mc_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:bds/bastion_mc_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 680
-      }
+      "cargo_container_definition": "cargoverse:bds/bastion_mc_l"
     },
     {
       "id": "bds_bastion_mc_x",
       "min_prosperity_level": 3,
       "required_license_level": "X",
-      "cargo_container_definition": "cargoverse:bds/bastion_mc_x",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 1190
-      }
+      "cargo_container_definition": "cargoverse:bds/bastion_mc_x"
     },
     {
       "id": "bds_fortress_hd_xl",
       "min_prosperity_level": 4,
       "required_license_level": "XL",
-      "cargo_container_definition": "cargoverse:bds/fortress_hd_xl",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 2520
-      }
+      "cargo_container_definition": "cargoverse:bds/fortress_hd_xl"
     },
     {
       "id": "bds_sentinel_mc_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:bds/sentinel_mc_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 320
-      }
+      "cargo_container_definition": "cargoverse:bds/sentinel_mc_m"
     },
     {
       "id": "bds_sentinel_mc_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:bds/sentinel_mc_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 160
-      }
+      "cargo_container_definition": "cargoverse:bds/sentinel_mc_s"
     },
     {
       "id": "dmc_boreal_sd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:dmc/boreal_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 400
-      }
+      "cargo_container_definition": "cargoverse:dmc/boreal_sd_l"
     },
     {
       "id": "dmc_boreal_sd_m",
       "min_prosperity_level": 0,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:dmc/boreal_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 200
-      }
+      "cargo_container_definition": "cargoverse:dmc/boreal_sd_m"
     },
     {
       "id": "dmc_corevault_sd_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:dmc/corevault_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 300
-      }
+      "cargo_container_definition": "cargoverse:dmc/corevault_sd_m"
     },
     {
       "id": "dmc_corevault_sd_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:dmc/corevault_sd_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 150
-      }
+      "cargo_container_definition": "cargoverse:dmc/corevault_sd_s"
     },
     {
       "id": "test_dmc_silo_sd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:dmc/silo_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 320
-      }
+      "cargo_container_definition": "cargoverse:dmc/silo_sd_l"
     },
     {
       "id": "test_dmc_silo_sd_x",
       "min_prosperity_level": 3,
       "required_license_level": "X",
-      "cargo_container_definition": "cargoverse:dmc/silo_sd_x",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 980
-      }
+      "cargo_container_definition": "cargoverse:dmc/silo_sd_x"
     },
     {
       "id": "test_dmc_silo_sd_xl",
       "min_prosperity_level": 4,
       "required_license_level": "XL",
-      "cargo_container_definition": "cargoverse:dmc/silo_sd_xl",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 1680
-      }
+      "cargo_container_definition": "cargoverse:dmc/silo_sd_xl"
     },
     {
       "id": "dmc_titanhaul_hd_x",
       "min_prosperity_level": 3,
       "required_license_level": "X",
-      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_x",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 1050
-      }
+      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_x"
     },
     {
       "id": "dmc_titanhaul_hd_xl",
       "min_prosperity_level": 4,
       "required_license_level": "XL",
-      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_xl",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 1800
-      }
+      "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_xl"
     },
     {
       "id": "hec_apollo_sd_l",
       "min_prosperity_level": 2,
       "required_license_level": "X",
-      "cargo_container_definition": "cargoverse:hec/apollo_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 510
-      }
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_l"
     },
     {
       "id": "hec_apollo_sd_m",
       "min_prosperity_level": 1,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:hec/apollo_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 260
-      }
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_m"
     },
     {
       "id": "hec_apollo_sd_s",
       "min_prosperity_level": 0,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hec/apollo_sd_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 130
-      }
+      "cargo_container_definition": "cargoverse:hec/apollo_sd_s"
     },
     {
       "id": "hec_boreas_hd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:hec/boreas_hd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 400
-      }
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_l"
     },
     {
       "id": "hec_boreas_hd_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hec/boreas_hd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 200
-      }
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_m"
     },
     {
       "id": "hri_crucible_si_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:hri/crucible_si_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 440
-      }
+      "cargo_container_definition": "cargoverse:hri/crucible_si_l"
     },
     {
       "id": "hri_crucible_si_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hri/crucible_si_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 220
-      }
+      "cargo_container_definition": "cargoverse:hri/crucible_si_m"
     },
     {
       "id": "hri_explorer_si_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:hri/explorer_si_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 920
-      }
+      "cargo_container_definition": "cargoverse:hri/explorer_si_l"
     },
     {
       "id": "hri_explorer_si_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:hri/explorer_si_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 460
-      }
+      "cargo_container_definition": "cargoverse:hri/explorer_si_m"
     },
     {
       "id": "hri_explorer_si_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:hri/explorer_si_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 230
-      }
+      "cargo_container_definition": "cargoverse:hri/explorer_si_s"
     },
     {
       "id": "test_rex_reliquary_lm_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:rex/reliquary_lm_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 200
-      }
+      "cargo_container_definition": "cargoverse:rex/reliquary_lm_m"
     },
     {
       "id": "test_rex_reliquary_lm_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:rex/reliquary_lm_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 100
-      }
+      "cargo_container_definition": "cargoverse:rex/reliquary_lm_s"
     },
     {
       "id": "rex_salvage_lm_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:rex/salvage_lm_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 320
-      }
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_l"
     },
     {
       "id": "rex_salvage_lm_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:rex/salvage_lm_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 160
-      }
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_m"
     },
     {
       "id": "rex_salvage_lm_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 80
-      }
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s"
     },
     {
       "id": "spl_cargo_mc_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:spl/cargo_mc_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 280
-      }
+      "cargo_container_definition": "cargoverse:spl/cargo_mc_l"
     },
     {
       "id": "spl_cistern_sd_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:spl/cistern_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 360
-      }
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_l"
     },
     {
       "id": "spl_cistern_sd_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:spl/cistern_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 180
-      }
+      "cargo_container_definition": "cargoverse:spl/cistern_sd_m"
     },
     {
       "id": "spl_courier_mc_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:spl/courier_mc_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 120
-      }
+      "cargo_container_definition": "cargoverse:spl/courier_mc_m"
     },
     {
       "id": "spl_courier_mc_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:spl/courier_mc_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 60
-      }
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s"
     },
     {
       "id": "spl_express_mc_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:spl/express_mc_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 110
-      }
+      "cargo_container_definition": "cargoverse:spl/express_mc_s"
     },
     {
       "id": "vbs_biopod_sd_l",
       "required_license_level": "L",
       "min_prosperity_level": 2,
-      "cargo_container_definition": "cargoverse:vbs/biopod_sd_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 640
-      }
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_l"
     },
     {
       "id": "vbs_biopod_sd_m",
       "required_license_level": "M",
       "min_prosperity_level": 1,
-      "cargo_container_definition": "cargoverse:vbs/biopod_sd_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 320
-      }
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_m"
     },
     {
       "id": "vbs_biopod_sd_s",
       "required_license_level": "S",
       "min_prosperity_level": 0,
-      "cargo_container_definition": "cargoverse:vbs/biopod_sd_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 160
-      }
+      "cargo_container_definition": "cargoverse:vbs/biopod_sd_s"
     },
     {
       "id": "vbs_harvest_lm_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:vbs/harvest_lm_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 400
-      }
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_l"
     },
     {
       "id": "vbs_harvest_lm_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:vbs/harvest_lm_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 200
-      }
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_m"
     },
     {
       "id": "vbs_harvest_lm_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:vbs/harvest_lm_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 100
-      }
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_s"
+    },
+    {
+      "id": "starter_aui_atlas_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:aui/starter_atlas_sd_s"
+    },
+    {
+      "id": "starter_bds_sentinel_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:bds/starter_sentinel_mc_s"
+    },
+    {
+      "id": "starter_dmc_boreal_sd_m",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:dmc/starter_boreal_sd_m"
+    },
+    {
+      "id": "starter_hec_apollo_sd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "M",
+      "cargo_container_definition": "cargoverse:hec/starter_apollo_sd_s"
+    },
+    {
+      "id": "starter_hri_explorer_si_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hri/starter_explorer_si_s"
+    },
+    {
+      "id": "starter_rex_salvage_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:rex/starter_salvage_lm_s"
+    },
+    {
+      "id": "starter_spl_courier_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/starter_courier_mc_s"
+    },
+    {
+      "id": "starter_vbs_harvest_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:vbs/starter_harvest_lm_s"
     }
   ]
 }

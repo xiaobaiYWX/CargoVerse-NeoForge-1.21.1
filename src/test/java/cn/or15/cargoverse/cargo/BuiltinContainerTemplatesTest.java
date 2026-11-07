@@ -64,7 +64,7 @@ class BuiltinContainerTemplatesTest {
             assertTrue(templates.add(definition.template().toString()), id.toString());
             assertFalse(definition.description().contains("临时"));
         }
-        assertEquals(ids, definitions.values().stream().filter(d -> d.manufacturable() && d.supports(cn.or15.cargoverse.trade.CargoClass.SOLID))
+        assertEquals(ids, definitions.values().stream().filter(d -> d.manufacturable() && !d.isStarter() && d.supports(cn.or15.cargoverse.trade.CargoClass.SOLID))
             .map(CargoContainerDefinition::id).collect(Collectors.toSet()));
         assertFalse(definitions.containsKey(ResourceLocation.parse("cargoverse:dmc/silo_sd_m")));
     }
@@ -148,6 +148,8 @@ class BuiltinContainerTemplatesTest {
             for (var file : files.filter(f -> f.toString().endsWith(".json")).toList()) {
                 var id = ResourceLocation.parse(json(file).get("starter_container").getAsString());
                 assertTrue(definitions.get(id).manufacturable(), id.toString());
+                assertTrue(definitions.get(id).isStarter(), id.toString());
+                assertEquals(0, definitions.get(id).dispatchPoints());
                 starters++;
             }
         }

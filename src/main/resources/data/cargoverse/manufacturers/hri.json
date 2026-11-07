@@ -7,7 +7,7 @@
   "description": {
     "translate": "manufacturer.cargoverse.hri.description"
   },
-  "starter_container": "cargoverse:hri/explorer_si_s",
+  "starter_container": "cargoverse:hri/starter_explorer_si_s",
   "reputation": {
     "levels": [
       {

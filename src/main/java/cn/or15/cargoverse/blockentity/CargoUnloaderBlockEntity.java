@@ -178,6 +178,7 @@ public final class CargoUnloaderBlockEntity extends BlockEntity
         if (instance == null) {
             return CargoUnloaderDisplaySnapshot.empty(requested);
         }
+        if(cn.or15.cargoverse.trade.LivingCargoService.handles(instance)) return cn.or15.cargoverse.trade.NaturalLivingCargoService.unloaderDisplay(level,null,getTradePointId(),instance,requested);
         if(cn.or15.cargoverse.trade.FluidCargoService.handles(instance)) return cn.or15.cargoverse.trade.FluidCargoService.unloaderDisplay(level,null,getTradePointId(),instance,requested);
         String containerName = instance.displayName();
         if (!instance.hasCargo()) {

@@ -22,7 +22,7 @@ public final class PlayerShippingProfileCargoDeleteService {
         CargoContainerInstance instance = repository.findOwnedById(
             player.getUUID(), containerId);
         boolean starterAsset = instance != null && instance.starterContainer();
-        if (instance == null || (!instance.isActive() && !starterAsset)) {
+        if (instance == null || "building".equals(instance.status()) || (!instance.isActive() && !starterAsset)) {
             return Result.failure(message("not_found"));
         }
 

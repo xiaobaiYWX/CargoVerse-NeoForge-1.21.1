@@ -211,7 +211,9 @@ public final class CargoBuilderBlockEntity extends BlockEntity
             return rejectPlayer(player,"license","message.cargoverse.builder.license_required",required,license);
         }
         var usage = CargoInstanceRepository.get(server).dispatchPointUsage(player.getUUID(),license);
-        if (!usage.canAcquire(offer.container().dispatchPoints())) {
+        if (offer.container().isStarter() && CargoInstanceRepository.get(server).ownsStarterContainer(player.getUUID()))
+            return rejectPlayer(player,"starter_owned","message.cargoverse.builder.starter_owned");
+        if (!offer.container().isStarter() && !usage.canAcquire(offer.container().dispatchPoints())) {
             return rejectPlayer(player,"dispatch","message.cargoverse.builder.dispatch_required",
                 usage.available(),offer.container().dispatchPoints(),usage.occupied(),usage.budget());
         }
@@ -268,7 +270,8 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                         "",
                         level.getGameTime(),
                         0,
-                        worldPosition);
+                        worldPosition,
+                        def.isStarter());
         var j = new CompoundTag();
         j.putLong("Id", id);
         j.putUUID("Owner", player.getUUID());

@@ -6,11 +6,11 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 当前货物系统使用实际物品与原生液体：一柜一种完整组件变体，物品数量按 pcs、流体按 mB、质量按 Kpg，运输损耗直接扣除原生载荷。玩家贸易点需手动注册管理核心，再沿实体物流隧道激活设备，默认路径上限 32 格、每位玩家最多 3 个核心。仓库收发器接入最多 3 个 Create 保险库和 5 个普通储罐；物品与液体均可交易和管理装卸；液体界面数量使用 mB，旋钮每档为1000mB。仓库管理终端提供免费管理装卸和所有者专用 SET，公共交易对所有身份正常收费。开发期破坏性重构不迁移旧抽象货物或自有仓库。
 
-报价与交付经验配置在具体站点，不属于物品运输参数。40 张正式自然站货物表尚待填充；A／B 指令测试站已覆盖 149 种实际物品及岩浆燃气，不能据此视为正式经济内容已完成。工程基线与剩余验收见外部文档[货物与贸易工程边界](../CargoVerse-Docs/docs/00一级系统总览/02_货物与贸易工程边界.md)。
+报价与交付经验配置在具体站点，不属于物品运输参数。40 张正式自然站货物表尚待填充；A／B 指令测试站已覆盖 149 种实际物品及岩浆燃气，不能据此视为正式经济内容已完成。工程基线与剩余验收见外部文档[货物与贸易工程边界](<../CargoVerse-Docs/docs/00阅读导航/系统边界/02_货物与贸易工程边界.md>)。
 
 装卸区域由一个主装卸终端与三根同类标记杆形成，角点按终端长杆正下方的地面格计算；外围杆不接隧道，也不能独立成区。网络归属、区域几何和表面就绪状态分别维护，状态灯不是激活前置条件。核心安装的结算器直接使用物品模型，不维护几何和贴图副本。
 
-液体正式契约见[液体运输](../CargoVerse-Docs/docs/01货柜系统/01核心系统/13_液体运输.md)。气态 Fluid 已复用同一流体后端，生物运输仍待独立实现；剩余重点为生物、正式数据平衡，以及客户端视觉、Sable 实运和多人压力验收。
+液体正式契约见[液体运输](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/13_液体运输.md>)。气态 Fluid 已复用同一流体后端，生物运输仍待独立实现；剩余重点为生物、正式数据平衡，以及客户端视觉、Sable 实运和多人压力验收。
 
 ## 仓库导航
 
@@ -37,7 +37,7 @@ CargoVerse 是为《天空遗民》整合包开发的 NeoForge 1.21.1 货柜贸�
 
 航运手册的贸易地图章节已接入折叠贸易地图、潜在航线与当前导航目的地。地图支持双击标记或信息卡按钮设定目的地、导航高亮与玩家朝向；手册导航区域支持显示/清除目标。航行引导台可空手右键打开独立地图设置自身目标，也可手持手册右键复制个人目标，潜行右键配置 PID。地图缓存共用、个人目标与各台硬件目标独立，只有仪表方块执行载具姿态计算与 Create 动力控制；不提供路径规划、避障或自动到达。航图台为独立的原版地图桌：手持已绘制地图右键放入、右键旋转、潜行且双手空闲时右键取回，破坏时掉落地图；不再拼接、采样地形或展示三维结构。
 
-质量配平方块（`mass_trim_block`）提供手动红石配平：六面取最大输入，0～15 级分别对应总质量 0～15 Kpg。核心随信号逐级变亮，质量、质心与惯量由 Sable 原生方块状态映射维护；不记录期望重心，也不执行自动配平。使用说明见外部文档[质量配平方块](../CargoVerse-Docs/docs/13载具仪表/03_质量配平方块.md)。
+质量配平方块（`mass_trim_block`）提供手动红石配平：六面取最大输入，0～15 级分别对应总质量 0～15 Kpg。核心随信号逐级变亮，质量、质心与惯量由 Sable 原生方块状态映射维护；不记录期望重心，也不执行自动配平。使用说明见外部文档[质量配平方块](<../CargoVerse-Docs/docs/03组件手册/载具仪表/03_质量配平方块.md>)。
 
 ## 技术栈
 
@@ -102,7 +102,7 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-物品基础属性使用逐物品 JSON，内置 2315 份；新运输条件使用 schema 3，现有旧资源仍按实际 schema 读取，按“物品命名空间／四大形态／物品路径”维护。形态为独立固体 solid、液体 liquid、气体 gas、活体 living；本期实际物品均为 solid，物品与液体运输已开放，气体与生物业务仍待实现。质量、准入、运输条件和贴花直接在物品文件中声明，不再维护运输分组和成员标签；贴花不由分类推断。缺失定义采用源码默认值，装柜冻结 schema 3 规则及贴花，重载不改写途中货物。Java 解析／资源测试及真实注册 GameTest 核验实际数据；查阅表不是数据生成源。自然贸易点引用 schema 3 资源表，玩家贸易点使用仓库 SET 的精确变体报价与实际保险库容量，价格和经验不写入物品属性。货柜当前为 64 个主型号＋9 个历史 ID，共 73 份定义；本期 45 款采用实际结构，Silo 为 L／X／XL，Apollo 为 M／L／X。制造许可证与 size_class 一致；Silo／Reliquary 五款现有全型号测试配方，正式投放仍待平衡。4 款液体柜已开放基础业务并暂用同规格 AUI 结构，其余 15 款专项不制造，历史资产不自动换壳。实际模板清单及 SHA-256 由 tools/container-template-catalog.json 记录，tools/verify-container-templates.cjs 只读核验。详见外部文档[物品属性格式](../CargoVerse-Docs/docs/10数据包定义与模板/01_物品运输/README.md)及[现行实现与待验收](../CargoVerse-Docs/docs/14运输分类统计/08_现行实现与待验收.md)。
+物品基础属性使用逐物品 JSON，内置 2315 份；新运输条件使用 schema 3，现有旧资源仍按实际 schema 读取，按“物品命名空间／四大形态／物品路径”维护。形态为独立固体 solid、液体 liquid、气体 gas、活体 living；本期实际物品均为 solid，物品与液体运输已开放，气体与生物业务仍待实现。质量、准入、运输条件和贴花直接在物品文件中声明，不再维护运输分组和成员标签；贴花不由分类推断。缺失定义采用源码默认值，装柜冻结 schema 3 规则及贴花，重载不改写途中货物。Java 解析／资源测试及真实注册 GameTest 核验实际数据；查阅表不是数据生成源。自然贸易点引用 schema 3 资源表，玩家贸易点使用仓库 SET 的精确变体报价与实际保险库容量，价格和经验不写入物品属性。货柜当前为 64 个主型号＋9 个历史 ID，共 73 份定义；本期 45 款采用实际结构，Silo 为 L／X／XL，Apollo 为 M／L／X。制造许可证与 size_class 一致；Silo／Reliquary 五款现有全型号测试配方，正式投放仍待平衡。4 款液体柜已开放基础业务并暂用同规格 AUI 结构，其余 15 款专项不制造，历史资产不自动换壳。实际模板清单及 SHA-256 由 tools/container-template-catalog.json 记录，tools/verify-container-templates.cjs 只读核验。详见外部文档[物品属性格式](<../CargoVerse-Docs/docs/04数据规范/运输属性/01_固体物品.md>)及[现行实现与待验收](<../CargoVerse-Docs/docs/99历史资料/固体质量迁移/首轮实施与验证记录.md>)。
 
 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。普通贸易点的装载、卸载和生成范围由定位点提供；玩家装卸／仓库管理终端使用自身主角与三根被动杆形成的独立区域。业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 
@@ -116,19 +116,19 @@ data/<namespace>/
 
 推荐入口：
 
-- [一级系统总览](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/00一级系统总览/README.md)
-- [项目概览](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/01货柜系统/01核心系统/01_项目概览.md)
-- [货柜定义系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/01货柜系统/01核心系统/02_货柜定义系统.md)
-- [贸易点运行时与经济](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/01_贸易点运行时与经济.md)
-- [贸易点结构生成与制作](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02贸易点系统/02_贸易点结构生成层与制作规范.md)
-- [数据包维护流程](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/01_数据包维护流程.md)
-- [虚空字节与虚空混合物](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/07货币系统/01_虚空字节与虚空混合物.md)
-- [命令](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/03_命令.md)
-- [世界表面 UI 系统](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/09世界表面UI系统/README.md)
-- [玩家贸易点](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/11玩家贸易点/README.md)
-- [航运手册与玩家档案](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/12航运手册与玩家档案/README.md)
-- [载具仪表](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/13载具仪表/README.md)
-- [服务器性能检查](https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06开发与运维/04_服务器性能检查.md)
+- [一级系统总览](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/00阅读导航/系统边界/README.md>)
+- [项目概览](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/01玩法指南/01_项目概览.md>)
+- [货柜定义系统](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/04数据规范/货柜/01_货柜定义.md>)
+- [贸易点运行时与经济](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02系统规则/自然贸易点/01_运行与经济.md>)
+- [贸易点结构生成与制作](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06制作与开发/结构制作/贸易点/01_生成与制作规范.md>)
+- [数据包维护流程](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06制作与开发/运维与验证/01_数据包维护流程.md>)
+- [虚空字节与虚空混合物](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02系统规则/经济与货币/01_虚空字节与虚空混合物.md>)
+- [命令](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06制作与开发/运维与验证/03_命令.md>)
+- [世界表面 UI 系统](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06制作与开发/开发实现/世界表面UI/README.md>)
+- [玩家贸易点](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02系统规则/玩家贸易点/README.md>)
+- [航运手册与玩家档案](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/02系统规则/玩家档案/README.md>)
+- [载具仪表](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/03组件手册/载具仪表/README.md>)
+- [服务器性能检查](<https://github.com/xiaobaiYWX/CargoVerse-Docs/blob/main/docs/06制作与开发/运维与验证/04_服务器性能检查.md>)
 
 ## 开发数据包
 
@@ -148,7 +148,7 @@ Windows：
 .\gradlew.bat build
 ```
 
-日常变更按影响范围选择测试，不默认运行全量回归；数据调整先做生成检查和相关单元测试，涉及服务端交互再增加相应 GameTest。发布或跨系统重构需要完整回归时使用 `.\gradlew.bat test jar runGameTestServer`。范围选择见[变更验证策略](../CargoVerse-Docs/docs/06开发与运维/06_变更验证策略.md)；自动回归不替代客户端视觉与多人性能验收。现行版本与保存边界见[运输运行时](../CargoVerse-Docs/docs/01货柜系统/01核心系统/14_运输数值运行时.md#保存采样与性能)；客户端和服务端须使用同版。开发期不猜测迁移旧载荷，异常原文保留隔离，不覆盖为空柜。
+日常变更按影响范围选择测试，不默认运行全量回归；数据调整先做生成检查和相关单元测试，涉及服务端交互再增加相应 GameTest。发布或跨系统重构需要完整回归时使用 `.\gradlew.bat test jar runGameTestServer`。范围选择见[变更验证策略](<../CargoVerse-Docs/docs/06制作与开发/运维与验证/06_变更验证策略.md>)；自动回归不替代客户端视觉与多人性能验收。现行版本与保存边界见[运输运行时](<../CargoVerse-Docs/docs/02系统规则/货物与货柜/14_运输数值运行时.md#保存采样与性能>)；客户端和服务端须使用同版。开发期不猜测迁移旧载荷，异常原文保留隔离，不覆盖为空柜。
 
 构建产物位于：
 

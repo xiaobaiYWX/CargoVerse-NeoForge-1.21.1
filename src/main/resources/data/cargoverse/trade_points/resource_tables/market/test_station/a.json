@@ -794,6 +794,94 @@
         "capacity": 240,
         "daily_restock": 20
       }
+    },
+    {
+      "rule_id": "living_sheep",
+      "type": "living",
+      "entity": "minecraft:sheep",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
+    },
+    {
+      "rule_id": "living_chicken",
+      "type": "living",
+      "entity": "minecraft:chicken",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
+    },
+    {
+      "rule_id": "living_cow",
+      "type": "living",
+      "entity": "minecraft:cow",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
+    },
+    {
+      "rule_id": "living_pig",
+      "type": "living",
+      "entity": "minecraft:pig",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
+    },
+    {
+      "rule_id": "living_rabbit",
+      "type": "living",
+      "entity": "minecraft:rabbit",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
+    },
+    {
+      "rule_id": "living_horse",
+      "type": "living",
+      "entity": "minecraft:horse",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
+    },
+    {
+      "rule_id": "living_goat",
+      "type": "living",
+      "entity": "minecraft:goat",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
+    },
+    {
+      "rule_id": "living_zombie",
+      "type": "living",
+      "entity": "minecraft:zombie",
+      "unit_price": 10,
+      "stock": {
+        "initial": 32,
+        "capacity": 64,
+        "daily_restock": 8
+      }
     }
   ],
   "acquisitions": [

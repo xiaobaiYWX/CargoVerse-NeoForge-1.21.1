@@ -108,7 +108,7 @@ final class CargoContainerInstanceCodec {
         return new CargoContainerSnapshot(
             string(tag, "DisplayName"), string(tag, "Description"), string(tag, "TemplateId"),
             string(tag, "ManufacturerId"), string(tag, "SizeClass"),
-            Math.max(1, tag.getInt("DispatchPoints")), tag.getInt("Capacity"),
+            Math.max(0, tag.getInt("DispatchPoints")), tag.getInt("Capacity"),
             tag.getDouble("EmptyMass"),
             List.copyOf(allowedClasses),
             List.copyOf(capacities),

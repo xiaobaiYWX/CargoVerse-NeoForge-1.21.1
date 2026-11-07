@@ -9,22 +9,14 @@ public record LicenseRegistrationTerminalViewState(long revision,
     int functionPage, boolean registrationAlreadyRegistered,
     boolean registrationComplete, String registrationLicenseType,
     String registrationIssuingAuthority, boolean cancellationComplete,
-    boolean starterContainerUnregistered, boolean starterContainerClaimed,
-    boolean starterContainerRejected, String starterContainerDisplayName,
-    int starterContainerCapacity, double starterContainerEmptyMass,
     long animationKey) implements WorldUiViewState {
     public LicenseRegistrationTerminalViewState {
         displayName = displayName == null ? "" : displayName.trim();
-        selectedFunction = Math.floorMod(selectedFunction, 3);
+        selectedFunction = Math.floorMod(selectedFunction, 2);
         functionPage = Math.max(0, Math.min(8, functionPage));
         registrationLicenseType = registrationLicenseType == null
             ? "" : registrationLicenseType.trim();
         registrationIssuingAuthority = registrationIssuingAuthority == null
             ? "" : registrationIssuingAuthority.trim();
-        starterContainerDisplayName = starterContainerDisplayName == null
-            ? "" : starterContainerDisplayName.trim();
-        starterContainerCapacity = Math.max(0, starterContainerCapacity);
-        starterContainerEmptyMass = Double.isFinite(starterContainerEmptyMass)
-            ? Math.max(0.0D, starterContainerEmptyMass) : 0.0D;
     }
 }

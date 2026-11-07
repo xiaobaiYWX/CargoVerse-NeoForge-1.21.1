@@ -41,8 +41,7 @@ public record CargoManufacturingPlatformDefinition(
                     "id",
                     "min_prosperity_level",
                     "required_license_level",
-                    "cargo_container_definition",
-                    "currency_cost");
+                    "cargo_container_definition");
     private static final Set<String> CURRENCY_FIELDS = Set.of("currency", "amount");
     private static final Set<String> ITEM_COST_FIELDS = Set.of("ingredient", "count");
     private static final Set<String> INGREDIENT_FIELDS = Set.of("item", "tag");
@@ -128,8 +127,6 @@ public record CargoManufacturingPlatformDefinition(
             throw new IllegalArgumentException(
                     "Unknown cargo container " + container + " in " + context);
         }
-        CurrencyCost currency =
-                parseCurrency(requiredObject(json, "currency_cost", context), context);
         var shared =
                 cargo.manufacturingForContainer(container)
                         .orElseThrow(
@@ -137,7 +134,7 @@ public record CargoManufacturingPlatformDefinition(
                                         new IllegalArgumentException(
                                                 "Missing manufacturing recipe for " + container));
         return new Recipe(
-                recipeId, prosperity, license, container, currency, shared.materials().itemCosts());
+                recipeId, prosperity, license, container, shared.blueprintCost(), shared.materials().itemCosts());
     }
 
     public static List<ItemCost> parseItemCosts(JsonObject json, String context) {
@@ -158,8 +155,8 @@ public record CargoManufacturingPlatformDefinition(
         return List.copyOf(itemCosts);
     }
 
-    private static CurrencyCost parseCurrency(JsonObject json, String context) {
-        String nested = context + " currency_cost";
+    public static CurrencyCost parseCurrency(JsonObject json, String context) {
+        String nested = context + " blueprint_cost";
         requireOnlyFields(json, CURRENCY_FIELDS, nested);
         ResourceLocation currency =
                 CargoDataJson.requiredResourceLocation(json, "currency", nested);

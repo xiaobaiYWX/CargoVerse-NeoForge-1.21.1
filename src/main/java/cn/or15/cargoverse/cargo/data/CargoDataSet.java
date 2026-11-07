@@ -19,6 +19,8 @@ public final class CargoDataSet {
         definitions.forEach((id,json)->{
             var recipe=cn.or15.cargoverse.manufacturing.CargoManufacturingRecipes.parse(id,json.getAsJsonObject());
             if(!containers.containsKey(recipe.container()))throw new IllegalArgumentException("Unknown manufacturing container "+recipe.container());
+            if (containers.get(recipe.container()).isStarter() && recipe.blueprintCost().amount() != 0)
+                throw new IllegalArgumentException("Starter blueprint must be free: " + recipe.container());
             if(byContainer.putIfAbsent(recipe.container(),recipe)!=null)throw new IllegalArgumentException("Duplicate manufacturing recipe for "+recipe.container());
             byId.put(id,recipe);
         });

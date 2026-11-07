@@ -2,12 +2,12 @@
   "schema_version": 1,
   "manufacturer": "cargoverse:vbs",
   "trade_currency": "cargoverse:void_byte",
-  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
+  "template": "cargoverse:cargo/vbs/aquarium/vbs_aquarium_sd_m",
   "display_name": "VBS Aquarium 水生运输舱 M 型",
-  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。 本期未开放该内容形态。",
+  "description": "水生生物专用舱，提供调温、稳压、遮光与缓冲；同系列结构模板待补齐，暂不开放制造。",
   "size_class": "M",
   "dispatch_points": 2,
-  "empty_mass": 85,
+  "empty_mass": 17,
   "allowed_cargo_classes": [
     "living"
   ],
@@ -17,8 +17,49 @@
   "tags": [
     "series.vbs.aquarium",
     "not_manufacturable",
-    "deferred_content"
+    "missing_template"
   ],
-  "capacity": 0,
-  "abilities": {}
+  "capacity": 24,
+  "abilities": {
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:cushioning": {
+      "level": 2,
+      "velocity_change_bonus": 5
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 1,
+      "exchange_time_seconds": 240
+    },
+    "cargoverse:thermal_control": {
+      "level": 1,
+      "target_min": 5,
+      "target_max": 40,
+      "rate_per_second": 0.3,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:pressure_control": {
+      "level": 1,
+      "target_min": 0.5,
+      "target_max": 1.5,
+      "rate_per_second": 0.02,
+      "supported_modes": [
+        "pressurizing",
+        "depressurizing"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  },
+  "living_chamber": {
+    "environment": "water",
+    "max_entity_bytes": 65536,
+    "max_total_bytes": 1048576
+  }
 }

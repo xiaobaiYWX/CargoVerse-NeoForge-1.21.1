@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_s",
+  "manufacturer": "cargoverse:spl",
+  "display_name": "SPL Courier 周转货柜 S 型（基础型）",
+  "description": "基础货柜：每名玩家同时只能拥有一个，不占调度点。实际物品运输货柜；承载形态与运输保护以本定义为准。",
+  "size_class": "S",
+  "trade_currency": "cargoverse:void_byte",
+  "dispatch_points": 0,
+  "capacity": 50,
+  "empty_mass": 16,
+  "allowed_cargo_classes": [
+    "solid"
+  ],
+  "special_designs": [],
+  "design_defects": [],
+  "tags": [
+    "series.spl.courier",
+    "starter"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "abilities": {
+    "cargoverse:containment": {
+      "level": 1
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
+}

@@ -6,11 +6,13 @@
       "id": "rex_salvage_lm_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 80
-      }
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s"
+    },
+    {
+      "id": "starter_rex_salvage_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:rex/starter_salvage_lm_s"
     }
   ]
 }

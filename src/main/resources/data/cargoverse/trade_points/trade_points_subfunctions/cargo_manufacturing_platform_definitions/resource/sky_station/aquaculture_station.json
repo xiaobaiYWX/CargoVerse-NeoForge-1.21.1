@@ -6,21 +6,19 @@
       "id": "vbs_harvest_lm_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:vbs/harvest_lm_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 100
-      }
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_s"
     },
     {
       "id": "vbs_harvest_lm_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:vbs/harvest_lm_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 200
-      }
+      "cargo_container_definition": "cargoverse:vbs/harvest_lm_m"
+    },
+    {
+      "id": "starter_vbs_harvest_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:vbs/starter_harvest_lm_s"
     }
   ]
 }

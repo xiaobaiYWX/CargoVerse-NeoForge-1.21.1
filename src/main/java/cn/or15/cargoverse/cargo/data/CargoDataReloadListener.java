@@ -232,6 +232,7 @@ public final class CargoDataReloadListener extends SimplePreparableReloadListene
 
     private static void validateTemplates(ResourceManager resourceManager, CargoDataSet data) {
         for (CargoContainerDefinition container : data.containers()) {
+            if (!container.manufacturable() && container.tags().contains("missing_template")) continue;
             ResourceLocation template = container.template();
             ResourceLocation file = ResourceLocation.fromNamespaceAndPath(
                 template.getNamespace(), "structure/" + template.getPath() + ".nbt");

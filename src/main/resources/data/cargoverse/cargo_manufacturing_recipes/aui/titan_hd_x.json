@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "container": "cargoverse:aui/titan_hd_x",
   "duration_ticks": 400,
   "required_license": "X",
@@ -28,5 +28,9 @@
       },
       "count": 14
     }
-  ]
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 700
+  }
 }

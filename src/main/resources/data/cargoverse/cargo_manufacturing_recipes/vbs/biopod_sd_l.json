@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "container": "cargoverse:vbs/biopod_sd_l",
   "duration_ticks": 400,
   "required_license": "L",
@@ -40,5 +40,9 @@
       },
       "count": 8
     }
-  ]
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 640
+  }
 }

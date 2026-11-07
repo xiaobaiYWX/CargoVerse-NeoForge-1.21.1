@@ -18,7 +18,8 @@ public final class CargoManufacturingRecipes {
             ResourceLocation container,
             int duration,
             String license,
-            Materials materials) {}
+            Materials materials,
+            CargoManufacturingPlatformDefinition.CurrencyCost blueprintCost) {}
 
     public record Materials(List<CargoManufacturingPlatformDefinition.ItemCost> itemCosts) {
         public Materials {
@@ -44,16 +45,20 @@ public final class CargoManufacturingRecipes {
                                 "container",
                                 "duration_ticks",
                                 "required_license",
-                                "item_costs")))
+                                "item_costs",
+                                "blueprint_cost")))
             throw new IllegalArgumentException("Invalid manufacturing recipe fields: " + id);
-        CargoDataJson.requiredInt(json, "schema_version", 1, 1, id.toString());
+        CargoDataJson.requiredInt(json, "schema_version", 2, 2, id.toString());
         var container = CargoDataJson.requiredResourceLocation(json, "container", id.toString());
         int duration = CargoDataJson.requiredInt(json, "duration_ticks", 20, 72000, id.toString());
         String license = CargoDataJson.requiredString(json, "required_license", id.toString());
         if (!Set.of("S", "M", "L", "X", "XL", "SP").contains(license))
             throw new IllegalArgumentException("Invalid manufacturing license: " + id);
         var costs = CargoManufacturingPlatformDefinition.parseItemCosts(json, id.toString());
-        return new Recipe(id, container, duration, license, new Materials(costs));
+        var fee =
+                CargoManufacturingPlatformDefinition.parseCurrency(
+                        json.getAsJsonObject("blueprint_cost"), id + ".blueprint_cost");
+        return new Recipe(id, container, duration, license, new Materials(costs), fee);
     }
 
     private CargoManufacturingRecipes() {}

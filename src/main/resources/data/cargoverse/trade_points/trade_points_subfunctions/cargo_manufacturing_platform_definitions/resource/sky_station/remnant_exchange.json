@@ -6,31 +6,25 @@
       "id": "rex_salvage_lm_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:rex/salvage_lm_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 80
-      }
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_s"
     },
     {
       "id": "rex_salvage_lm_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:rex/salvage_lm_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 160
-      }
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_m"
     },
     {
       "id": "rex_salvage_lm_l",
       "min_prosperity_level": 2,
       "required_license_level": "L",
-      "cargo_container_definition": "cargoverse:rex/salvage_lm_l",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 320
-      }
+      "cargo_container_definition": "cargoverse:rex/salvage_lm_l"
+    },
+    {
+      "id": "starter_rex_salvage_lm_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:rex/starter_salvage_lm_s"
     }
   ]
 }

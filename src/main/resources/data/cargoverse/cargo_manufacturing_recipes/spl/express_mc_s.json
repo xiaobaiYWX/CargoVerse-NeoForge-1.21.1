@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "container": "cargoverse:spl/express_mc_s",
   "duration_ticks": 400,
   "required_license": "S",
@@ -34,5 +34,9 @@
       },
       "count": 1
     }
-  ]
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 110
+  }
 }

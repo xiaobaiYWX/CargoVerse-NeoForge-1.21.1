@@ -6,31 +6,25 @@
       "id": "spl_courier_mc_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:spl/courier_mc_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 60
-      }
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s"
     },
     {
       "id": "spl_courier_mc_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",
-      "cargo_container_definition": "cargoverse:spl/courier_mc_m",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 120
-      }
+      "cargo_container_definition": "cargoverse:spl/courier_mc_m"
     },
     {
       "id": "spl_express_mc_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:spl/express_mc_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 110
-      }
+      "cargo_container_definition": "cargoverse:spl/express_mc_s"
+    },
+    {
+      "id": "starter_spl_courier_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/starter_courier_mc_s"
     }
   ]
 }

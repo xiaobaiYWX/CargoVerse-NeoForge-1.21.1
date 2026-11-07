@@ -34,6 +34,13 @@ public final class CargoUnloaderTransactionService {
             return failure("not_found");
         }
         var detected=CargoInstanceRepository.get(level).findById(containerId);
+        if(LivingCargoService.handles(detected)) return CargoTradeSerialExecutor.execute(level,()-> {
+            var asset=CargoInstanceRepository.get(level).findById(containerId);
+            var id=asset.load().content() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoLoad living?living.identity():null;
+            var preview=NaturalLivingCargoService.preview(level,player,null,tradePointId,asset,id,true,requestedUnits,false);
+            boolean success=preview.allowed()&&NaturalLivingCargoService.commit(level,player,null,tradePointId,preview,true,false);
+            return success?Result.success(Component.literal("-"+preview.amount()+" mob")):failure(preview.reason()==null?"transaction_failed":preview.reason());
+        });
         if(FluidCargoService.handles(detected)) return CargoTradeSerialExecutor.execute(level,()-> {
             var id=detected.load().content() instanceof cn.or15.cargoverse.cargo.fluid.FluidCargoLoad fluid?fluid.identity():null;
             var preview=FluidCargoService.preview(level,player,null,tradePointId,detected,id,true,requestedUnits,false);

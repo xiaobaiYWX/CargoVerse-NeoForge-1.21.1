@@ -6,6 +6,10 @@
   "environment": "land",
   "decal": "cargoverse:decal_none",
   "transport_conditions": {
+    "cargoverse:fragile": {
+      "max_velocity_change": 16,
+      "damage_amount": 1
+    },
     "cargoverse:light_sensitive": {
       "max_light": 5,
       "loss": {
@@ -13,10 +17,6 @@
         "interval_ticks": 200,
         "amount": 1
       }
-    },
-    "cargoverse:fragile": {
-      "max_velocity_change": 16,
-      "damage_amount": 1
     }
   }
 }

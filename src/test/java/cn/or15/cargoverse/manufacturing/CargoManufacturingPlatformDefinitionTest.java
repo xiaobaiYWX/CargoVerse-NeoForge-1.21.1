@@ -25,13 +25,16 @@ class CargoManufacturingPlatformDefinitionTest {
         var inline = definitionJson();
         recipe(inline).add("item_costs", JsonParser.parseString("[]"));
         assertInvalid(inline, "Unknown fields");
+        var pricedCatalog = definitionJson();
+        recipe(pricedCatalog).add("currency_cost", JsonParser.parseString("{\"currency\":\"cargoverse:void_byte\",\"amount\":1}"));
+        assertInvalid(pricedCatalog, "Unknown fields");
         var unknown = definitionJson();
         unknown.addProperty("unknown", true);
         assertInvalid(unknown, "Unknown fields");
     }
 
     @Test
-    void sharedRecipeControlsMaterialsButStationKeepsItsPrice() {
+    void sharedRecipeControlsBothMaterialsAndPrintingFee() {
         var data = cargoData();
         var station =
                 CargoManufacturingPlatformDefinition.fromJson(
@@ -40,6 +43,7 @@ class CargoManufacturingPlatformDefinitionTest {
                 16, station.recipes().getFirst().itemCosts().getFirst().count());
         var shared = manufacturingJson();
         shared.getAsJsonArray("item_costs").get(0).getAsJsonObject().addProperty("count", 32);
+        shared.getAsJsonObject("blueprint_cost").addProperty("amount", 135);
         data.setManufacturingRecipes(Map.of(DEFINITION_ID, shared));
         var updated =
                 CargoManufacturingPlatformDefinition.fromJson(
@@ -47,7 +51,7 @@ class CargoManufacturingPlatformDefinitionTest {
         org.junit.jupiter.api.Assertions.assertEquals(
                 32, updated.recipes().getFirst().itemCosts().getFirst().count());
         org.junit.jupiter.api.Assertions.assertEquals(
-                80, updated.recipes().getFirst().currencyCost().amount());
+                135, updated.recipes().getFirst().currencyCost().amount());
     }
 
     @Test
@@ -98,7 +102,8 @@ class CargoManufacturingPlatformDefinitionTest {
     private static JsonObject manufacturingJson() {
         return JsonParser.parseString(
                         """
-{"schema_version":1,"container":"test:maker/basic","duration_ticks":400,"required_license":"S",
+{"schema_version":2,"container":"test:maker/basic","duration_ticks":400,"required_license":"S",
+ "blueprint_cost":{"currency":"cargoverse:void_byte","amount":80},
  "item_costs":[{"ingredient":{"item":"minecraft:iron_ingot"},"count":16}]}
 """)
                 .getAsJsonObject();
@@ -168,11 +173,7 @@ class CargoManufacturingPlatformDefinitionTest {
                             "id": "test",
                             "min_prosperity_level": 0,
                             "required_license_level": "S",
-                            "cargo_container_definition": "test:maker/basic",
-                            "currency_cost": {
-                              "currency": "cargoverse:void_byte",
-                              "amount": 80
-                            }
+                            "cargo_container_definition": "test:maker/basic"
                           }]
                         }
                         """)

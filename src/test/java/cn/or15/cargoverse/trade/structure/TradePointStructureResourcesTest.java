@@ -122,8 +122,8 @@ class TradePointStructureResourcesTest {
             registrationStations++;
             assertFalse(point.modules().containsKey("shop"), "Do not invent item-shop catalogues");
         }
-        assertEquals(75, recipes);
-        assertEquals(49, models.size());
+        assertEquals(95, recipes);
+        assertEquals(57, models.size());
         assertEquals(24, registrationStations);
         assertEquals(16, groundStations);
         var formal = new HashSet<>(points.keySet());
@@ -242,7 +242,7 @@ class TradePointStructureResourcesTest {
         var catalogId = ResourceLocation.parse("cargoverse:market/test_station/all_containers");
         var a = tables.resolve(aId).orElseThrow();
         var b = tables.resolve(bId).orElseThrow();
-        assertEquals(79, a.sales().size());
+        assertEquals(87, a.sales().size());
         assertEquals(78, b.sales().size());
         assertEquals(a.saleGoods(), b.acquisitionGoods(), "Every A shipment has a buyer at B");
         assertEquals(b.saleGoods(), a.acquisitionGoods(), "Every B shipment has a buyer at A");
@@ -299,9 +299,10 @@ class TradePointStructureResourcesTest {
                 assertTrue(sale.createInventory());
                 boolean fluid = cn.or15.cargoverse.cargo.content.CargoSelectors.kind(sale.cargoGood().toString())
                     == cn.or15.cargoverse.cargo.content.CargoKind.LIQUID;
-                assertEquals(fluid ? 120D : 2048D, sale.initialAmount());
-                assertEquals(fluid ? 240D : 4096D, sale.capacityPerGood());
-                assertEquals(fluid ? 20D : 1024D, sale.dailyRestockPerGood());
+                boolean living=cn.or15.cargoverse.cargo.content.CargoSelectors.kind(sale.cargoGood().toString())==cn.or15.cargoverse.cargo.content.CargoKind.LIVING;
+                assertEquals(living?32D:fluid ? 120D : 2048D, sale.initialAmount());
+                assertEquals(living?64D:fluid ? 240D : 4096D, sale.capacityPerGood());
+                assertEquals(living?8D:fluid ? 20D : 1024D, sale.dailyRestockPerGood());
                 assertEquals(1D, sale.priceMultiplier());
                 assertTrue(sale.unitPrice() > 0);
             }

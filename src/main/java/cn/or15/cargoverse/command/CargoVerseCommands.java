@@ -348,6 +348,10 @@ public final class CargoVerseCommands {
             : new UUID(0L, 0L);
         String runtimeId = UUID.randomUUID().toString();
         CargoInstanceRepository repository = CargoInstanceRepository.get(level);
+        if (offer.container().isStarter() && repository.ownsStarterContainer(ownerId)) {
+            source.sendFailure(Component.translatable("message.cargoverse.builder.starter_owned"));
+            return 0;
+        }
         long containerId = repository.allocateId();
         CargoContainerSnapshot equipment = new CargoContainerSnapshot(
             offer.displayName(), offer.description(), offer.container().template().toString(),
@@ -358,7 +362,7 @@ public final class CargoVerseCommands {
         CargoContainerInstance asset = new CargoContainerInstance(
             containerId, ownerId, runtimeId, containerDefinitionId.toString(), equipment,
             CargoLoad.EMPTY, null, "active", "", level.getGameTime(),
-            System.currentTimeMillis(), pos);
+            System.currentTimeMillis(), pos, offer.container().isStarter());
         CargoContainerSpawnResult result = CargoContainerSpawner.spawn(
             level, offer, asset, pos);
         if (!result.success()) {

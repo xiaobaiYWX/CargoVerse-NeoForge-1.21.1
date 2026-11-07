@@ -89,6 +89,11 @@ public final class CargoInstanceRepository {
         return CargoContainerDispatchPoints.usage(data.ownedBy(ownerId), licenseLevel);
     }
 
+    /** Includes building, invalid and pending-removal assets until the ledger actually removes them. */
+    public boolean ownsStarterContainer(UUID ownerId) {
+        return data.ownedBy(ownerId).stream().anyMatch(CargoContainerInstance::starterContainer);
+    }
+
     public void save(CargoContainerInstance asset) {
         CargoContainerInstance previous = asset == null ? null : data.get(asset.containerId());
         if(previous!=null && asset.load().content()!=null && (!java.util.Objects.equals(previous.physical(),asset.physical())

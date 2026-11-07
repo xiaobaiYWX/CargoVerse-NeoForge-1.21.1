@@ -3,7 +3,6 @@ package cn.or15.cargoverse.blockentity;
 import cn.or15.cargoverse.registration.RegistrationPointResolver;
 import cn.or15.cargoverse.registration.PlayerLicenseCancellationService;
 import cn.or15.cargoverse.registration.PlayerRegistrationService;
-import cn.or15.cargoverse.registration.StarterBlueprintService;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.player.PlayerShippingProfileRadarData;
 import cn.or15.cargoverse.player.PlayerShippingProfileSavedData;
@@ -28,18 +27,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Registration contract is selected by the bound trade point; starter rewards are blueprints. */
+/** Registration contract is selected by the bound trade point; blueprints are handled by the separate printer. */
 public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     implements TradePointInstanceBindingTarget, WorldUiController {
     private static final int DISPLAY_REFRESH_INTERVAL = 20;
-    public static final int TOP_LEVEL_FUNCTION_COUNT = 3;
+    public static final int TOP_LEVEL_FUNCTION_COUNT = 2;
     public static final int REGISTER_FUNCTION = 0;
     public static final int REGISTER_AGREEMENT_PAGE_COUNT = 9;
     public static final int REGISTER_DUPLICATE_PAGE_COUNT = 5;
     public static final int UNREGISTER_FUNCTION = 1;
     public static final int UNREGISTER_AGREEMENT_PAGE_COUNT = 5;
-    public static final int STARTER_CONTAINER_FUNCTION = 2;
-    public static final int STARTER_CONTAINER_PAGE_COUNT = 3;
     private String tradePointId = "";
     private String terminalDisplayName = "";
     private int selectedTopLevelFunction;
@@ -50,10 +47,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     private String registrationLicenseType = "";
     private String registrationIssuingAuthority = "";
     private boolean cancellationComplete;
-    private StarterFlowState starterState = StarterFlowState.READY;
-    private String starterContainerDisplayName = "";
-    private int starterContainerCapacity;
-    private double starterContainerEmptyMass;
     private long uiRevision;
 
     public LicenseRegistrationTerminalBlockEntity(BlockPos pos, BlockState state) {
@@ -82,24 +75,11 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
     public String registrationLicenseType() { return registrationLicenseType; }
     public String registrationIssuingAuthority() { return registrationIssuingAuthority; }
     public boolean cancellationComplete() { return cancellationComplete; }
-    public boolean starterContainerUnregistered() {
-        return starterState == StarterFlowState.UNREGISTERED;
-    }
-    public boolean starterContainerClaimed() {
-        return starterState == StarterFlowState.CLAIMED;
-    }
-    public boolean starterContainerRejected() {
-        return starterState == StarterFlowState.REJECTED;
-    }
-    public String starterContainerDisplayName() { return starterContainerDisplayName; }
-    public int starterContainerCapacity() { return starterContainerCapacity; }
-    public double starterContainerEmptyMass() { return starterContainerEmptyMass; }
     public long uiRevision() { return uiRevision; }
 
     public boolean changeTopLevelFunction(int delta) {
         if (!tradePointBound() || delta == 0 || cancellationComplete
-            || registrationComplete() || starterContainerClaimed()
-            || starterContainerRejected()) return false;
+            || registrationComplete()) return false;
         if (insideSelectedFunction) {
             int pageCount;
             if (selectedTopLevelFunction == REGISTER_FUNCTION
@@ -107,9 +87,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
                 pageCount = REGISTER_AGREEMENT_PAGE_COUNT;
             } else if (selectedTopLevelFunction == UNREGISTER_FUNCTION) {
                 pageCount = UNREGISTER_AGREEMENT_PAGE_COUNT;
-            } else if (selectedTopLevelFunction == STARTER_CONTAINER_FUNCTION
-                && !starterContainerUnregistered()) {
-                pageCount = STARTER_CONTAINER_PAGE_COUNT;
             } else {
                 return false;
             }
@@ -136,22 +113,14 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
             registrationState = RegistrationFlowState.AGREEMENT;
             if (selectedTopLevelFunction == REGISTER_FUNCTION) {
                 captureRegistrationState(player);
-                clearStarterContainerState();
-            } else if (selectedTopLevelFunction == STARTER_CONTAINER_FUNCTION) {
-                clearRegistrationState();
-                captureStarterContainerState(player);
             } else {
                 clearRegistrationState();
-                clearStarterContainerState();
             }
             markWorldUiChanged();
             return true;
         }
         if (selectedTopLevelFunction == REGISTER_FUNCTION) {
             return confirmRegistration(player);
-        }
-        if (selectedTopLevelFunction == STARTER_CONTAINER_FUNCTION) {
-            return confirmStarterContainer(player);
         }
         if (selectedTopLevelFunction != UNREGISTER_FUNCTION
             || cancellationComplete
@@ -170,7 +139,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         functionPage = 0;
         cancellationComplete = false;
         clearRegistrationState();
-        clearStarterContainerState();
         markWorldUiChanged();
         return true;
     }
@@ -183,7 +151,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         functionPage = 0;
         cancellationComplete = false;
         clearRegistrationState();
-        clearStarterContainerState();
         setChanged();
         refreshDisplay(true);
     }
@@ -223,10 +190,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         tag.putString("UiRegistrationLicenseType", registrationLicenseType);
         tag.putString("UiRegistrationIssuingAuthority", registrationIssuingAuthority);
         tag.putBoolean("UiCancellationComplete", cancellationComplete);
-        tag.putInt("UiStarterState", starterState.ordinal());
-        tag.putString("UiStarterContainerDisplayName", starterContainerDisplayName);
-        tag.putInt("UiStarterContainerCapacity", starterContainerCapacity);
-        tag.putDouble("UiStarterContainerEmptyMass", starterContainerEmptyMass);
         tag.putLong("UiRevision", uiRevision);
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -242,19 +205,10 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         int maximumPage = selectedTopLevelFunction == REGISTER_FUNCTION
             ? (registrationAlreadyRegistered() ? REGISTER_DUPLICATE_PAGE_COUNT
                 : REGISTER_AGREEMENT_PAGE_COUNT) - 1
-            : selectedTopLevelFunction == STARTER_CONTAINER_FUNCTION
-                ? STARTER_CONTAINER_PAGE_COUNT - 1
-                : UNREGISTER_AGREEMENT_PAGE_COUNT - 1;
+            : UNREGISTER_AGREEMENT_PAGE_COUNT - 1;
         functionPage = Math.max(0, Math.min(maximumPage,
             tag.getInt("UiFunctionPage")));
         cancellationComplete = tag.getBoolean("UiCancellationComplete");
-        starterState = starterState(tag.getInt("UiStarterState"));
-        starterContainerDisplayName = normalizeDisplayName(
-            tag.getString("UiStarterContainerDisplayName"));
-        starterContainerCapacity = Math.max(0,
-            tag.getInt("UiStarterContainerCapacity"));
-        starterContainerEmptyMass = Math.max(0.0D,
-            tag.getDouble("UiStarterContainerEmptyMass"));
         uiRevision = Math.max(0L, tag.getLong("UiRevision"));
     }
 
@@ -337,47 +291,6 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         registrationIssuingAuthority = "";
     }
 
-    private void captureStarterContainerState(ServerPlayer player) {
-        starterState = PlayerShippingProfileSavedData.get(player.serverLevel())
-            .isRegistered(player.getUUID())
-                ? StarterFlowState.READY : StarterFlowState.UNREGISTERED;
-        starterContainerDisplayName = "";
-        starterContainerCapacity = 0;
-        starterContainerEmptyMass = 0.0D;
-        if (starterContainerUnregistered()) return;
-        var info = StarterBlueprintService.info(player);
-        if (info == null) return;
-        starterContainerDisplayName = normalizeDisplayName(info.displayName());
-        starterContainerCapacity = Math.max(0, info.capacity());
-        starterContainerEmptyMass = Math.max(0.0D, info.emptyMass());
-    }
-
-    private boolean confirmStarterContainer(ServerPlayer player) {
-        if (starterContainerUnregistered() || starterContainerClaimed()
-            || starterContainerRejected()
-            || functionPage != STARTER_CONTAINER_PAGE_COUNT - 1) return false;
-        var result = StarterBlueprintService.claim(player);
-        if (result.status()
-            == StarterBlueprintService.Status.CLAIMED) {
-            starterState = StarterFlowState.CLAIMED;
-        } else if (result.status()
-            == StarterBlueprintService.Status.ALREADY_CLAIMED) {
-            starterState = StarterFlowState.REJECTED;
-        } else {
-            player.displayClientMessage(result.message(), false);
-            return false;
-        }
-        markWorldUiChanged();
-        return true;
-    }
-
-    private void clearStarterContainerState() {
-        starterState = StarterFlowState.READY;
-        starterContainerDisplayName = "";
-        starterContainerCapacity = 0;
-        starterContainerEmptyMass = 0.0D;
-    }
-
     private static String normalizeDisplayName(String value) {
         String text = value == null ? "" : value.trim();
         return text.length() <= 64 ? text : text.substring(0, 64);
@@ -388,11 +301,5 @@ public final class LicenseRegistrationTerminalBlockEntity extends BlockEntity
         return values[Math.max(0, Math.min(values.length - 1, ordinal))];
     }
 
-    private static StarterFlowState starterState(int ordinal) {
-        var values = StarterFlowState.values();
-        return values[Math.max(0, Math.min(values.length - 1, ordinal))];
-    }
-
     private enum RegistrationFlowState { AGREEMENT, DUPLICATE, COMPLETED }
-    private enum StarterFlowState { READY, UNREGISTERED, CLAIMED, REJECTED }
 }

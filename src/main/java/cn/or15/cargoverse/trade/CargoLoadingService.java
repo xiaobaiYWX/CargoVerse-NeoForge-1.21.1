@@ -41,6 +41,15 @@ public final class CargoLoadingService {
             || !(player.level() instanceof ServerLevel level)) {
             return Result.failure(Component.translatable(REASON + "not_found"));
         }
+        if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(requestedCargoGood)==cn.or15.cargoverse.cargo.content.CargoKind.LIVING) {
+            return CargoTradeSerialExecutor.execute(level,()-> {
+                var asset=cn.or15.cargoverse.cargo.CargoInstanceRepository.get(level).findById(containerId);
+                var id=new cn.or15.cargoverse.cargo.entity.LivingCargoIdentity(cn.or15.cargoverse.cargo.content.CargoSelectors.entityId(requestedCargoGood));
+                var preview=NaturalLivingCargoService.preview(level,player,null,tradePointId,asset,id,false,requestedUnits,false);
+                boolean success=preview.allowed()&&NaturalLivingCargoService.commit(level,player,null,tradePointId,preview,false,false);
+                return success?Result.success(Component.literal("+"+preview.amount()+" mob"),preview.amount()):Result.failure(Component.translatable(REASON+(preview.reason()==null?"transaction_failed":preview.reason())));
+            });
+        }
         if(cn.or15.cargoverse.cargo.content.CargoSelectors.kind(requestedCargoGood).isFluid()) {
             return CargoTradeSerialExecutor.execute(level,()-> {
                 var asset=cn.or15.cargoverse.cargo.CargoInstanceRepository.get(level).findById(containerId);

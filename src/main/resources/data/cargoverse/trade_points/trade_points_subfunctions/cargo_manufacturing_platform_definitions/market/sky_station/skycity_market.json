@@ -6,11 +6,13 @@
       "id": "spl_courier_mc_s",
       "min_prosperity_level": 0,
       "required_license_level": "S",
-      "cargo_container_definition": "cargoverse:spl/courier_mc_s",
-      "currency_cost": {
-        "currency": "cargoverse:void_byte",
-        "amount": 60
-      }
+      "cargo_container_definition": "cargoverse:spl/courier_mc_s"
+    },
+    {
+      "id": "starter_spl_courier_mc_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:spl/starter_courier_mc_s"
     }
   ]
 }

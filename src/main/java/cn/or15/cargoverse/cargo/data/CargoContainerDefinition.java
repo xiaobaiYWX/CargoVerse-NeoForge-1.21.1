@@ -56,6 +56,8 @@ public record CargoContainerDefinition(
         specialDesigns = Set.copyOf(specialDesigns);
         designDefects = List.copyOf(designDefects);
         tags = Set.copyOf(tags);
+        if (tags.contains("starter") ? dispatchPoints != 0 : dispatchPoints < 1)
+            throw new IllegalArgumentException("Only starter containers use zero dispatch points: " + id);
         if (allowedCargoClasses.contains(CargoClass.LIQUID)) transportCapabilities.requireLiquidChamber();
         new cn.or15.cargoverse.cargo.transport.model.TransportSnapshot(1,
             cn.or15.cargoverse.cargo.transport.model.TransportProperties.NONE,transportCapabilities,thermalControl,
@@ -112,7 +114,7 @@ public record CargoContainerDefinition(
             json.has("description") ? CargoDataJson.requiredString(json, "description", context) : "",
             enumValue(SizeClass.class, CargoDataJson.requiredString(json, "size_class", context), "size_class", context),
             CargoDataJson.requiredResourceLocation(json, "trade_currency", context),
-            CargoDataJson.requiredInt(json, "dispatch_points", 1, 1_000_000, context),
+            CargoDataJson.requiredInt(json, "dispatch_points", 0, 1_000_000, context),
             CargoDataJson.requiredInt(json, "capacity", 0, Integer.MAX_VALUE, context),
             CargoDataJson.requiredDouble(json, "empty_mass", 0.0D, 1_000_000.0D, context),
             allowedCargoClasses,
@@ -126,6 +128,8 @@ public record CargoContainerDefinition(
     public boolean supports(CargoClass cargoClass) {
         return cargoClass != null && this.allowedCargoClasses.contains(cargoClass);
     }
+
+    public boolean isStarter() { return tags.contains("starter"); }
 
     public boolean manufacturable() { return !tags.contains("not_manufacturable"); }
 

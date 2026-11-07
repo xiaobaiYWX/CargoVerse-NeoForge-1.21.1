@@ -29,7 +29,7 @@ public record CargoContainerSnapshot(
         templateId = safe(templateId);
         manufacturerId = safe(manufacturerId);
         sizeClass = safe(sizeClass).isBlank() ? CargoLevel.DEFAULT : safe(sizeClass).toUpperCase(java.util.Locale.ROOT);
-        dispatchPoints = Math.max(1, dispatchPoints);
+        dispatchPoints = Math.max(0, dispatchPoints);
         capacity = Math.max(0, capacity);
         emptyMass = finite(emptyMass);
         allowedCargoClasses = (allowedCargoClasses == null ? List.<String>of()

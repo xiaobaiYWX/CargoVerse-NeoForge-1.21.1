@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "form": "living",
+  "mass_per_entity": 2,
+  "space_units": 2,
+  "environment": "land",
+  "decal": "cargoverse:decal_none",
+  "transport_conditions": {
+    "cargoverse:cold_sensitive": {
+      "min_temperature": 5,
+      "preferred_target": 20,
+      "loss": {
+        "grace_ticks": 3600,
+        "interval_ticks": 1200,
+        "amount": 1
+      }
+    },
+    "cargoverse:heat_sensitive": {
+      "max_temperature": 50,
+      "preferred_target": 20,
+      "loss": {
+        "grace_ticks": 3600,
+        "interval_ticks": 1200,
+        "amount": 1
+      }
+    },
+    "cargoverse:pressure_sensitive": {
+      "min_pressure": 0.7,
+      "max_pressure": 1.3,
+      "preferred_target": 1,
+      "loss": {
+        "grace_ticks": 3600,
+        "interval_ticks": 1200,
+        "amount": 1
+      }
+    },
+    "cargoverse:fragile": {
+      "max_velocity_change": 16,
+      "damage_amount": 1
+    }
+  }
+}

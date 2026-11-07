@@ -26,7 +26,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class PlayerShippingProfileSavedData extends SavedData {
     private static final String DATA_NAME = "cargoverse_player_shipping_profiles";
     private final Map<UUID, Entry> entries = new LinkedHashMap<>();
-    private final Map<UUID, StarterEntitlement> starterEntitlements = new LinkedHashMap<>();
     private final Map<UUID, ManufacturerHistory> manufacturerHistories =
         new LinkedHashMap<>();
 
@@ -47,9 +46,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             }
             UUID playerId = profileTag.getUUID("PlayerId");
             data.entries.put(playerId, Entry.fromTag(profileTag));
-            data.starterEntitlements.put(playerId, new StarterEntitlement(
-                profileTag.getString("RegistrationDefinition"),
-                profileTag.getBoolean("StarterBlueprintClaimed")));
         }
         ListTag manufacturerProfiles = tag.getList("ManufacturerProfiles",
             Tag.TAG_COMPOUND);
@@ -80,8 +76,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
         discoverManufacturerInternal(playerId, manufacturer);
         addManufacturerReputation(playerId, manufacturer,
             definition.reputationReward());
-        starterEntitlements.put(playerId, new StarterEntitlement(
-            definition.id().toString(), false));
         setDirty();
         return new Registration(created.licenseId(), true);
     }
@@ -191,7 +185,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
         if (playerId == null) return false;
         Entry removed = entries.remove(playerId);
         if (removed == null) return false;
-        starterEntitlements.remove(playerId);
         ResourceLocation canceledManufacturer = ResourceLocation.tryParse(
             removed.licenseManufacturer());
         if (canceledManufacturer != null) {
@@ -232,21 +225,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             history.withManufacturerReputation(updated));
     }
 
-    public StarterEntitlement starterEntitlement(UUID playerId) {
-        return starterEntitlements.get(playerId);
-    }
-
-    public boolean claimStarterBlueprint(UUID playerId) {
-        StarterEntitlement old = starterEntitlements.get(playerId);
-        if (old == null || old.blueprintClaimed()) return false;
-        starterEntitlements.put(playerId,
-            new StarterEntitlement(old.registrationDefinition(), true));
-        setDirty();
-        return true;
-    }
-
-    public record StarterEntitlement(String registrationDefinition,
-                                     boolean blueprintClaimed) {}
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
@@ -256,12 +234,6 @@ public final class PlayerShippingProfileSavedData extends SavedData {
             if (list.size() >= SavedDataLimits.MAX_ENTRIES) break;
             CompoundTag profileTag = mapEntry.getValue().toTag();
             profileTag.putUUID("PlayerId", mapEntry.getKey());
-            StarterEntitlement entitlement = Objects.requireNonNull(
-                starterEntitlements.get(mapEntry.getKey()),
-                "Registered profile has no starter entitlement");
-            profileTag.putString("RegistrationDefinition",
-                entitlement.registrationDefinition());
-            profileTag.putBoolean("StarterBlueprintClaimed", entitlement.blueprintClaimed());
             list.add(profileTag);
         }
         tag.put("Profiles", list);

@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
-/** Deletes the registration and blueprint entitlement, preserving all constructed cargo assets. */
+/** Deletes the license registration, preserving all constructed cargo assets. */
 public final class PlayerLicenseCancellationService {
     private PlayerLicenseCancellationService() {
     }

@@ -9,7 +9,7 @@ class CargoDataSetTest {
         var containers=TradePointTestData.bundled("cargo_containers");
         var manufacturers=TradePointTestData.bundled("manufacturers");
         var data=CargoDataSet.fromJson(containers,manufacturers);
-        assertEquals(73,data.containers().size());
+        assertEquals(81,data.containers().size());
         assertEquals(manufacturers.size(),data.manufacturers().size());
         for(var container:data.containers()) {
             assertTrue(data.resolveEmptyContainer(container.id()).isPresent());

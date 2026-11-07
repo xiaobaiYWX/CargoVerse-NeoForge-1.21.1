@@ -1,0 +1,14 @@
+{
+  "schema_version": 3,
+  "form": "living",
+  "mass_per_entity": 6,
+  "space_units": 5,
+  "environment": "land",
+  "decal": "cargoverse:decal_none",
+  "transport_conditions": {
+    "cargoverse:fragile": {
+      "max_velocity_change": 18,
+      "damage_amount": 1
+    }
+  }
+}

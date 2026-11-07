@@ -50,7 +50,7 @@ public final class CargoTransportUpgradeGameTests {
                 }
             }
         }
-        helper.assertTrue(models == 54, "Expected 45 solid + 6 liquid + 3 living current models, found " + models);
+        helper.assertTrue(models == 62, "Expected 45 ordinary solid + 8 starter + 6 liquid + 3 living current models, found " + models);
         helper.succeed();
     }
     private static CargoContainerInstance legacy(String definition) {
