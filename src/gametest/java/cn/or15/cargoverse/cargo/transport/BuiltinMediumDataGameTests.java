@@ -78,14 +78,13 @@ public final class BuiltinMediumDataGameTests {
         for(String name:java.util.List.of("chicken","rabbit","pig","sheep","goat","cow","mooshroom","zombie")) {
             var id=net.minecraft.resources.ResourceLocation.parse("minecraft:"+name);
             var definition=data.entityProperties(id).orElseThrow();
-            helper.assertTrue(definition.environment().equals("land"),"Unexpected water admission");
             var entity=(net.minecraft.world.entity.Mob)BuiltInRegistries.ENTITY_TYPE.get(id).create(helper.getLevel());
             entity.setCustomName(net.minecraft.network.chat.Component.literal("Roundtrip-"+name));
             entity.setHealth(Math.min(3,entity.getMaxHealth()));
             var individual=cn.or15.cargoverse.cargo.entity.LivingCargoEntity.capture(entity);
             var payload=new cn.or15.cargoverse.cargo.entity.LivingCargoLoad(
                 new cn.or15.cargoverse.cargo.entity.LivingCargoIdentity(id),java.util.List.of(individual),
-                definition.spaceUnits(),definition.transport(),new cn.or15.cargoverse.cargo.entity.LivingChamber(65536,1048576,"land"),
+                definition.spaceUnits(),definition.transport(),new cn.or15.cargoverse.cargo.entity.LivingChamber(65536,1048576),
                 initializedSession(definition.transport().properties()));
             var restored=(cn.or15.cargoverse.cargo.entity.LivingCargoLoad)cn.or15.cargoverse.cargo.content.CargoContentCodec.decode(
                 cn.or15.cargoverse.cargo.content.CargoContentCodec.encode(payload),helper.getLevel().registryAccess());
@@ -97,8 +96,7 @@ public final class BuiltinMediumDataGameTests {
                 &&mob.getHealth()==entity.getHealth() &&mob.getCustomName().equals(entity.getCustomName()),"Native living state lost");
             helper.assertTrue(restored.damageAll(1).cargoMass()==restored.cargoMass(),"Injury incorrectly removed mass");
         }
-        helper.assertTrue(data.entityProperties(net.minecraft.resources.ResourceLocation.parse("minecraft:cod")).orElseThrow().environment().equals("water"),
-            "Cod must require a water chamber");
+        helper.assertTrue(data.entityProperties(net.minecraft.resources.ResourceLocation.parse("minecraft:cod")).isPresent(), "Cod properties missing");
         helper.succeed();
     }
     @GameTest(template="rail_empty", timeoutTicks=100, batch="content_registry")

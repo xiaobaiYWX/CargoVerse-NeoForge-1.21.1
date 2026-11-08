@@ -1057,7 +1057,6 @@
   "message.cargoverse.bio_packer.ready": "Creature warehouse connected; view species stock at the warehouse terminal",
   "screen.cargoverse.player_trade_inventory.living_count": "Recognized: %s mob",
   "message.cargoverse.player_trade_point.reason.living_unsupported": "This species has no transport definition",
-  "message.cargoverse.player_trade_point.reason.living_environment": "The chamber habitat does not support this creature",
   "message.cargoverse.player_trade_point.reason.living_no_eligible_entity": "No eligible creatures; check dimensions, ownership, equipment and save size",
   "message.cargoverse.player_trade_point.reason.living_not_authorized": "You are not authorized to transport this individual",
   "message.cargoverse.player_trade_point.reason.living_release_blocked": "The last loaded creature cannot be released safely; clear the recognition area",

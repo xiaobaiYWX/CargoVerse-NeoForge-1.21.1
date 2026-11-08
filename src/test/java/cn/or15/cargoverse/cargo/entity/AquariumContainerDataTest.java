@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AquariumContainerDataTest {
     private static final Path DATA=CargoVerseTestKit.projectRoot().resolve("src/main/resources/data");
     private static JsonObject read(Path p) throws Exception {return JsonParser.parseString(Files.readString(p)).getAsJsonObject();}
-    @Test void bothSizesHaveWaterHabitatButCannotBeSoldBeforeOwnTemplatesExist() throws Exception {
+    @Test void reservedSizesKeepByteLimitsAndCannotBeSoldBeforeOwnTemplatesExist() throws Exception {
         for(String size:new String[]{"m","l"}) {
             var id=ResourceLocation.parse("cargoverse:vbs/aquarium_sd_"+size);
             var json=read(DATA.resolve("cargoverse/cargo_containers/vbs/aquarium_sd_"+size+".json"));
@@ -23,19 +23,9 @@ class AquariumContainerDataTest {
             assertFalse(definition.manufacturable(),"Missing templates must not be sold as buildable containers");
             assertTrue(definition.tags().contains("missing_template"));
             var chamber=LivingChamber.fromJson(json.getAsJsonObject("living_chamber"),id.toString());
-            assertEquals("water",chamber.environment());
+            assertEquals(65536,chamber.maxEntityBytes());
             var recipe=CargoManufacturingRecipes.parse(id,read(DATA.resolve("cargoverse/cargo_manufacturing_recipes/vbs/aquarium_sd_"+size+".json")));
             assertEquals(id,recipe.container());
-            int water=0;
-            try(var paths=Files.list(DATA.resolve("minecraft/cargoverse_entity_properties/living"))) {
-                for(var p:paths.filter(p->p.toString().endsWith(".json")).toList()) {
-                    var property=EntityPropertyDefinition.fromJson(ResourceLocation.parse("minecraft:living/"+p.getFileName().toString().replace(".json","")),read(p));
-                    if(!property.environment().equals("water"))continue;
-                    water++;
-                    assertTrue(definition.capacity()>=property.spaceUnits(),property.entity().toString());
-                }
-            }
-            assertEquals(12,water);
             var abilities=json.getAsJsonObject("abilities");
             assertEquals(15,abilities.getAsJsonObject("cargoverse:light_blocking").get("reduction").getAsInt());
             assertEquals(2,abilities.getAsJsonObject("cargoverse:sealing").get("level").getAsInt());

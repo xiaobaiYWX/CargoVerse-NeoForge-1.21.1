@@ -26,7 +26,7 @@ class ResourceTablesTest {
                     .resolve("src/main/resources/data/" + living.entityType().getNamespace()
                         + "/cargoverse_entity_properties/living/" + living.entityType().getPath() + ".json");
                 var definition = TradePointTestData.json(java.nio.file.Files.readString(path));
-                assertEquals("land", definition.get("environment").getAsString());
+                assertFalse(definition.has("environment"));
             }
         }
         assertEquals(java.util.Set.of(TradePointTestData.id("minecraft:cow"), TradePointTestData.id("minecraft:pig"),

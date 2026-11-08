@@ -37,10 +37,9 @@ public final class BuiltinLivingDataGameTests {
             var restored=EntityType.loadEntityRecursive(captured.data(),h.getLevel(),e->e);
             h.assertTrue(restored instanceof Mob && restored.getUUID().equals(mob.getUUID())
                 && restored.getCustomName().equals(mob.getCustomName()),"Native round trip: "+id);
-            var chamber=new LivingChamber(65536,1048576,property.environment());
-            h.assertTrue(chamber.accepts(captured,property.environment()),"Payload exceeds chamber budget: "+id);
-            h.assertTrue(!chamber.accepts(captured,property.environment().equals("land")?"water":"land"),"Habitat mismatch accepted: "+id);
-            var row=new com.google.gson.JsonObject();row.addProperty("id",id.toString());row.addProperty("environment",property.environment());
+            var chamber=new LivingChamber(65536,1048576);
+            h.assertTrue(chamber.accepts(captured),"Payload exceeds chamber budget: "+id);
+            var row=new com.google.gson.JsonObject();row.addProperty("id",id.toString());
             row.addProperty("mass",mass);row.addProperty("slots",property.spaceUnits());rows.add(row);
         }
         h.assertTrue(rows.size()==80,"Vanilla Mob coverage changed: "+rows.size());

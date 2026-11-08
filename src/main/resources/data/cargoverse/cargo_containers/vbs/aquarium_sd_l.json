@@ -58,7 +58,6 @@
     }
   },
   "living_chamber": {
-    "environment": "water",
     "max_entity_bytes": 65536,
     "max_total_bytes": 1048576
   }

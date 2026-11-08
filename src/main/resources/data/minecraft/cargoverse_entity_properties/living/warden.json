@@ -3,7 +3,6 @@
   "form": "living",
   "mass_per_entity": 24,
   "space_units": 12,
-  "environment": "land",
   "decal": "cargoverse:decal_none",
   "transport_conditions": {
     "cargoverse:cold_sensitive": {

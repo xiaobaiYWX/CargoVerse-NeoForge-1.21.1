@@ -18,7 +18,7 @@ public record LivingCargoLoad(LivingCargoIdentity identity,List<LivingCargoEntit
         var ids=new HashSet<UUID>();long bytes=0;
         for(var entity:entities) {
             if(!ids.add(entity.uuid())||!entity.data().getString("id").equals(identity.entityType().toString())
-                ||!chamber.accepts(entity,chamber.environment())) throw new IllegalArgumentException("Invalid or duplicate individual");
+                ||!chamber.accepts(entity)) throw new IllegalArgumentException("Invalid or duplicate individual");
             bytes+=entity.storedSize();
         }
         if(bytes>chamber.maxTotalBytes()) throw new IllegalArgumentException("Living payload exceeds total data limit");
@@ -40,7 +40,7 @@ public record LivingCargoLoad(LivingCargoIdentity identity,List<LivingCargoEntit
         var result=new ArrayList<>(entities.subList(amount()-count,amount()));Collections.reverse(result);return List.copyOf(result);
     }
     public LivingCargoLoad append(List<LivingCargoEntity> added,EntityPropertyDefinition definition,CargoContainerSnapshot container) {
-        if(!transport.equals(definition.transport())||spacePerEntity!=definition.spaceUnits()||!chamber.environment().equals(definition.environment()))
+        if(!transport.equals(definition.transport())||spacePerEntity!=definition.spaceUnits())
             throw new IllegalArgumentException("Living transport changed");
         var all=new ArrayList<>(entities);all.addAll(added);
         var result=new LivingCargoLoad(identity,all,spacePerEntity,transport,chamber,session);

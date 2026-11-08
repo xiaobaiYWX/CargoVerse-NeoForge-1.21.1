@@ -7,6 +7,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EntityPropertyDefinitionTest {
+    @Test void oldFrozenChamberHabitatDoesNotGateRestoredPayloads() {
+        for (var habitat : java.util.List.of("land", "water")) {
+            var tag=new net.minecraft.nbt.CompoundTag();
+            tag.putInt("EntityBytes",65536);tag.putInt("TotalBytes",1048576);tag.putString("Environment",habitat);
+            var chamber=LivingChamber.read(tag);
+            assertEquals(new LivingChamber(65536,1048576),chamber);
+            assertFalse(chamber.write().contains("Environment"));
+        }
+    }
     private JsonObject properties() { return JsonParser.parseString("""
         {"schema_version":3,"form":"living","mass_per_entity":20,"space_units":3,
          "decal":"cargoverse:decal_none","transport_conditions":{}}
@@ -42,12 +51,12 @@ class EntityPropertyDefinitionTest {
         json.add("transport_conditions",new JsonArray());
         assertThrows(IllegalArgumentException.class,()->EntityPropertyDefinition.fromJson(ResourceLocation.parse("test:living/custom_sheep"),json));
     }
-    @Test void habitatAndChamberLimitsAreExplicitRatherThanSpeciesNameHeuristics() {
+    @Test void chamberLimitsDoNotDependOnSpeciesHabitat() {
         var json=properties();var file=ResourceLocation.parse("test:living/example");
-        assertEquals("land",EntityPropertyDefinition.fromJson(file,json).environment());
-        json.addProperty("environment","water");assertEquals("water",EntityPropertyDefinition.fromJson(file,json).environment());
+        assertNotNull(EntityPropertyDefinition.fromJson(file,json));
+        json.addProperty("environment","water");assertThrows(IllegalArgumentException.class,()->EntityPropertyDefinition.fromJson(file,json));
         json.addProperty("environment","anything");assertThrows(IllegalArgumentException.class,()->EntityPropertyDefinition.fromJson(file,json));
-        var chamber=JsonParser.parseString("{\"environment\":\"land\"}").getAsJsonObject();
+        var chamber=JsonParser.parseString("{}").getAsJsonObject();
         assertEquals(65536,LivingChamber.fromJson(chamber,"test").maxEntityBytes());
         var obsolete=chamber.deepCopy();obsolete.addProperty("max_width",2);
         assertThrows(IllegalArgumentException.class,()->LivingChamber.fromJson(obsolete,"test"));

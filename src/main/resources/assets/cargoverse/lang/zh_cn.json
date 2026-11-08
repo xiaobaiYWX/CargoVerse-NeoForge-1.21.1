@@ -1057,7 +1057,6 @@
   "message.cargoverse.bio_packer.ready": "生物仓库已接入，可在仓库管理终端查看物种库存",
   "screen.cargoverse.player_trade_inventory.living_count": "识别数量：%s mob",
   "message.cargoverse.player_trade_point.reason.living_unsupported": "该生物尚未配置运输支持",
-  "message.cargoverse.player_trade_point.reason.living_environment": "生物与货柜生活环境不兼容",
   "message.cargoverse.player_trade_point.reason.living_no_eligible_entity": "没有可安全装载的生物；请检查舱位、归属、装备与数据大小",
   "message.cargoverse.player_trade_point.reason.living_not_authorized": "无权运输该个体",
   "message.cargoverse.player_trade_point.reason.living_release_blocked": "最新装入的生物无法安全释放，请清理识别区域",

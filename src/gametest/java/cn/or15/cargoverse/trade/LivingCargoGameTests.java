@@ -27,6 +27,29 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("cargoverse_biological")
 @PrefixGameTestTemplate(false)
 public final class LivingCargoGameTests {
+    @GameTest(template="rail_empty",timeoutTicks=120,batch="living_transfer")
+    public static void fishUseCommonChamberAndReleasePrefersSourceWaterWithDryFallback(GameTestHelper h) {
+        var setup=setup(h);var level=h.getLevel();
+        var player=FakePlayerFactory.get(level,new GameProfile(setup.core().ownerId(),"UnifiedLiving"));
+        var asset=asset(h,player.getUUID());var fish=EntityType.COD.create(level);fish.setNoAi(true);
+        fish.setPos(Vec3.atBottomCenterOf(setup.packer().markerGroundPosition().east(2).south(2)));
+        level.addFreshEntity(fish);
+        h.runAfterDelay(5,()-> {
+            var id=new LivingCargoIdentity(ResourceLocation.parse("minecraft:cod"));
+            var capture=LivingCargoService.preview(level,player,setup.core(),asset,id,false,1,true);
+            h.assertTrue(capture.allowed()&&LivingCargoService.commit(level,player,setup.core(),capture,true),"Common BioPod refused fish: "+capture.reason());
+            var loaded=CargoInstanceRepository.get(level).findById(asset.containerId());
+            var wet=setup.packer().markerGroundPosition().east(3).south(3);
+            level.setBlock(wet,Blocks.WATER.defaultBlockState(),Block.UPDATE_ALL);
+            var release=LivingCargoService.preview(level,player,setup.core(),loaded,id,true,1,true);
+            h.assertTrue(release.allowed()&&release.amount()==1&&BlockPos.containing(release.releases().getFirst().position()).equals(wet),"Source water was not preferred");
+            level.setBlock(wet,Blocks.STONE.defaultBlockState(),Block.UPDATE_ALL);
+            var dry=LivingCargoService.preview(level,player,setup.core(),loaded,id,true,1,true);
+            h.assertTrue(dry.allowed()&&dry.amount()==1,"Fish required water to release");
+            h.assertTrue(LivingCargoService.commit(level,player,setup.core(),dry,true),"Dry fallback did not commit");
+            h.assertTrue(level.getEntity(fish.getUUID())!=null,"Released fish lost its identity");h.succeed();
+        });
+    }
     record Setup(PlayerTradePointBlockEntity core,PlayerBioPackerBlockEntity packer) {}
     private static Setup setup(GameTestHelper helper) {return setup(helper,new BlockPos(12,1,10));}
     private static Setup setup(GameTestHelper helper,BlockPos relative) {
@@ -202,16 +225,16 @@ public final class LivingCargoGameTests {
         }
         var definition=CargoDataReloadListener.INSTANCE.get().entityProperties(ResourceLocation.parse("minecraft:sheep")).orElseThrow();
         var session=initializedSession(definition.transport().properties());
-        var chamber=new LivingChamber(65536,4194304,"land");
+        var chamber=new LivingChamber(65536,4194304);
         var content=new LivingCargoLoad(new LivingCargoIdentity(definition.entity()),individuals,definition.spaceUnits(),definition.transport(),chamber,session);
         var decoded=(LivingCargoLoad)CargoContentCodec.decode(CargoContentCodec.encode(content),level.registryAccess());
         h.assertTrue(decoded.amount()==300&&decoded.usedSpace()==900,"An independent entity-count limit remained");
         boolean rejected=false;
-        try {new LivingCargoLoad(content.identity(),individuals,content.spacePerEntity(),content.transport(),new LivingChamber(65536,65536,"land"),session);}
+        try {new LivingCargoLoad(content.identity(),individuals,content.spacePerEntity(),content.transport(),new LivingChamber(65536,65536),session);}
         catch(IllegalArgumentException expected){rejected=true;}
         h.assertTrue(rejected,"Accumulated serialized payload exceeded the container budget");
         var big=base.data();big.putByteArray("LargeAddonState",new byte[70000]);var large=new LivingCargoEntity(base.uuid(),big,base.health(),base.maxHealth());
-        h.assertTrue(!chamber.accepts(large,"land"),"Oversized individual bypassed its data budget");h.succeed();
+        h.assertTrue(!chamber.accepts(large),"Oversized individual bypassed its data budget");h.succeed();
     }
 
     private static TransportSession initializedSession(TransportProperties properties) {

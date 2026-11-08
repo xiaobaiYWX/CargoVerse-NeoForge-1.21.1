@@ -180,3 +180,12 @@
 - 首轮售价／收价为牛96／120、猪64／80、羊72／90、鸡20／26 VB每只；有限库存、日补、日收购与经验以对应JSON为准，作为后续实运平衡起点。没有新增世界围栏库存或自动屠宰转换机制。
 - 外部内容表、站点经营页、运输规则和待办同步；已有站点实例按现有目录快照规则处理，不强制覆写。
 - 11项针对性JUnit及verifyReleaseJar通过（build/natural-living-content.log）。普通输出运行发现7个旧测试残留：源码已删除而class仍被发现；独立build/natural-living-check输出重新编译后，cargoverse_transport的32项GameTest全部通过（build/natural-living-content-world-clean.log），包含自然站个体交易、奖励、回滚；不以旧输出失败调整生产逻辑。13份修改／新增文档链接及Git空白检查通过。实机航程、视觉和经济平衡未在本轮验证。
+
+
+## 2026-11-08 统一生物承运与释放
+
+- 移除实体属性及舱室的land/water字段、玩家／自然站装载匹配和追加匹配；80份物种、5份舱室配置同步，BioPod显示名称统一为生物运输舱。原生质量、舱位、同物种载荷、预算、个体授权与损耗规则保留。
+- 释放共用有界候选，优先已加载且有净空的水源方块，无可用水源时正常回退；不要求地面支撑或水域匹配。每次预览共享候选，避免逐只重复读取流体；范围／世界边界／重叠／碰撞／UUID及事务重验保留。
+- 旧冻结舱室NBT的Environment字段忽略，字节预算和个体原文继续恢复；新写入不再保存。配置JSON移除已废弃字段，不为缺省身份猜测迁移。
+- 针对性12项JUnit、40项生物／运输GameTest与发布包检查通过；新增鳕鱼在BioPod捕获、水源优先、无水正常释放及原UUID恢复回归，旧NBT环境字段读取回归。日志build/unified-living-final.log、build/unified-living-release.log。
+- 扩大到transport_model共67项中65项通过；仍有前次评估中已知的Aquarium缺模板导出与Builtin properties未加载两项失败，未通过修改断言绕过。全部80种原生个体通用舱室回归在其中通过。Aquarium保持可选未开放型号，不再阻塞水生运输。

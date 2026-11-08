@@ -74,7 +74,6 @@ public final class LivingCargoService {
         // A transaction batch stays bounded; repeated batches have no independent population cap.
         else if(requested<1||requested>256) reason="invalid_amount";
         else if(!unloading && definition==null) reason="living_unsupported";
-        else if(!unloading && !chamber.environment().equals(definition.environment())) reason="living_environment";
         else if(player!=null && !asset.ownerId().equals(player.getUUID()) && !(management&&asset.ownerId().equals(core.ownerId()))) reason="not_owner";
         if(reason==null&&!management) {
             if(!core.isOperational()) reason="closed";
@@ -95,7 +94,7 @@ public final class LivingCargoService {
                     if(!authorized(mob,player,management) || CargoContainerSavedData.get(level).livingOwner(mob.getUUID())!=null) continue;
                     try {
                         var individual=LivingCargoEntity.capture(mob);
-                        if(!chamber.accepts(individual,definition.environment()) || bytes+individual.storedSize()>chamber.maxTotalBytes()) {
+                        if(!chamber.accepts(individual) || bytes+individual.storedSize()>chamber.maxTotalBytes()) {
                             if(individuals.isEmpty()) reason="living_data_limit";
                             continue;
                         }
@@ -105,10 +104,11 @@ public final class LivingCargoService {
                 if(individuals.isEmpty()) {if(reason==null) reason=limit==0?"overload":"living_no_eligible_entity";} else reason=null;
             }
         } else if(reason==null) {
+            var positions=releasePositions(level,core);
             if(living==null) reason="empty";
             else for(var individual:living.last(Math.min(requested,current))) {
                 if(!authorized(individual,player,management)) { if(releases.isEmpty()) reason="living_not_authorized";break; }
-                var position=findRelease(level,core,individual,living.chamber(),releases,placementBudget);
+                var position=findRelease(level,core,positions,individual,releases,placementBudget);
                 if(position==null) {if(releases.isEmpty()) reason="living_release_blocked";break;}
                 releases.add(position);
             }
@@ -137,24 +137,33 @@ public final class LivingCargoService {
         if(!management && (tag.contains("CustomName")||tag.hasUUID("Owner"))) return false;
         return !tag.hasUUID("Owner")||player==null||tag.getUUID("Owner").equals(player.getUUID());
     }
-    private static Release findRelease(ServerLevel level,PlayerTradePointBlockEntity core,LivingCargoEntity individual,LivingChamber chamber,List<Release> planned,int[] budget) {
+    /** Bounded shared candidate scan; source-water positions come first for every species. */
+    static List<BlockPos> releasePositions(ServerLevel level,PlayerTradePointBlockEntity core) {
+        var wet=new ArrayList<BlockPos>();var other=new ArrayList<BlockPos>();int scanned=0;
+        scan: for(var bounds:core.livingAreas()) for(int y=(int)Math.ceil(bounds.minY);y<bounds.maxY;y++)
+            for(int x=(int)Math.ceil(bounds.minX);x<bounds.maxX;x++) for(int z=(int)Math.ceil(bounds.minZ);z<bounds.maxZ;z++) {
+                if(scanned++>=4096) break scan;
+                var pos=new BlockPos(x,y,z);
+                if(!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos))) continue;
+                var fluid=level.getFluidState(pos);
+                (fluid.is(net.minecraft.tags.FluidTags.WATER)&&fluid.isSource()?wet:other).add(pos);
+            }
+        wet.addAll(other);return wet;
+    }
+    private static Release findRelease(ServerLevel level,PlayerTradePointBlockEntity core,List<BlockPos> positions,LivingCargoEntity individual,List<Release> planned,int[] budget) {
         for(var world:level.getServer().getAllLevels()) if(world.getEntity(individual.uuid())!=null) return null;
         var probe=LivingTransferDurability.restore(level,individual,Vec3.ZERO,UUID.randomUUID());
         var boxes=planned.stream().map(Release::bounds).toList();
-        for(var bounds:core.livingAreas()) for(int y=(int)Math.ceil(bounds.minY);y<bounds.maxY;y++)
-            for(int x=(int)Math.ceil(bounds.minX);x<bounds.maxX;x++) for(int z=(int)Math.ceil(bounds.minZ);z<bounds.maxZ;z++) {
-                if(budget[0]--<=0) return null;
-                var pos=new BlockPos(x,y,z);if(!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos))) continue;
-                var position=new Vec3(x+.5,y,z+.5);probe.setPos(position);var box=probe.getBoundingBox();
-                if(box.minX<bounds.minX||box.maxX>bounds.maxX||box.minY<bounds.minY||box.maxY>bounds.maxY||box.minZ<bounds.minZ||box.maxZ>bounds.maxZ
-                    ||!level.getWorldBorder().isWithinBounds(box)||boxes.stream().anyMatch(box::intersects)||!level.noCollision(probe,box)) continue;
-                if(chamber.environment().equals("land")) {
-                    if(!level.getFluidState(pos).isEmpty()||level.getBlockState(pos.below()).getCollisionShape(level,pos.below()).isEmpty()) continue;
-                } else if(!level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) continue;
-                return new Release(individual,position,box);
-            }
+        var areas=core.livingAreas();
+        for(var pos:positions) {
+            if(budget[0]--<=0) return null;
+            var position=new Vec3(pos.getX()+.5,pos.getY(),pos.getZ()+.5);probe.setPos(position);var box=probe.getBoundingBox();
+            if(!level.getWorldBorder().isWithinBounds(box)||boxes.stream().anyMatch(box::intersects)||!level.noCollision(probe,box)) continue;
+            if(areas.stream().anyMatch(bounds -> box.minX>=bounds.minX && box.maxX<=bounds.maxX && box.minY>=bounds.minY && box.maxY<=bounds.maxY && box.minZ>=bounds.minZ && box.maxZ<=bounds.maxZ)) return new Release(individual,position,box);
+        }
         return null;
     }
+
     public static boolean commit(ServerLevel level,ServerPlayer player,PlayerTradePointBlockEntity core,Preview preview,boolean management) {
         if(!preview.allowed()||preview.amount()==0) return false;
         var repository=CargoInstanceRepository.get(level);var asset=preview.asset();var data=CargoContainerSavedData.get(level);

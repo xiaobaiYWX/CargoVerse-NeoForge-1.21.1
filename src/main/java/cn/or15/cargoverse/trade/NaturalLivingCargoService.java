@@ -150,8 +150,6 @@ public final class NaturalLivingCargoService {
         else if (!TradePointRegistrationService.isActive(level, point)) reason = "unbound";
         else if (unloading ? buy == null : sale == null)
             reason = unloading ? "not_demanded" : "not_sold";
-        else if (!unloading && !chamber.environment().equals(properties.environment()))
-            reason = "living_environment";
         else if (amount <= 0)
             reason = unloading ? "daily_limit_exceeded" : stock == 0 ? "stock_empty" : "overload";
         else if (!unloading
@@ -182,7 +180,7 @@ public final class NaturalLivingCargoService {
                                 : living.entities().stream()
                                         .mapToLong(LivingCargoEntity::storedSize)
                                         .sum();
-                if (!chamber.accepts(sample, properties.environment()))
+                if (!chamber.accepts(sample))
                     reason = "living_data_limit";
                 else {
                     amount =
