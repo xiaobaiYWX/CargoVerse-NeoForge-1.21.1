@@ -189,3 +189,12 @@
 - 旧冻结舱室NBT的Environment字段忽略，字节预算和个体原文继续恢复；新写入不再保存。配置JSON移除已废弃字段，不为缺省身份猜测迁移。
 - 针对性12项JUnit、40项生物／运输GameTest与发布包检查通过；新增鳕鱼在BioPod捕获、水源优先、无水正常释放及原UUID恢复回归，旧NBT环境字段读取回归。日志build/unified-living-final.log、build/unified-living-release.log。
 - 扩大到transport_model共67项中65项通过；仍有前次评估中已知的Aquarium缺模板导出与Builtin properties未加载两项失败，未通过修改断言绕过。全部80种原生个体通用舱室回归在其中通过。Aquarium保持可选未开放型号，不再阻塞水生运输。
+
+## 2026-11-09 遗留失败修复与全量回归
+
+- 搭建任务、生物UUID归属和释放恢复通过CargoInstanceRepository窄接口访问唯一账本，移除三处业务直接获取SavedData的分层越界；保留任务在位修改后的标脏、资产保存、同步落盘及恢复补偿顺序，不扩架构测试白名单。
+- 修复未连接生物仓库仍可修改请求数量的问题，预览优先显示实际拒绝原因，避免被区域未完成提示覆盖；原仓库世界断言保留。
+- 组件测试核对含BIO_PACKER的端点集合／位号及BIOLOGICAL区域。货柜、蓝图与结构导出按已声明的可用性检查：仅明确禁止制造且缺模板的预留型号允许没有模板，可制造内容缺模板仍失败。Aquarium M/L保持未开放，不伪造模板／结构质量。
+- 移除世界测试过期总数后，注册表覆盖检查准确查出蓝图、搭建器和管理员蓝图测试工具漏配运输属性；新增三份schema3定义。蓝图沿用纸质档案防潮与0.1 Kpg／组，搭建器5 Kpg／组，测试工具blocked且质量0。当前2322份属性（standard2124／empty_storage61／blocked137），保留真实注册表逐项覆盖和损耗率审核。
+- 独立build/natural-living-check运行verifyCargoVerse和全部服务端GameTest：1014项JUnit、205项GameTest全部通过，无跳过；verifyReleaseJar通过。最终日志build/legacy-repair-full-final.log。中间build/legacy-repair-full.log的唯一失败指出三项真实漏配，保留定位证据。
+- 外部属性索引、运行资源数量与修复报告同步；11月8日完成度评估保留历史失败快照并链接本轮结果。实机运输、客户端视觉、强制断电、内容平衡和独立安装仍未在本轮验收。

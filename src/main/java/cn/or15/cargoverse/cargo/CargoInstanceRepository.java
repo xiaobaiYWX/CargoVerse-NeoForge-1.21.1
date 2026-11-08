@@ -2,9 +2,11 @@ package cn.or15.cargoverse.cargo;
 
 import cn.or15.cargoverse.physics.CargoPhysicsAdapters;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +29,20 @@ public final class CargoInstanceRepository {
     public static void tickSpatialIndexes(MinecraftServer server) {
         if (server != null) CargoSpatialIndex.tick(server, CargoContainerSavedData.get(server.overworld()));
     }
+
+    /** Builder records remain ledger-owned; callers mutating a job mark that record dirty. */
+    public CompoundTag builderJob(long id) { return data.builderJob(id); }
+    public Collection<CompoundTag> builderJobs() { return data.builderJobs(); }
+    public void putBuilderJob(long id, CompoundTag job) { data.putBuilderJob(id, job); }
+    public CompoundTag removeBuilderJob(long id) { return data.removeBuilderJob(id); }
+    public void markBuilderJobsChanged() { data.setDirty(); }
+
+    /** Identity ownership and durable release intents share the asset ledger. */
+    public Long livingOwner(UUID id) { return data.livingOwner(id); }
+    public Map<UUID, CompoundTag> livingReleases(int budget) { return data.livingReleases(budget); }
+    public void beginLivingRelease(UUID token, CompoundTag row) { data.beginLivingRelease(token, row); }
+    public void completeLivingRelease(UUID token) { data.completeLivingRelease(token); }
+    public void persistLivingTransfer() { data.persistLivingTransfer(level); }
 
     public long allocateId() { return data.allocateId(); }
 

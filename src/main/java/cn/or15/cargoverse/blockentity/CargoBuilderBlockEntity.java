@@ -164,19 +164,19 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                 || "reserved".equals(status);
     }
 
-    private CargoContainerSavedData data() {
-        return CargoContainerSavedData.get((ServerLevel) level);
+    private CargoInstanceRepository repository() {
+        return CargoInstanceRepository.get((ServerLevel) level);
     }
 
     public CompoundTag job() {
-        return jobId == 0 ? null : data().builderJob(jobId);
+        return jobId == 0 ? null : repository().builderJob(jobId);
     }
 
     private void reconcile() {
         if (reconciled) return;
         reconciled = true;
         if (jobId == 0)
-            for (var j : data().builderJobs())
+            for (var j : repository().builderJobs())
                 if (j.getString("Dimension").equals(level.dimension().location().toString())
                         && BlockPos.of(j.getLong("Machine")).equals(worldPosition)) {
                     jobId = j.getLong("Id");
@@ -233,7 +233,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
                         net.minecraft.world.phys.Vec3.atLowerCornerOf(volume.origin()),
                         net.minecraft.world.phys.Vec3.atLowerCornerOf(
                                 volume.end().offset(1, 1, 1)));
-        for (var j : data().builderJobs())
+        for (var j : repository().builderJobs())
             if (j.getString("Dimension").equals(level.dimension().location().toString())
                     && box.intersects(bounds(j))) return reject("reserved");
         var materialSource = CargoBuilderMaterials.source(this);
@@ -303,21 +303,21 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         // All candidate validation precedes ownership/mutation. The server thread serializes
         // parallel machines.
         try {
-            data().putBuilderJob(id, j);
+            repository().putBuilderJob(id, j);
             repo.save(asset);
             if (repo.peekById(id) == null) {
-                data().removeBuilderJob(id);
+                repository().removeBuilderJob(id);
                 return reject("error");
             }
         } catch (RuntimeException failed) {
-            data().removeBuilderJob(id);
+            repository().removeBuilderJob(id);
             repo.discardConstruction(id);
             cn.or15.cargoverse.CargoVerseMod.LOGGER.error(
                     "Builder could not reserve asset", failed);
             return reject("error");
         }
         if (!CargoBuilderMaterials.take(this, materialSource, plan)) {
-            data().removeBuilderJob(id);
+            repository().removeBuilderJob(id);
             repo.discardConstruction(id);
             return reject("materials");
         }
@@ -398,7 +398,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         }
         if (be.progress < be.duration) {
             j.putInt("Progress", ++be.progress);
-            be.data().setDirty();
+            be.repository().markBuilderJobsChanged();
             be.status = "printing";
             if (be.progress % 20 == 0) be.updated();
             return;
@@ -406,7 +406,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         // Loaded game time only. Unloading/restarting preserves this counter and cannot reset it.
         int waiting = Math.min(MAX_OUTPUT_WAIT_TICKS, Math.max(0, j.getInt("OutputWaitTicks")) + 1);
         j.putInt("OutputWaitTicks", waiting);
-        be.data().setDirty();
+        be.repository().markBuilderJobsChanged();
         if (waiting >= MAX_OUTPUT_WAIT_TICKS) {
             be.cancelTimedOut(j);
             return;
@@ -449,7 +449,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
     private void cancelTimedOut(CompoundTag j) {
         long cancelled = jobId;
         // Release ownership before touching external inventory, so retries cannot refund twice.
-        if (data().removeBuilderJob(cancelled) == null) return;
+        if (repository().removeBuilderJob(cancelled) == null) return;
         jobId = 0;
         CargoInstanceRepository.get((ServerLevel) level).discardConstruction(cancelled);
         CargoBuilderMaterials.refundEscrow(this, j);
@@ -469,7 +469,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
 
     private void complete(CompoundTag j) {
         var paper = CargoBlueprints.blank();
-        data().removeBuilderJob(jobId);
+        repository().removeBuilderJob(jobId);
         jobId = 0;
         inputs.setItem(0, paper);
         frozen = null;
@@ -486,7 +486,7 @@ public final class CargoBuilderBlockEntity extends BlockEntity
         if (j != null) {
             var asset = CargoInstanceRepository.get(server).peekById(jobId);
             boolean delivered = asset != null && asset.physical() != null;
-            var removed = data().removeBuilderJob(jobId);
+            var removed = repository().removeBuilderJob(jobId);
             if (removed != null) {
                 if (!delivered) {
                     var rows = removed.getList("Materials", Tag.TAG_COMPOUND);

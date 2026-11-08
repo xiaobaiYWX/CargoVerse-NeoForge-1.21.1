@@ -508,6 +508,7 @@ public final class PlayerTradePointAuxiliaryBlockEntity
     public boolean setWarehouseRequestedUnits(ServerPlayer player, double value) {
         if (!requireWarehouseAccess(player) || !Double.isFinite(value)) return false;
         if (warehouseType.cargoKind().isFluid() && !core().fluidWarehouseAvailable()) return false;
+        if (warehouseType == PlayerWarehouseType.LIVING && !core().livingWarehouseAvailable()) return false;
         warehouseRequestedUnits = (int) PlayerWarehouseTerminalWorldUi.AMOUNT_SLIDER.quantize(value);
         refreshWarehouseTransfer(); markUpdated(); return true;
     }

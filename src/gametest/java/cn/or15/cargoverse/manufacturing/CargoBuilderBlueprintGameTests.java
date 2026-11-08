@@ -32,6 +32,14 @@ public final class CargoBuilderBlueprintGameTests {
         for (var id : CargoManufacturingRecipes.INSTANCE.ids()) {
             var blueprint = CargoBlueprints.create(id.toString());
             var before = blueprint.copy();
+            var recipeDefinition = CargoManufacturingRecipes.INSTANCE.get(id);
+            if (cn.or15.cargoverse.trade.CargoContainerOfferService.resolve(recipeDefinition.container().toString()).isEmpty()) {
+                h.assertTrue(cn.or15.cargoverse.manufacturing.builder.CargoBlueprintDetails.resolve(h.getLevel(), blueprint).isEmpty(),
+                    "Reserved recipe exposed blueprint details: " + id);
+                h.assertTrue(ItemStack.isSameItemSameComponents(blueprint, before), "Reserved blueprint mutated");
+                continue;
+            }
+
             var details =
                     cn.or15.cargoverse.manufacturing.builder.CargoBlueprintDetails.resolve(
                                     h.getLevel(), blueprint)

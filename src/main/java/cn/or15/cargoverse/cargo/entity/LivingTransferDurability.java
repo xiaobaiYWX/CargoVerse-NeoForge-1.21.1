@@ -34,7 +34,7 @@ public final class LivingTransferDurability {
     public static UUID intent(ServerLevel level,LivingCargoEntity entity,Vec3 position) {
         var token=UUID.randomUUID();var row=new CompoundTag();row.putUUID("Token",token);row.put("Individual",entity.write());
         row.putString("Dimension",level.dimension().location().toString());row.putDouble("X",position.x);row.putDouble("Y",position.y);row.putDouble("Z",position.z);
-        CargoContainerSavedData.get(level).beginLivingRelease(token,row);return token;
+        CargoInstanceRepository.get(level).beginLivingRelease(token,row);return token;
     }
     public static Mob restore(ServerLevel level,LivingCargoEntity individual,Vec3 position,UUID token) {
         var entity=EntityType.loadEntityRecursive(individual.data(),level,value->value);
@@ -43,15 +43,15 @@ public final class LivingTransferDurability {
         mob.getPersistentData().putUUID(RELEASE_TAG,token);return mob;
     }
     @SubscribeEvent public static void preventDuplicateWorldEntity(EntityJoinLevelEvent event) {
-        if(event.getLevel() instanceof ServerLevel level && CargoContainerSavedData.get(level).livingOwner(event.getEntity().getUUID())!=null) event.setCanceled(true);
+        if(event.getLevel() instanceof ServerLevel level && CargoInstanceRepository.get(level).livingOwner(event.getEntity().getUUID())!=null) event.setCanceled(true);
     }
     @SubscribeEvent public static void removeStaleCapturedEntity(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
         if(event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level
-            && CargoContainerSavedData.get(level).livingOwner(mob.getUUID())!=null) { event.setCanceled(true);mob.discard(); }
+            && CargoInstanceRepository.get(level).livingOwner(mob.getUUID())!=null) { event.setCanceled(true);mob.discard(); }
     }
     /** No force-loading or replacement UUIDs. A rejected spawn leaves its durable recovery data intact. */
     @SubscribeEvent public static void recover(ServerTickEvent.Post event) {
-        var server=event.getServer();var data=CargoContainerSavedData.get(server.overworld());
+        var server=event.getServer();var data=CargoInstanceRepository.get(server.overworld());
         int budget=4;
         for(var entry:data.livingReleases(4).entrySet()) {
             if(budget--<=0) break;
@@ -71,7 +71,7 @@ public final class LivingTransferDurability {
                     existing=mob;
                 }
                 flush((ServerLevel)existing.level(),List.of(existing.blockPosition()));
-                data.completeLivingRelease(entry.getKey());data.persistLivingTransfer(level);reportedFailures.remove(entry.getKey());
+                data.completeLivingRelease(entry.getKey());data.persistLivingTransfer();reportedFailures.remove(entry.getKey());
             } catch(RuntimeException failure) {
                 // Preserve recovery records; one unsupported addon cannot destroy the native save.
                 if(reportedFailures.size()<4096 && reportedFailures.add(entry.getKey()))

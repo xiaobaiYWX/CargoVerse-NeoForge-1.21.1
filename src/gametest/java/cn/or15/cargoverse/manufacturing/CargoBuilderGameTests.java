@@ -179,7 +179,12 @@ public final class CargoBuilderGameTests {
                 !menu.getSlot(0).mayPlace(new ItemStack(Items.PAPER)),
                 "Ordinary paper accepted as blank");
         h.assertTrue(!menu.getSlot(0).mayPlace(CargoBlueprints.blank()),"Test tool accepted an input carrier");
-        h.assertTrue(entries.size()==CargoManufacturingRecipes.INSTANCE.ids().size(),"Test tool omitted valid blueprints");
+        var available = CargoManufacturingRecipes.INSTANCE.ids().stream()
+            .filter(id -> cn.or15.cargoverse.trade.CargoContainerOfferService.resolve(CargoManufacturingRecipes.INSTANCE.get(id).container().toString()).isPresent())
+            .map(Object::toString).collect(java.util.stream.Collectors.toSet());
+        h.assertTrue(entries.stream().map(cn.or15.cargoverse.menu.CargoBlueprintPrinterMenu.Entry::id)
+            .collect(java.util.stream.Collectors.toSet()).equals(available) && entries.size()==available.size(),
+            "Test tool did not expose exactly the available blueprints");
         player.setGameMode(GameType.SURVIVAL);
         h.assertTrue(!menu.stillValid(player)&&!menu.clickMenuButton(player,1),"Survival player bypassed tool permission");
         player.setGameMode(GameType.CREATIVE);

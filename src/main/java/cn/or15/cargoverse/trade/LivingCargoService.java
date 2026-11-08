@@ -91,7 +91,7 @@ public final class LivingCargoService {
                 long bytes=living==null?0:living.entities().stream().mapToLong(entity->entity.storedSize()).sum();
                 for(var mob:core.livingCandidates(identity.entityType())) {
                     if(sources.size()>=limit) break;
-                    if(!authorized(mob,player,management) || CargoContainerSavedData.get(level).livingOwner(mob.getUUID())!=null) continue;
+                    if(!authorized(mob,player,management) || CargoInstanceRepository.get(level).livingOwner(mob.getUUID())!=null) continue;
                     try {
                         var individual=LivingCargoEntity.capture(mob);
                         if(!chamber.accepts(individual) || bytes+individual.storedSize()>chamber.maxTotalBytes()) {
@@ -166,12 +166,12 @@ public final class LivingCargoService {
 
     public static boolean commit(ServerLevel level,ServerPlayer player,PlayerTradePointBlockEntity core,Preview preview,boolean management) {
         if(!preview.allowed()||preview.amount()==0) return false;
-        var repository=CargoInstanceRepository.get(level);var asset=preview.asset();var data=CargoContainerSavedData.get(level);
+        var repository=CargoInstanceRepository.get(level);var asset=preview.asset();
         if(!asset.equals(repository.findById(asset.containerId()))) return false;
         if(!preview.unloading()) for(int i=0;i<preview.sources().size();i++) {
             var mob=preview.sources().get(i);
             if(!mob.isAlive() || level.getEntity(mob.getUUID())!=mob
-                || !authorized(mob,player,management) || data.livingOwner(mob.getUUID())!=null
+                || !authorized(mob,player,management) || repository.livingOwner(mob.getUUID())!=null
                 || !LivingCargoEntity.capture(mob).equals(preview.individuals().get(i))) return false;
         }
         var spawned=new ArrayList<Mob>();var tokens=new ArrayList<UUID>();boolean persisted=false,committed=false;
@@ -198,7 +198,7 @@ public final class LivingCargoService {
                 updated=asset.withLoad(new CargoLoad(content,asset.hasCargo()?asset.load().affixState():new CompoundTag(),
                     Math.addExact(asset.load().acquisitionCost(),preview.price()),"active","",0));
             }
-            repository.save(updated);data.persistLivingTransfer(level);persisted=true;
+            repository.save(updated);repository.persistLivingTransfer();persisted=true;
             tx.apply("living.asset",()->{},()->{});
             if(preview.unloading()) {
                 for(int i=0;i<preview.releases().size();i++) {
@@ -217,16 +217,16 @@ public final class LivingCargoService {
                 for(var mob:preview.sources()) mob.discard();
                 LivingTransferDurability.flush(level,sourceChunks);
             }
-            for(var token:tokens)data.completeLivingRelease(token);
-            try {if(!tokens.isEmpty())data.persistLivingTransfer(level);}catch(RuntimeException pending){cn.or15.cargoverse.CargoVerseMod.LOGGER.warn("Living release completion retained for recovery",pending);}
+            for(var token:tokens)repository.completeLivingRelease(token);
+            try {if(!tokens.isEmpty())repository.persistLivingTransfer();}catch(RuntimeException pending){cn.or15.cargoverse.CargoVerseMod.LOGGER.warn("Living release completion retained for recovery",pending);}
             core.refreshVaultStock();CargoPhysicalRefreshService.scheduleAfterTransaction(level,updated);return true;
         } catch(RuntimeException failure) {
             if(committed) {
                 cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Living transfer committed; derived cleanup will reconcile",failure);
                 core.refreshVaultStock();return true;
             }
-            repository.save(asset);for(var token:tokens)data.completeLivingRelease(token);
-            try {if(persisted)data.persistLivingTransfer(level);}catch(RuntimeException persistenceFailure){failure.addSuppressed(persistenceFailure);}
+            repository.save(asset);for(var token:tokens)repository.completeLivingRelease(token);
+            try {if(persisted)repository.persistLivingTransfer();}catch(RuntimeException persistenceFailure){failure.addSuppressed(persistenceFailure);}
             for(var mob:spawned)mob.discard();
             core.refreshVaultStock();cn.or15.cargoverse.CargoVerseMod.LOGGER.error("Living transfer failed for {}",asset.containerId(),failure);return false;
         }
@@ -235,7 +235,7 @@ public final class LivingCargoService {
         var core=terminal.core();var area=terminal.operationArea();var asset=area==null?null:CargoTerminalDetectionService.detect(level,area.areaBounds());
         var choice=select(core,asset,unloading,index,true);var p=preview(level,null,core,asset,choice.identity(),unloading,requested,true);
         return new PlayerWarehouseTransferSnapshot(asset==null?"":asset.displayName(),p.key(),p.name(),choice.index(),choice.count(),p.stock(),Integer.MAX_VALUE,
-            p.current(),p.capacity(),requested,unloading,asset!=null,area!=null&&p.allowed(),area==null?"area_incomplete":p.reason()==null?"":p.reason(),1);
+            p.current(),p.capacity(),requested,unloading,asset!=null,area!=null&&p.allowed(),p.reason()!=null?p.reason():area==null?"area_incomplete":"",1);
     }
     public static boolean warehouseExecute(ServerPlayer player,PlayerTradePointAuxiliaryBlockEntity terminal) {
         return CargoTradeSerialExecutor.execute(player.serverLevel(),()-> {

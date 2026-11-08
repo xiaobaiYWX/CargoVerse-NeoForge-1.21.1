@@ -28,6 +28,13 @@ public final class BuiltinMediumDataGameTests {
         for(var definition:CargoDataReloadListener.INSTANCE.get().containers()) {
             var row=new JsonObject();
             var preview=cn.or15.cargoverse.menu.CargoStructurePreviewSnapshot.readTemplate(helper.getLevel(),definition.template());
+            if (preview.blocks().isEmpty()) {
+                helper.assertTrue(!definition.manufacturable() && definition.tags().contains("missing_template"),
+                    "Undeclared missing structure " + definition.id());
+                row.addProperty("id",definition.id().toString());
+                row.addProperty("template",definition.template().toString());row.addProperty("available",false);
+                containers.add(row);continue;
+            }
             helper.assertTrue(!preview.blocks().isEmpty(),"Missing structure "+definition.id());
             row.addProperty("id",definition.id().toString());
             row.addProperty("template",definition.template().toString());
