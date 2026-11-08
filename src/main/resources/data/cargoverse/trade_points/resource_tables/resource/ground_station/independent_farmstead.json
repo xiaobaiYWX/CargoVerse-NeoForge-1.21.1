@@ -30,6 +30,17 @@
         "capacity": 512,
         "daily_restock": 128
       }
+    },
+    {
+      "rule_id": "sell_living_chicken",
+      "type": "living",
+      "entity": "minecraft:chicken",
+      "unit_price": 20,
+      "stock": {
+        "initial": 8,
+        "capacity": 24,
+        "daily_restock": 4
+      }
     }
   ],
   "acquisitions": [

@@ -4,6 +4,35 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 class ResourceTablesTest {
+    @Test void formalLivingRoutesHaveFiniteSupplyDemandAndSupportedLandSpecies() throws Exception {
+        var tables = ResourceTables.fromJson(TradePointTestData.bundled(ResourceTableDefinition.DIRECTORY));
+        var sources = new java.util.HashSet<net.minecraft.resources.ResourceLocation>();
+        var destination = tables.all().stream().filter(t -> t.id().getPath().equals("market/sky_station/civic_distribution"))
+            .findFirst().orElseThrow();
+        var demand = destination.acquisitions().stream()
+            .filter(r -> r.identity().kind() == cn.or15.cargoverse.cargo.content.CargoKind.LIVING)
+            .collect(java.util.stream.Collectors.toMap(r -> r.identity().key(), r -> r));
+        for (var table : tables.all()) {
+            if (table.id().getPath().startsWith("market/test_station/")) continue;
+            for (var sale : table.sales()) {
+                if (!(sale.identity() instanceof cn.or15.cargoverse.cargo.entity.LivingCargoIdentity living)) continue;
+                assertTrue(sources.add(living.entityType()), "Duplicate formal supplier for first-batch species");
+                assertTrue(sale.tracked() && sale.initial() > 0 && sale.capacity() >= sale.initial()
+                    && sale.dailyRestock() > 0 && sale.dailyRestock() <= sale.capacity());
+                var buy = demand.get(living.key());
+                assertNotNull(buy, "Missing receiving station for " + living.entityType());
+                assertTrue(buy.dailyLimit() > 0 && buy.unitPrice() > sale.unitPrice());
+                var path = cn.or15.cargoverse.test.CargoVerseTestKit.projectRoot()
+                    .resolve("src/main/resources/data/" + living.entityType().getNamespace()
+                        + "/cargoverse_entity_properties/living/" + living.entityType().getPath() + ".json");
+                var definition = TradePointTestData.json(java.nio.file.Files.readString(path));
+                assertEquals("land", definition.get("environment").getAsString());
+            }
+        }
+        assertEquals(java.util.Set.of(TradePointTestData.id("minecraft:cow"), TradePointTestData.id("minecraft:pig"),
+            TradePointTestData.id("minecraft:sheep"), TradePointTestData.id("minecraft:chicken")), sources);
+        assertEquals(sources.size(), demand.size());
+    }
     @Test void nativeQuoteDiscriminatorIsExplicitAndUnsupportedKindsNeverResolveAsItems() {
         var id = TradePointTestData.id("test:typed");
         var solid = TradePointTestData.json("""

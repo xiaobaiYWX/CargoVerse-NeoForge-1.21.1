@@ -60,6 +60,39 @@
         "capacity": 768,
         "daily_restock": 192
       }
+    },
+    {
+      "rule_id": "sell_living_cow",
+      "type": "living",
+      "entity": "minecraft:cow",
+      "unit_price": 96,
+      "stock": {
+        "initial": 4,
+        "capacity": 12,
+        "daily_restock": 2
+      }
+    },
+    {
+      "rule_id": "sell_living_pig",
+      "type": "living",
+      "entity": "minecraft:pig",
+      "unit_price": 64,
+      "stock": {
+        "initial": 6,
+        "capacity": 18,
+        "daily_restock": 3
+      }
+    },
+    {
+      "rule_id": "sell_living_sheep",
+      "type": "living",
+      "entity": "minecraft:sheep",
+      "unit_price": 72,
+      "stock": {
+        "initial": 6,
+        "capacity": 18,
+        "daily_restock": 3
+      }
     }
   ],
   "acquisitions": [

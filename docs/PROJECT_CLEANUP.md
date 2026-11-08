@@ -172,3 +172,11 @@
 - `reclamation_station` 制造列表为空但仍被正式站点模块引用，保留定义；其他物品、流体、生物、制造配方、制造商、资源表和站点配置不因空列表或暂未投放而删除。
 - 2930 份当前 JSON 解析通过；42 个站点的资源表／子模块和 42 份结构绑定引用检查无悬空；修改文档链接与 Git 空白检查通过。
 - 标准测试／发布检查被工作区旧 `StarterBlueprintGameTests` 引用已移除 `StarterBlueprintService` 等接口的编译错误阻断，日志为 `build/datapack-cleanup.log`、`build/datapack-cleanup-jar.log`。未改动这组其他工作；仅跳过 `compileGametestJava` 单独执行 `verifyReleaseJar`，正式资源包边界检查通过（`build/datapack-cleanup-jar-only.log`）。这不表示本轮单元测试或 GameTest 已通过。
+
+
+## 2026-11-07 自然站首轮活体内容
+
+- 梯田农林站加入牛／猪／羊的有限供货，独立农圃加入鸡的有限供货；云港民生集配站加入四种按日限额收购，形成首批陆生活体供需。现有固体、流体及A/B测试站条目未改，水生、敌对及特殊生物未加入正式自然站。
+- 首轮售价／收价为牛96／120、猪64／80、羊72／90、鸡20／26 VB每只；有限库存、日补、日收购与经验以对应JSON为准，作为后续实运平衡起点。没有新增世界围栏库存或自动屠宰转换机制。
+- 外部内容表、站点经营页、运输规则和待办同步；已有站点实例按现有目录快照规则处理，不强制覆写。
+- 11项针对性JUnit及verifyReleaseJar通过（build/natural-living-content.log）。普通输出运行发现7个旧测试残留：源码已删除而class仍被发现；独立build/natural-living-check输出重新编译后，cargoverse_transport的32项GameTest全部通过（build/natural-living-content-world-clean.log），包含自然站个体交易、奖励、回滚；不以旧输出失败调整生产逻辑。13份修改／新增文档链接及Git空白检查通过。实机航程、视觉和经济平衡未在本轮验证。
