@@ -1,0 +1,162 @@
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.*
+import java.nio.file.Files
+import java.util.jar.Attributes
+import java.util.jar.JarOutputStream
+import java.util.jar.Manifest
+
+/**
+ * Collapses the test runtime classpath into one ASCII-path JAR. This avoids a
+ * Windows/JDK launcher issue where Gradle's worker argument file corrupts
+ * non-ASCII workspace paths before the test JVM starts.
+ */
+abstract class TestClasspathJarTask extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getRuntimeClasspath()
+
+    // The manifest contains absolute locations, so relative file fingerprints alone
+    // cannot distinguish an isolated build directory from the normal build.
+    @Input
+    List<String> getRuntimeClasspathLocations() {
+        return runtimeClasspath.files.collect { it.toURI().toASCIIString() }
+    }
+
+    @OutputFile
+    abstract RegularFileProperty getOutputFile()
+
+    @TaskAction
+    void createClasspathJar() {
+        File target = outputFile.get().asFile
+        Files.createDirectories(target.parentFile.toPath())
+
+        Manifest manifest = new Manifest()
+        manifest.mainAttributes.put(Attributes.Name.MANIFEST_VERSION, '1.0')
+        manifest.mainAttributes.put(Attributes.Name.CLASS_PATH,
+                runtimeClasspathLocations.join(' '))
+
+        new JarOutputStream(Files.newOutputStream(target.toPath()), manifest).close()
+    }
+}
+
+sourceSets {
+    test {
+        java.setSrcDirs(['testing/unit/java'])
+        resources.setSrcDirs(['testing/unit/resources'])
+    }
+    gametest {
+        java.setSrcDirs(['testing/gametest/java'])
+        resources.setSrcDirs(['testing/gametest/resources'])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
+tasks.named('compileTestJava', JavaCompile).configure { classpath += sourceSets.main.compileClasspath }
+dependencies {
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+    // Exercise the same angular interpolation used by Create's navigation instruments.
+    testRuntimeOnly files(layout.buildDirectory.file("extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar"))
+    // Local/world ray conversion tests exercise Sable's actual pose implementation.
+    testRuntimeOnly files(layout.buildDirectory.file("extracted-sable/sable-companion-common-1.21.1-1.6.0.jar"))
+}
+
+// Reuse the two empty scene sizes. Logistics routes need more horizontal space.
+def scenes = [
+    cargoverse: false, cargoverse_logistics: true, cargoverse_transport: true,
+    cargoverse_logistics_budget: true, cargoverse_transport_model: true,
+    cargoverse_inspection: false, cargoverse_biological: true, cargoverse_builder: true
+]
+def generated = layout.buildDirectory.dir('generated/resources/gametest')
+def generateGameTestStructures = tasks.register('generateGameTestStructures') {
+    inputs.property('scenes', scenes)
+    outputs.dir(generated)
+    doLast {
+        scenes.each { namespace, large ->
+            def target = generated.get().file("data/${namespace}/structure/rail_empty.nbt").asFile
+            target.parentFile.mkdirs()
+            target.bytes = Base64.decoder.decode(large
+                ? 'H4sIAAAAAAACCiWKMQqDQBAAJ3iJniGkzVusrVPar7LCEj3D3VZ5fTishmGmh4b7KC6T5mJHgmeJhGI/bagRXsC1MtJ+ZVN37YFLR3jLrjx2S7pkWX0Qy0Ru83Ysn1InIp0mNzc9nT8XIfCncgAAAA=='
+                : 'H4sIAAAAAAAEACWKuwqAMBAEV3wmIv6PtbWl/SknHMYoyVV+vQkWyzLMWKBEP5PSyiHK7YExGlRRXi6RJWDS6vwG7UOOVdkmLDpUC12M4RLPe6BDJ5KQ8mZz937GHCXq2Kuo8M/4ADfMyU9yAAAA')
+        }
+    }
+}
+sourceSets.gametest.resources.srcDir(generated)
+tasks.named('processGametestResources').configure { dependsOn generateGameTestStructures }
+neoForge.ideSyncTask generateGameTestStructures
+
+def gameTestDirectory = layout.buildDirectory.dir('testing/run-gametest')
+
+def testRuntime = neoForge.mods.create('cargoverse_test_runtime') {
+    sourceSet(sourceSets.main)
+    sourceSet(sourceSets.gametest)
+}
+neoForge.runs.create('gameTestServer') {
+    type = 'gameTestServer'
+    gameDirectory.set(gameTestDirectory)
+    loadedMods.set([testRuntime])
+    programArguments.addAll '--mixin', 'cargoverse.gametest.mixins.json'
+    systemProperty 'cargoverse.gameTestOriginX', providers.gradleProperty('gameTestOriginX').getOrElse('0')
+    systemProperty 'cargoverse.gameTestOriginZ', providers.gradleProperty('gameTestOriginZ').getOrElse('0')
+    systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('gameTestNamespaces').getOrElse(scenes.keySet().join(','))
+}
+tasks.register('cleanGameTestState', Delete) {
+    delete gameTestDirectory.map { it.dir('world') }
+    delete gameTestDirectory.map { it.dir('.sable') }
+}
+tasks.named('runGameTestServer').configure { dependsOn tasks.named('cleanGameTestState') }
+
+def testClasspathJar = tasks.register('testClasspathJar', TestClasspathJarTask) {
+    runtimeClasspath.from(sourceSets.test.output)
+    runtimeClasspath.from(sourceSets.test.runtimeClasspath)
+    runtimeClasspath.from(sourceSets.main.runtimeClasspath)
+    def cacheDirectory = new File(gradle.gradleUserHomeDir, 'cargoverse/test-classpath')
+    def projectName = project.name
+    outputFile.fileProvider(layout.buildDirectory.map { directory ->
+        def buildKey = Integer.toUnsignedString(directory.asFile.absolutePath.hashCode())
+        new File(cacheDirectory, "${projectName}-${buildKey}.jar")
+    })
+}
+
+tasks.named('test', Test).configure {
+    enabled = true
+    useJUnitPlatform()
+    dependsOn testClasspathJar
+    classpath = files(testClasspathJar.flatMap { it.outputFile })
+    // The short Windows classpath jar contains only paths, not the classes/resources themselves.
+    // Track their contents explicitly so production edits cannot reuse stale passing test results.
+    inputs.files(sourceSets.test.runtimeClasspath, sourceSets.main.runtimeClasspath)
+        .withPropertyName('effectiveRuntimeClasspath')
+        .withNormalizer(ClasspathNormalizer)
+    inputs.files(sourceSets.main.java, sourceSets.gametest.java)
+        .withPropertyName('architectureSources')
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.named('check').configure { dependsOn tasks.named('test') }
+
+tasks.register('verifyCargoVerse') {
+    group = 'verification'
+    description = 'Runs unit tests and verifies the release artifact boundary without starting Minecraft.'
+    dependsOn tasks.named('test')
+    dependsOn tasks.named('verifyReleaseJar')
+}
+
+// Explicit CPU-only probe, not a timing-sensitive unit test or an in-game FPS claim.
+tasks.register('benchmarkWorldUi', JavaExec) {
+    group = 'verification'
+    description = 'Measures isolated surface UI CPU time/allocation; writes build/reports/world-ui/performance.json.'
+    dependsOn testClasspathJar
+    classpath = files(testClasspathJar.flatMap { it.outputFile })
+    mainClass = 'cn.or15.cargoverse.client.worldui.WorldUiPerformanceEvaluation'
+    args layout.buildDirectory.file('reports/world-ui/performance.json').get().asFile.absolutePath
+    systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
+}

@@ -23,7 +23,7 @@ public record EntityPropertyDefinition(ResourceLocation entity, int spaceUnits, 
         int space=CargoDataJson.requiredInt(json,"space_units",1,1000000,context);
         var profile=new ItemTransportProfile(file,CargoClass.LIVING,
             CargoDataJson.requiredDouble(json,"mass_per_entity",0,1000000,context),List.of(),3,ItemAdmissionPolicy.STANDARD,
-            CargoDataJson.requiredResourceLocation(json,"decal",context),TransportConfiguration.authoredProperties(json,3,context));
+            CargoDataJson.requiredResourceLocation(json,"decal",context),TransportConfiguration.authoredProperties(json,context));
         return new EntityPropertyDefinition(id,space,profile.snapshot());
     }
 }

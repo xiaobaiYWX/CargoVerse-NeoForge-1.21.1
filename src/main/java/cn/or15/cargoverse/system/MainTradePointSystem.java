@@ -14,9 +14,7 @@ public final class MainTradePointSystem {
     public static void registerGameEvents(IEventBus gameBus) {
         // 连接工具同时服务普通贸易点与玩家贸易点，由主要贸易点系统统一托管。
         gameBus.register(TerminalConnectionInteractionHandler.class);
-        gameBus.addListener(TerminalConnectionSessionService::onPlayerLoggedOut);
-        gameBus.addListener(
-            TerminalConnectionSessionService::onPlayerChangedDimension);
+        TerminalConnectionSessionService.registerGameEvents(gameBus);
     }
 
     public static void addCreativeItems(CreativeModeTab.Output output) {

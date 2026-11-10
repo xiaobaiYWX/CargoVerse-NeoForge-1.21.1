@@ -2,9 +2,9 @@
   "schema_version": 1,
   "manufacturer": "cargoverse:hec",
   "trade_currency": "cargoverse:void_byte",
-  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
+  "template": "cargoverse:cargo/hec/apollo/hec_apollo_sd_m",
   "display_name": "HEC Boreas 温控液罐 M 型",
-  "description": "气密流体运输柜，适用于易挥发液体及气体；暂用同规格 AUI 标准干柜结构。",
+  "description": "温敏工业液体运输柜，提供密封、隔热、主动调温与遮光保护。",
   "size_class": "M",
   "dispatch_points": 2,
   "empty_mass": 90,
@@ -12,8 +12,6 @@
     "liquid"
   ],
   "cargo_class_capacity_modifiers": {},
-  "special_designs": [],
-  "design_defects": [],
   "tags": [
     "series.hec.boreas"
   ],

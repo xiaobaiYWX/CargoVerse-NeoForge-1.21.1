@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
+  "template": "cargoverse:cargo/vbs/biopod/vbs_biopod_sd_l",
   "manufacturer": "cargoverse:vbs",
-  "display_name": "VBS BioPod 生物运输舱 L 型",
-  "description": "通用生物舱，当前使用同规格AUI占位结构；舱位与材料为首轮验证参数。",
+  "display_name": "VBS BioPod 通用生物舱 L 型",
+  "description": "通用生物运输舱，提供调温、稳压、遮光与基础缓冲，适用于所有已准入物种。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
@@ -11,8 +11,6 @@
   "allowed_cargo_classes": [
     "living"
   ],
-  "special_designs": [],
-  "design_defects": [],
   "tags": [
     "series.vbs.biopod",
     "validation_content"

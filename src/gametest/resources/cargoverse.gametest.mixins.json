@@ -1,8 +1,0 @@
-{
-  "required": true,
-  "minVersion": "0.8",
-  "package": "cn.or15.cargoverse.gametest",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": ["GameTestOriginMixin"],
-  "injectors": {"defaultRequire": 1}
-}

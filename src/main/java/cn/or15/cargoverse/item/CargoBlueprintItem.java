@@ -28,7 +28,7 @@ public final class CargoBlueprintItem extends Item {
                 server.displayClientMessage(
                         Component.translatable("screen.cargoverse.blueprint.unavailable"), true);
             else
-                PacketDistributor.sendToPlayer(server, new OpenCargoBlueprintPacket(details.get()));
+                PacketDistributor.sendToPlayer(server, new OpenCargoBlueprintPacket(level.dimension().location(), CargoBlueprints.recipe(stack), details.get()));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

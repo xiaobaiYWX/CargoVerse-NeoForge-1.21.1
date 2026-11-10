@@ -9,19 +9,14 @@ import static cn.or15.cargoverse.cargo.transport.model.TransportJson.*;
 /** Authoring and freezing boundary: typed declarations compile into the ONE existing evaluator. */
 public final class TransportConfiguration {
     private TransportConfiguration() {}
-    /** Schema 3 is an explicit cutover, never a merge with previous inline requirements. */
-    public static TransportProperties authoredProperties(JsonObject o, int schemaVersion, String path) {
+    /** Live authoring uses only registered declarations; frozen envelopes have their own decoder. */
+    public static TransportProperties authoredProperties(JsonObject o, String path) {
         return checked(path, () -> {
-            if(schemaVersion==3) {
-                if(o.has("transport") || o.has("transport_requirements")) throw error(path,"Schema 3 uses only transport_conditions");
-                return o.has("transport_conditions")?conditions(o.get("transport_conditions"),path+".transport_conditions").compile():TransportProperties.NONE;
-            }
-            if(o.has("transport_conditions")) throw error(path,"transport_conditions requires schema_version 3");
-            if(schemaVersion==1 && o.has("transport") || schemaVersion==2 && o.has("transport_requirements"))
-                throw error(path,"Transport fields do not match declared schema_version");
-            if(o.has("transport") && o.get("transport").isJsonObject() && o.getAsJsonObject("transport").has("registered_conditions"))
-                throw error(path,"registered_conditions is a frozen envelope field, not authoring syntax");
-            return o.has("transport")?properties(o.get("transport"),path+".transport"):TransportProperties.NONE;
+            if(o.has("transport") || o.has("transport_requirements"))
+                throw error(path,"Use only transport_conditions for authored properties");
+            return o.has("transport_conditions")
+                ? conditions(o.get("transport_conditions"),path+".transport_conditions").compile()
+                : TransportProperties.NONE;
         });
     }
     public static Conditions conditions(JsonElement json, String path) {

@@ -21,27 +21,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import cn.or15.cargoverse.session.PlayerSessionStore;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Discovers a structure only after an individual player enters one of its pieces. */
 public final class TradeMapStructureDiscovery {
     // Matches ServerPlayer's vanilla CriteriaTriggers.LOCATION cadence.
     private static final int CHECK_INTERVAL_TICKS = 20;
-    private static final Map<UUID, Set<String>> ACTIVE_STRUCTURES =
-        new ConcurrentHashMap<>();
-    private static final Map<UUID, Set<String>> ACTIVE_TRADE_POINTS =
-        new ConcurrentHashMap<>();
-    private static final Map<UUID, CheckedPosition> LAST_CHECKED =
-        new ConcurrentHashMap<>();
+    private static final PlayerSessionStore<DiscoveryState> SESSIONS = new PlayerSessionStore<>();
+
+    public static void registerGameEvents(IEventBus bus) { SESSIONS.registerGameEvents(bus); }
 
     public static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -51,22 +46,21 @@ public final class TradeMapStructureDiscovery {
             BlockPos position = player.blockPosition();
             CheckedPosition checked = new CheckedPosition(level.dimension().location(),
                 position.asLong());
-            if (checked.equals(LAST_CHECKED.put(player.getUUID(), checked))) continue;
-            discoverAt(player, level, position);
+            var previous = SESSIONS.get(player);
+            if (previous != null && checked.equals(previous.position())) continue;
+            discoverAt(player, level, position, checked, previous);
         }
     }
 
     private static void discoverAt(ServerPlayer player, ServerLevel level,
-                                   BlockPos position) {
+                                   BlockPos position, CheckedPosition checked, DiscoveryState previous) {
         Registry<Structure> registry = level.registryAccess()
             .registryOrThrow(Registries.STRUCTURE);
         List<TradeMapStructureMarkersPacket.Entry> discovered = new ArrayList<>();
         List<TradeMapTradePointMarkersPacket.Entry> discoveredTradePoints =
             new ArrayList<>();
-        Set<String> previousStructures = ACTIVE_STRUCTURES.getOrDefault(
-            player.getUUID(), Set.of());
-        Set<String> previousTradePoints = ACTIVE_TRADE_POINTS.getOrDefault(
-            player.getUUID(), Set.of());
+        Set<String> previousStructures = previous == null ? Set.of() : previous.structures();
+        Set<String> previousTradePoints = previous == null ? Set.of() : previous.tradePoints();
         Set<String> seenStructures = new HashSet<>();
         Set<String> seenTradePoints = new HashSet<>();
 
@@ -94,8 +88,7 @@ public final class TradeMapStructureDiscovery {
             add(player, level, structureId, resolution.iconSet(), resolution.displayName(),
                 start, previousStructures, seenStructures, discovered);
         }
-        ACTIVE_STRUCTURES.put(player.getUUID(), Set.copyOf(seenStructures));
-        ACTIVE_TRADE_POINTS.put(player.getUUID(), Set.copyOf(seenTradePoints));
+
         if (!discovered.isEmpty()) {
             PacketDistributor.sendToPlayer(player,
                 new TradeMapStructureMarkersPacket(discovered));
@@ -104,14 +97,10 @@ public final class TradeMapStructureDiscovery {
             PacketDistributor.sendToPlayer(player,
                 new TradeMapTradePointMarkersPacket(discoveredTradePoints));
         }
+        SESSIONS.put(player, new DiscoveryState(checked, Set.copyOf(seenStructures), Set.copyOf(seenTradePoints)));
     }
 
-    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        UUID playerId = event.getEntity().getUUID();
-        ACTIVE_STRUCTURES.remove(playerId);
-        ACTIVE_TRADE_POINTS.remove(playerId);
-        LAST_CHECKED.remove(playerId);
-    }
+    private record DiscoveryState(CheckedPosition position, Set<String> structures, Set<String> tradePoints) {}
 
     private static void add(ServerPlayer player, ServerLevel level,
                             ResourceLocation structureId,

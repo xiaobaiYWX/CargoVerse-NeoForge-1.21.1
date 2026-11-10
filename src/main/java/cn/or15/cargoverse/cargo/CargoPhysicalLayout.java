@@ -16,6 +16,7 @@ import java.util.*;
 public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, List<BlockPos> massAnchors) {
     public static final CargoPhysicalLayout UNRECORDED = new CargoPhysicalLayout(false,List.of(),List.of());
     public static final int MAX_COMPONENTS=4096;
+    private static final int LEGACY_MAX_SLOT = 15;
     public CargoPhysicalLayout {
         displays=List.copyOf(displays);
         massAnchors=massAnchors.stream().map(BlockPos::immutable).toList();
@@ -27,7 +28,7 @@ public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, 
     public record DisplaySlot(BlockPos position, boolean condition, Direction facing, StaticDecalBlock.DecalSize size, int slot) {
         public DisplaySlot {
             position=position.immutable();
-            if(!facing.getAxis().isHorizontal() || slot<0 || slot>15) throw new IllegalArgumentException("Invalid display layout");
+            if(!facing.getAxis().isHorizontal() || slot<0 || slot>AffixDecalMarkerBlock.MAX_SLOT) throw new IllegalArgumentException("Invalid display layout");
             Objects.requireNonNull(size);
         }
         public BlockState state() {
@@ -71,7 +72,10 @@ public record CargoPhysicalLayout(boolean captured, List<DisplaySlot> displays, 
             var row=rows.getCompound(i); var facing=Direction.byName(row.getString("Facing"));
             var size=Arrays.stream(StaticDecalBlock.DecalSize.values()).filter(s->s.getSerializedName().equals(row.getString("Size"))).findFirst().orElseThrow();
             if(facing==null) throw new IllegalArgumentException("Invalid cargo display direction");
-            slots.add(new DisplaySlot(BlockPos.of(row.getLong("Pos")),row.getBoolean("Condition"),facing,size,row.getInt("Slot")));
+            int slot = row.getInt("Slot");
+            // Match the default block-state slot when reading retired slot numbers.
+            if (slot > AffixDecalMarkerBlock.MAX_SLOT && slot <= LEGACY_MAX_SLOT) slot = 0;
+            slots.add(new DisplaySlot(BlockPos.of(row.getLong("Pos")),row.getBoolean("Condition"),facing,size,slot));
         }
         return new CargoPhysicalLayout(tag.getBoolean("Captured"),slots,Arrays.stream(masses).mapToObj(BlockPos::of).toList());
     }

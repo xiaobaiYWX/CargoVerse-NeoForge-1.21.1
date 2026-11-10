@@ -3,8 +3,8 @@
   "manufacturer": "cargoverse:vbs",
   "trade_currency": "cargoverse:void_byte",
   "template": "cargoverse:cargo/vbs/aquarium/vbs_aquarium_sd_l",
-  "display_name": "VBS Aquarium 水生运输舱 L 型",
-  "description": "水生生物专用舱，提供调温、稳压、遮光与缓冲；同系列结构模板待补齐，暂不开放制造。",
+  "display_name": "VBS Aquarium 加强缓冲生物舱 L 型",
+  "description": "加强缓冲生物舱，适用于所有已准入物种，以较少舱位与较高空重换取更强冲击保护；同系列结构模板待补齐。",
   "size_class": "L",
   "dispatch_points": 4,
   "empty_mass": 36,
@@ -12,8 +12,6 @@
     "living"
   ],
   "cargo_class_capacity_modifiers": {},
-  "special_designs": [],
-  "design_defects": [],
   "tags": [
     "series.vbs.aquarium",
     "not_manufacturable",
@@ -35,7 +33,7 @@
     "cargoverse:thermal_control": {
       "level": 1,
       "target_min": 5,
-      "target_max": 40,
+      "target_max": 45,
       "rate_per_second": 0.3,
       "supported_modes": [
         "cooling",

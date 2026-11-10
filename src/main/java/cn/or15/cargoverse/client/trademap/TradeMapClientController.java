@@ -220,6 +220,7 @@ final class TradeMapClientController {
 
     void disconnect() {
         closeSession();
+        TradeMapPlayerSkinResolver.clear();
         this.worldIdentity = "";
     }
 

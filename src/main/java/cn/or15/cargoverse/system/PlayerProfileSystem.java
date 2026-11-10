@@ -19,7 +19,7 @@ public final class PlayerProfileSystem {
             PlayerProfileDefinitionReloadListener::onAddReloadListeners);
         gameBus.addListener(
             TradeMapStructureMarkerRules::onAddReloadListeners);
-        gameBus.addListener(TradeMapStructureDiscovery::onPlayerLoggedOut);
+        TradeMapStructureDiscovery.registerGameEvents(gameBus);
         gameBus.addListener(TradeMapSharedMarkerSync::onPlayerLoggedIn);
         gameBus.addListener(
             TradeMapSharedMarkerSync::onPlayerChangedDimension);

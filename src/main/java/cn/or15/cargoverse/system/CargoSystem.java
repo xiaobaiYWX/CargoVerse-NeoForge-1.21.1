@@ -10,6 +10,7 @@ import cn.or15.cargoverse.cargo.CargoVisualEffects;
 import cn.or15.cargoverse.cargo.data.CargoDataReloadListener;
 import cn.or15.cargoverse.cargo.data.ItemCargoCatalogSync;
 import cn.or15.cargoverse.maintenance.CargoAssetMaintenance;
+import cn.or15.cargoverse.trade.CargoTransferOrderService;
 import cn.or15.cargoverse.registry.ModBlocks;
 import cn.or15.cargoverse.registry.ModItems;
 import net.minecraft.server.MinecraftServer;
@@ -24,6 +25,9 @@ public final class CargoSystem {
         gameBus.addListener(CargoDataReloadListener::onTagsUpdated);
         gameBus.addListener(ItemCargoCatalogSync::onDatapackSync);
         gameBus.addListener(CargoAssetMaintenance::onLogin);
+        gameBus.addListener(CargoTransferOrderService::onLogout);
+        gameBus.addListener(CargoTransferOrderService::onDimensionChange);
+        gameBus.addListener(CargoTransferOrderService::onServerStopped);
         gameBus.addListener(CargoAssetMaintenance::onLogout);
         gameBus.addListener(DecalInteractionHandler::onRightClickBlock);
         gameBus.register(CargoDockingConnectorInteractionHandler.class);
@@ -34,6 +38,7 @@ public final class CargoSystem {
         CargoInstanceRepository.tickSpatialIndexes(server);
         CargoPhysicalRefreshService.tick(server);
         CargoTransportScheduler.tick(server);
+        CargoTransferOrderService.tick(server);
         CargoVisualEffects.tick(server);
     }
 

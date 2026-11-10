@@ -7,7 +7,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public final class AffixDecalMarkerBlock extends StaticDecalBlock {
-    public static final IntegerProperty SLOT = IntegerProperty.create("slot", 0, 15);
+    public static final int MAX_SLOT = 4;
+    public static final IntegerProperty SLOT = IntegerProperty.create("slot", 0, MAX_SLOT);
 
     public AffixDecalMarkerBlock() {
         registerDefaultState(defaultBlockState().setValue(SLOT, 0));

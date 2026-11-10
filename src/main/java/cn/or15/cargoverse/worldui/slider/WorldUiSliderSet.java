@@ -61,9 +61,9 @@ public final class WorldUiSliderSet<C extends WorldUiController> {
             return WorldUiActionResult.rejected();
         }
         C controller = this.controllerType.cast(context.controller());
-        return WorldUiSliderSessionService.begin(context, this.definitionId,
+        return WorldUiSliderSessionService.begin(context.player(), this.definitionId,
             this.controllerType, entry.instance, entry.getter, entry.setter,
-            controller) ? WorldUiActionResult.success()
+            controller) != 0L ? WorldUiActionResult.success()
             : WorldUiActionResult.rejected();
     }
 

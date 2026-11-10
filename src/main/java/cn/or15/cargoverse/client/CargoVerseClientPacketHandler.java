@@ -23,7 +23,14 @@ import java.util.List;
 /** Client-only implementation of the common packet dispatch bridge. */
 final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Handler {
     @Override public void openCargoBlueprint(cn.or15.cargoverse.network.OpenCargoBlueprintPacket packet) {
-        if (Minecraft.getInstance().level != null) Minecraft.getInstance().setScreen(new cn.or15.cargoverse.client.screen.CargoBlueprintScreen(packet.details()));
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null || minecraft.screen != null
+            || !minecraft.level.dimension().location().equals(packet.dimension())) return;
+        var player = minecraft.player;
+        if (packet.recipe().equals(cn.or15.cargoverse.manufacturing.builder.CargoBlueprints.recipe(player.getMainHandItem()))
+            || packet.recipe().equals(cn.or15.cargoverse.manufacturing.builder.CargoBlueprints.recipe(player.getOffhandItem()))) {
+            minecraft.setScreen(new cn.or15.cargoverse.client.screen.CargoBlueprintScreen(packet.details()));
+        }
     }
     @Override public void openNavigationGuideMap(
         cn.or15.cargoverse.network.OpenNavigationGuideMapPacket packet) {
@@ -78,14 +85,19 @@ final class CargoVerseClientPacketHandler implements ClientPacketDispatcher.Hand
     @Override
     public void openCargoTransferOrder(CargoTransferOrderPacket packet) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null) return;
         if (minecraft.screen instanceof CargoTransferOrderScreen screen
             && screen.accepts(packet)) {
             screen.update(packet);
             return;
         }
-        if (CargoTransferOrderScreen.REPLIES.mayOpen(packet.token(),
+        if (minecraft.screen == null && CargoTransferOrderScreen.REPLIES.mayOpen(packet.token(),
             packet.phase() == CargoTransferOrderPacket.Phase.PREVIEW)) {
             minecraft.setScreen(new CargoTransferOrderScreen(packet));
+        } else if (packet.phase() == CargoTransferOrderPacket.Phase.PREVIEW) {
+            CargoTransferOrderScreen.REPLIES.dismiss(packet.token());
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                new cn.or15.cargoverse.network.CancelCargoTransferOrderPacket(packet.token()));
         }
     }
 

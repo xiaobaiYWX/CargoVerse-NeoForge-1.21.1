@@ -10,8 +10,6 @@ import java.util.Deque;
  * mutation registers its inverse before the next mutation is allowed to run.
  */
 final class CargoTradeTransaction implements AutoCloseable {
-    private static final ThreadLocal<String> TEST_FAILURE_POINT = new ThreadLocal<>();
-
     private final Deque<Compensation> compensations = new ArrayDeque<>();
     private boolean committed;
 
@@ -20,13 +18,11 @@ final class CargoTradeTransaction implements AutoCloseable {
         Compensation undo = new Compensation(checkpoint, compensation);
         this.compensations.addFirst(undo);
         mutation.run();
-        checkpoint(checkpoint);
     }
 
     void addCompensation(String checkpoint, Runnable compensation) {
         if (this.committed) throw new IllegalStateException("Transaction already committed");
         this.compensations.addFirst(new Compensation(checkpoint, compensation));
-        checkpoint(checkpoint);
     }
 
     void commit() {
@@ -54,21 +50,6 @@ final class CargoTradeTransaction implements AutoCloseable {
         }
     }
 
-    static AutoCloseable failAtForTesting(String checkpoint) {
-        String previous = TEST_FAILURE_POINT.get();
-        TEST_FAILURE_POINT.set(checkpoint);
-        return () -> {
-            if (previous == null) TEST_FAILURE_POINT.remove();
-            else TEST_FAILURE_POINT.set(previous);
-        };
-    }
-
-    private static void checkpoint(String checkpoint) {
-        if (checkpoint != null && checkpoint.equals(TEST_FAILURE_POINT.get())) {
-            throw new InjectedFailure(checkpoint);
-        }
-    }
-
     private record Compensation(String checkpoint, Runnable action) {
         private Compensation {
             checkpoint = checkpoint == null ? "unknown" : checkpoint;
@@ -76,9 +57,4 @@ final class CargoTradeTransaction implements AutoCloseable {
         }
     }
 
-    static final class InjectedFailure extends RuntimeException {
-        private InjectedFailure(String checkpoint) {
-            super("Injected cargo trade failure at " + checkpoint);
-        }
-    }
 }

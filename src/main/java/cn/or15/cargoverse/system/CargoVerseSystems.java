@@ -12,6 +12,7 @@ import net.neoforged.bus.api.IEventBus;
  */
 public final class CargoVerseSystems {
     public static void registerGameEvents(IEventBus gameBus) {
+        cn.or15.cargoverse.worldui.slider.WorldUiSliderSessionService.registerGameEvents(gameBus);
         // 交互保护先于连接工具注册，保持绑定操作的既有事件顺序。
         CargoSystem.registerGameEvents(gameBus);
         PlayerProfileSystem.registerGameEvents(gameBus);

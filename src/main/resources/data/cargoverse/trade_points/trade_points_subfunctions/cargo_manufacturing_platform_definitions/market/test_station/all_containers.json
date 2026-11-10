@@ -189,6 +189,12 @@
       "cargo_container_definition": "cargoverse:hec/boreas_hd_l"
     },
     {
+      "id": "hec_boreas_hd_s",
+      "min_prosperity_level": 0,
+      "required_license_level": "S",
+      "cargo_container_definition": "cargoverse:hec/boreas_hd_s"
+    },
+    {
       "id": "hec_boreas_hd_m",
       "min_prosperity_level": 1,
       "required_license_level": "M",

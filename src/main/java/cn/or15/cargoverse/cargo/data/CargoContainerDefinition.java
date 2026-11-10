@@ -67,44 +67,23 @@ public record CargoContainerDefinition(
     public static CargoContainerDefinition fromJson(ResourceLocation id, JsonObject json) {
         String context = "cargo container " + id;
         CargoDataJson.requireSchemaVersion(json, context);
-        if (!Set.of("schema_version","template","manufacturer","display_name","description","size_class","trade_currency",
-            "dispatch_points","capacity","empty_mass","allowed_cargo_classes","cargo_class_capacity_modifiers","special_designs",
-            "design_defects","tags","transport_capabilities","thermal_control","abilities","living_chamber").containsAll(json.keySet()))
-            throw new IllegalArgumentException("Unknown cargo container fields in " + context);
-        if (json.has("base_value")) {
-            throw new IllegalArgumentException("Removed cargo container field base_value in " + context
-                + "; manufacturing price belongs to cargo_manufacturing_platform currency_cost");
-        }
-        if (json.has("allowed_cargo")) {
-            throw new IllegalArgumentException("Removed cargo container field allowed_cargo in "
-                + context + "; use allowed_cargo_classes");
-        }
-        if (json.has("max_durability")) {
-            throw new IllegalArgumentException("Removed cargo container field max_durability in "
-                + context + "; cargo containers no longer have durability");
-        }
+        var fields=Set.of("schema_version","template","manufacturer","display_name","description","size_class","trade_currency",
+            "dispatch_points","capacity","empty_mass","allowed_cargo_classes","cargo_class_capacity_modifiers",
+            "tags","abilities","living_chamber");
+        for (String field : json.keySet()) if (!fields.contains(field))
+            throw new IllegalArgumentException("Unknown cargo container field " + field + " in " + context);
         if (!json.has("allowed_cargo_classes")) {
             throw new IllegalArgumentException(
                 "Missing required array field allowed_cargo_classes in " + context);
         }
         if (!json.get("allowed_cargo_classes").isJsonArray() || json.getAsJsonArray("allowed_cargo_classes").size() != 1)
             throw new IllegalArgumentException("allowed_cargo_classes must declare exactly one medium in " + context);
-        Set<ResourceLocation> specialDesigns = CargoDataJson.resourceLocationSet(json, "special_designs", context);
-        specialDesigns.forEach(affix -> CargoAffixSpec.requireSupported(affix, context));
         Set<CargoClass> allowedCargoClasses = cargoClasses(json, context);
         Map<CargoClass, Double> capacityModifiers = cargoClassCapacityModifiers(
             json, allowedCargoClasses, context);
-        var capabilities=json.has("transport_capabilities")
-            ? cn.or15.cargoverse.cargo.transport.model.TransportJson.capabilities(json.getAsJsonObject("transport_capabilities"),context).value()
-            : cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.NONE;
-        var control=json.has("thermal_control")
-            ? cn.or15.cargoverse.cargo.transport.model.TransportJson.thermalControl(json.getAsJsonObject("thermal_control"),context+".thermal_control") : null;
-        if(json.has("abilities")) {
-            if(json.has("transport_capabilities") || json.has("thermal_control"))
-                throw new IllegalArgumentException("Use abilities OR legacy transport_capabilities/thermal_control in "+context);
-            var compiled=cn.or15.cargoverse.cargo.transport.model.TransportConfiguration.abilities(json.get("abilities"),context+".abilities").compile();
-            capabilities=compiled.capabilities(); control=compiled.thermalControl();
-        }
+        var compiled=json.has("abilities")
+            ? cn.or15.cargoverse.cargo.transport.model.TransportConfiguration.abilities(json.get("abilities"), context+".abilities").compile()
+            : null;
         return new CargoContainerDefinition(
             id,
             CargoDataJson.SCHEMA_VERSION,
@@ -119,9 +98,11 @@ public record CargoContainerDefinition(
             CargoDataJson.requiredDouble(json, "empty_mass", 0.0D, 1_000_000.0D, context),
             allowedCargoClasses,
             capacityModifiers,
-            specialDesigns,
-            CargoDataJson.affixSpecs(json, "design_defects", context),
-            CargoDataJson.stringSet(json, "tags", context), capabilities, control
+            Set.of(),
+            List.of(),
+            CargoDataJson.stringSet(json, "tags", context),
+            compiled == null ? cn.or15.cargoverse.cargo.transport.model.TransportCapabilities.NONE : compiled.capabilities(),
+            compiled == null ? null : compiled.thermalControl()
         );
     }
 

@@ -47,8 +47,8 @@
 在项目目录执行：
 
 ```powershell
-.\gradlew.bat verifyCargoVerse build
-.\gradlew.bat benchmarkWorldUi
+.\gradlew.bat -PwithTests verifyCargoVerse build
+.\gradlew.bat -PwithTests benchmarkWorldUi
 ```
 
 输出：`build/reports/world-ui/performance.json`。本次主表保留三次独立 JVM 的 `run-1.json`、`run-2.json`、`run-3.json`；随后增补持续翻牌场景并另跑三次，保存为 `dynamic-run-1.json`～`dynamic-run-3.json`。主表采用第一组，动态翻牌采用增补组，不混用单次最快结果。这些生成结果在忽略的 build 目录内，后续可重新生成。

@@ -31,7 +31,7 @@ public record ManufacturerDefinition(
         }
         if (json.has("container_traits")) {
             throw new IllegalArgumentException("Removed manufacturer field container_traits in "
-                + context + "; define empty_mass, special_designs, design_defects, and "
+                + context + "; define empty_mass, abilities, and "
                 + "cargo_class_capacity_modifiers on cargo container definitions");
         }
         return new ManufacturerDefinition(

@@ -198,3 +198,27 @@
 - 移除世界测试过期总数后，注册表覆盖检查准确查出蓝图、搭建器和管理员蓝图测试工具漏配运输属性；新增三份schema3定义。蓝图沿用纸质档案防潮与0.1 Kpg／组，搭建器5 Kpg／组，测试工具blocked且质量0。当前2322份属性（standard2124／empty_storage61／blocked137），保留真实注册表逐项覆盖和损耗率审核。
 - 独立build/natural-living-check运行verifyCargoVerse和全部服务端GameTest：1014项JUnit、205项GameTest全部通过，无跳过；verifyReleaseJar通过。最终日志build/legacy-repair-full-final.log。中间build/legacy-repair-full.log的唯一失败指出三项真实漏配，保留定位证据。
 - 外部属性索引、运行资源数量与修复报告同步；11月8日完成度评估保留历史失败快照并链接本轮结果。实机运输、客户端视觉、强制断电、内容平衡和独立安装仍未在本轮验收。
+
+## 2026-11-09 Beta候选代码边界
+
+- CargoTransferOrderService改为按MinecraftServer持有会话／全服资产占用，绑定玩家、连接、维度及原终端实例；登出／换维度／服务器停止释放，按秒清理过期项。旧连接、旧令牌、同坐标替换终端、旁观及远距访问有服务端回归；失效回复沿用原操作类型，不把卸货错误画成装货。
+- 客户端迟到装卸预览不覆盖其他界面，被忽略时取消对应令牌。蓝图详情包携带维度和配方，客户端仍手持相应蓝图且没有其他界面时才打开；协议95，详情包新增上下文往返回归。
+- 外部物品／流体只接受schema3；货柜只接受abilities，删除81份内置定义的两个旧空数组与旧作者读取分支。存档冻结封套解码、数值求值、未知原文隔离保留；运行时世界回归明确使用冻结夹具，不通过恢复旧外部语法消除测试失败。
+- 版本改为1.0.0-beta.1；元数据跟随当前buildDirectory输出。发布JAR校验展开后的ID／版本、关键Mixin要求、开发内容与陈旧资源；生产Mixin设为required，避免核心导航／质量／实体保存适配失效后静默运行。
+- 最终verifyCargoVerse与全量服务端验证：1017项JUnit、209项GameTest及verifyReleaseJar通过，日志build/beta-readiness-final.log。外部完成度评估、正式作者规范、README和架构说明同步；实机、内容、美术、平衡、独立安装与许可证核定继续待办，不据此宣称公开发布已验收。
+- 发布拒绝探针分别修改候选包副本的版本号、Mixin required要求，verifyReleaseJar均按预期拒绝，日志build/beta-release-reject-version.log、build/beta-release-reject-mixins.log；正式候选JAR不变。
+
+## 2026-11-09 全项目开发残留与共享会话
+
+- 对全部生产Java、测试引用、注册／Mixin入口和源资源进行静态扫描；删除7个没有运行调用方的类：CargoCompactText、CargoAffixDefinitionParser／CargoAffixDefinition、ItemTransportRuleBook、SegmentedTextureProgressBar、CargoScrollArea、CargoUnitFormatter。新增1个共用会话存储，生产Java由899份降为893份；未按test／placeholder名称删除稳定注册ID或美术。
+- PlayerSessionStore以弱身份键统一滑条、连接工具和地图发现的退出／换维度／停止清理，不持有账号级全局状态；控制器弱引用，不反向保活世界。各业务保留自身权限、范围、原控制器、连接和超时校验；地图检查位置与活动集合合并为一次成功发布的状态。
+- 删除生产CargoTradeTransaction的ThreadLocal故障开关、测试入口和异常类，改由GameTest专用Mixin在真实变更／补偿登记后注入。既有固体／流体／生物回滚世界回归保留，JUnit直接模拟操作失败，并保留单项补偿失败不阻断其他补偿的验证。发布检查新增旧故障字节码拒绝，使用旧正式类替换临时包副本的探针按预期被拒绝（build/project-cleanup-release-reject-hook.log）。
+- 地图头像缓存取消满额整表清空，仅淘汰已完成的旧请求，满额且全在进行时暂停新增查询；断线释放本地缓存引用，不取消原版皮肤管理器拥有的任务。
+- 全部服务端GameTest为214项通过（build/project-cleanup-final.log）；补回有效补偿回归后verifyCargoVerse为1005项JUnit通过、无跳过／失败／错误（build/project-cleanup-verification.log），发布包检查通过。相对上一轮1017项，12项仅服务已删除原型的自测退出；新增真实reload准备失败不替换整代数据的世界测试，不保留第二套测试发布器。
+- 正式JAR复查无上述旧原型、GameTest故障工具及旧InjectedFailure嵌套类。3662份源JSON解析及重复键扫描通过。资源、美术缺口、实机、平衡、第三方兼容和独立安装继续待办；保留上一轮未提交变更，未据清理改变实体运输或物理规则。
+
+## 2026-11-09 测试层隔离与清理
+
+- `testing/` 收纳测试源码、资源、GameTest 运行配置和测试入口。默认 `build` 校验生产 JAR，省略整个 `testing/` 目录仍可构建。`-PwithTests` 启用测试。普通开发客户端与服务器仅加载 `main`，专用 GameTest 运行加载 `main` 与 `gametest`。
+- 删除 GUI 和仪表的固定像素、尺寸、模型元素与源码绘制快照断言。保留可交互布局、状态、权限、协议、事务与物理行为验证。合并重复流体交易场景及会话清理用例，去掉注册表临时导出。交易确认令牌观测位于测试夹具，生产服务不再提供测试探针。
+- JUnit 从 1005 项减为 921 项，GameTest 从 214 项减为 207 项，均通过。全量日志见 `build/test-layer-final.log`。独立生产副本构建、运行配置审查及注入测试类的拒绝探针见 `build/test-layer-production-only-final.log`、`build/test-layer-run-model.log` 与 `build/test-layer-reject-class.log`。

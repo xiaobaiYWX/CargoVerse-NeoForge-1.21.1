@@ -15,7 +15,7 @@ final class TradeMapPlayerSkinResolver {
     private static final UUID FALLBACK_OWNER = new UUID(0L, 0L);
     private static final int MAX_PENDING_SKINS = 512;
     private static final Map<UUID, CompletableFuture<PlayerSkin>> PENDING =
-        new LinkedHashMap<>();
+        new LinkedHashMap<>(16, .75F, true);
 
     private TradeMapPlayerSkinResolver() {
     }
@@ -31,14 +31,26 @@ final class TradeMapPlayerSkinResolver {
 
         CompletableFuture<PlayerSkin> pending = PENDING.get(safeOwner);
         if (pending == null && ownerId != null) {
-            if (PENDING.size() >= MAX_PENDING_SKINS) PENDING.clear();
-            pending = minecraft.getSkinManager().getOrLoad(
-                new GameProfile(safeOwner, ""));
-            PENDING.put(safeOwner, pending);
+            if (PENDING.size() >= MAX_PENDING_SKINS) {
+                // Keep in-flight requests; a full cache must not restart every owner's lookup.
+                var entries = PENDING.entrySet().iterator();
+                while (entries.hasNext()) {
+                    if (entries.next().getValue().isDone()) {
+                        entries.remove();
+                        break;
+                    }
+                }
+            }
+            if (PENDING.size() < MAX_PENDING_SKINS) {
+                pending = minecraft.getSkinManager().getOrLoad(new GameProfile(safeOwner, ""));
+                PENDING.put(safeOwner, pending);
+            }
         }
         PlayerSkin loaded = pending == null || !pending.isDone()
             || pending.isCompletedExceptionally()
             ? null : pending.getNow(null);
         return loaded == null ? DefaultPlayerSkin.get(safeOwner) : loaded;
     }
+
+    static void clear() { PENDING.clear(); }
 }

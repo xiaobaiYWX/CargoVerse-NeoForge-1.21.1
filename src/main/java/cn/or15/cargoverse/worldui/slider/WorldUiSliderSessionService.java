@@ -3,7 +3,9 @@ package cn.or15.cargoverse.worldui.slider;
 import cn.or15.cargoverse.network.WorldUiSliderSessionPacket;
 import cn.or15.cargoverse.worldui.WorldUiController;
 import cn.or15.cargoverse.worldui.WorldUiTargetSnapshot;
-import cn.or15.cargoverse.worldui.action.WorldUiActionContext;
+import cn.or15.cargoverse.session.PlayerSessionStore;
+import net.neoforged.bus.api.IEventBus;
+import java.lang.ref.WeakReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
@@ -14,43 +16,47 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Server-authoritative lifetime and validation for slider value boards. */
 public final class WorldUiSliderSessionService {
     private static final double MAX_DISTANCE_SQUARED = 64.0D;
     private static final long TIMEOUT_TICKS = 40L;
-    private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    private static final PlayerSessionStore<Session> SESSIONS = new PlayerSessionStore<>();
 
-    static synchronized <C extends WorldUiController> boolean begin(
-        WorldUiActionContext context, ResourceLocation definitionId,
+    public static void registerGameEvents(IEventBus bus) { SESSIONS.registerGameEvents(bus); }
+
+    static synchronized <C extends WorldUiController> long begin(
+        ServerPlayer player, ResourceLocation definitionId,
         Class<C> controllerType, WorldUiSliderInstance instance,
         WorldUiSliderSet.ValueGetter<C> getter,
         WorldUiSliderSet.ValueSetter<C> setter, C controller) {
+        var level = player.serverLevel();
+        BlockPos controllerPos = controller.worldUiTargetSnapshot().controllerPos().immutable();
+        if (!isLoaded(level, controllerPos)) return 0L;
+        var owner = level.getBlockEntity(controllerPos);
+        if (owner != controller || !controller.isWorldUiStructureValid()
+            || !controller.isWorldUiInteractionAllowed(player) || !player.isAlive() || player.isSpectator()
+            || player.distanceToSqr(Vec3.atCenterOf(controllerPos)) > MAX_DISTANCE_SQUARED) return 0L;
         double value = getter.get(controller);
-        if (!Double.isFinite(value)) return false;
+        if (!Double.isFinite(value)) return 0L;
         long token = ThreadLocalRandom.current().nextLong();
         if (token == 0L) token = 1L;
-        BlockPos controllerPos = controller.worldUiTargetSnapshot()
-            .controllerPos().immutable();
-        Session session = new Session(token, context.level().dimension().location(),
-            definitionId, controllerPos, instance,
+        Session session = new Session(token, level.dimension().location(),
+            definitionId, controllerPos, new WeakReference<>(owner), new WeakReference<>(player.connection), instance,
             new TypedBinding<>(controllerType, getter, setter),
-            context.level().getGameTime());
-        SESSIONS.put(context.player().getUUID(), session);
-        PacketDistributor.sendToPlayer(context.player(),
+            level.getGameTime());
+        SESSIONS.put(player, session);
+        PacketDistributor.sendToPlayer(player,
             new WorldUiSliderSessionPacket(token, instance.normalize(value),
                 instance.minimum(), instance.maximum(), instance.step()));
-        return true;
+        return token;
     }
 
     public static synchronized void update(ServerPlayer player, long token,
                                            double normalized,
                                            boolean finished) {
-        Session session = SESSIONS.get(player.getUUID());
+        Session session = SESSIONS.get(player);
         if (session == null || session.token() != token) return;
         long now = player.serverLevel().getGameTime();
         WorldUiController controller = resolveController(player, session, now);
@@ -67,7 +73,7 @@ public final class WorldUiSliderSessionService {
             return;
         }
         if (!finished) {
-            SESSIONS.put(player.getUUID(), session.withLastUpdateTick(now));
+            SESSIONS.put(player, session.withLastUpdateTick(now));
             return;
         }
         if (!session.binding().apply(player, controller,
@@ -80,16 +86,10 @@ public final class WorldUiSliderSessionService {
 
     /** Clears dropped releases, disconnected players and dimension changes. */
     public static synchronized void tick(MinecraftServer server) {
-        SESSIONS.entrySet().removeIf(entry -> {
-            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-            if (player == null) return true;
-            Session session = entry.getValue();
-            return !session.dimensionId().equals(
-                player.serverLevel().dimension().location())
-                || player.serverLevel().getGameTime()
-                    - session.lastUpdateTick()
-                    > TIMEOUT_TICKS;
-        });
+        SESSIONS.removeIf(server, (player, session) ->
+            session.connection().get() != player.connection || !player.isAlive() || player.isSpectator()
+                || !session.dimensionId().equals(player.serverLevel().dimension().location())
+                || player.serverLevel().getGameTime() - session.lastUpdateTick() > TIMEOUT_TICKS);
     }
 
     private static boolean isLoaded(ServerLevel level, BlockPos pos) {
@@ -101,7 +101,8 @@ public final class WorldUiSliderSessionService {
                                                        Session session,
                                                        long now) {
         ServerLevel level = player.serverLevel();
-        if (now - session.lastUpdateTick() > TIMEOUT_TICKS
+        if (session.connection().get() != player.connection || !player.isAlive() || player.isSpectator()
+            || now - session.lastUpdateTick() > TIMEOUT_TICKS
             || !session.dimensionId().equals(level.dimension().location())
             || !isLoaded(level, session.controllerPos())
             || player.distanceToSqr(Vec3.atCenterOf(session.controllerPos()))
@@ -109,13 +110,13 @@ public final class WorldUiSliderSessionService {
             return null;
         }
         BlockEntity blockEntity = level.getBlockEntity(session.controllerPos());
-        return blockEntity instanceof WorldUiController controller
+        return blockEntity == session.controller().get() && blockEntity instanceof WorldUiController controller
             && controller.isWorldUiStructureValid()
             && controller.isWorldUiInteractionAllowed(player) ? controller : null;
     }
 
     private static void end(ServerPlayer player) {
-        SESSIONS.remove(player.getUUID());
+        SESSIONS.remove(player);
     }
 
     private interface StoredBinding {
@@ -140,12 +141,13 @@ public final class WorldUiSliderSessionService {
 
     private record Session(long token, ResourceLocation dimensionId,
                            ResourceLocation definitionId,
-                           BlockPos controllerPos,
+                           BlockPos controllerPos, WeakReference<BlockEntity> controller,
+                           WeakReference<net.minecraft.server.network.ServerGamePacketListenerImpl> connection,
                            WorldUiSliderInstance instance,
                            StoredBinding binding, long lastUpdateTick) {
         private Session withLastUpdateTick(long tick) {
             return new Session(this.token, this.dimensionId, this.definitionId,
-                this.controllerPos, this.instance, this.binding, tick);
+                this.controllerPos, this.controller, this.connection, this.instance, this.binding, tick);
         }
     }
 

@@ -21,9 +21,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.Comparator
 import java.util.zip.ZipFile
-import java.util.jar.Attributes
-import java.util.jar.JarOutputStream
-import java.util.jar.Manifest
+import groovy.json.JsonSlurper
 
 abstract class ExtractJarJarTask extends DefaultTask {
     @Input
@@ -62,49 +60,21 @@ abstract class ExtractJarJarTask extends DefaultTask {
     }
 }
 
-/**
- * Collapses the test runtime classpath into one ASCII-path JAR. This avoids a
- * Windows/JDK launcher issue where Gradle's worker argument file corrupts
- * non-ASCII workspace paths before the test JVM starts.
- */
-abstract class TestClasspathJarTask extends DefaultTask {
-    @InputFiles
-    @PathSensitive(PathSensitivity.RELATIVE)
-    abstract ConfigurableFileCollection getRuntimeClasspath()
-
-    // The manifest contains absolute locations, so relative file fingerprints alone
-    // cannot distinguish an isolated build directory from the normal build.
-    @Input
-    List<String> getRuntimeClasspathLocations() {
-        return runtimeClasspath.files.collect { it.toURI().toASCIIString() }
-    }
-
-    @OutputFile
-    abstract RegularFileProperty getOutputFile()
-
-    @TaskAction
-    void createClasspathJar() {
-        File target = outputFile.get().asFile
-        Files.createDirectories(target.parentFile.toPath())
-
-        Manifest manifest = new Manifest()
-        manifest.mainAttributes.put(Attributes.Name.MANIFEST_VERSION, '1.0')
-        manifest.mainAttributes.put(Attributes.Name.CLASS_PATH,
-                runtimeClasspathLocations.join(' '))
-
-        new JarOutputStream(Files.newOutputStream(target.toPath()), manifest).close()
-    }
-}
-
 /** Development fixtures stay available to local runs but must never enter the published mod. */
 abstract class VerifyReleaseJarTask extends DefaultTask {
+    @Input
+    abstract Property<String> getExpectedModId()
+
+    @Input
+    abstract Property<String> getExpectedModVersion()
+
     @InputFile
     @PathSensitive(PathSensitivity.NONE)
     abstract RegularFileProperty getArchiveFile()
 
     @InputFiles
     @PathSensitive(PathSensitivity.RELATIVE)
-    abstract ConfigurableFileCollection getDevelopmentOutputs()
+    abstract ConfigurableFileCollection getProductionJavaRoots()
 
     @InputFiles
     @PathSensitive(PathSensitivity.RELATIVE)
@@ -112,11 +82,11 @@ abstract class VerifyReleaseJarTask extends DefaultTask {
 
     @TaskAction
     void verify() {
-        Set<String> developmentEntries = new HashSet<>()
-        developmentOutputs.files.findAll { it.isDirectory() }.each { root ->
+        Set<String> productionClasses = new HashSet<>()
+        productionJavaRoots.files.findAll { it.isDirectory() }.each { root ->
             Files.walk(root.toPath()).withCloseable { paths ->
-                paths.filter(Files::isRegularFile).forEach { path ->
-                    developmentEntries.add(root.toPath().relativize(path).toString().replace('\\', '/'))
+                paths.filter { Files.isRegularFile(it) && it.toString().endsWith('.java') }.forEach { path ->
+                    productionClasses.add(root.toPath().relativize(path).toString().replace('\\', '/').replaceAll(/\.java$/, ''))
                 }
             }
         }
@@ -129,12 +99,35 @@ abstract class VerifyReleaseJarTask extends DefaultTask {
             }
         }
         new ZipFile(archiveFile.get().asFile).withCloseable { zip ->
-            def leaked = zip.entries().findAll { !it.directory && developmentEntries.contains(it.name) }
+            def metadata = zip.getEntry('META-INF/neoforge.mods.toml')
+            def mixinConfig = zip.getEntry('cargoverse.mixins.json')
+            if (metadata == null || mixinConfig == null) {
+                throw new GradleException('Release JAR is missing mod metadata or required Mixin configuration')
+            }
+            String metadataText = zip.getInputStream(metadata).withCloseable { it.getText('UTF-8') }
+            if (metadataText.contains('${')
+                || !metadataText.contains('modId="' + expectedModId.get() + '"')
+                || !metadataText.contains('version="' + expectedModVersion.get() + '"')) {
+                throw new GradleException('Release metadata does not match the current mod ID/version')
+            }
+            def mixins = zip.getInputStream(mixinConfig).withCloseable { new JsonSlurper().parse(it) }
+            if (mixins.required != true || mixins.injectors?.defaultRequire != 1) {
+                throw new GradleException('Required CargoVerse integrations must fail startup when their injections are missing')
+            }
+            def transaction = zip.getEntry('cn/or15/cargoverse/trade/CargoTradeTransaction.class')
+            if (transaction != null) {
+                String symbols = zip.getInputStream(transaction).withCloseable { new String(it.bytes, 'ISO-8859-1') }
+                if (symbols.contains('failAtForTesting') || symbols.contains('TEST_FAILURE_POINT')) {
+                    throw new GradleException('Test-only transaction fault injection leaked into the release JAR')
+                }
+            }
+            def leaked = zip.entries().findAll { !it.directory && it.name.endsWith('.class')
+                && !productionClasses.contains(it.name.substring(0, it.name.length() - 6).split('\\$')[0]) }
             if (!leaked.isEmpty()) {
                 throw new GradleException("Development fixtures leaked into release JAR: ${leaked*.name}")
             }
             def stale = zip.entries().findAll { !it.directory
-                && (it.name.startsWith('assets/') || it.name.startsWith('data/'))
+                && (it.name.startsWith('assets/') || it.name.startsWith('data/') || it.name.endsWith('.mixins.json'))
                 && !resourceEntries.contains(it.name) }
             if (!stale.isEmpty()) {
                 throw new GradleException("Resources without a current source leaked into release JAR: ${stale*.name}")
@@ -155,13 +148,6 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
-sourceSets {
-    gametest {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
-    }
-}
-
 sourceSets.main.resources {
     // Include resources generated by data generators.
     srcDir('src/generated/resources')
@@ -171,101 +157,22 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
-// Keep the GameTest scene reproducible without checking a binary structure file
-// into source control. This is a compressed 9x5x9 empty structure template.
-def generatedGameTestResources = layout.buildDirectory.dir('generated/resources/gametest')
-def generateGameTestStructures = tasks.register('generateGameTestStructures') {
-    def target = generatedGameTestResources.map {
-        it.file('data/cargoverse/structure/rail_empty.nbt')
-    }
-    outputs.file(target)
-    def logisticsTarget = generatedGameTestResources.map {
-        it.file('data/cargoverse_logistics/structure/rail_empty.nbt')
-    }
-    outputs.file(logisticsTarget)
-    def transportTarget = generatedGameTestResources.map {
-        it.file('data/cargoverse_transport/structure/rail_empty.nbt')
-    }
-    outputs.file(transportTarget)
-    def logisticsBudgetTarget = generatedGameTestResources.map {
-        it.file('data/cargoverse_logistics_budget/structure/rail_empty.nbt')
-    }
-    outputs.file(logisticsBudgetTarget)
-    def transportModelTarget = generatedGameTestResources.map {
-        it.file('data/cargoverse_transport_model/structure/rail_empty.nbt')
-    }
-    outputs.file(transportModelTarget)
-    def inspectionTarget = generatedGameTestResources.map {
-        it.file('data/cargoverse_inspection/structure/rail_empty.nbt')
-    }
-    outputs.file(inspectionTarget)
-    def biologicalTarget = generatedGameTestResources.map {
-        it.file('data/cargoverse_biological/structure/rail_empty.nbt')
-    }
-    outputs.file(biologicalTarget)
-    def builderTarget = generatedGameTestResources.map { it.file('data/cargoverse_builder/structure/rail_empty.nbt') }
-    outputs.file(builderTarget)
-    doLast {
-        File output = target.get().asFile
-        output.parentFile.mkdirs()
-        output.bytes = Base64.decoder.decode(
-            'H4sIAAAAAAAEACWKuwqAMBAEV3wmIv6PtbWl/SknHMYoyVV+vQkWyzLMWKBEP5PSyiHK7YExGlRRXi6RJWDS6vwG7UOOVdkmLDpUC12M4RLPe6BDJ5KQ8mZz937GHCXq2Kuo8M/4ADfMyU9yAAAA'
-        )
-        File logisticsOutput = logisticsTarget.get().asFile
-        logisticsOutput.parentFile.mkdirs()
-        // Horizontal warehouse layouts need room to route around terminals, not above them.
-        // Use a separate 24x5x24 scene so neighboring tests cannot occupy that routing space.
-        logisticsOutput.bytes = Base64.decoder.decode(
-            'H4sIAAAAAAACCiWKMQqDQBAAJ3iJniGkzVusrVPar7LCEj3D3VZ5fTishmGmh4b7KC6T5mJHgmeJhGI/bagRXsC1MtJ+ZVN37YFLR3jLrjx2S7pkWX0Qy0Ru83Ysn1InIp0mNzc9nT8XIfCncgAAAA=='
-        )
-        File transportOutput = transportTarget.get().asFile
-        transportOutput.parentFile.mkdirs()
-        transportOutput.bytes = logisticsOutput.bytes
-        File logisticsBudgetOutput = logisticsBudgetTarget.get().asFile
-        logisticsBudgetOutput.parentFile.mkdirs()
-        logisticsBudgetOutput.bytes = logisticsOutput.bytes
-        File transportModelOutput = transportModelTarget.get().asFile
-        transportModelOutput.parentFile.mkdirs()
-        transportModelOutput.bytes = logisticsOutput.bytes
-        File inspectionOutput = inspectionTarget.get().asFile
-        inspectionOutput.parentFile.mkdirs()
-        inspectionOutput.bytes = output.bytes
-        File biologicalOutput = biologicalTarget.get().asFile
-        biologicalOutput.parentFile.mkdirs()
-        biologicalOutput.bytes = logisticsOutput.bytes
-        File builderOutput = builderTarget.get().asFile
-        builderOutput.parentFile.mkdirs()
-        builderOutput.bytes = logisticsOutput.bytes
-    }
-}
-sourceSets.gametest.resources.srcDir(generatedGameTestResources)
-tasks.named('processGametestResources').configure { dependsOn(generateGameTestStructures) }
-
 // Copy tasks can retain files written by older layouts/IDE builds. Rebuild only
 // their own output directory so retired data cannot silently re-enter the mod.
 def resourceBuildDirectory = layout.buildDirectory
-['processResources', 'processGametestResources'].each { resourceTask ->
-    tasks.named(resourceTask, ProcessResources).configure {
-        doFirst { task ->
-            def destination = task.destinationDir.toPath().toAbsolutePath().normalize()
-            def buildRoot = resourceBuildDirectory.get().asFile.toPath().toAbsolutePath().normalize()
-            if (!destination.startsWith(buildRoot) || destination == buildRoot) {
-                throw new GradleException("Refusing to clean a resource output outside its build directory: ${destination}")
-            }
-            if (Files.exists(destination)) {
-                Files.walk(destination).withCloseable { paths ->
-                    paths.sorted(Comparator.reverseOrder()).forEach(Files::delete)
-                }
+tasks.withType(ProcessResources).configureEach {
+    doFirst { task ->
+        def destination = task.destinationDir.toPath().toAbsolutePath().normalize()
+        def buildRoot = resourceBuildDirectory.get().asFile.toPath().toAbsolutePath().normalize()
+        if (!destination.startsWith(buildRoot) || destination == buildRoot) {
+            throw new GradleException("Refusing to clean a resource output outside its build directory: ${destination}")
+        }
+        if (Files.exists(destination)) {
+            Files.walk(destination).withCloseable { paths ->
+                paths.sorted(Comparator.reverseOrder()).forEach(Files::delete)
             }
         }
     }
-}
-
-// ModDev wires the Minecraft/NeoForge classpath directly to the main source set.
-// Add it at task level so Gradle keeps the normal test output and JUnit entries
-// while tests can still compile against Minecraft classes.
-tasks.named('compileTestJava', JavaCompile).configure {
-    classpath += sourceSets.main.compileClasspath
 }
 
 repositories {
@@ -298,29 +205,12 @@ neoForge {
     runs {
         client {
             client()
-
-            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.enableGameTest', 'false'
         }
 
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-
-        // This run config launches GameTestServer and runs all registered gametests, then exits.
-        // By default, the server will crash when no gametests are provided.
-        // The gametest system is also enabled by default for other run configs under the /test command.
-        gameTestServer {
-            type = "gameTestServer"
-            gameDirectory = project.file('run-gametest')
-            // Vanilla chooses a random test grid within +/-15 million blocks.
-            // Keep native-physics fixtures repeatable; far-coordinate precision is an explicit opt-in probe.
-            programArguments.addAll '--mixin', 'cargoverse.gametest.mixins.json'
-            systemProperty 'cargoverse.gameTestOriginX', providers.gradleProperty('gameTestOriginX').getOrElse('0')
-            systemProperty 'cargoverse.gameTestOriginZ', providers.gradleProperty('gameTestOriginZ').getOrElse('0')
-            systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('gameTestNamespaces').getOrElse(project.mod_id + ',cargoverse_logistics,cargoverse_transport,cargoverse_logistics_budget,cargoverse_transport_model,cargoverse_inspection,cargoverse_biological,cargoverse_builder')
         }
 
         data {
@@ -355,12 +245,10 @@ neoForge {
         // multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
-            sourceSet(sourceSets.gametest)
         }
     }
 }
 
-neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 // Sets up a dependency configuration called 'localRuntime'.
 // This configuration should be used instead of 'runtimeOnly' to declare
@@ -405,14 +293,14 @@ dependencies {
     createAeronauticsJarJarSource aeronauticsDependency
     sableJarJarSource sableDependency
     compileOnly files(
-            "build/extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar",
-            "build/extracted-create/flywheel-neoforge-1.21.1-1.0.6.jar",
-            "build/extracted-create/Registrate-MC1.21-1.3.0+67.jar",
-            "build/extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-${aeronauticsBundledVersion}.jar",
-            "build/extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-${aeronauticsBundledVersion}.jar",
-            "build/extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-${aeronauticsBundledVersion}.jar",
-            "build/extracted-sable/sable-companion-common-1.21.1-1.6.0.jar",
-            "build/extracted-sable/veil-neoforge-1.21.1-4.1.4.jar"
+            layout.buildDirectory.file("extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar"),
+            layout.buildDirectory.file("extracted-create/flywheel-neoforge-1.21.1-1.0.6.jar"),
+            layout.buildDirectory.file("extracted-create/Registrate-MC1.21-1.3.0+67.jar"),
+            layout.buildDirectory.file("extracted-create-aeronautics/dev.eriksonn.aeronautics.aeronautics-neoforge-1.21.1-${aeronauticsBundledVersion}.jar"),
+            layout.buildDirectory.file("extracted-create-aeronautics/dev.ryanhcode.offroad.offroad-neoforge-1.21.1-${aeronauticsBundledVersion}.jar"),
+            layout.buildDirectory.file("extracted-create-aeronautics/dev.simulated_team.simulated.simulated-neoforge-1.21.1-${aeronauticsBundledVersion}.jar"),
+            layout.buildDirectory.file("extracted-sable/sable-companion-common-1.21.1-1.6.0.jar"),
+            layout.buildDirectory.file("extracted-sable/veil-neoforge-1.21.1-4.1.4.jar")
     )
 
     localRuntime createDependency
@@ -420,13 +308,7 @@ dependencies {
     localRuntime sableDependency
     localRuntime architecturyDependency
 
-    testImplementation platform("org.junit:junit-bom:5.11.4")
-    testImplementation "org.junit.jupiter:junit-jupiter"
-    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
-    // Exercise the same angular interpolation used by Create's navigation instruments.
-    testRuntimeOnly files("build/extracted-create/ponder-neoforge-1.0.82+mc1.21.1.jar")
-    // Local/world ray conversion tests exercise Sable's actual pose implementation.
-    testRuntimeOnly files("build/extracted-sable/sable-companion-common-1.21.1-1.6.0.jar")
+
 }
 
 tasks.register("extractCreateJarJar", ExtractJarJarTask) {
@@ -472,14 +354,13 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from "src/main/templates"
-    into "build/generated/sources/modMetadata"
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 // Include the output of "generateModMetadata" as an input directory for the build
 // this works with both building through Gradle and the IDE.
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
-neoForge.ideSyncTask generateGameTestStructures
 neoForge.ideSyncTask tasks.named("extractCreateJarJar")
 neoForge.ideSyncTask tasks.named("extractCreateAeronauticsJarJar")
 neoForge.ideSyncTask tasks.named("extractSableJarJar")
@@ -503,73 +384,17 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.add('-Xlint:deprecation')
 }
 
-def testClasspathJar = tasks.register('testClasspathJar', TestClasspathJarTask) {
-    runtimeClasspath.from(sourceSets.test.output)
-    runtimeClasspath.from(sourceSets.test.runtimeClasspath)
-    runtimeClasspath.from(sourceSets.main.runtimeClasspath)
-    def cacheDirectory = new File(gradle.gradleUserHomeDir, 'cargoverse/test-classpath')
-    def projectName = project.name
-    outputFile.fileProvider(layout.buildDirectory.map { directory ->
-        def buildKey = Integer.toUnsignedString(directory.asFile.absolutePath.hashCode())
-        new File(cacheDirectory, "${projectName}-${buildKey}.jar")
-    })
-}
-
-tasks.named('test', Test).configure {
-    useJUnitPlatform()
-    dependsOn testClasspathJar
-    classpath = files(testClasspathJar.flatMap { it.outputFile })
-    // The short Windows classpath jar contains only paths, not the classes/resources themselves.
-    // Track their contents explicitly so production edits cannot reuse stale passing test results.
-    inputs.files(sourceSets.test.runtimeClasspath, sourceSets.main.runtimeClasspath)
-        .withPropertyName('effectiveRuntimeClasspath')
-        .withNormalizer(ClasspathNormalizer)
-    inputs.files(fileTree('src/main/java') { include '**/*.java' })
-        .withPropertyName('architectureSources')
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-    systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
-    testLogging {
-        events 'failed', 'skipped'
-        exceptionFormat = 'full'
-    }
-}
-
-tasks.register('cleanGameTestState', Delete) {
-    delete layout.projectDirectory.dir('run-gametest/world')
-    delete layout.projectDirectory.dir('run-gametest/.sable')
-}
-
-tasks.named('runGameTestServer').configure {
-    dependsOn tasks.named('cleanGameTestState')
-}
-
 def verifyReleaseJar = tasks.register('verifyReleaseJar', VerifyReleaseJarTask) {
     group = 'verification'
     description = 'Checks that the release JAR contains no GameTest classes, fixtures or generated scenes.'
     archiveFile.set(tasks.named('jar', Jar).flatMap { it.archiveFile })
-    developmentOutputs.from(sourceSets.gametest.output)
+    expectedModId.set(project.mod_id)
+    expectedModVersion.set(project.mod_version)
+    productionJavaRoots.from(sourceSets.main.java.srcDirs)
     productionResourceRoots.from(sourceSets.main.resources.srcDirs)
 }
 
-tasks.named('check').configure { dependsOn verifyReleaseJar }
-
-tasks.register('verifyCargoVerse') {
-    group = 'verification'
-    description = 'Runs unit tests and verifies the release artifact boundary without starting Minecraft.'
-    dependsOn tasks.named('test')
-    dependsOn verifyReleaseJar
-}
-
-// Explicit CPU-only probe, not a timing-sensitive unit test or an in-game FPS claim.
-tasks.register('benchmarkWorldUi', JavaExec) {
-    group = 'verification'
-    description = 'Measures isolated surface UI CPU time/allocation; writes build/reports/world-ui/performance.json.'
-    dependsOn testClasspathJar
-    classpath = files(testClasspathJar.flatMap { it.outputFile })
-    mainClass = 'cn.or15.cargoverse.client.worldui.WorldUiPerformanceEvaluation'
-    args layout.buildDirectory.file('reports/world-ui/performance.json').get().asFile.absolutePath
-    systemProperty 'cargoverse.projectDir', layout.projectDirectory.asFile.absolutePath
-}
+tasks.named('check').configure { setDependsOn([verifyReleaseJar]) }
 
 tasks.named('jar', Jar).configure {
     manifest {
@@ -587,3 +412,11 @@ idea {
     }
 }
 
+// Optional, one-way test layer. Production builds do not configure or compile it.
+tasks.named('test').configure { enabled = false }
+neoForge.runs.configureEach {
+    loadedMods.set([neoForge.mods.getByName(project.mod_id)])
+}
+if (providers.gradleProperty('withTests').map { it != 'false' }.getOrElse(false)) {
+    apply from: 'testing/gradle/testing.gradle'
+}

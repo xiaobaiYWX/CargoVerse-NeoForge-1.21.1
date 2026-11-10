@@ -8,13 +8,17 @@ import cn.or15.cargoverse.worldui.terminal.CargoUnloaderDisplaySnapshot;
 import cn.or15.cargoverse.worldui.terminal.ContainerLoaderDisplaySnapshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,16 +33,15 @@ public final class CargoTransferOrderService {
         "message.cargoverse.cargo_unloader.reason.";
     private static final String LANG = "screen.cargoverse.cargo_transfer.";
     private static final Object SESSION_LOCK = new Object();
-    private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    private static final Map<AssetKey, Claim> CLAIMS = new HashMap<>();
+    private static final Map<MinecraftServer, State> STATES = new IdentityHashMap<>();
 
     private CargoTransferOrderService() {
     }
 
     public static boolean openLoading(ServerPlayer player,
                                       ContainerLoaderBlockEntity loader) {
-        if (player == null || loader == null
-            || !(player.level() instanceof ServerLevel level)) return false;
+        if (!canInteract(player, loader)) return false;
+        ServerLevel level = player.serverLevel();
         ContainerLoaderDisplaySnapshot display = loader.display();
         if (!display.hasContainer() || !display.hasCargo()) {
             player.displayClientMessage(Component.translatable(
@@ -64,8 +67,8 @@ public final class CargoTransferOrderService {
 
     public static boolean openUnloading(ServerPlayer player,
                                         CargoUnloaderBlockEntity unloader) {
-        if (player == null || unloader == null
-            || !(player.level() instanceof ServerLevel level)) return false;
+        if (!canInteract(player, unloader)) return false;
+        ServerLevel level = player.serverLevel();
         CargoUnloaderDisplaySnapshot display = unloader.display();
         if (!display.hasContainer() || !display.hasCargo()) {
             player.displayClientMessage(Component.translatable(
@@ -80,7 +83,7 @@ public final class CargoTransferOrderService {
     }
 
     public static boolean openLoading(ServerPlayer player, PlayerCargoTerminalBlockEntity loader) {
-        if (player == null || loader == null || loader.core() == null
+        if (!canInteract(player, loader) || loader.core() == null
             || !loader.isWorldUiInteractionAllowed(player) || !loader.isWorldUiStructureValid()) return false;
         var display = loader.loaderDisplay();
         if (!display.hasContainer() || !display.hasCargo()) {
@@ -94,7 +97,7 @@ public final class CargoTransferOrderService {
     }
 
     public static boolean openUnloading(ServerPlayer player, PlayerCargoTerminalBlockEntity terminal) {
-        if(player==null || terminal==null || terminal.core()==null || !terminal.isWorldUiStructureValid()
+        if(!canInteract(player, terminal) || terminal.core()==null || !terminal.isWorldUiStructureValid()
             || !terminal.isWorldUiInteractionAllowed(player)) return false;
         var display=terminal.unloaderDisplay();
         if(!display.hasContainer() || !display.hasCargo()) return false;
@@ -105,8 +108,10 @@ public final class CargoTransferOrderService {
     /** Immediate management operations must not bypass a pending public confirmation, even for its owner. */
     public static boolean availableForImmediateTransfer(ServerLevel level, long containerId) {
         synchronized (SESSION_LOCK) {
-            purgeExpired(System.currentTimeMillis());
-            return !CLAIMS.containsKey(new AssetKey(level.dimension().location(), containerId));
+            var state = STATES.get(level.getServer());
+            if (state == null) return true;
+            purgeExpired(state, System.currentTimeMillis());
+            return !state.claims.containsKey(containerId);
         }
     }
 
@@ -118,22 +123,23 @@ public final class CargoTransferOrderService {
         if (preview == null) return false;
         UUID token = UUID.randomUUID();
         long expiresAt = System.currentTimeMillis() + SESSION_LIFETIME_MILLIS;
-        AssetKey assetKey = new AssetKey(level.dimension().location(),
-            draft.containerId());
+        long assetKey = draft.containerId();
+        BlockEntity terminal = level.getBlockEntity(draft.terminalPos());
         synchronized (SESSION_LOCK) {
-            purgeExpired(System.currentTimeMillis());
-            removeSession(player.getUUID(), null);
-            Claim existing = CLAIMS.get(assetKey);
+            State state = STATES.computeIfAbsent(level.getServer(), ignored -> new State());
+            purgeExpired(state, System.currentTimeMillis());
+            removeSession(state, player.getUUID(), null);
+            Claim existing = state.claims.get(assetKey);
             if (existing != null && !existing.playerId().equals(player.getUUID())) {
                 player.displayClientMessage(Component.translatable(
                     LANG + "asset_busy"), true);
                 return false;
             }
-            Session session = new Session(token, player.getUUID(), draft,
+            Session session = new Session(token, player, player.connection, level, terminal, draft,
                 preview, assetKey, expiresAt);
-            SESSIONS.put(player.getUUID(), session);
+            state.sessions.put(player.getUUID(), session);
             if (preview.confirmable()) {
-                CLAIMS.put(assetKey, new Claim(token, player.getUUID(), expiresAt));
+                state.claims.put(assetKey, new Claim(token, player.getUUID(), expiresAt));
             }
         }
         PacketDistributor.sendToPlayer(player, preview.packet(draft.terminalPos(),
@@ -146,11 +152,13 @@ public final class CargoTransferOrderService {
         if (player == null || terminalPos == null || token == null) return;
         Session session;
         synchronized (SESSION_LOCK) {
-            purgeExpired(System.currentTimeMillis());
-            session = SESSIONS.get(player.getUUID());
+            State state = STATES.get(player.getServer());
+            if (state == null) return;
+            purgeExpired(state, System.currentTimeMillis());
+            session = state.sessions.get(player.getUUID());
         }
         if (!valid(player, terminalPos, token, session)) {
-            expire(player, terminalPos, token);
+            expire(player, terminalPos, token, session);
             return;
         }
 
@@ -212,14 +220,12 @@ public final class CargoTransferOrderService {
     public static void cancel(ServerPlayer player, UUID token) {
         if (player == null || token == null) return;
         synchronized (SESSION_LOCK) {
-            removeSession(player.getUUID(), token);
-        }
-    }
-
-    static UUID pendingToken(ServerPlayer player) {
-        synchronized (SESSION_LOCK) {
-            var session = SESSIONS.get(player.getUUID());
-            return session == null ? null : session.token();
+            State state = STATES.get(player.getServer());
+            if (state != null) {
+                Session session = state.sessions.get(player.getUUID());
+                if (session != null && session.player() == player && session.connection() == player.connection)
+                    removeSession(state, player.getUUID(), token);
+            }
         }
     }
 
@@ -228,23 +234,25 @@ public final class CargoTransferOrderService {
         long expiresAt = System.currentTimeMillis() + SESSION_LIFETIME_MILLIS;
         CargoTransferPreview delivered = preview;
         synchronized (SESSION_LOCK) {
-            purgeExpired(System.currentTimeMillis());
-            Claim existing = CLAIMS.get(old.assetKey());
+            State state = STATES.get(player.getServer());
+            if (state == null || state.sessions.get(player.getUUID()) != old) return;
+            purgeExpired(state, System.currentTimeMillis());
+            Claim existing = state.claims.get(old.assetKey());
             if (preview.confirmable() && existing != null
-                && !existing.playerId().equals(old.playerId())) {
+                && !existing.playerId().equals(old.player().getUUID())) {
                 delivered = preview.unavailable(Component.translatable(
                     LANG + "asset_busy"));
             }
-            Session updated = new Session(old.token(), old.playerId(),
+            Session updated = new Session(old.token(), old.player(), old.connection(), old.level(), old.terminal(),
                 old.draft(), delivered, old.assetKey(), expiresAt);
-            SESSIONS.put(player.getUUID(), updated);
+            state.sessions.put(player.getUUID(), updated);
             if (delivered.confirmable()) {
-                CLAIMS.put(updated.assetKey(), new Claim(updated.token(),
-                    updated.playerId(), expiresAt));
+                state.claims.put(updated.assetKey(), new Claim(updated.token(),
+                    updated.player().getUUID(), expiresAt));
             } else {
-                Claim owned = CLAIMS.get(updated.assetKey());
+                Claim owned = state.claims.get(updated.assetKey());
                 if (owned != null && owned.token().equals(updated.token())) {
-                    CLAIMS.remove(updated.assetKey());
+                    state.claims.remove(updated.assetKey());
                 }
             }
         }
@@ -256,14 +264,11 @@ public final class CargoTransferOrderService {
     private static boolean valid(ServerPlayer player, BlockPos terminalPos,
                                  UUID token, Session session) {
         if (session == null || !session.token().equals(token)
+            || session.player() != player || session.connection() != player.connection
+            || session.level() != player.serverLevel()
+            || !canInteract(player, session.terminal())
             || !session.draft().terminalPos().equals(terminalPos)
-            || !session.assetKey().dimension().equals(
-                player.serverLevel().dimension().location())
-            || session.expiresAtMillis() < System.currentTimeMillis()
-            || player.distanceToSqr(terminalPos.getX() + 0.5D,
-                terminalPos.getY() + 0.5D, terminalPos.getZ() + 0.5D)
-                > MAX_DISTANCE_SQUARED) return false;
-        if (!player.serverLevel().getChunkSource().hasChunk(terminalPos.getX() >> 4, terminalPos.getZ() >> 4)) return false;
+            || session.expiresAtMillis() < System.currentTimeMillis()) return false;
         BlockEntity blockEntity = player.serverLevel().getBlockEntity(terminalPos);
         if (blockEntity instanceof PlayerCargoTerminalBlockEntity loader) {
             return (session.draft().operation() == CargoTransferOrderPacket.Operation.LOAD
@@ -284,14 +289,20 @@ public final class CargoTransferOrderService {
                 TradePointIds.normalize(unloader.getTradePointId()));
     }
 
-    private static void expire(ServerPlayer player, BlockPos terminalPos, UUID token) {
+    private static void expire(ServerPlayer player, BlockPos terminalPos, UUID token, Session expected) {
         synchronized (SESSION_LOCK) {
-            removeSession(player.getUUID(), token);
+            State state = STATES.get(player.getServer());
+            if (state != null) {
+                Session session = state.sessions.get(player.getUUID());
+                if (session != null && session.player() == player && session.connection() == player.connection)
+                    removeSession(state, player.getUUID(), token);
+            }
         }
         player.displayClientMessage(Component.translatable(LANG + "expired"),
             true);
         PacketDistributor.sendToPlayer(player, CargoTransferOrderPacket.unavailable(terminalPos, token,
-            player.serverLevel().getChunkSource().hasChunk(terminalPos.getX() >> 4, terminalPos.getZ() >> 4)
+            expected != null && expected.token().equals(token) ? expected.draft().operation()
+                : player.serverLevel().getChunkSource().hasChunk(terminalPos.getX() >> 4, terminalPos.getZ() >> 4)
                 && player.serverLevel().getBlockEntity(terminalPos) instanceof CargoUnloaderBlockEntity
                 ? CargoTransferOrderPacket.Operation.UNLOAD : CargoTransferOrderPacket.Operation.LOAD,
             Component.translatable(LANG + "expired")));
@@ -307,32 +318,33 @@ public final class CargoTransferOrderService {
 
     private static void release(Session session) {
         synchronized (SESSION_LOCK) {
-            removeSession(session.playerId(), session.token());
+            State state = STATES.get(session.level().getServer());
+            if (state != null) removeSession(state, session.player().getUUID(), session.token());
         }
     }
 
-    private static void removeSession(UUID playerId, UUID expectedToken) {
-        Session removed = SESSIONS.get(playerId);
+    private static void removeSession(State state, UUID playerId, UUID expectedToken) {
+        Session removed = state.sessions.get(playerId);
         if (removed == null || expectedToken != null
             && !removed.token().equals(expectedToken)) return;
-        SESSIONS.remove(playerId);
-        Claim claim = CLAIMS.get(removed.assetKey());
+        state.sessions.remove(playerId);
+        Claim claim = state.claims.get(removed.assetKey());
         if (claim != null && claim.token().equals(removed.token())) {
-            CLAIMS.remove(removed.assetKey());
+            state.claims.remove(removed.assetKey());
         }
     }
 
-    private static void purgeExpired(long now) {
-        SESSIONS.entrySet().removeIf(entry -> {
+    private static void purgeExpired(State state, long now) {
+        state.sessions.entrySet().removeIf(entry -> {
             Session session = entry.getValue();
             if (session.expiresAtMillis() >= now) return false;
-            Claim claim = CLAIMS.get(session.assetKey());
+            Claim claim = state.claims.get(session.assetKey());
             if (claim != null && claim.token().equals(session.token())) {
-                CLAIMS.remove(session.assetKey());
+                state.claims.remove(session.assetKey());
             }
             return true;
         });
-        CLAIMS.entrySet().removeIf(entry -> entry.getValue().expiresAtMillis()
+        state.claims.entrySet().removeIf(entry -> entry.getValue().expiresAtMillis()
             < now);
     }
 
@@ -348,13 +360,57 @@ public final class CargoTransferOrderService {
         }
     }
 
-    private record Session(UUID token, UUID playerId,
-                           CargoTransferOrderDraft draft,
-                           CargoTransferPreview preview, AssetKey assetKey,
-                           long expiresAtMillis) {
+    /** Only loaded, live controller instances may create or redeem a confirmation. */
+    private static boolean canInteract(ServerPlayer player, BlockEntity terminal) {
+        if (player == null || terminal == null || !player.isAlive() || player.isSpectator()
+            || terminal.isRemoved() || terminal.getLevel() != player.serverLevel()) return false;
+        BlockPos pos = terminal.getBlockPos();
+        var level = player.serverLevel();
+        return player.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) <= MAX_DISTANCE_SQUARED
+            && level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+            && level.getBlockEntity(pos) == terminal;
     }
 
-    private record AssetKey(ResourceLocation dimension, long containerId) {
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        clearPlayer(event);
+    }
+
+    public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
+        clearPlayer(event);
+    }
+
+    private static void clearPlayer(PlayerEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        synchronized (SESSION_LOCK) {
+            State state = STATES.get(player.getServer());
+            if (state == null) return;
+            var session = state.sessions.get(player.getUUID());
+            if (session != null && session.player() == player)
+                removeSession(state, player.getUUID(), session.token());
+        }
+    }
+
+    public static void onServerStopped(ServerStoppedEvent event) {
+        synchronized (SESSION_LOCK) { STATES.remove(event.getServer()); }
+    }
+
+    /** Expired confirmations must release assets even when no player opens another GUI. */
+    public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) return;
+        synchronized (SESSION_LOCK) {
+            var state = STATES.get(server);
+            if (state != null) purgeExpired(state, System.currentTimeMillis());
+        }
+    }
+
+    private record Session(UUID token, ServerPlayer player, ServerGamePacketListenerImpl connection,
+                           ServerLevel level, BlockEntity terminal, CargoTransferOrderDraft draft,
+                           CargoTransferPreview preview, long assetKey, long expiresAtMillis) {
+    }
+
+    private static final class State {
+        private final Map<UUID, Session> sessions = new HashMap<>();
+        private final Map<Long, Claim> claims = new HashMap<>();
     }
 
     private record Claim(UUID token, UUID playerId, long expiresAtMillis) {
