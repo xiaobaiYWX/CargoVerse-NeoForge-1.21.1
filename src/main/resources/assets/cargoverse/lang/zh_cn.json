@@ -1,4 +1,10 @@
 {
+  "screen.cargoverse.docking_frequency.save": "保存频率",
+  "screen.cargoverse.docking_frequency.title": "标准货柜接口",
+  "screen.cargoverse.docking_frequency.band": "频率",
+  "screen.cargoverse.docking_frequency.channel": "信道",
+  "screen.cargoverse.docking_frequency.current": "已保存：%s",
+  "screen.cargoverse.docking_frequency.saved": "接口频率已保存：%s",
   "screen.cargoverse.builder.state.starter_owned": "已有基础货柜",
   "message.cargoverse.builder.starter_owned": "已有基础货柜或基础货柜正在建造中；每名玩家只能同时拥有一个。",
   "item.cargoverse.cargo_information_pda": "货箱信息PDA",

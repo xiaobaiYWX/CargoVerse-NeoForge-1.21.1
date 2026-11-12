@@ -11,30 +11,9 @@ import org.joml.Vector3f;
  * which backs the rotations declared in cargo_docking_connector.json.
  */
 public final class CargoDockingConnectorTransform {
-    public static final int SIDE_SLOT_FACE_COUNT = 4;
     private static final float DEG_TO_RAD = (float) (Math.PI / 180.0D);
 
     private CargoDockingConnectorTransform() {
-    }
-
-    public static Vec3 canonicalSlotPosition(boolean first) {
-        return new Vec3(
-            2.0D / 16.0D,
-            (first ? 11.0D : 5.0D) / 16.0D,
-            -0.5D / 16.0D
-        );
-    }
-
-    /** Copies either logical slot onto one of the four faces around the docking axis. */
-    public static Vec3 canonicalSlotPosition(boolean first, int side) {
-        Vec3 base = canonicalSlotPosition(first);
-        return switch (Math.floorMod(side, SIDE_SLOT_FACE_COUNT)) {
-            case 0 -> base;
-            case 1 -> new Vec3(base.z, base.y, 1.0D - base.x);
-            case 2 -> new Vec3(1.0D - base.x, base.y, 1.0D - base.z);
-            case 3 -> new Vec3(1.0D - base.z, base.y, base.x);
-            default -> throw new IllegalStateException("Unreachable side slot face");
-        };
     }
 
     public static Vec3 transformPosition(Direction facing, Vec3 localPosition) {

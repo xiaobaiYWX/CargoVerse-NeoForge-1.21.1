@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 
 /** Owns connector search, power-edge, redstone, and visual block-state transitions. */
 final class CargoDockingStateMachine {
-    static final int SEARCH_DURATION_TICKS = 100;
+    static final int SEARCH_DURATION_TICKS = 60;
     private static final long PORT_SEARCH_INTERVAL_TICKS = 5L;
     private final CargoDockingPortBlockEntity port;
     private final CargoDockingPairingService pairing;
@@ -20,11 +20,6 @@ final class CargoDockingStateMachine {
     }
 
     void tick(ServerLevel level) {
-        if (this.port.isPassivePort() && !this.pairing.hasOtherPort()
-            && CargoDockingPortIndex.owningGroup(level, this.port.getBlockPos()) == null
-            && CargoDockingPortIndex.supportOwner(level, this.port.getBlockPos()) == null) {
-            this.port.setPortVisualState(CargoDockingPortVisualState.READY);
-        }
         if (this.port.isActiveConnector()) {
             CargoDockingConnectorBlock.ConnectorState state = this.port.connectorState();
             CargoDockingConnectorGroupManager.synchronizeLoadedState(this.port, state);

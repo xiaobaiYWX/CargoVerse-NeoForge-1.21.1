@@ -46,6 +46,30 @@ public final class SableGameTestIsolation {
         removeAllSubLevels(level);
     }
 
+    @BeforeBatch(batch = "sable_ordinary_05_placement")
+    @AfterBatch(batch = "sable_ordinary_05_placement")
+    public static void afterOrdinaryPlacement(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
+    @BeforeBatch(batch = "sable_ordinary_06_complete")
+    @AfterBatch(batch = "sable_ordinary_06_complete")
+    public static void afterOrdinaryComplete(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
+    @BeforeBatch(batch = "sable_ordinary_07_frequency")
+    @AfterBatch(batch = "sable_ordinary_07_frequency")
+    public static void afterOrdinaryFrequency(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
+    @BeforeBatch(batch = "sable_ordinary_08_count_timeout")
+    @AfterBatch(batch = "sable_ordinary_08_count_timeout")
+    public static void afterOrdinaryCountTimeout(ServerLevel level) {
+        removeAllSubLevels(level);
+    }
+
     @BeforeBatch(batch = "sable_heavy_01_kinetics")
     @AfterBatch(batch = "sable_heavy_01_kinetics")
     public static void afterHeavyKinetics(ServerLevel level) {

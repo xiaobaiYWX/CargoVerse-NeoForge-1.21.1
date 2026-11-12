@@ -92,18 +92,6 @@ public final class CargoVerseClient {
         standaloneBlockModel("warehouse_information_cabinet/body");
     public static final ModelResourceLocation CARGO_DOCKING_CONNECTOR_LOCK = standaloneBlockModel(
         "cargo_docking_connector/connector_lock");
-    public static final ModelResourceLocation[] CARGO_DOCKING_CONNECTOR_HANDLES = {
-        standaloneBlockModel("cargo_docking_connector/handle_0"),
-        standaloneBlockModel("cargo_docking_connector/handle_1"),
-        standaloneBlockModel("cargo_docking_connector/handle_2"),
-        standaloneBlockModel("cargo_docking_connector/handle_3")
-    };
-    public static final ModelResourceLocation[] CARGO_DOCKING_PORT_GRAPPLES = {
-        standaloneBlockModel("cargo_docking_port/grapple_0"),
-        standaloneBlockModel("cargo_docking_port/grapple_1"),
-        standaloneBlockModel("cargo_docking_port/grapple_2"),
-        standaloneBlockModel("cargo_docking_port/grapple_3")
-    };
 
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
@@ -132,16 +120,14 @@ public final class CargoVerseClient {
             HolographicProjection.BASE_MODEL));
         event.register(WAREHOUSE_INFORMATION_CABINET_BODY);
         event.register(CARGO_DOCKING_CONNECTOR_LOCK);
-        for (ModelResourceLocation handle : CARGO_DOCKING_CONNECTOR_HANDLES) {
-            event.register(handle);
-        }
-        for (ModelResourceLocation grapple : CARGO_DOCKING_PORT_GRAPPLES) {
-            event.register(grapple);
-        }
+        event.register(standaloneBlockModel("cargo_docking_connector/connector_lock_searching"));
+        event.register(standaloneBlockModel("cargo_docking_connector/connector_lock_connected"));
     }
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_DOCKING_FREQUENCY.get(),
+            cn.or15.cargoverse.client.screen.CargoDockingFrequencyScreen::new);
         event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_BLUEPRINT_PRINTER.get(),cn.or15.cargoverse.client.screen.CargoBlueprintPrinterScreen::new);
         event.register(cn.or15.cargoverse.registry.ModMenus.CARGO_BUILDER.get(),cn.or15.cargoverse.client.screen.CargoBuilderScreen::new);
         ClientPacketDispatcher.bind(CargoVerseClientPacketHandler.INSTANCE);

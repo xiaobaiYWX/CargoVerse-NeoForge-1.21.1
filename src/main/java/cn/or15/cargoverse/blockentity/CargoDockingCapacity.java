@@ -2,21 +2,9 @@ package cn.or15.cargoverse.blockentity;
 
 import org.joml.Vector3dc;
 
-/** Substep-independent cargo docking load calculation. */
+/** Substep-independent diagnostic loads and reference ratio; never decides connection validity. */
 final class CargoDockingCapacity {
     private CargoDockingCapacity() {
-    }
-
-    static Load evaluate(Vector3dc linearImpulse, Vector3dc angularImpulse,
-                         double timeStep, int validConnectorCount,
-                         double linearCapacityPerConnector,
-                         double angularCapacityPerConnector) {
-        Sample sample = new Sample();
-        evaluateInto(linearImpulse, angularImpulse, timeStep, validConnectorCount,
-            linearCapacityPerConnector, angularCapacityPerConnector, sample);
-        return sample.valid
-            ? new Load(sample.linearLoad, sample.angularLoad, sample.ratio, true)
-            : Load.INVALID;
     }
 
     static void evaluateInto(Vector3dc linearImpulse, Vector3dc angularImpulse,
@@ -63,11 +51,4 @@ final class CargoDockingCapacity {
         boolean valid() { return this.valid; }
     }
 
-    record Load(double linearLoad, double angularLoad, double ratio, boolean valid) {
-        private static final Load INVALID = new Load(0.0D, 0.0D, 0.0D, false);
-
-        boolean overloaded() {
-            return this.valid && this.ratio >= 1.0D;
-        }
-    }
 }

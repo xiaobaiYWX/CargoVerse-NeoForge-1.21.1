@@ -11,7 +11,6 @@ public final class CargoVerseConfig {
     public static final ModConfigSpec.IntValue cargoOwnerOfflineRetentionDays;
     public static final ModConfigSpec.DoubleValue dockingLinearCapacityPerConnector;
     public static final ModConfigSpec.DoubleValue dockingAngularCapacityPerConnector;
-    public static final ModConfigSpec.IntValue dockingOverloadGraceTicks;
     public static final ModConfigSpec.IntValue playerTradePointMaxPerOwner;
     public static final ModConfigSpec.IntValue playerTradeLogisticsRange;
     public static final ModConfigSpec.IntValue playerTradeLogisticsWorkPerTick;
@@ -45,16 +44,13 @@ public final class CargoVerseConfig {
             .defineInRange("cargoOwnerOfflineRetentionDays", 90, 0, 36500);
         builder.pop();
 
-        builder.push("cargoDockingOverload");
+        builder.push("cargoDockingDiagnostics");
         dockingLinearCapacityPerConnector = builder
-            .comment("Equivalent linear force capacity contributed by each geometrically valid cargo docking connector.")
+            .comment("Reference linear load per matched connector for the physics monitor only; never causes disconnection.")
             .defineInRange("linearCapacityPerConnector", 100000.0D, 1.0D, Double.MAX_VALUE);
         dockingAngularCapacityPerConnector = builder
-            .comment("Equivalent angular torque capacity contributed by each geometrically valid cargo docking connector.")
+            .comment("Reference angular load per matched connector for the physics monitor only; never causes disconnection.")
             .defineInRange("angularCapacityPerConnector", 100000.0D, 1.0D, Double.MAX_VALUE);
-        dockingOverloadGraceTicks = builder
-            .comment("Game ticks to ignore joint impulses after the twelve-tick docking alignment completes.")
-            .defineInRange("graceTicks", 2, 0, 200);
         builder.pop();
 
         SPEC = builder.build();
@@ -87,7 +83,4 @@ public final class CargoVerseConfig {
         return dockingAngularCapacityPerConnector.get();
     }
 
-    public static int dockingOverloadGraceTicks() {
-        return dockingOverloadGraceTicks.get();
-    }
 }

@@ -1,4 +1,10 @@
 {
+  "screen.cargoverse.docking_frequency.save": "Save Frequency",
+  "screen.cargoverse.docking_frequency.title": "Standard Cargo Interface",
+  "screen.cargoverse.docking_frequency.band": "Band",
+  "screen.cargoverse.docking_frequency.channel": "Channel",
+  "screen.cargoverse.docking_frequency.current": "Saved: %s",
+  "screen.cargoverse.docking_frequency.saved": "Docking frequency saved: %s",
   "screen.cargoverse.builder.state.starter_owned": "Starter container already owned",
   "message.cargoverse.builder.starter_owned": "You already own a starter container or have one under construction. Only one may be owned at a time.",
   "item.cargoverse.cargo_information_pda": "Cargo Information PDA",

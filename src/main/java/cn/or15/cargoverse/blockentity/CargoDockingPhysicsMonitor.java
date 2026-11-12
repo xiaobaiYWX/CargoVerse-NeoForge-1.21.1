@@ -39,6 +39,11 @@ public final class CargoDockingPhysicsMonitor {
         }
     }
 
+    static boolean active(ServerLevel level) {
+        Map<UUID, Session> sessions = SESSIONS.get(level);
+        return sessions != null && !sessions.isEmpty();
+    }
+
     static void tick(ServerLevel level) {
         Map<UUID, Session> sessions = SESSIONS.get(level);
         if (sessions == null || sessions.isEmpty()) return;
@@ -55,7 +60,7 @@ public final class CargoDockingPhysicsMonitor {
             if (now >= session.nextReportTick) {
                 player.sendSystemMessage(Component.literal(String.format(
                     java.util.Locale.ROOT,
-                    "线性载荷=%.3f，角向载荷=%.3f，接口负载率=%.2f%%",
+                    "线性载荷=%.3f，角向载荷=%.3f，参考负载率=%.2f%%",
                     session.peakLinearLoad, session.peakAngularLoad, session.peakRatio * 100.0D)));
                 session.peakLinearLoad = 0.0D;
                 session.peakAngularLoad = 0.0D;

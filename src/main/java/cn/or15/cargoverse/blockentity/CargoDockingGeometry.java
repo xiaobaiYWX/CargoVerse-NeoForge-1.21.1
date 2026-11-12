@@ -69,7 +69,8 @@ final class CargoDockingGeometry {
 
     private static Vector3d globalDirection(ServerLevel level, CargoDockingPortBlockEntity port) {
         Vec3 center = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(port.getBlockPos()));
-        Vec3 direction = Sable.HELPER.projectOutOfSubLevel(level, port.getDockingSurfacePosition()).subtract(center);
+        Vec3 direction = Sable.HELPER.projectOutOfSubLevel(level,
+            Vec3.atCenterOf(port.getBlockPos()).add(Vec3.atLowerCornerOf(port.getFacing().getNormal()))).subtract(center);
         if (direction.lengthSqr() < 1.0E-6D) direction = Vec3.atLowerCornerOf(port.getFacing().getNormal());
         return vector(direction).normalize();
     }

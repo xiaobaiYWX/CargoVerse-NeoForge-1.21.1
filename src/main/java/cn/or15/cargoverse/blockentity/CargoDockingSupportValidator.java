@@ -33,7 +33,7 @@ final class CargoDockingSupportValidator {
         Set<BlockPos> retainedPassives = new HashSet<>();
         List<CargoDockingPortBlockEntity> unmatchedConnectors = new ArrayList<>();
         for (CargoDockingPortBlockEntity connector : CargoDockingPortIndex.members(level, group)) {
-            if (!connector.isActiveConnectorForGroup()
+            if (!connector.isActiveConnector()
                 || connector.getBlockPos().equals(mainConnector)) continue;
             BlockPos retainedPos = previous == null ? null
                 : previous.secondaryMatches().get(connector.getBlockPos());

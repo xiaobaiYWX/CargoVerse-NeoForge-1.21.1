@@ -1,31 +1,27 @@
 package cn.or15.cargoverse.blockentity;
 
-import cn.or15.cargoverse.block.CargoDockingConnectorBlock;
+import cn.or15.cargoverse.block.CargoDockingConnectorBlock.ConnectorState;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CargoDockingClientAnimationTest {
     @Test
-    void authoredStatesMapToOneSharedPoseTimeline() {
-        assertEquals(0.0D, CargoDockingClientAnimation.targetPose(
-            CargoDockingConnectorBlock.ConnectorState.OFF));
-        assertEquals(1.0D, CargoDockingClientAnimation.targetPose(
-            CargoDockingConnectorBlock.ConnectorState.SEARCHING));
-        assertEquals(2.0D, CargoDockingClientAnimation.targetPose(
-            CargoDockingConnectorBlock.ConnectorState.CONNECTED));
-
-        assertEquals(0.0D, CargoDockingClientAnimation.lockOffsetAt(0.0D));
-        assertEquals(14.0D / 16.0D, CargoDockingClientAnimation.lockOffsetAt(1.0D));
-        assertEquals(5.0D / 16.0D, CargoDockingClientAnimation.lockOffsetAt(2.0D));
+    void onlyLockedStateTurnsTheConnectorNinetyDegrees() {
+        assertEquals(0, CargoDockingClientAnimation.targetAngle(ConnectorState.OFF));
+        assertEquals(0, CargoDockingClientAnimation.targetAngle(ConnectorState.SEARCHING));
+        assertEquals(90, CargoDockingClientAnimation.targetAngle(ConnectorState.CONNECTED));
     }
 
     @Test
-    void lockAndHandlesReachEachAuthoredKeyframeTogether() {
-        assertEquals(0.0D, CargoDockingClientAnimation.handleAngleAt(0.0D));
-        assertEquals(90.0D, CargoDockingClientAnimation.handleAngleAt(1.0D));
-        assertEquals(180.0D, CargoDockingClientAnimation.handleAngleAt(2.0D));
-        assertEquals(7.0D / 16.0D, CargoDockingClientAnimation.lockOffsetAt(0.5D));
-        assertEquals(19.0D / 32.0D, CargoDockingClientAnimation.lockOffsetAt(1.5D));
+    void lockAndUnlockInterpolateAndDoNotOvershoot() {
+        var animation = new CargoDockingClientAnimation();
+        animation.tick(ConnectorState.OFF);
+        animation.tick(ConnectorState.CONNECTED);
+        assertTrue(animation.angle(1) > 0 && animation.angle(1) < 90);
+        for (int i = 0; i < 20; i++) animation.tick(ConnectorState.CONNECTED);
+        assertEquals(90, animation.angle(1), 0.0001);
+        for (int i = 0; i < 20; i++) animation.tick(ConnectorState.OFF);
+        assertEquals(0, animation.angle(1), 0.0001);
     }
 }

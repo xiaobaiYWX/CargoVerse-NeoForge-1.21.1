@@ -12,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,16 +19,14 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Lifecycle facade for the docking state, pairing, constraints, inventory, and persistence modules. */
+/** Lifecycle facade for standard docking state, pairing, constraints, frequency and persistence. */
 public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     private final CargoDockingConstraintController constraintController;
     private final CargoDockingPairingService pairingService;
     private final CargoDockingStateMachine stateMachine;
-    private final CargoDockingGroupInventory groupInventory;
+    private int frequency;
     private final CargoDockingRestorer restorer;
     private final CargoDockingClientAnimation clientAnimation = new CargoDockingClientAnimation();
-    private final CargoDockingPortClientAnimation portClientAnimation = new CargoDockingPortClientAnimation();
-    private final CargoDockingPortVisualController portVisual = new CargoDockingPortVisualController(this);
     private boolean endpointIndexed;
 
     public CargoDockingPortBlockEntity(BlockPos pos, BlockState blockState) {
@@ -37,7 +34,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         this.constraintController = new CargoDockingConstraintController(this);
         this.pairingService = new CargoDockingPairingService(this, this.constraintController);
         this.stateMachine = new CargoDockingStateMachine(this, this.pairingService);
-        this.groupInventory = new CargoDockingGroupInventory(this);
         this.restorer = new CargoDockingRestorer(this, this.pairingService);
     }
 
@@ -66,7 +62,11 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
         }
     }
 
-    @Override public void setLevel(Level level) { super.setLevel(level); if (level instanceof ServerLevel server) this.restorer.scheduleAfterRegistration(server); }
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (level instanceof ServerLevel server) this.restorer.scheduleAfterRegistration(server);
+    }
 
     @Override
     public void tick() {
@@ -76,7 +76,6 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             this.stateMachine.tick(serverLevel);
         } else if (this.level != null && this.level.isClientSide) {
             if (this.isActiveConnector()) this.clientAnimation.tick(this.connectorState());
-            else if (this.isPassivePort()) this.portClientAnimation.tick(this.portVisualState());
         }
     }
 
@@ -179,68 +178,24 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
             : state.getValue(CargoDockingPortBlock.FACING);
     }
 
-    public float renderedLockOffset(float partialTick) {
+    public float renderedLockAngle(float partialTick) {
         return this.level != null && this.level.isClientSide
-            ? this.clientAnimation.lockOffset(partialTick)
-            : (float) CargoDockingClientAnimation.lockOffsetAt(
-                CargoDockingClientAnimation.targetPose(this.connectorState()));
-    }
-
-    public float renderedHandleAngle(float partialTick) {
-        return this.level != null && this.level.isClientSide
-            ? this.clientAnimation.handleAngle(partialTick)
-            : (float) CargoDockingClientAnimation.handleAngleAt(
-                CargoDockingClientAnimation.targetPose(this.connectorState()));
-    }
-
-    public float renderedPortGrappleAngle(float partialTick) {
-        return this.level != null && this.level.isClientSide
-            ? this.portClientAnimation.angle(partialTick)
-            : (float) (CargoDockingPortClientAnimation.targetOpenness(this.portVisualState())
-                * CargoDockingPortClientAnimation.READY_ANGLE);
-    }
-
-    CargoDockingPortVisualState portVisualState() {
-        return this.portVisual.state();
-    }
-
-    void setPortVisualState(CargoDockingPortVisualState visualState) {
-        this.portVisual.set(visualState);
+            ? this.clientAnimation.angle(partialTick)
+            : (float) CargoDockingClientAnimation.targetAngle(this.connectorState());
     }
 
     public Vec3 getDockingSurfacePosition() {
-        return Vec3.atCenterOf(this.worldPosition)
-            .add(Vec3.atLowerCornerOf(this.getFacing().getNormal()).scale(0.5D));
+        return Vec3.atCenterOf(this.worldPosition);
     }
 
-    String getDockingGroupIdentity() {
-        return this.groupInventory.identity();
-    }
+    public int getDockingFrequency() { return this.frequency; }
 
-    public ItemStack getDockingGroupItem(boolean first) {
-        return this.groupInventory.get(first);
-    }
-
-    public void setDockingGroupItem(boolean first, ItemStack stack) {
-        if (!this.isActiveConnector() || !this.groupInventory.set(first, stack)) return;
+    public void setDockingFrequency(int frequency) {
+        if (this.level == null || this.level.isClientSide || !this.isActiveConnector()
+            || !CargoDockingFrequency.isValid(frequency) || this.frequency == frequency) return;
+        this.frequency = frequency;
+        this.restorer.load(null);
         this.onDockingGroupChanged();
-    }
-
-    public void clearDockingGroupItems() {
-        if (!this.groupInventory.clear()) return;
-        this.onDockingGroupChanged();
-    }
-
-    public int getDockingGroupSlot(Vec3 hitLocation) {
-        return this.isActiveConnector() ? this.groupInventory.slotAt(hitLocation) : -1;
-    }
-
-    public int getDockingGroupSlotSide(Vec3 hitLocation, boolean first) {
-        return this.isActiveConnector() ? this.groupInventory.nearestSide(hitLocation, first) : -1;
-    }
-
-    boolean isActiveConnectorForGroup() {
-        return this.isActiveConnector();
     }
 
     boolean isActiveConnector() {
@@ -271,19 +226,17 @@ public class CargoDockingPortBlockEntity extends SmartBlockEntity {
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        CargoDockingPortPersistence.write(tag, registries, this.isActiveConnector(),
-            this.stateMachine, this.groupInventory,
+        CargoDockingPortPersistence.write(tag, this.isActiveConnector(),
+            this.stateMachine, this.frequency,
             this.restorer.pendingIdentity() != null ? this.restorer.pendingIdentity()
                 : this.pairingService.restoreIdentity());
-        this.portVisual.write(tag);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        CargoDockingPortPersistence.read(tag, registries, this.isActiveConnector(),
-            this.stateMachine, this.groupInventory, this.restorer);
-        this.portVisual.read(tag);
+        this.frequency = CargoDockingPortPersistence.read(tag, this.isActiveConnector(),
+            this.stateMachine, this.restorer);
     }
 
     public SubLevel getLatestSubLevel() {

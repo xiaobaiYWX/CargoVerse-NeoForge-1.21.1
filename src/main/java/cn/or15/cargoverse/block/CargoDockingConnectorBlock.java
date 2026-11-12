@@ -1,12 +1,17 @@
 package cn.or15.cargoverse.block;
 
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
+import cn.or15.cargoverse.menu.CargoDockingFrequencyMenu;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
+import dev.ryanhcode.sable.api.block.BlockSubLevelCollisionShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
@@ -30,15 +35,12 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.util.StringRepresentable;
 
-public class CargoDockingConnectorBlock extends BaseEntityBlock {
+public class CargoDockingConnectorBlock extends BaseEntityBlock implements BlockSubLevelCollisionShape {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final EnumProperty<ConnectorState> CONNECTOR_STATE = EnumProperty.create("connector_state", ConnectorState.class);
-
-    private static final VoxelShape SHAPE = Shapes.block();
 
     public CargoDockingConnectorBlock() {
         super(Properties.of()
@@ -62,7 +64,12 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return CargoDockingShapes.connector(state.getValue(FACING));
+    }
+
+    @Override
+    public VoxelShape getSubLevelCollisionShape(BlockGetter level, BlockState state) {
+        return CargoDockingShapes.connector(state.getValue(FACING));
     }
 
     @Override
@@ -73,21 +80,10 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
                                               Player player,
                                               InteractionHand hand,
                                               net.minecraft.world.phys.BlockHitResult hitResult) {
-        if (!isCreateWrench(stack)) {
-            if (!level.isClientSide
-                && level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector) {
-                int slot = connector.getDockingGroupSlot(hitResult.getLocation());
-                if (slot >= 0) connector.setDockingGroupItem(slot == 0, stack);
-                else return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            }
-            if (level.isClientSide && level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector
-                && connector.getDockingGroupSlot(hitResult.getLocation()) < 0) {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
-        }
-        if (!level.isClientSide) {
-            level.destroyBlock(pos, true, player);
+        if (isCreateWrench(stack)) {
+            if (!level.isClientSide) level.destroyBlock(pos, true, player);
+        } else {
+            openFrequencyMenu(level, pos, player);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -95,22 +91,25 @@ public class CargoDockingConnectorBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, net.minecraft.world.phys.BlockHitResult hitResult) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector) {
-            int slot = connector.getDockingGroupSlot(hitResult.getLocation());
-            if (slot >= 0) connector.setDockingGroupItem(slot == 0, ItemStack.EMPTY);
-            else if (player.isShiftKeyDown()) connector.clearDockingGroupItems();
+        openFrequencyMenu(level, pos, player);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    public static void openFrequencyMenu(Level level, BlockPos pos, Player player) {
+        if (player instanceof ServerPlayer server
+            && level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector
+            && CargoDockingFrequencyMenu.canEdit(player, connector)) {
+            server.openMenu(new SimpleMenuProvider(
+                (id, inventory, p) -> new CargoDockingFrequencyMenu(id, inventory, connector),
+                Component.translatable("screen.cargoverse.docking_frequency.title")),
+                buffer -> { buffer.writeBlockPos(pos); buffer.writeVarInt(connector.getDockingFrequency()); });
         }
-        if (level.getBlockEntity(pos) instanceof CargoDockingPortBlockEntity connector
-            && (connector.getDockingGroupSlot(hitResult.getLocation()) >= 0 || player.isShiftKeyDown())) {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-        return InteractionResult.PASS;
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState()
-            .setValue(FACING, BlockPlacementFacing.sixWayFacingPlayer(context))
+            .setValue(FACING, context.getClickedFace())
             .setValue(CONNECTOR_STATE, ConnectorState.OFF);
     }
 

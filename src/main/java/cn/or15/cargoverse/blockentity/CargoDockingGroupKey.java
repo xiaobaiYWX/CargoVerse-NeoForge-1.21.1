@@ -5,12 +5,12 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import java.util.UUID;
 
 /** Stable identity for one connector group on one movable structure. */
-record CargoDockingGroupKey(UUID structureId, String groupName) {
+record CargoDockingGroupKey(UUID structureId, int frequency) {
     static CargoDockingGroupKey from(CargoDockingPortBlockEntity port) {
-        if (port == null || !port.isActiveConnectorForGroup()) return null;
+        if (port == null || !port.isActiveConnector()) return null;
         SubLevel subLevel = port.getLatestSubLevel();
         UUID structureId = subLevel == null ? null : subLevel.getUniqueId();
         return structureId == null ? null
-            : new CargoDockingGroupKey(structureId, port.getDockingGroupIdentity());
+            : new CargoDockingGroupKey(structureId, port.getDockingFrequency());
     }
 }

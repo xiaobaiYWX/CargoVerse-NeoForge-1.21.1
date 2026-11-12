@@ -18,13 +18,11 @@ public final class CargoDockingConnectorInteractionHandler {
             || !event.getEntity().getMainHandItem().isEmpty()
             || !event.getEntity().getOffhandItem().isEmpty()
             || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof CargoDockingConnectorBlock)
-            || !(event.getLevel().getBlockEntity(event.getPos()) instanceof CargoDockingPortBlockEntity connector)) {
+            || !(event.getLevel().getBlockEntity(event.getPos()) instanceof CargoDockingPortBlockEntity)) {
             return;
         }
 
-        int slot = connector.getDockingGroupSlot(event.getHitVec().getLocation());
-        if (slot >= 0) connector.setDockingGroupItem(slot == 0, net.minecraft.world.item.ItemStack.EMPTY);
-        else connector.clearDockingGroupItems();
+        CargoDockingConnectorBlock.openFrequencyMenu(event.getLevel(), event.getPos(), event.getEntity());
         event.setUseBlock(TriState.FALSE);
         event.setUseItem(TriState.FALSE);
         event.setCancellationResult(InteractionResult.SUCCESS);

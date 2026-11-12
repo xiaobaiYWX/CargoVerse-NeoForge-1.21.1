@@ -7,7 +7,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** Bridges completed Sable substeps to docking overload monitoring and safe game-state cleanup. */
+/** Bridges completed Sable substeps to optional load diagnostics. */
 @EventBusSubscriber(modid = CargoVerseMod.MOD_ID)
 public final class CargoDockingPhysicsEvents {
     private CargoDockingPhysicsEvents() {
@@ -21,7 +21,6 @@ public final class CargoDockingPhysicsEvents {
     @SubscribeEvent
     public static void onServerTickPost(ServerTickEvent.Post event) {
         for (ServerLevel level : event.getServer().getAllLevels()) {
-            CargoDockingConnectorGroupManager.processOverloadBreaks(level);
             CargoDockingPhysicsMonitor.tick(level);
         }
     }

@@ -68,6 +68,15 @@ final class CargoDockingPairingService {
     void setDock(CargoDockingPortBlockEntity other) {
         if (!(this.port.getLevel() instanceof ServerLevel level) || other == null
             || other.getLevel() != level || this.hasOtherPort()) return;
+        if (!this.port.isActiveConnector() || !other.isPassivePort()
+            || other.hasOtherPort() || !CargoDockingConnectorGroupManager.canPair(this.port, other)
+            || !directionsOpposed(level, this.port, other)
+            || !tipsWithin(level, this.port, other, RESTORE_DISTANCE)) return;
+        CargoDockingGroupKey group = CargoDockingGroupKey.from(this.port);
+        CargoDockingGroupKey owner = CargoDockingPortIndex.supportOwner(level, other.getBlockPos());
+        if (owner != null && !owner.equals(group)) return;
+        CargoDockingSupportSnapshot complete = CargoDockingCompleteness.prepare(level, this.port, other);
+        if (complete == null) return;
         if (!this.constraints.connect(level, other)) return;
         this.logicalPeer = CargoDockingEndpointIdentity.from(other);
         if (this.logicalPeer == null) {
@@ -77,12 +86,9 @@ final class CargoDockingPairingService {
         this.otherPortPos = other.getBlockPos().immutable();
         other.pairingService().otherPortPos = this.port.getBlockPos().immutable();
         this.setMagnetTarget(null);
-        other.setPortVisualState(this.constraints.isAligning()
-            ? CargoDockingPortVisualState.CLOSING
-            : CargoDockingPortVisualState.NORMAL);
         CargoDockingPortIndex.recordPair(level, this.port, other);
         this.port.clearSearchTimer();
-        CargoDockingConnectorGroupManager.onPhysicalDock(this.port, other);
+        CargoDockingConnectorGroupManager.onPhysicalDock(this.port, other, complete);
         this.port.setChanged();
         other.setChanged();
     }
@@ -118,15 +124,14 @@ final class CargoDockingPairingService {
     }
 
     boolean canLockWith(CargoDockingPortBlockEntity other) {
-        return this.canPairWith(other) && this.port.getLevel() instanceof ServerLevel level
-            && directionsOpposed(level, this.port, other)
-            && tipsWithin(level, this.port, other, LOCK_DISTANCE);
+        return this.canGuideWith(other, LOCK_DISTANCE);
     }
 
     boolean canGuideWith(CargoDockingPortBlockEntity other, double maxDistance) {
         return this.canPairWith(other) && this.port.getLevel() instanceof ServerLevel level
             && directionsOpposed(level, this.port, other)
-            && tipsWithin(level, this.port, other, maxDistance);
+            && tipsWithin(level, this.port, other, maxDistance)
+            && CargoDockingCompleteness.hasEnoughConnectors(this.port, other);
     }
 
     void reset() {
@@ -153,9 +158,6 @@ final class CargoDockingPairingService {
             CargoDockingPortIndex.clearPair(level, this.port.getBlockPos());
         }
         this.otherPortPos = null;
-        if (this.port.isPassivePort()) {
-            this.port.setPortVisualState(CargoDockingPortVisualState.READY);
-        }
         return changed;
     }
 
@@ -164,18 +166,16 @@ final class CargoDockingPairingService {
         double nearestDistance = Double.MAX_VALUE;
         for (CargoDockingPortBlockEntity other
             : CargoDockingPortIndex.nearby(level, this.port, MAGNET_PAIR_DISTANCE)) {
-            if (!this.canPairWith(other) || CargoDockingPortIndex.hasDockBetween(level, this.port, other)) continue;
-            if (directionsOpposed(level, this.port, other)
-                && tipsWithin(level, this.port, other, LOCK_DISTANCE)) {
+            if (!this.canGuideWith(other, MAGNET_PAIR_DISTANCE)
+                || CargoDockingPortIndex.hasDockBetween(level, this.port, other)) continue;
+            if (tipsWithin(level, this.port, other, LOCK_DISTANCE)) {
                 this.setDock(other);
-                return;
+                if (this.hasOtherPort()) return;
             }
-            if (this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
-                double distance = tipDistance(level, this.port, other);
-                if (distance < nearestDistance) {
-                    nearest = other;
-                    nearestDistance = distance;
-                }
+            double distance = tipDistance(level, this.port, other);
+            if (distance < nearestDistance) {
+                nearest = other;
+                nearestDistance = distance;
             }
         }
         this.setMagnetTarget(nearest);
@@ -185,19 +185,14 @@ final class CargoDockingPairingService {
         if (this.magnetTargetPos == null) return false;
         BlockEntity blockEntity = level.getBlockEntity(this.magnetTargetPos);
         if (!(blockEntity instanceof CargoDockingPortBlockEntity other)
-            || !this.canPairWith(other)
+            || !this.canGuideWith(other, MAGNET_PAIR_DISTANCE)
             || CargoDockingPortIndex.hasDockBetween(level, this.port, other)) {
             this.setMagnetTarget(null);
             return false;
         }
-        if (directionsOpposed(level, this.port, other)
-            && tipsWithin(level, this.port, other, LOCK_DISTANCE)) {
+        if (tipsWithin(level, this.port, other, LOCK_DISTANCE)) {
             this.setDock(other);
-            return true;
-        }
-        if (!this.canGuideWith(other, MAGNET_PAIR_DISTANCE)) {
-            this.setMagnetTarget(null);
-            return false;
+            if (this.hasOtherPort()) return true;
         }
         CargoDockingPortPair.guideTogether(level, this.port, other);
         return true;

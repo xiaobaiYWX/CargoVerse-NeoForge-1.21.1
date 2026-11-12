@@ -13,8 +13,8 @@ class CargoDockingPortIndexTest {
     void passivePortOwnershipIsMaintainedIncrementally() {
         CargoDockingPortIndex.LevelIndex index = new CargoDockingPortIndex.LevelIndex();
         BlockPos passivePort = new BlockPos(4, 5, 6);
-        CargoDockingGroupKey first = new CargoDockingGroupKey(UUID.randomUUID(), "first");
-        CargoDockingGroupKey second = new CargoDockingGroupKey(UUID.randomUUID(), "second");
+        CargoDockingGroupKey first = new CargoDockingGroupKey(UUID.randomUUID(), 0);
+        CargoDockingGroupKey second = new CargoDockingGroupKey(UUID.randomUUID(), 1);
 
         index.recordOwningGroup(passivePort, first);
         assertEquals(first, index.owningGroup(passivePort));
@@ -33,8 +33,8 @@ class CargoDockingPortIndexTest {
     void visualSupportOwnershipDoesNotReplacePhysicalOwnership() {
         CargoDockingPortIndex.LevelIndex index = new CargoDockingPortIndex.LevelIndex();
         BlockPos passivePort = new BlockPos(7, 8, 9);
-        CargoDockingGroupKey physical = new CargoDockingGroupKey(UUID.randomUUID(), "physical");
-        CargoDockingGroupKey support = new CargoDockingGroupKey(UUID.randomUUID(), "support");
+        CargoDockingGroupKey physical = new CargoDockingGroupKey(UUID.randomUUID(), 0);
+        CargoDockingGroupKey support = new CargoDockingGroupKey(UUID.randomUUID(), 1);
 
         index.recordOwningGroup(passivePort, physical);
         index.recordSupportOwner(passivePort, support);

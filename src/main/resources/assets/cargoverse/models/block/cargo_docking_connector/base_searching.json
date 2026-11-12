@@ -1,0 +1,7 @@
+{
+  "parent": "cargoverse:block/cargo_docking_connector/base",
+  "textures": {
+    "2": "cargoverse:block/cargo_docking_connector/turnlock_connector_searching",
+    "particle": "cargoverse:block/cargo_docking_connector/turnlock_connector_searching"
+  }
+}
