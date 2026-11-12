@@ -21,7 +21,7 @@ public abstract class SixWayFacingBlock extends BaseEntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, BlockPlacementFacing.sixWayFacingPlayer(context));
+        return this.defaultBlockState().setValue(FACING, context.getClickedFace());
     }
 
     @Override

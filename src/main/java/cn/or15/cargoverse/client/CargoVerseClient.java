@@ -7,8 +7,6 @@ import cn.or15.cargoverse.client.gui.instrument.HolographicProjection;
 import cn.or15.cargoverse.registry.ModMenus;
 import cn.or15.cargoverse.registry.ModBlockEntities;
 import cn.or15.cargoverse.client.renderer.CargoDockingConnectorRenderer;
-import cn.or15.cargoverse.client.renderer.HeavyDockingInterfaceRenderer;
-import cn.or15.cargoverse.client.renderer.HeavyConnectionPointRenderer;
 import cn.or15.cargoverse.client.renderer.InstrumentTestRenderer;
 import cn.or15.cargoverse.client.renderer.TradePointInformationCabinetRenderer;
 import cn.or15.cargoverse.client.renderer.WarehouseInformationCabinetRenderer;
@@ -58,15 +56,6 @@ public final class CargoVerseClient {
         ModParticles.registerProviders(event);
     }
 
-    public static final ModelResourceLocation HEAVY_DOCKING_CONNECTOR_ROD =
-        ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(
-            CargoVerseMod.MOD_ID, "block/heavy_docking/connector_rod"));
-    public static final ModelResourceLocation HEAVY_DOCKING_MAIN = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking"));
-    public static final ModelResourceLocation HEAVY_DOCKING_PART = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_docking_interface_part"));
-    public static final ModelResourceLocation HEAVY_CONNECTION_POINT = ModelResourceLocation.standalone(
-        ResourceLocation.fromNamespaceAndPath(CargoVerseMod.MOD_ID, "block/heavy_connection_point"));
     public static final ModelResourceLocation TRADE_POINT_INFORMATION_CABINET =
         standaloneBlockModel("trade_point_information_cabinet/complete");
     public static final ModelResourceLocation WAREHOUSE_INFORMATION_CABINET =
@@ -96,10 +85,6 @@ public final class CargoVerseClient {
     @SubscribeEvent
     public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
         event.register(standaloneBlockModel("navigation_guide/arrow"));
-        event.register(HEAVY_DOCKING_CONNECTOR_ROD);
-        event.register(HEAVY_DOCKING_MAIN);
-        event.register(HEAVY_DOCKING_PART);
-        event.register(HEAVY_CONNECTION_POINT);
         event.register(TRADE_POINT_INFORMATION_CABINET);
         event.register(WAREHOUSE_INFORMATION_CABINET);
         event.register(CONTAINER_LOADER);
@@ -190,10 +175,8 @@ public final class CargoVerseClient {
         event.registerBlockEntityRenderer(ModBlockEntities.TRADE_MAP_TABLE.get(),
             cn.or15.cargoverse.client.renderer.TradeMapTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CARGO_DOCKING_PORT.get(), CargoDockingConnectorRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_DOCKING_INTERFACE.get(), HeavyDockingInterfaceRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAVIGATION_GUIDE.get(),
             cn.or15.cargoverse.client.renderer.NavigationGuideRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.HEAVY_CONNECTION_POINT.get(), HeavyConnectionPointRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.INSTRUMENT_TEST.get(),
             InstrumentTestRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VEHICLE_INSTRUMENT_TEST.get(),

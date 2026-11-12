@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "container": "cargoverse:spl/cistern_sd_xl",
+  "duration_ticks": 1400,
+  "required_license": "XL",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 224
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:oak_planks"
+      },
+      "count": 112
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 56
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "create:fluid_tank"
+      },
+      "count": 14
+    }
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 1260
+  }
+}

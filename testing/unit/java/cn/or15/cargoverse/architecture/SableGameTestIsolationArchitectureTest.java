@@ -26,7 +26,7 @@ class SableGameTestIsolationArchitectureTest {
         Set<String> batches = new HashSet<>();
         int gameTestCount = 0;
 
-        for (String sourceName : Set.of("CargoDockingGameTests.java", "RotaryDockingGameTests.java",
+        for (String sourceName : Set.of("CargoDockingGameTests.java",
                 "MassTrimPhysicsGameTests.java", "../rail/CargoRailGameTests.java")) {
             String source = Files.readString(root.resolve(sourceName));
             assertTrue(source.contains("SableTestHelper.spawnSubLevel("),

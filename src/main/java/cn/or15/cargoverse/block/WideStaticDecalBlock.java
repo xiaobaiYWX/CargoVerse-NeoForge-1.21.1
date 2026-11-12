@@ -13,6 +13,10 @@ public final class WideStaticDecalBlock extends StaticDecalBlock {
 
     @Override
     protected DecalSize nextSize(DecalSize current) {
-        return current == DecalSize.WIDE_ONE ? DecalSize.WIDE_TWO : DecalSize.WIDE_ONE;
+        return switch (current) {
+            case WIDE_ONE -> DecalSize.WIDE_TWO;
+            case WIDE_TWO -> DecalSize.WIDE_THREE;
+            default -> DecalSize.WIDE_ONE;
+        };
     }
 }

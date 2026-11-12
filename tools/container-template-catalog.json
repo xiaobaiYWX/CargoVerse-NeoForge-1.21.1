@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-10-21",
+  "date": "2026-11-13",
   "containers": [
     {
       "id": "cargoverse:aui/atlas_sd_s",
@@ -103,7 +103,7 @@
         7
       ],
       "source_sha256": "4b8329a768786e57d0aeabfa6ff64b9af0f2c89ad609428ae88b804177e6b3ee",
-      "sha256": "4b8329a768786e57d0aeabfa6ff64b9af0f2c89ad609428ae88b804177e6b3ee",
+      "sha256": "73a112de14c3148d28140ff8aaf38f02ccc7d6d8769a8a4adfe04251842b5e8c",
       "repairs": []
     },
     {
@@ -116,7 +116,7 @@
         9
       ],
       "source_sha256": "e786cd5e72195224af0743ea8a6731ee8e57f8bab1042c6e0267e9bfc880c722",
-      "sha256": "e786cd5e72195224af0743ea8a6731ee8e57f8bab1042c6e0267e9bfc880c722",
+      "sha256": "d20724e548c58ea8fd330f0e9d8a8fe581f0210687fa6950bfe8cda972c6dc4f",
       "repairs": []
     },
     {
@@ -129,7 +129,7 @@
         10
       ],
       "source_sha256": "83b5671483b5f7bf90a3d7b21bccac602fa2ea86dd33e7f1ec9a7fdc56ed44c0",
-      "sha256": "83b5671483b5f7bf90a3d7b21bccac602fa2ea86dd33e7f1ec9a7fdc56ed44c0",
+      "sha256": "62c5f21dbffe4a1d5ff06e6649d0d70ab2a511bb4f56fd2a45269b66ae5fd102",
       "repairs": []
     },
     {
@@ -317,7 +317,7 @@
         8
       ],
       "source_sha256": "5d85587249379322982ef15df222327c7c965a0653fb278b89df2cb8ad1df97a",
-      "sha256": "74b545ff483e1ac9c5fd13f7b63d9e9c300572d42582b53d43fae23b560425fb",
+      "sha256": "d19a52ccfe6d2f8d9616f08281b5da33da18239000253d98a9cc5ede127e9ae5",
       "repairs": [
         "清理导出时遗留的 Create／领地作者身份字段 4 项"
       ]
@@ -332,7 +332,7 @@
         9
       ],
       "source_sha256": "c4c6b37ef8352bdf76dacf7f6db8969c880ef2ea18ff1ae060dd3618124a089d",
-      "sha256": "de2a9992469c6660b9393306208f97d79b516aae92256c31592d3d85252003c1",
+      "sha256": "68a1a75aa3fb360ad40f75b220d87c84929029ef230f941ef5d7097912bbe25c",
       "repairs": [
         "清理导出时遗留的 Create／领地作者身份字段 4 项"
       ]
@@ -347,7 +347,7 @@
         10
       ],
       "source_sha256": "c10ba08011ca8dbc2cfcc895e5c81db06894ef53048de78b47aae28695416c33",
-      "sha256": "66f98f837755efca09d1bef42bc9cfdf35bb7bc356de8a2ebbd8563d45c0800b",
+      "sha256": "e1ad1c23fb60a354961de125e47a47d8e53b198757baee060213e0f888abab45",
       "repairs": [
         "清理导出时遗留的 Create／领地作者身份字段 8 项"
       ]
@@ -401,7 +401,7 @@
         5
       ],
       "source_sha256": "320575f2bf34cdb21f984cc8d9de9044ba6d78e3a0a71833b660598e25b7d482",
-      "sha256": "320575f2bf34cdb21f984cc8d9de9044ba6d78e3a0a71833b660598e25b7d482",
+      "sha256": "7ecebfdca36bd05302f3ccaaa95a978ea8b6c83374b308e3e749e49b2c761f87",
       "repairs": []
     },
     {
@@ -414,7 +414,7 @@
         8
       ],
       "source_sha256": "12a1e0a9859ebb57bf3b9af4a9460097148809e9e49eaf66f6b932b45a4fd123",
-      "sha256": "12a1e0a9859ebb57bf3b9af4a9460097148809e9e49eaf66f6b932b45a4fd123",
+      "sha256": "2cddfd0d6b0c6c6d847adebdd5134a773525bde1c79f29daddfa789649243933",
       "repairs": []
     },
     {
@@ -427,7 +427,7 @@
         9
       ],
       "source_sha256": "5bb391168f5c5b4b8978a83f0739e1797fe647e905bd9d0ad43b0ba144a37b33",
-      "sha256": "5bb391168f5c5b4b8978a83f0739e1797fe647e905bd9d0ad43b0ba144a37b33",
+      "sha256": "deab7bcabfef5b5c178c71b0edeadad87ae69ff6e5a6a2bba650f674c4aef265",
       "repairs": []
     },
     {
@@ -485,7 +485,7 @@
         16
       ],
       "source_sha256": "e84a52f83eea2f44a673f85bb145e06b3befd3ccf9a2af8ad853892f3723f534",
-      "sha256": "9fa7d0ac1dfb495483dceae75937eae0594d13e4a45a494fc39166c2f39f22c6",
+      "sha256": "81f0a347fa0ed8a2a7db74a5993e3533411a987236553e267151b18e31f046ca",
       "repairs": [
         "清理导出时遗留的 Create／领地作者身份字段 16 项"
       ]

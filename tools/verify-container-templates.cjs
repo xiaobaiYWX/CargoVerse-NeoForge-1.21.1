@@ -27,7 +27,7 @@ for(const row of catalog){
  assert.deepEqual([...slots].sort(),['0','1','2','3','4']);blocks+=n.blocks.length;
 }
 const definitions=walk(path.join(data,'cargo_containers')).filter(f=>f.endsWith('.json'));
-const current=definitions.filter(f=>{const d=read(f);return d.allowed_cargo_classes[0]==='solid'&&!d.tags.includes('not_manufacturable');});
+const current=definitions.filter(f=>{const d=read(f);return d.allowed_cargo_classes[0]==='solid'&&!d.tags.includes('not_manufacturable')&&!d.tags.includes('starter');});
 assert.deepEqual(new Set(current.map(f=>'cargoverse:'+path.relative(path.join(data,'cargo_containers'),f).replaceAll('\\','/').slice(0,-5))),ids);
-assert.equal(catalog.length,45);assert.equal(definitions.length,73);
+assert.equal(catalog.length,45);assert.equal(definitions.length,90);
 console.log(JSON.stringify({current:ids.size,definitions:definitions.length,templates:templates.size,blocks,verified:true}));

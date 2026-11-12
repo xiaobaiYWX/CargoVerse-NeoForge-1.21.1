@@ -102,7 +102,7 @@ public class StaticDecalBlock extends Block {
     }
 
     public enum DecalSize implements StringRepresentable {
-        ONE("1x1"), TWO("2x2"), THREE("3x3"), WIDE_ONE("1x3"), WIDE_TWO("2x6");
+        ONE("1x1"), TWO("2x2"), THREE("3x3"), WIDE_ONE("1x3"), WIDE_TWO("2x6"), WIDE_THREE("3x9");
         private final String name;
         DecalSize(String name) { this.name = name; }
         public DecalSize nextSquare() { return this == ONE ? TWO : this == TWO ? THREE : ONE; }

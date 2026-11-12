@@ -22,7 +22,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.simibubi.create.api.stress.BlockStressValues;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 @Mod(CargoVerseMod.MOD_ID)
@@ -48,11 +47,7 @@ public class CargoVerseMod {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            WorldUiBootstrap.bootstrap();
-            BlockStressValues.IMPACTS.register(
-                ModBlocks.HEAVY_DOCKING_INTERFACE.get(), () -> 6.0D);
-        });
+        event.enqueueWork(WorldUiBootstrap::bootstrap);
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {

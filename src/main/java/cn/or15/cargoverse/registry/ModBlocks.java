@@ -16,9 +16,6 @@ import cn.or15.cargoverse.block.MagneticBoardBlock;
 import cn.or15.cargoverse.block.CargoRailBlock;
 import cn.or15.cargoverse.block.CargoRailStopBlock;
 import cn.or15.cargoverse.block.CargoRailInterfaceBlock;
-import cn.or15.cargoverse.block.RotaryDockingConnectorBlock;
-import cn.or15.cargoverse.block.HeavyConnectionPointBlock;
-import cn.or15.cargoverse.block.HeavyDockingInterfacePartBlock;
 import cn.or15.cargoverse.block.TradeMapTableBlock;
 import cn.or15.cargoverse.block.InstrumentTestBlock;
 import cn.or15.cargoverse.block.VehicleInstrumentTestBlock;
@@ -72,15 +69,6 @@ public final class ModBlocks {
 
     public static final DeferredHolder<Block, Block> CARGO_DOCKING_CONNECTOR =
         BLOCKS.register("cargo_docking_connector", CargoDockingConnectorBlock::new);
-
-    public static final DeferredHolder<Block, Block> HEAVY_DOCKING_INTERFACE =
-        BLOCKS.register("heavy_docking_interface", RotaryDockingConnectorBlock::new);
-
-    public static final DeferredHolder<Block, Block> HEAVY_DOCKING_INTERFACE_PART =
-        BLOCKS.register("heavy_docking_interface_part", HeavyDockingInterfacePartBlock::new);
-
-    public static final DeferredHolder<Block, Block> HEAVY_CONNECTION_POINT =
-        BLOCKS.register("heavy_connection_point", HeavyConnectionPointBlock::new);
 
     public static final DeferredHolder<Block, Block> FREIGHT_ELECTROMAGNET =
         BLOCKS.register("freight_electromagnet", FreightElectromagnetBlock::new);

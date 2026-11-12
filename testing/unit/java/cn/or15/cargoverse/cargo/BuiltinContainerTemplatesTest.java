@@ -108,7 +108,7 @@ class BuiltinContainerTemplatesTest {
                     }
                     if (name.equals("cargoverse:cargo_type_decal_marker")) classification++;
                     if (name.equals("cargoverse:affix_decal_marker")) slots.add(state.getCompound("Properties").getString("slot"));
-                    if (Set.of("cargoverse:cargo_docking_port", "cargoverse:heavy_connection_point",
+                    if (Set.of("cargoverse:cargo_docking_port",
                         "cargoverse:cargo_rail_interface", "cargoverse:magnetic_board", "simulated:rope_connector").contains(name)) ports++;
                     var be = block.getCompound("nbt");
                     for (String forbidden : Set.of("Owner", "aeroclaims:Placer", "Items", "CargoId", "PhysicsId"))
@@ -118,7 +118,11 @@ class BuiltinContainerTemplatesTest {
                 }
                 assertTrue(mass > 0, template);
                 assertTrue(classification > 0, template);
-                assertTrue(ports > 0, template);
+                if (template.contains("_hd_")) {
+                    assertEquals(0, ports, template + " has no supported docking hardware");
+                } else {
+                    assertTrue(ports > 0, template);
+                }
                 assertEquals(Set.of("0", "1", "2", "3", "4"), slots, template);
             }
         }

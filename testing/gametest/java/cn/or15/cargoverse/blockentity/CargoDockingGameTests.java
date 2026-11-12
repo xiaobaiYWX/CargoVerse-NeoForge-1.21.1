@@ -208,7 +208,6 @@ public final class CargoDockingGameTests {
             player.setPos(eye.x, eye.y - player.getEyeHeight(), eye.z);
             for (Block block : java.util.List.of(ModBlocks.CARGO_DOCKING_PORT.get(), ModBlocks.CARGO_DOCKING_CONNECTOR.get(),
                     ModBlocks.FREIGHT_ELECTROMAGNET.get(), ModBlocks.MAGNETIC_BOARD.get(),
-                    ModBlocks.HEAVY_DOCKING_INTERFACE.get(), ModBlocks.HEAVY_CONNECTION_POINT.get(),
                     ModBlocks.CARGO_RAIL_INTERFACE.get())) {
                 var context = new net.minecraft.world.item.context.BlockPlaceContext(helper.getLevel(), player,
                     net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(block),
@@ -217,15 +216,10 @@ public final class CargoDockingGameTests {
                 helper.assertTrue(context.getClickedPos().equals(pos), "Placement fixture selected another position");
                 var state = block.getStateForPlacement(context);
                 helper.assertTrue(state != null, "Placement unexpectedly rejected " + block + ", face=" + expected + ", pos=" + pos);
-                boolean heavy = block == ModBlocks.HEAVY_DOCKING_INTERFACE.get() || block == ModBlocks.HEAVY_CONNECTION_POINT.get();
                 Direction front = java.util.Arrays.stream(context.getNearestLookingDirections())
                     .filter(direction -> direction.getAxis() != expected.getAxis()).findFirst().orElseThrow().getOpposite();
-                helper.assertTrue(state.getValue(CargoDockingPortBlock.FACING) == (heavy ? front : expected),
+                helper.assertTrue(state.getValue(CargoDockingPortBlock.FACING) == expected,
                     "Placement does not use the native local directions: " + block + ", face=" + expected + ", pose=" + pose);
-                if (heavy) helper.assertTrue(state.getValue(block == ModBlocks.HEAVY_CONNECTION_POINT.get()
-                    ? cn.or15.cargoverse.block.HeavyConnectionPointBlock.MOUNT_FACE
-                    : cn.or15.cargoverse.block.RotaryDockingConnectorBlock.MOUNT_FACE) == expected,
-                    "Heavy mount does not use the clicked face");
                 if (block == ModBlocks.CARGO_RAIL_INTERFACE.get()) helper.assertTrue(
                     state.getValue(cn.or15.cargoverse.block.CargoRailInterfaceBlock.AXIS) == front.getAxis(),
                     "Trolley axis does not follow the native local look order");

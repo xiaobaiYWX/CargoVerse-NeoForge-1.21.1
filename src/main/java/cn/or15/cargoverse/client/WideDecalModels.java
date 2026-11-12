@@ -46,14 +46,35 @@ public final class WideDecalModels {
         }
     }
 
-    private static final class AnchoredDecalModel extends BakedModelWrapper<BakedModel> {
+    static final class AnchoredDecalModel extends BakedModelWrapper<BakedModel> {
         private final Direction facing;
-        private final StaticDecalBlock.DecalSize size;
+        private final int scale;
+        private final float down;
+        private final float offset;
+        private final Direction left;
 
-        private AnchoredDecalModel(BakedModel original, Direction facing, StaticDecalBlock.DecalSize size) {
+        AnchoredDecalModel(BakedModel original, Direction facing, StaticDecalBlock.DecalSize size) {
             super(original);
             this.facing = facing;
-            this.size = size;
+            this.scale = switch (size) {
+                case WIDE_TWO -> 2;
+                case WIDE_THREE -> 3;
+                default -> 1;
+            };
+            int width = switch (size) {
+                case TWO -> 2;
+                case THREE, WIDE_ONE -> 3;
+                case WIDE_TWO -> 6;
+                case WIDE_THREE -> 9;
+                default -> 1;
+            };
+            this.down = switch (size) {
+                case TWO -> 0.5F;
+                case THREE -> 1.0F;
+                default -> 0.0F;
+            };
+            this.left = facing.getClockWise();
+            this.offset = (width - 1) * 0.5F;
         }
 
         @Override
@@ -78,19 +99,12 @@ public final class WideDecalModels {
                     float x = Float.intBitsToFloat(vertices[base]);
                     float y = Float.intBitsToFloat(vertices[base + 1]);
                     float z = Float.intBitsToFloat(vertices[base + 2]);
-                    float horizontal = facing.getAxis() == Direction.Axis.Z ? x : z;
-                    switch (size) {
-                        case TWO -> { horizontal += 0.5F; y -= 0.5F; }
-                        case THREE -> { horizontal += 1.0F; y -= 1.0F; }
-                        case WIDE_ONE -> horizontal += 1.0F;
-                        case WIDE_TWO -> {
-                            horizontal = (horizontal + 1.0F) * 2.0F;
-                            y = 1.0F + (y - 1.0F) * 2.0F;
-                        }
-                        default -> { }
+                    if (facing.getAxis() == Direction.Axis.Z) {
+                        x = 0.5F + (x - 0.5F) * scale + left.getStepX() * offset;
+                    } else {
+                        z = 0.5F + (z - 0.5F) * scale + left.getStepZ() * offset;
                     }
-                    if (facing.getAxis() == Direction.Axis.Z) x = horizontal;
-                    else z = horizontal;
+                    y = 1.0F + (y - 1.0F) * scale - down;
                     vertices[base] = Float.floatToRawIntBits(x);
                     vertices[base + 1] = Float.floatToRawIntBits(y);
                     vertices[base + 2] = Float.floatToRawIntBits(z);

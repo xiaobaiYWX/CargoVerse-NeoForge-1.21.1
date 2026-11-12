@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "manufacturer": "cargoverse:hec",
+  "trade_currency": "cargoverse:void_byte",
+  "template": "cargoverse:cargo/hec/apollo/hec_apollo_sd_x",
+  "display_name": "HEC Boreas 温控液罐 X 型",
+  "description": "温敏工业液体运输柜，提供密封、隔热、主动调温与遮光保护。；X／XL 大宗运输规格，指定系列模板待制作，当前禁止制造。",
+  "size_class": "X",
+  "dispatch_points": 6,
+  "empty_mass": 355,
+  "allowed_cargo_classes": [
+    "liquid"
+  ],
+  "cargo_class_capacity_modifiers": {},
+  "tags": [
+    "series.hec.boreas",
+    "not_manufacturable",
+    "missing_template"
+  ],
+  "capacity": 480,
+  "abilities": {
+    "cargoverse:sealing": {
+      "level": 2
+    },
+    "cargoverse:vacuum_insulation": {
+      "level": 2,
+      "exchange_time_seconds": 480
+    },
+    "cargoverse:thermal_control": {
+      "level": 3,
+      "target_min": -20,
+      "target_max": 80,
+      "rate_per_second": 0.6,
+      "supported_modes": [
+        "cooling",
+        "heating"
+      ]
+    },
+    "cargoverse:light_blocking": {
+      "level": 1,
+      "reduction": 15
+    }
+  }
+}

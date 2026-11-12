@@ -27,7 +27,7 @@ final class CargoRailMount {
     }
 
     static Direction.Axis placementAxis(BlockPlaceContext context, Direction face) {
-        Direction.Axis preferred = BlockPlacementFacing.inPlaneFacingPlayer(context, face).getAxis();
+        Direction.Axis preferred = BlockPlacementFacing.inPlaneDirection(context, face).getAxis();
         Direction.Axis best = preferred;
         int bestScore = matchingNeighbours(context.getLevel(), context.getClickedPos(), face, preferred);
         for (Direction.Axis axis : Direction.Axis.values()) {

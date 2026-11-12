@@ -48,8 +48,6 @@ public final class CargoSystem {
         output.accept(ModItems.CARGO_BLUEPRINT_PRINTER.get());
         output.accept(ModItems.CARGO_INFORMATION_PDA.get());
         output.accept(ModItems.CARGO_DOCKING_CONNECTOR.get());
-        output.accept(ModItems.HEAVY_DOCKING_INTERFACE.get());
-        output.accept(ModItems.HEAVY_CONNECTION_POINT.get());
         output.accept(ModItems.CARGO_DOCKING_PORT.get());
         output.accept(ModItems.FREIGHT_ELECTROMAGNET.get());
         output.accept(ModItems.MAGNETIC_BOARD.get());

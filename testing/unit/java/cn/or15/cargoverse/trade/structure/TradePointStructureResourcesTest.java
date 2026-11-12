@@ -122,8 +122,8 @@ class TradePointStructureResourcesTest {
             registrationStations++;
             assertFalse(point.modules().containsKey("shop"), "Do not invent item-shop catalogues");
         }
-        assertEquals(95, recipes);
-        assertEquals(57, models.size());
+        assertEquals(96, recipes);
+        assertEquals(58, models.size());
         assertEquals(24, registrationStations);
         assertEquals(16, groundStations);
         var formal = new HashSet<>(points.keySet());

@@ -62,7 +62,7 @@ public final class CargoLocatorBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING,
-            BlockPlacementFacing.horizontalFacingPlayer(context));
+            context.getHorizontalDirection().getOpposite());
     }
 
     @Override

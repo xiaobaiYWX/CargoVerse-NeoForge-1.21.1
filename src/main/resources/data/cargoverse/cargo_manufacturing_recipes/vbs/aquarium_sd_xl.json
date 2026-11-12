@@ -1,0 +1,48 @@
+{
+  "schema_version": 2,
+  "container": "cargoverse:vbs/aquarium_sd_xl",
+  "duration_ticks": 1400,
+  "required_license": "XL",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 224
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 112
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:blue_ice"
+      },
+      "count": 14
+    },
+    {
+      "ingredient": {
+        "item": "create:fluid_pipe"
+      },
+      "count": 28
+    },
+    {
+      "ingredient": {
+        "item": "create:fluid_tank"
+      },
+      "count": 14
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:white_wool"
+      },
+      "count": 28
+    }
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 2940
+  }
+}

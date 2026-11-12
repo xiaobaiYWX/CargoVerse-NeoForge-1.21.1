@@ -1,0 +1,48 @@
+{
+  "schema_version": 2,
+  "container": "cargoverse:hec/boreas_hd_x",
+  "duration_ticks": 800,
+  "required_license": "X",
+  "item_costs": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 128
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:oak_planks"
+      },
+      "count": 64
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 32
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:blue_ice"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "create:fluid_tank"
+      },
+      "count": 8
+    }
+  ],
+  "blueprint_cost": {
+    "currency": "cargoverse:void_byte",
+    "amount": 800
+  }
+}

@@ -5,8 +5,6 @@ import cn.or15.cargoverse.blockentity.CargoRailTrolleyBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoDockingPortBlockEntity;
 import cn.or15.cargoverse.blockentity.CargoMassPlaceholderBlockEntity;
 import cn.or15.cargoverse.blockentity.FreightMagnetBlockEntity;
-import cn.or15.cargoverse.blockentity.RotaryDockingConnectorBlockEntity;
-import cn.or15.cargoverse.blockentity.HeavyConnectionPointBlockEntity;
 import cn.or15.cargoverse.blockentity.TradeMapTableBlockEntity;
 import cn.or15.cargoverse.blockentity.InstrumentTestBlockEntity;
 import cn.or15.cargoverse.blockentity.VehicleInstrumentTestBlockEntity;
@@ -194,24 +192,6 @@ public final class ModBlockEntities {
                 CargoDockingPortBlockEntity::new,
                 ModBlocks.CARGO_DOCKING_PORT.get(),
                 ModBlocks.CARGO_DOCKING_CONNECTOR.get()
-            ).build(null)
-        );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RotaryDockingConnectorBlockEntity>> HEAVY_DOCKING_INTERFACE =
-        BLOCK_ENTITY_TYPES.register(
-            "heavy_docking_interface",
-            () -> BlockEntityType.Builder.of(
-                RotaryDockingConnectorBlockEntity::new,
-                ModBlocks.HEAVY_DOCKING_INTERFACE.get()
-            ).build(null)
-        );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HeavyConnectionPointBlockEntity>> HEAVY_CONNECTION_POINT =
-        BLOCK_ENTITY_TYPES.register(
-            "heavy_connection_point",
-            () -> BlockEntityType.Builder.of(
-                HeavyConnectionPointBlockEntity::new,
-                ModBlocks.HEAVY_CONNECTION_POINT.get()
             ).build(null)
         );
 

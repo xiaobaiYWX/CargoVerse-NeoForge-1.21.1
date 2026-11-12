@@ -53,8 +53,8 @@ public final class TerminalControllerLifecycle {
         if (sameBlock) level.removeBlockEntity(changedPos);
     }
 
-    /** Same lifecycle for assemblies whose controller and placeholders use different block IDs. */
-    public static void removeMembers(Level level, BlockPos controllerPos, BlockPos changedPos,
+    /** Removes matching terminal members under the controller-scoped recursion guard. */
+    private static void removeMembers(Level level, BlockPos controllerPos, BlockPos changedPos,
                                      Iterable<Member> members, Runnable onRemoved) {
         mutateAssembly(level, controllerPos, () -> {
             onRemoved.run();
@@ -69,8 +69,8 @@ public final class TerminalControllerLifecycle {
         });
     }
 
-    /** Position-scoped guard also protects deliberate placeholder moves during wrench rotation. */
-    public static void mutateAssembly(Level level, BlockPos controllerPos, Runnable mutation) {
+    /** Prevents callbacks from recursively removing the same terminal. */
+    private static void mutateAssembly(Level level, BlockPos controllerPos, Runnable mutation) {
         if (level.isClientSide) return;
         Set<RemovalKey> removals = REMOVALS.get();
         RemovalKey key = new RemovalKey(level, controllerPos.immutable());
@@ -83,7 +83,7 @@ public final class TerminalControllerLifecycle {
         }
     }
 
-    public record Member(BlockPos pos, BlockState expected) {
+    private record Member(BlockPos pos, BlockState expected) {
         public Member {
             pos = pos.immutable();
         }
