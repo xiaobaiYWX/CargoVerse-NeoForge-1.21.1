@@ -24,6 +24,9 @@ import java.util.*;
 /** Bounded 64px GUI snapshots. At most two new icons/frame; no FBO/readback inside a block renderer. */
 public final class MonitorIconTextures {
     private static final int SIZE=64, LIMIT=256;
+    // Match the container preview's 45-degree view and 28-degree downward pitch.
+    private static final float ENTITY_YAW=225f;
+    private static final float ENTITY_PITCH=(float)Math.toRadians(28);
     private static final Map<MonitorIconSource,ResourceLocation> CACHE=new LinkedHashMap<>(16,.75f,true);
     private static final Set<MonitorIconSource> PENDING=new LinkedHashSet<>();
     private static final Set<MonitorIconSource> FAILED=new HashSet<>();
@@ -77,8 +80,27 @@ public final class MonitorIconTextures {
                 if(!BuiltInRegistries.ENTITY_TYPE.containsKey(entity.type())) throw new IllegalArgumentException("Unknown entity icon");
                 var preview=BuiltInRegistries.ENTITY_TYPE.get(entity.type()).create(mc.level);
                 if(!(preview instanceof LivingEntity living)) throw new IllegalArgumentException("Not a living entity icon");
-                float scale=12f/Math.max(.5f,Math.max(living.getBbHeight(),living.getBbWidth()));
-                InventoryScreen.renderEntityInInventory(graphics,8,14,scale,new Vector3f(),new Quaternionf().rotationZ((float)Math.PI),null,living);
+                living.setYRot(ENTITY_YAW);
+                living.yRotO=ENTITY_YAW;
+                living.yBodyRot=living.yBodyRotO=ENTITY_YAW;
+                living.yHeadRot=living.yHeadRotO=ENTITY_YAW;
+                var camera=new Quaternionf().rotationX(-ENTITY_PITCH);
+                var pose=new Quaternionf().rotationZ((float)Math.PI).mul(camera);
+                // Rotate about the body's centre, fitting the projected bounds rather than
+                // the unrotated height so wide animals also stay inside the cached icon.
+                float height=living.getBbHeight();
+                float horizontal=living.getBbWidth()*(float)Math.sqrt(2);
+                float projectedHeight=height*(float)Math.cos(ENTITY_PITCH)
+                    +horizontal*(float)Math.sin(ENTITY_PITCH);
+                float scale=12f/Math.max(.5f,Math.max(horizontal,projectedHeight));
+                var offset=pose.transform(new Vector3f(0,height/2,0)).negate();
+                var dispatcher=mc.getEntityRenderDispatcher();
+                var previousCamera=new Quaternionf(dispatcher.cameraOrientation());
+                try {
+                    InventoryScreen.renderEntityInInventory(graphics,8,8,scale,offset,pose,camera,living);
+                } finally {
+                    dispatcher.overrideCameraOrientation(previousCamera);
+                }
             }
             graphics.flush();
             var pixels=new NativeImage(SIZE,SIZE,false);
