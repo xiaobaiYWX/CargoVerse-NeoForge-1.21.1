@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "container": "cargoverse:dmc/corevault_sd_m",
   "duration_ticks": 400,
   "required_license": "M",
@@ -38,5 +38,9 @@
   "blueprint_cost": {
     "currency": "cargoverse:void_byte",
     "amount": 300
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:dmc",
+    "level": 1
   }
 }

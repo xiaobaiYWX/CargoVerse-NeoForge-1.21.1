@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/bds/sentinel/bds_sentinel_mc_s",
+  "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_s",
   "manufacturer": "cargoverse:bds",
   "display_name": "BDS Sentinel 保护货柜 S 型（基础型）",
   "description": "基础货柜：每名玩家同时只能拥有一个，不占调度点。实际物品运输货柜；承载形态与运输保护以本定义为准。",

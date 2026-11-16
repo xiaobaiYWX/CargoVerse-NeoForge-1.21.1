@@ -1,41 +1,29 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "赫利俄斯燃料供应站 · 能源备柜与退役源交接棚",
   "recipes": [
     {
       "id": "hec_apollo_sd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_s"
     },
     {
       "id": "hec_apollo_sd_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_m"
     },
     {
       "id": "hec_boreas_hd_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:hec/boreas_hd_l"
     },
     {
       "id": "hec_boreas_hd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:hec/boreas_hd_s"
     },
     {
       "id": "hec_boreas_hd_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:hec/boreas_hd_m"
     },
     {
       "id": "starter_hec_apollo_sd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:hec/starter_apollo_sd_s"
     }
   ]

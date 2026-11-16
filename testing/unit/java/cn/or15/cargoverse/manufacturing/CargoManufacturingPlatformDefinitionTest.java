@@ -34,6 +34,32 @@ class CargoManufacturingPlatformDefinitionTest {
     }
 
     @Test
+    void rejectsUnknownReputationTargetsAndRetiredStationGates() {
+        var data = cargoData();
+        var missing = manufacturingJson();
+        missing.getAsJsonObject("required_reputation").addProperty("manufacturer", "test:missing");
+        assertThrows(IllegalArgumentException.class,
+            () -> data.setManufacturingRecipes(Map.of(DEFINITION_ID, missing)));
+        var unavailableLevel = manufacturingJson();
+        unavailableLevel.getAsJsonObject("required_reputation").addProperty("level", 1);
+        assertThrows(IllegalArgumentException.class,
+            () -> data.setManufacturingRecipes(Map.of(DEFINITION_ID, unavailableLevel)));
+        org.junit.jupiter.api.Assertions.assertEquals(
+            0, data.manufacturingRecipe(DEFINITION_ID).orElseThrow().requiredReputation().level());
+        var fraction = manufacturingJson();
+        fraction.getAsJsonObject("required_reputation").addProperty("level", 0.5);
+        assertThrows(IllegalArgumentException.class,
+            () -> CargoManufacturingRecipes.parse(DEFINITION_ID, fraction));
+        var missingRequirement = manufacturingJson();
+        missingRequirement.remove("required_reputation");
+        assertThrows(IllegalArgumentException.class,
+            () -> CargoManufacturingRecipes.parse(DEFINITION_ID, missingRequirement));
+        var oldGate = definitionJson();
+        recipe(oldGate).addProperty("min_prosperity_level", 0);
+        assertInvalid(oldGate, "Unknown fields");
+    }
+
+    @Test
     void sharedRecipeControlsBothMaterialsAndPrintingFee() {
         var data = cargoData();
         var station =
@@ -102,7 +128,8 @@ class CargoManufacturingPlatformDefinitionTest {
     private static JsonObject manufacturingJson() {
         return JsonParser.parseString(
                         """
-{"schema_version":2,"container":"test:maker/basic","duration_ticks":400,"required_license":"S",
+{"schema_version":3,"container":"test:maker/basic","duration_ticks":400,"required_license":"S",
+ "required_reputation":{"manufacturer":"test:maker","level":0},
  "blueprint_cost":{"currency":"cargoverse:void_byte","amount":80},
  "item_costs":[{"ingredient":{"item":"minecraft:iron_ingot"},"count":16}]}
 """)
@@ -167,12 +194,10 @@ class CargoManufacturingPlatformDefinitionTest {
         return JsonParser.parseString(
                         """
                         {
-                          "schema_version": 3,
+                          "schema_version": 4,
                           "display_name": "Test",
                           "recipes": [{
                             "id": "test",
-                            "min_prosperity_level": 0,
-                            "required_license_level": "S",
                             "cargo_container_definition": "test:maker/basic"
                           }]
                         }

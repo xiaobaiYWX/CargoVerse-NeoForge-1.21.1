@@ -20,16 +20,15 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
-/** Strict v3 listing definition for player-supplied cargo-container manufacturing. */
+/** Strict v4 listing definition for player-supplied cargo-container manufacturing. */
 public record CargoManufacturingPlatformDefinition(
         ResourceLocation id, int schemaVersion, CargoDataText displayName, List<Recipe> recipes) {
     public static final String DIRECTORY =
             "trade_points/trade_points_subfunctions/cargo_manufacturing_platform_definitions";
-    public static final int SCHEMA_VERSION = 3;
+    public static final int SCHEMA_VERSION = 4;
     public static final int MAX_RECIPES = 256;
     public static final int MAX_ITEM_COSTS = 8;
     public static final int MAX_ITEM_COUNT = 4096;
@@ -39,13 +38,10 @@ public record CargoManufacturingPlatformDefinition(
     private static final Set<String> RECIPE_FIELDS =
             Set.of(
                     "id",
-                    "min_prosperity_level",
-                    "required_license_level",
                     "cargo_container_definition");
     private static final Set<String> CURRENCY_FIELDS = Set.of("currency", "amount");
     private static final Set<String> ITEM_COST_FIELDS = Set.of("ingredient", "count");
     private static final Set<String> INGREDIENT_FIELDS = Set.of("item", "tag");
-    private static final Set<String> LICENSE_LEVELS = Set.of("S", "M", "L", "X", "XL", "SP");
 
     public CargoManufacturingPlatformDefinition {
         Objects.requireNonNull(id, "id");
@@ -111,16 +107,6 @@ public record CargoManufacturingPlatformDefinition(
                     "Invalid recipe ID " + recipeId + " in " + parentContext);
         }
         String context = parentContext + " recipe " + recipeId;
-        int prosperity =
-                CargoDataJson.requiredInt(
-                        json, "min_prosperity_level", 0, Integer.MAX_VALUE, context);
-        String license =
-                CargoDataJson.requiredString(json, "required_license_level", context)
-                        .toUpperCase(Locale.ROOT);
-        if (!LICENSE_LEVELS.contains(license)) {
-            throw new IllegalArgumentException(
-                    "Unknown license level " + license + " in " + context);
-        }
         ResourceLocation container =
                 CargoDataJson.requiredResourceLocation(json, "cargo_container_definition", context);
         if (cargo.container(container).isEmpty()) {
@@ -134,7 +120,7 @@ public record CargoManufacturingPlatformDefinition(
                                         new IllegalArgumentException(
                                                 "Missing manufacturing recipe for " + container));
         return new Recipe(
-                recipeId, prosperity, license, container, shared.blueprintCost(), shared.materials().itemCosts());
+                recipeId, container, shared.blueprintCost(), shared.materials().itemCosts());
     }
 
     public static List<ItemCost> parseItemCosts(JsonObject json, String context) {
@@ -264,8 +250,6 @@ public record CargoManufacturingPlatformDefinition(
 
     public record Recipe(
             String id,
-            int minProsperityLevel,
-            String requiredLicenseLevel,
             ResourceLocation cargoContainerDefinition,
             CurrencyCost currencyCost,
             List<ItemCost> itemCosts) {

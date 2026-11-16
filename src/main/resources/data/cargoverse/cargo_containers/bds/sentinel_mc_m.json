@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/bds/sentinel/bds_sentinel_mc_m",
+  "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_m",
   "manufacturer": "cargoverse:bds",
   "display_name": "BDS Sentinel 保护货柜 M 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

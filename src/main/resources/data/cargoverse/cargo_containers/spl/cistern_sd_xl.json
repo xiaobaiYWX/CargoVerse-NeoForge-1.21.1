@@ -2,9 +2,9 @@
   "schema_version": 1,
   "manufacturer": "cargoverse:spl",
   "trade_currency": "cargoverse:void_byte",
-  "template": "cargoverse:cargo/spl/cistern/spl_cistern_sd_xl",
+  "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_xl",
   "display_name": "SPL Cistern 常规液罐 XL 型",
-  "description": "液体运输罐柜；X／XL 大宗运输规格，指定系列模板待制作，当前禁止制造。",
+  "description": "液体运输罐柜。",
   "size_class": "XL",
   "dispatch_points": 8,
   "empty_mass": 420,
@@ -13,9 +13,7 @@
   ],
   "cargo_class_capacity_modifiers": {},
   "tags": [
-    "series.spl.cistern",
-    "not_manufacturable",
-    "missing_template"
+    "series.spl.cistern"
   ],
   "capacity": 800,
   "abilities": {

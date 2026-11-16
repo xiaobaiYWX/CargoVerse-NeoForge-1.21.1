@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "container": "cargoverse:vbs/aquarium_sd_x",
   "duration_ticks": 800,
   "required_license": "X",
@@ -44,5 +44,9 @@
   "blueprint_cost": {
     "currency": "cargoverse:void_byte",
     "amount": 1680
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:vbs",
+    "level": 3
   }
 }

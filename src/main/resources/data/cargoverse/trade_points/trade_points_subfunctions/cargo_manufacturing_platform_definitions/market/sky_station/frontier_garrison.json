@@ -1,35 +1,25 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "边境驻防补给港 · 驻防运输补柜棚",
   "recipes": [
     {
       "id": "bds_sentinel_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:bds/sentinel_mc_s"
     },
     {
       "id": "bds_bastion_mc_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:bds/bastion_mc_l"
     },
     {
       "id": "spl_courier_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:spl/courier_mc_s"
     },
     {
       "id": "starter_bds_sentinel_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:bds/starter_sentinel_mc_s"
     },
     {
       "id": "starter_spl_courier_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:spl/starter_courier_mc_s"
     }
   ]

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_x",
+  "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_x",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Apollo 温稳封装柜 X 型",
-  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
+  "description": "归档型号，已关闭制造。",
   "size_class": "X",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 6,

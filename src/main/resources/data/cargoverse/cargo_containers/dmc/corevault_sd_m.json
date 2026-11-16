@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/dmc/corevault/dmc_corevault_sd_m",
+  "template": "cargoverse:cargo/dmc/corevault_g2/dmc_corevault_g2_m",
   "manufacturer": "cargoverse:dmc",
   "display_name": "DMC CoreVault 干燥精矿柜 M 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

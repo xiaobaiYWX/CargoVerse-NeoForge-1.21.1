@@ -56,12 +56,12 @@ class BuiltinContainerTemplatesTest {
         return TradePointTestData.bundled("cargo_containers").entrySet().stream().collect(Collectors.toMap(
             Map.Entry::getKey, e -> CargoContainerDefinition.fromJson(e.getKey(), e.getValue().getAsJsonObject())));
     }
-    @Test void allFortyFiveManufacturableModelsHaveTheirConfirmedDedicatedTemplate() throws Exception {
+    @Test void allFormalManufacturableModelsHaveTheirConfirmedDedicatedTemplate() throws Exception {
         var definitions = definitions();
         var ids = new HashSet<ResourceLocation>();
         var templates = new HashSet<String>();
         var catalog = json(ROOT.resolve("tools/container-template-catalog.json")).getAsJsonArray("containers");
-        assertEquals(45, catalog.size());
+        assertEquals(65, catalog.size());
         for (var element : catalog) {
             var row = element.getAsJsonObject();
             var id = ResourceLocation.parse(row.get("id").getAsString());
@@ -74,7 +74,7 @@ class BuiltinContainerTemplatesTest {
             assertTrue(templates.add(definition.template().toString()), id.toString());
             assertFalse(definition.description().contains("临时"));
         }
-        assertEquals(ids, definitions.values().stream().filter(d -> d.manufacturable() && !d.isStarter() && d.supports(cn.or15.cargoverse.trade.CargoClass.SOLID))
+        assertEquals(ids, definitions.values().stream().filter(d -> d.manufacturable() && !d.isStarter())
             .map(CargoContainerDefinition::id).collect(Collectors.toSet()));
         assertFalse(definitions.containsKey(ResourceLocation.parse("cargoverse:dmc/silo_sd_m")));
     }
@@ -108,8 +108,7 @@ class BuiltinContainerTemplatesTest {
                     }
                     if (name.equals("cargoverse:cargo_type_decal_marker")) classification++;
                     if (name.equals("cargoverse:affix_decal_marker")) slots.add(state.getCompound("Properties").getString("slot"));
-                    if (Set.of("cargoverse:cargo_docking_port",
-                        "cargoverse:cargo_rail_interface", "cargoverse:magnetic_board", "simulated:rope_connector").contains(name)) ports++;
+                    if (name.equals("cargoverse:cargo_docking_port")) ports++;
                     var be = block.getCompound("nbt");
                     for (String forbidden : Set.of("Owner", "aeroclaims:Placer", "Items", "CargoId", "PhysicsId"))
                         assertFalse(be.contains(forbidden), template + " retains " + forbidden);
@@ -118,12 +117,10 @@ class BuiltinContainerTemplatesTest {
                 }
                 assertTrue(mass > 0, template);
                 assertTrue(classification > 0, template);
-                if (template.contains("_hd_")) {
-                    assertEquals(0, ports, template + " has no supported docking hardware");
-                } else {
-                    assertTrue(ports > 0, template);
-                }
-                assertEquals(Set.of("0", "1", "2", "3", "4"), slots, template);
+                assertTrue(ports > 0, template);
+                var expectedSlots = new HashSet<String>();
+                row.getAsJsonArray("decal_slots").forEach(slot -> expectedSlots.add(slot.getAsString()));
+                assertEquals(expectedSlots, slots, template);
             }
         }
     }
@@ -138,7 +135,8 @@ class BuiltinContainerTemplatesTest {
                     var definition = definitions.get(id);
                     assertNotNull(definition, file + " " + id);
                     assertTrue(definition.manufacturable(), id.toString());
-                    assertEquals(definition.sizeClass().name(), recipe.get("required_license_level").getAsString(), file.toString());
+                    assertFalse(recipe.has("required_license_level"), file.toString());
+                    assertFalse(recipe.has("min_prosperity_level"), file.toString());
                     if (file.getFileName().toString().equals("all_containers.json")) assertTrue(testIds.add(id), id.toString());
                 }
             }

@@ -12,16 +12,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class AquariumContainerDataTest {
     private static final Path DATA=CargoVerseTestKit.projectRoot().resolve("src/main/resources/data");
     private static JsonObject read(Path p) throws Exception {return JsonParser.parseString(Files.readString(p)).getAsJsonObject();}
-    @Test void reservedSizesKeepByteLimitsAndCannotBeSoldBeforeOwnTemplatesExist() throws Exception {
+    @Test void releasedSizesUseDedicatedG2TemplatesAndKeepByteLimits() throws Exception {
         for(String size:new String[]{"m","l"}) {
             var id=ResourceLocation.parse("cargoverse:vbs/aquarium_sd_"+size);
             var json=read(DATA.resolve("cargoverse/cargo_containers/vbs/aquarium_sd_"+size+".json"));
             var definition=CargoContainerDefinition.fromJson(id,json);
             assertEquals(size.equals("m")?24:48,definition.capacity());
             assertEquals(size.equals("m")?17:36,definition.emptyMass());
-            assertEquals("cargoverse:cargo/vbs/aquarium/vbs_aquarium_sd_"+size,definition.template().toString());
-            assertFalse(definition.manufacturable(),"Missing templates must not be sold as buildable containers");
-            assertTrue(definition.tags().contains("missing_template"));
+            assertEquals("cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_"+size,definition.template().toString());
+            assertTrue(definition.manufacturable());
+            assertFalse(definition.tags().contains("missing_template"));
             var chamber=LivingChamber.fromJson(json.getAsJsonObject("living_chamber"),id.toString());
             assertEquals(65536,chamber.maxEntityBytes());
             var recipe=CargoManufacturingRecipes.parse(id,read(DATA.resolve("cargoverse/cargo_manufacturing_recipes/vbs/aquarium_sd_"+size+".json")));

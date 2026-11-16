@@ -1,17 +1,13 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "天空城综合市场 · 市场周转补柜台",
   "recipes": [
     {
       "id": "spl_courier_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:spl/courier_mc_s"
     },
     {
       "id": "starter_spl_courier_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:spl/starter_courier_mc_s"
     }
   ]

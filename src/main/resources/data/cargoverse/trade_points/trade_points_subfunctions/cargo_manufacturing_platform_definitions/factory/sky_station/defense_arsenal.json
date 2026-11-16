@@ -1,35 +1,25 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "铁壁防务装备站 · 防务装备封装工坊",
   "recipes": [
     {
       "id": "bds_sentinel_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:bds/sentinel_mc_s"
     },
     {
       "id": "bds_sentinel_mc_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:bds/sentinel_mc_m"
     },
     {
       "id": "bds_bastion_mc_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:bds/bastion_mc_l"
     },
     {
       "id": "bds_bastion_mc_x",
-      "min_prosperity_level": 3,
-      "required_license_level": "X",
       "cargo_container_definition": "cargoverse:bds/bastion_mc_x"
     },
     {
       "id": "starter_bds_sentinel_mc_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:bds/starter_sentinel_mc_s"
     }
   ]

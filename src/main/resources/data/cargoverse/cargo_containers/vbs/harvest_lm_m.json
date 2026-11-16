@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_m",
+  "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_m",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS Harvest 保鲜货柜 M 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

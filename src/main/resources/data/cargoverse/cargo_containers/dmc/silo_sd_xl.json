@@ -2,7 +2,7 @@
   "schema_version": 1,
   "manufacturer": "cargoverse:dmc",
   "trade_currency": "cargoverse:void_byte",
-  "template": "cargoverse:cargo/dmc/titanhaul/dmc_titanhaul_hd_xl",
+  "template": "cargoverse:cargo/dmc/silo_g2/dmc_silo_g2_xl",
   "display_name": "DMC Silo 密闭粉料柜 XL 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "XL",

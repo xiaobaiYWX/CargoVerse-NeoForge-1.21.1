@@ -104,7 +104,7 @@ data/<namespace>/
 └─ worldgen/
 ```
 
-内置运输属性按资源 ID 分别维护，当前含 2322 份物品属性、16 份流体属性和 80 份生物属性。作者格式统一为 schema 3。货柜有 81 份定义，每款声明固体、流体或活体中的一种运输介质。装载时冻结运输规则和贴花，重载不会改写途中货物。站点资源表负责报价和交付经验。实际模板清单与 SHA-256 见 `tools/container-template-catalog.json`，可用 `tools/verify-container-templates.cjs` 只读核验。详见[运输属性规范](<../CargoVerse-Docs/docs/04数据规范/运输属性/README.md>)及[货柜定义](<../CargoVerse-Docs/docs/04数据规范/货柜/01_货柜定义.md>)。
+内置运输属性按资源 ID 分别维护，当前含 2322 份物品属性、16 份流体属性和 80 份生物属性。作者格式统一为 schema 3。货柜有 90 份定义、105 份 G2 模板，每款声明固体、流体或活体中的一种运输介质。装载时冻结运输规则和贴花，重载不会改写途中货物。站点资源表负责报价和交付经验。实际模板清单与 SHA-256 见 `tools/container-template-catalog.json`，可用 `tools/verify-container-templates.cjs` 只读核验。详见[运输属性规范](<../CargoVerse-Docs/docs/04数据规范/运输属性/README.md>)及[货柜定义](<../CargoVerse-Docs/docs/04数据规范/货柜/01_货柜定义.md>)。
 
 `cargoverse:container_loader`、`cargoverse:cargo_unloader`、`cargoverse:cargo_manufacturing_platform`、`cargoverse:item_vending_machine` 与许可证注册终端分别承担装载、卸载、空柜制造、普通物品购买和许可证业务。普通贸易点的装载、卸载和生成范围由定位点提供；玩家装卸／仓库管理终端使用自身主角与三根被动杆形成的独立区域。业务终端没有默认定位回退。早期无功能终端与旧舰船速度传感器已移除，不保留装饰壳或兼容注册；旧开发存档中的对应方块和物品不再受支持。
 

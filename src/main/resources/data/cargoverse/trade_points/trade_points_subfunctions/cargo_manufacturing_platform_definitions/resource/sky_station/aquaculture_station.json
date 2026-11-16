@@ -1,23 +1,17 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "云泽水产与育种站 · 活体舱与水产包装工坊",
   "recipes": [
     {
       "id": "vbs_harvest_lm_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:vbs/harvest_lm_s"
     },
     {
       "id": "vbs_harvest_lm_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:vbs/harvest_lm_m"
     },
     {
       "id": "starter_vbs_harvest_lm_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:vbs/starter_harvest_lm_s"
     }
   ]

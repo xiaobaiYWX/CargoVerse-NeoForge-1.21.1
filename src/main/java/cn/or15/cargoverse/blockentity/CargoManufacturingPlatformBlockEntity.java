@@ -141,11 +141,7 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
         var recipe = CargoDataReloadListener.INSTANCE.get()
             .manufacturingForContainer(offer.container().container().id()).orElse(null);
         if (recipe == null) return false;
-        if (catalog.prosperityLevel() < offer.requiredProsperityLevel()) {
-            player.displayClientMessage(Component.translatable(
-                "message.cargoverse.cargo_manufacturing_platform.prosperity_locked", offer.requiredProsperityLevel()), true);
-            return false;
-        }
+        if (!cn.or15.cargoverse.manufacturing.CargoManufacturingAccess.checkReputation(player, recipe)) return false;
         if (!player.isCreative()) {
             if (!PlayerShippingProfileSavedData.get(serverLevel).isRegistered(player.getUUID())) {
                 tell(player,"message.cargoverse.cargo_manufacturing_platform.license_required");
@@ -153,8 +149,8 @@ public final class CargoManufacturingPlatformBlockEntity extends BlockEntity
             }
             String license = CargoShippingLicense.progress(
                 CargoShippingLicenseSavedData.get(serverLevel).getExperience(player.getUUID())).currentLevel();
-            if (!CargoShippingLicense.canPurchase(license, offer.recipe().requiredLicenseLevel())) {
-                player.displayClientMessage(Component.translatable("message.cargoverse.purchase.license_locked",offer.recipe().requiredLicenseLevel(),license),true);
+            if (!CargoShippingLicense.canPurchase(license, recipe.license())) {
+                player.displayClientMessage(Component.translatable("message.cargoverse.purchase.license_locked",recipe.license(),license),true);
                 return false;
             }
         }

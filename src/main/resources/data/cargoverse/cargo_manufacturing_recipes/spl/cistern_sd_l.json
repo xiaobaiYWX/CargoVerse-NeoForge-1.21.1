@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "container": "cargoverse:spl/cistern_sd_l",
   "duration_ticks": 400,
   "required_license": "L",
@@ -38,5 +38,9 @@
   "blueprint_cost": {
     "currency": "cargoverse:void_byte",
     "amount": 360
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:spl",
+    "level": 2
   }
 }

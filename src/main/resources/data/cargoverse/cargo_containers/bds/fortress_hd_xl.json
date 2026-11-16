@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/bds/fortress/bds_fortress_hd_xl",
+  "template": "cargoverse:cargo/bds/fortress_g2/bds_fortress_g2_xl",
   "manufacturer": "cargoverse:bds",
   "display_name": "BDS Fortress 重型防护柜 XL 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

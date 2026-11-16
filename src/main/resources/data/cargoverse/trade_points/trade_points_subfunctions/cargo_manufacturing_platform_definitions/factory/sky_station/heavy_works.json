@@ -1,47 +1,33 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "重工材料与矿机厂 · 矿冶承载与稀材柜厂",
   "recipes": [
     {
       "id": "dmc_boreal_sd_m",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:dmc/boreal_sd_m"
     },
     {
       "id": "dmc_boreal_sd_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:dmc/boreal_sd_l"
     },
     {
       "id": "dmc_titanhaul_hd_x",
-      "min_prosperity_level": 3,
-      "required_license_level": "X",
       "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_x"
     },
     {
       "id": "dmc_titanhaul_hd_xl",
-      "min_prosperity_level": 4,
-      "required_license_level": "XL",
       "cargo_container_definition": "cargoverse:dmc/titanhaul_hd_xl"
     },
     {
       "id": "dmc_corevault_sd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:dmc/corevault_sd_s"
     },
     {
       "id": "dmc_corevault_sd_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:dmc/corevault_sd_m"
     },
     {
       "id": "starter_dmc_boreal_sd_m",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:dmc/starter_boreal_sd_m"
     }
   ]

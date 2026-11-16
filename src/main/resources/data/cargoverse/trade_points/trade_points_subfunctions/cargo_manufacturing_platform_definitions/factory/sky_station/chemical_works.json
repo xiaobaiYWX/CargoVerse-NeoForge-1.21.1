@@ -1,29 +1,21 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "工业化学品供应站 · 化工罐柜与遮光封装工坊",
   "recipes": [
     {
       "id": "hec_apollo_sd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_s"
     },
     {
       "id": "hec_apollo_sd_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_m"
     },
     {
       "id": "hec_apollo_sd_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "X",
       "cargo_container_definition": "cargoverse:hec/apollo_sd_l"
     },
     {
       "id": "starter_hec_apollo_sd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:hec/starter_apollo_sd_s"
     }
   ]

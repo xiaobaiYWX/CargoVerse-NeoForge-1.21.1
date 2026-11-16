@@ -25,6 +25,59 @@ import java.util.*;
 @GameTestHolder("cargoverse_builder")
 @PrefixGameTestTemplate(false)
 public final class CargoBlueprintFuserGameTests {
+    @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "printer_reputation")
+    public static void reputationIsPersonalAndIndependentOfStationModuleProsperity(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(10, 1, 10));
+        level.setBlock(pos, ModBlocks.CARGO_MANUFACTURING_PLATFORM.get().defaultBlockState(), 3);
+        CargoManufacturingPlatformBlock.placeMissingParts(level, pos, Direction.NORTH);
+        var be = (CargoManufacturingPlatformBlockEntity) level.getBlockEntity(pos);
+        String station = "printer-reputation-fixture";
+        TradePointEconomySavedData.get(level).registerTradePoint(station,
+            new TradePointRegistration("cargoverse:market/test_station/a",
+                level.dimension().location().toString(), new BlockPos(1000000, 80, 1000000),
+                Map.of(CargoManufacturingOfferService.MODULE_ID, new TradePointModuleBinding(5,
+                    ResourceLocation.parse("cargoverse:market/test_station/all_containers")))));
+        be.bindTradePointInstance(station);
+        var catalog = CargoManufacturingOfferService.catalog(level, station);
+        int index = java.util.stream.IntStream.range(0, catalog.offers().size())
+            .filter(i -> catalog.offers().get(i).container().container().id().toString()
+                .equals("cargoverse:aui/atlas_sd_m")).findFirst().orElseThrow();
+        while (be.display().recipeIndex() != index) be.changeRecipe(1);
+        var low = player(h, "LowRepPrinter");
+        var high = player(h, "HighRepPrinter");
+        CargoBuilderGameTests.registerBuilder(h, low);
+        CargoBuilderGameTests.registerBuilder(h, high);
+        var lowWallet = new ItemStack(ModItems.VOID_SETTLEMENT_UNIT.get());
+        var highWallet = lowWallet.copy();
+        VoidSettlementUnitItem.setBalance(lowWallet, 100000);
+        VoidSettlementUnitItem.setBalance(highWallet, 100000);
+        low.getInventory().setItem(1, lowWallet);
+        high.getInventory().setItem(1, highWallet);
+        low.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, CargoBlueprints.blank());
+        be.interactFuser(low);
+        var profiles = cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(level);
+        var aui = ResourceLocation.parse("cargoverse:aui");
+        profiles.setManufacturerReputation(low.getUUID(), ResourceLocation.parse("cargoverse:spl"), 100000);
+        profiles.setManufacturerReputation(high.getUUID(), aui, 100);
+        h.assertTrue(!be.makeSelected(low) && CargoBlueprints.isBlank(be.blueprint())
+            && VoidSettlementUnitItem.balance(lowWallet) == 100000,
+            "Locked player printed or lost currency/carrier");
+        h.assertTrue(be.makeSelected(high), "Personal reputation failed to unlock at low-prosperity station");
+        h.assertTrue(VoidSettlementUnitItem.balance(highWallet) == 100000 - catalog.offers().get(index).price(),
+            "Unlocked print fee incorrect");
+        be.interactFuser(high);
+        low.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, CargoBlueprints.blank());
+        be.interactFuser(low);
+        h.assertTrue(!be.makeSelected(low) && CargoBlueprints.isBlank(be.blueprint()),
+            "Shared terminal cached another player's unlock");
+        profiles.setManufacturerReputation(low.getUUID(), aui, 99);
+        h.assertTrue(!be.makeSelected(low), "Raw reputation points were treated as levels");
+        profiles.setManufacturerReputation(low.getUUID(), aui, 100);
+        h.assertTrue(be.makeSelected(low), "Exact reputation threshold did not unlock");
+        h.succeed();
+    }
+
     @GameTest(template = "rail_empty", timeoutTicks = 20, batch = "printer_fuser")
     public static void publicSlotPrintsOncePersistsAndDropsOnMemberRemoval(GameTestHelper h) {
         var level = h.getLevel();
@@ -74,7 +127,8 @@ public final class CargoBlueprintFuserGameTests {
                                 != null));
         var selected =
                 catalog.offers().stream()
-                        .filter(o -> o.requiredProsperityLevel() == 0 && o.price() > 0)
+                        .filter(o -> cn.or15.cargoverse.cargo.data.CargoDataReloadListener.INSTANCE.get()
+                            .manufacturingForContainer(o.container().container().id()).orElseThrow().requiredReputation().level() == 0 && o.price() > 0)
                         .findFirst()
                         .orElseThrow();
         be.changeRecipe(catalog.offers().indexOf(selected));

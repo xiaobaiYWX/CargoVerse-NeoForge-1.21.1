@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
+  "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_m",
   "manufacturer": "cargoverse:spl",
   "display_name": "SPL Courier 周转货柜 M 型",
-  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
+  "description": "归档型号，已关闭制造。",
   "size_class": "M",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 2,

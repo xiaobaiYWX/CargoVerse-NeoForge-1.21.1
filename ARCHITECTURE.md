@@ -275,7 +275,7 @@ CPU 压测通过显式任务 `gradlew.bat -PwithTests benchmarkWorldUi` 运行�
 
 ### 制造确认会话
 
-`CargoManufacturingPlatformBlockEntity`承载贸易点蓝图打印机（沿用`cargo_manufacturing_platform`方块ID及模块目录）。公开定影器持久保存一张空白／已写入蓝图，不绑定所有者；World UI服务端射线校验后转移物品，打印时重新校验目录、繁荣、许可与费用，再将槽内载体改为目标配方蓝图。重复打印不扣款；取出时背包接收失败则掉落，任意结构成员拆除通过`TerminalControllerLifecycle`仅退还一次。打印不使用材料确认会话、生成点、材料扣除或调度点占用。白／蓝纸面模型与五个翻牌显示器、朝外排列的倾斜按钮、旋转后的全息投影均使用新模型坐标。`CargoManufacturingPlatformShapes`按模型结构分配各成员的选中／碰撞形状，斜面使用1MCpx阶梯近似，所有水平朝向的形状仅初始化一次并缓存。
+`CargoManufacturingPlatformBlockEntity`承载贸易点蓝图打印机（沿用`cargo_manufacturing_platform`方块ID及模块目录）。公开定影器持久保存一张空白／已写入蓝图，不绑定所有者；World UI服务端射线校验后转移物品，打印时重新校验目录、玩家个人制造商声望、许可与费用，再将槽内载体改为目标配方蓝图。重复打印不扣款；取出时背包接收失败则掉落，任意结构成员拆除通过`TerminalControllerLifecycle`仅退还一次。打印不使用材料确认会话、生成点、材料扣除或调度点占用。白／蓝纸面模型与五个翻牌显示器、朝外排列的倾斜按钮、旋转后的全息投影均使用新模型坐标。`CargoManufacturingPlatformShapes`按模型结构分配各成员的选中／碰撞形状，斜面使用1MCpx阶梯近似，所有水平朝向的形状仅初始化一次并缓存。
 
 核心和仓库管理菜单的有效性检查同样先核对距离及已加载区块，再读取实体和业务权限。客户端菜单展示不替代服务端提交校验。
 
@@ -475,7 +475,7 @@ PID 与坐标数学为每引导台 `O(1)`，不做物理碰撞查询、射线或
 
 ## 独立蓝图与货柜搭建器
 
-`CargoManufacturingItemMatcher`只对外部容器槽位建立纯材料分配计划；提取与补偿由`CargoBuilderMaterials`执行。共用配方使用独立`Materials`值对象，不构造含打印价格与繁荣门槛的伪投放条目。`CargoManufacturingRecipes`提供`cargo_manufacturing_recipes`中的共用配方，按`container`唯一关联货柜；同批`CargoDataReloadListener`准备、校验并发布。贸易点蓝图目录schema3投放表只保存型号、门槛和打印费，打印按货柜反查唯一配方。`CargoBlueprints`提供同一物品的空白／已写入状态，成功施工恢复空白，未完成拆除返还已写入蓝图。`CargoBuilderBlockEntity`只持有蓝图槽、所有者及任务引用，`CargoContainerSavedData.BuilderJobs`持有冻结模板、实际托管耗材／蓝图、输出区域与进度。开工先验证材料、许可、调度点与世界／Sable净空，再以`building`资产预留调度点和施工区域；未完成资产不进入普通使用或闲置清理。完工复用`CargoContainerSpawner.spawnPrepared`与原生组件转换／组装，正常重载不依赖重新读取模板资源。
+`CargoManufacturingItemMatcher`只对外部容器槽位建立纯材料分配计划；提取与补偿由`CargoBuilderMaterials`执行。共用配方使用独立`Materials`值对象，不构造含打印价格与解锁门槛的伪投放条目。`CargoManufacturingRecipes`提供`cargo_manufacturing_recipes`中的共用配方，按`container`唯一关联货柜；同批`CargoDataReloadListener`准备、校验并发布。贸易点蓝图目录schema4投放表只保存条目ID与型号，制造配方schema3统一维护材料、打印费、许可及`required_reputation`（制造商ID＋声望等级），打印按货柜反查唯一配方。`CargoBlueprints`提供同一物品的空白／已写入状态，成功施工恢复空白，未完成拆除返还已写入蓝图。`CargoBuilderBlockEntity`只持有蓝图槽、所有者及任务引用，`CargoContainerSavedData.BuilderJobs`持有冻结模板、实际托管耗材／蓝图、输出区域与进度。开工先验证材料、许可、施工玩家对配方指定制造商的声望等级、调度点与世界／Sable净空，再以`building`资产预留调度点和施工区域；未完成资产不进入普通使用或闲置清理。完工复用`CargoContainerSpawner.spawnPrepared`与原生组件转换／组装，正常重载不依赖重新读取模板资源。
 
 施工逐tick只推进计数，客户端使用共享预览网格显示从下向上的视觉工作件，不放置中间实体方块。净空只在开工和完工检查，100%受阻时每20tick重试，已加载等待累计3600tick后取消并释放预约；超时材料返还冻结供料位置，无法接收的余量掉落，已写入蓝图保留，进度归零且不自动重启；拆台按全局托管记录返还，普通卸载暂停。预览更新不广播完整模板NBT或托管库存。贸易点只负责打印蓝图，旧即时制造渠道已移除；专用材料GUI、固定20秒和无动力／VB费用的边界见[搭建器说明](<../CargoVerse-Docs/docs/03组件手册/货柜施工/01_货柜搭建器.md>)。正常保存恢复已测，不宣称具备任意断电时刻的跨文件原子性。
 

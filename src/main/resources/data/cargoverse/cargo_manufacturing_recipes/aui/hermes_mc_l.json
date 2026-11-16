@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "container": "cargoverse:aui/hermes_mc_l",
   "duration_ticks": 400,
   "required_license": "L",
@@ -32,5 +32,9 @@
   "blueprint_cost": {
     "currency": "cargoverse:void_byte",
     "amount": 440
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:aui",
+    "level": 2
   }
 }

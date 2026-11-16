@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_s",
+  "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_s",
   "manufacturer": "cargoverse:spl",
   "display_name": "SPL Courier 周转货柜 S 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

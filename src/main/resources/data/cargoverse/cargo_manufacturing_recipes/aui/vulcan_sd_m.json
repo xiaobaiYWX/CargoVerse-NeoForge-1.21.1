@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "container": "cargoverse:aui/vulcan_sd_m",
   "duration_ticks": 400,
   "required_license": "M",
@@ -38,5 +38,9 @@
   "blueprint_cost": {
     "currency": "cargoverse:void_byte",
     "amount": 280
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:aui",
+    "level": 0
   }
 }

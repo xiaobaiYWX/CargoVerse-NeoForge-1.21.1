@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "container": "cargoverse:hri/explorer_si_s",
   "duration_ticks": 400,
   "required_license": "S",
@@ -56,5 +56,9 @@
   "blueprint_cost": {
     "currency": "cargoverse:void_byte",
     "amount": 230
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:hri",
+    "level": 0
   }
 }

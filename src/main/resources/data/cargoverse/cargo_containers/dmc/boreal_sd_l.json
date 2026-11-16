@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_l",
+  "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_l",
   "manufacturer": "cargoverse:dmc",
   "display_name": "DMC Boreal 矿料重载柜 L 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

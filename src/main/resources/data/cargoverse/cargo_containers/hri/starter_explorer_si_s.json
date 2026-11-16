@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/hri/explorer/hri_explorer_si_s",
+  "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_s",
   "manufacturer": "cargoverse:hri",
   "display_name": "HRI Explorer 环境样品柜 S 型（基础型）",
   "description": "基础货柜：每名玩家同时只能拥有一个，不占调度点。实际物品运输货柜；承载形态与运输保护以本定义为准。",

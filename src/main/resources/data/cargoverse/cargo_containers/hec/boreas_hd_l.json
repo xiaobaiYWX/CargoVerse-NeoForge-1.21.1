@@ -2,7 +2,7 @@
   "schema_version": 1,
   "manufacturer": "cargoverse:hec",
   "trade_currency": "cargoverse:void_byte",
-  "template": "cargoverse:cargo/hec/apollo/hec_apollo_sd_l",
+  "template": "cargoverse:cargo/hec/boreas_g2/hec_boreas_g2_l",
   "display_name": "HEC Boreas 温控液罐 L 型",
   "description": "温敏工业液体运输柜，提供密封、隔热、主动调温与遮光保护。",
   "size_class": "L",

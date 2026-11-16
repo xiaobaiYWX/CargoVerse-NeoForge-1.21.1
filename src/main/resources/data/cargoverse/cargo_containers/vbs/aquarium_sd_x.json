@@ -2,9 +2,9 @@
   "schema_version": 1,
   "manufacturer": "cargoverse:vbs",
   "trade_currency": "cargoverse:void_byte",
-  "template": "cargoverse:cargo/vbs/aquarium/vbs_aquarium_sd_x",
+  "template": "cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_x",
   "display_name": "VBS Aquarium 加强缓冲生物舱 X 型",
-  "description": "加强缓冲生物舱，适用于所有已准入物种，以较少舱位与较高空重换取更强冲击保护；X／XL 大宗运输规格，指定系列模板待制作，当前禁止制造。",
+  "description": "加强缓冲生物舱，适用于所有已准入物种，以较少舱位与较高空重换取更强冲击保护。",
   "size_class": "X",
   "dispatch_points": 6,
   "empty_mass": 66,
@@ -13,9 +13,7 @@
   ],
   "cargo_class_capacity_modifiers": {},
   "tags": [
-    "series.vbs.aquarium",
-    "not_manufacturable",
-    "missing_template"
+    "series.vbs.aquarium"
   ],
   "capacity": 96,
   "abilities": {

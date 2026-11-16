@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
+  "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_s",
   "manufacturer": "cargoverse:hri",
   "display_name": "HRI Explorer 环境样品柜 S 型",
-  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。",
+  "description": "归档型号，已关闭制造。",
   "size_class": "S",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 1,

@@ -293,7 +293,7 @@ class TradePointStructureResourcesTest {
                 .definitionsPool().getFirst().definition());
             assertEquals(ResourceLocation.parse("cargoverse:spl_logistics"),
                 point.modules().get("registration_point").definitionsPool().getFirst().definition());
-            recipes.forEach(recipe -> assertTrue(point.prosperityConfig().initialLevel() >= recipe.minProsperityLevel()));
+            recipes.forEach(recipe -> assertTrue(cargo.manufacturingForContainer(recipe.cargoContainerDefinition()).isPresent()));
             var catalog = tables.resolve(id).orElseThrow();
             for (var sale : catalog.sales()) {
                 assertTrue(sale.createInventory());

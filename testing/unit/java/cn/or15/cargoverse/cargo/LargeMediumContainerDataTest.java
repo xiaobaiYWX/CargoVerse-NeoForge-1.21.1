@@ -34,18 +34,14 @@ class LargeMediumContainerDataTest {
                     > previous.get("capacity").getAsDouble() / previous.get("dispatch_points").getAsDouble());
                 assertTrue(definition.emptyMass() / definition.capacity()
                     < previous.get("empty_mass").getAsDouble() / previous.get("capacity").getAsDouble());
-                assertFalse(definition.manufacturable());
-                assertTrue(definition.tags().contains("missing_template"));
+                assertTrue(definition.manufacturable());
+                assertFalse(definition.tags().contains("missing_template"));
                 if (series.startsWith("vbs/")) {
                     var chamber = LivingChamber.fromJson(json.getAsJsonObject("living_chamber"), id.toString());
                     assertEquals(65536, chamber.maxEntityBytes());
                     assertEquals(1048576, chamber.maxTotalBytes());
                 }
-                try (var paths = Files.walk(DATA.resolve("trade_points/trade_points_subfunctions/cargo_manufacturing_platform_definitions"))) {
-                    for (var path : paths.filter(p -> p.toString().endsWith(".json")).toList()) {
-                        assertFalse(Files.readString(path).contains("\"" + id + "\""), "Unavailable template listed: " + path);
-                    }
-                }
+                assertTrue(Files.isRegularFile(DATA.resolve("structure/" + definition.template().getPath() + ".nbt")));
                 previous = json;
             }
         }

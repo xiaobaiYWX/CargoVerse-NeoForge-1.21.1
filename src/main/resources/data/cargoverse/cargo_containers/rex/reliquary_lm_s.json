@@ -2,7 +2,7 @@
   "schema_version": 1,
   "manufacturer": "cargoverse:rex",
   "trade_currency": "cargoverse:void_byte",
-  "template": "cargoverse:cargo/rex/recycle/rex_recycle_lm_s",
+  "template": "cargoverse:cargo/rex/reliquary_g2/rex_reliquary_g2_s",
   "display_name": "REX Reliquary 遗物保藏柜 S 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",
   "size_class": "S",

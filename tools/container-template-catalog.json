@@ -1,611 +1,1799 @@
 {
   "schema_version": 1,
-  "date": "2026-11-13",
+  "date": "2026-11-16",
   "containers": [
     {
-      "id": "cargoverse:aui/atlas_sd_s",
-      "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_s",
-      "size": "S",
+      "id": "cargoverse:aui/atlas_sd_l",
+      "template": "cargoverse:cargo/aui/atlas_g2/aui_atlas_g2_l",
+      "size": "L",
       "dimensions": [
-        7,
-        3,
+        12,
+        5,
         5
       ],
-      "source_sha256": "b119abca9ac3d033317ad9bf69886ec20e1d9a63c1d5d3d97c174f6fbe7ffc21",
-      "sha256": "b119abca9ac3d033317ad9bf69886ec20e1d9a63c1d5d3d97c174f6fbe7ffc21",
-      "repairs": []
+      "source_sha256": "bb428b7db26304536fff7652e0099ff23066133116185eef55e89cf8a22e7290",
+      "sha256": "bb428b7db26304536fff7652e0099ff23066133116185eef55e89cf8a22e7290",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
     },
     {
       "id": "cargoverse:aui/atlas_sd_m",
-      "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_m",
+      "template": "cargoverse:cargo/aui/atlas_g2/aui_atlas_g2_m",
       "size": "M",
       "dimensions": [
-        9,
-        4,
-        6
+        8,
+        5,
+        5
       ],
-      "source_sha256": "16762edab676ef0341de499cf70a080cd7270347a8b0cffb530bc11275bd0b07",
-      "sha256": "16762edab676ef0341de499cf70a080cd7270347a8b0cffb530bc11275bd0b07",
-      "repairs": []
+      "source_sha256": "94495ae4a42d84dd55f70be4c0d940f2ef5d3db4fe858ce939b8cb2dd8287c0c",
+      "sha256": "94495ae4a42d84dd55f70be4c0d940f2ef5d3db4fe858ce939b8cb2dd8287c0c",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
     },
     {
-      "id": "cargoverse:aui/atlas_sd_l",
-      "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
-      "size": "L",
+      "id": "cargoverse:aui/atlas_sd_s",
+      "template": "cargoverse:cargo/aui/atlas_g2/aui_atlas_g2_s",
+      "size": "S",
       "dimensions": [
-        13,
-        6,
-        6
+        4,
+        5,
+        5
       ],
-      "source_sha256": "a602a73c7c91a90411e9eafa4f6551b2599cfe06fbad82bfaf72c50ce9eef51a",
-      "sha256": "a602a73c7c91a90411e9eafa4f6551b2599cfe06fbad82bfaf72c50ce9eef51a",
-      "repairs": []
+      "source_sha256": "a7542b37ffc0ac4d633f099b6eff1f9945868b3bbc0ab28fd6f13f9d989219ae",
+      "sha256": "a7542b37ffc0ac4d633f099b6eff1f9945868b3bbc0ab28fd6f13f9d989219ae",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
     },
     {
       "id": "cargoverse:aui/atlas_sd_x",
-      "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_x",
+      "template": "cargoverse:cargo/aui/atlas_g2/aui_atlas_g2_x",
       "size": "X",
       "dimensions": [
-        15,
-        8,
-        9
-      ],
-      "source_sha256": "b60b5019122fea17b5969c7ebea33622331e748d8a7bb5b531d540b4571c05c0",
-      "sha256": "b60b5019122fea17b5969c7ebea33622331e748d8a7bb5b531d540b4571c05c0",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:aui/hermes_mc_s",
-      "template": "cargoverse:cargo/aui/hermes/aui_hermes_mc_s",
-      "size": "S",
-      "dimensions": [
-        7,
-        4,
-        5
-      ],
-      "source_sha256": "f3588bbb628397fdb2d27949b5970b9be8f6d8380cf31c2f9da8d975fa89efee",
-      "sha256": "f3588bbb628397fdb2d27949b5970b9be8f6d8380cf31c2f9da8d975fa89efee",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:aui/hermes_mc_m",
-      "template": "cargoverse:cargo/aui/hermes/aui_hermes_mc_m",
-      "size": "M",
-      "dimensions": [
+        12,
         9,
-        5,
-        6
+        10
       ],
-      "source_sha256": "12676fc030a8f5decd2785b2f156f28ea0eb9f68a4bd4cdca244d7ba0111d2cc",
-      "sha256": "12676fc030a8f5decd2785b2f156f28ea0eb9f68a4bd4cdca244d7ba0111d2cc",
-      "repairs": []
+      "source_sha256": "e6d4a0226fbfae3c7308c841617160896178748ddcfad2ede8caf015ab75d4df",
+      "sha256": "e6d4a0226fbfae3c7308c841617160896178748ddcfad2ede8caf015ab75d4df",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
     },
     {
       "id": "cargoverse:aui/hermes_mc_l",
-      "template": "cargoverse:cargo/aui/hermes/aui_hermes_mc_l",
+      "template": "cargoverse:cargo/aui/hermes_g2/aui_hermes_g2_l",
       "size": "L",
       "dimensions": [
-        11,
-        7,
-        6
+        12,
+        5,
+        5
       ],
-      "source_sha256": "82cd9edbea89f84b659712146a3a4d16e2920188d619a6d429cfc0a329d05e4a",
-      "sha256": "82cd9edbea89f84b659712146a3a4d16e2920188d619a6d429cfc0a329d05e4a",
-      "repairs": []
+      "source_sha256": "4dffd44f94376c0583c73cc141e8c19e52e00985f2ce372de9600590d26a1370",
+      "sha256": "4dffd44f94376c0583c73cc141e8c19e52e00985f2ce372de9600590d26a1370",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:aui/hermes_mc_m",
+      "template": "cargoverse:cargo/aui/hermes_g2/aui_hermes_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "582e0d67156fcfd0f598a052fc44ef27a47581ae19258c96b61e331589ff67bc",
+      "sha256": "582e0d67156fcfd0f598a052fc44ef27a47581ae19258c96b61e331589ff67bc",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:aui/hermes_mc_s",
+      "template": "cargoverse:cargo/aui/hermes_g2/aui_hermes_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "e7a5a07c00f9148b3ea0d15fdb92065e6799539954577ed7587b86bb0d29b6e4",
+      "sha256": "e7a5a07c00f9148b3ea0d15fdb92065e6799539954577ed7587b86bb0d29b6e4",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
     },
     {
       "id": "cargoverse:aui/titan_hd_l",
-      "template": "cargoverse:cargo/aui/titan/aui_titan_hd_l",
+      "template": "cargoverse:cargo/aui/titan_g2/aui_titan_g2_l",
       "size": "L",
       "dimensions": [
-        11,
-        7,
-        7
+        12,
+        5,
+        5
       ],
-      "source_sha256": "4b8329a768786e57d0aeabfa6ff64b9af0f2c89ad609428ae88b804177e6b3ee",
-      "sha256": "73a112de14c3148d28140ff8aaf38f02ccc7d6d8769a8a4adfe04251842b5e8c",
-      "repairs": []
+      "source_sha256": "552f43d105d38abd7e684a45869fabf0fae78581f1c9cd84f27c4acd2affd50a",
+      "sha256": "552f43d105d38abd7e684a45869fabf0fae78581f1c9cd84f27c4acd2affd50a",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
     },
     {
       "id": "cargoverse:aui/titan_hd_x",
-      "template": "cargoverse:cargo/aui/titan/aui_titan_hd_x",
+      "template": "cargoverse:cargo/aui/titan_g2/aui_titan_g2_x",
       "size": "X",
       "dimensions": [
-        16,
-        10,
-        9
+        12,
+        9,
+        10
       ],
-      "source_sha256": "e786cd5e72195224af0743ea8a6731ee8e57f8bab1042c6e0267e9bfc880c722",
-      "sha256": "d20724e548c58ea8fd330f0e9d8a8fe581f0210687fa6950bfe8cda972c6dc4f",
-      "repairs": []
+      "source_sha256": "ce4c65c2abc0f44a589e8a270c467aeacf9bf65a6432e3d2e462fc3aab51362c",
+      "sha256": "ce4c65c2abc0f44a589e8a270c467aeacf9bf65a6432e3d2e462fc3aab51362c",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
     },
     {
       "id": "cargoverse:aui/titan_hd_xl",
-      "template": "cargoverse:cargo/aui/titan/aui_titan_hd_xl",
+      "template": "cargoverse:cargo/aui/titan_g2/aui_titan_g2_xl",
       "size": "XL",
       "dimensions": [
-        21,
-        11,
+        24,
+        9,
         10
       ],
-      "source_sha256": "83b5671483b5f7bf90a3d7b21bccac602fa2ea86dd33e7f1ec9a7fdc56ed44c0",
-      "sha256": "62c5f21dbffe4a1d5ff06e6649d0d70ab2a511bb4f56fd2a45269b66ae5fd102",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:aui/vulcan_sd_m",
-      "template": "cargoverse:cargo/aui/vulcan/aui_vulcan_sd_m",
-      "size": "M",
-      "dimensions": [
-        10,
-        5,
-        6
-      ],
-      "source_sha256": "5104f319d0337aee8d0d391f50e20bde9b5fb69864554b3a25217cde19a4f3f9",
-      "sha256": "24c21cfd4d840cfbac41e685225d89c98fd81059e386c08c61b6630199dacf60",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 12 项"
+      "source_sha256": "b01d2304f1c78eff9ea9a287a1345534582ba6aa56b7ea20a7f33f8721adbdc4",
+      "sha256": "b01d2304f1c78eff9ea9a287a1345534582ba6aa56b7ea20a7f33f8721adbdc4",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
       ]
     },
     {
       "id": "cargoverse:aui/vulcan_sd_l",
-      "template": "cargoverse:cargo/aui/vulcan/aui_vulcan_sd_l",
+      "template": "cargoverse:cargo/aui/vulcan_g2/aui_vulcan_g2_l",
       "size": "L",
       "dimensions": [
-        15,
-        6,
-        7
+        12,
+        5,
+        5
       ],
-      "source_sha256": "a5df911fa5b960e7ebb64ef459b01e4ff402fd4a869a3e5b8602254dc4c9f674",
-      "sha256": "b105672438065c0212ecfca221123144c65d0f36442bd00d895290a3d3c55e65",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 30 项"
+      "source_sha256": "005d8b08d4eef9237cfa722b93d6d789ba3d2a3c0ba8117fc5587b4c915960d1",
+      "sha256": "005d8b08d4eef9237cfa722b93d6d789ba3d2a3c0ba8117fc5587b4c915960d1",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:aui/vulcan_sd_m",
+      "template": "cargoverse:cargo/aui/vulcan_g2/aui_vulcan_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "9afc10ca9c41b14235693c2e2ee70f0867a7cf02b8be3ba8d88d5b45282638e7",
+      "sha256": "9afc10ca9c41b14235693c2e2ee70f0867a7cf02b8be3ba8d88d5b45282638e7",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
       ]
     },
     {
       "id": "cargoverse:aui/vulcan_sd_x",
-      "template": "cargoverse:cargo/aui/vulcan/aui_vulcan_sd_x",
+      "template": "cargoverse:cargo/aui/vulcan_g2/aui_vulcan_g2_x",
       "size": "X",
       "dimensions": [
-        15,
-        8,
-        9
-      ],
-      "source_sha256": "db98350f7cf68a16cce295b528a5d971f3d5065894278c9965e88cf38044df2b",
-      "sha256": "61de43055f4e410b14a5c747d72fe03311cec4939a7dfb75e54e8e9601a81d2b",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 32 项"
-      ]
-    },
-    {
-      "id": "cargoverse:spl/courier_mc_s",
-      "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_s",
-      "size": "S",
-      "dimensions": [
-        7,
-        4,
-        5
-      ],
-      "source_sha256": "06ff1df60876cede4f2faffa8ba297d7e15fff03404f0b5b8b5cd407786e327f",
-      "sha256": "06ff1df60876cede4f2faffa8ba297d7e15fff03404f0b5b8b5cd407786e327f",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:spl/courier_mc_m",
-      "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_m",
-      "size": "M",
-      "dimensions": [
-        10,
-        5,
-        6
-      ],
-      "source_sha256": "dc4593143a357c9858a9a1345a38af69212211f5d19de2c5723a6cdb33033b01",
-      "sha256": "dc4593143a357c9858a9a1345a38af69212211f5d19de2c5723a6cdb33033b01",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:spl/cargo_mc_l",
-      "template": "cargoverse:cargo/spl/cargo/spl_cargo_mc_l",
-      "size": "L",
-      "dimensions": [
-        13,
-        7,
-        8
-      ],
-      "source_sha256": "893eacf087c2b509e04dcd8fb2d6461b1fec8cfcaaec48dfe8950737df202ec2",
-      "sha256": "893eacf087c2b509e04dcd8fb2d6461b1fec8cfcaaec48dfe8950737df202ec2",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:spl/express_mc_s",
-      "template": "cargoverse:cargo/spl/express/spl_express_mc_s",
-      "size": "S",
-      "dimensions": [
-        6,
-        4,
-        5
-      ],
-      "source_sha256": "2de9dcd21b972a95586975cd098b9c38f8b97316c41317741464ba0620e9bd4e",
-      "sha256": "2de9dcd21b972a95586975cd098b9c38f8b97316c41317741464ba0620e9bd4e",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:dmc/boreal_sd_m",
-      "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_m",
-      "size": "M",
-      "dimensions": [
-        10,
-        6,
-        5
-      ],
-      "source_sha256": "8af53fde4cf976eaa47fe67c254b6a1b8925e2d55fddcd388b185b66653ef7d5",
-      "sha256": "8af53fde4cf976eaa47fe67c254b6a1b8925e2d55fddcd388b185b66653ef7d5",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:dmc/boreal_sd_l",
-      "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_l",
-      "size": "L",
-      "dimensions": [
-        13,
-        7,
-        7
-      ],
-      "source_sha256": "24bd3079d9b9c97cca4e88c84f57074617c8b51536ff694a9ddd550b5e03ba40",
-      "sha256": "24bd3079d9b9c97cca4e88c84f57074617c8b51536ff694a9ddd550b5e03ba40",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:dmc/titanhaul_hd_x",
-      "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_x",
-      "size": "X",
-      "dimensions": [
-        16,
+        12,
         9,
-        9
-      ],
-      "source_sha256": "56bd5a2d106bfe82592fbfd40ed2dc5d0681c17d7dfb3d082517f0c6eb3dd720",
-      "sha256": "56bd5a2d106bfe82592fbfd40ed2dc5d0681c17d7dfb3d082517f0c6eb3dd720",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:dmc/titanhaul_hd_xl",
-      "template": "cargoverse:cargo/dmc/boreal/dmc_boreal_sd_xl",
-      "size": "XL",
-      "dimensions": [
-        21,
-        10,
         10
       ],
-      "source_sha256": "7b1dcf48dc392dceabc75ecd2ca0c539412d7ef9f135bce3a4c714016f99ae25",
-      "sha256": "7b1dcf48dc392dceabc75ecd2ca0c539412d7ef9f135bce3a4c714016f99ae25",
-      "repairs": []
+      "source_sha256": "b25a28bab604e51ba83dee632e0afabc3289c9a2e1e97e75c50896fba50e8182",
+      "sha256": "b25a28bab604e51ba83dee632e0afabc3289c9a2e1e97e75c50896fba50e8182",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
     },
     {
-      "id": "cargoverse:dmc/corevault_sd_s",
-      "template": "cargoverse:cargo/dmc/corevault/dmc_corevault_sd_s",
-      "size": "S",
-      "dimensions": [
-        6,
-        4,
-        6
-      ],
-      "source_sha256": "da28924528b45404c23b7923450be3f4a03beae77502dbe3d808cd9acc7edeae",
-      "sha256": "da28924528b45404c23b7923450be3f4a03beae77502dbe3d808cd9acc7edeae",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:dmc/corevault_sd_m",
-      "template": "cargoverse:cargo/dmc/corevault/dmc_corevault_sd_m",
-      "size": "M",
-      "dimensions": [
-        8,
-        5,
-        7
-      ],
-      "source_sha256": "ae6601e7e34057e3550f560b404e0baf36c1288c92bf2bdd311d166849b366cc",
-      "sha256": "ae6601e7e34057e3550f560b404e0baf36c1288c92bf2bdd311d166849b366cc",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:dmc/silo_sd_l",
-      "template": "cargoverse:cargo/dmc/titanhaul/dmc_titanhaul_hd_l",
+      "id": "cargoverse:bds/bastion_mc_l",
+      "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_l",
       "size": "L",
       "dimensions": [
-        13,
-        7,
-        8
+        12,
+        5,
+        5
       ],
-      "source_sha256": "5d85587249379322982ef15df222327c7c965a0653fb278b89df2cb8ad1df97a",
-      "sha256": "d19a52ccfe6d2f8d9616f08281b5da33da18239000253d98a9cc5ede127e9ae5",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 4 项"
+      "source_sha256": "1904e3f08b211e3a8ecbae3ac0094a30582997684d7a502bdf3be6f2666577b4",
+      "sha256": "1904e3f08b211e3a8ecbae3ac0094a30582997684d7a502bdf3be6f2666577b4",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
       ]
     },
     {
-      "id": "cargoverse:dmc/silo_sd_x",
-      "template": "cargoverse:cargo/dmc/titanhaul/dmc_titanhaul_hd_x",
+      "id": "cargoverse:bds/bastion_mc_x",
+      "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_x",
       "size": "X",
       "dimensions": [
-        16,
+        12,
         9,
-        9
-      ],
-      "source_sha256": "c4c6b37ef8352bdf76dacf7f6db8969c880ef2ea18ff1ae060dd3618124a089d",
-      "sha256": "68a1a75aa3fb360ad40f75b220d87c84929029ef230f941ef5d7097912bbe25c",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 4 项"
-      ]
-    },
-    {
-      "id": "cargoverse:dmc/silo_sd_xl",
-      "template": "cargoverse:cargo/dmc/titanhaul/dmc_titanhaul_hd_xl",
-      "size": "XL",
-      "dimensions": [
-        21,
-        10,
         10
       ],
-      "source_sha256": "c10ba08011ca8dbc2cfcc895e5c81db06894ef53048de78b47aae28695416c33",
-      "sha256": "e1ad1c23fb60a354961de125e47a47d8e53b198757baee060213e0f888abab45",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 8 项"
-      ]
-    },
-    {
-      "id": "cargoverse:vbs/harvest_lm_s",
-      "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_s",
-      "size": "S",
-      "dimensions": [
-        6,
-        4,
-        6
-      ],
-      "source_sha256": "ef25d7ba55481f8d1d28d123671da91c45bf36fc6af4fd725338d5ad971b8512",
-      "sha256": "ef25d7ba55481f8d1d28d123671da91c45bf36fc6af4fd725338d5ad971b8512",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:vbs/harvest_lm_m",
-      "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_m",
-      "size": "M",
-      "dimensions": [
-        8,
-        5,
-        7
-      ],
-      "source_sha256": "b39f183d820d394f1a3a394eb2c0ef78c04ff2a17c6be8cd6da70ab9d4902776",
-      "sha256": "b39f183d820d394f1a3a394eb2c0ef78c04ff2a17c6be8cd6da70ab9d4902776",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:vbs/harvest_lm_l",
-      "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_l",
-      "size": "L",
-      "dimensions": [
-        13,
-        6,
-        8
-      ],
-      "source_sha256": "d3e15f874a73e9a41c00523d6eaf6e80d8db42796c3ca28bf4c42cebb6c5c7bf",
-      "sha256": "d3e15f874a73e9a41c00523d6eaf6e80d8db42796c3ca28bf4c42cebb6c5c7bf",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:hec/apollo_sd_s",
-      "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_m",
-      "size": "M",
-      "dimensions": [
-        10,
-        6,
-        5
-      ],
-      "source_sha256": "320575f2bf34cdb21f984cc8d9de9044ba6d78e3a0a71833b660598e25b7d482",
-      "sha256": "7ecebfdca36bd05302f3ccaaa95a978ea8b6c83374b308e3e749e49b2c761f87",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:hec/apollo_sd_m",
-      "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_l",
-      "size": "L",
-      "dimensions": [
-        13,
-        7,
-        8
-      ],
-      "source_sha256": "12a1e0a9859ebb57bf3b9af4a9460097148809e9e49eaf66f6b932b45a4fd123",
-      "sha256": "2cddfd0d6b0c6c6d847adebdd5134a773525bde1c79f29daddfa789649243933",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:hec/apollo_sd_l",
-      "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_x",
-      "size": "X",
-      "dimensions": [
-        16,
-        10,
-        9
-      ],
-      "source_sha256": "5bb391168f5c5b4b8978a83f0739e1797fe647e905bd9d0ad43b0ba144a37b33",
-      "sha256": "deab7bcabfef5b5c178c71b0edeadad87ae69ff6e5a6a2bba650f674c4aef265",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:hri/explorer_si_s",
-      "template": "cargoverse:cargo/hri/explorer/hri_explorer_si_s",
-      "size": "S",
-      "dimensions": [
-        7,
-        4,
-        5
-      ],
-      "source_sha256": "155e90bc6f066dd25acdb0e786a572374c0102bc6b287f265a54d63d1a7563f2",
-      "sha256": "d4e5f3bbf4b4eb726b4641344558ec421926e8dd5b01a2eeeea9c6a8cd9c65b4",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 8 项"
-      ]
-    },
-    {
-      "id": "cargoverse:hri/explorer_si_m",
-      "template": "cargoverse:cargo/hri/explorer/hri_explorer_si_m",
-      "size": "M",
-      "dimensions": [
-        9,
-        5,
-        5
-      ],
-      "source_sha256": "a2248ea91d9e028690ae9a730f643463da3f91ee089fa74dd0094366317c6191",
-      "sha256": "ccd9512048d355eabbd52c135ac58a51328f4df9ab317c8cbd3afa4868f0884c",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 12 项"
-      ]
-    },
-    {
-      "id": "cargoverse:hri/explorer_si_l",
-      "template": "cargoverse:cargo/hri/explorer/hri_explorer_si_l",
-      "size": "L",
-      "dimensions": [
-        13,
-        7,
-        7
-      ],
-      "source_sha256": "6670f4b55e73e65cb5bb32c7cf3abbc769b0ba2214046be08dd7c86e2c0f02d7",
-      "sha256": "2bea880d9a43d595e27d7aff01ae8e4cda8a1b3757fdea3862bb9164e748a2a8",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 36 项"
+      "source_sha256": "7f0148f14dcfd980f4be4217ba0b8f42ea773e7d0955f958c6dc1000c5531efc",
+      "sha256": "7f0148f14dcfd980f4be4217ba0b8f42ea773e7d0955f958c6dc1000c5531efc",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
       ]
     },
     {
       "id": "cargoverse:bds/fortress_hd_xl",
-      "template": "cargoverse:cargo/bds/fortress/bds_fortress_hd_xl",
+      "template": "cargoverse:cargo/bds/fortress_g2/bds_fortress_g2_xl",
       "size": "XL",
       "dimensions": [
-        16,
-        16,
-        16
+        24,
+        9,
+        10
       ],
-      "source_sha256": "e84a52f83eea2f44a673f85bb145e06b3befd3ccf9a2af8ad853892f3723f534",
-      "sha256": "81f0a347fa0ed8a2a7db74a5993e3533411a987236553e267151b18e31f046ca",
-      "repairs": [
-        "清理导出时遗留的 Create／领地作者身份字段 16 项"
+      "source_sha256": "51eec9432639585874bde6d1cab63b77a774b8df58439c1e78991c10bf63b7e0",
+      "sha256": "51eec9432639585874bde6d1cab63b77a774b8df58439c1e78991c10bf63b7e0",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:bds/sentinel_mc_m",
+      "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "708efc8aff336d7be235763a289fc1bf63eb47cf37f078af231dd2717b31dd3c",
+      "sha256": "708efc8aff336d7be235763a289fc1bf63eb47cf37f078af231dd2717b31dd3c",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
       ]
     },
     {
       "id": "cargoverse:bds/sentinel_mc_s",
-      "template": "cargoverse:cargo/bds/sentinel/bds_sentinel_mc_s",
+      "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_s",
       "size": "S",
       "dimensions": [
-        5,
+        4,
         5,
         5
       ],
-      "source_sha256": "5a3d6ecb270c8081cabc65e00042b68bec94dca746167a11ae7fce6cdeb1e7ac",
-      "sha256": "5a3d6ecb270c8081cabc65e00042b68bec94dca746167a11ae7fce6cdeb1e7ac",
-      "repairs": []
+      "source_sha256": "7726a1ccb94bf66f65ed6f79deebddae479582f5b86d3aca6e65360d11770cfd",
+      "sha256": "7726a1ccb94bf66f65ed6f79deebddae479582f5b86d3aca6e65360d11770cfd",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
     },
     {
-      "id": "cargoverse:bds/sentinel_mc_m",
-      "template": "cargoverse:cargo/bds/sentinel/bds_sentinel_mc_m",
-      "size": "M",
-      "dimensions": [
-        6,
-        6,
-        6
-      ],
-      "source_sha256": "6ff14cc1f9ad24bacfbefdb8da38e88e4c48e509f28db1200731c0efef542426",
-      "sha256": "6ff14cc1f9ad24bacfbefdb8da38e88e4c48e509f28db1200731c0efef542426",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:bds/bastion_mc_l",
-      "template": "cargoverse:cargo/bds/bastion/bds_bastion_mc_l",
+      "id": "cargoverse:dmc/boreal_sd_l",
+      "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_l",
       "size": "L",
       "dimensions": [
-        11,
-        6,
-        11
-      ],
-      "source_sha256": "2085b257b6988cba821766596b569db3dd937d4cba1ed02458552579206f3af5",
-      "sha256": "2085b257b6988cba821766596b569db3dd937d4cba1ed02458552579206f3af5",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:bds/bastion_mc_x",
-      "template": "cargoverse:cargo/bds/bastion/bds_bastion_mc_x",
-      "size": "X",
-      "dimensions": [
-        15,
-        6,
-        15
-      ],
-      "source_sha256": "b705640d034c82d80b6302e69a7bfd2dcd721c250981545dd832eedbdf5230d2",
-      "sha256": "b705640d034c82d80b6302e69a7bfd2dcd721c250981545dd832eedbdf5230d2",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:rex/reliquary_lm_s",
-      "template": "cargoverse:cargo/rex/recycle/rex_recycle_lm_s",
-      "size": "S",
-      "dimensions": [
-        5,
+        12,
         5,
         5
       ],
-      "source_sha256": "d64b5d92457559ce60d224ce966deaa6fdb5aa88fa15ee226398ab9946d8ecfc",
-      "sha256": "d64b5d92457559ce60d224ce966deaa6fdb5aa88fa15ee226398ab9946d8ecfc",
-      "repairs": []
+      "source_sha256": "c7901c862e994ffcef5b1b77267f53edec2cf34bf1b73d51a00e8cf1ec2825e5",
+      "sha256": "c7901c862e994ffcef5b1b77267f53edec2cf34bf1b73d51a00e8cf1ec2825e5",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
     },
     {
-      "id": "cargoverse:rex/reliquary_lm_m",
-      "template": "cargoverse:cargo/rex/recycle/rex_recycle_lm_m",
-      "size": "M",
-      "dimensions": [
-        6,
-        6,
-        6
-      ],
-      "source_sha256": "69ee3d68d34093485cb2aad68e855d00e0a6088137ef9e56274b3b8243107ad9",
-      "sha256": "69ee3d68d34093485cb2aad68e855d00e0a6088137ef9e56274b3b8243107ad9",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:rex/salvage_lm_s",
-      "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_s",
-      "size": "S",
-      "dimensions": [
-        6,
-        5,
-        5
-      ],
-      "source_sha256": "6d4ab561602faf702c93d3e3d6526f8ec5e91a6b10c103cbb8d058f04393b736",
-      "sha256": "6d4ab561602faf702c93d3e3d6526f8ec5e91a6b10c103cbb8d058f04393b736",
-      "repairs": []
-    },
-    {
-      "id": "cargoverse:rex/salvage_lm_m",
-      "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_m",
+      "id": "cargoverse:dmc/boreal_sd_m",
+      "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_m",
       "size": "M",
       "dimensions": [
         8,
-        6,
-        6
+        5,
+        5
       ],
-      "source_sha256": "44b763bed3f68c203170edfcd15f54bbfb40fed8d680afdcf5c79fbfd243b7e5",
-      "sha256": "44b763bed3f68c203170edfcd15f54bbfb40fed8d680afdcf5c79fbfd243b7e5",
-      "repairs": []
+      "source_sha256": "2d6bef470fd79ee7b1426512f6f7c2bea4501d794d351b4cb5420549ce31c096",
+      "sha256": "2d6bef470fd79ee7b1426512f6f7c2bea4501d794d351b4cb5420549ce31c096",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:dmc/corevault_sd_m",
+      "template": "cargoverse:cargo/dmc/corevault_g2/dmc_corevault_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "b2013948ad67603291a3f01380b95c6bcf416c7a6446c973cde5089a203f6394",
+      "sha256": "b2013948ad67603291a3f01380b95c6bcf416c7a6446c973cde5089a203f6394",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:dmc/corevault_sd_s",
+      "template": "cargoverse:cargo/dmc/corevault_g2/dmc_corevault_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "36cce35219bffeaacd622780b7e66e055be8576d8be923eaf37979d2f7b41773",
+      "sha256": "36cce35219bffeaacd622780b7e66e055be8576d8be923eaf37979d2f7b41773",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "cargoverse:dmc/silo_sd_l",
+      "template": "cargoverse:cargo/dmc/silo_g2/dmc_silo_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "2894662f4736c9903c459616a3d8cbc646ded59b05e01f957df9de7a2972674f",
+      "sha256": "2894662f4736c9903c459616a3d8cbc646ded59b05e01f957df9de7a2972674f",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:dmc/silo_sd_x",
+      "template": "cargoverse:cargo/dmc/silo_g2/dmc_silo_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "823ad7e41c9a0d4b400e4b477fe8766740835e13b48422f6fac8e25ef073ed47",
+      "sha256": "823ad7e41c9a0d4b400e4b477fe8766740835e13b48422f6fac8e25ef073ed47",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:dmc/silo_sd_xl",
+      "template": "cargoverse:cargo/dmc/silo_g2/dmc_silo_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "fbefa05a8e220b3f03edabc6ce440a2b291c23661cf00ce3ccf50830d417cb10",
+      "sha256": "fbefa05a8e220b3f03edabc6ce440a2b291c23661cf00ce3ccf50830d417cb10",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:dmc/titanhaul_hd_x",
+      "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "680f322adf2685cfda2ff0e07b38a5445bf36b0cf8b317bc6739c7c2dab9b4e5",
+      "sha256": "680f322adf2685cfda2ff0e07b38a5445bf36b0cf8b317bc6739c7c2dab9b4e5",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:dmc/titanhaul_hd_xl",
+      "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "bd48e5f36e4dbbbc0448094f90b244aefd2adf78302a471b77134037c141e5c5",
+      "sha256": "bd48e5f36e4dbbbc0448094f90b244aefd2adf78302a471b77134037c141e5c5",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/apollo_sd_l",
+      "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "3a3b89f7272c810b8e94c6167608de6f6123e24b802748b89e70d2889366d81e",
+      "sha256": "3253ab77c146c07d2519c4e2efec109e5148dd75401a26e4130f3d54576baff2",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/apollo_sd_m",
+      "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "8fb9ce2bba1ff92f82e81fb3823d0987e88344e4297217ac07403102f5b10c7f",
+      "sha256": "5140bd1c31a840cebdaeb95845795c0edf83ee5b14b07800e8e8f869ae24a716",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/apollo_sd_s",
+      "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "4777269c759b8c9a29ac04e0cadaea24a5cdc5b0fb7a33b2da293fe52f09d80e",
+      "sha256": "36d1b9feeddb728310a9ef8a6fc0ff9d2d76d46e1994feee8a472d79e4ba7fa5",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/boreas_hd_l",
+      "template": "cargoverse:cargo/hec/boreas_g2/hec_boreas_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "9470590c4799b9331d2426168e16736d6499963913f5700611fd12694db163fb",
+      "sha256": "97c582dbc7f8244155e428fd95de3898413eb17b63abc43f0b12f14444b31b28",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/boreas_hd_m",
+      "template": "cargoverse:cargo/hec/boreas_g2/hec_boreas_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "610df7a52ab21a277b4a719e48d063dc31add7825c3bd8e03a68350631ac2849",
+      "sha256": "ecc7386be1cad39beb9a48511bd0a50612171332e883e3ac3230814c71469b9a",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/boreas_hd_s",
+      "template": "cargoverse:cargo/hec/boreas_g2/hec_boreas_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "f9361bb59a9539f1ad6b5125120bcde376fb4dca7eaca8e8f3a77015dcf971ee",
+      "sha256": "1ec98a5358440b2a8bf71e310763cdaaaf6ac6ce8d22663254aa830139fc85c4",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/boreas_hd_x",
+      "template": "cargoverse:cargo/hec/boreas_g2/hec_boreas_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "efdb11ade82243605dbf388424c06bdf75e1da52b281142dcf54519ccaa24bc7",
+      "sha256": "4d349f65da2523156d19b8fee49a3f6d2763ef04b3952dd92891ff9dd6e22d37",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hec/boreas_hd_xl",
+      "template": "cargoverse:cargo/hec/boreas_g2/hec_boreas_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "8ed8e3e279e2ea50ae34d6d670c87f93546736a2f4b417d586ae12537cdb9049",
+      "sha256": "363e00ec3b949808f9b819ad0bfc24ecb8102ad593b3c082376a9189e16f887c",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hri/crucible_si_l",
+      "template": "cargoverse:cargo/hri/crucible_g2/hri_crucible_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "13e64c9abeb1eedd7fdd50eab09d4826cdba64008b4fe4e115df675257ba806e",
+      "sha256": "498d408e02954bd4325182331378aececb935edafb5ac48839cdc98680c8f944",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hri/crucible_si_m",
+      "template": "cargoverse:cargo/hri/crucible_g2/hri_crucible_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "654471b1a9af3004847d3da43f49aba0ca689aa64af5fa41a2cf8df548bcff9b",
+      "sha256": "ce1c9e6ae573c252f4aad663b68dd8118fe431ac75466ab197bef953f36cf3ba",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hri/explorer_si_l",
+      "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "d8714030b58ad8754589cb1e4e2dfc208fd880a338c853514a6b848e4ba04ca1",
+      "sha256": "d8714030b58ad8754589cb1e4e2dfc208fd880a338c853514a6b848e4ba04ca1",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:hri/explorer_si_m",
+      "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "276ee7cdbd2fddd5c5a1e7cf075b241af84c4bd6cfddb4b78cc7dc7dc7ea75a3",
+      "sha256": "276ee7cdbd2fddd5c5a1e7cf075b241af84c4bd6cfddb4b78cc7dc7dc7ea75a3",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "cargoverse:hri/explorer_si_s",
+      "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "65a36e7cfa7df2a92b578b063b1d38fc995946081d08955af9c0be6c59bee351",
+      "sha256": "65a36e7cfa7df2a92b578b063b1d38fc995946081d08955af9c0be6c59bee351",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "cargoverse:rex/reliquary_lm_m",
+      "template": "cargoverse:cargo/rex/reliquary_g2/rex_reliquary_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "8410500471af82b4e647f16ebb4765028949d5f884d8718e9a5b7d637f9ceea8",
+      "sha256": "8410500471af82b4e647f16ebb4765028949d5f884d8718e9a5b7d637f9ceea8",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:rex/reliquary_lm_s",
+      "template": "cargoverse:cargo/rex/reliquary_g2/rex_reliquary_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "127d3c043c47c59b22c96bc04eb2e6cc21f31f1c563312bdd174a88eb245d5b6",
+      "sha256": "127d3c043c47c59b22c96bc04eb2e6cc21f31f1c563312bdd174a88eb245d5b6",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
     },
     {
       "id": "cargoverse:rex/salvage_lm_l",
-      "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_l",
+      "template": "cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_l",
       "size": "L",
       "dimensions": [
-        10,
-        7,
-        7
+        12,
+        5,
+        5
       ],
-      "source_sha256": "3175902ecf23bf0756295f0b96fb85212910e7b33099650c393fea7286e746c7",
-      "sha256": "3175902ecf23bf0756295f0b96fb85212910e7b33099650c393fea7286e746c7",
-      "repairs": []
+      "source_sha256": "b5696818ac5ae3be0538f89f8ad0eb6b559fd1458107f2991aa1c0f53950aede",
+      "sha256": "b5696818ac5ae3be0538f89f8ad0eb6b559fd1458107f2991aa1c0f53950aede",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:rex/salvage_lm_m",
+      "template": "cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "07f7623f7c7a864e1086878871e71dd913f57e16c9d475cb77c65aff70cdeca8",
+      "sha256": "07f7623f7c7a864e1086878871e71dd913f57e16c9d475cb77c65aff70cdeca8",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:rex/salvage_lm_s",
+      "template": "cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "121b147965d5c757b4f66fef1baad3bfb1645d077da9d2d433d89b70bc660d8e",
+      "sha256": "121b147965d5c757b4f66fef1baad3bfb1645d077da9d2d433d89b70bc660d8e",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/cargo_mc_l",
+      "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "7b9eb37cef28b7d014d249b483d87b644d268abba7df2326b1cc251bc95c00e5",
+      "sha256": "7b9eb37cef28b7d014d249b483d87b644d268abba7df2326b1cc251bc95c00e5",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/cistern_sd_l",
+      "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "aeaa4df6d867417a06eb8248176d0f809d73d80b579300af12b77f903777e63a",
+      "sha256": "aeaa4df6d867417a06eb8248176d0f809d73d80b579300af12b77f903777e63a",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/cistern_sd_m",
+      "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "c970e0c1bde869a82e5a1c6ba014be7c1529885f13dc6f944e9381493d7c3551",
+      "sha256": "c970e0c1bde869a82e5a1c6ba014be7c1529885f13dc6f944e9381493d7c3551",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/cistern_sd_x",
+      "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "25783a5157204a8ea9f61fa2ad8c5a9abf6771d2638d380135f27f9793e815e6",
+      "sha256": "25783a5157204a8ea9f61fa2ad8c5a9abf6771d2638d380135f27f9793e815e6",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/cistern_sd_xl",
+      "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "5f4569343048fe73e616288469076d158d7bbc6702df8d0b1bd5b97ec16b2d16",
+      "sha256": "5f4569343048fe73e616288469076d158d7bbc6702df8d0b1bd5b97ec16b2d16",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/courier_mc_m",
+      "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "aeb3487e9a6244ed1c48701d5fbc19841f0bbf6a1c4dad013a9eabe97a077335",
+      "sha256": "aeb3487e9a6244ed1c48701d5fbc19841f0bbf6a1c4dad013a9eabe97a077335",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/courier_mc_s",
+      "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "7c5c719ad7c2bf1a855a57f79ce6436735cc0f212f80f6e0e9b9cb8fb21625f5",
+      "sha256": "7c5c719ad7c2bf1a855a57f79ce6436735cc0f212f80f6e0e9b9cb8fb21625f5",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "cargoverse:spl/express_mc_s",
+      "template": "cargoverse:cargo/spl/express_g2/spl_express_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "08353d192854675f69c78959da36a4aef7a661fc8672cc1019c466d1eebf60c2",
+      "sha256": "bb63af07c9afd2264bb18f13a0598cf1e793bf52d5c9de38e7e4cfe0bcc8594b",
+      "repairs": [
+        "移除导出存档的所有者与放置者标记"
+      ],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/aquarium_sd_l",
+      "template": "cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "c7dd4c557bff5938f12afcbbc52d40435a4f9527178bc5652b99bbb18ebfd0fe",
+      "sha256": "c7dd4c557bff5938f12afcbbc52d40435a4f9527178bc5652b99bbb18ebfd0fe",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/aquarium_sd_m",
+      "template": "cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "51be4378c79365678bbbb04d0e47fd03e78efe1b06329c6d6725b04b93e225e4",
+      "sha256": "51be4378c79365678bbbb04d0e47fd03e78efe1b06329c6d6725b04b93e225e4",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/aquarium_sd_x",
+      "template": "cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "556de07d5c39623d21ad5320ee5720910a9be3260ad62a5d40d29708619021bd",
+      "sha256": "556de07d5c39623d21ad5320ee5720910a9be3260ad62a5d40d29708619021bd",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/aquarium_sd_xl",
+      "template": "cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "d4475f14f84f15e9b9d6670cb190f0f6c04f5e17e1201126868a1f4f51edb98b",
+      "sha256": "d4475f14f84f15e9b9d6670cb190f0f6c04f5e17e1201126868a1f4f51edb98b",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/biopod_sd_l",
+      "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "ea648fd9644e18be03fac461c99800e6a379e35d5a5ab23d4308fd530a17be1f",
+      "sha256": "ea648fd9644e18be03fac461c99800e6a379e35d5a5ab23d4308fd530a17be1f",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/biopod_sd_m",
+      "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "cf54c73f0751e8d90f8ea6318f01a341c86a3d89ee1569f77830428ac8a64016",
+      "sha256": "cf54c73f0751e8d90f8ea6318f01a341c86a3d89ee1569f77830428ac8a64016",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/biopod_sd_s",
+      "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "f8073669b5112d76dfc51c38a1e62f7c2202b9bc304687d433f682a557e455f9",
+      "sha256": "f8073669b5112d76dfc51c38a1e62f7c2202b9bc304687d433f682a557e455f9",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/biopod_sd_x",
+      "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "4b7f206ab2a1961a214206506dc6b2c7cd322cfc708dc891fd1628d03a06bb24",
+      "sha256": "4b7f206ab2a1961a214206506dc6b2c7cd322cfc708dc891fd1628d03a06bb24",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/biopod_sd_xl",
+      "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "ba9cc189b57a268fa7fca61dfc0fe3018fab62295a8a0d79db3328800234513a",
+      "sha256": "ba9cc189b57a268fa7fca61dfc0fe3018fab62295a8a0d79db3328800234513a",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/harvest_lm_l",
+      "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "e85653470e193ed4916141813705454d6ef6356c17fdbd112ffdce094b302665",
+      "sha256": "e85653470e193ed4916141813705454d6ef6356c17fdbd112ffdce094b302665",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/harvest_lm_m",
+      "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "505254ca43a0f81c3be8da36793c2b2f2c2213ef8187cb4c0e5ca4d2c3ea0f0a",
+      "sha256": "505254ca43a0f81c3be8da36793c2b2f2c2213ef8187cb4c0e5ca4d2c3ea0f0a",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "cargoverse:vbs/harvest_lm_s",
+      "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "b1f51813498aba252f93373ca8278ca0d792c9987e68e5bac5409ab17227b990",
+      "sha256": "b1f51813498aba252f93373ca8278ca0d792c9987e68e5bac5409ab17227b990",
+      "repairs": [],
+      "decal_slots": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    }
+  ],
+  "reserved_templates": [
+    {
+      "template": "cargoverse:cargo/aui/atlas_g2/aui_atlas_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "99bd5bc8f191f3f9607f60cf35500e8fb9931852feb00601ae7e54cdcda128bc",
+      "sha256": "99bd5bc8f191f3f9607f60cf35500e8fb9931852feb00601ae7e54cdcda128bc",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/aui/hermes_g2/aui_hermes_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "3891afed5c8945795a9a7e124ae2f3c16f7855a22a6357c3d938846b4f636fe5",
+      "sha256": "3891afed5c8945795a9a7e124ae2f3c16f7855a22a6357c3d938846b4f636fe5",
+      "has_mass_marker": false
+    },
+    {
+      "template": "cargoverse:cargo/aui/hermes_g2/aui_hermes_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "5759d7f44fbd314a37c39e0450e60689c00939aab5a8155ac975669cbfde2e78",
+      "sha256": "5759d7f44fbd314a37c39e0450e60689c00939aab5a8155ac975669cbfde2e78",
+      "has_mass_marker": false
+    },
+    {
+      "template": "cargoverse:cargo/aui/titan_g2/aui_titan_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "7298ab8c3f5280e26252d6db854b7e45eeeffffa8d3ed5deb49915eb39e29c1b",
+      "sha256": "7298ab8c3f5280e26252d6db854b7e45eeeffffa8d3ed5deb49915eb39e29c1b",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/aui/titan_g2/aui_titan_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "77311560ddf08fcc8daf664eedc600edd9cd38a89755640cb1ba3174ab69eba3",
+      "sha256": "77311560ddf08fcc8daf664eedc600edd9cd38a89755640cb1ba3174ab69eba3",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/aui/vulcan_g2/aui_vulcan_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "7c3a80664d792839bd21dde83be5f3612a2bcb55d8b165d870ea9727cc52c53b",
+      "sha256": "7c3a80664d792839bd21dde83be5f3612a2bcb55d8b165d870ea9727cc52c53b",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/aui/vulcan_g2/aui_vulcan_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "51aad54ee0190693a9045bfcc71aaf3f9db8e8576521cd22557507341feefdeb",
+      "sha256": "51aad54ee0190693a9045bfcc71aaf3f9db8e8576521cd22557507341feefdeb",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/bds/fortress_g2/bds_fortress_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "8ac47b2d275fe2a6f8a172cd55d3fa4f13ace468136bb1959ed459f1a08a6f5d",
+      "sha256": "8ac47b2d275fe2a6f8a172cd55d3fa4f13ace468136bb1959ed459f1a08a6f5d",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/bds/fortress_g2/bds_fortress_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "0d0565a66922e9545a7991281dcebab6a6005f48da2903c99d81559f1fe79359",
+      "sha256": "0d0565a66922e9545a7991281dcebab6a6005f48da2903c99d81559f1fe79359",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/bds/fortress_g2/bds_fortress_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "e40d4d21f22db270873e4ce7d9a35aba1300da1c5ab45ea0f18a31c922eed292",
+      "sha256": "e40d4d21f22db270873e4ce7d9a35aba1300da1c5ab45ea0f18a31c922eed292",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/bds/fortress_g2/bds_fortress_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "000bb3744941a771cad3da757078f36321dc2b55196f7de3fa527d9b14fc4ed8",
+      "sha256": "000bb3744941a771cad3da757078f36321dc2b55196f7de3fa527d9b14fc4ed8",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/bds/sentinel_g2/bds_sentinel_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "49588437f4f3348c63fda1fab99f538802e387dec697761c65d2c35b7444bef8",
+      "sha256": "49588437f4f3348c63fda1fab99f538802e387dec697761c65d2c35b7444bef8",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/dmc/boreal_g2/dmc_boreal_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "30f285bca53626469e50ef2d8e9cf6eb3eaee6ba74f5bc1a6d04b154d602c502",
+      "sha256": "30f285bca53626469e50ef2d8e9cf6eb3eaee6ba74f5bc1a6d04b154d602c502",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/dmc/corevault_g2/dmc_corevault_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "5ae0b490eeb3c77af2fa5a979ed17909236e721a501223ad50e8ca8ec0b92194",
+      "sha256": "5ae0b490eeb3c77af2fa5a979ed17909236e721a501223ad50e8ca8ec0b92194",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/dmc/corevault_g2/dmc_corevault_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "2ebf8df190563b476b4e85efa460ff33216e103ef994c7c2e7788b3c851a87b4",
+      "sha256": "2ebf8df190563b476b4e85efa460ff33216e103ef994c7c2e7788b3c851a87b4",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/dmc/corevault_g2/dmc_corevault_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "de5a4a9bdff7b24d7991cb6a4f8daa3c044d0ab58c0a5c828145e84f0004c80d",
+      "sha256": "de5a4a9bdff7b24d7991cb6a4f8daa3c044d0ab58c0a5c828145e84f0004c80d",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/dmc/silo_g2/dmc_silo_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "2604e61bf95ac5f4656b538ecc2a8f907b1039f3857fc91d6f3528c63c282890",
+      "sha256": "2604e61bf95ac5f4656b538ecc2a8f907b1039f3857fc91d6f3528c63c282890",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/dmc/silo_g2/dmc_silo_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "62feecf33daa85620d98f2d66b838c8eaf9b9bba33be23b7fdef73c3d7d0a01e",
+      "sha256": "62feecf33daa85620d98f2d66b838c8eaf9b9bba33be23b7fdef73c3d7d0a01e",
+      "has_mass_marker": false
+    },
+    {
+      "template": "cargoverse:cargo/hri/crucible_g2/hri_crucible_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "05e5e899eef3578c95c9038b37825fa926646fbd6e6fbca4dc036a6e6bfd6a6b",
+      "sha256": "df45d4149555538ef009e2b249c9af7d626b569e5bb69c26823935f5dabdbbc6",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/hri/crucible_g2/hri_crucible_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "1d6ddd59414fda2cb79d9127cff3b047676528ec1eea8947f29ab34e6e9b6fa1",
+      "sha256": "805381bc5ba36b97b055a204746c18e44032279478a084f5d790bec0474bf519",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/hri/crucible_g2/hri_crucible_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "48333d952a8ad862dc78472a9bd19de062740937bab1a1982c5e1f887fc75609",
+      "sha256": "1ffb6f002b92f0342d1cf79ea1c7890c7825978b401d108bc59c2e15c2f8a30f",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "424aa240381f5d16cd5c9b75fa072807daa5330882a0970998b6df107d1649b5",
+      "sha256": "424aa240381f5d16cd5c9b75fa072807daa5330882a0970998b6df107d1649b5",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/hri/explorer_g2/hri_explorer_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "e26c66582f996e1ffa306527d62a3b6ac6043cdbbfd2607ee137a28a660945d0",
+      "sha256": "e26c66582f996e1ffa306527d62a3b6ac6043cdbbfd2607ee137a28a660945d0",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "7e2b2efc2c537e8a2d3cde2fc2cf155852e44a87c109739203b8bddd7bb5115c",
+      "sha256": "aaa614822f379b68aa3ab96fbf7e1e0223f3425765631cb4a1cc9700d6aaa7d7",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "df7ac810327518b8fb336e7d95bccd68801dee96cc7b135304f7b553f596f539",
+      "sha256": "693bfd4cd8becb9da236300ad96fbe1acbf371e8c2aadc13215b82cb8f20a5fe",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/rex/reliquary_g2/rex_reliquary_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "c894f492661c284ad31914271b0714fdea9970f61c0fd5e1334330f4aa2380c3",
+      "sha256": "c894f492661c284ad31914271b0714fdea9970f61c0fd5e1334330f4aa2380c3",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/rex/reliquary_g2/rex_reliquary_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "4a8f321b735495924502d1018accfbb9b621050d1c37e395586bf65bb9445e14",
+      "sha256": "4a8f321b735495924502d1018accfbb9b621050d1c37e395586bf65bb9445e14",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/rex/reliquary_g2/rex_reliquary_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "af2fa2b99a7d25c4dd952273d3bc5b1d62abbe74f7ad335e9faa9d02287cd805",
+      "sha256": "af2fa2b99a7d25c4dd952273d3bc5b1d62abbe74f7ad335e9faa9d02287cd805",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "0939a85baef31a1fd4502867f00bee56e675465ad09609e1ac893a34bb230cf7",
+      "sha256": "0939a85baef31a1fd4502867f00bee56e675465ad09609e1ac893a34bb230cf7",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "b1397aaca8c595c2176a9e9ff32b11f22ae15c8b027d32481fb1d08096158ade",
+      "sha256": "b1397aaca8c595c2176a9e9ff32b11f22ae15c8b027d32481fb1d08096158ade",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/spl/cistern_g2/spl_cistern_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "a4163356fc86af6daaa05701624192f34642b5e784c187e7e3ded3386facca7a",
+      "sha256": "a4163356fc86af6daaa05701624192f34642b5e784c187e7e3ded3386facca7a",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "1534864fa430e76cacad98b1ab473bd86cb7cf75ee1261da4daa383c920ccf3e",
+      "sha256": "1534864fa430e76cacad98b1ab473bd86cb7cf75ee1261da4daa383c920ccf3e",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/spl/courier_g2/spl_courier_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "e40d02843e719cc3250d3850348b6f5497b218b5f5bcfa957bb7eb4af63fdbc8",
+      "sha256": "e40d02843e719cc3250d3850348b6f5497b218b5f5bcfa957bb7eb4af63fdbc8",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/spl/express_g2/spl_express_g2_l",
+      "size": "L",
+      "dimensions": [
+        12,
+        5,
+        5
+      ],
+      "source_sha256": "fce8619d2eda40c8a682cbd976fb03480bb20d41837d52230249a9705a3cb2d5",
+      "sha256": "84cf0ed485c0ab78083ef418e2c9a980cff25e5ba7927d038107419ab2dfaa75",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/spl/express_g2/spl_express_g2_m",
+      "size": "M",
+      "dimensions": [
+        8,
+        5,
+        5
+      ],
+      "source_sha256": "336f2de3079bcf4baf2e6e4be25175b3525cbb4eb686522a82959f25d82c4ff9",
+      "sha256": "726e6555668481578a144e258c5697810a681b25a012d455e9f7ab50c06b34c5",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/spl/express_g2/spl_express_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "c5816bb91d75826f1012d21cf5e65882f6e2e1f39458c3ac4a21fa9e15274a3d",
+      "sha256": "4c4e91511ec344e789cee48d45b063cd61757defd879dacabf700e4a6709ff16",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/spl/express_g2/spl_express_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "f08b4d518f89160e12a21932a905c703ebdcd408bc729f6ba3fcf7592bd0cd2d",
+      "sha256": "0055a0b1a3a4d1c22c4453aba37b35bf799a78303f6805ec97a064d9e5c2575a",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/vbs/aquarium_g2/vbs_aquarium_g2_s",
+      "size": "S",
+      "dimensions": [
+        4,
+        5,
+        5
+      ],
+      "source_sha256": "e2f0813e2c98b76f5b5e76398196cd2c29d9449fc76ffa884f0dbe422e8b01f0",
+      "sha256": "e2f0813e2c98b76f5b5e76398196cd2c29d9449fc76ffa884f0dbe422e8b01f0",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_x",
+      "size": "X",
+      "dimensions": [
+        12,
+        9,
+        10
+      ],
+      "source_sha256": "38c8dddd237b63e765765916891c24e3efd1ec62355aac9a174d3d74bb10b47b",
+      "sha256": "38c8dddd237b63e765765916891c24e3efd1ec62355aac9a174d3d74bb10b47b",
+      "has_mass_marker": true
+    },
+    {
+      "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_xl",
+      "size": "XL",
+      "dimensions": [
+        24,
+        9,
+        10
+      ],
+      "source_sha256": "bab1df4672d6d052cee336886a449129f960d67440df7cea1f41cdabbca907f9",
+      "sha256": "bab1df4672d6d052cee336886a449129f960d67440df7cea1f41cdabbca907f9",
+      "has_mass_marker": true
     }
   ]
 }

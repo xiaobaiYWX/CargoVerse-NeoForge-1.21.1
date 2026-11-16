@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/vbs/biopod/vbs_biopod_sd_m",
+  "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_m",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS BioPod 通用生物舱 M 型",
   "description": "通用生物运输舱，提供调温、稳压、遮光与基础缓冲，适用于所有已准入物种。",

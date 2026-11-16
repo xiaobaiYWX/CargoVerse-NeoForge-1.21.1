@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/hec/reactor/hec_reactor_hd_m",
+  "template": "cargoverse:cargo/hec/apollo_g2/hec_apollo_g2_m",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Apollo 温稳封装柜 M 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

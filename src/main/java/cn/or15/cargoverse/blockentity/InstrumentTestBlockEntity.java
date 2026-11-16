@@ -31,7 +31,7 @@ public final class InstrumentTestBlockEntity extends BlockEntity
     implements WorldUiController {
     private static final ResourceLocation MODEL_PREVIEW_TEMPLATE =
         ResourceLocation.fromNamespaceAndPath("cargoverse",
-            "cargo/aui/atlas/aui_atlas_sd_s");
+            "cargo/aui/atlas_g2/aui_atlas_g2_s");
     private static final String MODEL_PREVIEW_TAG = "ModelPreview";
     private boolean toggleOn;
     private double sliderValue = 50.0D;

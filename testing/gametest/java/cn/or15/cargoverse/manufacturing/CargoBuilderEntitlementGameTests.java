@@ -57,6 +57,13 @@ public final class CargoBuilderEntitlementGameTests {
                         .orElseThrow()
                         .requiredExperience();
         licenses.setExperience(player.getUUID(), experience);
+        var profiles = cn.or15.cargoverse.player.PlayerShippingProfileSavedData.get(h.getLevel());
+        profiles.setManufacturerReputation(player.getUUID(), net.minecraft.resources.ResourceLocation.parse("cargoverse:spl"), 100000);
+        h.assertTrue(
+                !be.start(player) && be.status.equals("reputation") && !be.busy()
+                    && CargoBuilderGameTests.materialCount(be) == s.materials(),
+                "Transferred blueprint or another manufacturer's reputation bypassed construction unlock");
+        profiles.setManufacturerReputation(player.getUUID(), net.minecraft.resources.ResourceLocation.parse("cargoverse:aui"), 100);
         h.assertTrue(
                 !be.start(player) && be.status.equals("materials"),
                 "M license failed to pass the M entitlement check");

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/aui/atlas/aui_atlas_sd_l",
+  "template": "cargoverse:cargo/hec/reclaimer_g2/hec_reclaimer_g2_l",
   "manufacturer": "cargoverse:hec",
   "display_name": "HEC Reclaimer 工业废料柜 L 型",
-  "description": "临时使用对应规格 AUI 标准干柜结构；实际承载与保护以本定义为准。 本期未开放该内容形态。",
+  "description": "归档型号，已关闭制造。 本期未开放该内容形态。",
   "size_class": "L",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 4,
@@ -14,7 +14,8 @@
   "tags": [
     "series.hec.reclaimer",
     "not_manufacturable",
-    "deferred_content"
+    "deferred_content",
+    "missing_template"
   ],
   "cargo_class_capacity_modifiers": {},
   "capacity": 0,

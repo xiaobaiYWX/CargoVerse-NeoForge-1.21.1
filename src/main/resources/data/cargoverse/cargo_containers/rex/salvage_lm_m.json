@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/rex/salvage/rex_salvage_lm_m",
+  "template": "cargoverse:cargo/rex/salvage_g2/rex_salvage_g2_m",
   "manufacturer": "cargoverse:rex",
   "display_name": "REX Salvage 修复货柜 M 型",
   "description": "实际物品运输货柜；承载形态与运输保护以本定义为准。",

@@ -1,29 +1,21 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "遗民打捞交换所 · 打捞运输柜翻制棚",
   "recipes": [
     {
       "id": "rex_salvage_lm_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:rex/salvage_lm_s"
     },
     {
       "id": "rex_salvage_lm_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:rex/salvage_lm_m"
     },
     {
       "id": "rex_salvage_lm_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:rex/salvage_lm_l"
     },
     {
       "id": "starter_rex_salvage_lm_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:rex/starter_salvage_lm_s"
     }
   ]

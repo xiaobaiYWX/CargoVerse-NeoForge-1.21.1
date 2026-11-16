@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/vbs/biopod/vbs_biopod_sd_xl",
+  "template": "cargoverse:cargo/vbs/biopod_g2/vbs_biopod_g2_xl",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS BioPod 通用生物舱 XL 型",
-  "description": "通用生物运输舱，提供调温、稳压、遮光与基础缓冲，适用于所有已准入物种。；X／XL 大宗运输规格，指定系列模板待制作，当前禁止制造。",
+  "description": "通用生物运输舱，提供调温、稳压、遮光与基础缓冲，适用于所有已准入物种。",
   "size_class": "XL",
   "trade_currency": "cargoverse:void_byte",
   "dispatch_points": 8,
@@ -13,9 +13,7 @@
   ],
   "tags": [
     "series.vbs.biopod",
-    "validation_content",
-    "not_manufacturable",
-    "missing_template"
+    "validation_content"
   ],
   "cargo_class_capacity_modifiers": {},
   "capacity": 224,

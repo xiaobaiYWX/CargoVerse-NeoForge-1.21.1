@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "container": "cargoverse:aui/titan_hd_xl",
   "duration_ticks": 400,
   "required_license": "XL",
@@ -32,5 +32,9 @@
   "blueprint_cost": {
     "currency": "cargoverse:void_byte",
     "amount": 1200
+  },
+  "required_reputation": {
+    "manufacturer": "cargoverse:aui",
+    "level": 4
   }
 }

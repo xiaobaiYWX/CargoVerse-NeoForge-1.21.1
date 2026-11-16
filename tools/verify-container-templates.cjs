@@ -23,11 +23,48 @@ for(const row of catalog){
   if(b.nbt){for(const key of ['Owner','aeroclaims:Placer','Items','CargoId','PhysicsId'])assert(!(key in b.nbt),row.id+' '+key);
    assert(!b.nbt.Speed&&!b.nbt.Running&&!b.nbt.AssignedMass,row.id);}
  }
- for(const key of ['cargo_mass_placeholder','cargo_type_decal_marker'])assert(counts['cargoverse:'+key]>0,row.id+' '+key);
- assert.deepEqual([...slots].sort(),['0','1','2','3','4']);blocks+=n.blocks.length;
+ for(const key of ['cargo_mass_placeholder','cargo_type_decal_marker','cargo_docking_port'])assert(counts['cargoverse:'+key]>0,row.id+' '+key);
+ assert.deepEqual([...slots].sort(),row.decal_slots,row.id);blocks+=n.blocks.length;
 }
 const definitions=walk(path.join(data,'cargo_containers')).filter(f=>f.endsWith('.json'));
-const current=definitions.filter(f=>{const d=read(f);return d.allowed_cargo_classes[0]==='solid'&&!d.tags.includes('not_manufacturable')&&!d.tags.includes('starter');});
+const current=definitions.filter(f=>{const d=read(f);return !d.tags.includes('not_manufacturable')&&!d.tags.includes('starter');});
 assert.deepEqual(new Set(current.map(f=>'cargoverse:'+path.relative(path.join(data,'cargo_containers'),f).replaceAll('\\','/').slice(0,-5))),ids);
-assert.equal(catalog.length,45);assert.equal(definitions.length,90);
-console.log(JSON.stringify({current:ids.size,definitions:definitions.length,templates:templates.size,blocks,verified:true}));
+assert.equal(catalog.length,65);assert.equal(definitions.length,90);
+const reserved = require('./container-template-catalog.json').reserved_templates;
+assert.equal(reserved.length, 40);
+for (const row of reserved) {
+ const relative = row.template.slice('cargoverse:'.length);
+ assert(!templates.has(row.template), row.template);
+ templates.add(row.template);
+ const bytes = fs.readFileSync(path.join(data, 'structure', relative + '.nbt'));
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), row.sha256, row.template);
+ const structure = decode(bytes);
+ assert.deepEqual(structure.size, row.dimensions);
+ assert.equal(structure.entities.length, 0);
+ assert.equal(structure.blocks.some(block =>
+  structure.palette[block.state].Name === 'cargoverse:cargo_mass_placeholder'), row.has_mass_marker);
+}
+const expectedSizes = ['s', 'm', 'l', 'x', 'xl'];
+const series = new Map();
+for (const template of templates) {
+ const match = /^cargoverse:cargo\/([a-z]+)\/([a-z]+)_g2\/\1_\2_g2_(s|m|l|x|xl)$/.exec(template);
+ assert(match, template);
+ const key = match[1] + '/' + match[2];
+ if (!series.has(key)) series.set(key, new Set());
+ series.get(key).add(match[3]);
+}
+assert.equal(series.size, 21);
+for (const sizes of series.values()) assert.deepEqual(sizes, new Set(expectedSizes));
+const structureRoot = path.join(data, 'structure');
+const packaged = walk(path.join(structureRoot, 'cargo')).filter(file => file.endsWith('.nbt'))
+ .map(file => 'cargoverse:' + path.relative(structureRoot, file).split(path.sep).join('/').slice(0, -4));
+assert.deepEqual(new Set(packaged), templates);
+for (const file of definitions) {
+ const definition = read(file);
+ if (definition.tags.includes('missing_template')) {
+  assert(definition.tags.includes('not_manufacturable') && !templates.has(definition.template), file);
+ } else {
+  assert(templates.has(definition.template), file);
+ }
+}
+console.log(JSON.stringify({current:ids.size, reserved:reserved.length, templates:templates.size, blocks, verified:true}));

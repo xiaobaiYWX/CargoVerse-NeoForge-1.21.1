@@ -1,7 +1,6 @@
 package cn.or15.cargoverse.manufacturing;
 
 import cn.or15.cargoverse.trade.CargoContainerOfferService;
-import cn.or15.cargoverse.trade.TradePointDayProcessor;
 import cn.or15.cargoverse.trade.TradePointModuleBinding;
 import cn.or15.cargoverse.trade.TradePointRegistrationService;
 import net.minecraft.server.level.ServerLevel;
@@ -30,12 +29,11 @@ public final class CargoManufacturingOfferService {
             CargoManufacturingPlatformDefinitionReloadListener.INSTANCE.get(
                 binding.definition().toString());
         if (definition == null) return Catalog.EMPTY;
-        var state = TradePointDayProcessor.recoveredState(level, tradePointId);
         List<Offer> offers = definition.recipes().stream()
-            .map(recipe -> create(binding, definition, recipe))
+            .map(recipe -> create(definition, recipe))
             .flatMap(Optional::stream)
             .toList();
-        return new Catalog(offers, state.prosperityLevel());
+        return new Catalog(offers);
     }
 
     public static Optional<Offer> resolve(ServerLevel level,
@@ -51,14 +49,13 @@ public final class CargoManufacturingOfferService {
     }
 
     private static Optional<Offer> create(
-        TradePointModuleBinding binding,
         CargoManufacturingPlatformDefinition definition,
         CargoManufacturingPlatformDefinition.Recipe recipe
     ) {
         return CargoContainerOfferService.resolve(
             recipe.cargoContainerDefinition().toString()).map(container ->
             new Offer(slotKey(recipe), definition, recipe, container,
-                binding.minProsperityLevel(), roundedCost(recipe.currencyCost().amount())));
+                roundedCost(recipe.currencyCost().amount())));
     }
 
     private static String slotKey(
@@ -80,26 +77,19 @@ public final class CargoManufacturingOfferService {
         CargoManufacturingPlatformDefinition definition,
         CargoManufacturingPlatformDefinition.Recipe recipe,
         CargoContainerOfferService.Offer container,
-        int moduleProsperityLevel,
         int price
     ) {
-        public int requiredProsperityLevel() {
-            return Math.max(moduleProsperityLevel,
-                recipe.minProsperityLevel());
-        }
-
         public String currencyId() {
             return recipe.currencyCost().currency().toString();
         }
 
     }
 
-    public record Catalog(List<Offer> offers, int prosperityLevel) {
-        private static final Catalog EMPTY = new Catalog(List.of(), 0);
+    public record Catalog(List<Offer> offers) {
+        private static final Catalog EMPTY = new Catalog(List.of());
 
         public Catalog {
             offers = offers == null ? List.of() : List.copyOf(offers);
-            prosperityLevel = Math.max(0, prosperityLevel);
         }
 
         public Optional<Offer> resolve(String saleSlotKey) {

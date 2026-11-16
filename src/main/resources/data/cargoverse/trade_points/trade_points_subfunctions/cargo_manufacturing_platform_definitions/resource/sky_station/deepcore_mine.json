@@ -1,23 +1,17 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "深岩露天矿站 · 矿口备柜与岩芯封装棚",
   "recipes": [
     {
       "id": "dmc_boreal_sd_m",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:dmc/boreal_sd_m"
     },
     {
       "id": "dmc_corevault_sd_s",
-      "min_prosperity_level": 0,
-      "required_license_level": "S",
       "cargo_container_definition": "cargoverse:dmc/corevault_sd_s"
     },
     {
       "id": "starter_dmc_boreal_sd_m",
-      "min_prosperity_level": 0,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:dmc/starter_boreal_sd_m"
     }
   ]

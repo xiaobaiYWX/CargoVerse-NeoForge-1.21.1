@@ -1,17 +1,13 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "display_name": "虚空相位研究站 · 相位站应急封装舱",
   "recipes": [
     {
       "id": "hri_crucible_si_l",
-      "min_prosperity_level": 2,
-      "required_license_level": "L",
       "cargo_container_definition": "cargoverse:hri/crucible_si_l"
     },
     {
       "id": "hri_crucible_si_m",
-      "min_prosperity_level": 1,
-      "required_license_level": "M",
       "cargo_container_definition": "cargoverse:hri/crucible_si_m"
     }
   ]

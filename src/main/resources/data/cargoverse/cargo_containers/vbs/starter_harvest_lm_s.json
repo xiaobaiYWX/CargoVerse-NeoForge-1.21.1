@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "template": "cargoverse:cargo/vbs/harvest/vbs_harvest_lm_s",
+  "template": "cargoverse:cargo/vbs/harvest_g2/vbs_harvest_g2_s",
   "manufacturer": "cargoverse:vbs",
   "display_name": "VBS Harvest 保鲜货柜 S 型（基础型）",
   "description": "基础货柜：每名玩家同时只能拥有一个，不占调度点。实际物品运输货柜；承载形态与运输保护以本定义为准。",
