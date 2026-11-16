@@ -74,6 +74,25 @@ public final class TransportLabels {
         }
         return null;
     }
+    /** Shared icon hover text. Ability grades are independent of physical response parameters. */
+    public static TransportPresentation.Line iconName(String code) {
+        var description = description(code);
+        if (description == null || code.startsWith(PREFIX + "property/")) return description;
+        String[] parts = code.substring(PREFIX.length()).split("/", -1);
+        String name = parts[1].equals("insulation") ? "vacuum_insulation" : parts[1];
+        int grade = abilityGrade(parts);
+        return new TransportPresentation.Line("transport.cargoverse.type.ability." + name + ".label",
+            List.of(Integer.toString(grade)));
+    }
+
+    private static int abilityGrade(String[] parts) {
+        if (parts[0].equals("capability")) return Integer.parseInt(parts[2]);
+        if (parts.length >= 4 && parts[parts.length - 2].equals("grade"))
+            return Integer.parseInt(parts[parts.length - 1]);
+        if (parts[1].equals("containment") || parts[1].equals("sealing")) return Integer.parseInt(parts[2]);
+        return 1;
+    }
+
     public static List<String> parse(String raw) {
         if(raw==null || raw.isBlank()) return List.of();
         return Arrays.stream(raw.split("[,\\s]+")).filter(code->description(code)!=null).distinct().limit(MAX_LABELS).toList();
@@ -84,8 +103,7 @@ public final class TransportLabels {
         String[] parts=code.substring(PREFIX.length()).split("/",-1);
         if(parts[0].equals("type")) {
             var type=TransportTypes.require(TransportTypes.Side.ABILITY,"cargoverse:"+parts[1]);
-            int grade=parts.length>=4 && parts[parts.length-2].equals("grade")?Integer.parseInt(parts[parts.length-1]):
-                (parts[1].equals("containment")||parts[1].equals("sealing"))?Integer.parseInt(parts[2]):1;
+            int grade=abilityGrade(parts);
             if(grade==0)return null;
             return type.artwork(grade);
         }

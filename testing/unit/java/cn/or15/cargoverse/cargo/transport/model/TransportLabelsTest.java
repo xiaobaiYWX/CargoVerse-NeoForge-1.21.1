@@ -7,6 +7,33 @@ import static org.junit.jupiter.api.Assertions.*;
 import static cn.or15.cargoverse.cargo.transport.model.TransportModelFixtures.*;
 
 class TransportLabelsTest {
+    @Test void abilityIconNamesUseDeclaredGradesInsteadOfResponseParameters() {
+        var codes = java.util.Map.ofEntries(
+            java.util.Map.entry("containment/1", "1"),
+            java.util.Map.entry("sealing/2", "2"),
+            java.util.Map.entry("pressure_control/20/60/1", "1"),
+            java.util.Map.entry("humidity_control/20/60/1/grade/2", "2"),
+            java.util.Map.entry("cushioning/37/grade/3", "3"),
+            java.util.Map.entry("orientation_control", "1"),
+            java.util.Map.entry("vacuum_insulation/240", "1"),
+            java.util.Map.entry("thermal_control/-20/60/2/grade/3", "3"),
+            java.util.Map.entry("light_blocking/15", "1"),
+            java.util.Map.entry("internal_lighting/12", "1"));
+        for (var entry : codes.entrySet()) {
+            String name = entry.getKey().split("/")[0];
+            var line = TransportLabels.iconName("cargoverse:transport/type/" + entry.getKey());
+            assertEquals("transport.cargoverse.type.ability." + name + ".label", line.key());
+            assertEquals(List.of(entry.getValue()), line.arguments());
+        }
+        var legacy = TransportLabels.iconName("cargoverse:transport/capability/insulation/2");
+        assertEquals("transport.cargoverse.type.ability.vacuum_insulation.label", legacy.key());
+        assertEquals(List.of("2"), legacy.arguments());
+        String condition = "cargoverse:transport/property/fragile";
+        assertEquals(TransportLabels.description(condition), TransportLabels.iconName(condition));
+        assertNull(TransportLabels.iconName("cargoverse:transport/type/sealing/9"));
+        assertNull(TransportLabels.iconName(null));
+    }
+
     @Test void noDemandNeverCreatesALabelAndLegacyNamesDoNotProduceCapabilities() {
         assertTrue(TransportLabels.properties(TransportProperties.NONE).isEmpty());
         assertTrue(TransportLabels.capabilities(TransportCapabilities.NONE,false).isEmpty());

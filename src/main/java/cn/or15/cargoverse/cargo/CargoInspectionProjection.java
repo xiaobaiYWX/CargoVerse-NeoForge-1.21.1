@@ -25,17 +25,16 @@ public final class CargoInspectionProjection {
         if(equipment.declarations()!=null) {
             for(var entry:equipment.declarations().entries()) {
                 if(entry.parameters() instanceof TransportTypes.Level grade && grade.value()==0) continue;
-                var line=TransportTypes.explanation(entry,"");
+                var line=TransportLabels.iconName(TransportLabels.ability(entry));
                 abilities.add(CargoInspectionView.Entry.ability(entry.type().id(),line.key(),line.arguments(),TransportLabels.ability(entry)));
             }
         } else {
-            var lines=TransportPresentation.capabilities(equipment);
             var icons=TransportLabels.capabilities(equipment,true);
             String[] ids={"containment","sealing","cushioning","vacuum_insulation","thermal_control","light_blocking"};
             int[] levels={equipment.containmentLevel(),equipment.sealingLevel(),equipment.cushioningLevel(),equipment.insulationLevel(),
                 equipment.thermalControlLevel(),equipment.lightBlockingLevel()};
             for(int i=0;i<levels.length;i++) if(levels[i]>0) {
-                var line=lines.get(i); abilities.add(CargoInspectionView.Entry.ability(ids[i],line.key(),line.arguments(),icons.get(i)));
+                var line=TransportLabels.iconName(icons.get(i)); abilities.add(CargoInspectionView.Entry.ability(ids[i],line.key(),line.arguments(),icons.get(i)));
             }
         }
         CargoInspectionView.LivingSummary livingSummary=null;

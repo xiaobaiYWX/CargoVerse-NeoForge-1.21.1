@@ -25,7 +25,7 @@ public final class TransportLabelIcon {
         return MONITORS.computeIfAbsent(code,key->new IconMonitor(new cn.or15.cargoverse.client.gui.instrument.InstrumentInfo(name(key))));
     }
     public static Component name(String code) {
-        var line=TransportLabels.description(code);
+        var line=TransportLabels.iconName(code);
         return line==null?Component.empty():Component.translatable(line.key(),line.arguments().toArray());
     }
     public static Optional<IconMonitor.Icon> monitorIcon(String code) {
